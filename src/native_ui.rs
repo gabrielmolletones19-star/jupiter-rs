@@ -1,0 +1,328 @@
+﻿//! Interfaz nativa en Rust con widgets de CEF Views: barra de pestañas, botones de
+//! navegación, barra de direcciones y botón de Escudos. Sin renderer React, sin HTTP
+//! local y sin Message Router: los clics llaman directo a las funciones de `browser`.
+
+use cef::*;
+
+use crate::state::{state, NativeUi, Tab};
+
+const BG_WINDOW: u32 = 0xFF0F1117;
+const BG_TABSTRIP: u32 = 0xFF090B10;
+const BG_TOOLBAR: u32 = 0xFF141925;
+const BG_FIELD: u32 = 0xFF0D1017;
+const TEXT_ACTIVE: u32 = 0xFFEEF1F6;
+const TEXT_DIM: u32 = 0xFF9AA3B2;
+const TEXT_ICON: u32 = 0xFFB9C0CF;
+const TEXT_ON: u32 = 0xFFCFC8FF;
+const TEXT_OFF: u32 = 0xFF7F8898;
+
+#[derive(Clone, Copy)]
+enum Action {
+    Back,
+    Forward,
+    Reload,
+    NewTab,
+    ToggleShields,
+    CloseTab(u32),
+    ActivateTab(u32),
+}
+
+wrap_button_delegate! {
+    struct ActionButton {
+        action: Action,
+    }
+    impl ViewDelegate {}
+    impl ButtonDelegate {
+        fn on_button_pressed(&self, _button: Option<&mut Button>) {
+            on_action(self.action);
+        }
+    }
+}
+
+wrap_textfield_delegate! {
+    struct AddressDelegate {}
+    impl ViewDelegate {}
+    impl TextfieldDelegate {
+        fn on_key_event(&self, textfield: Option<&mut Textfield>, event: Option<&KeyEvent>) -> i32 {
+            if let (Some(tf), Some(ev)) = (textfield, event) {
+                // En Views el Enter puede llegar como RAWKEYDOWN, KEYDOWN o CHAR.
+                let is_enter = ev.windows_key_code == 13 || ev.character == 13;
+                if is_enter && ev.type_ != KeyEventType::KEYUP {
+                    let text = CefString::from(&tf.text()).to_string();
+                    crate::browser::navigate_from_input(&text);
+                    return 1;
+                }
+            }
+            0
+        }
+    }
+}
+
+wrap_panel_delegate! {
+    struct BarDelegate {
+        height: i32,
+    }
+    impl ViewDelegate {
+        fn preferred_size(&self, _view: Option<&mut View>) -> Size {
+            Size {
+                width: 0,
+                height: self.height,
+            }
+        }
+    }
+    impl PanelDelegate {}
+}
+
+fn make_button(action: Action, text: &str, width: i32, height: i32, color: u32) -> LabelButton {
+    let mut delegate = ActionButton::new(action);
+    let btn = label_button_create(Some(&mut delegate), Some(&CefString::from(text)))
+        .expect("label_button_create");
+    btn.set_minimum_size(Some(&Size { width, height }));
+    btn.set_maximum_size(Some(&Size { width, height }));
+    btn.set_ink_drop_enabled(0);
+    btn.set_enabled_text_colors(color);
+    btn
+}
+
+/// Construye la interfaz nativa dentro de la ventana (llamado desde `on_window_created`).
+pub fn build(window: &Window) {
+    // ---- Barra de pestañas (40 px) ----
+    let mut tabs_delegate = BarDelegate::new(40);
+    let tabstrip = panel_create(Some(&mut tabs_delegate)).expect("panel de pestañas");
+    View::from(&tabstrip).set_background_color(BG_TABSTRIP);
+    let _ = tabstrip.set_to_box_layout(Some(&BoxLayoutSettings {
+        horizontal: 1,
+        cross_axis_alignment: AxisAlignment::CENTER,
+        between_child_spacing: 2,
+        inside_border_horizontal_spacing: 6,
+        ..Default::default()
+    }));
+
+    let plus_btn = make_button(Action::NewTab, "+", 28, 28, TEXT_ICON);
+    plus_btn.set_tooltip_text(Some(&CefString::from("Nueva pestaña")));
+    {
+        let mut v = View::from(&plus_btn);
+        tabstrip.add_child_view(Some(&mut v));
+    }
+
+    // ---- Barra de herramientas (52 px) ----
+    let mut bar_delegate = BarDelegate::new(52);
+    let toolbar = panel_create(Some(&mut bar_delegate)).expect("panel de barra");
+    View::from(&toolbar).set_background_color(BG_TOOLBAR);
+    let toolbar_layout = toolbar.set_to_box_layout(Some(&BoxLayoutSettings {
+        horizontal: 1,
+        cross_axis_alignment: AxisAlignment::CENTER,
+        between_child_spacing: 4,
+        inside_border_horizontal_spacing: 8,
+        ..Default::default()
+    }));
+
+    let back_btn = make_button(Action::Back, "←", 32, 32, TEXT_ICON);
+    back_btn.set_tooltip_text(Some(&CefString::from("Atrás")));
+    let forward_btn = make_button(Action::Forward, "→", 32, 32, TEXT_ICON);
+    forward_btn.set_tooltip_text(Some(&CefString::from("Adelante")));
+    let reload_btn = make_button(Action::Reload, "⟳", 32, 32, TEXT_ICON);
+    reload_btn.set_tooltip_text(Some(&CefString::from("Recargar")));
+
+    let mut addr_delegate = AddressDelegate::new();
+    let address = textfield_create(Some(&mut addr_delegate)).expect("campo de direcciones");
+    address.set_placeholder_text(Some(&CefString::from("Busca o escribe una dirección")));
+    address.set_accessible_name(Some(&CefString::from("Barra de direcciones")));
+    View::from(&address).set_background_color(BG_FIELD);
+    address.apply_text_color(TEXT_ACTIVE, None);
+
+    let shields_btn = make_button(Action::ToggleShields, "Escudos · 0", 104, 32, TEXT_ON);
+    shields_btn
+        .set_tooltip_text(Some(&CefString::from("Escudos: bloqueador de anuncios y rastreadores")));
+
+    for mut child in [
+        View::from(&back_btn),
+        View::from(&forward_btn),
+        View::from(&reload_btn),
+        View::from(&address),
+        View::from(&shields_btn),
+    ] {
+        toolbar.add_child_view(Some(&mut child));
+    }
+    if let Some(layout) = &toolbar_layout {
+        layout.set_flex_for_view(Some(&mut View::from(&address)), 1);
+    }
+
+    // ---- Añadir las dos barras a la ventana ----
+    {
+        let mut v = View::from(&tabstrip);
+        window.add_child_view(Some(&mut v));
+    }
+    {
+        let mut v = View::from(&toolbar);
+        window.add_child_view(Some(&mut v));
+    }
+
+    {
+        let mut st = state().lock().unwrap();
+        st.ui = Some(NativeUi {
+            tabstrip,
+            toolbar,
+            address,
+            back_btn,
+            forward_btn,
+            reload_btn,
+            shields_btn,
+            plus_btn,
+        });
+    }
+    refresh_all();
+}
+
+/// Fondo de la ventana (se llama desde el delegado de ventana).
+pub fn window_background() -> u32 {
+    BG_WINDOW
+}
+
+fn on_action(action: Action) {
+    match action {
+        Action::Back => crate::browser::active_back(),
+        Action::Forward => crate::browser::active_forward(),
+        Action::Reload => crate::browser::active_reload(),
+        Action::NewTab => {
+            crate::browser::open_tab("about:blank".to_string(), true);
+        }
+        Action::ToggleShields => {
+            let shields = state().lock().unwrap().shields.clone();
+            shields.toggle();
+            refresh_chrome();
+        }
+        Action::CloseTab(id) => {
+            crate::browser::close_tab(id);
+            crate::browser::ensure_tab();
+        }
+        Action::ActivateTab(id) => crate::browser::activate_tab(id),
+    }
+}
+
+pub fn refresh_all() {
+    refresh_tabs();
+    refresh_chrome();
+}
+
+fn truncate(s: &str, max: usize) -> String {
+    if s.chars().count() <= max {
+        s.to_string()
+    } else {
+        let mut t: String = s.chars().take(max.saturating_sub(1)).collect();
+        t.push('…');
+        t
+    }
+}
+
+fn tab_label(tab: &Tab) -> String {
+    let title = tab.title.trim();
+    if tab.url.is_empty() || tab.url == "about:blank" || title.is_empty() || title == "about:blank" {
+        "Nueva pestaña".to_string()
+    } else {
+        truncate(title, 24)
+    }
+}
+
+/// Crea/actualiza los botones de cada pestaña y los reordena en la barra.
+pub fn refresh_tabs() {
+    let mut st = state().lock().unwrap();
+    if st.ui.is_none() {
+        return;
+    }
+    let active_id = st.active_id;
+    for tab in st.tabs.iter_mut() {
+        let label = tab_label(tab);
+        if tab.title_btn.is_none() {
+            let mut d = ActionButton::new(Action::ActivateTab(tab.id));
+            if let Some(btn) = label_button_create(Some(&mut d), Some(&CefString::from(label.as_str()))) {
+                btn.set_minimum_size(Some(&Size { width: 132, height: 28 }));
+                btn.set_maximum_size(Some(&Size { width: 220, height: 28 }));
+                btn.set_ink_drop_enabled(0);
+                tab.title_btn = Some(btn);
+            }
+        }
+        if tab.close_btn.is_none() {
+            let mut d = ActionButton::new(Action::CloseTab(tab.id));
+            if let Some(btn) = label_button_create(Some(&mut d), Some(&CefString::from("×"))) {
+                btn.set_minimum_size(Some(&Size { width: 22, height: 28 }));
+                btn.set_maximum_size(Some(&Size { width: 22, height: 28 }));
+                btn.set_ink_drop_enabled(0);
+                btn.set_enabled_text_colors(TEXT_DIM);
+                tab.close_btn = Some(btn);
+            }
+        }
+        if let Some(btn) = &tab.title_btn {
+            let active = active_id == Some(tab.id);
+            // Título con marca de activa para que se note cuál está seleccionada.
+            let shown = if active {
+                format!("● {}", label)
+            } else {
+                format!("○ {}", label)
+            };
+            btn.set_text(Some(&CefString::from(shown.as_str())));
+            btn.set_enabled_text_colors(if active { TEXT_ACTIVE } else { TEXT_DIM });
+            let tip = if tab.url.is_empty() {
+                label
+            } else {
+                format!("{label}\n{}", tab.url)
+            };
+            btn.set_tooltip_text(Some(&CefString::from(tip.as_str())));
+        }
+    }
+
+    if let Some(ui) = st.ui.as_ref() {
+        let mut old: Vec<View> = Vec::new();
+        for tab in &st.tabs {
+            if let Some(b) = &tab.title_btn {
+                old.push(View::from(b));
+            }
+            if let Some(b) = &tab.close_btn {
+                old.push(View::from(b));
+            }
+        }
+        old.push(View::from(&ui.plus_btn));
+        for v in old.iter_mut() {
+            ui.tabstrip.remove_child_view(Some(v));
+        }
+        for tab in &st.tabs {
+            if let Some(b) = &tab.title_btn {
+                let mut v = View::from(b);
+                ui.tabstrip.add_child_view(Some(&mut v));
+            }
+            if let Some(b) = &tab.close_btn {
+                let mut v = View::from(b);
+                ui.tabstrip.add_child_view(Some(&mut v));
+            }
+        }
+        let mut v = View::from(&ui.plus_btn);
+        ui.tabstrip.add_child_view(Some(&mut v));
+    }
+}
+
+/// Actualiza la barra de direcciones, los botones atrás/adelante y el contador de Escudos.
+pub fn refresh_chrome() {
+    let st = state().lock().unwrap();
+    let Some(ui) = st.ui.as_ref() else { return };
+    let active = st.active_tab();
+    let url = active
+        .map(|t| t.url.as_str())
+        .filter(|u| !u.is_empty() && *u != "about:blank")
+        .unwrap_or("");
+    let current = CefString::from(&ui.address.text()).to_string();
+    if current != url {
+        ui.address.set_text(Some(&CefString::from(url)));
+    }
+    let (back, fwd) = match active.and_then(|t| t.browser.as_ref()) {
+        Some(b) => (b.can_go_back() != 0, b.can_go_forward() != 0),
+        None => (false, false),
+    };
+    View::from(&ui.back_btn).set_enabled(back as i32);
+    View::from(&ui.forward_btn).set_enabled(fwd as i32);
+
+    let count = st.shields.total_blocked();
+    let enabled = st.shields.enabled();
+    ui.shields_btn
+        .set_text(Some(&CefString::from(format!("Escudos · {count}").as_str())));
+    ui.shields_btn.set_enabled_text_colors(if enabled { TEXT_ON } else { TEXT_OFF });
+}

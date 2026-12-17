@@ -1,19 +1,16 @@
-//! Estado compartido del prototipo (pestañas, ventana, escudos) y utilidades de URL.
+//! Estado compartido del navegador (ventana, pestañas, controles nativos y escudos)
+//! y utilidades de URL.
 
 use cef::*;
-use serde::Serialize;
 use std::collections::HashMap;
-use std::sync::atomic::AtomicI32;
 use std::sync::{Arc, Mutex, OnceLock};
 
-use crate::shields::{Shields, ShieldsSnap};
+use crate::shields::Shields;
 
 pub const START_URL: &str = "https://example.com/";
 pub const SEARCH_URL: &str = "https://www.google.com/search?q=";
-pub const CHROME_BASE_HEIGHT: i32 = 92;
 
 pub static STATE: OnceLock<Arc<Mutex<AppState>>> = OnceLock::new();
-pub static ROUTER: OnceLock<Arc<cef::wrapper::message_router::BrowserSideRouter>> = OnceLock::new();
 
 pub fn state() -> &'static Arc<Mutex<AppState>> {
     STATE.get().expect("estado no inicializado")
@@ -30,22 +27,34 @@ pub struct Tab {
     pub title: String,
     pub url: String,
     pub loading: bool,
+    pub title_btn: Option<LabelButton>,
+    pub close_btn: Option<LabelButton>,
+}
+
+/// Controles nativos de CEF Views que forman la interfaz (sin React ni renderer propio).
+#[allow(dead_code)]
+pub struct NativeUi {
+    pub tabstrip: Panel,
+    pub toolbar: Panel,
+    pub address: Textfield,
+    pub back_btn: LabelButton,
+    pub forward_btn: LabelButton,
+    pub reload_btn: LabelButton,
+    pub shields_btn: LabelButton,
+    pub plus_btn: LabelButton,
 }
 
 pub struct AppState {
     pub window: Option<Window>,
     pub layout: Option<BoxLayout>,
     pub runtime_style: RuntimeStyle,
-    pub chrome_view: Option<BrowserView>,
-    pub chrome_browser: Option<Browser>,
-    pub chrome_browser_id: Option<i32>,
-    pub chrome_height: Arc<AtomicI32>,
     pub tabs: Vec<Tab>,
     pub active_id: Option<u32>,
     pub next_tab_id: u32,
     pub browser_count: usize,
     pub browser_to_tab: HashMap<i32, u32>,
     pub shields: Arc<Shields>,
+    pub ui: Option<NativeUi>,
 }
 
 impl AppState {
@@ -53,19 +62,15 @@ impl AppState {
         Self {
             window: None,
             layout: None,
-            // ALLOY permite varias BrowserView (interfaz + una por pestaña) en la misma ventana.
-            // El estilo CHROME solo admite una BrowserView por ventana.
+            // ALLOY permite varias BrowserView (una por pestaña) en la misma ventana.
             runtime_style: RuntimeStyle::ALLOY,
-            chrome_view: None,
-            chrome_browser: None,
-            chrome_browser_id: None,
-            chrome_height: Arc::new(AtomicI32::new(CHROME_BASE_HEIGHT)),
             tabs: Vec::new(),
             active_id: None,
             next_tab_id: 1,
             browser_count: 0,
             browser_to_tab: HashMap::new(),
             shields,
+            ui: None,
         }
     }
 
@@ -76,52 +81,6 @@ impl AppState {
     pub fn active_tab(&self) -> Option<&Tab> {
         self.active_id.and_then(|id| self.tab_index(id)).map(|i| &self.tabs[i])
     }
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct TabSnap {
-    id: u32,
-    title: String,
-    url: String,
-    loading: bool,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct Snapshot {
-    tabs: Vec<TabSnap>,
-    active_id: Option<u32>,
-    can_go_back: bool,
-    can_go_forward: bool,
-    shields: ShieldsSnap,
-}
-
-/// Foto JSON del estado que consume la interfaz React.
-pub fn snapshot() -> serde_json::Value {
-    let st = state().lock().unwrap();
-    let active_browser = st.active_tab().and_then(|t| t.browser.as_ref());
-    let (can_go_back, can_go_forward) = match active_browser {
-        Some(b) => (b.can_go_back() != 0, b.can_go_forward() != 0),
-        None => (false, false),
-    };
-    let snap = Snapshot {
-        tabs: st
-            .tabs
-            .iter()
-            .map(|t| TabSnap {
-                id: t.id,
-                title: t.title.clone(),
-                url: t.url.clone(),
-                loading: t.loading,
-            })
-            .collect(),
-        active_id: st.active_id,
-        can_go_back,
-        can_go_forward,
-        shields: st.shields.snapshot(),
-    };
-    serde_json::to_value(snap).unwrap_or(serde_json::Value::Null)
 }
 
 /// Convierte lo que escribe el usuario en la barra de direcciones a una URL.

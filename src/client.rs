@@ -1,130 +1,15 @@
-//! Handlers y delegados de CEF: cliente de la interfaz (vista superior),
-//! cliente de pestaña (contenido), bloqueo de peticiones y ventana principal.
+//! Handlers y delegados de CEF: cliente de pestaña (contenido), bloqueo de peticiones
+//! y ventana principal con la interfaz nativa.
 
-use cef::wrapper::message_router::MessageRouterBrowserSideHandlerCallbacks;
 use cef::*;
-use std::sync::atomic::{AtomicI32, Ordering};
 use std::sync::Arc;
 
 use crate::browser::{open_tab, set_tab_loading, tab_browser_closed, tab_browser_created, update_tab_title, update_tab_url};
 use crate::shields::Shields;
-use crate::state::{normalize_input, state, ROUTER};
+use crate::state::{normalize_input, state};
 
 // ---------------------------------------------------------------------------
-// Vista de la interfaz (React): cliente, handlers y delegado
-// ---------------------------------------------------------------------------
-
-wrap_client! {
-    pub struct ChromeClient;
-    impl Client {
-        fn display_handler(&self) -> Option<DisplayHandler> {
-            Some(ChromeDisplayHandler::new())
-        }
-
-        fn life_span_handler(&self) -> Option<LifeSpanHandler> {
-            Some(ChromeLifeSpanHandler::new())
-        }
-
-        fn on_process_message_received(
-            &self,
-            browser: Option<&mut Browser>,
-            frame: Option<&mut Frame>,
-            source_process: ProcessId,
-            message: Option<&mut ProcessMessage>,
-        ) -> i32 {
-            match ROUTER.get() {
-                Some(router) => {
-                    if router.on_process_message_received(
-                        browser.cloned(),
-                        frame.cloned(),
-                        source_process,
-                        message.cloned(),
-                    ) {
-                        1
-                    } else {
-                        0
-                    }
-                }
-                None => 0,
-            }
-        }
-    }
-}
-
-wrap_display_handler! {
-    struct ChromeDisplayHandler;
-    impl DisplayHandler {
-        fn on_console_message(
-            &self,
-            _browser: Option<&mut Browser>,
-            _level: LogSeverity,
-            message: Option<&CefString>,
-            source: Option<&CefString>,
-            line: i32,
-        ) -> i32 {
-            #[cfg(debug_assertions)]
-            if let Some(msg) = message {
-                let src = source.map(CefString::to_string).unwrap_or_default();
-                eprintln!("[ui] {src}:{line} {}", msg.to_string());
-            }
-            let _ = (_level, source, line);
-            0
-        }
-    }
-}
-
-wrap_life_span_handler! {
-    struct ChromeLifeSpanHandler;
-    impl LifeSpanHandler {
-        fn on_after_created(&self, browser: Option<&mut Browser>) {
-            let Some(browser) = browser else { return };
-            let id = browser.identifier();
-            let mut st = state().lock().unwrap();
-            st.browser_count += 1;
-            st.chrome_browser = Some(browser.clone());
-            st.chrome_browser_id = Some(id);
-        }
-
-        fn on_before_close(&self, browser: Option<&mut Browser>) {
-            if let Some(router) = ROUTER.get() {
-                router.on_before_close(browser.cloned());
-            }
-            let zero = {
-                let mut st = state().lock().unwrap();
-                st.chrome_browser = None;
-                st.chrome_browser_id = None;
-                st.browser_count = st.browser_count.saturating_sub(1);
-                st.browser_count == 0
-            };
-            if zero {
-                quit_message_loop();
-            }
-        }
-    }
-}
-
-wrap_browser_view_delegate! {
-    pub struct ChromeViewDelegate {
-        runtime_style: RuntimeStyle,
-        height: Arc<AtomicI32>,
-    }
-    impl ViewDelegate {
-        fn preferred_size(&self, _view: Option<&mut View>) -> Size {
-            Size {
-                width: 1280,
-                height: self.height.load(Ordering::Relaxed),
-            }
-        }
-    }
-    impl BrowserViewDelegate {
-        fn browser_runtime_style(&self) -> RuntimeStyle {
-            self.runtime_style
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Pestaña de contenido: cliente, handlers y bloques de anuncios
+// Pestaña de contenido: cliente, handlers y bloqueo de anuncios
 // ---------------------------------------------------------------------------
 
 wrap_client! {
@@ -346,7 +231,7 @@ wrap_browser_view_delegate! {
 }
 
 // ---------------------------------------------------------------------------
-// Ventana principal
+// Ventana principal (con la interfaz nativa de CEF Views)
 // ---------------------------------------------------------------------------
 
 wrap_window_delegate! {
@@ -364,24 +249,21 @@ wrap_window_delegate! {
         fn on_window_created(&self, window: Option<&mut Window>) {
             let Some(window) = window else { return };
 
-            // Disposición vertical: [interfaz de la barra] + [pestaña activa]
+            // Disposición vertical: barra de pestañas + barra de herramientas + pestaña activa.
             let settings = BoxLayoutSettings {
                 horizontal: 0,
+                cross_axis_alignment: AxisAlignment::STRETCH,
                 ..Default::default()
             };
             let layout = window.set_to_box_layout(Some(&settings));
-            let chrome_view = {
+            window.set_background_color(crate::native_ui::window_background());
+            {
                 let mut st = state().lock().unwrap();
                 st.window = Some(window.clone());
                 st.layout = layout;
-                st.chrome_view.clone()
-            };
-
-            if let Some(cv) = chrome_view {
-                let mut v = View::from(&cv);
-                window.add_child_view(Some(&mut v));
             }
 
+            crate::native_ui::build(window);
             window.show();
             open_tab(crate::state::START_URL.to_string(), true);
         }
@@ -410,7 +292,7 @@ wrap_window_delegate! {
         }
 
         fn can_close(&self, _window: Option<&mut Window>) -> i32 {
-            // Cerrar primero todos los navegadores; si no, CEF destruye la ventana
+            // Cerrar primero todas las pestañas; si no, CEF destruye la ventana
             // pero deja procesos/browsers huérfanos y la app no termina de salir.
             crate::browser::close_all_browsers();
             1

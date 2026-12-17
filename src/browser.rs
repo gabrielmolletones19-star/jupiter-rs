@@ -1,59 +1,25 @@
-//! Núcleo del navegador: arranque de la ventana + pestañas y navegación.
-//! Todo se ejecuta en el hilo UI de CEF.
+//! Núcleo del navegador: ventana, pestañas y navegación. Todo corre en el hilo UI de CEF.
 
-use cef::wrapper::message_router::{BrowserSideRouter, MessageRouterBrowserSide, MessageRouterConfig};
 use cef::*;
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
-use crate::client::{ChromeClient, ChromeViewDelegate, MainWindowDelegate, TabBrowserViewDelegate, TabClient};
-use crate::router::UiHandler;
+use crate::client::{MainWindowDelegate, TabBrowserViewDelegate, TabClient};
+use crate::native_ui;
 use crate::shields::Shields;
-use crate::state::{state, AppState, Tab, CHROME_BASE_HEIGHT, ROUTER, START_URL};
-use crate::ui_server;
+use crate::state::{state, AppState, Tab, START_URL};
 
 /// Se llama una sola vez cuando CEF ya inicializó el contexto (hilo UI).
 pub fn init() {
-    // 1. Estado global + escudos
     let shields = Arc::new(Shields::new());
     shields.start_lists_update();
     crate::state::set_state(AppState::new(shields));
 
-    // 2. Message router (IPC JS <-> Rust) y su handler
-    let router = <BrowserSideRouter as MessageRouterBrowserSide>::new(MessageRouterConfig::default());
-    router.add_handler(Arc::new(UiHandler), false);
-    let _ = ROUTER.set(router);
-
-    // 3. Servidor local con la interfaz React empaquetada
-    let port = ui_server::start();
-    let ui_url = format!("http://127.0.0.1:{port}/index.html");
-
-    // 4. Vista de la interfaz (barra de pestañas + direcciones)
-    let (style, chrome_height) = {
-        let st = state().lock().unwrap();
-        (st.runtime_style, st.chrome_height.clone())
-    };
-    let mut client = ChromeClient::new();
-    let mut delegate = ChromeViewDelegate::new(style, chrome_height);
-    let settings = BrowserSettings::default();
-    let url = CefString::from(ui_url.as_str());
-    let chrome_view = browser_view_create(
-        Some(&mut client),
-        Some(&url),
-        Some(&settings),
-        None,
-        None,
-        Some(&mut delegate),
-    )
-    .expect("no se pudo crear la vista de la interfaz");
-    state().lock().unwrap().chrome_view = Some(chrome_view);
-
-    // 5. Ventana principal (su delegate agrega la vista, la muestra y abre la primera pestaña)
+    // La ventana se construye con widgets nativos en MainWindowDelegate::on_window_created.
     let mut window_delegate = MainWindowDelegate::new();
     window_create_top_level(Some(&mut window_delegate));
 }
 
-/// Crea una pestaña nueva con su propio `BrowserView` (proceso de render propio).
+/// Crea una pestaña nueva con su propio `BrowserView`.
 pub fn open_tab(url: String, activate: bool) -> u32 {
     let (tab_id, style, shields) = {
         let mut st = state().lock().unwrap();
@@ -68,6 +34,8 @@ pub fn open_tab(url: String, activate: bool) -> u32 {
             title: String::new(),
             url: url.clone(),
             loading: url != "about:blank",
+            title_btn: None,
+            close_btn: None,
         });
         (id, style, shields)
     };
@@ -90,6 +58,8 @@ pub fn open_tab(url: String, activate: bool) -> u32 {
         if let Some(pos) = st.tab_index(tab_id) {
             st.tabs.remove(pos);
         }
+        drop(st);
+        native_ui::refresh_all();
         return tab_id;
     };
 
@@ -111,6 +81,7 @@ pub fn open_tab(url: String, activate: bool) -> u32 {
             activate_tab(tab_id);
         } else {
             v.set_visible(0);
+            native_ui::refresh_all();
         }
     }
 
@@ -119,26 +90,29 @@ pub fn open_tab(url: String, activate: bool) -> u32 {
 
 /// Cambia de pestaña activa alternando la visibilidad de los `BrowserView`.
 pub fn activate_tab(id: u32) {
-    let mut st = state().lock().unwrap();
-    let Some(idx) = st.tab_index(id) else { return };
+    {
+        let mut st = state().lock().unwrap();
+        let Some(idx) = st.tab_index(id) else { return };
 
-    for (i, tab) in st.tabs.iter().enumerate() {
-        if let Some(view) = &tab.view {
-            let v = View::from(view);
-            v.set_visible(if i == idx { 1 } else { 0 });
+        for (i, tab) in st.tabs.iter().enumerate() {
+            if let Some(view) = &tab.view {
+                let v = View::from(view);
+                v.set_visible(if i == idx { 1 } else { 0 });
+            }
+        }
+        st.active_id = Some(id);
+
+        let title = window_title_for(&st.tabs[idx]);
+        if let Some(window) = &st.window {
+            window.set_title(Some(&CefString::from(title.as_str())));
+        }
+        if let Some(browser) = st.tabs[idx].browser.clone() {
+            if let Some(host) = browser.host() {
+                host.set_focus(1);
+            }
         }
     }
-    st.active_id = Some(id);
-
-    let title = window_title_for(&st.tabs[idx]);
-    if let Some(window) = &st.window {
-        window.set_title(Some(&CefString::from(title.as_str())));
-    }
-    if let Some(browser) = st.tabs[idx].browser.clone() {
-        if let Some(host) = browser.host() {
-            host.set_focus(1);
-        }
-    }
+    native_ui::refresh_all();
 }
 
 /// Cierra una pestaña (y su navegador). No cierra la ventana aunque sea la última.
@@ -148,6 +122,17 @@ pub fn close_tab(id: u32) {
         let Some(pos) = st.tab_index(id) else { return };
         let was_active = st.active_id == Some(id);
         let tab = st.tabs.remove(pos);
+        // Quitar sus botones de la barra de pestañas antes de soltarlos.
+        if let Some(ui) = st.ui.as_ref() {
+            if let Some(b) = &tab.title_btn {
+                let mut v = View::from(b);
+                ui.tabstrip.remove_child_view(Some(&mut v));
+            }
+            if let Some(b) = &tab.close_btn {
+                let mut v = View::from(b);
+                ui.tabstrip.remove_child_view(Some(&mut v));
+            }
+        }
         let next = if was_active && !st.tabs.is_empty() {
             let ni = pos.min(st.tabs.len() - 1);
             st.active_id = None;
@@ -170,7 +155,6 @@ pub fn close_tab(id: u32) {
                 host.close_browser(1);
             }
         }
-        // `v` sigue vivo hasta aquí para que CEF no destruya la vista antes de cerrar el navegador.
         drop(v);
     } else if let Some(browser) = &browser {
         if let Some(host) = browser.host() {
@@ -181,18 +165,17 @@ pub fn close_tab(id: u32) {
     if let Some(next) = next_id {
         activate_tab(next);
     }
+    native_ui::refresh_all();
 }
 
-/// Cierra todos los navegadores (interfaz + pestañas) al cerrar la ventana.
-/// Si no queda ninguno vivo, termina el bucle de mensajes para que el proceso salga.
+/// Cierra todos los navegadores (pestañas) al cerrar la ventana.
 pub fn close_all_browsers() {
-    let (chrome, tabs, count) = {
+    let (tabs, count) = {
         let st = state().lock().unwrap();
-        let chrome = st.chrome_browser.clone();
         let tabs: Vec<Browser> = st.tabs.iter().filter_map(|t| t.browser.clone()).collect();
-        (chrome, tabs, st.browser_count)
+        (tabs, st.browser_count)
     };
-    for browser in tabs.into_iter().chain(chrome) {
+    for browser in tabs {
         if let Some(host) = browser.host() {
             host.close_browser(1);
         }
@@ -227,6 +210,14 @@ pub fn navigate_active(url: &str) {
     }
 }
 
+/// Texto de la barra de direcciones -> URL (o búsqueda) y navegar la pestaña activa.
+pub fn navigate_from_input(text: &str) {
+    let url = crate::state::normalize_input(text);
+    if !url.is_empty() {
+        navigate_active(&url);
+    }
+}
+
 pub fn active_back() {
     if let Some(browser) = active_browser() {
         browser.go_back();
@@ -245,30 +236,13 @@ pub fn active_reload() {
     }
 }
 
-/// Expande o encoge la vista de la interfaz (para el panel de Escudos).
-pub fn set_chrome_height(height: i32) {
-    let h = height.clamp(CHROME_BASE_HEIGHT, 480);
-    let (chrome_view, window) = {
-        let st = state().lock().unwrap();
-        st.chrome_height.store(h, Ordering::Relaxed);
-        (st.chrome_view.clone(), st.window.clone())
-    };
-    if let Some(cv) = chrome_view {
-        let v = View::from(&cv);
-        v.invalidate_layout();
-    }
-    if let Some(w) = window {
-        w.invalidate_layout();
-    }
-}
-
 // ---------------------------------------------------------------------------
 // Callbacks desde los handlers de CEF
 // ---------------------------------------------------------------------------
 
 fn window_title_for(tab: &Tab) -> String {
     let title = tab.title.trim();
-    if title.is_empty() {
+    if title.is_empty() || title == "about:blank" {
         "Jupiter Rust".to_string()
     } else {
         format!("{title} — Jupiter Rust")
@@ -276,21 +250,30 @@ fn window_title_for(tab: &Tab) -> String {
 }
 
 pub fn update_tab_title(tab_id: u32, title: String) {
-    let mut st = state().lock().unwrap();
-    let Some(idx) = st.tab_index(tab_id) else { return };
-    st.tabs[idx].title = title;
-    if st.active_id == Some(tab_id) {
-        if let Some(window) = &st.window {
-            let full = window_title_for(&st.tabs[idx]);
-            window.set_title(Some(&CefString::from(full.as_str())));
+    {
+        let mut st = state().lock().unwrap();
+        let Some(idx) = st.tab_index(tab_id) else { return };
+        st.tabs[idx].title = title;
+        if st.active_id == Some(tab_id) {
+            if let Some(window) = &st.window {
+                let full = window_title_for(&st.tabs[idx]);
+                window.set_title(Some(&CefString::from(full.as_str())));
+            }
         }
     }
+    native_ui::refresh_tabs();
 }
 
 pub fn update_tab_url(tab_id: u32, url: String) {
-    let mut st = state().lock().unwrap();
-    if let Some(idx) = st.tab_index(tab_id) {
-        st.tabs[idx].url = url;
+    let is_active = {
+        let mut st = state().lock().unwrap();
+        if let Some(idx) = st.tab_index(tab_id) {
+            st.tabs[idx].url = url;
+        }
+        st.active_id == Some(tab_id)
+    };
+    if is_active {
+        native_ui::refresh_chrome();
     }
 }
 

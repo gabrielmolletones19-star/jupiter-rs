@@ -1,19 +1,9 @@
-//! CefApp y CefRenderProcessHandler: puente del Message Router en cada proceso
-//! e inyección temprana del bloqueador de anuncios de YouTube.
+//! CefApp y CefRenderProcessHandler: arranque del navegador, switches de
+//! rendimiento/GPU e inyección temprana del bloqueador de anuncios de YouTube.
 
-use cef::wrapper::message_router::{
-    MessageRouterConfig, MessageRouterRendererSide, MessageRouterRendererSideHandlerCallbacks,
-    RendererSideRouter,
-};
 use cef::*;
-use std::sync::{Arc, OnceLock};
 
 use crate::youtube::YT_ADBLOCK_SCRIPT;
-
-/// CEF pide `render_process_handler()` varias veces y los handlers que devuelve son
-/// efímeros: el router del renderer debe vivir en una estática del proceso para que
-/// las funciones JS (`cefQuery`) sigan teniendo a quién enlazarse.
-static RENDER_ROUTER: OnceLock<Arc<RendererSideRouter>> = OnceLock::new();
 
 wrap_browser_process_handler! {
     pub struct JupiterBrowserProcessHandler;
@@ -25,73 +15,39 @@ wrap_browser_process_handler! {
 }
 
 wrap_render_process_handler! {
-    struct JupiterRenderProcessHandler {
-        router: Arc<RendererSideRouter>,
-    }
+    struct JupiterRenderProcessHandler;
     impl RenderProcessHandler {
         fn on_context_created(
             &self,
-            browser: Option<&mut Browser>,
+            _browser: Option<&mut Browser>,
             frame: Option<&mut Frame>,
             context: Option<&mut V8Context>,
         ) {
             // Bloqueo de anuncios de YouTube: ejecutar el script en el contexto recién creado
             // (antes de que corran los scripts de la página) solo en el marco principal.
             let is_main = frame.as_ref().map(|f| (**f).is_main() != 0).unwrap_or(false);
-            if is_main {
-                let url = frame
-                    .as_ref()
-                    .map(|f| CefString::from(&(**f).url()).to_string())
-                    .unwrap_or_default();
-                if url.contains("youtube.com/") || url.contains("youtube-nocookie.com/") {
-                    if let Some(ctx) = context.as_ref() {
-                        let code = CefString::from(YT_ADBLOCK_SCRIPT);
-                        let script_url = CefString::from("jupiter://adblock/youtube.js");
-                        let mut retval: Option<V8Value> = None;
-                        let mut exception: Option<V8Exception> = None;
-                        let _ok = ctx.eval(
-                            Some(&code),
-                            Some(&script_url),
-                            0,
-                            Some(&mut retval),
-                            Some(&mut exception),
-                        );
-                        #[cfg(debug_assertions)]
-                        eprintln!("[adblock] script de YouTube inyectado ok={_ok} url={url}");
-                    }
-                }
+            if !is_main {
+                return;
             }
-
-            self.router
-                .on_context_created(browser.cloned(), frame.cloned(), context.cloned());
-        }
-
-        fn on_context_released(
-            &self,
-            browser: Option<&mut Browser>,
-            frame: Option<&mut Frame>,
-            context: Option<&mut V8Context>,
-        ) {
-            self.router
-                .on_context_released(browser.cloned(), frame.cloned(), context.cloned());
-        }
-
-        fn on_process_message_received(
-            &self,
-            browser: Option<&mut Browser>,
-            frame: Option<&mut Frame>,
-            source_process: ProcessId,
-            message: Option<&mut ProcessMessage>,
-        ) -> i32 {
-            if self.router.on_process_message_received(
-                browser.cloned(),
-                frame.cloned(),
-                Some(source_process),
-                message.cloned(),
-            ) {
-                1
-            } else {
-                0
+            let url = frame
+                .as_ref()
+                .map(|f| CefString::from(&(**f).url()).to_string())
+                .unwrap_or_default();
+            if !(url.contains("youtube.com/") || url.contains("youtube-nocookie.com/")) {
+                return;
+            }
+            if let Some(ctx) = context.as_ref() {
+                let code = CefString::from(YT_ADBLOCK_SCRIPT);
+                let script_url = CefString::from("jupiter://adblock/youtube.js");
+                let mut retval: Option<V8Value> = None;
+                let mut exception: Option<V8Exception> = None;
+                let _ = ctx.eval(
+                    Some(&code),
+                    Some(&script_url),
+                    0,
+                    Some(&mut retval),
+                    Some(&mut exception),
+                );
             }
         }
     }
@@ -107,15 +63,25 @@ wrap_app! {
         ) {
             let Some(cmd) = command_line else { return };
 
-            // En esta PC el proceso GPU de Chromium 158 se cae en bucle con DirectComposition
-            // (AMD VideoProcessorGetOutputExtension -> 0x80070057). Sin DirectComposition el
-            // proceso GPU vive y la decodificación por hardware (AV1/VP9) y el vídeo van bien.
+            // Workaround (Windows): en esta PC el proceso GPU de Chromium 158 se cae en bucle con
+            // DirectComposition (AMD VideoProcessorGetOutputExtension). Sin DirectComposition
+            // el GPU vive y la decodificación por hardware (AV1/VP9/4K) va bien.
+            #[cfg(target_os = "windows")]
             append_switch_if_missing(cmd, "disable-direct-composition");
 
-            // Menos procesos y menos trabajo de fondo (ver README, sección Rendimiento):
+            // Linux: decodificación de vídeo por hardware con VA-API (AMD/Intel) y ignorar
+            // la lista negra de drivers, para que un vídeo 4K gaste lo mínimo de CPU.
+            #[cfg(target_os = "linux")]
+            {
+                add_enabled_feature(cmd, "VaapiVideoDecodeLinuxGL");
+                add_enabled_feature(cmd, "VaapiIgnoreDriverChecks");
+                append_switch_if_missing(cmd, "ignore-gpu-blocklist");
+            }
+
+            // Menos procesos y menos trabajo de fondo:
             // - sin renderer "spare" ocioso,
-            // - servicio de audio dentro del proceso browser (un utility menos),
-            // - sin servicios de fondo de Google (actualizaciones de componentes, etc.).
+            // - servicio de audio dentro del proceso browser,
+            // - sin servicios de fondo de Google (componentes, sync, pings).
             add_disabled_feature(cmd, "SpareRendererForSitePerProcess");
             add_disabled_feature(cmd, "AudioServiceOutOfProcess");
             append_switch_if_missing(cmd, "disable-background-networking");
@@ -129,10 +95,7 @@ wrap_app! {
         }
 
         fn render_process_handler(&self) -> Option<RenderProcessHandler> {
-            let router = RENDER_ROUTER
-                .get_or_init(|| RendererSideRouter::new(MessageRouterConfig::default()))
-                .clone();
-            Some(JupiterRenderProcessHandler::new(router))
+            Some(JupiterRenderProcessHandler::new())
         }
     }
 }
@@ -146,7 +109,17 @@ fn append_switch_if_missing(cmd: &CommandLine, name: &str) {
 
 /// Añade una feature a `--disable-features` conservando las que ya trae CEF/Chromium.
 fn add_disabled_feature(cmd: &CommandLine, feature: &str) {
-    let name = CefString::from("disable-features");
+    add_feature(cmd, "disable-features", feature);
+}
+
+/// Añade una feature a `--enable-features` conservando las que ya trae CEF/Chromium.
+#[allow(dead_code)]
+fn add_enabled_feature(cmd: &CommandLine, feature: &str) {
+    add_feature(cmd, "enable-features", feature);
+}
+
+fn add_feature(cmd: &CommandLine, switch: &str, feature: &str) {
+    let name = CefString::from(switch);
     let existing = CefString::from(&cmd.switch_value(Some(&name))).to_string();
     if existing.split(',').any(|f| f == feature) {
         return;

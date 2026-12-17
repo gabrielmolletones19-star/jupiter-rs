@@ -10,10 +10,9 @@
 mod app;
 mod browser;
 mod client;
-mod router;
+mod native_ui;
 mod shields;
 mod state;
-mod ui_server;
 mod youtube;
 
 use cef::*;
