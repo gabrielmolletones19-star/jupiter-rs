@@ -1,6 +1,6 @@
 ﻿//! Interfaz nativa en Rust con widgets de CEF Views: barra de pestañas, botones de
-//! navegación, barra de direcciones y botón de Escudos. Sin renderer React, sin HTTP
-//! local y sin Message Router: los clics llaman directo a las funciones de `browser`.
+//! navegación, barra de direcciones y Escudos / Memory Saver. Sin renderer React, sin
+//! HTTP local y sin Message Router: los clics llaman directo a las funciones de `browser`.
 
 use cef::*;
 
@@ -15,6 +15,7 @@ const TEXT_DIM: u32 = 0xFF9AA3B2;
 const TEXT_ICON: u32 = 0xFFB9C0CF;
 const TEXT_ON: u32 = 0xFFCFC8FF;
 const TEXT_OFF: u32 = 0xFF7F8898;
+const TEXT_KEEP: u32 = 0xFFFFD28A;
 
 #[derive(Clone, Copy)]
 enum Action {
@@ -23,6 +24,8 @@ enum Action {
     Reload,
     NewTab,
     ToggleShields,
+    ToggleKeepAwake,
+    SleepActive,
     CloseTab(u32),
     ActivateTab(u32),
 }
@@ -131,6 +134,15 @@ pub fn build(window: &Window) {
     View::from(&address).set_background_color(BG_FIELD);
     address.apply_text_color(TEXT_ACTIVE, None);
 
+    let keep_btn = make_button(Action::ToggleKeepAwake, "★ Fijar", 78, 32, TEXT_ICON);
+    keep_btn.set_tooltip_text(Some(&CefString::from(
+        "Mantener despierta esta pestaña (Memory Saver no la duerme)",
+    )));
+    let sleep_btn = make_button(Action::SleepActive, "Dormir", 74, 32, TEXT_ICON);
+    sleep_btn.set_tooltip_text(Some(&CefString::from(
+        "Dormir ahora esta pestaña: se pagina a disco y libera su RAM (clic en la pestaña para despertarla)",
+    )));
+
     let shields_btn = make_button(Action::ToggleShields, "Escudos · 0", 104, 32, TEXT_ON);
     shields_btn
         .set_tooltip_text(Some(&CefString::from("Escudos: bloqueador de anuncios y rastreadores")));
@@ -140,6 +152,8 @@ pub fn build(window: &Window) {
         View::from(&forward_btn),
         View::from(&reload_btn),
         View::from(&address),
+        View::from(&keep_btn),
+        View::from(&sleep_btn),
         View::from(&shields_btn),
     ] {
         toolbar.add_child_view(Some(&mut child));
@@ -167,6 +181,8 @@ pub fn build(window: &Window) {
             back_btn,
             forward_btn,
             reload_btn,
+            keep_btn,
+            sleep_btn,
             shields_btn,
             plus_btn,
         });
@@ -192,6 +208,8 @@ fn on_action(action: Action) {
             shields.toggle();
             refresh_chrome();
         }
+        Action::ToggleKeepAwake => crate::browser::toggle_keep_awake_active(),
+        Action::SleepActive => crate::browser::sleep_active(),
         Action::CloseTab(id) => {
             crate::browser::close_tab(id);
             crate::browser::ensure_tab();
@@ -254,15 +272,22 @@ pub fn refresh_tabs() {
         }
         if let Some(btn) = &tab.title_btn {
             let active = active_id == Some(tab.id);
-            // Título con marca de activa para que se note cuál está seleccionada.
-            let shown = if active {
-                format!("● {}", label)
+            // ● activa · ○ despierta · ◌ dormida (paginada a disco) · ★ fijada (no dormir)
+            let (mark, color) = if tab.sleeping {
+                ("◌", TEXT_OFF)
+            } else if tab.keep_awake {
+                ("★", TEXT_KEEP)
+            } else if active {
+                ("●", TEXT_ACTIVE)
             } else {
-                format!("○ {}", label)
+                ("○", TEXT_DIM)
             };
+            let shown = format!("{mark} {label}");
             btn.set_text(Some(&CefString::from(shown.as_str())));
-            btn.set_enabled_text_colors(if active { TEXT_ACTIVE } else { TEXT_DIM });
-            let tip = if tab.url.is_empty() {
+            btn.set_enabled_text_colors(color);
+            let tip = if tab.sleeping {
+                format!("{label}\nEn pausa (paginada a disco) · clic para despertar")
+            } else if tab.url.is_empty() {
                 label
             } else {
                 format!("{label}\n{}", tab.url)
@@ -300,7 +325,7 @@ pub fn refresh_tabs() {
     }
 }
 
-/// Actualiza la barra de direcciones, los botones atrás/adelante y el contador de Escudos.
+/// Actualiza la barra de direcciones, botones atrás/adelante, Escudos y Memory Saver.
 pub fn refresh_chrome() {
     let st = state().lock().unwrap();
     let Some(ui) = st.ui.as_ref() else { return };
@@ -319,6 +344,16 @@ pub fn refresh_chrome() {
     };
     View::from(&ui.back_btn).set_enabled(back as i32);
     View::from(&ui.forward_btn).set_enabled(fwd as i32);
+
+    // Memory Saver: Fijar / Dormir solo tienen sentido con una pestaña activa despierta.
+    let has_active = active.is_some();
+    let awake = active.map(|t| t.view.is_some()).unwrap_or(false);
+    let keep = active.map(|t| t.keep_awake).unwrap_or(false);
+    View::from(&ui.keep_btn).set_enabled(if has_active { 1 } else { 0 });
+    View::from(&ui.sleep_btn).set_enabled(if awake { 1 } else { 0 });
+    ui.keep_btn
+        .set_text(Some(&CefString::from(if keep { "★ Fijada" } else { "★ Fijar" })));
+    ui.keep_btn.set_enabled_text_colors(if keep { TEXT_KEEP } else { TEXT_ICON });
 
     let count = st.shields.total_blocked();
     let enabled = st.shields.enabled();

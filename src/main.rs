@@ -10,6 +10,7 @@
 mod app;
 mod browser;
 mod client;
+mod config;
 mod native_ui;
 mod shields;
 mod state;

@@ -266,6 +266,13 @@ wrap_window_delegate! {
             crate::native_ui::build(window);
             window.show();
             open_tab(crate::state::START_URL.to_string(), true);
+            // Utilidad de desarrollo/benchmark: abrir pestanas de fondo extra.
+            // Ej.: JUPITER_OPEN_TABS="https://example.org|https://example.net"
+            if let Ok(extra) = std::env::var("JUPITER_OPEN_TABS") {
+                for u in extra.split('|').filter(|s| !s.trim().is_empty()) {
+                    open_tab(normalize_input(u.trim()), false);
+                }
+            }
         }
 
         fn on_window_destroyed(&self, _window: Option<&mut Window>) {

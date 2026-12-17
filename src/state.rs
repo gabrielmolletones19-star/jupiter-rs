@@ -4,7 +4,9 @@
 use cef::*;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
+use std::time::Instant;
 
+use crate::config::Config;
 use crate::shields::Shields;
 
 pub const START_URL: &str = "https://example.com/";
@@ -29,6 +31,11 @@ pub struct Tab {
     pub loading: bool,
     pub title_btn: Option<LabelButton>,
     pub close_btn: Option<LabelButton>,
+    /// Dormida = su vista/navegador se destruyó y su página está en disco.
+    pub sleeping: bool,
+    /// El usuario pidió que esta pestaña no se duerma automáticamente.
+    pub keep_awake: bool,
+    pub last_active: Instant,
 }
 
 /// Controles nativos de CEF Views que forman la interfaz (sin React ni renderer propio).
@@ -40,6 +47,8 @@ pub struct NativeUi {
     pub back_btn: LabelButton,
     pub forward_btn: LabelButton,
     pub reload_btn: LabelButton,
+    pub keep_btn: LabelButton,
+    pub sleep_btn: LabelButton,
     pub shields_btn: LabelButton,
     pub plus_btn: LabelButton,
 }
@@ -55,10 +64,11 @@ pub struct AppState {
     pub browser_to_tab: HashMap<i32, u32>,
     pub shields: Arc<Shields>,
     pub ui: Option<NativeUi>,
+    pub config: Config,
 }
 
 impl AppState {
-    pub fn new(shields: Arc<Shields>) -> Self {
+    pub fn new(shields: Arc<Shields>, config: Config) -> Self {
         Self {
             window: None,
             layout: None,
@@ -71,6 +81,7 @@ impl AppState {
             browser_to_tab: HashMap::new(),
             shields,
             ui: None,
+            config,
         }
     }
 

@@ -23,6 +23,22 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   de `ytInitialPlayerResponse`, `ytInitialData`, `JSON.parse` y `fetch` de `/youtubei/v1/*`, y
   oculta huecos de anuncios con CSS. Probado A/B: sin script salía anuncio de 60 s
   (`adPlacements=1`); con script `adPlacements=0` y el vídeo arranca directo.
+- **Memory Saver configurable + paginación de pestañas a disco** (`src/browser.rs`, `src/config.rs`):
+  - Las pestañas inactivas se **duermen** pasado un tiempo configurable: se escribe su página
+    (título + URL) en `%LOCALAPPDATA%\JupiterRust\paging\tab-<id>.page`, se quita su `BrowserView`
+    y se destruye su proceso renderer; la RAM se libera. Al hacer clic en la pestaña se lee la
+    página de disco y se recrea el navegador ("despertar").
+  - Marcas en la barra: `●` activa, `○` despierta, `◌` dormida (paginada), `★` fijada (no dormir).
+  - Botón **★ Fijar / ★ Fijada**: el usuario elige qué pestaña no se duerme nunca. Botón
+    **Dormir**: duerme la pestaña activa al momento. Si se duerme la activa, pasa a otra despierta.
+  - Configuración editable en `%LOCALAPPDATA%\JupiterRust\config.txt`:
+    `memory_saver=1`, `sleep_after_secs=300` (0 = nunca). Se relee al arrancar.
+  - Equivalente real a la "paginación de Windows": no se puede volcar a disco el heap vivo de un
+    renderer de Chromium, así que se guarda el estado mínimo de la pestaña y se mata el proceso
+    (hibernación, como Chrome Memory Saver). Pendiente: serializar historial atrás/adelante y
+    formularios, y detectar audio sonando para no dormir pestañas que reproducen.
+  - Medido: 3 pestañas despiertas = 7 procesos / ~421 MB → con las 2 de fondo dormidas = 5
+    procesos / ~339 MB (la RAM de cada pestaña despierta desaparece; el archivo de página pesa 36 B).
 - **Rendimiento** (`src/app.rs`, switches aplicados en `on_before_command_line_processing`):
   - Windows: `--disable-direct-composition` (workaround del crash del proceso GPU de Chromium 158
     en la GPU AMD de esta PC; con el flag el GPU vive y decodifica por hardware).
@@ -114,6 +130,7 @@ jupiter-rs/
 │  ├─ client.rs            handlers/delegados CEF: pestaña, adblock, ventana
 │  ├─ shields.rs           motor adblock-rust, lista integrada, descarga/caché de listas
 │  ├─ youtube.rs           script de bloqueo de anuncios de YouTube
+│  ├─ config.rs            config.txt (Memory Saver) y páginas a disco de pestañas dormidas
 │  └─ state.rs             AppState, handles de la UI nativa, normalización de URLs
 ```
 
@@ -137,7 +154,9 @@ jupiter-rs/
 
 ## Qué falta (siguientes fases)
 
-- **Dormir pestañas de fondo** (Memory Saver propio) y medir con muchas pestañas.
+- **Memory Saver v2**: restaurar historial atrás/adelante al despertar, no dormir pestañas con
+  audio/reproducción activa (AudioHandler), páginas comprimidas, política por sitio en config,
+  indicador de cuántas pestañas están paginadas y cuánta RAM se liberó.
 - **Investigación CPU/GPU en vídeo 4K** (Windows vs Linux/VA-API) y comparativa formal contra
   Firefox/Chromium/Electron Jupiter.
 - **Track experimental Servo/Verso** (o fork Firefox como experimento separado, fuera del shell
