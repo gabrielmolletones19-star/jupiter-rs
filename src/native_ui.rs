@@ -4,6 +4,7 @@
 
 use cef::*;
 
+use crate::icons::{self, Icon};
 use crate::state::{state, NativeUi, Tab};
 
 const BG_WINDOW: u32 = 0xFF0F1117;
@@ -16,6 +17,10 @@ const TEXT_ICON: u32 = 0xFFB9C0CF;
 const TEXT_ON: u32 = 0xFFCFC8FF;
 const TEXT_OFF: u32 = 0xFF7F8898;
 const TEXT_KEEP: u32 = 0xFFFFD28A;
+const RGB_ICON: [u8; 3] = [0xB9, 0xC0, 0xCF];
+const RGB_DIM: [u8; 3] = [0x9A, 0xA3, 0xB2];
+const RGB_OFF: [u8; 3] = [0x7F, 0x88, 0x98];
+const RGB_KEEP: [u8; 3] = [0xFF, 0xD2, 0x8A];
 
 #[derive(Clone, Copy)]
 enum Action {
@@ -87,6 +92,55 @@ fn make_button(action: Action, text: &str, width: i32, height: i32, color: u32) 
     btn
 }
 
+fn apply_icon(btn: &LabelButton, icon: Icon, rgb: [u8; 3]) {
+    let pix = icons::pixels(icon, rgb);
+    if let Some(mut img) = image_create() {
+        img.add_bitmap(
+            1.0,
+            icons::ICON as i32,
+            icons::ICON as i32,
+            ColorType::RGBA_8888,
+            AlphaType::PREMULTIPLIED,
+            Some(&pix),
+        );
+        btn.set_image(ButtonState::NORMAL, Some(&mut img));
+        btn.set_image(ButtonState::HOVERED, Some(&mut img));
+        btn.set_image(ButtonState::PRESSED, Some(&mut img));
+    }
+}
+
+fn make_icon_button(
+    action: Action,
+    icon: Icon,
+    rgb: [u8; 3],
+    dim: Option<[u8; 3]>,
+    width: i32,
+    height: i32,
+) -> LabelButton {
+    let mut delegate = ActionButton::new(action);
+    let btn = label_button_create(Some(&mut delegate), Some(&CefString::from("")))
+        .expect("label_button_create");
+    btn.set_minimum_size(Some(&Size { width, height }));
+    btn.set_maximum_size(Some(&Size { width, height }));
+    btn.set_ink_drop_enabled(0);
+    apply_icon(&btn, icon, rgb);
+    if let Some(dim) = dim {
+        let pix = icons::pixels(icon, dim);
+        if let Some(mut img) = image_create() {
+            img.add_bitmap(
+                1.0,
+                icons::ICON as i32,
+                icons::ICON as i32,
+                ColorType::RGBA_8888,
+                AlphaType::PREMULTIPLIED,
+                Some(&pix),
+            );
+            btn.set_image(ButtonState::DISABLED, Some(&mut img));
+        }
+    }
+    btn
+}
+
 /// Construye la interfaz nativa dentro de la ventana (llamado desde `on_window_created`).
 pub fn build(window: &Window) {
     // ---- Barra de pestañas (40 px) ----
@@ -101,7 +155,7 @@ pub fn build(window: &Window) {
         ..Default::default()
     }));
 
-    let plus_btn = make_button(Action::NewTab, "+", 28, 28, TEXT_ICON);
+    let plus_btn = make_icon_button(Action::NewTab, Icon::Plus, RGB_ICON, None, 28, 28);
     plus_btn.set_tooltip_text(Some(&CefString::from("Nueva pestaña")));
     {
         let mut v = View::from(&plus_btn);
@@ -120,11 +174,12 @@ pub fn build(window: &Window) {
         ..Default::default()
     }));
 
-    let back_btn = make_button(Action::Back, "←", 32, 32, TEXT_ICON);
+    let back_btn = make_icon_button(Action::Back, Icon::Back, RGB_ICON, Some(RGB_OFF), 32, 32);
     back_btn.set_tooltip_text(Some(&CefString::from("Atrás")));
-    let forward_btn = make_button(Action::Forward, "→", 32, 32, TEXT_ICON);
+    let forward_btn =
+        make_icon_button(Action::Forward, Icon::Forward, RGB_ICON, Some(RGB_OFF), 32, 32);
     forward_btn.set_tooltip_text(Some(&CefString::from("Adelante")));
-    let reload_btn = make_button(Action::Reload, "⟳", 32, 32, TEXT_ICON);
+    let reload_btn = make_icon_button(Action::Reload, Icon::Reload, RGB_ICON, None, 32, 32);
     reload_btn.set_tooltip_text(Some(&CefString::from("Recargar")));
 
     let mut addr_delegate = AddressDelegate::new();
@@ -134,11 +189,11 @@ pub fn build(window: &Window) {
     View::from(&address).set_background_color(BG_FIELD);
     address.apply_text_color(TEXT_ACTIVE, None);
 
-    let keep_btn = make_button(Action::ToggleKeepAwake, "★ Fijar", 78, 32, TEXT_ICON);
+    let keep_btn = make_icon_button(Action::ToggleKeepAwake, Icon::Star, RGB_ICON, None, 32, 32);
     keep_btn.set_tooltip_text(Some(&CefString::from(
         "Mantener despierta esta pestaña (Memory Saver no la duerme)",
     )));
-    let sleep_btn = make_button(Action::SleepActive, "Dormir", 74, 32, TEXT_ICON);
+    let sleep_btn = make_icon_button(Action::SleepActive, Icon::Moon, RGB_ICON, None, 32, 32);
     sleep_btn.set_tooltip_text(Some(&CefString::from(
         "Dormir ahora esta pestaña: se pagina a disco y libera su RAM (clic en la pestaña para despertarla)",
     )));
@@ -201,7 +256,7 @@ fn on_action(action: Action) {
         Action::Forward => crate::browser::active_forward(),
         Action::Reload => crate::browser::active_reload(),
         Action::NewTab => {
-            crate::browser::open_tab("about:blank".to_string(), true);
+            crate::browser::open_tab(crate::state::new_tab_url(), true);
         }
         Action::ToggleShields => {
             let shields = state().lock().unwrap().shields.clone();
@@ -235,7 +290,12 @@ fn truncate(s: &str, max: usize) -> String {
 
 fn tab_label(tab: &Tab) -> String {
     let title = tab.title.trim();
-    if tab.url.is_empty() || tab.url == "about:blank" || title.is_empty() || title == "about:blank" {
+    if tab.url.is_empty()
+        || tab.url == "about:blank"
+        || crate::state::is_new_tab_url(&tab.url)
+        || title.is_empty()
+        || title == "about:blank"
+    {
         "Nueva pestaña".to_string()
     } else {
         truncate(title, 24)
@@ -261,14 +321,8 @@ pub fn refresh_tabs() {
             }
         }
         if tab.close_btn.is_none() {
-            let mut d = ActionButton::new(Action::CloseTab(tab.id));
-            if let Some(btn) = label_button_create(Some(&mut d), Some(&CefString::from("×"))) {
-                btn.set_minimum_size(Some(&Size { width: 22, height: 28 }));
-                btn.set_maximum_size(Some(&Size { width: 22, height: 28 }));
-                btn.set_ink_drop_enabled(0);
-                btn.set_enabled_text_colors(TEXT_DIM);
-                tab.close_btn = Some(btn);
-            }
+            let btn = make_icon_button(Action::CloseTab(tab.id), Icon::Close, RGB_DIM, None, 22, 28);
+            tab.close_btn = Some(btn);
         }
         if let Some(btn) = &tab.title_btn {
             let active = active_id == Some(tab.id);
@@ -332,7 +386,7 @@ pub fn refresh_chrome() {
     let active = st.active_tab();
     let url = active
         .map(|t| t.url.as_str())
-        .filter(|u| !u.is_empty() && *u != "about:blank")
+        .filter(|u| !u.is_empty() && *u != "about:blank" && !crate::state::is_new_tab_url(u))
         .unwrap_or("");
     let current = CefString::from(&ui.address.text()).to_string();
     if current != url {
@@ -351,9 +405,7 @@ pub fn refresh_chrome() {
     let keep = active.map(|t| t.keep_awake).unwrap_or(false);
     View::from(&ui.keep_btn).set_enabled(if has_active { 1 } else { 0 });
     View::from(&ui.sleep_btn).set_enabled(if awake { 1 } else { 0 });
-    ui.keep_btn
-        .set_text(Some(&CefString::from(if keep { "★ Fijada" } else { "★ Fijar" })));
-    ui.keep_btn.set_enabled_text_colors(if keep { TEXT_KEEP } else { TEXT_ICON });
+    apply_icon(&ui.keep_btn, Icon::Star, if keep { RGB_KEEP } else { RGB_ICON });
 
     let count = st.shields.total_blocked();
     let enabled = st.shields.enabled();

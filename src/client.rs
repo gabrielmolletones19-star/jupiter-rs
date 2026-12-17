@@ -265,7 +265,7 @@ wrap_window_delegate! {
 
             crate::native_ui::build(window);
             window.show();
-            open_tab(crate::state::START_URL.to_string(), true);
+            open_tab(crate::state::new_tab_url(), true);
             // Utilidad de desarrollo/benchmark: abrir pestanas de fondo extra.
             // Ej.: JUPITER_OPEN_TABS="https://example.org|https://example.net"
             if let Ok(extra) = std::env::var("JUPITER_OPEN_TABS") {

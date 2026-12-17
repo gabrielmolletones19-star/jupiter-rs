@@ -9,7 +9,7 @@ use crate::client::{MainWindowDelegate, TabBrowserViewDelegate, TabClient};
 use crate::config;
 use crate::native_ui;
 use crate::shields::Shields;
-use crate::state::{state, AppState, Tab, START_URL};
+use crate::state::{state, AppState, Tab};
 
 /// Se llama una sola vez cuando CEF ya inicializó el contexto (hilo UI).
 pub fn init() {
@@ -404,7 +404,7 @@ pub fn close_all_browsers() {
 pub fn ensure_tab() {
     let empty = state().lock().unwrap().tabs.is_empty();
     if empty {
-        open_tab(START_URL.to_string(), true);
+        open_tab(crate::state::new_tab_url(), true);
     }
 }
 
@@ -510,6 +510,19 @@ pub fn update_tab_title(tab_id: u32, title: String) {
 
 pub fn update_tab_url(tab_id: u32, url: String) {
     if url.is_empty() {
+        return;
+    }
+    if crate::state::is_new_tab_url(&url) {
+        let is_active = {
+            let mut st = state().lock().unwrap();
+            if let Some(idx) = st.tab_index(tab_id) {
+                st.tabs[idx].url.clear();
+            }
+            st.active_id == Some(tab_id)
+        };
+        if is_active {
+            native_ui::refresh_chrome();
+        }
         return;
     }
     let is_active = {
