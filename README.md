@@ -25,9 +25,12 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   (`adPlacements=1`); con script `adPlacements=0` y el vídeo arranca directo.
 - **Memory Saver configurable + paginación de pestañas a disco** (`src/browser.rs`, `src/config.rs`):
   - Las pestañas inactivas se **duermen** pasado un tiempo configurable: se escribe su página
-    (título + URL) en `%LOCALAPPDATA%\JupiterRust\paging\tab-<id>.page`, se quita su `BrowserView`
-    y se destruye su proceso renderer; la RAM se libera. Al hacer clic en la pestaña se lee la
-    página de disco y se recrea el navegador ("despertar").
+    (título + URL + historial de navegación) en `%LOCALAPPDATA%\JupiterRust\paging\tab-<id>.page`,
+    se quita su `BrowserView` y se destruye su proceso renderer; la RAM se libera. Al hacer clic en
+    la pestaña se lee la página de disco y se recrea el navegador ("despertar").
+  - **Atrás/adelante propios**: el historial se guarda por pestaña en Rust y viaja en el archivo de
+    página, así que al despertar una pestaña dormida se puede seguir navegando hacia atrás/adelante
+    (probado: example.com → example.org → Dormir → despertar → Atrás vuelve a example.com).
   - Marcas en la barra: `●` activa, `○` despierta, `◌` dormida (paginada), `★` fijada (no dormir).
   - Botón **★ Fijar / ★ Fijada**: el usuario elige qué pestaña no se duerme nunca. Botón
     **Dormir**: duerme la pestaña activa al momento. Si se duerme la activa, pasa a otra despierta.
@@ -38,7 +41,8 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
     (hibernación, como Chrome Memory Saver). Pendiente: serializar historial atrás/adelante y
     formularios, y detectar audio sonando para no dormir pestañas que reproducen.
   - Medido: 3 pestañas despiertas = 7 procesos / ~421 MB → con las 2 de fondo dormidas = 5
-    procesos / ~339 MB (la RAM de cada pestaña despierta desaparece; el archivo de página pesa 36 B).
+    procesos / ~339 MB (la RAM de cada pestaña despierta desaparece; el archivo de página pesa
+    unos pocos bytes: título + URL + historial).
 - **Rendimiento** (`src/app.rs`, switches aplicados en `on_before_command_line_processing`):
   - Windows: `--disable-direct-composition` (workaround del crash del proceso GPU de Chromium 158
     en la GPU AMD de esta PC; con el flag el GPU vive y decodifica por hardware).
@@ -154,9 +158,9 @@ jupiter-rs/
 
 ## Qué falta (siguientes fases)
 
-- **Memory Saver v2**: restaurar historial atrás/adelante al despertar, no dormir pestañas con
-  audio/reproducción activa (AudioHandler), páginas comprimidas, política por sitio en config,
-  indicador de cuántas pestañas están paginadas y cuánta RAM se liberó.
+- **Memory Saver v2**: no dormir pestañas con audio/reproducción activa (AudioHandler), páginas
+  comprimidas / archivo único de paginación, política por sitio en config, dormir bajo presión de
+  memoria (LRU), indicador de cuántas pestañas están paginadas y cuánta RAM se liberó.
 - **Investigación CPU/GPU en vídeo 4K** (Windows vs Linux/VA-API) y comparativa formal contra
   Firefox/Chromium/Electron Jupiter.
 - **Track experimental Servo/Verso** (o fork Firefox como experimento separado, fuera del shell

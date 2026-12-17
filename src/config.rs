@@ -82,20 +82,38 @@ pub fn page_file(tab_id: u32) -> PathBuf {
     paging_dir().join(format!("tab-{tab_id}.page"))
 }
 
-/// Escribe la página de una pestaña dormida (título + URL).
-pub fn write_page(tab_id: u32, title: &str, url: &str) -> std::io::Result<()> {
+/// Escribe la página de una pestaña dormida: título, URL actual, índice del historial
+/// y la pila de URLs visitadas (para que atrás/adelante sobrevivan a dormir la pestaña).
+pub fn write_page(
+    tab_id: u32,
+    title: &str,
+    url: &str,
+    history: &[String],
+    history_idx: usize,
+) -> std::io::Result<()> {
     std::fs::create_dir_all(paging_dir())?;
     let clean = |s: &str| s.replace(['\n', '\r'], " ");
-    std::fs::write(page_file(tab_id), format!("{}\n{}\n", clean(title), clean(url)))
+    let mut text = format!("{}\n{}\n{}\n", clean(title), clean(url), history_idx);
+    for h in history {
+        text.push_str(&clean(h));
+        text.push('\n');
+    }
+    std::fs::write(page_file(tab_id), text)
 }
 
 /// Lee la página paginada de una pestaña dormida.
-pub fn read_page(tab_id: u32) -> Option<(String, String)> {
+pub fn read_page(tab_id: u32) -> Option<(String, String, Vec<String>, usize)> {
     let text = std::fs::read_to_string(page_file(tab_id)).ok()?;
     let mut lines = text.lines();
     let title = lines.next().unwrap_or("").to_string();
     let url = lines.next().unwrap_or("").to_string();
-    Some((title, url))
+    let idx_line = lines.next().unwrap_or("");
+    let history: Vec<String> = lines
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| l.to_string())
+        .collect();
+    let history_idx = idx_line.parse::<usize>().unwrap_or(0);
+    Some((title, url, history, history_idx))
 }
 
 pub fn remove_page(tab_id: u32) {

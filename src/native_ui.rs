@@ -338,9 +338,9 @@ pub fn refresh_chrome() {
     if current != url {
         ui.address.set_text(Some(&CefString::from(url)));
     }
-    let (back, fwd) = match active.and_then(|t| t.browser.as_ref()) {
-        Some(b) => (b.can_go_back() != 0, b.can_go_forward() != 0),
-        None => (false, false),
+    let (back, fwd) = match active {
+        Some(t) if t.view.is_some() => (t.history_idx > 0, t.history_idx + 1 < t.history.len()),
+        _ => (false, false),
     };
     View::from(&ui.back_btn).set_enabled(back as i32);
     View::from(&ui.forward_btn).set_enabled(fwd as i32);

@@ -36,6 +36,9 @@ pub struct Tab {
     /// El usuario pidió que esta pestaña no se duerma automáticamente.
     pub keep_awake: bool,
     pub last_active: Instant,
+    /// Historial de navegación (URLs) para atrás/adelante; sobrevive a dormir la pestaña.
+    pub history: Vec<String>,
+    pub history_idx: usize,
 }
 
 /// Controles nativos de CEF Views que forman la interfaz (sin React ni renderer propio).

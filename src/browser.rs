@@ -101,6 +101,8 @@ pub fn open_tab(url: String, activate: bool) -> u32 {
             sleeping: false,
             keep_awake: false,
             last_active: Instant::now(),
+            history: Vec::new(),
+            history_idx: 0,
         });
         id
     };
@@ -174,18 +176,31 @@ pub fn activate_tab(id: u32) {
 
 /// Despierta una pestaña dormida leyendo su página de disco y recreando su navegador.
 fn wake_tab(id: u32) {
-    let (title, url) = match config::read_page(id) {
-        Some((t, u)) => (t, u),
+    let (title, url, mut history, hist_idx) = match config::read_page(id) {
+        Some((t, u, h, i)) => (t, u, h, i),
         None => {
             let st = state().lock().unwrap();
             match st.tab_index(id) {
-                Some(i) => (st.tabs[i].title.clone(), st.tabs[i].url.clone()),
+                Some(i) => (
+                    st.tabs[i].title.clone(),
+                    st.tabs[i].url.clone(),
+                    st.tabs[i].history.clone(),
+                    st.tabs[i].history_idx,
+                ),
                 None => return,
             }
         }
     };
     config::remove_page(id);
     let url = if url.is_empty() { "about:blank".to_string() } else { url };
+    if history.is_empty() && !url.is_empty() {
+        history = vec![url.clone()];
+    }
+    let history_idx = if history.is_empty() {
+        0
+    } else {
+        hist_idx.min(history.len() - 1)
+    };
     {
         let mut st = state().lock().unwrap();
         if let Some(i) = st.tab_index(id) {
@@ -194,6 +209,8 @@ fn wake_tab(id: u32) {
             if !title.trim().is_empty() {
                 st.tabs[i].title = title;
             }
+            st.tabs[i].history = history;
+            st.tabs[i].history_idx = history_idx;
             st.tabs[i].last_active = Instant::now();
         }
     }
@@ -212,7 +229,11 @@ pub fn sleep_tab(id: u32) {
         if st.tabs[idx].view.is_none() {
             return; // ya dormida
         }
-        let _ = config::write_page(id, &st.tabs[idx].title, &st.tabs[idx].url);
+        let page = {
+            let tab = &st.tabs[idx];
+            (tab.title.clone(), tab.url.clone(), tab.history.clone(), tab.history_idx)
+        };
+        let _ = config::write_page(id, &page.0, &page.1, &page.2, page.3);
         st.tabs[idx].sleeping = true;
         st.tabs[idx].loading = false;
         let was_active = st.active_id == Some(id);
@@ -412,15 +433,44 @@ pub fn navigate_from_input(text: &str) {
     }
 }
 
+/// Atrás/adelante con nuestro propio historial por pestaña (así sobrevive al Memory Saver).
 pub fn active_back() {
-    if let Some(browser) = active_browser() {
-        browser.go_back();
+    let target = {
+        let mut st = state().lock().unwrap();
+        let Some(id) = st.active_id else { return };
+        let Some(i) = st.tab_index(id) else { return };
+        let tab = &mut st.tabs[i];
+        if tab.view.is_none() || tab.history_idx == 0 {
+            None
+        } else {
+            tab.history_idx -= 1;
+            Some(tab.history[tab.history_idx].clone())
+        }
+    };
+    if let Some(url) = target {
+        navigate_active(&url);
+    } else {
+        native_ui::refresh_chrome();
     }
 }
 
 pub fn active_forward() {
-    if let Some(browser) = active_browser() {
-        browser.go_forward();
+    let target = {
+        let mut st = state().lock().unwrap();
+        let Some(id) = st.active_id else { return };
+        let Some(i) = st.tab_index(id) else { return };
+        let tab = &mut st.tabs[i];
+        if tab.view.is_none() || tab.history_idx + 1 >= tab.history.len() {
+            None
+        } else {
+            tab.history_idx += 1;
+            Some(tab.history[tab.history_idx].clone())
+        }
+    };
+    if let Some(url) = target {
+        navigate_active(&url);
+    } else {
+        native_ui::refresh_chrome();
     }
 }
 
@@ -459,10 +509,38 @@ pub fn update_tab_title(tab_id: u32, title: String) {
 }
 
 pub fn update_tab_url(tab_id: u32, url: String) {
+    if url.is_empty() {
+        return;
+    }
     let is_active = {
         let mut st = state().lock().unwrap();
         if let Some(idx) = st.tab_index(tab_id) {
-            st.tabs[idx].url = url;
+            let tab = &mut st.tabs[idx];
+            tab.url = url.clone();
+            if tab.history.is_empty() {
+                tab.history.push(url);
+                tab.history_idx = 0;
+            } else {
+                let cur = tab.history.get(tab.history_idx).cloned();
+                if cur.as_deref() != Some(url.as_str()) {
+                    if tab.history_idx > 0
+                        && tab.history.get(tab.history_idx - 1).map(|s| s.as_str()) == Some(url.as_str())
+                    {
+                        // Navegación hacia atrás (nuestra o del propio navegador).
+                        tab.history_idx -= 1;
+                    } else if tab.history_idx + 1 < tab.history.len()
+                        && tab.history[tab.history_idx + 1] == url
+                    {
+                        // Navegación hacia adelante.
+                        tab.history_idx += 1;
+                    } else {
+                        // Navegación nueva: descartar el futuro y apilar.
+                        tab.history.truncate(tab.history_idx + 1);
+                        tab.history.push(url);
+                        tab.history_idx = tab.history.len() - 1;
+                    }
+                }
+            }
         }
         st.active_id == Some(tab_id)
     };
