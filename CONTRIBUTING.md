@@ -1,0 +1,99 @@
+# Contrato de trabajo del equipo — Jupiter Rust
+
+Repositorio público: https://github.com/gabrielmolletones19-star/jupiter-rs
+Objetivo común: un navegador **completo y real** escrito en Rust (shell + lógica) usando CEF/Chromium
+como motor, **Windows y Linux**, con foco obsesivo en **RAM, CPU y GPU**, buena experiencia de
+usuario, adblock incluido y código mantenible por varias personas.
+
+> Este archivo es el trato entre nosotros. Si algo no está claro, se discute en un issue, se acuerda
+> y se actualiza este documento. Todos los cambios a las reglas van por PR.
+
+## 1. Quién hace qué (dueños por área)
+
+Cada área tiene un **dueño** (quien responde y revisa) y un **archivo de referencia**. Si algo falla,
+se pregunta primero al dueño del área; si no está disponible, se abre un issue con la etiqueta del
+área. Al tomar una tarea, el dueño actual se actualiza en esta tabla con un PR.
+
+| Área | Archivos principales | Dueño | A quién preguntar |
+|---|---|---|---|
+| Núcleo: ventana, pestañas, navegación, cierre | `src/browser.rs`, `src/client.rs`, `src/main.rs`, `src/app.rs` | Gabriel (`@gabrielmolletones19-star`) | Gabriel |
+| Interfaz nativa Rust (CEF Views) e iconos | `src/native_ui.rs`, `src/icons.rs`, `src/state.rs` | Gabriel | Gabriel |
+| Escudos / adblock / bloqueo YouTube | `src/shields.rs`, `src/youtube.rs`, `resources/filters.txt` | Gabriel | Gabriel |
+| Memory Saver / paginación a disco / config | `src/browser.rs`, `src/config.rs`, `src/state.rs` | Gabriel | Gabriel |
+| Build Windows (MSVC + CMake + Ninja) | `scripts/build.cmd` | Gabriel | Gabriel |
+| Build Linux, VA-API, medición CPU/GPU en Linux | `scripts/build.sh`, flags Linux en `src/app.rs` | **Yeison** (usuario GitHub pendiente) | Yeison |
+| Funciones por asignar (extensiones, updater, historial/marcadores, ajustes…) | según fase en `docs/MAPA.md` | por definir | Gabriel por ahora |
+| Documentación y roadmap | `docs/MAPA.md`, `README.md`, `CONTRIBUTING.md` | Gabriel (todos proponen con PR) | Gabriel |
+
+- **Gabriel** (`@gabrielmolletones19-star`): mantiene `master`, integra PRs y decide prioridades. Trabaja en Windows y Linux.
+- **Tarek** (`@tbarreto`): colaborador con permiso de escritura; irá tomando áreas de la tabla (avisar cuál para anotarlo).
+- **Yeison**: Linux + rendimiento/VA-API + benchmarking; cuando nos pase su usuario de GitHub se le invita y se anota arriba.
+
+## 2. Reglas de oro del proyecto (no negociables)
+
+1. **La barra del navegador es nativa en Rust** (`native_ui.rs` + widgets CEF Views). No se vuelve a
+   meter un renderer web fijo solo para pestañas/barra. Las páginas internas ricas (ajustes, inicio,
+   historial, paleta…) se renderizan bajo demanda en una pestaña y se liberan al cerrarla.
+2. **Cada feature nueva se mide** (RAM, procesos y, si aplica, CPU/GPU) antes de entrar. Si empeora
+   de forma injustificada, no entra. Los números se anotan en `docs/MAPA.md`.
+3. **Nada de binarios/secretos** en el repo (tokens, contraseñas, claves). CEF se descarga solo al
+   compilar.
+4. **`master` siempre compila** en Windows y Linux (si no pudiste probar un SO, dilo en el PR).
+5. **Las cosas de CEF que duelen se documentan** en el README (sección de fallos de CEF/cef-rs) al
+   descubrirlas, para que no vuelvan a morder a otro.
+6. **Nada se borra sin avisar** si es de otra área; primero issue/aviso al dueño.
+
+## 3. Cómo se trabaja (git, issues, PRs)
+
+1. **Pull antes de tocar**: `git pull --rebase origin master`.
+2. **Una rama por tarea**: `feat/<tema>-<tu-nombre>` o `fix/<tema>-<tu-nombre>` (ej. `feat/atajos-tarek`).
+3. **Commits chicos y seguidos**, en español e imperativo: `Añade atajos Ctrl+T/W/L en páginas`.
+   No mezcles refactors grandes con features en el mismo PR.
+4. **Push a tu rama** y **Pull Request** a `master` (excepto cambios triviales de docs del propio
+   dueño). El PR debe decir:
+   - Qué hace y por qué; qué archivos toca (dueño del área).
+   - Cómo se probó (pasos manuales y SO).
+   - Medición antes/después si toca rendimiento (comandos en el README).
+5. **Issues** para bugs, ideas y tareas pendientes: usa `docs/MAPA.md` para ver qué falta y abre un
+   issue con etiqueta del área (`core`, `ui`, `escudos`, `memory-saver`, `linux`, `docs`, `benchmark`).
+   Un bug debe traer: qué pasó, pasos para reproducir, SO, y si es de rendimiento los números.
+6. **Al terminar una tarea**, actualiza `docs/MAPA.md` (estado ✅/🟡/⬜ y mediciones) y el README si
+   cambia el comportamiento o la config. **Definición de terminado**: compila, probado, documentado,
+   medido (si aplica), sin warnings nuevos sin justificar.
+
+## 4. Si algo falla, ¿a quién le pregunto?
+
+1. Mira `docs/MAPA.md` y esta tabla de dueños.
+2. Si el fallo es de **Linux/VA-API/rendimiento de vídeo** → Yeison (o issue `linux`).
+3. **Ventana, pestañas, UI nativa, Escudos, Memory Saver, build Windows** → Gabriel.
+4. **Área asignada a Tarek** (cuando elija) → Tarek (`@tbarreto`).
+5. Si no se sabe de quién es: abre issue describiendo el fallo con pasos y SO; el dueño lo reclama.
+   No arregles código de otra área sin avisar en el issue/PR.
+
+## 5. Convenciones técnicas
+
+- Rust edición 2024; comentarios y documentación en español; módulos con un `//!` arriba explicando
+  qué hacen.
+- Switches de rendimiento/GPU: `src/app.rs` (`on_before_command_line_processing`). Cualquier switch
+  nuevo se justifica con medición.
+- Bloqueo por red: `src/shields.rs` (`adblock-rust`). Inyecciones JS a páginas: `src/youtube.rs`
+  (documentar si se añade otra).
+- Estado y UI nativa: todo lo compartido vive en `src/state.rs` (`AppState`); la UI nunca se toca
+  desde hilos que no sean el hilo UI de CEF (`post_task(ThreadId::UI, ...)` para el ticker).
+- El historial atrás/adelante es propio (Rust) para sobrevivir a dormir pestañas; no volver a
+  depender de `browser.go_back()`.
+- Páginas de pestañas dormidas: `%LOCALAPPDATA%\JupiterRust\paging\tab-<id>.page` (formato: título,
+  URL, índice de historial, URLs del historial). No cambiar el formato sin actualizar `config.rs` y
+  avisar.
+- Config de usuario: `%LOCALAPPDATA%\JupiterRust\config.txt` (`memory_saver`, `sleep_after_secs`).
+
+## 6. Cómo medir (resumen; detalle en README)
+
+- **RAM/procesos**: `Get-Process -Name jupiter-rs | Measure-Object WorkingSet64 -Sum` y
+  `Get-CimInstance Win32_Process -Filter "Name='jupiter-rs.exe'"` (ver tipos: browser, gpu-process,
+  renderer, utility).
+- **CPU**: delta de la propiedad `CPU` de todos los procesos `jupiter-rs` en 10 s con el mismo vídeo
+  y calidad forzada (4K) vs Firefox/Chromium; ojo: el % del Administrador de tareas es sobre todos
+  los hilos (1 % de 12 hilos = 0,12 de un núcleo).
+- **Vídeo**: `video.getVideoPlaybackQuality()` (frames perdidos) y `movie_player.getStatsForNerds()`
+  (códec/resolución). Todo lo medido se anota en `docs/MAPA.md`.

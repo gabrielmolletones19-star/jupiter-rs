@@ -1,0 +1,13 @@
+# Dueños de revisión (mantener sincronizado con CONTRIBUTING.md y docs/MAPA.md)
+* @gabrielmolletones19-star
+/src/app.rs @gabrielmolletones19-star
+/src/browser.rs @gabrielmolletones19-star
+/src/client.rs @gabrielmolletones19-star
+/src/native_ui.rs @gabrielmolletones19-star
+/src/icons.rs @gabrielmolletones19-star
+/src/shields.rs @gabrielmolletones19-star
+/src/youtube.rs @gabrielmolletones19-star
+/src/config.rs @gabrielmolletones19-star
+/src/state.rs @gabrielmolletones19-star
+/scripts/build.sh @gabrielmolletones19-star @tbarreto
+/docs @gabrielmolletones19-star @tbarreto
