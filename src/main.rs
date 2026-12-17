@@ -11,6 +11,7 @@ mod app;
 mod browser;
 mod client;
 mod config;
+mod icons;
 mod native_ui;
 mod shields;
 mod state;

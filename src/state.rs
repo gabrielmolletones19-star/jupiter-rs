@@ -12,6 +12,51 @@ use crate::shields::Shields;
 pub const START_URL: &str = "https://example.com/";
 pub const SEARCH_URL: &str = "https://www.google.com/search?q=";
 
+/// Página de nueva pestaña (HTML autocontenido, sin red): estilo oscuro de Jupiter,
+/// buscador y accesos rápidos. Se sirve como data: URL para no necesitar servidor.
+const NEW_TAB_HTML: &str = r#"<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Nueva pestaña</title><style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:radial-gradient(1200px 700px at 50% -10%,#1d2440 0%,#0f1117 55%);color:#eef1f6;font-family:'Segoe UI',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;overflow:hidden}
+.planet{width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#ffd28a 0%,#e8954a 46%,#a85a2a 100%);box-shadow:0 0 55px rgba(232,149,74,.45)}
+h1{margin:-8px 0 0;font-size:38px;letter-spacing:.02em;font-weight:800;background:linear-gradient(120deg,#ffffff,#b7adff 60%,#8fb6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+p{margin:-16px 0 0;color:#8f98a8;font-size:14px}
+form{width:min(620px,86vw);position:relative}
+input{width:100%;height:52px;border-radius:26px;border:1px solid rgba(255,255,255,.14);background:rgba(13,16,23,.85);color:#eef1f6;font-size:16px;padding:0 22px 0 52px;outline:none;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+input:focus{border-color:#7c6cff;box-shadow:0 0 0 4px rgba(124,108,255,.2),0 10px 40px rgba(0,0,0,.35)}
+input::placeholder{color:#6b7486}
+form::before{content:'';position:absolute;left:21px;top:17px;width:16px;height:16px;border:2px solid #8f98a8;border-radius:50%;box-sizing:border-box}
+form::after{content:'';position:absolute;left:35px;top:33px;width:7px;height:2px;background:#8f98a8;transform:rotate(45deg);border-radius:1px}
+.links{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:640px}
+.links a{color:#cfd5e2;text-decoration:none;font-size:13px;font-weight:600;padding:9px 16px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.links a:hover{background:rgba(124,108,255,.18);border-color:rgba(124,108,255,.45);color:#fff}
+.hint{position:fixed;bottom:18px;font-size:11px;color:#5f6878;letter-spacing:.04em;text-transform:uppercase}
+</style></head><body>
+<div class="planet"></div><h1>Jupiter</h1><p>Navegador en Rust · rápido y ligero</p>
+<form action="https://www.google.com/search" method="GET"><input name="q" autofocus autocomplete="off" placeholder="Busca en la web o escribe una dirección"></form>
+<div class="links"><a href="https://www.youtube.com/">YouTube</a><a href="https://es.wikipedia.org/">Wikipedia</a><a href="https://github.com/">GitHub</a><a href="https://x.com/">X</a><a href="https://www.reddit.com/">Reddit</a></div>
+<div class="hint">Jupiter Rust · prototipo</div>
+</body></html>"#;
+
+/// URL data: de la página de nueva pestaña.
+pub fn new_tab_url() -> String {
+    let mut out = String::with_capacity(NEW_TAB_HTML.len() * 2 + 32);
+    out.push_str("data:text/html;charset=utf-8,");
+    for b in NEW_TAB_HTML.bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'!' | b'~' | b'*' | b'\'' | b'(' | b')' => {
+                out.push(b as char)
+            }
+            _ => out.push_str(&format!("%{b:02X}")),
+        }
+    }
+    out
+}
+
+/// ¿Es la página interna de nueva pestaña? (no se muestra en la barra de direcciones)
+pub fn is_new_tab_url(url: &str) -> bool {
+    url.starts_with("data:text/html")
+}
+
 pub static STATE: OnceLock<Arc<Mutex<AppState>>> = OnceLock::new();
 
 pub fn state() -> &'static Arc<Mutex<AppState>> {
