@@ -102,6 +102,11 @@ pub fn handle_action(url: &str) -> Option<String> {
             st.config = cfg.clone();
             st.shields.set_enabled(cfg.shields_enabled);
             st.shields.set_allowlist(&cfg.shields_allowlist);
+            st.shields.set_page_filters(
+                cfg.cosmetic_filters,
+                cfg.scriptlets,
+                cfg.cookie_notices,
+            );
             let _ = config::save(&cfg);
         }
         if reset_stats {
@@ -153,6 +158,24 @@ pub fn apply_action_to(cfg: &mut Config, site: &str, pairs: &[(String, String)])
                 if cfg.shields_enabled != enabled {
                     cfg.shields_enabled = enabled;
                     changed = true;
+                }
+            }
+            "cosmetic_filters" | "scriptlets" | "cookie_notices" => {
+                let enabled = matches!(value.as_str(), "1" | "true" | "on" | "si");
+                match key.as_str() {
+                    "cosmetic_filters" if cfg.cosmetic_filters != enabled => {
+                        cfg.cosmetic_filters = enabled;
+                        changed = true;
+                    }
+                    "scriptlets" if cfg.scriptlets != enabled => {
+                        cfg.scriptlets = enabled;
+                        changed = true;
+                    }
+                    "cookie_notices" if cfg.cookie_notices != enabled => {
+                        cfg.cookie_notices = enabled;
+                        changed = true;
+                    }
+                    _ => {}
                 }
             }
             "reset_stats" => reset_stats = true,
@@ -216,7 +239,23 @@ h2{margin:0 0 14px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;
 .allow-form input[type=text]:focus{border-color:rgba(124,108,255,.85);box-shadow:0 0 0 4px rgba(124,108,255,.16)}
 .allow-form button{height:40px;padding:0 16px;border-radius:11px;border:none;font-size:12.5px;font-weight:700;color:#141824;background:linear-gradient(135deg,#d6d0ff,#9fb8ff);cursor:pointer}
 .note{margin:10px 0 0;color:var(--faint);font-size:12px;line-height:1.45}
+.row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 0;border-top:1px solid rgba(255,255,255,.06);flex-wrap:wrap}
+.row:first-of-type{border-top:none}
+.label{display:flex;flex-direction:column;gap:2px;min-width:210px;flex:1}
+.label strong{font-size:14px;font-weight:650;color:var(--text-strong)}
+.label small{font-size:12px;color:var(--muted)}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opt{display:inline-block;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:650;text-decoration:none;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--border);transition:color .15s,border-color .15s,background .15s}
+.opt:hover{color:#fff;border-color:rgba(124,108,255,.55);background:rgba(124,108,255,.09)}
+.opt.on{color:#141824;background:linear-gradient(135deg,#d6d0ff,#9fb8ff);border-color:transparent;box-shadow:0 5px 16px rgba(124,108,255,.24)}
 "#;
+
+fn opt_link(label: &str, active: bool, key: &str, value: &str, site: &str) -> String {
+    let cls = if active { "opt on" } else { "opt" };
+    format!(
+        "<a class=\"{cls}\" href=\"{ACTION_PREFIX}{key}={value}&site={site}\">{label}</a>"
+    )
+}
 
 /// Genera el HTML de la página de Escudos (función pura a partir del estado actual).
 pub fn render_page(site: &str) -> String {
@@ -349,6 +388,36 @@ fn render_page_with(
     }
     html.push_str("</p></section></div>");
 
+    // Filtros de página: cosméticos, scriptlets y avisos de cookies.
+    html.push_str("<section class=\"card\" style=\"margin-bottom:14px\"><h2>Filtros de página</h2>");
+    for (title, desc, key, active) in [
+        (
+            "Filtros cosméticos",
+            "Ocultar anuncios, huecos y elementos molestos con CSS",
+            "cosmetic_filters",
+            cfg.cosmetic_filters,
+        ),
+        (
+            "Scriptlets",
+            "Pequeños JS de las listas para bloquear anuncios y rastreadores",
+            "scriptlets",
+            cfg.scriptlets,
+        ),
+        (
+            "Avisos de cookies",
+            "Ocultar banners de consentimiento de cookies (CMP habituales)",
+            "cookie_notices",
+            cfg.cookie_notices,
+        ),
+    ] {
+        html.push_str(&format!(
+            "<div class=\"row\"><span class=\"label\"><strong>{title}</strong><small>{desc}</small></span><span class=\"opts\">{}{}</span></div>",
+            opt_link("Activado", active, key, "1", &site_escaped),
+            opt_link("Desactivado", !active, key, "0", &site_escaped)
+        ));
+    }
+    html.push_str("<p class=\"note\">Se aplican al recargar la página del sitio (F5). Los scriptlets disponibles incluyen set/set-constant, remove-attr/class, cookie-remover, no-fetch/xhr, nowoif, noeval, nowebrtc y aopr/aopw.</p></section>");
+
     // Allowlist.
     html.push_str("<section class=\"card\"><h2>Allowlist por sitio</h2><p class=\"meta\">Dominios donde los Escudos están desactivados (incluye sus subdominios).</p>");
     if allowlist.is_empty() {
@@ -479,5 +548,19 @@ mod tests {
         let (changed, reset) =
             apply_action_to(&mut cfg, "example.com", &[pair("reset_stats", "1")]);
         assert!(!changed && reset);
+
+        let (changed, _) = apply_action_to(
+            &mut cfg,
+            "example.com",
+            &[
+                pair("cosmetic_filters", "0"),
+                pair("scriptlets", "0"),
+                pair("cookie_notices", "0"),
+            ],
+        );
+        assert!(changed);
+        assert!(!cfg.cosmetic_filters);
+        assert!(!cfg.scriptlets);
+        assert!(!cfg.cookie_notices);
     }
 }

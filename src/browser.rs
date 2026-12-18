@@ -16,6 +16,7 @@ pub fn init() {
     let cfg = config::load();
     let shields = Arc::new(Shields::new(cfg.shields_enabled));
     shields.set_allowlist(&cfg.shields_allowlist);
+    shields.set_page_filters(cfg.cosmetic_filters, cfg.scriptlets, cfg.cookie_notices);
     shields.start_lists_update();
     // Limpiar páginas de una sesión anterior (las pestañas no se restauran entre arranques).
     let _ = std::fs::remove_dir_all(config::paging_dir());

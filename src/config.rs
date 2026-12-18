@@ -8,6 +8,9 @@
 //!   search_engine=google  buscador de la barra: google | duckduckgo | bing
 //!   shields_enabled=1     Escudos activados (bloqueo de anuncios/rastreadores)
 //!   shields_allowlist=    dominios donde los Escudos están desactivados (separados por coma)
+//!   cosmetic_filters=1    filtros cosméticos (ocultar anuncios/huecos con CSS)
+//!   scriptlets=1          scriptlets (pequeños JS de bloqueo de anuncios/rastreadores)
+//!   cookie_notices=1      ocultar avisos/banners de cookies
 //!   page_theme=aurora     fondo de páginas internas: aurora | black
 //!
 //! Sesión entre arranques: `%LOCALAPPDATA%\JupiterRust\session.txt`
@@ -36,6 +39,9 @@ pub struct Config {
     pub search_engine: String,
     pub shields_enabled: bool,
     pub shields_allowlist: Vec<String>,
+    pub cosmetic_filters: bool,
+    pub scriptlets: bool,
+    pub cookie_notices: bool,
     pub page_theme: String,
 }
 
@@ -49,6 +55,9 @@ impl Default for Config {
             search_engine: "google".to_string(),
             shields_enabled: true,
             shields_allowlist: Vec::new(),
+            cosmetic_filters: true,
+            scriptlets: true,
+            cookie_notices: true,
             page_theme: "aurora".to_string(),
         }
     }
@@ -164,6 +173,9 @@ pub fn parse_config(text: &str) -> Config {
             }
             "shields_enabled" => cfg.shields_enabled = parse_bool(v),
             "shields_allowlist" => cfg.shields_allowlist = parse_allowlist(v),
+            "cosmetic_filters" => cfg.cosmetic_filters = parse_bool(v),
+            "scriptlets" => cfg.scriptlets = parse_bool(v),
+            "cookie_notices" => cfg.cookie_notices = parse_bool(v),
             "page_theme" => {
                 if let Some(t) = valid_theme(v) {
                     cfg.page_theme = t;
@@ -186,6 +198,9 @@ pub fn format_config(cfg: &Config) -> String {
          # search_engine=google|duckduckgo|bing buscador de la barra\n\
          # shields_enabled=1 activa los Escudos\n\
          # shields_allowlist=dominios donde los Escudos estan desactivados (coma)\n\
+         # cosmetic_filters=1 filtros cosmeticos (CSS) de las listas\n\
+         # scriptlets=1 scriptlets JS de bloqueo\n\
+         # cookie_notices=1 ocultar avisos de cookies\n\
          # page_theme=aurora|black fondo de las paginas internas\n\
          memory_saver={}\n\
          sleep_after_secs={}\n\
@@ -194,6 +209,9 @@ pub fn format_config(cfg: &Config) -> String {
          search_engine={}\n\
          shields_enabled={}\n\
          shields_allowlist={}\n\
+         cosmetic_filters={}\n\
+         scriptlets={}\n\
+         cookie_notices={}\n\
          page_theme={}\n",
         cfg.memory_saver as u8,
         cfg.sleep_after_secs,
@@ -202,6 +220,9 @@ pub fn format_config(cfg: &Config) -> String {
         cfg.search_engine,
         cfg.shields_enabled as u8,
         cfg.shields_allowlist.join(","),
+        cfg.cosmetic_filters as u8,
+        cfg.scriptlets as u8,
+        cfg.cookie_notices as u8,
         cfg.page_theme
     )
 }
@@ -504,6 +525,9 @@ mod tests {
         cfg.search_engine = "duckduckgo".to_string();
         cfg.shields_enabled = false;
         cfg.shields_allowlist = vec!["ejemplo.com".to_string(), "banco.es".to_string()];
+        cfg.cosmetic_filters = false;
+        cfg.scriptlets = false;
+        cfg.cookie_notices = false;
         cfg.page_theme = "black".to_string();
         let parsed = parse_config(&format_config(&cfg));
         assert!(!parsed.memory_saver);
@@ -513,6 +537,9 @@ mod tests {
         assert_eq!(parsed.search_engine, "duckduckgo");
         assert!(!parsed.shields_enabled);
         assert_eq!(parsed.shields_allowlist, vec!["banco.es", "ejemplo.com"]);
+        assert!(!parsed.cosmetic_filters);
+        assert!(!parsed.scriptlets);
+        assert!(!parsed.cookie_notices);
         assert_eq!(parsed.page_theme, "black");
         assert_eq!(parsed.search_url(), SEARCH_DUCKDUCKGO);
 

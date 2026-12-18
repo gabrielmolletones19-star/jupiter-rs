@@ -34,6 +34,11 @@ pub fn handle_action(url: &str) -> bool {
             st.config = cfg.clone();
             st.shields.set_enabled(cfg.shields_enabled);
             st.shields.set_allowlist(&cfg.shields_allowlist);
+            st.shields.set_page_filters(
+                cfg.cosmetic_filters,
+                cfg.scriptlets,
+                cfg.cookie_notices,
+            );
         }
         let _ = config::save(&cfg);
         crate::native_ui::refresh_all();
