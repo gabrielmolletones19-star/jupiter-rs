@@ -15,3 +15,4 @@ adblock = { version = "0.13", default-features = false, features = [
     "full-regex-handling",
 ] }
 ureq = { version = "3", default-features = false, features = ["rustls", "gzip"] }
+flate2 = "1"

@@ -14,6 +14,7 @@ pub enum Icon {
     Pin,
     Moon,
     Shield,
+    Gear,
 }
 
 fn set(buf: &mut [u8], x: i32, y: i32, c: [u8; 3]) {
@@ -159,6 +160,22 @@ pub fn pixels(icon: Icon, color: [u8; 3]) -> Vec<u8> {
                 ],
                 color,
             );
+        }
+        Icon::Gear => {
+            ring_arc(&mut buf, 9.0, 9.0, 5.0, -180.0, 180.0, 2.4, color);
+            for i in 0..8 {
+                let a = (i as f32 * 45.0).to_radians();
+                let (s, c) = (a.sin(), a.cos());
+                line(
+                    &mut buf,
+                    9.0 + 4.6 * c,
+                    9.0 + 4.6 * s,
+                    9.0 + 7.2 * c,
+                    9.0 + 7.2 * s,
+                    2.6,
+                    color,
+                );
+            }
         }
     }
     buf

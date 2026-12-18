@@ -37,10 +37,26 @@ form::after{content:'';position:absolute;left:35px;top:33px;width:7px;height:2px
 </body></html>"#;
 
 /// URL data: autocontenida para una página interna (sin red ni servidor local).
+/// Si el tema de páginas es `black` (ajustes), se inyecta el fondo negro OLED.
 pub fn html_data_url(html: &str) -> String {
-    let mut out = String::with_capacity(html.len() * 2 + 32);
+    let black = STATE
+        .get()
+        .and_then(|m| m.lock().ok().map(|st| st.config.page_theme == "black"))
+        .unwrap_or(false);
+    let themed;
+    let source = if black && html.contains("</head>") {
+        themed = html.replacen(
+            "</head>",
+            "<style>body{background:#050608 !important}</style></head>",
+            1,
+        );
+        themed.as_str()
+    } else {
+        html
+    };
+    let mut out = String::with_capacity(source.len() * 2 + 32);
     out.push_str("data:text/html;charset=utf-8,");
-    for b in html.bytes() {
+    for b in source.bytes() {
         match b {
             b'A'..=b'Z'
             | b'a'..=b'z'
@@ -93,6 +109,8 @@ pub struct Tab {
     pub sleeping: bool,
     /// El usuario pidió que esta pestaña no se duerma automáticamente.
     pub keep_awake: bool,
+    /// La página está reproduciendo audio o vídeo (script inyectado -> consola); no se duerme.
+    pub media_playing: bool,
     pub last_active: Instant,
     /// Historial de navegación (URLs) para atrás/adelante; sobrevive a dormir la pestaña.
     pub history: Vec<String>,
@@ -115,6 +133,20 @@ pub struct NativeUi {
     pub sleep_btn: LabelButton,
     pub shields_btn: LabelButton,
     pub plus_btn: LabelButton,
+    pub settings_btn: LabelButton,
+    /// Panel desplegable de autocompletado (debajo de la barra de direcciones).
+    pub suggest_panel: Panel,
+    pub suggest_buttons: Vec<LabelButton>,
+    pub suggest_height: Arc<std::sync::atomic::AtomicI32>,
+    pub suggestions: Vec<crate::autocomplete::Suggestion>,
+    pub suggestion_index: Option<usize>,
+    /// Barra de búsqueda en página (Ctrl+F).
+    pub find_bar: Panel,
+    pub find_input: Textfield,
+    pub find_label: LabelButton,
+    pub find_prev_btn: LabelButton,
+    pub find_next_btn: LabelButton,
+    pub find_close_btn: LabelButton,
 }
 
 pub struct AppState {
@@ -129,6 +161,9 @@ pub struct AppState {
     pub shields: Arc<Shields>,
     pub ui: Option<NativeUi>,
     pub config: Config,
+    /// Resultado de la última búsqueda en página (`on_find_result`).
+    pub find_count: i32,
+    pub find_ordinal: i32,
 }
 
 impl AppState {
@@ -146,6 +181,8 @@ impl AppState {
             shields,
             ui: None,
             config,
+            find_count: 0,
+            find_ordinal: 0,
         }
     }
 
@@ -160,8 +197,18 @@ impl AppState {
     }
 }
 
-/// Convierte lo que escribe el usuario en la barra de direcciones a una URL.
+/// Convierte lo que escribe el usuario en la barra de direcciones a una URL,
+/// usando el buscador configurado (Google por defecto).
 pub fn normalize_input(input: &str) -> String {
+    let search = STATE
+        .get()
+        .and_then(|m| m.lock().ok().map(|st| st.config.search_url()))
+        .unwrap_or(SEARCH_URL);
+    normalize_input_with_search(input, search)
+}
+
+/// Igual que `normalize_input` pero con una URL base de búsqueda explícita (pura, testeable).
+pub fn normalize_input_with_search(input: &str, search_url: &str) -> String {
     let s = input.trim();
     if s.is_empty() {
         return String::new();
@@ -200,7 +247,7 @@ pub fn normalize_input(input: &str) -> String {
         return format!("https://{s}");
     }
 
-    format!("{}{}", SEARCH_URL, percent_encode(s))
+    format!("{}{}", search_url, percent_encode(s))
 }
 
 fn looks_like_host(s: &str) -> bool {
@@ -222,4 +269,30 @@ fn percent_encode(s: &str) -> String {
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn input_normalization_uses_configured_search_engine() {
+        assert_eq!(
+            normalize_input_with_search("gato bonito", crate::config::SEARCH_GOOGLE),
+            "https://www.google.com/search?q=gato+bonito"
+        );
+        assert_eq!(
+            normalize_input_with_search("gato bonito", crate::config::SEARCH_DUCKDUCKGO),
+            "https://duckduckgo.com/?q=gato+bonito"
+        );
+        assert_eq!(
+            normalize_input_with_search("example.com", crate::config::SEARCH_BING),
+            "https://example.com"
+        );
+        assert_eq!(
+            normalize_input_with_search("localhost:3000", crate::config::SEARCH_GOOGLE),
+            "http://localhost:3000"
+        );
+        assert_eq!(normalize_input_with_search("  ", crate::config::SEARCH_GOOGLE), "");
+    }
 }

@@ -13,9 +13,9 @@ use crate::state::{AppState, Tab, state};
 
 /// Se llama una sola vez cuando CEF ya inicializó el contexto (hilo UI).
 pub fn init() {
-    let shields = Arc::new(Shields::new());
-    shields.start_lists_update();
     let cfg = config::load();
+    let shields = Arc::new(Shields::new(cfg.shields_enabled));
+    shields.start_lists_update();
     // Limpiar páginas de una sesión anterior (las pestañas no se restauran entre arranques).
     let _ = std::fs::remove_dir_all(config::paging_dir());
     crate::state::set_state(AppState::new(shields, cfg));
@@ -177,6 +177,7 @@ pub fn open_tab(url: String, activate: bool) -> u32 {
             close_btn: None,
             sleeping: false,
             keep_awake: false,
+            media_playing: false,
             last_active: Instant::now(),
             history: Vec::new(),
             history_idx: 0,
@@ -203,6 +204,8 @@ pub fn open_tab(url: String, activate: bool) -> u32 {
 
 /// Cambia de pestaña activa; si estaba dormida (paginada a disco), la despierta.
 pub fn activate_tab(id: u32) {
+    native_ui::close_suggestions();
+    close_find();
     let sleeping = {
         let st = state().lock().unwrap();
         match st.tab_index(id) {
@@ -321,6 +324,7 @@ pub fn sleep_tab(id: u32) {
         let _ = config::write_page(id, &page.0, &page.1, &page.2, page.3);
         st.tabs[idx].sleeping = true;
         st.tabs[idx].loading = false;
+        st.tabs[idx].media_playing = false;
         let was_active = st.active_id == Some(id);
         let mut next = None;
         if was_active {
@@ -371,26 +375,82 @@ pub fn sleep_tab(id: u32) {
 }
 
 /// ¿Toca dormir alguna pestaña inactiva? (se ejecuta cada 5 s en el hilo UI).
+///
+/// 1. Por inactividad (`sleep_after_secs`): nunca duerme la activa, ni las fijadas (`★`),
+///    ni las que están reproduciendo audio/vídeo (`♪`).
+/// 2. Por presión de memoria (LRU): si la RAM libre del sistema baja de `min_free_mb`,
+///    duerme la pestaña elegible menos usada; en el siguiente tick reevalúa si hace falta más.
 pub fn sleep_tick() {
-    let candidates: Vec<u32> = {
+    let (enabled, timeout, min_free_mb) = {
         let st = state().lock().unwrap();
-        if !st.config.memory_saver || st.config.sleep_after_secs == 0 {
-            return;
-        }
-        let timeout = st.config.sleep_after_secs;
-        st.tabs
-            .iter()
-            .filter(|t| {
-                t.view.is_some()
-                    && !t.keep_awake
-                    && st.active_id != Some(t.id)
-                    && t.last_active.elapsed().as_secs() >= timeout
-            })
-            .map(|t| t.id)
-            .collect()
+        (
+            st.config.memory_saver,
+            st.config.sleep_after_secs,
+            st.config.min_free_mb,
+        )
     };
-    for id in candidates {
-        sleep_tab(id);
+    if !enabled {
+        return;
+    }
+
+    if timeout > 0 {
+        let candidates: Vec<u32> = {
+            let st = state().lock().unwrap();
+            st.tabs
+                .iter()
+                .filter(|t| {
+                    t.view.is_some()
+                        && !t.keep_awake
+                        && !t.media_playing
+                        && st.active_id != Some(t.id)
+                        && t.last_active.elapsed().as_secs() >= timeout
+                })
+                .map(|t| t.id)
+                .collect()
+        };
+        for id in candidates {
+            sleep_tab(id);
+        }
+    }
+
+    if min_free_mb > 0 {
+        if let Some(available) = crate::memory::available_mb() {
+            if crate::memory::under_pressure(available, min_free_mb) {
+                let candidates: Vec<(u32, u64)> = {
+                    let st = state().lock().unwrap();
+                    st.tabs
+                        .iter()
+                        .filter(|t| {
+                            t.view.is_some()
+                                && !t.keep_awake
+                                && !t.media_playing
+                                && st.active_id != Some(t.id)
+                        })
+                        .map(|t| (t.id, t.last_active.elapsed().as_secs()))
+                        .collect()
+                };
+                if let Some(id) = crate::memory::lru_order(&candidates).first().copied() {
+                    sleep_tab(id);
+                }
+            }
+        }
+    }
+}
+
+/// Marca si una pestaña está reproduciendo audio/vídeo (lo reporta el script inyectado).
+pub fn update_tab_media(tab_id: u32, playing: bool) {
+    let changed = {
+        let mut st = state().lock().unwrap();
+        match st.tab_index(tab_id) {
+            Some(idx) if st.tabs[idx].media_playing != playing => {
+                st.tabs[idx].media_playing = playing;
+                true
+            }
+            _ => false,
+        }
+    };
+    if changed {
+        native_ui::refresh_tabs();
     }
 }
 
@@ -515,10 +575,27 @@ pub fn navigate_active(url: &str) {
 
 /// Texto de la barra de direcciones -> URL (o búsqueda) y navegar la pestaña activa.
 pub fn navigate_from_input(text: &str) {
+    native_ui::close_suggestions();
     let url = crate::state::normalize_input(text);
     if !url.is_empty() {
         navigate_active(&url);
     }
+}
+
+/// Navega a la sugerencia elegida del autocompletado y devuelve el foco a la página.
+pub fn accept_suggestion(index: usize) {
+    let url = {
+        let st = state().lock().unwrap();
+        st.ui
+            .as_ref()
+            .and_then(|ui| ui.suggestions.get(index))
+            .map(|s| s.url.clone())
+    };
+    native_ui::close_suggestions();
+    if let Some(url) = url {
+        navigate_active(&url);
+    }
+    focus_active_page();
 }
 
 /// Atrás/adelante con nuestro propio historial por pestaña (así sobrevive al Memory Saver).
@@ -581,6 +658,23 @@ pub fn open_history() {
 /// Abre la página de marcadores en una pestaña nueva (Ctrl+Mayús+O).
 pub fn open_bookmarks() {
     open_tab(crate::bookmarks::page_url(), true);
+}
+
+/// Abre la página de ajustes en una pestaña nueva (Ctrl+, o engranaje de la barra).
+pub fn open_settings() {
+    open_tab(crate::settings::page_url(), true);
+}
+
+/// Activa/desactiva Escudos y guarda la preferencia en `config.txt`.
+pub fn toggle_shields() {
+    let cfg = {
+        let mut st = state().lock().unwrap();
+        let enabled = st.shields.toggle();
+        st.config.shields_enabled = enabled;
+        st.config.clone()
+    };
+    let _ = config::save(&cfg);
+    native_ui::refresh_chrome();
 }
 
 /// Añade o quita de marcadores la pestaña web activa (estrella / Ctrl+D).
@@ -663,11 +757,90 @@ pub fn cycle_tab(forward: bool) {
 
 /// Devuelve el foco del teclado al contenido de la pestaña activa.
 pub fn focus_active_page() {
+    native_ui::close_suggestions();
     if let Some(browser) = active_browser() {
         if let Some(host) = browser.host() {
             host.set_focus(1);
         }
     }
+}
+
+// ---------------------------------------------------------------------------
+// Búsqueda en página (Ctrl+F): usa FindHandler de CEF sobre la pestaña activa
+// ---------------------------------------------------------------------------
+
+/// Muestra la barra de búsqueda en página y le da el foco.
+pub fn open_find() {
+    native_ui::close_suggestions();
+    native_ui::show_find_bar();
+}
+
+/// Actualiza el texto buscado (se llama al escribir en la barrita de búsqueda).
+pub fn find_update(query: &str) {
+    let q = query.trim();
+    if q.is_empty() {
+        if let Some(browser) = active_browser() {
+            if let Some(host) = browser.host() {
+                host.stop_finding(1);
+            }
+        }
+        {
+            let mut st = state().lock().unwrap();
+            st.find_count = 0;
+            st.find_ordinal = 0;
+        }
+        native_ui::refresh_find_label();
+        return;
+    }
+    if let Some(browser) = active_browser() {
+        if let Some(host) = browser.host() {
+            let text = CefString::from(q);
+            host.find(Some(&text), 1, 0, 0);
+        }
+    }
+}
+
+/// Busca la siguiente (`forward = true`) o anterior coincidencia del texto actual.
+pub fn find_next(forward: bool) {
+    let query = native_ui::find_query();
+    let q = query.trim();
+    if q.is_empty() {
+        return;
+    }
+    if let Some(browser) = active_browser() {
+        if let Some(host) = browser.host() {
+            let text = CefString::from(q);
+            host.find(Some(&text), if forward { 1 } else { 0 }, 0, 1);
+        }
+    }
+}
+
+/// Callback de `FindHandler::on_find_result`.
+pub fn on_find_result(tab_id: u32, count: i32, ordinal: i32) {
+    {
+        let mut st = state().lock().unwrap();
+        if st.active_id != Some(tab_id) {
+            return;
+        }
+        st.find_count = count;
+        st.find_ordinal = ordinal;
+    }
+    native_ui::refresh_find_label();
+}
+
+/// Cierra la barra de búsqueda en página y limpia el resaltado.
+pub fn close_find() {
+    if let Some(browser) = active_browser() {
+        if let Some(host) = browser.host() {
+            host.stop_finding(1);
+        }
+    }
+    {
+        let mut st = state().lock().unwrap();
+        st.find_count = 0;
+        st.find_ordinal = 0;
+    }
+    native_ui::hide_find_bar();
 }
 
 // ---------------------------------------------------------------------------

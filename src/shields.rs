@@ -30,7 +30,7 @@ struct Inner {
 }
 
 impl Shields {
-    pub fn new() -> Self {
+    pub fn new(enabled: bool) -> Self {
         let engine = build_engine(BUNDLED_LIST);
         Self {
             inner: Mutex::new(Inner {
@@ -39,12 +39,17 @@ impl Shields {
                 lists_updated_at: None,
                 total_blocked: 0,
             }),
-            enabled: AtomicBool::new(true),
+            enabled: AtomicBool::new(enabled),
         }
     }
 
     pub fn enabled(&self) -> bool {
         self.enabled.load(Ordering::Relaxed)
+    }
+
+    /// Fija el estado (se persiste en `config.txt` como `shields_enabled`).
+    pub fn set_enabled(&self, enabled: bool) {
+        self.enabled.store(enabled, Ordering::Relaxed);
     }
 
     pub fn total_blocked(&self) -> u64 {
