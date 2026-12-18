@@ -17,3 +17,4 @@ adblock = { version = "0.13", default-features = false, features = [
 ] }
 ureq = { version = "3", default-features = false, features = ["rustls", "gzip"] }
 flate2 = "1"
+image = { version = "0.25", default-features = false, features = ["ico", "png", "jpeg", "gif", "webp"] }

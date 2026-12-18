@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;
 
 use crate::config::Config;
+use crate::favicon::FaviconData;
 use crate::shields::Shields;
 
 pub const SEARCH_URL: &str = "https://www.google.com/search?q=";
@@ -162,6 +163,35 @@ pub struct Tab {
     /// Historial de navegación (URLs) para atrás/adelante; sobrevive a dormir la pestaña.
     pub history: Vec<String>,
     pub history_idx: usize,
+    /// Favicon ya decodificado y clave de la última URL de icono pedida.
+    pub favicon: Option<Arc<FaviconData>>,
+    pub favicon_url: String,
+    /// Nº de petición de favicon en curso (descarta respuestas viejas tras navegar).
+    pub favicon_request: u64,
+    /// Id del favicon ya pintado en `title_btn` (evita recrear la imagen en cada refresco).
+    pub favicon_applied: u64,
+}
+
+/// Título provisional de una pestaña restaurada dormida: el dominio, sin `www.`.
+pub fn sleeping_title(url: &str) -> String {
+    let Some((_, rest)) = url.split_once("://") else {
+        return "Nueva pestaña".to_string();
+    };
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+    let mut host = authority.rsplit('@').next().unwrap_or(authority);
+    if host.starts_with('[') {
+        if let Some(end) = host.find(']') {
+            host = &host[..=end];
+        }
+    } else if let Some((h, _)) = host.split_once(':') {
+        host = h;
+    }
+    let host = host.strip_prefix("www.").unwrap_or(host);
+    if host.is_empty() || host.len() > 40 {
+        "Nueva pestaña".to_string()
+    } else {
+        host.to_string()
+    }
 }
 
 /// Controles nativos de CEF Views que forman la interfaz (sin React ni renderer propio).
@@ -349,5 +379,21 @@ mod tests {
         assert!(html.contains("action=\"https://duckduckgo.com/?q=\""));
         assert!(html.contains("RUST · CEF VIEWS"));
         assert!(html.contains("https://github.com/"));
+    }
+
+    #[test]
+    fn sleeping_title_uses_host_of_url() {
+        assert_eq!(
+            sleeping_title("https://www.example.com/a?b=1"),
+            "example.com"
+        );
+        assert_eq!(
+            sleeping_title("http://sub.example.org:8080/x"),
+            "sub.example.org"
+        );
+        assert_eq!(sleeping_title("https://[::1]:8765/"), "[::1]");
+        assert_eq!(sleeping_title("https://user@example.net/"), "example.net");
+        assert_eq!(sleeping_title("about:blank"), "Nueva pestaña");
+        assert_eq!(sleeping_title(""), "Nueva pestaña");
     }
 }

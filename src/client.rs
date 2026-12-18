@@ -163,6 +163,18 @@ wrap_display_handler! {
             }
         }
 
+        fn on_favicon_urlchange(
+            &self,
+            _browser: Option<&mut Browser>,
+            icon_urls: Option<&mut CefStringList>,
+        ) {
+            let urls: Vec<String> = match icon_urls {
+                Some(list) => list.clone().into_iter().collect(),
+                None => Vec::new(),
+            };
+            crate::browser::request_tab_favicon(self.tab_id, urls);
+        }
+
         // Canal ligero JS -> Rust (sin Message Router): el script inyectado avisa por consola
         // si la pestaña está reproduciendo audio/vídeo, para que Memory Saver no la duerma.
         fn on_console_message(
