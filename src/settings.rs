@@ -33,6 +33,7 @@ pub fn handle_action(url: &str) -> bool {
             let mut st = state().lock().unwrap();
             st.config = cfg.clone();
             st.shields.set_enabled(cfg.shields_enabled);
+            st.shields.set_allowlist(&cfg.shields_allowlist);
         }
         let _ = config::save(&cfg);
         crate::native_ui::refresh_all();
@@ -232,7 +233,7 @@ pub fn render_page(cfg: &Config) -> String {
 
     let shields = row(
         "Bloqueo de anuncios y rastreadores",
-        "EasyList, EasyPrivacy y filtros de YouTube",
+        "EasyList, EasyPrivacy y filtros de YouTube · excepciones desde el botón Escudos",
         &format!(
             "{}{}",
             opt("Activados", cfg.shields_enabled, "shields_enabled=1"),

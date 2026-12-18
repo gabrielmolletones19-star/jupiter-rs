@@ -134,3 +134,16 @@ tipografía). Lo demás es CSS/HTML en las páginas bajo demanda y colores/hover
 nativa. Capturas antes/después en `docs/capturas/` (`antes-cef-views.png`,
 `despues-nueva-pestana.png`, `despues-historial.png`, `despues-marcadores.png`,
 `despues-ajustes.png`).
+
+## Escudos por sitio — Fase 7a (Windows/Victus, 2026-12-18)
+
+Rama `feat/fase7-escudos-por-sitio`. Medido con `scripts\bench.ps1` en reposo (1 pestaña nueva,
+15 s): **5 procesos / 290 MiB WS / 189 MiB privada / 0,01 núcleo**. Sin procesos extra ni
+regresión apreciable frente a la medición anterior (304 MiB).
+
+Validación en vivo con una página local que carga `ad.doubleclick.net/ad.png` y
+`pagead2.googlesyndication.com/pagead/js/adsbygoogle.js`: Escudos los cancela y contabiliza
+(2 bloqueados, `Scripts` 1 + `Imágenes` 1) en la tarjeta del sitio y en el global; el botón de la
+barra pasa a `Escudos · 2`. Al pulsar «Desactivar en este sitio» se añade `127.0.0.1` a
+`shields_allowlist` en `config.txt`, la página muestra «En allowlist» y al recargar el sitio ya
+no bloquea. «Activar en este sitio» lo revierte. Captura: `docs/capturas/despues-escudos.png`.

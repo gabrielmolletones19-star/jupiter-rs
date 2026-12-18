@@ -44,7 +44,7 @@ enum Action {
     ToggleBookmark,
     OpenBookmark(usize),
     OpenBookmarksPage,
-    ToggleShields,
+    OpenShields,
     ToggleKeepAwake,
     SleepActive,
     CloseTab(u32),
@@ -447,7 +447,7 @@ pub fn build(window: &Window) {
     )));
 
     let shields_btn = make_button(
-        Action::ToggleShields,
+        Action::OpenShields,
         "Escudos · 0",
         126,
         32,
@@ -456,7 +456,7 @@ pub fn build(window: &Window) {
     );
     apply_icon(&shields_btn, Icon::Shield, RGB_ICON);
     shields_btn.set_tooltip_text(Some(&CefString::from(
-        "Escudos: bloqueador de anuncios y rastreadores",
+        "Escudos: bloqueador de anuncios y rastreadores · clic para abrir el panel del sitio",
     )));
 
     let settings_btn = make_icon_button(
@@ -634,7 +634,7 @@ fn on_action(action: Action) {
             }
         }
         Action::OpenBookmarksPage => crate::browser::open_bookmarks(),
-        Action::ToggleShields => crate::browser::toggle_shields(),
+        Action::OpenShields => crate::browser::open_shields(),
         Action::ToggleKeepAwake => crate::browser::toggle_keep_awake_active(),
         Action::SleepActive => crate::browser::sleep_active(),
         Action::CloseTab(id) => {
@@ -1118,16 +1118,70 @@ pub fn refresh_chrome() {
             "Añadir a marcadores (Ctrl+D)"
         })));
 
-    let count = st.shields.total_blocked();
-    let enabled = st.shields.enabled();
+    let (shields_text, shields_color, shields_rgb, shields_tip) =
+        shields_button_state(&st);
     ui.shields_btn.set_text(Some(&CefString::from(
-        format!("Escudos · {count}").as_str(),
+        shields_text.as_str(),
     )));
+    ui.shields_btn.set_enabled_text_colors(shields_color);
+    apply_icon(&ui.shields_btn, Icon::Shield, shields_rgb);
+    ui.shields_btn.set_tooltip_text(Some(&CefString::from(shields_tip.as_str())));
+}
+
+fn shields_button_state(
+    st: &crate::state::AppState,
+) -> (String, u32, [u8; 3], String) {
+    let enabled = st.shields.enabled();
+    let site = st
+        .active_tab()
+        .map(|tab| crate::shields::site_of(&tab.url))
+        .unwrap_or_default();
+    let site_allowed =
+        !site.is_empty() && enabled && !st.shields.enabled_for_site(&site);
+    let total = st.shields.total_blocked();
+    let site_count = if site.is_empty() {
+        0
+    } else {
+        st.shields.site_stats(&site).total()
+    };
+    let count = if site.is_empty() { total } else { site_count };
+    let text = format!("Escudos · {count}");
+    let (color, rgb) = if !enabled {
+        (TEXT_OFF, RGB_OFF)
+    } else if site_allowed {
+        (TEXT_KEEP, RGB_KEEP)
+    } else {
+        (TEXT_ON, RGB_ICON)
+    };
+    let tip = if site.is_empty() {
+        format!(
+            "Escudos · {total} bloqueados en total\nClic para abrir el panel de Escudos"
+        )
+    } else if !enabled {
+        format!(
+            "Escudos desactivados globalmente\n{site}: {site_count} bloqueados en este sitio\nClic para abrir el panel de Escudos"
+        )
+    } else if site_allowed {
+        format!(
+            "Escudos desactivados en {site} (allowlist)\n{total} bloqueados en total\nClic para abrir el panel de Escudos"
+        )
+    } else {
+        format!(
+            "Escudos protegiendo {site}\n{site_count} bloqueados en este sitio · {total} en total\nClic para abrir el panel de Escudos"
+        )
+    };
+    (text, color, rgb, tip)
+}
+
+/// Actualiza solo el botón de Escudos (contador del sitio activo) sin tocar la barra.
+pub fn refresh_shields_button() {
+    let st = state().lock().unwrap();
+    let Some(ui) = st.ui.as_ref() else { return };
+    let (text, color, rgb, tip) = shields_button_state(&st);
     ui.shields_btn
-        .set_enabled_text_colors(if enabled { TEXT_ON } else { TEXT_OFF });
-    apply_icon(
-        &ui.shields_btn,
-        Icon::Shield,
-        if enabled { RGB_ICON } else { RGB_OFF },
-    );
+        .set_text(Some(&CefString::from(text.as_str())));
+    ui.shields_btn.set_enabled_text_colors(color);
+    apply_icon(&ui.shields_btn, Icon::Shield, rgb);
+    ui.shields_btn
+        .set_tooltip_text(Some(&CefString::from(tip.as_str())));
 }

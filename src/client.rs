@@ -296,6 +296,14 @@ wrap_request_handler! {
                 }
                 return 1;
             }
+            if let Some(site) = crate::shields_page::handle_action(&url) {
+                if let Some(frame) = frame {
+                    let next = crate::shields_page::page_url(&site);
+                    let c = CefString::from(next.as_str());
+                    frame.load_url(Some(&c));
+                }
+                return 1;
+            }
             0
         }
 
@@ -334,7 +342,20 @@ wrap_resource_request_handler! {
             let url = CefString::from(&req.url()).to_string();
             let method = CefString::from(&req.method()).to_string();
             let kind = resource_type_str(req.resource_type());
-            if self.shields.should_block(&url, &self.source_url, kind, &method) {
+            // `frame.url()` puede venir desfasado en la carga inicial; el primer partido
+            // de cookies / referrer del propio request sí refleja la página actual.
+            let first_party = CefString::from(&req.first_party_for_cookies()).to_string();
+            let referrer = CefString::from(&req.referrer_url()).to_string();
+            let source_url = if first_party.starts_with("http://")
+                || first_party.starts_with("https://")
+            {
+                first_party.clone()
+            } else if referrer.starts_with("http://") || referrer.starts_with("https://") {
+                referrer.clone()
+            } else {
+                self.source_url.clone()
+            };
+            if self.shields.should_block(&url, &source_url, kind, &method) {
                 ReturnValue::CANCEL
             } else {
                 ReturnValue::CONTINUE

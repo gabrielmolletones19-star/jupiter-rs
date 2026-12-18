@@ -4,55 +4,48 @@
 > Lo estable vive en `master`; lo que está a medias vive en una rama.
 
 ## Último punto estable
-- `master` = merge del PR de `feat/rediseno-cef-views` (rediseño visual CEF Views cerrado; ver
-  `git log -1` en `master`). Antes: `ce19fc5` (Fase 6 + Memory Saver v2).
+- `master` = merge del PR de `feat/fase7-escudos-por-sitio` (Fase 7 entrega 1 cerrada; ver
+  `git log -1` en `master`). Antes: `cf7c81a` (rediseño visual CEF Views).
 
-## Bloque cerrado: rediseño visual CEF Views (`feat/rediseno-cef-views`)
-Compila release en Windows/Victus y **38 pruebas unitarias** pasan (`scripts\build.cmd test
+## Bloque cerrado: Escudos por sitio — Fase 7a (`feat/fase7-escudos-por-sitio`)
+Compila release en Windows/Victus y **43 pruebas unitarias** pasan (`scripts\build.cmd test
 --release`). Incluye:
-- **Barra nativa pulida** (`native_ui.rs`): paleta oscura OpenCode/ytm-rs (fondo #0B0D12, superficies
-  #11131B / #191D28, borde #2B3040, acento violeta #7C6CFF), hover/pressed en botones, chip de
-  Escudos, más aire (42 / 54 / 34 px), pestaña activa en violeta claro y barra de marcadores
-  integrada.
-- **Marco de ventana Windows** (`win_chrome.rs`): `DwmSetWindowAttribute` para título oscuro
-  (20/19), esquinas Win11 (33 = 2) y colores de borde/caption/texto (34–36); best-effort, en
-  Windows 10 cae sin error. En Linux es no-op.
-- **Páginas internas rediseñadas** con tokens comunes (`page_theme.rs`):
-  - Nueva pestaña (`state.rs`): tarjetas de accesos (YouTube, Wikipedia, GitHub, X, Reddit, MDN),
-    buscador que usa el motor configurado (`search_url()`), chips de atajos y look oscuro aurora.
-  - Historial (`history.rs`) y marcadores (`bookmarks.rs`): título/eyebrow, contador, búsqueda
-    instantánea con lupa, badges por inicial, filas tipo tarjeta y estados vacíos con icono SVG.
-  - Ajustes (`settings.rs`): tarjetas con icono (Memory Saver, Navegación y apariencia, Escudos),
-    descripciones por opción, pills segmentadas con estado activo degradado y pie con reset.
-  - Tema `page_theme=black` oculta los degradados/aurora (`body::before/after`).
-- **Capturas** en `docs/capturas/`: `antes-cef-views.png`, `despues-nueva-pestana.png`,
-  `despues-historial.png`, `despues-marcadores.png`, `despues-ajustes.png`.
+- **Allowlist persistente**: `shields_allowlist=dominio1,dominio2` en `config.txt`
+  (`config::normalize_domain` normaliza minúsculas/esquema/ruta/puerto/`www.`). Aplica al dominio
+  y subdominios; `Shields::set_allowlist` se carga al arrancar y se actualiza al instante.
+- **Stats reales**: `BlockStats` con 8 tipos (Scripts, Imágenes, XHR/fetch, Subframes, Estilos,
+  Media, Fuentes, Otros); contador global y mapa por sitio (`Shields::total_stats`,
+  `site_stats`, `reset_stats`). El contador de la barra muestra el del sitio activo (o global si
+  no hay sitio) y se refresca cada 5 s desde el ticker.
+- **Página interna de Escudos** (`src/shields_page.rs`, `https://jupiter.invalid/shields?...`
+  interceptado en `RequestHandler::on_before_browse`): tarjeta del sitio actual con estado
+  (Protegido / En allowlist / Desactivados / Sin sitio), stats y barras por tipo; tarjeta global
+  con toggle; allowlist con quitar/añadir dominio; reinicio de contadores. Enlaces desde el
+  botón `Escudos · N` (sustituye al toggle directo) y desde ajustes para el interruptor global.
+- **Fix de origen en `ResourceRequestHandler`**: el `frame.url()` podía venir desfasado en la
+  carga inicial (data: de la pestaña anterior o vacío), haciendo que el motor no bloqueara;
+  ahora se resuelve con `first_party_for_cookies` → `referrer_url` → `frame.url()`.
+- **Medición**: reposo 5 procs / 290 MiB WS / 189 privada / 0,01 núcleo (sin regresión).
+  Validado en vivo: bloqueo de script+imagen (ad.doubleclick.net y pagead2.googlesyndication.com)
+  con contador 2 por sitio y global, allowlist guardada en `config.txt` y bloqueo desactivado al
+  recargar. Captura en `docs/capturas/despues-escudos.png`.
 
-### Medición (Windows/Victus, release)
-| Escenario | Procesos | WS | Privada | CPU (núcleo) |
-|---|---:|---:|---:|---:|
-| Reposo rediseño, 1 pestaña nueva | 5 | 304 MiB | 200 MiB | 0,01 |
-| Antes (Fase 6, misma máquina) | 5 | 293 MiB | 184 MiB | 0,02 |
+### Pendiente de Fase 7 (entrega 2)
+- Avisos/política de cookies, filtros cosméticos y scriptlets; ampliar ajustes si hace falta.
 
-Mismos procesos y CPU igual o menor; +11 MiB WS por la página interna nueva. Configuración y
-datos de usuario originales restaurados; app cerrada con 0 procesos.
-
-## Spike egui + CEF OSR (descartado, rama `experiments/egui-shell`)
-Rama `experiments/egui-shell` (no se mergea): `eframe/egui 0.38.1` + `modern-egui 0.3.0` +
-`egui-phosphor 0.15` + CEF 158 windowless/OSR. Funciona (render, clic, rueda, teclado) y el
-aspecto gusta, pero medido en Windows/Victus: reposo 334 MiB WS / 228 privada (vs 293/184) y
-YouTube 4K60 AV1 **0,84 núcleo** (vs 0,23–0,25) con 8 procesos (vs 7), 13,33 s de CPU en el
-browser process por la copia OSR + textura egui. Decisión: **no migrar a OSR software**; seguir
-con CEF Views + páginas internas. Detalle en `experiments/egui-shell/README.md`,
-`docs/BENCHMARK.md` y `docs/UI-EGUI.md`.
-
-## Siguiente bloque propuesto
-- Fase 7 de `docs/MAPA.md`: Escudos completos (por sitio, allowlist, avisos de cookies,
-  cosméticos/scriptlets, stats) y/o lo que priorice Gabriel. Mantener el rediseño en capturas
-  actualizado si se toca UI.
+## Bloques anteriores (ya en `master`)
+- **Rediseño visual CEF Views** (`cf7c81a`): barra nativa con paleta OpenCode/ytm-rs y hover,
+  DWM oscuro + esquinas Win11 (`win_chrome.rs`), páginas internas con `page_theme.rs` (nueva
+  pestaña, historial, marcadores, ajustes) y capturas antes/después en `docs/capturas/`.
+  Medido: 5 procs / 304 MiB WS / 200 privada / 0,01 núcleo.
+- **Memory Saver v2 / Fase 6** (`ce19fc5`): audio-aware, LRU, gzip, autocompletado, Ctrl+F,
+  ajustes, 37 tests.
+- **Spike egui + CEF OSR** descartado (rama `experiments/egui-shell`, no mergeada): 334 MiB vs
+  293 en reposo y 0,84 vs 0,23–0,25 núcleo en YouTube 4K por la copia OSR + textura egui.
 
 ## Cómo retomar en una sesión nueva (pegar esto tal cual)
 > Estoy en `C:\Users\SMARTAUT17\Documents\navegador\jupiter-rs` (rama `master`). Cuenta GitHub
 > personal: `gabrielmolletones19-star` (no preguntar; no tocar `mi-navegador/`; no registrar en
 > SAM Horas). Lee `docs/ESTADO.md`, `docs/UI-EGUI.md`, `CONTRIBUTING.md`, `docs/MAPA.md`,
-> `docs/BENCHMARK.md`, `git status` y `git log -3`. Sigue con el siguiente bloque acordado.
+> `docs/BENCHMARK.md`, `git status` y `git log -3`. Sigue con la Fase 7 entrega 2 (cookies,
+> cosméticos/scriptlets) o lo que priorice Gabriel.
