@@ -13,28 +13,71 @@ pub const SEARCH_URL: &str = "https://www.google.com/search?q=";
 
 /// Página de nueva pestaña (HTML autocontenido, sin red): estilo oscuro de Jupiter,
 /// buscador y accesos rápidos. Se sirve como data: URL para no necesitar servidor.
-const NEW_TAB_HTML: &str = r#"<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Nueva pestaña</title><style>
-*{box-sizing:border-box}html,body{height:100%;margin:0}
-body{background:radial-gradient(1200px 700px at 50% -10%,#1d2440 0%,#0f1117 55%);color:#eef1f6;font-family:'Segoe UI',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;overflow:hidden}
-.planet{width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#ffd28a 0%,#e8954a 46%,#a85a2a 100%);box-shadow:0 0 55px rgba(232,149,74,.45)}
-h1{margin:-8px 0 0;font-size:38px;letter-spacing:.02em;font-weight:800;background:linear-gradient(120deg,#ffffff,#b7adff 60%,#8fb6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-p{margin:-16px 0 0;color:#8f98a8;font-size:14px}
-form{width:min(620px,86vw);position:relative}
-input{width:100%;height:52px;border-radius:26px;border:1px solid rgba(255,255,255,.14);background:rgba(13,16,23,.85);color:#eef1f6;font-size:16px;padding:0 22px 0 52px;outline:none;box-shadow:0 10px 40px rgba(0,0,0,.35)}
-input:focus{border-color:#7c6cff;box-shadow:0 0 0 4px rgba(124,108,255,.2),0 10px 40px rgba(0,0,0,.35)}
-input::placeholder{color:#6b7486}
-form::before{content:'';position:absolute;left:21px;top:17px;width:16px;height:16px;border:2px solid #8f98a8;border-radius:50%;box-sizing:border-box}
-form::after{content:'';position:absolute;left:35px;top:33px;width:7px;height:2px;background:#8f98a8;transform:rotate(45deg);border-radius:1px}
-.links{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:640px}
-.links a{color:#cfd5e2;text-decoration:none;font-size:13px;font-weight:600;padding:9px 16px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
-.links a:hover{background:rgba(124,108,255,.18);border-color:rgba(124,108,255,.45);color:#fff}
-.hint{position:fixed;bottom:18px;font-size:11px;color:#5f6878;letter-spacing:.04em;text-transform:uppercase}
-</style></head><body>
-<div class="planet"></div><h1>Jupiter</h1><p>Navegador en Rust · rápido y ligero</p>
-<form action="https://www.google.com/search" method="GET"><input name="q" autofocus autocomplete="off" placeholder="Busca en la web o escribe una dirección"></form>
-<div class="links"><a href="https://www.youtube.com/">YouTube</a><a href="https://es.wikipedia.org/">Wikipedia</a><a href="https://github.com/">GitHub</a><a href="https://x.com/">X</a><a href="https://www.reddit.com/">Reddit</a></div>
-<div class="hint">Jupiter Rust · prototipo</div>
-</body></html>"#;
+/// CSS extra de la página de nueva pestaña (encima de `page_theme::BASE_CSS`).
+const NEW_TAB_CSS: &str = r#"
+html,body{height:100%;margin:0}
+body{background:radial-gradient(900px 520px at 12% -8%,rgba(124,108,255,.22),transparent 62%),radial-gradient(900px 560px at 92% 4%,rgba(159,184,255,.12),transparent 58%),#0b0d12;display:flex;align-items:center;justify-content:center;padding:32px;overflow:hidden;position:relative}
+.topbar{position:fixed;top:20px;left:24px;right:24px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);z-index:2}
+.topbar .brand{margin:0;font-size:13px}
+.orb.brand-orb{width:22px;height:22px;box-shadow:0 0 18px rgba(232,149,74,.42)}
+.pill{padding:5px 11px;border-radius:999px;border:1px solid rgba(124,108,255,.32);background:rgba(124,108,255,.12);color:#c9c2ff;font-size:10px;letter-spacing:.10em;font-weight:700}
+.hero{width:min(760px,100%);display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;z-index:1}
+.orb.hero-orb{width:94px;height:94px;margin-top:6px;position:relative;box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 18px 46px rgba(232,149,74,.30),0 0 58px rgba(124,108,255,.12)}
+.orb.hero-orb::after{content:'';position:absolute;inset:-13px -4px;border-radius:50%;border:1px solid rgba(255,255,255,.10);transform:rotate(-18deg) scaleY(.38)}
+h1{margin:20px 0 0;font-size:46px;line-height:1;letter-spacing:-.03em;font-weight:800;background:linear-gradient(120deg,#ffffff 15%,#d6d0ff 58%,#9fb8ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.subtitle{margin:10px 0 28px;color:var(--muted);font-size:14px}
+.search{width:min(640px,100%);max-width:640px;position:relative}
+.search svg{left:18px;width:18px;height:18px}
+.search input{height:56px;border-radius:18px;border:1px solid rgba(255,255,255,.10);background:linear-gradient(180deg,rgba(25,29,40,.94),rgba(17,19,27,.94));font-size:15.5px;padding:0 20px 0 50px;box-shadow:0 10px 30px rgba(0,0,0,.24);transition:border-color .15s,box-shadow .15s}
+.search input:focus{border-color:rgba(124,108,255,.85);box-shadow:0 0 0 4px rgba(124,108,255,.18),0 10px 30px rgba(0,0,0,.28)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(640px,100%);margin-top:22px}
+.cards a{display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:14px;background:rgba(25,29,40,.68);border:1px solid rgba(255,255,255,.07);text-decoration:none;color:#e8ebf5;text-align:left;transition:transform .15s,border-color .15s,background .15s}
+.cards a:hover{transform:translateY(-1px);background:rgba(31,36,51,.92);border-color:rgba(124,108,255,.45)}
+.tile{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:13px;color:#0c0e16;flex:0 0 auto}
+.yt .tile{background:linear-gradient(135deg,#ff8a8a,#ff4d4d)}
+.wiki .tile{background:linear-gradient(135deg,#f6f7fb,#b9c2d8)}
+.gh .tile{background:linear-gradient(135deg,#d9d2ff,#9b8fff)}
+.x .tile{background:linear-gradient(135deg,#d7e3ff,#9fb8ff)}
+.reddit .tile{background:linear-gradient(135deg,#ffd3a1,#ff9d6c)}
+.mdn .tile{background:linear-gradient(135deg,#9ff0d1,#63d5a8)}
+.name{display:flex;flex-direction:column;gap:1px;min-width:0}
+.name strong{font-size:13px;font-weight:650;color:var(--text-strong)}
+.name span{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.footer{position:fixed;bottom:18px;left:0;right:0;display:flex;justify-content:center;gap:16px;flex-wrap:wrap;color:var(--faint);font-size:11px;padding:0 20px}
+.footer span{display:inline-flex;align-items:center;gap:5px}
+kbd{font:inherit;font-size:10.5px;font-weight:650;color:#cfd5e2;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+@media(max-width:620px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.footer{display:none}}
+"#;
+
+fn new_tab_html(search_url: &str) -> String {
+    let mut html = String::with_capacity(12_000);
+    html.push_str(&crate::page_theme::page_start("Nueva pestaña", NEW_TAB_CSS));
+    html.push_str("<body><div class=\"topbar\"><div class=\"brand\"><span class=\"orb brand-orb\"></span>Jupiter</div><span class=\"pill\">RUST · CEF VIEWS</span></div>");
+    html.push_str("<main class=\"hero\"><div class=\"orb hero-orb\"></div><h1>Jupiter</h1>");
+    html.push_str("<p class=\"subtitle\">Navegador en Rust · rápido y ligero</p>");
+    html.push_str("<form class=\"search\" action=\"");
+    html.push_str(search_url);
+    html.push_str("\" method=\"GET\">");
+    html.push_str(crate::page_theme::search_icon());
+    html.push_str("<input name=\"q\" autofocus autocomplete=\"off\" placeholder=\"Busca en la web o escribe una dirección\"></form>");
+    html.push_str("<div class=\"cards\">");
+    for (cls, tile, name, host, url) in [
+        ("yt", "Y", "YouTube", "youtube.com", "https://www.youtube.com/"),
+        ("wiki", "W", "Wikipedia", "es.wikipedia.org", "https://es.wikipedia.org/"),
+        ("gh", "G", "GitHub", "github.com", "https://github.com/"),
+        ("x", "X", "X", "x.com", "https://x.com/"),
+        ("reddit", "R", "Reddit", "reddit.com", "https://www.reddit.com/"),
+        ("mdn", "M", "MDN", "developer.mozilla.org", "https://developer.mozilla.org/"),
+    ] {
+        html.push_str(&format!(
+            "<a class=\"{cls}\" href=\"{url}\"><span class=\"tile\">{tile}</span><span class=\"name\"><strong>{name}</strong><span>{host}</span></span></a>"
+        ));
+    }
+    html.push_str("</div></main>");
+    html.push_str("<div class=\"footer\"><span><kbd>Ctrl</kbd>+<kbd>L</kbd> dirección</span><span><kbd>Ctrl</kbd>+<kbd>T</kbd> nueva pestaña</span><span><kbd>Ctrl</kbd>+<kbd>F</kbd> buscar</span><span><kbd>Ctrl</kbd>+<kbd>,</kbd> ajustes</span></div>");
+    html.push_str("</body></html>");
+    html
+}
 
 /// URL data: autocontenida para una página interna (sin red ni servidor local).
 /// Si el tema de páginas es `black` (ajustes), se inyecta el fondo negro OLED.
@@ -47,7 +90,7 @@ pub fn html_data_url(html: &str) -> String {
     let source = if black && html.contains("</head>") {
         themed = html.replacen(
             "</head>",
-            "<style>body{background:#050608 !important}</style></head>",
+            "<style>body{background:#050608 !important}body::before,body::after{display:none !important}</style></head>",
             1,
         );
         themed.as_str()
@@ -76,9 +119,13 @@ pub fn html_data_url(html: &str) -> String {
     out
 }
 
-/// URL data: de la página de nueva pestaña.
+/// URL data: de la página de nueva pestaña (usa el buscador configurado en Ajustes).
 pub fn new_tab_url() -> String {
-    html_data_url(NEW_TAB_HTML)
+    let search = STATE
+        .get()
+        .and_then(|m| m.lock().ok().map(|st| st.config.search_url().to_string()))
+        .unwrap_or_else(|| SEARCH_URL.to_string());
+    html_data_url(&new_tab_html(&search))
 }
 
 /// ¿Es una página interna (`data:text/html`)? No se muestra en la barra de direcciones.
@@ -294,5 +341,13 @@ mod tests {
             "http://localhost:3000"
         );
         assert_eq!(normalize_input_with_search("  ", crate::config::SEARCH_GOOGLE), "");
+    }
+
+    #[test]
+    fn new_tab_uses_configured_search_engine() {
+        let html = new_tab_html(crate::config::SEARCH_DUCKDUCKGO);
+        assert!(html.contains("action=\"https://duckduckgo.com/?q=\""));
+        assert!(html.contains("RUST · CEF VIEWS"));
+        assert!(html.contains("https://github.com/"));
     }
 }

@@ -452,6 +452,7 @@ wrap_window_delegate! {
 
             crate::native_ui::build(window);
             window.show();
+            crate::win_chrome::apply(window);
             // Si había pestañas guardadas de la sesión anterior, se reabren; si no, nueva pestaña.
             if !crate::browser::restore_session() {
                 open_tab(crate::state::new_tab_url(), true);

@@ -20,10 +20,12 @@ mod history;
 mod icons;
 mod memory;
 mod native_ui;
+mod page_theme;
 mod settings;
 mod shields;
 mod shortcuts;
 mod state;
+mod win_chrome;
 mod youtube;
 
 use cef::*;

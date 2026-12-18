@@ -186,66 +186,75 @@ fn host_of(url: &str) -> String {
 }
 
 const PAGE_STYLE: &str = r#"
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%}
-body{background:radial-gradient(1100px 650px at 50% -10%,#1d2440 0%,#0f1117 55%);color:#eef1f6;font-family:'Segoe UI',system-ui,sans-serif}
-main{max-width:920px;margin:0 auto;padding:44px 24px 64px}
-header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
-h1{margin:0;font-size:32px;letter-spacing:.01em;background:linear-gradient(120deg,#fff,#ffd28a 55%,#b7adff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.search{flex:1;min-width:220px}
-input[type=search]{width:100%;height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.14);background:rgba(13,16,23,.85);color:#eef1f6;font-size:15px;padding:0 20px;outline:none}
-input[type=search]:focus{border-color:#7c6cff;box-shadow:0 0 0 4px rgba(124,108,255,.2)}
-.hint{color:#8f98a8;font-size:13px;margin:0 0 16px}
-.card{padding:8px 18px;border:1px solid rgba(255,255,255,.09);border-radius:16px;background:rgba(19,23,33,.78);box-shadow:0 18px 55px rgba(0,0,0,.35)}
-.entry{display:flex;align-items:center;gap:16px;padding:12px 4px;border-top:1px solid rgba(255,255,255,.07)}
-.entry:first-child{border-top:none}
-.entry a{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;text-decoration:none;color:#eef1f6}
-.entry a:hover .title{color:#ffd28a;text-decoration:underline}
-.title{font-weight:600;font-size:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.url{color:#8f98a8;font-size:12.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.empty{padding:34px 12px;text-align:center;color:#8f98a8}
-[hidden]{display:none !important}
+.entry{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:14px;padding:12px;border-radius:13px;border:1px solid transparent;transition:background .15s,border-color .15s}
+.entry+.entry{margin-top:2px}
+.entry:hover{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.06)}
+.entry a{min-width:0;display:flex;flex-direction:column;gap:3px;text-decoration:none;color:var(--text)}
+.entry a:hover .title{color:#ffe0ad}
+.badge{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-weight:750;font-size:13px;color:#2a1608;background:linear-gradient(135deg,#ffe0ad,#ff9d6c);box-shadow:0 5px 16px rgba(232,149,74,.20)}
+.title{font-weight:650;font-size:14.5px;color:var(--text-strong);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.url{color:var(--muted);font-size:12.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 "#;
+
+fn initial_of(text: &str) -> String {
+    text.chars()
+        .find(|c| c.is_alphanumeric())
+        .map(|c| c.to_uppercase().collect())
+        .unwrap_or_else(|| "?".to_string())
+}
 
 /// Genera el HTML de la página de marcadores (función pura para pruebas).
 pub fn render_page(bookmarks: &[Bookmark]) -> String {
-    let mut html = String::with_capacity(2048 + bookmarks.len() * 200);
-    html.push_str("<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><title>");
+    let mut html = String::with_capacity(2048 + bookmarks.len() * 260);
+    html.push_str(&crate::page_theme::page_start(TITLE, PAGE_STYLE));
+    html.push_str("<body><main class=\"shell\">");
+    html.push_str(crate::page_theme::brand());
+    html.push_str("<header class=\"page-head\"><div><p class=\"eyebrow\">Colección</p><h1>");
     html.push_str(TITLE);
-    html.push_str("</title><style>");
-    html.push_str(PAGE_STYLE);
-    html.push_str("</style></head><body><main><header><h1>");
-    html.push_str(TITLE);
-    html.push_str("</h1><div class=\"search\"><input id=\"q\" type=\"search\" autofocus autocomplete=\"off\" placeholder=\"Buscar en marcadores\"></div></header>");
-    html.push_str("<p class=\"hint\">Añade o quita marcadores con la estrella de la barra (Ctrl+D) en cualquier página.</p>");
-    html.push_str(
-        "<section class=\"card\"><ul id=\"list\" style=\"list-style:none;margin:0;padding:0\">",
-    );
+    html.push_str("</h1><p class=\"subtitle\">");
+    if bookmarks.is_empty() {
+        html.push_str("Guarda tus páginas favoritas para tenerlas a mano.");
+    } else if bookmarks.len() == 1 {
+        html.push_str("1 enlace guardado");
+    } else {
+        html.push_str(&format!("{} enlaces guardados", bookmarks.len()));
+    }
+    html.push_str("</p></div><div class=\"search\">");
+    html.push_str(crate::page_theme::search_icon());
+    html.push_str("<input id=\"q\" type=\"search\" autofocus autocomplete=\"off\" placeholder=\"Buscar en marcadores\"></div></header>");
+    html.push_str("<p class=\"hint\"><span class=\"chip\">★ Ctrl+D</span> Añade o quita marcadores desde la estrella de la barra en cualquier página.</p>");
+    html.push_str("<section class=\"card\"><ul id=\"list\" style=\"list-style:none;margin:0;padding:0\">");
     for bookmark in bookmarks {
         let url = escape_html(&bookmark.url);
-        let title = if bookmark.title.trim().is_empty() {
+        let raw_title = if bookmark.title.trim().is_empty() {
             host_of(&bookmark.url)
         } else {
             bookmark.title.trim().to_string()
         };
-        let title_escaped = escape_html(&title);
-        let search = escape_html(&format!("{title} {}", bookmark.url).to_lowercase());
+        let badge = escape_html(&initial_of(&raw_title));
+        let title_escaped = escape_html(&raw_title);
+        let search = escape_html(&format!("{raw_title} {}", bookmark.url).to_lowercase());
         html.push_str(&format!(
-            "<li class=\"entry\" data-search=\"{search}\"><a href=\"{url}\" title=\"{url}\"><span class=\"title\">{title_escaped}</span><span class=\"url\">{url}</span></a></li>"
+            "<li class=\"entry\" data-search=\"{search}\"><span class=\"badge\" aria-hidden=\"true\">{badge}</span><a href=\"{url}\" title=\"{url}\"><span class=\"title\">{title_escaped}</span><span class=\"url\">{url}</span></a></li>"
         ));
     }
-    html.push_str("</ul><div id=\"empty\" class=\"empty\">");
+    html.push_str("</ul><div id=\"empty\" class=\"empty\"");
+    if !bookmarks.is_empty() {
+        html.push_str(" hidden");
+    }
+    html.push_str("><span class=\"empty-icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"><path d=\"m12 3.5 2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8L12 3.5z\"/></svg></span><span id=\"empty-msg\">");
     html.push_str(if bookmarks.is_empty() {
         "Aún no tienes marcadores. Pulsa la estrella o Ctrl+D en una página."
     } else {
         "Sin resultados."
     });
-    html.push_str("</div></section></main><script>");
+    html.push_str("</span></div></section></main><script>");
     html.push_str(
         r#"
 const input = document.getElementById('q');
 const items = Array.from(document.querySelectorAll('.entry'));
 const empty = document.getElementById('empty');
+const emptyMsg = document.getElementById('empty-msg');
 function filter() {
   const q = input.value.trim().toLowerCase();
   let shown = 0;
@@ -255,7 +264,7 @@ function filter() {
     if (ok) shown++;
   }
   empty.hidden = shown > 0;
-  empty.textContent = items.length ? 'Sin resultados.' : 'Aún no tienes marcadores. Pulsa la estrella o Ctrl+D en una página.';
+  emptyMsg.textContent = items.length ? 'Sin resultados.' : 'Aún no tienes marcadores. Pulsa la estrella o Ctrl+D en una página.';
 }
 input.addEventListener('input', filter);
 filter();
