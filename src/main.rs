@@ -8,6 +8,7 @@
 //!   - Escudos: `adblock-rust` enganchado en `ResourceRequestHandler`.
 
 mod app;
+mod bookmarks;
 mod browser;
 mod client;
 mod config;

@@ -27,13 +27,20 @@ const VK_PAGEUP: i32 = 0x21;
 const VK_PAGEDOWN: i32 = 0x22;
 const VK_LEFT: i32 = 0x25;
 const VK_RIGHT: i32 = 0x27;
+const VK_0: i32 = 0x30;
+const VK_D: i32 = 0x44;
 const VK_H: i32 = 0x48;
 const VK_L: i32 = 0x4C;
+const VK_O: i32 = 0x4F;
 const VK_R: i32 = 0x52;
 const VK_T: i32 = 0x54;
 const VK_W: i32 = 0x57;
+const VK_ADD: i32 = 0x6B;
+const VK_SUBTRACT: i32 = 0x6D;
 const VK_F5: i32 = 0x74;
 const VK_F11: i32 = 0x7A;
+const VK_OEM_PLUS: i32 = 0xBB;
+const VK_OEM_MINUS: i32 = 0xBD;
 
 /// Acción de navegador que produce un atajo (función pura para poder probarla sin CEF).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -47,6 +54,11 @@ pub enum Command {
     NextTab,
     PreviousTab,
     History,
+    ToggleBookmark,
+    Bookmarks,
+    ZoomIn,
+    ZoomOut,
+    ZoomReset,
     Fullscreen,
 }
 
@@ -71,6 +83,11 @@ pub fn command_for(key_code: i32, modifiers: u32) -> Option<Command> {
         VK_PAGEUP if ctrl && !alt => Some(Command::PreviousTab),
         VK_PAGEDOWN if ctrl && !alt => Some(Command::NextTab),
         VK_H if ctrl && !alt && !shift => Some(Command::History),
+        VK_D if ctrl && !alt && !shift => Some(Command::ToggleBookmark),
+        VK_O if ctrl && shift && !alt => Some(Command::Bookmarks),
+        VK_OEM_PLUS | VK_ADD if ctrl && !alt => Some(Command::ZoomIn),
+        VK_OEM_MINUS | VK_SUBTRACT if ctrl && !alt => Some(Command::ZoomOut),
+        VK_0 if ctrl && !alt => Some(Command::ZoomReset),
         VK_T if ctrl && !alt && !shift => Some(Command::NewTab),
         VK_W if ctrl && !alt && !shift => Some(Command::CloseTab),
         VK_L if ctrl && !alt => Some(Command::FocusAddress),
@@ -106,6 +123,11 @@ fn run(command: Command) {
         Command::NextTab => browser::cycle_tab(true),
         Command::PreviousTab => browser::cycle_tab(false),
         Command::History => browser::open_history(),
+        Command::ToggleBookmark => browser::toggle_bookmark_active(),
+        Command::Bookmarks => browser::open_bookmarks(),
+        Command::ZoomIn => browser::zoom_active(Some(0.5)),
+        Command::ZoomOut => browser::zoom_active(Some(-0.5)),
+        Command::ZoomReset => browser::zoom_active(None),
         Command::Fullscreen => native_ui::toggle_fullscreen(),
     }
 }
@@ -121,6 +143,26 @@ mod tests {
         assert_eq!(command_for(VK_L, MOD_CTRL), Some(Command::FocusAddress));
         assert_eq!(command_for(VK_R, MOD_CTRL), Some(Command::Reload));
         assert_eq!(command_for(VK_H, MOD_CTRL), Some(Command::History));
+        assert_eq!(command_for(VK_D, MOD_CTRL), Some(Command::ToggleBookmark));
+        assert_eq!(
+            command_for(VK_O, MOD_CTRL | MOD_SHIFT),
+            Some(Command::Bookmarks)
+        );
+    }
+
+    #[test]
+    fn zoom_shortcuts() {
+        assert_eq!(command_for(VK_OEM_PLUS, MOD_CTRL), Some(Command::ZoomIn));
+        assert_eq!(
+            command_for(VK_OEM_PLUS, MOD_CTRL | MOD_SHIFT),
+            Some(Command::ZoomIn)
+        );
+        assert_eq!(command_for(VK_ADD, MOD_CTRL), Some(Command::ZoomIn));
+        assert_eq!(command_for(VK_OEM_MINUS, MOD_CTRL), Some(Command::ZoomOut));
+        assert_eq!(command_for(VK_SUBTRACT, MOD_CTRL), Some(Command::ZoomOut));
+        assert_eq!(command_for(VK_0, MOD_CTRL), Some(Command::ZoomReset));
+        assert_eq!(command_for(VK_OEM_PLUS, 0), None);
+        assert_eq!(command_for(VK_0, 0), None);
     }
 
     #[test]
@@ -153,6 +195,8 @@ mod tests {
         assert_eq!(command_for(VK_W, 0), None);
         assert_eq!(command_for(VK_T, MOD_CTRL | MOD_SHIFT), None);
         assert_eq!(command_for(VK_W, MOD_ALT), None);
+        assert_eq!(command_for(VK_D, MOD_CTRL | MOD_SHIFT), None);
+        assert_eq!(command_for(VK_O, MOD_CTRL), None);
     }
 
     #[test]

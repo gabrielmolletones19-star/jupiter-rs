@@ -105,6 +105,7 @@ pub struct NativeUi {
     pub tabstrip: Panel,
     pub toolbar: Panel,
     pub address: Textfield,
+    pub bookmark_btn: LabelButton,
     pub back_btn: LabelButton,
     pub forward_btn: LabelButton,
     pub reload_btn: LabelButton,

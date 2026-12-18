@@ -20,6 +20,7 @@ const RGB_ICON: [u8; 3] = [0xB9, 0xC0, 0xCF];
 const RGB_DIM: [u8; 3] = [0x9A, 0xA3, 0xB2];
 const RGB_OFF: [u8; 3] = [0x7F, 0x88, 0x98];
 const RGB_KEEP: [u8; 3] = [0xFF, 0xD2, 0x8A];
+const RGB_ACCENT: [u8; 3] = [0xCF, 0xC8, 0xFF];
 
 #[derive(Clone, Copy)]
 enum Action {
@@ -27,6 +28,7 @@ enum Action {
     Forward,
     Reload,
     NewTab,
+    ToggleBookmark,
     ToggleShields,
     ToggleKeepAwake,
     SleepActive,
@@ -218,7 +220,17 @@ pub fn build(window: &Window) {
     View::from(&address).set_background_color(BG_FIELD);
     address.apply_text_color(TEXT_ACTIVE, None);
 
-    let keep_btn = make_icon_button(Action::ToggleKeepAwake, Icon::Star, RGB_ICON, None, 32, 32);
+    let bookmark_btn = make_icon_button(
+        Action::ToggleBookmark,
+        Icon::Star,
+        RGB_ICON,
+        Some(RGB_OFF),
+        32,
+        32,
+    );
+    bookmark_btn.set_tooltip_text(Some(&CefString::from("Añadir a marcadores (Ctrl+D)")));
+
+    let keep_btn = make_icon_button(Action::ToggleKeepAwake, Icon::Pin, RGB_ICON, None, 32, 32);
     keep_btn.set_tooltip_text(Some(&CefString::from(
         "Mantener despierta esta pestaña (Memory Saver no la duerme)",
     )));
@@ -238,6 +250,7 @@ pub fn build(window: &Window) {
         View::from(&forward_btn),
         View::from(&reload_btn),
         View::from(&address),
+        View::from(&bookmark_btn),
         View::from(&keep_btn),
         View::from(&sleep_btn),
         View::from(&shields_btn),
@@ -264,6 +277,7 @@ pub fn build(window: &Window) {
             tabstrip,
             toolbar,
             address,
+            bookmark_btn,
             back_btn,
             forward_btn,
             reload_btn,
@@ -287,6 +301,7 @@ fn on_action(action: Action) {
         Action::Forward => crate::browser::active_forward(),
         Action::Reload => crate::browser::active_reload(),
         Action::NewTab => crate::browser::new_tab(),
+        Action::ToggleBookmark => crate::browser::toggle_bookmark_active(),
         Action::ToggleShields => {
             let shields = state().lock().unwrap().shields.clone();
             shields.toggle();
@@ -459,9 +474,26 @@ pub fn refresh_chrome() {
     View::from(&ui.sleep_btn).set_enabled(if awake { 1 } else { 0 });
     apply_icon(
         &ui.keep_btn,
-        Icon::Star,
+        Icon::Pin,
         if keep { RGB_KEEP } else { RGB_ICON },
     );
+
+    // Marcador de la pestaña web activa (estrella rellena en acento si ya está guardada).
+    let bookmarkable =
+        awake && !url.is_empty() && (url.starts_with("http://") || url.starts_with("https://"));
+    let bookmarked = bookmarkable && crate::bookmarks::contains(url);
+    View::from(&ui.bookmark_btn).set_enabled(if bookmarkable { 1 } else { 0 });
+    apply_icon(
+        &ui.bookmark_btn,
+        Icon::Star,
+        if bookmarked { RGB_ACCENT } else { RGB_ICON },
+    );
+    ui.bookmark_btn
+        .set_tooltip_text(Some(&CefString::from(if bookmarked {
+            "Quitar de marcadores (Ctrl+D)"
+        } else {
+            "Añadir a marcadores (Ctrl+D)"
+        })));
 
     let count = st.shields.total_blocked();
     let enabled = st.shields.enabled();

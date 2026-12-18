@@ -20,7 +20,7 @@ se pregunta primero al dueño del área; si no está disponible, se abre un issu
 | Interfaz nativa Rust (CEF Views), iconos y atajos | `src/native_ui.rs`, `src/icons.rs`, `src/shortcuts.rs`, `src/state.rs` | Gabriel | Gabriel |
 | Escudos / adblock / bloqueo YouTube | `src/shields.rs`, `src/youtube.rs`, `resources/filters.txt` | Gabriel | Gabriel |
 | Memory Saver / paginación a disco / config | `src/browser.rs`, `src/config.rs`, `src/state.rs` | Gabriel | Gabriel |
-| Historial / sesión persistente | `src/history.rs`, `src/config.rs` (sesión), `src/browser.rs` (guardar/restaurar) | Gabriel | Gabriel |
+| Historial / marcadores / sesión persistente | `src/history.rs`, `src/bookmarks.rs`, `src/config.rs` (sesión), `src/browser.rs` (guardar/restaurar) | Gabriel | Gabriel |
 | Build Windows (MSVC + CMake + Ninja) | `scripts/build.cmd` | Gabriel | Gabriel |
 | Build Linux, VA-API, medición CPU/GPU en Linux | `scripts/build.sh`, flags Linux en `src/app.rs` | **Yeison** (usuario GitHub pendiente) | Yeison |
 | Funciones por asignar (extensiones, updater, historial/marcadores, ajustes…) | según fase en `docs/MAPA.md` | por definir | Gabriel por ahora |
@@ -93,6 +93,8 @@ se pregunta primero al dueño del área; si no está disponible, se abre un issu
   `http(s)://` y `file://`). Se autoguarda cada 5 s y al cerrar; se restaura al arrancar.
 - Historial: `<data_dir>/history.txt` (`segundos_unix\turl\ttítulo`, máx. 500 visitas). No cambiar
   el formato sin actualizar `history.rs` y sus pruebas.
+- Marcadores: `<data_dir>/bookmarks.txt` (`segundos_unix\turl\ttítulo`, máx. 1000, sin URLs
+  duplicadas; solo http/https). No cambiar el formato sin actualizar `bookmarks.rs` y sus pruebas.
 
 ## 6. Cómo medir (resumen; detalle en README)
 

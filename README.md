@@ -18,18 +18,23 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
 - **Atajos de teclado** (`src/shortcuts.rs`): Ctrl+T nueva pestaña, Ctrl+W cerrar, Ctrl+L foco en la
   barra de direcciones (Escape restaura la URL y Enter devuelve el foco a la página), Ctrl+R / F5
   recargar, Ctrl+Tab / Ctrl+Mayús+Tab (y Ctrl+Pág.Arriba/Abajo) cambiar de pestaña, Alt+←/→
-  atrás/adelante, Ctrl+H historial y F11 pantalla completa. Se capturan antes del renderer
+  atrás/adelante, Ctrl+H historial, Ctrl+D marcador, Ctrl+Mayús+O página de marcadores,
+  Ctrl+= / Ctrl+- / Ctrl+0 zoom y F11 pantalla completa. Se capturan antes del renderer
   (`on_pre_key_event`) para que funcionen aunque el foco esté en un campo de texto.
-- **Página de nueva pestaña e historial** (`src/history.rs`): páginas internas HTML autocontenidas
-  (sin red ni servidor): nueva pestaña oscura con buscador y accesos rápidos, e historial (`Ctrl+H`)
-  con búsqueda instantánea. El historial persiste en `history.txt` (últimas 500 visitas).
+- **Página de nueva pestaña, historial y marcadores** (`src/history.rs`, `src/bookmarks.rs`):
+  páginas internas HTML autocontenidas (sin red ni servidor): nueva pestaña oscura con buscador y
+  accesos rápidos, historial (`Ctrl+H`) y marcadores (`Ctrl+Mayús+O`), con búsqueda instantánea.
+  El historial persiste en `history.txt` (últimas 500 visitas) y los marcadores en `bookmarks.txt`.
+  La estrella de la barra (o Ctrl+D) añade/quita el marcador de la pestaña activa.
+- **Zoom por página**: Ctrl+= / Ctrl+- en pasos de 0,5 (20 % aprox.) y Ctrl+0 para volver al 100 %.
 - **Sesión persistente**: las pestañas web abiertas y las fijadas se autoguardan cada 5 s y al cerrar
   en `session.txt`; al arrancar se restauran (las páginas internas no se guardan; pendiente
   restaurar las de fondo ya dormidas).
 - **Menú contextual** estándar de CEF en el contenido web (atrás/adelante, recargar, copiar/pegar,
   imprimir…).
 - **Iconos vectoriales** (`src/icons.rs`): 18×18 RGBA dibujados en Rust (atrás, adelante, recargar,
-  +, cerrar, estrella, luna, escudo), sin fuentes de iconos ni emojis.
+  +, cerrar, estrella de marcador, chincheta de pestaña fijada, luna, escudo), sin fuentes de iconos
+  ni emojis.
 - **Escudos** (`adblock-rust`): EasyList + EasyPrivacy + filtros de uBlock Origin + quick-fixes
   (descarga en segundo plano, caché 7 días en `<data_dir>/lists-v2.txt`; lista básica integrada de
   respaldo). Interruptor global y contador.
@@ -53,7 +58,7 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
     `memory_saver=1`, `sleep_after_secs=300` (0 = nunca). Se relee al arrancar.
   - `<data_dir>` es `%LOCALAPPDATA%\JupiterRust` en Windows y `$XDG_DATA_HOME/JupiterRust`
     (por defecto `~/.local/share/JupiterRust`) en Linux/Unix. Ahí viven `config.txt`,
-    `session.txt`, `history.txt`, `lists-v2.txt` y `paging/`.
+    `session.txt`, `history.txt`, `bookmarks.txt`, `lists-v2.txt` y `paging/`.
   - Equivalente real a la "paginación de Windows": no se puede volcar a disco el heap vivo de un
     renderer de Chromium, así que se guarda el estado mínimo de la pestaña y se mata el proceso
     (hibernación, como Chrome Memory Saver). Pendiente: serializar historial atrás/adelante y
@@ -109,6 +114,12 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   extensiones, compatibilidad web incompleta, DRM/códecs limitados. Propuesta: **track
   experimental en el repo** (p. ej. `experiments/servo-shell/` o rama `servo`) para comparar su
   evolución; el track principal sigue siendo CEF/Chromium.
+- **Extensiones de Chrome (Web Store o descomprimidas)**: **no se pueden cargar en CEF 158**. La API
+  de extensiones de CEF/Chromium (`LoadExtension` / `CefExtensionHandler`) fue eliminada en
+  Chromium M128. No es un pendiente de implementación: CEF ya no trae ese soporte. Alternativas:
+  usar Chrome/Edge como proceso externo o WebView2 en Windows (no embebible con nuestra UI), o
+  reimplementar funciones concretas de forma nativa (como ya hacemos con Escudos). El puerto CDP
+  9222 sigue disponible para automatizar/pruebas con herramientas externas.
 - **Códec H.264/AAC**: el build oficial de CEF 158 no los trae (sí VP9, AV1, Opus, MP3).
   YouTube va perfecto con AV1/VP9; para MP4 H.264/AAC (X, Instagram, muchas webs) hay que decidir:
   build de CEF con códecs propietarios (compilar desde fuente es muy pesado; hay builds de
@@ -155,9 +166,10 @@ jupiter-rs/
 │  ├─ client.rs            handlers/delegados CEF: pestaña, adblock, teclado, menú, ventana
 │  ├─ shortcuts.rs         atajos de teclado (mapeo puro + pruebas unitarias)
 │  ├─ history.rs           historial en disco y página interna Ctrl+H
+│  ├─ bookmarks.rs         marcadores en disco y página interna Ctrl+Mayús+O
 │  ├─ shields.rs           motor adblock-rust, lista integrada, descarga/caché de listas
 │  ├─ youtube.rs           script de bloqueo de anuncios de YouTube
-│  ├─ config.rs            config.txt, sesión, historial y páginas a disco de pestañas dormidas
+│  ├─ config.rs            config.txt, sesión, historial, marcadores y páginas a disco
 │  └─ state.rs             AppState, handles de la UI nativa, normalización de URLs
 ```
 
@@ -196,10 +208,11 @@ jupiter-rs/
   Firefox/Chromium/Electron Jupiter.
 - **Track experimental Servo/Verso** (o fork Firefox como experimento separado, fuera del shell
   Rust) para comparar evolución.
-- **Completar funciones de usuario**: marcadores, página de inicio/configuración, perfil
-  persistente, descargas, allowlist de Escudos, actualizador e instaladores. El historial
-  (`Ctrl+H`), la sesión entre arranques y los atajos de teclado ya están (ver arriba).
-- **Extensiones de Chrome**: sin probar; soporte parcial de CEF. Riesgo principal de la migración
-  desde Electron.
+- **Completar funciones de usuario**: barra de marcadores nativa (y quitar/renombrar desde la
+  página de marcadores; por ahora se quitan con la estrella/Ctrl+D), página de inicio/configuración,
+  perfil persistente, descargas, allowlist de Escudos, actualizador e instaladores. Historial,
+  marcadores, sesión y atajos ya están (ver arriba).
+- **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
+  [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la
-  compatibilidad que las extensiones/portabilidad.
+  compatibilidad que la portabilidad.

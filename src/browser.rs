@@ -578,6 +578,46 @@ pub fn open_history() {
     open_tab(crate::history::page_url(), true);
 }
 
+/// Abre la página de marcadores en una pestaña nueva (Ctrl+Mayús+O).
+pub fn open_bookmarks() {
+    open_tab(crate::bookmarks::page_url(), true);
+}
+
+/// Añade o quita de marcadores la pestaña web activa (estrella / Ctrl+D).
+pub fn toggle_bookmark_active() {
+    let info = {
+        let st = state().lock().unwrap();
+        st.active_tab().and_then(|tab| {
+            let url = tab.url.trim();
+            if url.is_empty()
+                || crate::state::is_internal_url(url)
+                || !(url.starts_with("http://") || url.starts_with("https://"))
+            {
+                None
+            } else {
+                Some((url.to_string(), tab.title.clone()))
+            }
+        })
+    };
+    if let Some((url, title)) = info {
+        crate::bookmarks::toggle(&url, &title);
+    }
+    native_ui::refresh_chrome();
+}
+
+/// Ajusta el zoom de la página activa: `Some(paso)` acerca/aleja, `None` restablece al 100 %.
+pub fn zoom_active(step: Option<f64>) {
+    if let Some(browser) = active_browser() {
+        if let Some(host) = browser.host() {
+            let level = match step {
+                Some(delta) => ((host.zoom_level() + delta).clamp(-3.0, 4.0) * 2.0).round() / 2.0,
+                None => 0.0,
+            };
+            host.set_zoom_level(level);
+        }
+    }
+}
+
 /// Cierra la pestaña activa; si era la última, deja una nueva pestaña vacía.
 pub fn close_active_tab() {
     let id = state().lock().unwrap().active_id;
@@ -649,6 +689,7 @@ pub fn update_tab_title(tab_id: u32, title: String) {
     };
     if !tab_url.is_empty() && !crate::state::is_internal_url(&tab_url) {
         crate::history::update_title(&tab_url, &title);
+        crate::bookmarks::update_title(&tab_url, &title);
     }
     native_ui::refresh_tabs();
 }
