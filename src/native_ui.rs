@@ -9,25 +9,31 @@ use std::sync::atomic::{AtomicI32, Ordering};
 use crate::icons::{self, Icon};
 use crate::state::{NativeUi, Tab, state};
 
-const BG_WINDOW: u32 = 0xFF0F1117;
-const BG_TABSTRIP: u32 = 0xFF090B10;
-const BG_TOOLBAR: u32 = 0xFF141925;
-const BG_BOOKMARKS: u32 = 0xFF10131B;
-const BG_FIELD: u32 = 0xFF0D1017;
+const BG_WINDOW: u32 = 0xFF0B0D12;
+const BG_TABSTRIP: u32 = 0xFF0B0D12;
+const BG_TOOLBAR: u32 = 0xFF11131B;
+const BG_BOOKMARKS: u32 = 0xFF0E1018;
+const BG_FIELD: u32 = 0xFF191D28;
+const BG_HOVER: u32 = 0xFF1F2433;
+const BG_PRESSED: u32 = 0xFF252B3D;
+const BG_SELECTED: u32 = 0xFF25213A;
+const BG_SHIELD: u32 = 0xFF171B26;
+const BG_TAB_HOVER: u32 = 0xFF141822;
 const TEXT_BOOKMARK: u32 = 0xFFD5DAE3;
 const MAX_BAR_BOOKMARKS: usize = 12;
-const TEXT_ACTIVE: u32 = 0xFFEEF1F6;
-const TEXT_DIM: u32 = 0xFF9AA3B2;
+const TEXT_ACTIVE: u32 = 0xFFF4F6FF;
+const TEXT_TAB_ACTIVE: u32 = 0xFFD6D0FF;
+const TEXT_DIM: u32 = 0xFF8E96AC;
 const TEXT_ON: u32 = 0xFFCFC8FF;
-const TEXT_OFF: u32 = 0xFF7F8898;
+const TEXT_OFF: u32 = 0xFF6F788C;
 const TEXT_KEEP: u32 = 0xFFFFD28A;
-const TEXT_PLAY: u32 = 0xFF9BE28B;
-const RGB_ICON: [u8; 3] = [0xB9, 0xC0, 0xCF];
-const RGB_DIM: [u8; 3] = [0x9A, 0xA3, 0xB2];
-const RGB_OFF: [u8; 3] = [0x7F, 0x88, 0x98];
+const TEXT_PLAY: u32 = 0xFF7EE2A8;
+const RGB_ICON: [u8; 3] = [0xD7, 0xDD, 0xEA];
+const RGB_DIM: [u8; 3] = [0x8E, 0x96, 0xAC];
+const RGB_OFF: [u8; 3] = [0x6F, 0x78, 0x8C];
 const RGB_KEEP: [u8; 3] = [0xFF, 0xD2, 0x8A];
 const RGB_ACCENT: [u8; 3] = [0xCF, 0xC8, 0xFF];
-const SUGGEST_ROW_HEIGHT: i32 = 32;
+const SUGGEST_ROW_HEIGHT: i32 = 34;
 
 #[derive(Clone, Copy)]
 enum Action {
@@ -55,6 +61,8 @@ wrap_button_delegate! {
     struct ActionButton {
         action: Action,
         bg: u32,
+        hover_bg: u32,
+        press_bg: u32,
     }
     impl ViewDelegate {
         fn on_theme_changed(&self, view: Option<&mut View>) {
@@ -66,6 +74,19 @@ wrap_button_delegate! {
     impl ButtonDelegate {
         fn on_button_pressed(&self, _button: Option<&mut Button>) {
             on_action(self.action);
+        }
+
+        fn on_button_state_changed(&self, button: Option<&mut Button>) {
+            let Some(button) = button else { return };
+            let state = button.state();
+            let color = if state == ButtonState::HOVERED {
+                self.hover_bg
+            } else if state == ButtonState::PRESSED {
+                self.press_bg
+            } else {
+                self.bg
+            };
+            View::from(&*button).set_background_color(color);
         }
     }
 }
@@ -248,7 +269,7 @@ fn make_button(
     color: u32,
     bg: u32,
 ) -> LabelButton {
-    let mut delegate = ActionButton::new(action, bg);
+    let mut delegate = ActionButton::new(action, bg, BG_HOVER, BG_PRESSED);
     let btn = label_button_create(Some(&mut delegate), Some(&CefString::from(text)))
         .expect("label_button_create");
     btn.set_minimum_size(Some(&Size { width, height }));
@@ -285,7 +306,7 @@ fn make_icon_button(
     height: i32,
     bg: u32,
 ) -> LabelButton {
-    let mut delegate = ActionButton::new(action, bg);
+    let mut delegate = ActionButton::new(action, bg, BG_HOVER, BG_PRESSED);
     let btn = label_button_create(Some(&mut delegate), Some(&CefString::from("")))
         .expect("label_button_create");
     btn.set_minimum_size(Some(&Size { width, height }));
@@ -312,8 +333,8 @@ fn make_icon_button(
 
 /// Construye la interfaz nativa dentro de la ventana (llamado desde `on_window_created`).
 pub fn build(window: &Window) {
-    // ---- Barra de pestañas (40 px) ----
-    let mut tabs_delegate = BarDelegate::new(40, BG_TABSTRIP);
+    // ---- Barra de pestañas (42 px) ----
+    let mut tabs_delegate = BarDelegate::new(42, BG_TABSTRIP);
     let tabstrip = panel_create(Some(&mut tabs_delegate)).expect("panel de pestañas");
     View::from(&tabstrip).set_background_color(BG_TABSTRIP);
     let _ = tabstrip.set_to_box_layout(Some(&BoxLayoutSettings {
@@ -339,15 +360,15 @@ pub fn build(window: &Window) {
         tabstrip.add_child_view(Some(&mut v));
     }
 
-    // ---- Barra de herramientas (52 px) ----
-    let mut bar_delegate = BarDelegate::new(52, BG_TOOLBAR);
+    // ---- Barra de herramientas (54 px) ----
+    let mut bar_delegate = BarDelegate::new(54, BG_TOOLBAR);
     let toolbar = panel_create(Some(&mut bar_delegate)).expect("panel de barra");
     View::from(&toolbar).set_background_color(BG_TOOLBAR);
     let toolbar_layout = toolbar.set_to_box_layout(Some(&BoxLayoutSettings {
         horizontal: 1,
         cross_axis_alignment: AxisAlignment::CENTER,
-        between_child_spacing: 4,
-        inside_border_horizontal_spacing: 8,
+        between_child_spacing: 6,
+        inside_border_horizontal_spacing: 10,
         ..Default::default()
     }));
 
@@ -428,10 +449,10 @@ pub fn build(window: &Window) {
     let shields_btn = make_button(
         Action::ToggleShields,
         "Escudos · 0",
-        124,
+        126,
         32,
         TEXT_ON,
-        BG_TOOLBAR,
+        BG_SHIELD,
     );
     apply_icon(&shields_btn, Icon::Shield, RGB_ICON);
     shields_btn.set_tooltip_text(Some(&CefString::from(
@@ -466,15 +487,15 @@ pub fn build(window: &Window) {
         layout.set_flex_for_view(Some(&mut View::from(&address)), 1);
     }
 
-    // ---- Barra de búsqueda en página (36 px, oculta hasta Ctrl+F) ----
-    let mut find_bar_delegate = BarDelegate::new(36, BG_TOOLBAR);
+    // ---- Barra de búsqueda en página (38 px, oculta hasta Ctrl+F) ----
+    let mut find_bar_delegate = BarDelegate::new(38, BG_TOOLBAR);
     let find_bar = panel_create(Some(&mut find_bar_delegate)).expect("panel buscar");
     View::from(&find_bar).set_background_color(BG_TOOLBAR);
     let find_layout = find_bar.set_to_box_layout(Some(&BoxLayoutSettings {
         horizontal: 1,
         cross_axis_alignment: AxisAlignment::CENTER,
-        between_child_spacing: 4,
-        inside_border_horizontal_spacing: 8,
+        between_child_spacing: 6,
+        inside_border_horizontal_spacing: 10,
         ..Default::default()
     }));
     let mut find_input_delegate = FindDelegate::new();
@@ -527,15 +548,15 @@ pub fn build(window: &Window) {
     }));
     View::from(&suggest_panel).set_visible(0);
 
-    // ---- Barra de marcadores (32 px, se oculta si no hay marcadores o por preferencia) ----
-    let mut bookmarks_delegate = BarDelegate::new(32, BG_BOOKMARKS);
+    // ---- Barra de marcadores (34 px, se oculta si no hay marcadores o por preferencia) ----
+    let mut bookmarks_delegate = BarDelegate::new(34, BG_BOOKMARKS);
     let bookmarks_bar = panel_create(Some(&mut bookmarks_delegate)).expect("panel marcadores");
     View::from(&bookmarks_bar).set_background_color(BG_BOOKMARKS);
     let _ = bookmarks_bar.set_to_box_layout(Some(&BoxLayoutSettings {
         horizontal: 1,
         cross_axis_alignment: AxisAlignment::CENTER,
-        between_child_spacing: 4,
-        inside_border_horizontal_spacing: 8,
+        between_child_spacing: 6,
+        inside_border_horizontal_spacing: 10,
         ..Default::default()
     }));
 
@@ -686,7 +707,7 @@ pub fn update_suggestions(query: &str) {
         })
         .collect();
     for (i, label, url) in rows {
-        let mut delegate = ActionButton::new(Action::AcceptSuggestion(i), BG_FIELD);
+        let mut delegate = ActionButton::new(Action::AcceptSuggestion(i), BG_FIELD, BG_HOVER, BG_PRESSED);
         let Some(btn) =
             label_button_create(Some(&mut delegate), Some(&CefString::from(label.as_str())))
         else {
@@ -753,7 +774,7 @@ pub fn suggestion_move(delta: i32) -> bool {
         let selected = i == next;
         btn.set_enabled_text_colors(if selected { TEXT_ON } else { TEXT_BOOKMARK });
         let view = View::from(btn);
-        view.set_background_color(if selected { BG_TOOLBAR } else { BG_FIELD });
+        view.set_background_color(if selected { BG_SELECTED } else { BG_FIELD });
     }
     true
 }
@@ -867,7 +888,7 @@ pub fn refresh_bookmarks_bar() {
         };
         let label = truncate(&title, 24);
         let bg = BG_BOOKMARKS;
-        let mut delegate = ActionButton::new(Action::OpenBookmark(index), bg);
+        let mut delegate = ActionButton::new(Action::OpenBookmark(index), bg, BG_HOVER, BG_PRESSED);
         let Some(btn) =
             label_button_create(Some(&mut delegate), Some(&CefString::from(label.as_str())))
         else {
@@ -889,7 +910,7 @@ pub fn refresh_bookmarks_bar() {
     }
     if bookmarks.len() > MAX_BAR_BOOKMARKS {
         let label = format!("+{}", bookmarks.len() - MAX_BAR_BOOKMARKS);
-        let mut delegate = ActionButton::new(Action::OpenBookmarksPage, BG_BOOKMARKS);
+        let mut delegate = ActionButton::new(Action::OpenBookmarksPage, BG_BOOKMARKS, BG_HOVER, BG_PRESSED);
         if let Some(btn) =
             label_button_create(Some(&mut delegate), Some(&CefString::from(label.as_str())))
         {
@@ -955,17 +976,17 @@ pub fn refresh_tabs() {
     for tab in st.tabs.iter_mut() {
         let label = tab_label(tab);
         if tab.title_btn.is_none() {
-            let mut d = ActionButton::new(Action::ActivateTab(tab.id), BG_TABSTRIP);
+            let mut d = ActionButton::new(Action::ActivateTab(tab.id), BG_TABSTRIP, BG_TAB_HOVER, BG_PRESSED);
             if let Some(btn) =
                 label_button_create(Some(&mut d), Some(&CefString::from(label.as_str())))
             {
                 btn.set_minimum_size(Some(&Size {
-                    width: 132,
-                    height: 28,
+                    width: 136,
+                    height: 30,
                 }));
                 btn.set_maximum_size(Some(&Size {
-                    width: 220,
-                    height: 28,
+                    width: 224,
+                    height: 30,
                 }));
                 btn.set_ink_drop_enabled(0);
                 View::from(&btn).set_background_color(BG_TABSTRIP);
@@ -997,7 +1018,7 @@ pub fn refresh_tabs() {
             } else if tab.media_playing {
                 ("♪", TEXT_PLAY)
             } else if active {
-                ("●", TEXT_ACTIVE)
+                ("●", TEXT_TAB_ACTIVE)
             } else {
                 ("○", TEXT_DIM)
             };

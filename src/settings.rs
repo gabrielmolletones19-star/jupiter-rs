@@ -120,39 +120,57 @@ fn opt(label: &str, active: bool, query: &str) -> String {
     format!("<a class=\"{cls}\" href=\"{ACTION_PREFIX}{query}\">{label}</a>")
 }
 
-fn row(title: &str, options: &str) -> String {
-    format!("<div class=\"row\"><span class=\"label\">{title}</span><span class=\"opts\">{options}</span></div>")
+fn row(title: &str, desc: &str, options: &str) -> String {
+    format!(
+        "<div class=\"row\"><span class=\"label\"><strong>{title}</strong><small>{desc}</small></span><span class=\"opts\">{options}</span></div>"
+    )
+}
+
+const ICON_BOLT: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 4.5 14H11l-1 7.5L19.5 10H13l0-7.5z"/></svg>"#;
+const ICON_GLOBE: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.3 4 5.2 4 8.5s-1.4 6.2-4 8.5c-2.6-2.3-4-5.2-4-8.5s1.4-6.2 4-8.5z"/></svg>"#;
+const ICON_SHIELD: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v6c0 5-3.3 8.2-8 10-4.7-1.8-8-5-8-10V6l8-3z"/><path d="m9 12 2 2 4-4"/></svg>"#;
+
+fn card(icon: &str, title: &str, body: &str) -> String {
+    format!(
+        "<section class=\"card\"><div class=\"card-head\"><span class=\"card-icon\">{icon}</span><h2>{title}</h2></div>{body}</section>"
+    )
 }
 
 const PAGE_STYLE: &str = r#"
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%}
-body{background:radial-gradient(1100px 650px at 50% -10%,#1d2440 0%,#0f1117 55%);color:#eef1f6;font-family:'Segoe UI',system-ui,sans-serif}
-main{max-width:860px;margin:0 auto;padding:44px 24px 64px}
-h1{margin:0 0 20px;font-size:32px;letter-spacing:.01em;background:linear-gradient(120deg,#fff,#b7adff 60%,#8fb6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-h2{margin:0 0 12px;font-size:15px;letter-spacing:.05em;text-transform:uppercase;color:#9aa3b2;font-weight:700}
-.card{padding:18px 20px;border:1px solid rgba(255,255,255,.09);border-radius:16px;background:rgba(19,23,33,.78);box-shadow:0 18px 55px rgba(0,0,0,.35);margin-bottom:16px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid rgba(255,255,255,.07);flex-wrap:wrap}
-.row:first-of-type{border-top:none}
-.label{font-size:14.5px;font-weight:600;color:#eef1f6}
+.shell{max-width:920px}
+.card{padding:20px 22px;margin-bottom:14px}
+.card-head{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.card-icon{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:#cfc8ff;background:var(--accent-soft);border:1px solid rgba(124,108,255,.28);flex:0 0 auto}
+.card-icon svg{width:18px;height:18px}
+h2{margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#c9cfdd;font-weight:750}
+.row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 0;border-top:1px solid rgba(255,255,255,.06);flex-wrap:wrap}
+.card-head + .row{border-top:none;margin-top:8px}
+.label{display:flex;flex-direction:column;gap:2px;min-width:210px;flex:1}
+.label strong{font-size:14px;font-weight:650;color:var(--text-strong)}
+.label small{font-size:12px;color:var(--muted)}
 .opts{display:flex;gap:6px;flex-wrap:wrap}
-.opt{display:inline-block;padding:6px 12px;border-radius:10px;font-size:12.5px;font-weight:600;text-decoration:none;color:#9aa3b2;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
-.opt:hover{color:#fff;border-color:rgba(124,108,255,.5)}
-.opt.on{color:#141824;background:linear-gradient(120deg,#cfc8ff,#9fb8ff);border-color:transparent}
-.hint{color:#7f8898;font-size:12.5px;margin-top:8px}
-.reset{display:inline-block;margin-top:4px;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;text-decoration:none;color:#ffd28a;background:rgba(255,210,138,.08);border:1px solid rgba(255,210,138,.25)}
+.opt{display:inline-block;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:650;text-decoration:none;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--border);transition:color .15s,border-color .15s,background .15s}
+.opt:hover{color:#fff;border-color:rgba(124,108,255,.55);background:rgba(124,108,255,.09)}
+.opt.on{color:#141824;background:linear-gradient(135deg,#d6d0ff,#9fb8ff);border-color:transparent;box-shadow:0 5px 16px rgba(124,108,255,.24)}
+.footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:18px}
+.reset{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:11px;font-size:12.5px;font-weight:650;text-decoration:none;color:#ffd8a1;background:rgba(255,210,138,.08);border:1px solid rgba(255,210,138,.24);transition:background .15s,border-color .15s}
+.reset:hover{background:rgba(255,210,138,.14);border-color:rgba(255,210,138,.45)}
+.hint{color:var(--muted);font-size:12px;margin:0}
+kbd{font:inherit;font-size:11px;font-weight:650;color:#cfd5e2;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.06);border:1px solid var(--border)}
 "#;
 
 /// Genera el HTML de ajustes a partir de la config (función pura para pruebas).
 pub fn render_page(cfg: &Config) -> String {
     let mut html = String::with_capacity(4096);
-    html.push_str("<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><title>Ajustes</title><style>");
-    html.push_str(PAGE_STYLE);
-    html.push_str("</style></head><body><main><h1>Ajustes</h1>");
+    html.push_str(&crate::page_theme::page_start("Ajustes", PAGE_STYLE));
+    html.push_str("<body><main class=\"shell\">");
+    html.push_str(crate::page_theme::brand());
+    html.push_str("<header class=\"page-head\"><div><p class=\"eyebrow\">Preferencias</p><h1>Ajustes</h1><p class=\"subtitle\">Los cambios se aplican al instante y se guardan en config.txt.</p></div></header>");
 
-    html.push_str("<section class=\"card\"><h2>Memory Saver</h2>");
-    html.push_str(&row(
-        "Ahorro de memoria (dormir pestañas inactivas)",
+    let mut memory = String::new();
+    memory.push_str(&row(
+        "Ahorro de memoria",
+        "Dormir pestañas inactivas para liberar RAM",
         &format!(
             "{}{}",
             opt("Activado", cfg.memory_saver, "memory_saver=1"),
@@ -164,55 +182,68 @@ pub fn render_page(cfg: &Config) -> String {
         .iter()
         .map(|(n, label)| opt(label, cfg.sleep_after_secs == *n, &format!("sleep_after_secs={n}")))
         .collect();
-    html.push_str(&row("Dormir tras inactividad", &sleep_opts));
+    memory.push_str(&row(
+        "Dormir tras inactividad",
+        "Tiempo sin usarse antes de paginar a disco",
+        &sleep_opts,
+    ));
     let ram = [(0, "No"), (256, "256 MB"), (512, "512 MB"), (1024, "1 GB"), (2048, "2 GB")];
     let ram_opts: String = ram
         .iter()
         .map(|(n, label)| opt(label, cfg.min_free_mb == *n, &format!("min_free_mb={n}")))
         .collect();
-    html.push_str(&row("Dormir si la RAM libre baja de", &ram_opts));
-    html.push_str("</section>");
+    memory.push_str(&row(
+        "Dormir si la RAM libre baja de",
+        "Umbral de presión de memoria (política LRU)",
+        &ram_opts,
+    ));
+    html.push_str(&card(ICON_BOLT, "Memory Saver", &memory));
 
-    html.push_str("<section class=\"card\"><h2>Navegación y apariencia</h2>");
+    let mut nav = String::new();
     let engines = [("google", "Google"), ("duckduckgo", "DuckDuckGo"), ("bing", "Bing")];
     let engine_opts: String = engines
         .iter()
         .map(|(id, label)| opt(label, cfg.search_engine == *id, &format!("search_engine={id}")))
         .collect();
-    html.push_str(&row("Buscador de la barra", &engine_opts));
-    html.push_str(&row(
+    nav.push_str(&row(
+        "Buscador de la barra",
+        "Motor usado desde la dirección o la nueva pestaña",
+        &engine_opts,
+    ));
+    nav.push_str(&row(
         "Barra de marcadores",
+        "Mostrar chips debajo de la barra (Ctrl+Mayús+B)",
         &format!(
             "{}{}",
             opt("Mostrar", cfg.show_bookmarks_bar, "show_bookmarks_bar=1"),
             opt("Ocultar", !cfg.show_bookmarks_bar, "show_bookmarks_bar=0")
         ),
     ));
-    html.push_str(&row(
+    nav.push_str(&row(
         "Fondo de páginas internas",
+        "Aurora violeta o negro OLED puro",
         &format!(
             "{}{}",
             opt("Aurora", cfg.page_theme == "aurora", "page_theme=aurora"),
             opt("Negro OLED", cfg.page_theme == "black", "page_theme=black")
         ),
     ));
-    html.push_str("</section>");
+    html.push_str(&card(ICON_GLOBE, "Navegación y apariencia", &nav));
 
-    html.push_str("<section class=\"card\"><h2>Escudos</h2>");
-    html.push_str(&row(
+    let shields = row(
         "Bloqueo de anuncios y rastreadores",
+        "EasyList, EasyPrivacy y filtros de YouTube",
         &format!(
             "{}{}",
             opt("Activados", cfg.shields_enabled, "shields_enabled=1"),
             opt("Desactivados", !cfg.shields_enabled, "shields_enabled=0")
         ),
-    ));
-    html.push_str("</section>");
+    );
+    html.push_str(&card(ICON_SHIELD, "Escudos", &shields));
 
-    html.push_str("<a class=\"reset\" href=\"");
+    html.push_str("<div class=\"footer\"><p class=\"hint\"><kbd>Ctrl</kbd> + <kbd>,</kbd> abre esta página desde cualquier pestaña. Los cambios se guardan en <kbd>config.txt</kbd>.</p><a class=\"reset\" href=\"");
     html.push_str(ACTION_PREFIX);
-    html.push_str("reset=1\">Restablecer ajustes</a>");
-    html.push_str("<p class=\"hint\">Los cambios se aplican al instante y se guardan en config.txt.</p>");
+    html.push_str("reset=1\">Restablecer ajustes</a></div>");
     html.push_str("</main></body></html>");
     html
 }
