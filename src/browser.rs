@@ -100,7 +100,36 @@ pub fn save_session() {
     }
 }
 
-/// Reabre las pestañas de la última sesión (sin páginas dormidas: se cargan frescas).
+/// Crea una pestaña dormida (sin `BrowserView` ni renderer) que cargará su URL al despertar.
+fn open_sleeping_tab(url: String, keep_awake: bool) -> u32 {
+    let mut st = state().lock().unwrap();
+    let id = st.next_tab_id;
+    st.next_tab_id += 1;
+    st.tabs.push(Tab {
+        id,
+        view: None,
+        browser: None,
+        title: crate::state::sleeping_title(&url),
+        url,
+        loading: false,
+        title_btn: None,
+        close_btn: None,
+        sleeping: true,
+        keep_awake,
+        media_playing: false,
+        last_active: Instant::now(),
+        history: Vec::new(),
+        history_idx: 0,
+        favicon: None,
+        favicon_url: String::new(),
+        favicon_request: 0,
+        favicon_applied: 0,
+    });
+    id
+}
+
+/// Reabre la sesión: todas las pestañas nacen dormidas (sin renderer) y solo se carga
+/// la activa; las de fondo despiertan al hacer clic, reduciendo arranque y RAM.
 /// Devuelve `false` si no había sesión guardada, para abrir la página de nueva pestaña.
 pub fn restore_session() -> bool {
     let Some(session) = config::read_session() else {
@@ -108,18 +137,17 @@ pub fn restore_session() -> bool {
     };
     let mut restored = Vec::new();
     for saved in &session.tabs {
-        let id = open_tab(saved.url.clone(), false);
-        let mut st = state().lock().unwrap();
-        if let Some(idx) = st.tab_index(id) {
-            st.tabs[idx].keep_awake = saved.keep_awake;
-            restored.push(id);
+        if saved.url.trim().is_empty() {
+            continue;
         }
+        restored.push(open_sleeping_tab(saved.url.clone(), saved.keep_awake));
     }
     if restored.is_empty() {
         return false;
     }
     let active = session.active.min(restored.len() - 1);
-    activate_tab(restored[active]);
+    native_ui::refresh_all();
+    wake_tab(restored[active]);
     true
 }
 
@@ -163,6 +191,67 @@ fn attach_view(tab_id: u32, url: &str) -> bool {
     }
 }
 
+/// Pide en segundo plano el favicon de una pestaña a partir de las URLs de CEF.
+/// Deduplica por URL y descarta respuestas que lleguen tras una navegación nueva.
+pub fn request_tab_favicon(tab_id: u32, urls: Vec<String>) {
+    let (cands, request) = {
+        let mut st = state().lock().unwrap();
+        let Some(i) = st.tab_index(tab_id) else {
+            return;
+        };
+        let page_url = st.tabs[i].url.clone();
+        let cands = crate::favicon::candidates(&urls, &page_url);
+        let Some(first) = cands.first().cloned() else {
+            return;
+        };
+        let tab = &mut st.tabs[i];
+        if tab.favicon_url == first {
+            return;
+        }
+        tab.favicon_url = first;
+        tab.favicon_request += 1;
+        (cands, tab.favicon_request)
+    };
+    std::thread::spawn(move || {
+        if let Some(data) = crate::favicon::fetch(&cands) {
+            let mut task = FaviconReady::new(tab_id, request, Some(data));
+            post_task(ThreadId::UI, Some(&mut task));
+        }
+    });
+}
+
+wrap_task! {
+    struct FaviconReady {
+        tab_id: u32,
+        request: u64,
+        data: Option<Arc<crate::favicon::FaviconData>>,
+    }
+    impl Task {
+        fn execute(&self) {
+            set_tab_favicon(self.tab_id, self.request, self.data.clone());
+        }
+    }
+}
+
+/// Aplica el favicon descargado (hilo UI) si la pestaña sigue esperando esa petición.
+fn set_tab_favicon(tab_id: u32, request: u64, data: Option<Arc<crate::favicon::FaviconData>>) {
+    let Some(data) = data else { return };
+    let updated = {
+        let mut st = state().lock().unwrap();
+        let Some(i) = st.tab_index(tab_id) else {
+            return;
+        };
+        if st.tabs[i].favicon_request != request {
+            return;
+        }
+        st.tabs[i].favicon = Some(data);
+        true
+    };
+    if updated {
+        native_ui::refresh_tabs();
+    }
+}
+
 /// Crea una pestaña nueva con su propio `BrowserView`.
 pub fn open_tab(url: String, activate: bool) -> u32 {
     let tab_id = {
@@ -184,6 +273,10 @@ pub fn open_tab(url: String, activate: bool) -> u32 {
             last_active: Instant::now(),
             history: Vec::new(),
             history_idx: 0,
+            favicon: None,
+            favicon_url: String::new(),
+            favicon_request: 0,
+            favicon_applied: 0,
         });
         id
     };

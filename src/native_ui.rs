@@ -297,6 +297,31 @@ fn apply_icon(btn: &LabelButton, icon: Icon, rgb: [u8; 3]) {
     }
 }
 
+/// Pinta el favicon (16 px a 1x y 32 px a 2x) en el botón de la pestaña.
+fn apply_favicon(btn: &LabelButton, fav: &crate::favicon::FaviconData) {
+    if let Some(mut img) = image_create() {
+        img.add_bitmap(
+            1.0,
+            16,
+            16,
+            ColorType::RGBA_8888,
+            AlphaType::PREMULTIPLIED,
+            Some(&fav.px16),
+        );
+        img.add_bitmap(
+            2.0,
+            32,
+            32,
+            ColorType::RGBA_8888,
+            AlphaType::PREMULTIPLIED,
+            Some(&fav.px32),
+        );
+        btn.set_image(ButtonState::NORMAL, Some(&mut img));
+        btn.set_image(ButtonState::HOVERED, Some(&mut img));
+        btn.set_image(ButtonState::PRESSED, Some(&mut img));
+    }
+}
+
 fn make_icon_button(
     action: Action,
     icon: Icon,
@@ -1026,7 +1051,7 @@ pub fn refresh_tabs() {
             btn.set_text(Some(&CefString::from(shown.as_str())));
             btn.set_enabled_text_colors(color);
             let tip = if tab.sleeping {
-                format!("{label}\nEn pausa (paginada a disco) · clic para despertar")
+                format!("{label}\nEn pausa · clic para cargar")
             } else if tab.media_playing && tab.url.is_empty() {
                 format!("{label}\nReproduciendo audio/vídeo · no se duerme")
             } else if tab.media_playing {
@@ -1037,6 +1062,14 @@ pub fn refresh_tabs() {
                 format!("{label}\n{}", tab.url)
             };
             btn.set_tooltip_text(Some(&CefString::from(tip.as_str())));
+        }
+        if let Some(fav) = tab.favicon.clone() {
+            if tab.favicon_applied != fav.id {
+                if let Some(btn) = &tab.title_btn {
+                    apply_favicon(btn, &fav);
+                }
+                tab.favicon_applied = fav.id;
+            }
         }
     }
 

@@ -163,3 +163,31 @@ Validación en vivo con página local (`http://127.0.0.2:8765/`):
   `#cookie-banner` vuelve a `display:block` y `cleanup=0` (los cosméticos siguen activos); al
   reactivarlo vuelve a ocultarse. Configuración y datos de usuario restaurados.
 - Captura: `docs/capturas/despues-escudos-filtros.png`.
+
+## Arranque con pestañas de fondo dormidas + favicons (Windows/Victus, 2026-12-18)
+
+Rama `feat/arranque-dormidas-favicons`. Escenario: sesión guardada con 4 pestañas
+(`127.0.0.1:8765/a` activa + `localhost:8765/b`, `127.0.0.2:8765/c`, `127.0.0.1:8765/d`),
+misma máquina y ventana (1480×980), 15 s tras 7 s de arranque:
+
+| Escenario | Procesos | WS | Privada | CPU | Renderers |
+|---|---|---|---|---|---|
+| Antes: 4 pestañas restauradas despiertas | 8 | 477 MiB | 249 MiB | 0,27 s / 15 s (0,02 núcleo) | 4 |
+| **Después: activa despierta + 3 de fondo dormidas** | **5** | **278 MiB** | **149 MiB** | 0,44 s / 15 s (0,03 núcleo) | **1** |
+
+−199 MiB de working set (−42 %), −100 MiB privada y 3 renderers menos; el pequeño consumo de
+CPU extra es el arranque inicial dentro de la ventana medida.
+
+Validación en vivo (servidor local con favicons PNG por ruta y un ICO de respaldo en
+`/favicon.ico`):
+- Al arrancar solo hay 1 target CDP/renderer (`/json`); las pestañas de fondo muestran `◌` y su
+  dominio (`localhost`, `127.0.0.2`, `127.0.0.1`) sin cargar la página.
+- La pestaña activa pinta su favicon (naranja "A"). Al hacer clic en cada dormida se crea su
+  renderer (`targets` 1→2→3→4), carga la página y aparece su favicon: verde "B" y azul "C" vía
+  `<link rel="icon">`; amarilla "D" vía `/favicon.ico` (ICO PNG embebido) como respaldo.
+- Peticiones observadas en el servidor: `/favicon.ico` y `/icon/<x>.png` (dos por página cuando
+  CEF reporta primero el icono por defecto y luego el del `<link>`), sin consultar servicios de
+  terceros. Caché en memoria por URL.
+- Datos y configuración de usuario restaurados; 0 procesos al cerrar.
+- Capturas: `docs/capturas/despues-arranque-dormido.png` (arranque: activa con favicon y 3
+  dormidas) y `docs/capturas/despues-favicons.png` (4 pestañas despiertas con favicon).

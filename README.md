@@ -47,13 +47,19 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   preferencia se guarda en `config.txt`).
 - **Zoom por página**: Ctrl+= / Ctrl+- en pasos de 0,5 (20 % aprox.) y Ctrl+0 para volver al 100 %.
 - **Sesión persistente**: las pestañas web abiertas y las fijadas se autoguardan cada 5 s y al cerrar
-  en `session.txt`; al arrancar se restauran (las páginas internas no se guardan; pendiente
-  restaurar las de fondo ya dormidas).
+  en `session.txt`; al arrancar se restauran con las de fondo **dormidas** (solo se carga la activa;
+  las páginas internas no se guardan).
 - **Menú contextual** estándar de CEF en el contenido web (atrás/adelante, recargar, copiar/pegar,
   imprimir…).
 - **Iconos vectoriales** (`src/icons.rs`): 18×18 RGBA dibujados en Rust (atrás, adelante, recargar,
   +, cerrar, estrella de marcador, chincheta de pestaña fijada, luna, escudo), sin fuentes de iconos
   ni emojis.
+- **Favicons de pestañas** (`src/favicon.rs`): CEF avisa por `on_favicon_urlchange`; se descarga el
+  icono en un hilo aparte con `ureq` (timeout 6 s, máx. 512 KB; URLs del propio sitio o `data:` y
+  respaldo `/favicon.ico`, sin servicios de terceros), se decodifica con `image`
+  (ICO/PNG/JPEG/GIF/WebP) a 16×16 y 32×32 RGBA premultiplicado y se pinta en el botón de la
+  pestaña (`CefImage` a 1.0/2.0). Caché en memoria por URL; las dormidas muestran el icono al
+  despertar.
 - **Escudos** (`adblock-rust`): EasyList + EasyPrivacy + filtros de uBlock Origin + quick-fixes
   (descarga en segundo plano, caché 7 días en `<data_dir>/lists-v2.txt`; lista básica integrada de
   respaldo). Interruptor global y **por sitio**: allowlist persistente (`shields_allowlist`),
@@ -97,8 +103,12 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   - **Atrás/adelante propios**: el historial se guarda por pestaña en Rust y viaja en el archivo de
     página, así que al despertar una pestaña dormida se puede seguir navegando hacia atrás/adelante
     (probado: example.com → example.org → Dormir → despertar → Atrás vuelve a example.com).
-  - Marcas en la barra: `●` activa, `○` despierta, `◌` dormida (paginada), `★` fijada (no dormir)
-    y `♪` reproduciendo audio/vídeo.
+  - Marcas en la barra: `●` activa, `○` despierta, `◌` dormida (sin cargar o paginada), `★` fijada
+    (no dormir) y `♪` reproduciendo audio/vídeo.
+  - **Arranque con pestañas de fondo dormidas**: al restaurar la sesión todas nacen dormidas (sin
+    `BrowserView` ni renderer) y solo se carga la activa; las de fondo cargan al hacer clic. Con 4
+    pestañas: 8 procesos / 477 MB WS (todas despiertas) → **5 procesos / 278 MB WS / 149 MB
+    privada** (solo la activa).
   - Botones de estrella (Fijar / Fijada) y luna (Dormir): el usuario elige qué pestaña no se duerme
     nunca o duerme la activa al momento. Si se duerme la activa, pasa a otra despierta.
   - Configuración editable en `<data_dir>/config.txt` (o desde Ajustes, Ctrl+,):
@@ -136,6 +146,8 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
 | Reposo, nueva pestaña — rediseño CEF Views | 5 | 304 MB | CPU 0,11 % total (0,01 de un núcleo); +11 MB por la página interna nueva |
 | 3 pestañas despiertas (`example.com`, `example.org`) | 7 | 419 MB | privada 248 MB |
 | 3 pestañas, **2 dormidas** (Memory Saver v2) | **5** | **306 MB** | privada 189 MB; páginas gzip 66–67 B |
+| Arranque, 4 pestañas **todas despiertas** (antes) | 8 | 477 MB | privada 249 MB; 4 renderers |
+| Arranque, 4 pestañas **1 activa + 3 dormidas** | **5** | **278 MB** | privada 149 MB; 1 renderer |
 | YouTube 4K60 AV1 forzado por CDP | 7 | 1295 MB | 0,23–0,25 de un núcleo; AV1 `powerEfficient=true` (HW) |
 
 - YouTube (calidad 4K AV1 + Opus puesta a mano): ~0 frames perdidos de 711, ~0,78 de un núcleo
@@ -220,6 +232,7 @@ jupiter-rs/
 ├─ src/
 │  ├─ main.rs              arranque: api_hash, execute_process, CefInitialize, run_message_loop
 │  ├─ app.rs               CefApp, switches de rendimiento/GPU, inyección YouTube en renderer
+│  ├─ favicon.rs           descarga/decodificación de favicons (16/32 px) para las pestañas
 │  ├─ native_ui.rs         interfaz nativa (CEF Views): pestañas, barra, botones, Escudos
 │  ├─ browser.rs           ventana, pestañas, navegación, callbacks, sesión
 │  ├─ client.rs            handlers/delegados CEF: pestaña, adblock, teclado, menú, ventana
@@ -270,6 +283,10 @@ jupiter-rs/
 12. **Fondos oscuros en CEF Views**: `View::set_background_color` se resetea solo con
    `ViewDelegate::on_theme_changed`. Reaplicar el color en ese callback (paneles, ventana y
    botones); si no, el tema claro pinta fondo blanco bajo iconos/textos claros.
+13. **Favicons**: CEF no descarga el icono; `DisplayHandler::on_favicon_urlchange` solo entrega una
+    `CefStringList` de URLs (a veces primero `/favicon.ico` y luego el `<link rel=icon>`). Se
+    descarga con `ureq` en un hilo, se decodifica con `image` y se pinta con `Image::add_bitmap`
+    (1.0/2.0) en el `LabelButton` de la pestaña; imagen y texto conviven sin tocar el layout.
 
 ## Qué falta (siguientes fases)
 
@@ -283,7 +300,7 @@ jupiter-rs/
 - **Track experimental Servo/Verso** (o fork Firefox como experimento separado, fuera del shell
   Rust) para comparar evolución.
 - **Completar funciones de usuario**: página de inicio con widgets, perfil persistente,
-  descargas, favicons, paleta Ctrl+K, actualizador e instaladores.
+  descargas, paleta Ctrl+K, actualizador e instaladores.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

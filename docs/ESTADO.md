@@ -4,37 +4,32 @@
 > Lo estable vive en `master`; lo que está a medias vive en una rama.
 
 ## Último punto estable
-- `master` = merge del PR de `feat/fase7-escudos-cookies-cosmeticos` (Fase 7 completa; ver
-  `git log -1` en `master`). Antes: `daa20ab` (Fase 7a: Escudos por sitio).
+- `master` = merge del PR de `feat/arranque-dormidas-favicons` (arranque dormido + favicons;
+  ver `git log -1` en `master`). Antes: `6282e75` (Fase 7 completa: Escudos).
 
-## Bloque cerrado: Fase 7b — cosméticos, scriptlets y avisos de cookies
-Compila release en Windows/Victus y **45 pruebas unitarias** pasan (`scripts\build.cmd test
+## Bloque cerrado: arranque con pestañas dormidas + favicons
+Compila release en Windows/Victus y **50 pruebas unitarias** pasan (`scripts\build.cmd test
 --release`). Incluye:
-- **Config** (`config.txt`): `cosmetic_filters=1`, `scriptlets=1`, `cookie_notices=1`
-  (además de `shields_enabled` y `shields_allowlist`). Toggles en la página de Escudos
-  (`cosmetic_filters=0|1`, `scriptlets=0|1`, `cookie_notices=0|1`).
-- **Inyección por página** (`client.rs`): `LoadHandler::on_load_start` + refuerzo en
-  `on_load_end` ejecutan JS autocontenido (guard por URL para no duplicar):
-  - CSS cosmético con los `hide_selectors` de `Engine::url_cosmetic_resources` + selectores
-    integrados de avisos de cookies (`COOKIE_NOTICE_SELECTORS`: OneTrust, Cookiebot, Didomi,
-    Quantcast, Cookie Law Info, Complianz, etc.).
-  - **Scriptlets** con catálogo propio de recursos (`scriptlet_resources`): `set.js`
-    (`set`/`set-constant`), `nowoif`, `nowebrtc`, `noeval`, `ra`/`remove-attr`, `rc`/`remove-class`,
-    `cookie-remover`, `no-xhr-if`, `no-fetch-if`, `set-local-storage-item`, `aopr`, `aopw`.
-    Las reglas `+js(...)` de las listas se resuelven con `Engine::use_resources`.
-  - **Avisos de cookies**: scriptlet de limpieza que oculta banners incluso en shadow DOM y
-    marca `message`/atributo para diagnóstico; se puede desactivar sin tocar cosméticos.
-  - **Genéricos clase/id**: el JS escanea clases/ids del DOM y avisa por consola
-    (`__JUPITER_COSMETIC__:clases|ids`); el browser process llama
-    `Engine::hidden_class_id_selectors` y aplica el CSS resultante.
-- **Página de Escudos**: nueva tarjeta «Filtros de página» con toggles para cosméticos,
-  scriptlets y avisos de cookies; se mantiene allowlist, stats y reset.
-- **Medición**: reposo 5 procs / 290 MiB WS / 185 privada / 0,03 núcleo (sin regresión).
-  Validado en vivo: `#cookie-banner` oculto (`display:none`, `__jupiterCookieCleanup>0`),
-  `#AC_ad` genérico oculto por CSS (`jup-shields-generic`), toggle de avisos de cookies
-  off/on comprobado recargando la página. Captura `docs/capturas/despues-escudos-filtros.png`.
+- **Sesión con pestañas de fondo dormidas al arrancar** (`browser.rs`, `state.rs`): todas las
+  pestañas de `session.txt` nacen dormidas sin `BrowserView` (`open_sleeping_tab`, título
+  provisional = dominio sin `www.`) y `restore_session` despierta solo la activa. Las de fondo
+  muestran `◌` y cargan al hacer clic; se conservan `keep_awake` y el orden. Tooltip
+  «En pausa · clic para cargar».
+- **Favicons de pestañas** (`favicon.rs` nuevo, `client.rs`, `native_ui.rs`, `state.rs`,
+  `Cargo.toml` con `image 0.25` features ico/png/jpeg/gif/webp):
+  `DisplayHandler::on_favicon_urlchange` pasa las URLs a `request_tab_favicon`; un hilo con `ureq`
+  (timeout 6 s, límite 512 KB, caché por URL) prueba URLs http/https, `data:image/...;base64` y
+  respaldo `/favicon.ico` del origen; decodifica a 16×16 y 32×32 RGBA premultiplicado y pinta el
+  `LabelButton` con `Image::add_bitmap` a 1.0/2.0. Guardas por petición para no aplicar iconos
+  viejos tras navegar.
+- **Medición** (4 pestañas, 15 s): antes 8 procs / 477 MiB WS / 249 privada / 4 renderers →
+  **5 procs / 278 MiB WS / 149 privada / 1 renderer** (−42 % WS). Validado en vivo: arranque con
+  1 target CDP, despertar por clic 1→2→3→4 renderers y favicons PNG (`<link rel=icon>`) e ICO
+  (`/favicon.ico`). Capturas `docs/capturas/despues-arranque-dormido.png` y
+  `docs/capturas/despues-favicons.png`.
 
 ## Bloques anteriores (ya en `master`)
+- **Fase 7b** (`6282e75`, PR #5): cosméticos, scriptlets y avisos de cookies; 45 tests.
 - **Fase 7a** (`daa20ab`): Escudos por sitio, allowlist persistente, stats globales/sitio por
   tipo, página de Escudos y fix de origen en `ResourceRequestHandler`. 43 tests; 290 MiB.
 - **Rediseño visual CEF Views** (`cf7c81a`): barra nativa, DWM oscuro/esquinas Win11, páginas
@@ -45,9 +40,10 @@ Compila release en Windows/Victus y **45 pruebas unitarias** pasan (`scripts\bui
   293 en reposo y 0,84 vs 0,23–0,25 núcleo en YouTube 4K.
 
 ## Siguiente bloque propuesto
-- Fase 8 (lo diferencial): paleta `Ctrl+K`, página de inicio con widgets (reloj, clima,
-  Pomodoro, sonidos, accesos, fondos), temas/acento/Mica, juegos offline, updater e instaladores.
-  Alternativas rápidas: pestañas de fondo dormidas al arrancar y favicons.
+- **Fase 8a**: paleta `Ctrl+K` y página de inicio con widgets (reloj, clima, Pomodoro, sonidos,
+  accesos, fondos); después temas/acento/Mica.
+- Más adelante: Fase 8b (juegos offline, updater e instaladores) y Memory Saver v3 (política por
+  sitio, archivo único de paginación, indicador de RAM liberada, serializar formularios).
 
 ## Cómo retomar en una sesión nueva (pegar esto tal cual)
 > Estoy en `C:\Users\SMARTAUT17\Documents\navegador\jupiter-rs` (rama `master`). Cuenta GitHub
