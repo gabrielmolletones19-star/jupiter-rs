@@ -53,9 +53,9 @@ Mapeo directo de los módulos actuales de Jupiter → destino en `jupiter-rs`:
 3. ⬜ **Paginación comprimida / archivo único** (`pagefile.bin` propio, p. ej. LZ4/zstd o RLE casero) + indicador de pestañas dormidas y RAM liberada.
 4. 🟡 **Pestañas internas bajo demanda**: nueva pestaña, historial y marcadores ya son páginas HTML en pestaña (renderer solo mientras están abiertas); faltan ajustes y paleta. La barra sigue nativa.
 5. ⬜ **Menos procesos Chromium**: medir `SitePerProcess` off (comparte renderer entre iframes; cuesta aislamiento de seguridad), límite de renderers, y medir `--disable-features` extra con benchmark (no tocar a ciegas).
-6. ⬜ **Benchmark reproducible** RAM/CPU/GPU (YouTube 4K forzado) vs Firefox, Chromium y Jupiter Electron en la misma Victus; el 1 % de Yeison (Linux/VA-API) es la referencia a batir.
+6. 🟡 **Benchmark reproducible** RAM/CPU/GPU (YouTube 4K forzado): hecho en el ThinkPad Linux contra Firefox (ver `docs/BENCHMARK.md`); falta repetirlo en Windows/Victus con `gabriel-windows` (D3D11/DXVA) y, si se puede, con Chromium/Electron en la misma máquina.
 7. 🟡 **Pestañas dormidas al arrancar**: la sesión ya se restaura (pestañas web y fijadas, `session.txt`); falta abrir dormidas las de fondo para arranque casi instantáneo y RAM mínima.
-8. ⬜ **Caché/GPU**: revisar tamaño del proceso GPU con 4K (buffers del decodificador), probar flags de hardware decode en Windows (D3D11/ANGLE) y Linux (VA-API ya activado).
+8. 🟡 **Caché/GPU**: en Linux HD 520 no hay perfiles VA-API VP9/AV1 y CEF oficial no trae H264 → YouTube 4K por software (Jupiter 4K60 ~276 % de un núcleo, 23 % frames perdidos; Firefox 4K60 ~247 % y peor fluidez). Corregido el nombre de feature `AcceleratedVideoDecodeLinuxGL`. Pendiente verificar hardware decode en Windows.
 
 ## 5. Qué falta de funcionalidad para "usuario promedio" (orden propuesto)
 

@@ -69,11 +69,13 @@ wrap_app! {
             #[cfg(target_os = "windows")]
             append_switch_if_missing(cmd, "disable-direct-composition");
 
-            // Linux: decodificación de vídeo por hardware con VA-API (AMD/Intel) y ignorar
+            // Linux: decodificación de vídeo por hardware con VA-API (Intel/AMD) y ignorar
             // la lista negra de drivers, para que un vídeo 4K gaste lo mínimo de CPU.
+            // Desde Chromium 131 la feature se llama AcceleratedVideoDecodeLinuxGL
+            // (el nombre viejo VaapiVideoDecodeLinuxGL ya no existe en CEF 158).
             #[cfg(target_os = "linux")]
             {
-                add_enabled_feature(cmd, "VaapiVideoDecodeLinuxGL");
+                add_enabled_feature(cmd, "AcceleratedVideoDecodeLinuxGL");
                 add_enabled_feature(cmd, "VaapiIgnoreDriverChecks");
                 append_switch_if_missing(cmd, "ignore-gpu-blocklist");
             }

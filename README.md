@@ -69,7 +69,9 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
 - **Rendimiento** (`src/app.rs`, switches aplicados en `on_before_command_line_processing`):
   - Windows: `--disable-direct-composition` (workaround del crash del proceso GPU de Chromium 158
     en la GPU AMD de esta PC; con el flag el GPU vive y decodifica por hardware).
-  - Linux: `VaapiVideoDecodeLinuxGL`, `VaapiIgnoreDriverChecks`, `--ignore-gpu-blocklist`.
+  - Linux: `AcceleratedVideoDecodeLinuxGL`, `VaapiIgnoreDriverChecks`, `--ignore-gpu-blocklist`
+    (ver [`docs/BENCHMARK.md`](docs/BENCHMARK.md); en Skylake HD 520 `vainfo` no trae VP9/AV1 y
+    YouTube decodifica por software).
   - Ambos: `disable-features=SpareRendererForSitePerProcess,AudioServiceOutOfProcess`, y
     `disable-background-networking`, `disable-component-update`, `disable-sync`, `no-pings`.
 - **CDP** en el puerto 9222 (`JUPITER_CDP_PORT`, `0` lo apaga) para depurar las páginas.
@@ -198,6 +200,10 @@ jupiter-rs/
    llegar a `OnKeyEvent`. Atender atajos en `KeyboardHandler::on_pre_key_event` (antes del
    renderer) y en `TextfieldDelegate::on_keyboard_event` / `WindowDelegate::on_keyboard_event`
    para los widgets nativos.
+11. **VA-API en Linux (CEF 158)**: la feature vigente es `AcceleratedVideoDecodeLinuxGL`
+   (renombrada en Chromium 131); `VaapiVideoDecodeLinuxGL` ya no existe en `libcef.so`. Aun con el
+   flag nuevo, en Intel HD 520 Skylake `vainfo` no expone VP9/AV1 y el CEF oficial no trae H264;
+   YouTube va por software (`docs/BENCHMARK.md`).
 
 ## Qué falta (siguientes fases)
 
