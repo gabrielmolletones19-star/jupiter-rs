@@ -98,3 +98,39 @@ debajo de los ~2,76 del ThinkPad Linux por software y de Firefox (~2,47). Se man
   resuelto por id). Configuración original restaurada al terminar.
 
 Pendiente en Windows: comparativa formal contra Firefox/Chromium/Electron en esta misma máquina.
+
+## Spike egui + CEF OSR (Windows/Victus, 2026-12-18, descartado)
+
+Rama `experiments/egui-shell` (no mergeada): `eframe/egui 0.38.1` (glow) + `modern-egui 0.3.0` +
+`egui-phosphor 0.15` + CEF 158 windowless (OSR software con `RenderHandler::on_paint` → textura
+egui, `multi_threaded_message_loop=1`). Ventana 1200×780 DIP a 125 % de escala. Medición con
+`scripts\bench.ps1 -Name egui-shell`:
+
+| Escenario | Procesos | WS | Privada | CPU (% total) | De un núcleo | Notas |
+|---|---:|---:|---:|---:|---:|---|
+| Reposo, página interna simple (15 s) | 5 | 334 MiB | 228 MiB | 0,03 % | ~0,00 | UI event-driven; duerme sin frames |
+| YouTube 4K60 AV1 forzado por CDP (20 s) | 8 | 1331 MiB | 1151 MiB | 6,96 % | **0,84** | 0 frames perdidos; `powerEfficient=true` AV1 |
+
+Comparado con CEF Views: reposo 293 MiB WS / 184 privada → **+41 MiB WS y +44 privada**;
+YouTube 4K 7 procs / 1295 MiB / 0,23–0,25 núcleo → **+1 proceso, +36 MiB y ~3,4× CPU**. El coste
+extra está en el proceso browser (13,33 s de 16,7 s de CPU en la ventana): copia BGRA→RGBA en
+`on_paint`, subida de textura egui y composición/swap. La GPU sigue decodificando AV1 por hardware
+y el vídeo no pierde frames, pero el peaje de OSR software es alto.
+
+**Decisión:** no migrar a OSR software; mantener CEF Views y pulir páginas internas + barra
+nativa. Detalle en `experiments/egui-shell/README.md` (rama `experiments/egui-shell`).
+
+## Rediseño visual en CEF Views (Windows/Victus, 2026-12-18)
+
+Rama `feat/rediseno-cef-views`. Medido con `scripts\bench.ps1` en reposo (1 pestaña nueva, 15 s):
+
+| Versión | Procesos | WS | Privada | CPU (% total) | De un núcleo |
+|---|---:|---:|---:|---:|---:|
+| Antes (Fase 6) | 5 | 293 MiB | 184 MiB | 0,16 % | 0,02 |
+| Después (rediseño CEF Views) | 5 | 304 MiB | 200 MiB | 0,11 % | 0,01 |
+
+Mismos 5 procesos y CPU igual o menor; +11 MiB WS por la página interna (tarjetas, gradientes y
+tipografía). Lo demás es CSS/HTML en las páginas bajo demanda y colores/hover/DWM en la barra
+nativa. Capturas antes/después en `docs/capturas/` (`antes-cef-views.png`,
+`despues-nueva-pestana.png`, `despues-historial.png`, `despues-marcadores.png`,
+`despues-ajustes.png`).

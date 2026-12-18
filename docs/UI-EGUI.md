@@ -76,7 +76,7 @@ Nosotros llevamos Chromium: los ~300 MB base son del motor, no de la barra.
 
 ## Estado
 
-- [x] Cerrar bloque Memory Saver v2 / Fase 6 y commitear (PR a `master`).
-- [ ] Spike `experiments/egui-shell` (eframe 0.38 + CEF OSR + `modern-egui`).
-- [ ] Medir y decidir migración vs CEF Views pulido.
-- [ ] Rediseño visual final + capturas antes/después.
+- [x] Cerrar bloque Memory Saver v2 / Fase 6 y commitear (PR #2 mergeado en `master`, `ce19fc5`).
+- [x] Spike `experiments/egui-shell` (eframe 0.38.1 + CEF OSR software + `modern-egui` 0.3.0) en la rama `experiments/egui-shell`: render, input (clic, rueda, teclado), medidas y capturas.
+- [x] Medir y decidir migración vs CEF Views pulido: **no migrar a OSR software**. Medido en Windows/Victus: reposo 334 MiB WS / 228 privada (vs 293/184) y YouTube 4K60 AV1 0,84 núcleo (vs 0,23–0,25) con 8 procesos (vs 7); el sobrecoste es la copia OSR + textura egui. Detalle en `experiments/egui-shell/README.md` (rama `experiments/egui-shell`) y en esta sección de `docs/BENCHMARK.md`.
+- [x] Rediseño visual final en **CEF Views** (rama `feat/rediseno-cef-views`): paleta oscura OpenCode/ytm-rs en la barra nativa con hover/espaciado, DWM oscuro y esquinas Win11 (`win_chrome.rs`), y páginas internas rediseñadas con tokens comunes (`page_theme.rs`): nueva pestaña con tarjetas, historial/marcadores con badges y búsqueda, ajustes con tarjetas y pills. Capturas antes/después en [`docs/capturas/`](capturas/): `antes-cef-views.png`, `despues-nueva-pestana.png`, `despues-historial.png`, `despues-marcadores.png`, `despues-ajustes.png`. Medido: 5 procesos / 304 MiB WS / 200 privada / 0,01 núcleo en reposo (+11 MiB por la página interna, mismo proceso y CPU).

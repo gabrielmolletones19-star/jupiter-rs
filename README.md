@@ -11,8 +11,10 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
 ## Qué hace hoy
 
 - **Interfaz 100 % Rust** (`src/native_ui.rs`): barra de pestañas, botones atrás/adelante/recargar,
-  campo de direcciones nativo (Enter navega o busca en Google) y botón de Escudos con contador.
-  Cada clic llama directo a las funciones de `browser.rs`; no hay renderer para la UI.
+  campo de direcciones nativo (Enter navega o busca con el buscador configurado), Escudos,
+  Memory Saver y ajustes. Paleta oscura con acento violeta, botones con hover, más aire entre
+  controles y título oscuro/esquinas Win11 vía DWM (`src/win_chrome.rs`). Cada clic llama directo
+  a las funciones de `browser.rs`; no hay renderer para la UI.
 - **Pestañas**: crear (+), cambiar y cerrar (×); cada pestaña es un `BrowserView` (proceso renderer
   propio). Popups y `target="_blank"` abren pestaña nueva; cerrar la última abre una nueva.
 - **Atajos de teclado** (`src/shortcuts.rs`): Ctrl+T nueva pestaña, Ctrl+W cerrar, Ctrl+L foco en la
@@ -33,9 +35,12 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   tema de páginas internas (aurora o negro OLED), Escudos y restablecer valores. Los enlaces
   internos (`https://jupiter.invalid/set?...`) se interceptan en Rust, guardan `config.txt` y
   recargan la página al instante.
-- **Página de nueva pestaña, historial y marcadores** (`src/history.rs`, `src/bookmarks.rs`):
-  páginas internas HTML autocontenidas (sin red ni servidor): nueva pestaña oscura con buscador y
-  accesos rápidos, historial (`Ctrl+H`) y marcadores (`Ctrl+Mayús+O`), con búsqueda instantánea.
+- **Página de nueva pestaña, historial, marcadores y ajustes** (`src/history.rs`,
+  `src/bookmarks.rs`, `src/settings.rs`, estilo común en `src/page_theme.rs`): páginas internas
+  HTML autocontenidas (sin red ni servidor) con el rediseño oscuro tipo OpenCode/ytm-rs: fondo
+  aurora, tarjetas redondeadas, pills, badges, búsqueda instantánea con foco violeta y estados
+  vacíos cuidados. Nueva pestaña con tarjetas de accesos y buscador (usa el motor configurado),
+  historial (`Ctrl+H`) y marcadores (`Ctrl+Mayús+O`).
   El historial persiste en `history.txt` (últimas 500 visitas) y los marcadores en `bookmarks.txt`.
   La estrella de la barra (o Ctrl+D) añade/quita el marcador de la pestaña activa; los marcadores
   aparecen como chips clicables en la **barra de marcadores nativa** (Ctrl+Mayús+B la alterna y la
@@ -110,6 +115,7 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
 | Reposo — fase 2 (tuning de procesos, UI React aún) | 6 | ~393 MB | — |
 | Reposo — **fase 3 (interfaz nativa Rust + tuning)** | **5** | **~302 MB** | — |
 | Reposo, 1 pestaña nueva — Fase 6 | 5 | 293 MB | CPU 0,16 % total (0,02 de un núcleo) |
+| Reposo, nueva pestaña — rediseño CEF Views | 5 | 304 MB | CPU 0,11 % total (0,01 de un núcleo); +11 MB por la página interna nueva |
 | 3 pestañas despiertas (`example.com`, `example.org`) | 7 | 419 MB | privada 248 MB |
 | 3 pestañas, **2 dormidas** (Memory Saver v2) | **5** | **306 MB** | privada 189 MB; páginas gzip 66–67 B |
 | YouTube 4K60 AV1 forzado por CDP | 7 | 1295 MB | 0,23–0,25 de un núcleo; AV1 `powerEfficient=true` (HW) |
@@ -201,6 +207,8 @@ jupiter-rs/
 │  ├─ client.rs            handlers/delegados CEF: pestaña, adblock, teclado, menú, ventana
 │  ├─ shortcuts.rs         atajos de teclado (mapeo puro + pruebas unitarias)
 │  ├─ autocomplete.rs      lógica de sugerencias de la barra (historial + marcadores)
+│  ├─ page_theme.rs        tokens y CSS base de las páginas internas (look OpenCode/ytm-rs)
+│  ├─ win_chrome.rs        DWM en Windows: título oscuro, esquinas Win11 y colores del marco
 │  ├─ memory.rs            RAM disponible del sistema y orden LRU para Memory Saver
 │  ├─ settings.rs          página de ajustes Ctrl+, y acciones sobre config.txt
 │  ├─ history.rs           historial en disco y página interna Ctrl+H
@@ -248,8 +256,9 @@ jupiter-rs/
 
 - **Memory Saver v3**: política por sitio en config, archivo único de paginación, indicador de
   RAM liberada y serializar formularios al dormir. Audio-aware, LRU y gzip ya están.
-- **Rediseño visual**: spike medido `egui + CEF OSR` frente a CEF Views (ver
-  [`docs/UI-EGUI.md`](docs/UI-EGUI.md)); pulir páginas internas y barra nativa si OSR no convence.
+- **Rediseño visual**: CEF Views pulido al look OpenCode/ytm-rs (barra nativa, páginas internas
+  con `page_theme.rs` y DWM oscuro). Spike `egui + CEF OSR` descartado por CPU en 4K (ver
+  [`docs/UI-EGUI.md`](docs/UI-EGUI.md) y `docs/capturas/`).
 - **Investigación CPU/GPU en vídeo 4K**: comparativa formal contra Firefox/Chromium/Electron en
   la misma máquina (Linux ya medido; Windows/Victus confirmó AV1 por hardware en `BENCHMARK.md`).
 - **Track experimental Servo/Verso** (o fork Firefox como experimento separado, fuera del shell
