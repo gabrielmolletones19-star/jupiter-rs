@@ -2,14 +2,14 @@
 //! pestañas inactivas a disco). Todo corre en el hilo UI de CEF salvo el ticker.
 
 use cef::*;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use crate::client::{MainWindowDelegate, TabBrowserViewDelegate, TabClient};
 use crate::config;
 use crate::native_ui;
 use crate::shields::Shields;
-use crate::state::{state, AppState, Tab};
+use crate::state::{AppState, Tab, state};
 
 /// Se llama una sola vez cuando CEF ya inicializó el contexto (hilo UI).
 pub fn init() {
@@ -26,11 +26,16 @@ pub fn init() {
     window_create_top_level(Some(&mut window_delegate));
 }
 
+/// Ticker de 5 s en el hilo UI: duerme pestañas inactivas y autoguarda la sesión.
 fn start_sleep_ticker() {
-    std::thread::spawn(|| loop {
-        std::thread::sleep(Duration::from_secs(5));
-        let mut task = SleepTick::new();
-        post_task(ThreadId::UI, Some(&mut task));
+    std::thread::spawn(|| {
+        loop {
+            std::thread::sleep(Duration::from_secs(5));
+            let mut task = SleepTick::new();
+            post_task(ThreadId::UI, Some(&mut task));
+            let mut save = SessionTick::new();
+            post_task(ThreadId::UI, Some(&mut save));
+        }
     });
 }
 
@@ -41,6 +46,78 @@ wrap_task! {
             sleep_tick();
         }
     }
+}
+
+wrap_task! {
+    struct SessionTick {}
+    impl Task {
+        fn execute(&self) {
+            save_session();
+        }
+    }
+}
+
+/// Último texto de sesión escrito, para no tocar el disco si no cambió nada.
+static LAST_SESSION: OnceLock<Mutex<String>> = OnceLock::new();
+
+/// Foto de la sesión actual: pestañas web (no las páginas internas `data:`) y la activa.
+pub fn session_snapshot() -> config::Session {
+    let st = state().lock().unwrap();
+    let mut tabs = Vec::new();
+    let mut active = 0;
+    for tab in &st.tabs {
+        if tab.url.is_empty() || tab.url == "about:blank" || crate::state::is_internal_url(&tab.url)
+        {
+            continue;
+        }
+        if st.active_id == Some(tab.id) {
+            active = tabs.len();
+        }
+        tabs.push(config::SessionTab {
+            url: tab.url.clone(),
+            keep_awake: tab.keep_awake,
+        });
+    }
+    config::Session { active, tabs }
+}
+
+/// Guarda la sesión si cambió (llamado cada 5 s y al cerrar la ventana).
+pub fn save_session() {
+    let session = session_snapshot();
+    let text = config::format_session(&session);
+    let last = LAST_SESSION.get_or_init(|| Mutex::new(String::new()));
+    let Ok(mut last) = last.lock() else {
+        return;
+    };
+    if *last == text {
+        return;
+    }
+    if config::write_session(&session).is_ok() {
+        *last = text;
+    }
+}
+
+/// Reabre las pestañas de la última sesión (sin páginas dormidas: se cargan frescas).
+/// Devuelve `false` si no había sesión guardada, para abrir la página de nueva pestaña.
+pub fn restore_session() -> bool {
+    let Some(session) = config::read_session() else {
+        return false;
+    };
+    let mut restored = Vec::new();
+    for saved in &session.tabs {
+        let id = open_tab(saved.url.clone(), false);
+        let mut st = state().lock().unwrap();
+        if let Some(idx) = st.tab_index(id) {
+            st.tabs[idx].keep_awake = saved.keep_awake;
+            restored.push(id);
+        }
+    }
+    if restored.is_empty() {
+        return false;
+    }
+    let active = session.active.min(restored.len() - 1);
+    activate_tab(restored[active]);
+    true
 }
 
 /// Crea la vista/navegador de una pestaña existente y la deja oculta.
@@ -106,7 +183,6 @@ pub fn open_tab(url: String, activate: bool) -> u32 {
         });
         id
     };
-
     if !attach_view(tab_id, &url) {
         let mut st = state().lock().unwrap();
         if let Some(pos) = st.tab_index(tab_id) {
@@ -192,7 +268,11 @@ fn wake_tab(id: u32) {
         }
     };
     config::remove_page(id);
-    let url = if url.is_empty() { "about:blank".to_string() } else { url };
+    let url = if url.is_empty() {
+        "about:blank".to_string()
+    } else {
+        url
+    };
     if history.is_empty() && !url.is_empty() {
         history = vec![url.clone()];
     }
@@ -231,7 +311,12 @@ pub fn sleep_tab(id: u32) {
         }
         let page = {
             let tab = &st.tabs[idx];
-            (tab.title.clone(), tab.url.clone(), tab.history.clone(), tab.history_idx)
+            (
+                tab.title.clone(),
+                tab.url.clone(),
+                tab.history.clone(),
+                tab.history_idx,
+            )
         };
         let _ = config::write_page(id, &page.0, &page.1, &page.2, page.3);
         st.tabs[idx].sleeping = true;
@@ -334,7 +419,9 @@ pub fn sleep_active() {
 pub fn close_tab(id: u32) {
     let (view, browser, next_id) = {
         let mut st = state().lock().unwrap();
-        let Some(pos) = st.tab_index(id) else { return };
+        let Some(pos) = st.tab_index(id) else {
+            return;
+        };
         let was_active = st.active_id == Some(id);
         let tab = st.tabs.remove(pos);
         config::remove_page(id);
@@ -385,6 +472,7 @@ pub fn close_tab(id: u32) {
 
 /// Cierra todos los navegadores (pestañas) al cerrar la ventana.
 pub fn close_all_browsers() {
+    save_session();
     let (tabs, count) = {
         let st = state().lock().unwrap();
         let tabs: Vec<Browser> = st.tabs.iter().filter_map(|t| t.browser.clone()).collect();
@@ -480,6 +568,108 @@ pub fn active_reload() {
     }
 }
 
+/// Abre una pestaña nueva con la página de nueva pestaña y le da el foco.
+pub fn new_tab() {
+    open_tab(crate::state::new_tab_url(), true);
+}
+
+/// Abre el historial de navegación en una pestaña nueva (Ctrl+H).
+pub fn open_history() {
+    open_tab(crate::history::page_url(), true);
+}
+
+/// Abre la página de marcadores en una pestaña nueva (Ctrl+Mayús+O).
+pub fn open_bookmarks() {
+    open_tab(crate::bookmarks::page_url(), true);
+}
+
+/// Añade o quita de marcadores la pestaña web activa (estrella / Ctrl+D).
+pub fn toggle_bookmark_active() {
+    let info = {
+        let st = state().lock().unwrap();
+        st.active_tab().and_then(|tab| {
+            let url = tab.url.trim();
+            if url.is_empty()
+                || crate::state::is_internal_url(url)
+                || !(url.starts_with("http://") || url.starts_with("https://"))
+            {
+                None
+            } else {
+                Some((url.to_string(), tab.title.clone()))
+            }
+        })
+    };
+    if let Some((url, title)) = info {
+        crate::bookmarks::toggle(&url, &title);
+    }
+    native_ui::refresh_all();
+}
+
+/// Muestra u oculta la barra de marcadores (Ctrl+Mayús+B) y guarda la preferencia.
+pub fn toggle_bookmarks_bar() {
+    let cfg = {
+        let mut st = state().lock().unwrap();
+        st.config.show_bookmarks_bar = !st.config.show_bookmarks_bar;
+        st.config.clone()
+    };
+    let _ = config::save(&cfg);
+    native_ui::refresh_bookmarks_bar();
+}
+
+/// Ajusta el zoom de la página activa: `Some(paso)` acerca/aleja, `None` restablece al 100 %.
+pub fn zoom_active(step: Option<f64>) {
+    if let Some(browser) = active_browser() {
+        if let Some(host) = browser.host() {
+            let level = match step {
+                Some(delta) => ((host.zoom_level() + delta).clamp(-3.0, 4.0) * 2.0).round() / 2.0,
+                None => 0.0,
+            };
+            host.set_zoom_level(level);
+        }
+    }
+}
+
+/// Cierra la pestaña activa; si era la última, deja una nueva pestaña vacía.
+pub fn close_active_tab() {
+    let id = state().lock().unwrap().active_id;
+    if let Some(id) = id {
+        close_tab(id);
+    }
+    ensure_tab();
+}
+
+/// Pasa a la pestaña siguiente o anterior (despertándola si estaba dormida).
+pub fn cycle_tab(forward: bool) {
+    let target = {
+        let st = state().lock().unwrap();
+        if st.tabs.is_empty() {
+            None
+        } else {
+            let current = st.active_id.and_then(|id| st.tab_index(id));
+            let len = st.tabs.len();
+            let next = match current {
+                Some(i) if forward => (i + 1) % len,
+                Some(i) => (i + len - 1) % len,
+                None if forward => 0,
+                None => len - 1,
+            };
+            Some(st.tabs[next].id)
+        }
+    };
+    if let Some(id) = target {
+        activate_tab(id);
+    }
+}
+
+/// Devuelve el foco del teclado al contenido de la pestaña activa.
+pub fn focus_active_page() {
+    if let Some(browser) = active_browser() {
+        if let Some(host) = browser.host() {
+            host.set_focus(1);
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Callbacks desde los handlers de CEF
 // ---------------------------------------------------------------------------
@@ -494,16 +684,23 @@ fn window_title_for(tab: &Tab) -> String {
 }
 
 pub fn update_tab_title(tab_id: u32, title: String) {
-    {
+    let tab_url = {
         let mut st = state().lock().unwrap();
-        let Some(idx) = st.tab_index(tab_id) else { return };
-        st.tabs[idx].title = title;
+        let Some(idx) = st.tab_index(tab_id) else {
+            return;
+        };
+        st.tabs[idx].title = title.clone();
         if st.active_id == Some(tab_id) {
             if let Some(window) = &st.window {
                 let full = window_title_for(&st.tabs[idx]);
                 window.set_title(Some(&CefString::from(full.as_str())));
             }
         }
+        st.tabs[idx].url.clone()
+    };
+    if !tab_url.is_empty() && !crate::state::is_internal_url(&tab_url) {
+        crate::history::update_title(&tab_url, &title);
+        crate::bookmarks::update_title(&tab_url, &title);
     }
     native_ui::refresh_tabs();
 }
@@ -512,7 +709,7 @@ pub fn update_tab_url(tab_id: u32, url: String) {
     if url.is_empty() {
         return;
     }
-    if crate::state::is_new_tab_url(&url) {
+    if crate::state::is_internal_url(&url) {
         let is_active = {
             let mut st = state().lock().unwrap();
             if let Some(idx) = st.tab_index(tab_id) {
@@ -525,10 +722,12 @@ pub fn update_tab_url(tab_id: u32, url: String) {
         }
         return;
     }
-    let is_active = {
+    let history_url = url.clone();
+    let (is_active, changed) = {
         let mut st = state().lock().unwrap();
         if let Some(idx) = st.tab_index(tab_id) {
             let tab = &mut st.tabs[idx];
+            let changed = tab.url != url;
             tab.url = url.clone();
             if tab.history.is_empty() {
                 tab.history.push(url);
@@ -537,7 +736,8 @@ pub fn update_tab_url(tab_id: u32, url: String) {
                 let cur = tab.history.get(tab.history_idx).cloned();
                 if cur.as_deref() != Some(url.as_str()) {
                     if tab.history_idx > 0
-                        && tab.history.get(tab.history_idx - 1).map(|s| s.as_str()) == Some(url.as_str())
+                        && tab.history.get(tab.history_idx - 1).map(|s| s.as_str())
+                            == Some(url.as_str())
                     {
                         // Navegación hacia atrás (nuestra o del propio navegador).
                         tab.history_idx -= 1;
@@ -554,9 +754,14 @@ pub fn update_tab_url(tab_id: u32, url: String) {
                     }
                 }
             }
+            (st.active_id == Some(tab_id), changed)
+        } else {
+            (false, false)
         }
-        st.active_id == Some(tab_id)
     };
+    if changed {
+        crate::history::record(&history_url, "");
+    }
     if is_active {
         native_ui::refresh_chrome();
     }

@@ -4,8 +4,12 @@
 use cef::*;
 use std::sync::Arc;
 
-use crate::browser::{open_tab, set_tab_loading, tab_browser_closed, tab_browser_created, update_tab_title, update_tab_url};
+use crate::browser::{
+    open_tab, set_tab_loading, tab_browser_closed, tab_browser_created, update_tab_title,
+    update_tab_url,
+};
 use crate::shields::Shields;
+use crate::shortcuts;
 use crate::state::{normalize_input, state};
 
 // ---------------------------------------------------------------------------
@@ -33,7 +37,99 @@ wrap_client! {
         fn request_handler(&self) -> Option<RequestHandler> {
             Some(TabRequestHandler::new(self.shields.clone()))
         }
+
+        fn keyboard_handler(&self) -> Option<KeyboardHandler> {
+            Some(ShortcutKeyboardHandler::new())
+        }
+
+        fn context_menu_handler(&self) -> Option<ContextMenuHandler> {
+            Some(TabContextMenuHandler::new())
+        }
     }
+}
+
+// Menú contextual por defecto de CEF (atrás/adelante, recargar, copiar/pegar, impresión…).
+// Con el modelo por defecto y la visualización por defecto de CEF no hace falta crear vistas.
+wrap_context_menu_handler! {
+    struct TabContextMenuHandler;
+    impl ContextMenuHandler {}
+}
+
+// Atajos de teclado cuando el foco está dentro de la página (BrowserView).
+// El tipo de `os_event` cambia según la plataforma en los bindings de CEF.
+wrap_keyboard_handler! {
+    struct ShortcutKeyboardHandler;
+    impl KeyboardHandler {
+        // Se atiende ANTES del renderer: si no, Ctrl+W dentro de un <input> (buscar en la
+        // nueva pestaña) lo consume Blink como "borrar palabra" y nunca llega a OnKeyEvent.
+        #[cfg(target_os = "windows")]
+        fn on_pre_key_event(
+            &self,
+            _browser: Option<&mut Browser>,
+            event: Option<&KeyEvent>,
+            _os_event: Option<&mut cef::sys::MSG>,
+            _is_keyboard_shortcut: Option<&mut i32>,
+        ) -> i32 {
+            handle_key(event)
+        }
+
+        #[cfg(target_os = "macos")]
+        fn on_pre_key_event(
+            &self,
+            _browser: Option<&mut Browser>,
+            event: Option<&KeyEvent>,
+            _os_event: *mut u8,
+            _is_keyboard_shortcut: Option<&mut i32>,
+        ) -> i32 {
+            handle_key(event)
+        }
+
+        #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+        fn on_pre_key_event(
+            &self,
+            _browser: Option<&mut Browser>,
+            event: Option<&KeyEvent>,
+            _os_event: Option<&mut cef::sys::XEvent>,
+            _is_keyboard_shortcut: Option<&mut i32>,
+        ) -> i32 {
+            handle_key(event)
+        }
+
+        #[cfg(target_os = "windows")]
+        fn on_key_event(
+            &self,
+            _browser: Option<&mut Browser>,
+            event: Option<&KeyEvent>,
+            _os_event: Option<&mut cef::sys::MSG>,
+        ) -> i32 {
+            handle_key(event)
+        }
+
+        #[cfg(target_os = "macos")]
+        fn on_key_event(
+            &self,
+            _browser: Option<&mut Browser>,
+            event: Option<&KeyEvent>,
+            _os_event: *mut u8,
+        ) -> i32 {
+            handle_key(event)
+        }
+
+        #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+        fn on_key_event(
+            &self,
+            _browser: Option<&mut Browser>,
+            event: Option<&KeyEvent>,
+            _os_event: Option<&mut cef::sys::XEvent>,
+        ) -> i32 {
+            handle_key(event)
+        }
+    }
+}
+
+fn handle_key(event: Option<&KeyEvent>) -> i32 {
+    let Some(ev) = event else { return 0 };
+    shortcuts::handle(ev.windows_key_code, ev.modifiers, ev.type_) as i32
 }
 
 wrap_display_handler! {
@@ -89,6 +185,13 @@ wrap_life_span_handler! {
         fn on_after_created(&self, browser: Option<&mut Browser>) {
             let Some(browser) = browser else { return };
             tab_browser_created(self.tab_id, browser);
+        }
+
+        fn do_close(&self, _browser: Option<&mut Browser>) -> i32 {
+            // Al cerrar una PESTAÑA (no la ventana), close_tab ya quitó su BrowserView.
+            // Devolver 0 aquí haría que CEF avisara al CanClose de la ventana principal
+            // para cerrar toda la app; con 1 el cierre sigue y el Browser se destruye.
+            1
         }
 
         fn on_before_close(&self, browser: Option<&mut Browser>) {
@@ -243,9 +346,26 @@ wrap_window_delegate! {
                 height: 860,
             }
         }
+
+        fn on_theme_changed(&self, view: Option<&mut View>) {
+            if let Some(view) = view {
+                view.set_background_color(crate::native_ui::window_background());
+            }
+        }
     }
     impl PanelDelegate {}
     impl WindowDelegate {
+        /// Atajos cuando el foco está en un control nativo de la ventana (barra de direcciones,
+        /// botones…). El contenido web usa `ShortcutKeyboardHandler` de su cliente de pestaña.
+        fn on_keyboard_event(
+            &self,
+            _window: Option<&mut Window>,
+            event: Option<&KeyboardInputEvent>,
+        ) -> i32 {
+            let Some(ev) = event else { return 0 };
+            shortcuts::handle(ev.windows_key_code, ev.modifiers, ev.type_) as i32
+        }
+
         fn on_window_created(&self, window: Option<&mut Window>) {
             let Some(window) = window else { return };
 
@@ -265,7 +385,10 @@ wrap_window_delegate! {
 
             crate::native_ui::build(window);
             window.show();
-            open_tab(crate::state::new_tab_url(), true);
+            // Si había pestañas guardadas de la sesión anterior, se reabren; si no, nueva pestaña.
+            if !crate::browser::restore_session() {
+                open_tab(crate::state::new_tab_url(), true);
+            }
             // Utilidad de desarrollo/benchmark: abrir pestanas de fondo extra.
             // Ej.: JUPITER_OPEN_TABS="https://example.org|https://example.net"
             if let Ok(extra) = std::env::var("JUPITER_OPEN_TABS") {

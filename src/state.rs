@@ -9,7 +9,6 @@ use std::time::Instant;
 use crate::config::Config;
 use crate::shields::Shields;
 
-pub const START_URL: &str = "https://example.com/";
 pub const SEARCH_URL: &str = "https://www.google.com/search?q=";
 
 /// Página de nueva pestaña (HTML autocontenido, sin red): estilo oscuro de Jupiter,
@@ -37,23 +36,37 @@ form::after{content:'';position:absolute;left:35px;top:33px;width:7px;height:2px
 <div class="hint">Jupiter Rust · prototipo</div>
 </body></html>"#;
 
-/// URL data: de la página de nueva pestaña.
-pub fn new_tab_url() -> String {
-    let mut out = String::with_capacity(NEW_TAB_HTML.len() * 2 + 32);
+/// URL data: autocontenida para una página interna (sin red ni servidor local).
+pub fn html_data_url(html: &str) -> String {
+    let mut out = String::with_capacity(html.len() * 2 + 32);
     out.push_str("data:text/html;charset=utf-8,");
-    for b in NEW_TAB_HTML.bytes() {
+    for b in html.bytes() {
         match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'!' | b'~' | b'*' | b'\'' | b'(' | b')' => {
-                out.push(b as char)
-            }
+            b'A'..=b'Z'
+            | b'a'..=b'z'
+            | b'0'..=b'9'
+            | b'-'
+            | b'_'
+            | b'.'
+            | b'!'
+            | b'~'
+            | b'*'
+            | b'\''
+            | b'('
+            | b')' => out.push(b as char),
             _ => out.push_str(&format!("%{b:02X}")),
         }
     }
     out
 }
 
-/// ¿Es la página interna de nueva pestaña? (no se muestra en la barra de direcciones)
-pub fn is_new_tab_url(url: &str) -> bool {
+/// URL data: de la página de nueva pestaña.
+pub fn new_tab_url() -> String {
+    html_data_url(NEW_TAB_HTML)
+}
+
+/// ¿Es una página interna (`data:text/html`)? No se muestra en la barra de direcciones.
+pub fn is_internal_url(url: &str) -> bool {
     url.starts_with("data:text/html")
 }
 
@@ -91,7 +104,10 @@ pub struct Tab {
 pub struct NativeUi {
     pub tabstrip: Panel,
     pub toolbar: Panel,
+    pub bookmarks_bar: Panel,
+    pub bookmark_bar_buttons: Vec<LabelButton>,
     pub address: Textfield,
+    pub bookmark_btn: LabelButton,
     pub back_btn: LabelButton,
     pub forward_btn: LabelButton,
     pub reload_btn: LabelButton,
@@ -138,7 +154,9 @@ impl AppState {
     }
 
     pub fn active_tab(&self) -> Option<&Tab> {
-        self.active_id.and_then(|id| self.tab_index(id)).map(|i| &self.tabs[i])
+        self.active_id
+            .and_then(|id| self.tab_index(id))
+            .map(|i| &self.tabs[i])
     }
 }
 
@@ -152,7 +170,11 @@ pub fn normalize_input(input: &str) -> String {
     if let Some(idx) = s.find(':') {
         let scheme = &s[..idx];
         let valid_scheme = !scheme.is_empty()
-            && scheme.chars().next().map(|c| c.is_ascii_alphabetic()).unwrap_or(false)
+            && scheme
+                .chars()
+                .next()
+                .map(|c| c.is_ascii_alphabetic())
+                .unwrap_or(false)
             && scheme
                 .chars()
                 .all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '-' | '.'));
@@ -192,7 +214,9 @@ fn percent_encode(s: &str) -> String {
     let mut out = String::with_capacity(s.len() * 3);
     for b in s.bytes() {
         match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                out.push(b as char)
+            }
             b' ' => out.push('+'),
             _ => out.push_str(&format!("%{b:02X}")),
         }

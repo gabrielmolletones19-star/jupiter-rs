@@ -4,10 +4,9 @@
 //! EasyPrivacy y los filtros de uBlock Origin, y reemplaza el motor cuando termina.
 //! El estado es compartido entre el hilo UI y los handlers de red de CEF (hilo IO).
 
+use adblock::Engine;
 use adblock::lists::{FilterFormat, FilterSet, ParseOptions};
 use adblock::request::Request;
-use adblock::Engine;
-use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -59,7 +58,13 @@ impl Shields {
     }
 
     /// Devuelve `true` si la petición debe bloquearse.
-    pub fn should_block(&self, url: &str, source_url: &str, resource_type: &str, method: &str) -> bool {
+    pub fn should_block(
+        &self,
+        url: &str,
+        source_url: &str,
+        resource_type: &str,
+        method: &str,
+    ) -> bool {
         if !self.enabled() {
             return false;
         }
@@ -160,11 +165,8 @@ fn download_lists() -> Result<String, String> {
     Ok(format!("{ads}\n{privacy}\n{ubo}\n{quick}"))
 }
 
-fn cache_dir() -> PathBuf {
-    match std::env::var("LOCALAPPDATA") {
-        Ok(dir) if !dir.is_empty() => PathBuf::from(dir).join("JupiterRust"),
-        _ => std::env::temp_dir().join("JupiterRust"),
-    }
+fn cache_dir() -> std::path::PathBuf {
+    crate::config::data_dir()
 }
 
 fn now_ms() -> u64 {

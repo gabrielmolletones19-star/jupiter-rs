@@ -11,6 +11,7 @@ pub enum Icon {
     Plus,
     Close,
     Star,
+    Pin,
     Moon,
     Shield,
 }
@@ -43,16 +44,7 @@ fn line(buf: &mut [u8], x0: f32, y0: f32, x1: f32, y1: f32, thick: f32, c: [u8; 
     }
 }
 
-fn ring_arc(
-    buf: &mut [u8],
-    cx: f32,
-    cy: f32,
-    r: f32,
-    a0: f32,
-    a1: f32,
-    thick: f32,
-    c: [u8; 3],
-) {
+fn ring_arc(buf: &mut [u8], cx: f32, cy: f32, r: f32, a0: f32, a1: f32, thick: f32, c: [u8; 3]) {
     let half = thick / 2.0;
     for py in 0..ICON as i32 {
         for px in 0..ICON as i32 {
@@ -127,6 +119,20 @@ pub fn pixels(icon: Icon, color: [u8; 3]) -> Vec<u8> {
                 pts.push((9.0 + r * a.cos(), 9.3 + r * a.sin()));
             }
             fill_poly(&mut buf, &pts, color);
+        }
+        Icon::Pin => {
+            // Chincheta vertical: cabeza, cuerpo y aguja.
+            fill_poly(
+                &mut buf,
+                &[(5.0, 3.0), (13.0, 3.0), (13.0, 5.2), (5.0, 5.2)],
+                color,
+            );
+            fill_poly(
+                &mut buf,
+                &[(6.0, 5.2), (12.0, 5.2), (10.4, 10.8), (7.6, 10.8)],
+                color,
+            );
+            line(&mut buf, 9.0, 10.8, 9.0, 16.5, 1.8, color);
         }
         Icon::Moon => {
             for py in 0..ICON as i32 {

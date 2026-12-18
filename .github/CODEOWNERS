@@ -5,6 +5,9 @@
 /src/client.rs @gabrielmolletones19-star
 /src/native_ui.rs @gabrielmolletones19-star
 /src/icons.rs @gabrielmolletones19-star
+/src/shortcuts.rs @gabrielmolletones19-star
+/src/history.rs @gabrielmolletones19-star
+/src/bookmarks.rs @gabrielmolletones19-star
 /src/shields.rs @gabrielmolletones19-star
 /src/youtube.rs @gabrielmolletones19-star
 /src/config.rs @gabrielmolletones19-star
