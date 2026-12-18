@@ -45,6 +45,10 @@ wrap_client! {
         fn context_menu_handler(&self) -> Option<ContextMenuHandler> {
             Some(TabContextMenuHandler::new())
         }
+
+        fn find_handler(&self) -> Option<FindHandler> {
+            Some(TabFindHandler::new(self.tab_id))
+        }
     }
 }
 
@@ -157,6 +161,45 @@ wrap_display_handler! {
                 update_tab_url(self.tab_id, url.to_string());
             }
         }
+
+        // Canal ligero JS -> Rust (sin Message Router): el script inyectado avisa por consola
+        // si la pestaña está reproduciendo audio/vídeo, para que Memory Saver no la duerma.
+        fn on_console_message(
+            &self,
+            _browser: Option<&mut Browser>,
+            _level: LogSeverity,
+            message: Option<&CefString>,
+            _source: Option<&CefString>,
+            _line: i32,
+        ) -> i32 {
+            let Some(msg) = message else { return 0 };
+            let text = CefString::to_string(msg);
+            if let Some(rest) = text.strip_prefix("__JUPITER_MEDIA__:") {
+                let playing = rest.trim().starts_with('1');
+                crate::browser::update_tab_media(self.tab_id, playing);
+                return 1;
+            }
+            0
+        }
+    }
+}
+
+wrap_find_handler! {
+    struct TabFindHandler {
+        tab_id: u32,
+    }
+    impl FindHandler {
+        fn on_find_result(
+            &self,
+            _browser: Option<&mut Browser>,
+            _identifier: i32,
+            count: i32,
+            _selection_rect: Option<&Rect>,
+            active_match_ordinal: i32,
+            _final_update: i32,
+        ) {
+            crate::browser::on_find_result(self.tab_id, count, active_match_ordinal);
+        }
     }
 }
 
@@ -232,6 +275,30 @@ wrap_request_handler! {
         shields: Arc<Shields>,
     }
     impl RequestHandler {
+        // Ajustes: los enlaces `https://jupiter.invalid/set?...` de la página de ajustes se
+        // interceptan antes de navegar (ese dominio no existe ni sale a la red), se aplica el
+        // cambio, se guarda y se recarga la página de ajustes con el estado nuevo.
+        fn on_before_browse(
+            &self,
+            _browser: Option<&mut Browser>,
+            frame: Option<&mut Frame>,
+            request: Option<&mut Request>,
+            _user_gesture: i32,
+            _is_redirect: i32,
+        ) -> i32 {
+            let Some(req) = request else { return 0 };
+            let url = CefString::from(&req.url()).to_string();
+            if crate::settings::handle_action(&url) {
+                if let Some(frame) = frame {
+                    let next = crate::settings::page_url();
+                    let c = CefString::from(next.as_str());
+                    frame.load_url(Some(&c));
+                }
+                return 1;
+            }
+            0
+        }
+
         fn resource_request_handler(
             &self,
             _browser: Option<&mut Browser>,

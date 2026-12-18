@@ -74,6 +74,13 @@ Plan acordado con Gabriel:
 - Actualizar `README.md` (nuevas funciones, config, estructura, Qué falta) y `docs/MAPA.md`.
 - Commit + push; abrir PR de la rama a `master` y mergear.
 
+## Siguiente bloque acordado: rediseño de interfaz (egui + CEF OSR, medido)
+- Objetivo: look moderno estilo OpenCode / ytm-rs (referencia ytm-rs = Rust + egui + rodio).
+- Enlaces de docs/MCP e instrucciones guardados en **`docs/UI-EGUI.md`**.
+- Plan: spike en rama `experiments/egui-shell` con eframe/egui 0.38 + CEF OSR + `modern-egui`;
+  medir RAM/CPU/YouTube 4K; si no mejora/iguala CEF Views, quedarse con CEF Views + pulir
+  páginas internas y barra nativa.
+
 ## Cómo retomar en una sesión nueva (copiar/pegar)
 > Estoy en `C:\Users\SMARTAUT17\Documents\navegador\jupiter-rs` (rama `feat/memory-saver-v2-fase6`).
 > Lee `docs/ESTADO.md`, `CONTRIBUTING.md`, `docs/MAPA.md` y `git status` + `git log -3`.

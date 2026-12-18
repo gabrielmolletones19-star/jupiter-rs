@@ -1,20 +1,26 @@
-//! Jupiter Rust — prototipo de navegador con Rust + CEF (Chromium Embedded Framework).
+//! Jupiter Rust — navegador escrito en Rust + CEF (Chromium Embedded Framework).
 //!
 //! Arquitectura:
 //!   - Proceso principal en Rust (CEF browser process) con una `Window` de CEF Views.
-//!   - Arriba: `BrowserView` con la interfaz React (pestañas, barra de direcciones, escudos).
-//!   - Abajo: un `BrowserView` por pestaña (cada una con su propio renderer de Chromium).
-//!   - IPC JS <-> Rust con CEF Message Router (`window.cefQuery`).
-//!   - Escudos: `adblock-rust` enganchado en `ResourceRequestHandler`.
+//!   - Interfaz nativa en Rust (`native_ui.rs` + widgets CEF Views): pestañas, barra de
+//!     direcciones con autocompletado, Escudos, Memory Saver, búsqueda en página y ajustes.
+//!   - Un `BrowserView` por pestaña web (cada una con su renderer de Chromium); las pestañas
+//!     dormidas (Memory Saver) se paginan comprimidas a disco y destruyen su renderer.
+//!   - Páginas internas bajo demanda (`data:`): nueva pestaña, historial, marcadores y ajustes.
+//!   - Escudos: `adblock-rust` enganchado en `ResourceRequestHandler`; bloqueo de YouTube
+//!     inyectado al crear el contexto V8 (`youtube.rs`).
 
 mod app;
+mod autocomplete;
 mod bookmarks;
 mod browser;
 mod client;
 mod config;
 mod history;
 mod icons;
+mod memory;
 mod native_ui;
+mod settings;
 mod shields;
 mod shortcuts;
 mod state;

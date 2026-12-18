@@ -5,6 +5,35 @@ use cef::*;
 
 use crate::youtube::YT_ADBLOCK_SCRIPT;
 
+/// Script mínimo inyectado en cada página (marco principal) para saber si reproduce
+/// audio/vídeo. No hay Message Router: avisa por `console.log` con un prefijo que
+/// `TabDisplayHandler::on_console_message` convierte en `browser::update_tab_media`.
+const MEDIA_WATCH_SCRIPT: &str = r#"(function(){
+if (window.__jupMediaWatch) return; window.__jupMediaWatch = 1;
+var last = null;
+function playing(){
+  var m = document.querySelectorAll('video,audio');
+  for (var i = 0; i < m.length; i++) {
+    var e = m[i];
+    if (!e.paused && !e.ended && e.readyState > 2) return true;
+  }
+  return false;
+}
+function report(){
+  var now = playing() ? 1 : 0;
+  if (now !== last) { last = now; try { console.log('__JUPITER_MEDIA__:' + now); } catch (e) {} }
+}
+document.addEventListener('play', report, true);
+document.addEventListener('playing', report, true);
+document.addEventListener('pause', report, true);
+document.addEventListener('ended', report, true);
+document.addEventListener('emptied', report, true);
+document.addEventListener('loadeddata', report, true);
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', report);
+setInterval(report, 2000);
+report();
+})();"#;
+
 wrap_browser_process_handler! {
     pub struct JupiterBrowserProcessHandler;
     impl BrowserProcessHandler {
@@ -29,18 +58,16 @@ wrap_render_process_handler! {
             if !is_main {
                 return;
             }
+            let Some(ctx) = context.as_ref() else { return };
             let url = frame
                 .as_ref()
                 .map(|f| CefString::from(&(**f).url()).to_string())
                 .unwrap_or_default();
-            if !(url.contains("youtube.com/") || url.contains("youtube-nocookie.com/")) {
-                return;
-            }
-            if let Some(ctx) = context.as_ref() {
+            let mut retval: Option<V8Value> = None;
+            let mut exception: Option<V8Exception> = None;
+            if url.contains("youtube.com/") || url.contains("youtube-nocookie.com/") {
                 let code = CefString::from(YT_ADBLOCK_SCRIPT);
                 let script_url = CefString::from("jupiter://adblock/youtube.js");
-                let mut retval: Option<V8Value> = None;
-                let mut exception: Option<V8Exception> = None;
                 let _ = ctx.eval(
                     Some(&code),
                     Some(&script_url),
@@ -49,6 +76,16 @@ wrap_render_process_handler! {
                     Some(&mut exception),
                 );
             }
+            // Aviso de audio/vídeo reproduciéndose para Memory Saver (en todas las páginas).
+            let code = CefString::from(MEDIA_WATCH_SCRIPT);
+            let script_url = CefString::from("jupiter://media/watch.js");
+            let _ = ctx.eval(
+                Some(&code),
+                Some(&script_url),
+                0,
+                Some(&mut retval),
+                Some(&mut exception),
+            );
         }
     }
 }

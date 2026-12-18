@@ -3,6 +3,8 @@
 //! HTTP local y sin Message Router: los clics llaman directo a las funciones de `browser`.
 
 use cef::*;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicI32, Ordering};
 
 use crate::icons::{self, Icon};
 use crate::state::{NativeUi, Tab, state};
@@ -19,11 +21,13 @@ const TEXT_DIM: u32 = 0xFF9AA3B2;
 const TEXT_ON: u32 = 0xFFCFC8FF;
 const TEXT_OFF: u32 = 0xFF7F8898;
 const TEXT_KEEP: u32 = 0xFFFFD28A;
+const TEXT_PLAY: u32 = 0xFF9BE28B;
 const RGB_ICON: [u8; 3] = [0xB9, 0xC0, 0xCF];
 const RGB_DIM: [u8; 3] = [0x9A, 0xA3, 0xB2];
 const RGB_OFF: [u8; 3] = [0x7F, 0x88, 0x98];
 const RGB_KEEP: [u8; 3] = [0xFF, 0xD2, 0x8A];
 const RGB_ACCENT: [u8; 3] = [0xCF, 0xC8, 0xFF];
+const SUGGEST_ROW_HEIGHT: i32 = 32;
 
 #[derive(Clone, Copy)]
 enum Action {
@@ -39,6 +43,12 @@ enum Action {
     SleepActive,
     CloseTab(u32),
     ActivateTab(u32),
+    OpenSettings,
+    AcceptSuggestion(usize),
+    FindPrev,
+    FindNext,
+    CloseFind,
+    Noop,
 }
 
 wrap_button_delegate! {
@@ -84,20 +94,44 @@ wrap_textfield_delegate! {
             0
         }
 
+        fn on_after_user_action(&self, textfield: Option<&mut Textfield>) {
+            if let Some(tf) = textfield {
+                let text = CefString::from(&tf.text()).to_string();
+                update_suggestions(&text);
+            }
+        }
+
         fn on_key_event(&self, textfield: Option<&mut Textfield>, event: Option<&KeyEvent>) -> i32 {
             if let (Some(tf), Some(ev)) = (textfield, event) {
                 if ev.type_ == KeyEventType::KEYUP {
                     return 0;
                 }
+                const VK_UP: i32 = 38;
+                const VK_DOWN: i32 = 40;
+                if ev.windows_key_code == VK_DOWN && has_suggestions() {
+                    suggestion_move(1);
+                    return 1;
+                }
+                if ev.windows_key_code == VK_UP && has_suggestions() {
+                    suggestion_move(-1);
+                    return 1;
+                }
                 // En Views el Enter puede llegar como RAWKEYDOWN, KEYDOWN o CHAR.
                 let is_enter = ev.windows_key_code == 13 || ev.character == 13;
                 if is_enter {
+                    if accept_selected_suggestion() {
+                        return 1;
+                    }
                     let text = CefString::from(&tf.text()).to_string();
                     crate::browser::navigate_from_input(&text);
                     crate::browser::focus_active_page();
                     return 1;
                 }
                 if ev.windows_key_code == 27 {
+                    if has_suggestions() {
+                        close_suggestions();
+                        return 1;
+                    }
                     // Escape: restaurar la URL actual y volver al contenido de la página.
                     refresh_chrome();
                     crate::browser::focus_active_page();
@@ -107,6 +141,80 @@ wrap_textfield_delegate! {
             0
         }
     }
+}
+
+// Barra de búsqueda en página (Ctrl+F): texto, contador y botones anterior/siguiente/cerrar.
+wrap_textfield_delegate! {
+    struct FindDelegate {}
+    impl ViewDelegate {
+        fn on_theme_changed(&self, view: Option<&mut View>) {
+            if let Some(view) = view {
+                view.set_background_color(BG_FIELD);
+            }
+        }
+    }
+    impl TextfieldDelegate {
+        fn on_keyboard_event(
+            &self,
+            _textfield: Option<&mut Textfield>,
+            event: Option<&KeyboardInputEvent>,
+        ) -> i32 {
+            let Some(ev) = event else { return 0 };
+            if crate::shortcuts::handle(ev.windows_key_code, ev.modifiers, ev.type_) {
+                return 1;
+            }
+            0
+        }
+
+        fn on_after_user_action(&self, textfield: Option<&mut Textfield>) {
+            if let Some(tf) = textfield {
+                let text = CefString::from(&tf.text()).to_string();
+                crate::browser::find_update(&text);
+            }
+        }
+
+        fn on_key_event(&self, _textfield: Option<&mut Textfield>, event: Option<&KeyEvent>) -> i32 {
+            let Some(ev) = event else { return 0 };
+            if ev.type_ == KeyEventType::KEYUP {
+                return 0;
+            }
+            let is_enter = ev.windows_key_code == 13 || ev.character == 13;
+            if is_enter {
+                let shift = ev.modifiers & 2 != 0;
+                crate::browser::find_next(!shift);
+                return 1;
+            }
+            if ev.windows_key_code == 27 {
+                crate::browser::close_find();
+                crate::browser::focus_active_page();
+                return 1;
+            }
+            0
+        }
+    }
+}
+
+// Panel de sugerencias con altura dinámica según cuántas filas tenga.
+wrap_panel_delegate! {
+    struct SuggestDelegate {
+        color: u32,
+        height: Arc<AtomicI32>,
+    }
+    impl ViewDelegate {
+        fn preferred_size(&self, _view: Option<&mut View>) -> Size {
+            Size {
+                width: 0,
+                height: self.height.load(Ordering::Relaxed),
+            }
+        }
+
+        fn on_theme_changed(&self, view: Option<&mut View>) {
+            if let Some(view) = view {
+                view.set_background_color(self.color);
+            }
+        }
+    }
+    impl PanelDelegate {}
 }
 
 wrap_panel_delegate! {
@@ -330,6 +438,17 @@ pub fn build(window: &Window) {
         "Escudos: bloqueador de anuncios y rastreadores",
     )));
 
+    let settings_btn = make_icon_button(
+        Action::OpenSettings,
+        Icon::Gear,
+        RGB_ICON,
+        None,
+        32,
+        32,
+        BG_TOOLBAR,
+    );
+    settings_btn.set_tooltip_text(Some(&CefString::from("Ajustes (Ctrl+,)")));
+
     for mut child in [
         View::from(&back_btn),
         View::from(&forward_btn),
@@ -339,12 +458,74 @@ pub fn build(window: &Window) {
         View::from(&keep_btn),
         View::from(&sleep_btn),
         View::from(&shields_btn),
+        View::from(&settings_btn),
     ] {
         toolbar.add_child_view(Some(&mut child));
     }
     if let Some(layout) = &toolbar_layout {
         layout.set_flex_for_view(Some(&mut View::from(&address)), 1);
     }
+
+    // ---- Barra de búsqueda en página (36 px, oculta hasta Ctrl+F) ----
+    let mut find_bar_delegate = BarDelegate::new(36, BG_TOOLBAR);
+    let find_bar = panel_create(Some(&mut find_bar_delegate)).expect("panel buscar");
+    View::from(&find_bar).set_background_color(BG_TOOLBAR);
+    let find_layout = find_bar.set_to_box_layout(Some(&BoxLayoutSettings {
+        horizontal: 1,
+        cross_axis_alignment: AxisAlignment::CENTER,
+        between_child_spacing: 4,
+        inside_border_horizontal_spacing: 8,
+        ..Default::default()
+    }));
+    let mut find_input_delegate = FindDelegate::new();
+    let find_input = textfield_create(Some(&mut find_input_delegate)).expect("campo buscar");
+    find_input.set_placeholder_text(Some(&CefString::from(
+        "Buscar en la página (Enter siguiente · Mayús+Enter anterior · Esc cerrar)",
+    )));
+    find_input.set_accessible_name(Some(&CefString::from("Buscar en la página")));
+    View::from(&find_input).set_background_color(BG_FIELD);
+    find_input.apply_text_color(TEXT_ACTIVE, None);
+    let find_label = make_button(Action::Noop, "", 76, 28, TEXT_DIM, BG_TOOLBAR);
+    let find_prev_btn = make_button(Action::FindPrev, "‹", 30, 28, TEXT_ACTIVE, BG_TOOLBAR);
+    find_prev_btn.set_tooltip_text(Some(&CefString::from("Coincidencia anterior")));
+    let find_next_btn = make_button(Action::FindNext, "›", 30, 28, TEXT_ACTIVE, BG_TOOLBAR);
+    find_next_btn.set_tooltip_text(Some(&CefString::from("Siguiente coincidencia")));
+    let find_close_btn = make_icon_button(
+        Action::CloseFind,
+        Icon::Close,
+        RGB_DIM,
+        None,
+        28,
+        28,
+        BG_TOOLBAR,
+    );
+    find_close_btn.set_tooltip_text(Some(&CefString::from("Cerrar búsqueda (Esc)")));
+    for mut child in [
+        View::from(&find_input),
+        View::from(&find_label),
+        View::from(&find_prev_btn),
+        View::from(&find_next_btn),
+        View::from(&find_close_btn),
+    ] {
+        find_bar.add_child_view(Some(&mut child));
+    }
+    if let Some(layout) = &find_layout {
+        layout.set_flex_for_view(Some(&mut View::from(&find_input)), 1);
+    }
+    View::from(&find_bar).set_visible(0);
+
+    // ---- Panel de autocompletado (debajo de la barra de direcciones, oculto) ----
+    let suggest_height = Arc::new(AtomicI32::new(0));
+    let mut suggest_delegate = SuggestDelegate::new(BG_FIELD, suggest_height.clone());
+    let suggest_panel = panel_create(Some(&mut suggest_delegate)).expect("panel sugerencias");
+    View::from(&suggest_panel).set_background_color(BG_FIELD);
+    let _ = suggest_panel.set_to_box_layout(Some(&BoxLayoutSettings {
+        horizontal: 0,
+        cross_axis_alignment: AxisAlignment::STRETCH,
+        between_child_spacing: 0,
+        ..Default::default()
+    }));
+    View::from(&suggest_panel).set_visible(0);
 
     // ---- Barra de marcadores (32 px, se oculta si no hay marcadores o por preferencia) ----
     let mut bookmarks_delegate = BarDelegate::new(32, BG_BOOKMARKS);
@@ -358,13 +539,21 @@ pub fn build(window: &Window) {
         ..Default::default()
     }));
 
-    // ---- Añadir las barras a la ventana ----
+    // ---- Añadir las barras a la ventana (orden vertical) ----
     {
         let mut v = View::from(&tabstrip);
         window.add_child_view(Some(&mut v));
     }
     {
         let mut v = View::from(&toolbar);
+        window.add_child_view(Some(&mut v));
+    }
+    {
+        let mut v = View::from(&find_bar);
+        window.add_child_view(Some(&mut v));
+    }
+    {
+        let mut v = View::from(&suggest_panel);
         window.add_child_view(Some(&mut v));
     }
     {
@@ -388,6 +577,18 @@ pub fn build(window: &Window) {
             sleep_btn,
             shields_btn,
             plus_btn,
+            settings_btn,
+            suggest_panel,
+            suggest_buttons: Vec::new(),
+            suggest_height,
+            suggestions: Vec::new(),
+            suggestion_index: None,
+            find_bar,
+            find_input,
+            find_label,
+            find_prev_btn,
+            find_next_btn,
+            find_close_btn,
         });
     }
     refresh_all();
@@ -412,11 +613,7 @@ fn on_action(action: Action) {
             }
         }
         Action::OpenBookmarksPage => crate::browser::open_bookmarks(),
-        Action::ToggleShields => {
-            let shields = state().lock().unwrap().shields.clone();
-            shields.toggle();
-            refresh_chrome();
-        }
+        Action::ToggleShields => crate::browser::toggle_shields(),
         Action::ToggleKeepAwake => crate::browser::toggle_keep_awake_active(),
         Action::SleepActive => crate::browser::sleep_active(),
         Action::CloseTab(id) => {
@@ -424,7 +621,219 @@ fn on_action(action: Action) {
             crate::browser::ensure_tab();
         }
         Action::ActivateTab(id) => crate::browser::activate_tab(id),
+        Action::OpenSettings => crate::browser::open_settings(),
+        Action::AcceptSuggestion(index) => crate::browser::accept_suggestion(index),
+        Action::FindPrev => crate::browser::find_next(false),
+        Action::FindNext => crate::browser::find_next(true),
+        Action::CloseFind => {
+            crate::browser::close_find();
+            crate::browser::focus_active_page();
+        }
+        Action::Noop => {}
     }
+}
+
+/// Texto de la URL sin protocolo ni `www.` para mostrarlo compacto en sugerencias.
+fn shorten_url(url: &str) -> String {
+    let s = url
+        .strip_prefix("https://")
+        .or_else(|| url.strip_prefix("http://"))
+        .unwrap_or(url);
+    let s = s.strip_prefix("www.").unwrap_or(s);
+    truncate(s.trim_end_matches('/'), 70)
+}
+
+/// Rehace el panel de autocompletado según lo escrito en la dirección (historial + marcadores).
+pub fn update_suggestions(query: &str) {
+    let suggestions = if query.trim().is_empty() {
+        Vec::new()
+    } else {
+        let history = crate::history::recent();
+        let marks = crate::bookmarks::all();
+        crate::autocomplete::suggestions(query, &history, &marks, crate::autocomplete::MAX_SUGGESTIONS)
+    };
+    let mut st = state().lock().unwrap();
+    let Some(ui) = st.ui.as_mut() else { return };
+    let old = std::mem::take(&mut ui.suggest_buttons);
+    for button in old {
+        let mut view = View::from(&button);
+        ui.suggest_panel.remove_child_view(Some(&mut view));
+    }
+    ui.suggestions = suggestions;
+    ui.suggestion_index = None;
+    let count = ui.suggestions.len();
+    if count == 0 {
+        ui.suggest_height.store(0, Ordering::Relaxed);
+        View::from(&ui.suggest_panel).set_visible(0);
+        ui.suggest_panel.layout();
+        View::from(&ui.suggest_panel).invalidate_layout();
+        return;
+    }
+    ui.suggest_height
+        .store((count as i32) * SUGGEST_ROW_HEIGHT, Ordering::Relaxed);
+    let rows: Vec<(usize, String, String)> = ui
+        .suggestions
+        .iter()
+        .enumerate()
+        .map(|(i, s)| {
+            let prefix = if s.bookmark { "★ " } else { "  " };
+            let label = format!(
+                "{prefix}{}  —  {}",
+                truncate(&s.title, 44),
+                shorten_url(&s.url)
+            );
+            (i, label, s.url.clone())
+        })
+        .collect();
+    for (i, label, url) in rows {
+        let mut delegate = ActionButton::new(Action::AcceptSuggestion(i), BG_FIELD);
+        let Some(btn) =
+            label_button_create(Some(&mut delegate), Some(&CefString::from(label.as_str())))
+        else {
+            continue;
+        };
+        btn.set_ink_drop_enabled(0);
+        btn.set_minimum_size(Some(&Size {
+            width: 100,
+            height: SUGGEST_ROW_HEIGHT,
+        }));
+        btn.set_maximum_size(Some(&Size {
+            width: 4000,
+            height: SUGGEST_ROW_HEIGHT,
+        }));
+        btn.set_tooltip_text(Some(&CefString::from(url.as_str())));
+        btn.set_enabled_text_colors(TEXT_BOOKMARK);
+        View::from(&btn).set_background_color(BG_FIELD);
+        let mut view = View::from(&btn);
+        ui.suggest_panel.add_child_view(Some(&mut view));
+        ui.suggest_buttons.push(btn);
+    }
+    View::from(&ui.suggest_panel).set_visible(1);
+    ui.suggest_panel.layout();
+    View::from(&ui.suggest_panel).invalidate_layout();
+}
+
+/// ¿Hay sugerencias visibles en la barra de direcciones?
+pub fn has_suggestions() -> bool {
+    let st = state().lock().unwrap();
+    st.ui
+        .as_ref()
+        .map(|ui| !ui.suggestions.is_empty())
+        .unwrap_or(false)
+}
+
+/// Mueve la selección del autocompletado (`+1` abajo, `-1` arriba) con la lista abierta.
+pub fn suggestion_move(delta: i32) -> bool {
+    let mut st = state().lock().unwrap();
+    let Some(ui) = st.ui.as_mut() else {
+        return false;
+    };
+    let len = ui.suggestions.len();
+    if len == 0 {
+        return false;
+    }
+    let next = match ui.suggestion_index {
+        Some(i) => {
+            if delta > 0 {
+                (i + 1) % len
+            } else {
+                (i + len - 1) % len
+            }
+        }
+        None => {
+            if delta > 0 {
+                0
+            } else {
+                len - 1
+            }
+        }
+    };
+    ui.suggestion_index = Some(next);
+    for (i, btn) in ui.suggest_buttons.iter().enumerate() {
+        let selected = i == next;
+        btn.set_enabled_text_colors(if selected { TEXT_ON } else { TEXT_BOOKMARK });
+        let view = View::from(btn);
+        view.set_background_color(if selected { BG_TOOLBAR } else { BG_FIELD });
+    }
+    true
+}
+
+/// Acepta con Enter la sugerencia seleccionada (si hay una).
+pub fn accept_selected_suggestion() -> bool {
+    let index = {
+        let st = state().lock().unwrap();
+        st.ui.as_ref().and_then(|ui| ui.suggestion_index)
+    };
+    if let Some(index) = index {
+        crate::browser::accept_suggestion(index);
+        true
+    } else {
+        false
+    }
+}
+
+/// Oculta y limpia el panel de autocompletado.
+pub fn close_suggestions() {
+    let mut st = state().lock().unwrap();
+    let Some(ui) = st.ui.as_mut() else { return };
+    let old = std::mem::take(&mut ui.suggest_buttons);
+    for button in old {
+        let mut view = View::from(&button);
+        ui.suggest_panel.remove_child_view(Some(&mut view));
+    }
+    ui.suggestions.clear();
+    ui.suggestion_index = None;
+    ui.suggest_height.store(0, Ordering::Relaxed);
+    View::from(&ui.suggest_panel).set_visible(0);
+    ui.suggest_panel.layout();
+    View::from(&ui.suggest_panel).invalidate_layout();
+}
+
+/// Muestra la barrita de búsqueda en página y enfoca su campo.
+pub fn show_find_bar() {
+    {
+        let st = state().lock().unwrap();
+        let Some(ui) = st.ui.as_ref() else { return };
+        View::from(&ui.find_bar).set_visible(1);
+        View::from(&ui.find_bar).invalidate_layout();
+        View::from(&ui.find_input).request_focus();
+        ui.find_input.select_all(0);
+    }
+    refresh_find_label();
+}
+
+/// Oculta la barrita de búsqueda en página.
+pub fn hide_find_bar() {
+    let st = state().lock().unwrap();
+    let Some(ui) = st.ui.as_ref() else { return };
+    View::from(&ui.find_bar).set_visible(0);
+    View::from(&ui.find_bar).invalidate_layout();
+    ui.find_input.set_text(Some(&CefString::from("")));
+    ui.find_label.set_text(Some(&CefString::from("")));
+}
+
+/// Actualiza el contador `actual / total` de la búsqueda en página.
+pub fn refresh_find_label() {
+    let st = state().lock().unwrap();
+    let Some(ui) = st.ui.as_ref() else { return };
+    let has_text = !CefString::from(&ui.find_input.text()).to_string().trim().is_empty();
+    let text = if st.find_count > 0 {
+        format!("{} / {}", st.find_ordinal.max(1), st.find_count)
+    } else if has_text {
+        "0 / 0".to_string()
+    } else {
+        String::new()
+    };
+    ui.find_label.set_text(Some(&CefString::from(text.as_str())));
+}
+
+/// Texto actual de la barrita de búsqueda en página.
+pub fn find_query() -> String {
+    let st = state().lock().unwrap();
+    st.ui
+        .as_ref()
+        .map(|ui| CefString::from(&ui.find_input.text()).to_string())
+        .unwrap_or_default()
 }
 
 pub fn refresh_all() {
@@ -578,11 +987,15 @@ pub fn refresh_tabs() {
         }
         if let Some(btn) = &tab.title_btn {
             let active = active_id == Some(tab.id);
-            // ● activa · ○ despierta · ◌ dormida (paginada a disco) · ★ fijada (no dormir)
+            // ● activa · ○ despierta · ◌ dormida (paginada a disco) · ★ fijada · ♪ reproduciendo
             let (mark, color) = if tab.sleeping {
                 ("◌", TEXT_OFF)
+            } else if tab.keep_awake && tab.media_playing {
+                ("★♪", TEXT_KEEP)
             } else if tab.keep_awake {
                 ("★", TEXT_KEEP)
+            } else if tab.media_playing {
+                ("♪", TEXT_PLAY)
             } else if active {
                 ("●", TEXT_ACTIVE)
             } else {
@@ -593,6 +1006,10 @@ pub fn refresh_tabs() {
             btn.set_enabled_text_colors(color);
             let tip = if tab.sleeping {
                 format!("{label}\nEn pausa (paginada a disco) · clic para despertar")
+            } else if tab.media_playing && tab.url.is_empty() {
+                format!("{label}\nReproduciendo audio/vídeo · no se duerme")
+            } else if tab.media_playing {
+                format!("{label}\n{}\nReproduciendo audio/vídeo · no se duerme", tab.url)
             } else if tab.url.is_empty() {
                 label
             } else {
