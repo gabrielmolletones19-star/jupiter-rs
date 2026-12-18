@@ -26,9 +26,12 @@ se pregunta primero al dueño del área; si no está disponible, se abre un issu
 | Funciones por asignar (extensiones, updater, historial/marcadores, ajustes…) | según fase en `docs/MAPA.md` | por definir | Gabriel por ahora |
 | Documentación y roadmap | `docs/MAPA.md`, `README.md`, `CONTRIBUTING.md` | Gabriel (todos proponen con PR) | Gabriel |
 
-- **Gabriel** (`@gabrielmolletones19-star`): mantiene `master`, integra PRs y decide prioridades. Trabaja en Windows y Linux.
-- **Tarek** (`@tbarreto`): colaborador con permiso de escritura; irá tomando áreas de la tabla (avisar cuál para anotarlo).
-- **Yeison**: Linux + rendimiento/VA-API + benchmarking; cuando nos pase su usuario de GitHub se le invita y se anota arriba.
+- **Gabriel** (`@gabrielmolletones19-star`): mantiene `master`, integra PRs y decide prioridades. Trabaja en Windows y Linux con **dos identidades de commit/reporte**:
+  - **`gabriel-linux`**: sesión de esta máquina Linux (build, pruebas y mediciones Linux).
+  - **`gabriel-windows`**: sesión de la Victus (build Windows y mediciones Windows).
+  Cada commit/reporte indica desde qué equipo se hizo; no mezclar mediciones de un SO con el otro.
+- **Tarek** (`@tbarreto`): colaborador con permiso de escritura; irá tomando áreas de la tabla (avisar cuál para anotarlo). Usará su identidad cuando acepte la invitación.
+- **Yeison**: Linux + rendimiento/VA-API + benchmarking; cuando acepte la invitación se le anota arriba. Usará su identidad cuando acepte la invitación.
 
 ## 2. Reglas de oro del proyecto (no negociables)
 
