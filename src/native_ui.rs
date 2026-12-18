@@ -1,11 +1,11 @@
-﻿//! Interfaz nativa en Rust con widgets de CEF Views: barra de pestañas, botones de
+//! Interfaz nativa en Rust con widgets de CEF Views: barra de pestañas, botones de
 //! navegación, barra de direcciones y Escudos / Memory Saver. Sin renderer React, sin
 //! HTTP local y sin Message Router: los clics llaman directo a las funciones de `browser`.
 
 use cef::*;
 
 use crate::icons::{self, Icon};
-use crate::state::{state, NativeUi, Tab};
+use crate::state::{NativeUi, Tab, state};
 
 const BG_WINDOW: u32 = 0xFF0F1117;
 const BG_TABSTRIP: u32 = 0xFF090B10;
@@ -13,7 +13,6 @@ const BG_TOOLBAR: u32 = 0xFF141925;
 const BG_FIELD: u32 = 0xFF0D1017;
 const TEXT_ACTIVE: u32 = 0xFFEEF1F6;
 const TEXT_DIM: u32 = 0xFF9AA3B2;
-const TEXT_ICON: u32 = 0xFFB9C0CF;
 const TEXT_ON: u32 = 0xFFCFC8FF;
 const TEXT_OFF: u32 = 0xFF7F8898;
 const TEXT_KEEP: u32 = 0xFFFFD28A;
@@ -51,13 +50,37 @@ wrap_textfield_delegate! {
     struct AddressDelegate {}
     impl ViewDelegate {}
     impl TextfieldDelegate {
+        // Los atajos globales se atienden antes de que el campo de texto los consuma
+        // (Ctrl+W en un campo editable, si no, se interpretaría como borrar palabra).
+        fn on_keyboard_event(
+            &self,
+            _textfield: Option<&mut Textfield>,
+            event: Option<&KeyboardInputEvent>,
+        ) -> i32 {
+            let Some(ev) = event else { return 0 };
+            if crate::shortcuts::handle(ev.windows_key_code, ev.modifiers, ev.type_) {
+                return 1;
+            }
+            0
+        }
+
         fn on_key_event(&self, textfield: Option<&mut Textfield>, event: Option<&KeyEvent>) -> i32 {
             if let (Some(tf), Some(ev)) = (textfield, event) {
+                if ev.type_ == KeyEventType::KEYUP {
+                    return 0;
+                }
                 // En Views el Enter puede llegar como RAWKEYDOWN, KEYDOWN o CHAR.
                 let is_enter = ev.windows_key_code == 13 || ev.character == 13;
-                if is_enter && ev.type_ != KeyEventType::KEYUP {
+                if is_enter {
                     let text = CefString::from(&tf.text()).to_string();
                     crate::browser::navigate_from_input(&text);
+                    crate::browser::focus_active_page();
+                    return 1;
+                }
+                if ev.windows_key_code == 27 {
+                    // Escape: restaurar la URL actual y volver al contenido de la página.
+                    refresh_chrome();
+                    crate::browser::focus_active_page();
                     return 1;
                 }
             }
@@ -156,7 +179,7 @@ pub fn build(window: &Window) {
     }));
 
     let plus_btn = make_icon_button(Action::NewTab, Icon::Plus, RGB_ICON, None, 28, 28);
-    plus_btn.set_tooltip_text(Some(&CefString::from("Nueva pestaña")));
+    plus_btn.set_tooltip_text(Some(&CefString::from("Nueva pestaña (Ctrl+T)")));
     {
         let mut v = View::from(&plus_btn);
         tabstrip.add_child_view(Some(&mut v));
@@ -175,12 +198,18 @@ pub fn build(window: &Window) {
     }));
 
     let back_btn = make_icon_button(Action::Back, Icon::Back, RGB_ICON, Some(RGB_OFF), 32, 32);
-    back_btn.set_tooltip_text(Some(&CefString::from("Atrás")));
-    let forward_btn =
-        make_icon_button(Action::Forward, Icon::Forward, RGB_ICON, Some(RGB_OFF), 32, 32);
-    forward_btn.set_tooltip_text(Some(&CefString::from("Adelante")));
+    back_btn.set_tooltip_text(Some(&CefString::from("Atrás (Alt+←)")));
+    let forward_btn = make_icon_button(
+        Action::Forward,
+        Icon::Forward,
+        RGB_ICON,
+        Some(RGB_OFF),
+        32,
+        32,
+    );
+    forward_btn.set_tooltip_text(Some(&CefString::from("Adelante (Alt+→)")));
     let reload_btn = make_icon_button(Action::Reload, Icon::Reload, RGB_ICON, None, 32, 32);
-    reload_btn.set_tooltip_text(Some(&CefString::from("Recargar")));
+    reload_btn.set_tooltip_text(Some(&CefString::from("Recargar (F5 / Ctrl+R)")));
 
     let mut addr_delegate = AddressDelegate::new();
     let address = textfield_create(Some(&mut addr_delegate)).expect("campo de direcciones");
@@ -198,9 +227,11 @@ pub fn build(window: &Window) {
         "Dormir ahora esta pestaña: se pagina a disco y libera su RAM (clic en la pestaña para despertarla)",
     )));
 
-    let shields_btn = make_button(Action::ToggleShields, "Escudos · 0", 104, 32, TEXT_ON);
-    shields_btn
-        .set_tooltip_text(Some(&CefString::from("Escudos: bloqueador de anuncios y rastreadores")));
+    let shields_btn = make_button(Action::ToggleShields, "Escudos · 0", 124, 32, TEXT_ON);
+    apply_icon(&shields_btn, Icon::Shield, RGB_ICON);
+    shields_btn.set_tooltip_text(Some(&CefString::from(
+        "Escudos: bloqueador de anuncios y rastreadores",
+    )));
 
     for mut child in [
         View::from(&back_btn),
@@ -255,9 +286,7 @@ fn on_action(action: Action) {
         Action::Back => crate::browser::active_back(),
         Action::Forward => crate::browser::active_forward(),
         Action::Reload => crate::browser::active_reload(),
-        Action::NewTab => {
-            crate::browser::open_tab(crate::state::new_tab_url(), true);
-        }
+        Action::NewTab => crate::browser::new_tab(),
         Action::ToggleShields => {
             let shields = state().lock().unwrap().shields.clone();
             shields.toggle();
@@ -278,6 +307,24 @@ pub fn refresh_all() {
     refresh_chrome();
 }
 
+/// Lleva el foco a la barra de direcciones y selecciona su texto (Ctrl+L).
+pub fn focus_address() {
+    let st = state().lock().unwrap();
+    if let Some(ui) = st.ui.as_ref() {
+        View::from(&ui.address).request_focus();
+        ui.address.select_all(0);
+    }
+}
+
+/// Alterna pantalla completa de la ventana (F11).
+pub fn toggle_fullscreen() {
+    let st = state().lock().unwrap();
+    if let Some(window) = st.window.as_ref() {
+        let fullscreen = window.is_fullscreen() != 0;
+        window.set_fullscreen(if fullscreen { 0 } else { 1 });
+    }
+}
+
 fn truncate(s: &str, max: usize) -> String {
     if s.chars().count() <= max {
         s.to_string()
@@ -290,12 +337,7 @@ fn truncate(s: &str, max: usize) -> String {
 
 fn tab_label(tab: &Tab) -> String {
     let title = tab.title.trim();
-    if tab.url.is_empty()
-        || tab.url == "about:blank"
-        || crate::state::is_new_tab_url(&tab.url)
-        || title.is_empty()
-        || title == "about:blank"
-    {
+    if title.is_empty() || title == "about:blank" || title == "Nueva pestaña" {
         "Nueva pestaña".to_string()
     } else {
         truncate(title, 24)
@@ -313,15 +355,25 @@ pub fn refresh_tabs() {
         let label = tab_label(tab);
         if tab.title_btn.is_none() {
             let mut d = ActionButton::new(Action::ActivateTab(tab.id));
-            if let Some(btn) = label_button_create(Some(&mut d), Some(&CefString::from(label.as_str()))) {
-                btn.set_minimum_size(Some(&Size { width: 132, height: 28 }));
-                btn.set_maximum_size(Some(&Size { width: 220, height: 28 }));
+            if let Some(btn) =
+                label_button_create(Some(&mut d), Some(&CefString::from(label.as_str())))
+            {
+                btn.set_minimum_size(Some(&Size {
+                    width: 132,
+                    height: 28,
+                }));
+                btn.set_maximum_size(Some(&Size {
+                    width: 220,
+                    height: 28,
+                }));
                 btn.set_ink_drop_enabled(0);
                 tab.title_btn = Some(btn);
             }
         }
         if tab.close_btn.is_none() {
-            let btn = make_icon_button(Action::CloseTab(tab.id), Icon::Close, RGB_DIM, None, 22, 28);
+            let btn =
+                make_icon_button(Action::CloseTab(tab.id), Icon::Close, RGB_DIM, None, 22, 28);
+            btn.set_tooltip_text(Some(&CefString::from("Cerrar pestaña (Ctrl+W)")));
             tab.close_btn = Some(btn);
         }
         if let Some(btn) = &tab.title_btn {
@@ -386,7 +438,7 @@ pub fn refresh_chrome() {
     let active = st.active_tab();
     let url = active
         .map(|t| t.url.as_str())
-        .filter(|u| !u.is_empty() && *u != "about:blank" && !crate::state::is_new_tab_url(u))
+        .filter(|u| !u.is_empty() && *u != "about:blank" && !crate::state::is_internal_url(u))
         .unwrap_or("");
     let current = CefString::from(&ui.address.text()).to_string();
     if current != url {
@@ -405,11 +457,22 @@ pub fn refresh_chrome() {
     let keep = active.map(|t| t.keep_awake).unwrap_or(false);
     View::from(&ui.keep_btn).set_enabled(if has_active { 1 } else { 0 });
     View::from(&ui.sleep_btn).set_enabled(if awake { 1 } else { 0 });
-    apply_icon(&ui.keep_btn, Icon::Star, if keep { RGB_KEEP } else { RGB_ICON });
+    apply_icon(
+        &ui.keep_btn,
+        Icon::Star,
+        if keep { RGB_KEEP } else { RGB_ICON },
+    );
 
     let count = st.shields.total_blocked();
     let enabled = st.shields.enabled();
+    ui.shields_btn.set_text(Some(&CefString::from(
+        format!("Escudos · {count}").as_str(),
+    )));
     ui.shields_btn
-        .set_text(Some(&CefString::from(format!("Escudos · {count}").as_str())));
-    ui.shields_btn.set_enabled_text_colors(if enabled { TEXT_ON } else { TEXT_OFF });
+        .set_enabled_text_colors(if enabled { TEXT_ON } else { TEXT_OFF });
+    apply_icon(
+        &ui.shields_btn,
+        Icon::Shield,
+        if enabled { RGB_ICON } else { RGB_OFF },
+    );
 }

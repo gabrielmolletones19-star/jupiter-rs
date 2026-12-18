@@ -12,9 +12,10 @@ Leyenda: ✅ hecho y probado · 🟡 en curso / parcial · ⬜ pendiente · 🔒
 | 2. Optimización + YouTube | Fix GPU (`--disable-direct-composition`; antes el GPU moría en bucle), decodificación HW 4K AV1 sin frames perdidos, adblock YouTube por inyección temprana (script en `youtube.rs`), listas EasyList+EasyPrivacy+uBO filters+quick-fixes, menos procesos (`SpareRendererForSitePerProcess`, `AudioServiceOutOfProcess`, networking de fondo off). | 6 procesos / ~393 MB; YouTube 4K AV1 OK; anuncio A/B: `adPlacements 1→0` |
 | 3. Todo a Rust (interfaz nativa) | Fuera React, fuera HTTP local, fuera Message Router: widgets nativos CEF Views (`native_ui.rs`): pestañas, barra, dirección, botones. | **5 procesos / ~302–322 MB** (1 pestaña) |
 | 4. Memory Saver + paginación | Dormir pestañas inactivas: página a disco (`paging/tab-<id>.page`), se destruye el renderer; clic despierta; `config.txt` (`memory_saver`, `sleep_after_secs`); botones `★ Fijar` / `Dormir`; marcas `● ○ ◌ ★`; **historial atrás/adelante propio que sobrevive a dormir**. | 3 pestañas: 7 procs/~421 MB → 2 dormidas: **5 procs/~339 MB** |
-| 5. Experiencia (en curso) | `icons.rs` (iconos vectoriales 18x18 generados en Rust) y página de nueva pestaña oscura con buscador/accesos (`new_tab_url()` en `state.rs`) ya están escritos; **falta conectarlos** en la barra (`native_ui.rs`) y los atajos de teclado (`KeyboardHandler`). | ⬜ |
+| 5. Experiencia | Iconos vectoriales conectados en la barra (`icons.rs`), página de nueva pestaña oscura con buscador/accesos, atajos globales (`src/shortcuts.rs`: Ctrl+T/W/L/R/H, Alt+←/→, Ctrl+Tab, F5, F11), foco/Escape en la barra, menú contextual estándar de CEF y cierre de pestaña sin fugar renderer (`do_close=1`). | ✅ Sin renderer fijo; Ctrl+W destruye el proceso (Xvfb: 2→1 páginas, 7→6 procesos) |
+| 6. Datos y sesión (inicio) | `config.rs` + `history.rs`: `session.txt` (autoguardado cada 5 s y al cerrar; restaura pestañas web y fijadas), `history.txt` + página interna del historial (`Ctrl+H`) y `data_dir` por SO (`%LOCALAPPDATA%` / `~/.local/share`). Faltan store de ajustes, marcadores y páginas de ajustes. | 🟡 Sesión e historial probados en Xvfb; 16 pruebas unitarias |
 
-Commits locales: `Fase 2` · `Fase 3` · `Fase 4` · historial persistente. Nada subido aún.
+Fases 2–5 completadas; Fase 6 iniciada. Todo en GitHub (`master`), con la integración pendiente vía PR.
 
 ## 2. Lo que falta pasar a Rust (de `mi-navegador/`, el Jupiter Electron)
 
@@ -22,9 +23,9 @@ Mapeo directo de los módulos actuales de Jupiter → destino en `jupiter-rs`:
 
 | Jupiter Electron (TS/React) | Qué hace | Destino Rust | Estado |
 |---|---|---|---|
-| `src/main/index.ts` | Ventana, pestañas, atajos | `browser.rs`, `client.rs` | 🟡 base hecha; faltan atajos en páginas |
-| `src/main/store.ts` | Ajustes/sesión/fondos/marcadores en disco | `config.rs` + nuevo `store.rs` | ⬜ |
-| `src/main/history.ts` | Historial + sugerencias | nuevo `history.rs` | ⬜ |
+| `src/main/index.ts` | Ventana, pestañas, atajos | `browser.rs`, `client.rs`, `shortcuts.rs` | ✅ ventana, pestañas y atajos |
+| `src/main/store.ts` | Ajustes/sesión/fondos/marcadores en disco | `config.rs` + nuevo `store.rs` | 🟡 `config.txt` + `session.txt`; faltan ajustes/fondos/marcadores |
+| `src/main/history.ts` | Historial + sugerencias | `history.rs` | 🟡 historial en disco + página `Ctrl+H`; faltan sugerencias en dirección |
 | `src/main/adblock.ts` (Ghostery) | Escudos: listas, allowlist, cookies, stats | `shields.rs` (`adblock-rust`) | 🟡 red + YouTube ok; faltan allowlist/cookies/stats |
 | `src/main/extensions.ts` | Extensiones Chrome descomprimidas | CEF `RequestContext::LoadExtension` | ⬜ sin probar (riesgo) |
 | `src/main/updater.ts` | Auto-update GitHub Releases | updater propio | ⬜ |
@@ -32,7 +33,7 @@ Mapeo directo de los módulos actuales de Jupiter → destino en `jupiter-rs`:
 | `src/main/favicon.ts` | Favicons de pestañas | `icons.rs` + descarga/inyección | ⬜ |
 | `src/main/games.ts` | Doom/arcade offline | páginas internas + descarga | ⬜ |
 | `src/preload/*` | Puente `window.api` | **ya no hace falta** con UI nativa | ✅ eliminado |
-| `src/renderer/*` (React: pestañas, barra, inicio, ajustes, widgets, historial, marcadores, paleta) | Toda la interfaz | Widgets nativos (barra) + **páginas internas HTML** (ajustes/inicio/historial/marcadores/paleta) renderizadas bajo demanda en una pestaña | ⬜ |
+| `src/renderer/*` (React: pestañas, barra, inicio, ajustes, widgets, historial, marcadores, paleta) | Toda la interfaz | Widgets nativos (barra) + **páginas internas HTML** (ajustes/inicio/historial/marcadores/paleta) renderizadas bajo demanda en una pestaña | 🟡 nueva pestaña e historial hechos (`data:`); faltan ajustes/marcadores/paleta |
 | `scripts/*`, `electron-builder.yml` | Iconos, instaladores | recursos + instalador | ⬜ |
 
 ## 3. Lo que NO está en Rust (y por qué nos limita)
@@ -47,19 +48,19 @@ Mapeo directo de los módulos actuales de Jupiter → destino en `jupiter-rs`:
 
 ## 4. Cómo bajar aún más la RAM (backlog ordenado por impacto)
 
-1. 🟡 **Terminar Fase 5**: iconos + atajos + nueva pestaña (experiencia; sin costo de RAM).
+1. ✅ **Fase 5 terminada**: iconos + atajos + nueva pestaña, foco de dirección y menú contextual (sin costo de RAM en reposo).
 2. ⬜ **No dormir pestañas con audio** (AudioHandler / detectar media) y **dormir por presión de memoria** (LRU si RAM libre baja de umbral, además del tiempo).
 3. ⬜ **Paginación comprimida / archivo único** (`pagefile.bin` propio, p. ej. LZ4/zstd o RLE casero) + indicador de pestañas dormidas y RAM liberada.
-4. ⬜ **Pestañas internas bajo demanda**: ajustes/inicio/historial/marcadores como páginas HTML en pestaña (renderer solo mientras están abiertas); la barra sigue nativa (no vuelve el renderer fijo).
+4. 🟡 **Pestañas internas bajo demanda**: nueva pestaña e historial ya son páginas HTML en pestaña (renderer solo mientras están abiertas); faltan ajustes, marcadores y paleta. La barra sigue nativa.
 5. ⬜ **Menos procesos Chromium**: medir `SitePerProcess` off (comparte renderer entre iframes; cuesta aislamiento de seguridad), límite de renderers, y medir `--disable-features` extra con benchmark (no tocar a ciegas).
 6. ⬜ **Benchmark reproducible** RAM/CPU/GPU (YouTube 4K forzado) vs Firefox, Chromium y Jupiter Electron en la misma Victus; el 1 % de Yeison (Linux/VA-API) es la referencia a batir.
-7. ⬜ **Pestañas dormidas al arrancar**: restaurar sesión y abrir dormido todo menos la activa (arranque casi instantáneo, RAM mínima).
+7. 🟡 **Pestañas dormidas al arrancar**: la sesión ya se restaura (pestañas web y fijadas, `session.txt`); falta abrir dormidas las de fondo para arranque casi instantáneo y RAM mínima.
 8. ⬜ **Caché/GPU**: revisar tamaño del proceso GPU con 4K (buffers del decodificador), probar flags de hardware decode en Windows (D3D11/ANGLE) y Linux (VA-API ya activado).
 
 ## 5. Qué falta de funcionalidad para "usuario promedio" (orden propuesto)
 
-1. **Fase 5** (en curso): iconos, atajos (Ctrl+T/W/L/R, Alt+←/→, F5, Ctrl+Tab), nueva pestaña, foco dirección, menú contextual.
-2. **Fase 6**: store Rust (settings/sesión), historial + marcadores + barra, autocompletado en dirección, búsqueda en página, zoom, página de ajustes (tema, búsqueda, Escudos, Memory Saver), restaurar sesión.
+1. ✅ **Fase 5 completada**: iconos, atajos (Ctrl+T/W/L/R/H, Alt+←/→, F5, Ctrl+Tab, F11), nueva pestaña, foco de dirección y menú contextual estándar de CEF.
+2. 🟡 **Fase 6 (iniciada)**: hechos historial (`Ctrl+H`), sesión persistente y atajos; faltan store de ajustes, marcadores + barra, autocompletado en dirección, búsqueda en página, zoom y página de ajustes (tema, búsqueda, Escudos, Memory Saver).
 3. **Fase 7**: Escudos completos (por sitio, allowlist, avisos cookies, cosméticos/scriptlets, stats).
 4. **Fase 8**: lo diferencial de Jupiter: paleta Ctrl+K, página de inicio con widgets (reloj, clima, Pomodoro, sonidos, accesos, fondos), temas/acento/Mica, juegos offline, extensiones, updater/instaladores.
 

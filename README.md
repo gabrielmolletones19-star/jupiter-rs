@@ -15,9 +15,24 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   Cada clic llama directo a las funciones de `browser.rs`; no hay renderer para la UI.
 - **Pestañas**: crear (+), cambiar y cerrar (×); cada pestaña es un `BrowserView` (proceso renderer
   propio). Popups y `target="_blank"` abren pestaña nueva; cerrar la última abre una nueva.
+- **Atajos de teclado** (`src/shortcuts.rs`): Ctrl+T nueva pestaña, Ctrl+W cerrar, Ctrl+L foco en la
+  barra de direcciones (Escape restaura la URL y Enter devuelve el foco a la página), Ctrl+R / F5
+  recargar, Ctrl+Tab / Ctrl+Mayús+Tab (y Ctrl+Pág.Arriba/Abajo) cambiar de pestaña, Alt+←/→
+  atrás/adelante, Ctrl+H historial y F11 pantalla completa. Se capturan antes del renderer
+  (`on_pre_key_event`) para que funcionen aunque el foco esté en un campo de texto.
+- **Página de nueva pestaña e historial** (`src/history.rs`): páginas internas HTML autocontenidas
+  (sin red ni servidor): nueva pestaña oscura con buscador y accesos rápidos, e historial (`Ctrl+H`)
+  con búsqueda instantánea. El historial persiste en `history.txt` (últimas 500 visitas).
+- **Sesión persistente**: las pestañas web abiertas y las fijadas se autoguardan cada 5 s y al cerrar
+  en `session.txt`; al arrancar se restauran (las páginas internas no se guardan; pendiente
+  restaurar las de fondo ya dormidas).
+- **Menú contextual** estándar de CEF en el contenido web (atrás/adelante, recargar, copiar/pegar,
+  imprimir…).
+- **Iconos vectoriales** (`src/icons.rs`): 18×18 RGBA dibujados en Rust (atrás, adelante, recargar,
+  +, cerrar, estrella, luna, escudo), sin fuentes de iconos ni emojis.
 - **Escudos** (`adblock-rust`): EasyList + EasyPrivacy + filtros de uBlock Origin + quick-fixes
-  (descarga en segundo plano, caché 7 días en `%LOCALAPPDATA%\JupiterRust\lists-v2.txt`; lista
-  básica integrada de respaldo). Interruptor global y contador.
+  (descarga en segundo plano, caché 7 días en `<data_dir>/lists-v2.txt`; lista básica integrada de
+  respaldo). Interruptor global y contador.
 - **Adblock de YouTube** (`src/youtube.rs`): script inyectado al crear el contexto V8 de
   youtube.com (antes de los scripts de la página) que poda `adPlacements`/`playerAds`/`adSlots`
   de `ytInitialPlayerResponse`, `ytInitialData`, `JSON.parse` y `fetch` de `/youtubei/v1/*`, y
@@ -25,17 +40,20 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   (`adPlacements=1`); con script `adPlacements=0` y el vídeo arranca directo.
 - **Memory Saver configurable + paginación de pestañas a disco** (`src/browser.rs`, `src/config.rs`):
   - Las pestañas inactivas se **duermen** pasado un tiempo configurable: se escribe su página
-    (título + URL + historial de navegación) en `%LOCALAPPDATA%\JupiterRust\paging\tab-<id>.page`,
+    (título + URL + historial de navegación) en `<data_dir>/paging/tab-<id>.page`,
     se quita su `BrowserView` y se destruye su proceso renderer; la RAM se libera. Al hacer clic en
     la pestaña se lee la página de disco y se recrea el navegador ("despertar").
   - **Atrás/adelante propios**: el historial se guarda por pestaña en Rust y viaja en el archivo de
     página, así que al despertar una pestaña dormida se puede seguir navegando hacia atrás/adelante
     (probado: example.com → example.org → Dormir → despertar → Atrás vuelve a example.com).
   - Marcas en la barra: `●` activa, `○` despierta, `◌` dormida (paginada), `★` fijada (no dormir).
-  - Botón **★ Fijar / ★ Fijada**: el usuario elige qué pestaña no se duerme nunca. Botón
-    **Dormir**: duerme la pestaña activa al momento. Si se duerme la activa, pasa a otra despierta.
-  - Configuración editable en `%LOCALAPPDATA%\JupiterRust\config.txt`:
+  - Botones de estrella (Fijar / Fijada) y luna (Dormir): el usuario elige qué pestaña no se duerme
+    nunca o duerme la activa al momento. Si se duerme la activa, pasa a otra despierta.
+  - Configuración editable en `<data_dir>/config.txt`:
     `memory_saver=1`, `sleep_after_secs=300` (0 = nunca). Se relee al arrancar.
+  - `<data_dir>` es `%LOCALAPPDATA%\JupiterRust` en Windows y `$XDG_DATA_HOME/JupiterRust`
+    (por defecto `~/.local/share/JupiterRust`) en Linux/Unix. Ahí viven `config.txt`,
+    `session.txt`, `history.txt`, `lists-v2.txt` y `paging/`.
   - Equivalente real a la "paginación de Windows": no se puede volcar a disco el heap vivo de un
     renderer de Chromium, así que se guarda el estado mínimo de la pestaña y se mata el proceso
     (hibernación, como Chrome Memory Saver). Pendiente: serializar historial atrás/adelante y
@@ -110,8 +128,11 @@ scripts\build.cmd build --release
 
 ```bash
 scripts/build.sh build --release
-./target/release/jupiter-rs
+LD_LIBRARY_PATH=target/release ./target/release/jupiter-rs
 ```
+
+Para desarrollo (`cargo run`) Cargo ya pone la ruta de `libcef.so`. Al ejecutar el binario
+directamente hay que pasar `LD_LIBRARY_PATH` como arriba (o copiarlo junto al runtime de CEF).
 
 La primera compilación descarga CEF 158.1.1 (~1 GB descomprimido) y compila el wrapper C++:
 ~5–6 min; después, segundos. Cerrar la app antes de recompilar en release (Windows bloquea el .exe).
@@ -130,11 +151,13 @@ jupiter-rs/
 │  ├─ main.rs              arranque: api_hash, execute_process, CefInitialize, run_message_loop
 │  ├─ app.rs               CefApp, switches de rendimiento/GPU, inyección YouTube en renderer
 │  ├─ native_ui.rs         interfaz nativa (CEF Views): pestañas, barra, botones, Escudos
-│  ├─ browser.rs           ventana, pestañas, navegación, callbacks
-│  ├─ client.rs            handlers/delegados CEF: pestaña, adblock, ventana
+│  ├─ browser.rs           ventana, pestañas, navegación, callbacks, sesión
+│  ├─ client.rs            handlers/delegados CEF: pestaña, adblock, teclado, menú, ventana
+│  ├─ shortcuts.rs         atajos de teclado (mapeo puro + pruebas unitarias)
+│  ├─ history.rs           historial en disco y página interna Ctrl+H
 │  ├─ shields.rs           motor adblock-rust, lista integrada, descarga/caché de listas
 │  ├─ youtube.rs           script de bloqueo de anuncios de YouTube
-│  ├─ config.rs            config.txt (Memory Saver) y páginas a disco de pestañas dormidas
+│  ├─ config.rs            config.txt, sesión, historial y páginas a disco de pestañas dormidas
 │  └─ state.rs             AppState, handles de la UI nativa, normalización de URLs
 ```
 
@@ -155,6 +178,14 @@ jupiter-rs/
    lo evita manteniendo la decodificación por hardware.
 8. **Enter en el Textfield nativo**: en CEF Views puede llegar como `RAWKEYDOWN`/`CHAR`, no solo
    `KEYDOWN`; comprobar `windows_key_code == 13 || character == 13` y tipo != `KEYUP`.
+9. **Cerrar una pestaña (Alloy) sin fugar su proceso**: `LifeSpanHandler::do_close` de la pestaña
+   debe devolver `1`. Si devuelve `0`, CEF manda el cierre al `can_close` de la ventana principal y
+   el `Browser`/renderer queda vivo. `close_tab` quita la `BrowserView` y llama `close_browser(1)`;
+   con `do_close = 1` se destruye el proceso (probado en Xvfb: 2→1 páginas y 7→6 procesos).
+10. **Atajos con el foco en un `<input>`**: `Ctrl+W` lo consume Blink en campos editables antes de
+   llegar a `OnKeyEvent`. Atender atajos en `KeyboardHandler::on_pre_key_event` (antes del
+   renderer) y en `TextfieldDelegate::on_keyboard_event` / `WindowDelegate::on_keyboard_event`
+   para los widgets nativos.
 
 ## Qué falta (siguientes fases)
 
@@ -165,9 +196,9 @@ jupiter-rs/
   Firefox/Chromium/Electron Jupiter.
 - **Track experimental Servo/Verso** (o fork Firefox como experimento separado, fuera del shell
   Rust) para comparar evolución.
-- **Completar funciones de usuario**: historial, marcadores, página de inicio, configuración,
-  perfil persistente, atajos dentro de las páginas (Ctrl+T/W/L vía KeyboardHandler), descargas,
-  allowlist de Escudos, actualizador e instaladores.
+- **Completar funciones de usuario**: marcadores, página de inicio/configuración, perfil
+  persistente, descargas, allowlist de Escudos, actualizador e instaladores. El historial
+  (`Ctrl+H`), la sesión entre arranques y los atajos de teclado ya están (ver arriba).
 - **Extensiones de Chrome**: sin probar; soporte parcial de CEF. Riesgo principal de la migración
   desde Electron.
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

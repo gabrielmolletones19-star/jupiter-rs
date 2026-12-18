@@ -43,16 +43,7 @@ fn line(buf: &mut [u8], x0: f32, y0: f32, x1: f32, y1: f32, thick: f32, c: [u8; 
     }
 }
 
-fn ring_arc(
-    buf: &mut [u8],
-    cx: f32,
-    cy: f32,
-    r: f32,
-    a0: f32,
-    a1: f32,
-    thick: f32,
-    c: [u8; 3],
-) {
+fn ring_arc(buf: &mut [u8], cx: f32, cy: f32, r: f32, a0: f32, a1: f32, thick: f32, c: [u8; 3]) {
     let half = thick / 2.0;
     for py in 0..ICON as i32 {
         for px in 0..ICON as i32 {

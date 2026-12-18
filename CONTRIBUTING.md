@@ -17,9 +17,10 @@ se pregunta primero al dueño del área; si no está disponible, se abre un issu
 | Área | Archivos principales | Dueño | A quién preguntar |
 |---|---|---|---|
 | Núcleo: ventana, pestañas, navegación, cierre | `src/browser.rs`, `src/client.rs`, `src/main.rs`, `src/app.rs` | Gabriel (`@gabrielmolletones19-star`) | Gabriel |
-| Interfaz nativa Rust (CEF Views) e iconos | `src/native_ui.rs`, `src/icons.rs`, `src/state.rs` | Gabriel | Gabriel |
+| Interfaz nativa Rust (CEF Views), iconos y atajos | `src/native_ui.rs`, `src/icons.rs`, `src/shortcuts.rs`, `src/state.rs` | Gabriel | Gabriel |
 | Escudos / adblock / bloqueo YouTube | `src/shields.rs`, `src/youtube.rs`, `resources/filters.txt` | Gabriel | Gabriel |
 | Memory Saver / paginación a disco / config | `src/browser.rs`, `src/config.rs`, `src/state.rs` | Gabriel | Gabriel |
+| Historial / sesión persistente | `src/history.rs`, `src/config.rs` (sesión), `src/browser.rs` (guardar/restaurar) | Gabriel | Gabriel |
 | Build Windows (MSVC + CMake + Ninja) | `scripts/build.cmd` | Gabriel | Gabriel |
 | Build Linux, VA-API, medición CPU/GPU en Linux | `scripts/build.sh`, flags Linux en `src/app.rs` | **Yeison** (usuario GitHub pendiente) | Yeison |
 | Funciones por asignar (extensiones, updater, historial/marcadores, ajustes…) | según fase en `docs/MAPA.md` | por definir | Gabriel por ahora |
@@ -82,10 +83,16 @@ se pregunta primero al dueño del área; si no está disponible, se abre un issu
   desde hilos que no sean el hilo UI de CEF (`post_task(ThreadId::UI, ...)` para el ticker).
 - El historial atrás/adelante es propio (Rust) para sobrevivir a dormir pestañas; no volver a
   depender de `browser.go_back()`.
-- Páginas de pestañas dormidas: `%LOCALAPPDATA%\JupiterRust\paging\tab-<id>.page` (formato: título,
-  URL, índice de historial, URLs del historial). No cambiar el formato sin actualizar `config.rs` y
-  avisar.
-- Config de usuario: `%LOCALAPPDATA%\JupiterRust\config.txt` (`memory_saver`, `sleep_after_secs`).
+- Datos de usuario (`<data_dir>`): `%LOCALAPPDATA%\JupiterRust` en Windows y
+  `$XDG_DATA_HOME/JupiterRust` o `~/.local/share/JupiterRust` en Linux/Unix. No usar `/tmp` como
+  carpeta principal en Linux.
+- Páginas de pestañas dormidas: `<data_dir>/paging/tab-<id>.page` (formato: título, URL, índice de
+  historial, URLs del historial). No cambiar el formato sin actualizar `config.rs` y avisar.
+- Config de usuario: `<data_dir>/config.txt` (`memory_saver`, `sleep_after_secs`).
+- Sesión: `<data_dir>/session.txt` (`active=N` + líneas `tab=<0|1>\t<url>`, 1 = fijada; solo
+  `http(s)://` y `file://`). Se autoguarda cada 5 s y al cerrar; se restaura al arrancar.
+- Historial: `<data_dir>/history.txt` (`segundos_unix\turl\ttítulo`, máx. 500 visitas). No cambiar
+  el formato sin actualizar `history.rs` y sus pruebas.
 
 ## 6. Cómo medir (resumen; detalle en README)
 

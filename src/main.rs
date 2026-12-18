@@ -11,9 +11,11 @@ mod app;
 mod browser;
 mod client;
 mod config;
+mod history;
 mod icons;
 mod native_ui;
 mod shields;
+mod shortcuts;
 mod state;
 mod youtube;
 
