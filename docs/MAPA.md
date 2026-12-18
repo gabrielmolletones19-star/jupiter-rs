@@ -19,8 +19,9 @@ Leyenda: ✅ hecho y probado · 🟡 en curso / parcial · ⬜ pendiente · 🔒
 | 7b. Escudos: cosméticos, scriptlets y cookies (Fase 7, entrega 2) | Inyección por página (`LoadHandler::on_load_start/end` + guard por URL): CSS cosmético de listas + base de avisos de cookies (CMP habituales) + scriptlets propios (`set`, `remove-attr/class`, `cookie-remover`, `no-fetch/xhr`, `nowoif`, `noeval`, `nowebrtc`, `aopr/aopw`, `set-local-storage-item`, catálogo en recursos de adblock); canal `__JUPITER_COSMETIC__` para selectores genéricos clase/id; toggles `cosmetic_filters`, `scriptlets`, `cookie_notices` en config y página de Escudos; scriptlet de limpieza con shadow DOM. | ✅ 45 tests; reposo 5 procs / 290 MB WS / 185 privada / 0,03 núcleo; en vivo: `#cookie-banner` oculto (`display:none`, `__jupiterCookieCleanup>0`), `#AC_ad` genérico oculto por escáner CSS, y toggle de avisos de cookies off/on comprobado recargando. Captura `docs/capturas/despues-escudos-filtros.png`. |
 
 | Extra. Arranque dormido + favicons | Restauración de sesión: todas las pestañas nacen dormidas sin `BrowserView` y solo se despierta la activa (`restore_session` + `open_sleeping_tab`); las de fondo cargan al hacer clic. `favicon.rs`: descarga con `ureq` en un hilo (timeout 6 s, 512 KB, caché por URL), decodifica ICO/PNG/JPEG/GIF/WebP con `image` a 16/32 px RGBA premultiplicado y pinta el `LabelButton` vía `on_favicon_urlchange` (respaldo `/favicon.ico` y `data:`). | ✅ 50 tests; 4 pestañas restauradas: 8 procs / 477 MB WS / 249 privada → **5 procs / 278 MB WS / 149 privada** (1 renderer); favicons PNG e ICO (respaldo) validados en vivo. Capturas `docs/capturas/despues-arranque-dormido.png` y `despues-favicons.png`. |
+| 8a-1. Paleta de comandos `Ctrl+K` (Fase 8a, entrega 1) | `palette.rs`: página interna HTML con pestañas abiertas (incluye dormidas, que despiertan al elegirla), 7 acciones (nueva pestaña, historial, marcadores, Escudos, ajustes, barra de marcadores, cerrar), marcadores e historial reciente; filtro JS sin acentos, ↑/↓/Enter/Esc y fila dinámica Abrir URL / Buscar (con `normalize_input`). Acciones `https://jupiter.invalid/palette?...` interceptadas en `on_before_browse` y despachadas al hilo UI (`PaletteTask`); `Ctrl+K` en `shortcuts.rs` y `browser::open_palette` (no duplica si ya está delante). | ✅ 54 tests; reposo 5 procs / 320 MB WS / 217 privada / 0,02 núcleo (sin procesos extra); en vivo con teclado real: Ctrl+K abre (1 renderer extra), filtro «ajustes» + Enter → Ajustes, Esc cierra y vuelve, «127.0.0.1:8765/b» + Enter navega, y activar la pestaña dormida desde la paleta la despierta. Capturas `docs/capturas/despues-paleta-ctrl-k.png` y `despues-paleta-filtro.png`. |
 
-Fases 2–6, rediseño visual (6b), Fase 7 completa (7a + 7b) y arranque dormido + favicons integrados en `master` vía PR.
+Fases 2–6, rediseño visual (6b), Fase 7 completa (7a + 7b), arranque dormido + favicons y paleta `Ctrl+K` (8a-1) integrados en `master` vía PR.
 
 ## 2. Lo que falta pasar a Rust (de `mi-navegador/`, el Jupiter Electron)
 
@@ -38,7 +39,7 @@ Mapeo directo de los módulos actuales de Jupiter → destino en `jupiter-rs`:
 | `src/main/favicon.ts` | Favicons de pestañas | `favicon.rs` + `on_favicon_urlchange` + `CefImage` 16/32 px | ✅ icono real en pestañas (PNG/ICO/`data:`, caché; las dormidas lo cargan al despertar) |
 | `src/main/games.ts` | Doom/arcade offline | páginas internas + descarga | ⬜ |
 | `src/preload/*` | Puente `window.api` | **ya no hace falta** con UI nativa | ✅ eliminado |
-| `src/renderer/*` (React: pestañas, barra, inicio, ajustes, widgets, historial, marcadores, paleta) | Toda la interfaz | Widgets nativos (barra) + **páginas internas HTML** (ajustes/inicio/historial/marcadores/paleta) renderizadas bajo demanda en una pestaña | 🟡 nueva pestaña, historial, marcadores y ajustes hechos (`data:`); faltan paleta y widgets |
+| `src/renderer/*` (React: pestañas, barra, inicio, ajustes, widgets, historial, marcadores, paleta) | Toda la interfaz | Widgets nativos (barra) + **páginas internas HTML** (ajustes/inicio/historial/marcadores/paleta) renderizadas bajo demanda en una pestaña | 🟡 nueva pestaña, historial, marcadores, ajustes y paleta (`Ctrl+K`) hechos (`data:`); faltan widgets de inicio y temas |
 | `scripts/*`, `electron-builder.yml` | Iconos, instaladores | recursos + instalador | ⬜ |
 
 ## 3. Lo que NO está en Rust (y por qué nos limita)
@@ -56,7 +57,7 @@ Mapeo directo de los módulos actuales de Jupiter → destino en `jupiter-rs`:
 1. ✅ **Fase 5 terminada**: iconos + atajos + nueva pestaña, foco de dirección y menú contextual (sin costo de RAM en reposo).
 2. ✅ **No dormir pestañas con audio + dormir por presión de memoria**: audio-aware con script inyectado (`♪`) y LRU con `min_free_mb` (`src/memory.rs`), una pestaña por tick; validado en vivo.
 3. 🟡 **Paginación comprimida / archivo único**: gzip con `flate2` hecho y validado (66–67 B por página; lee el formato de texto antiguo); faltan archivo único e indicador de RAM liberada.
-4. ✅ **Pestañas internas bajo demanda**: nueva pestaña, historial, marcadores y ajustes ya son páginas HTML en pestaña (renderer solo mientras están abiertas) y tienen el rediseño visual común (`page_theme.rs`); faltan paleta y widgets. La barra sigue nativa.
+4. ✅ **Pestañas internas bajo demanda**: nueva pestaña, historial, marcadores, ajustes y paleta `Ctrl+K` ya son páginas HTML en pestaña (renderer solo mientras están abiertas) y tienen el rediseño visual común (`page_theme.rs`); faltan widgets de inicio y temas. La barra sigue nativa.
 5. ⬜ **Menos procesos Chromium**: medir `SitePerProcess` off (comparte renderer entre iframes; cuesta aislamiento de seguridad), límite de renderers, y medir `--disable-features` extra con benchmark (no tocar a ciegas).
 6. 🟡 **Benchmark reproducible** RAM/CPU/GPU (YouTube 4K forzado): hecho en el ThinkPad Linux contra Firefox y en Windows/Victus (reposo, 3 pestañas/2 dormidas y YouTube 4K60 AV1 con decodificación HW; ver `docs/BENCHMARK.md`); falta comparativa formal contra Firefox/Chromium/Electron en la misma máquina Windows.
 7. ✅ **Pestañas dormidas al arrancar**: la sesión se restaura con las de fondo dormidas sin `BrowserView` (solo la activa se carga) y despiertan al hacer clic; 4 pestañas: 8 procs / 477 MB → **5 procs / 278 MB WS**.
@@ -69,7 +70,8 @@ Mapeo directo de los módulos actuales de Jupiter → destino en `jupiter-rs`:
 2b. ✅ **Rediseño visual CEF Views**: barra nativa con nueva paleta/hover/DWM oscuro y esquinas Win11; páginas internas (nueva pestaña, historial, marcadores, ajustes) con el look OpenCode/ytm-rs, tarjetas, pills, badges y buscador con el motor configurado. Capturas en `docs/capturas/`.
 3. ✅ **Fase 7 completada**: Escudos por sitio, allowlist persistente, stats globales/por sitio con tipos, página de Escudos, filtros cosméticos, scriptlets y avisos de cookies.
 3b. ✅ **Arranque dormido + favicons**: pestañas de fondo restauradas sin cargar (despiertan al clic) y favicon real en cada pestaña (PNG/ICO/`data:`, 1x/2x).
-4. **Fase 8**: lo diferencial de Jupiter: paleta Ctrl+K, página de inicio con widgets (reloj, clima, Pomodoro, sonidos, accesos, fondos), temas/acento/Mica, juegos offline, updater/instaladores. (Extensiones Chrome: 🔒 no posibles en CEF 158.)
+3c. ✅ **Fase 8a (entrega 1)**: paleta de comandos `Ctrl+K` (`palette.rs`): pestañas abiertas (despierta dormidas), acciones, marcadores, historial, filtro instantáneo, teclado y Abrir URL / Buscar.
+4. 🟡 **Fase 8 restante**: página de inicio con widgets (reloj, clima, Pomodoro, sonidos, accesos, fondos), temas/acento/Mica, juegos offline, updater/instaladores. (Extensiones Chrome: 🔒 no posibles en CEF 158.)
 
 ## 6. Cómo contribuir (para amigos)
 

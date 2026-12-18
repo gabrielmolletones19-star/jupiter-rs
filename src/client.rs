@@ -345,7 +345,7 @@ wrap_request_handler! {
         // cambio, se guarda y se recarga la página de ajustes con el estado nuevo.
         fn on_before_browse(
             &self,
-            _browser: Option<&mut Browser>,
+            browser: Option<&mut Browser>,
             frame: Option<&mut Frame>,
             request: Option<&mut Request>,
             _user_gesture: i32,
@@ -353,6 +353,17 @@ wrap_request_handler! {
         ) -> i32 {
             let Some(req) = request else { return 0 };
             let url = CefString::from(&req.url()).to_string();
+            if let Some(action) = crate::palette::parse_action(&url) {
+                let browser_id = browser.map(|b| b.identifier());
+                let tab_id = browser_id.and_then(|id| {
+                    crate::state::state()
+                        .lock()
+                        .ok()
+                        .and_then(|st| st.browser_to_tab.get(&id).copied())
+                });
+                crate::browser::dispatch_palette_action(tab_id, action);
+                return 1;
+            }
             if crate::settings::handle_action(&url) {
                 if let Some(frame) = frame {
                     let next = crate::settings::page_url();

@@ -761,6 +761,109 @@ pub fn open_settings() {
     open_tab(crate::settings::page_url(), true);
 }
 
+/// Abre la paleta de comandos (`Ctrl+K`): página interna con pestañas, acciones, marcadores
+/// e historial. Si la pestaña activa ya es la paleta, solo le devuelve el foco.
+pub fn open_palette() {
+    let already = {
+        let st = state().lock().unwrap();
+        st.active_tab()
+            .map(|t| t.title == crate::palette::TITLE)
+            .unwrap_or(false)
+    };
+    if already {
+        focus_active_page();
+        return;
+    }
+    open_tab(crate::palette::page_url(), true);
+    focus_active_page();
+}
+
+wrap_task! {
+    struct PaletteTask {
+        tab_id: u32,
+        action: crate::palette::Action,
+    }
+    impl Task {
+        fn execute(&self) {
+            run_palette_action(self.tab_id, self.action.clone());
+        }
+    }
+}
+
+/// Encola una acción de la paleta (desde `RequestHandler::on_before_browse`) en el hilo UI.
+pub fn dispatch_palette_action(tab_id: Option<u32>, action: crate::palette::Action) {
+    let Some(tab_id) = tab_id else { return };
+    let mut task = PaletteTask::new(tab_id, action);
+    post_task(ThreadId::UI, Some(&mut task));
+}
+
+fn run_palette_action(palette_tab: u32, action: crate::palette::Action) {
+    use crate::palette::Action;
+    match action {
+        Action::ActivateTab(id) => {
+            let exists = state().lock().unwrap().tab_index(id).is_some();
+            if exists && id != palette_tab {
+                let palette_exists = state().lock().unwrap().tab_index(palette_tab).is_some();
+                if palette_exists {
+                    close_tab(palette_tab);
+                }
+                activate_tab(id);
+            }
+        }
+        Action::CloseTab => close_palette_tab(palette_tab),
+        Action::NewTab => navigate_tab(palette_tab, &crate::state::new_tab_url()),
+        Action::History => navigate_tab(palette_tab, &crate::history::page_url()),
+        Action::Bookmarks => navigate_tab(palette_tab, &crate::bookmarks::page_url()),
+        Action::Settings => navigate_tab(palette_tab, &crate::settings::page_url()),
+        Action::Shields => navigate_tab(palette_tab, &crate::shields_page::page_url("")),
+        Action::ToggleBookmarksBar => {
+            toggle_bookmarks_bar();
+            close_palette_tab(palette_tab);
+        }
+        Action::Go(query) => {
+            let target = crate::state::normalize_input(&query);
+            if !target.is_empty() {
+                navigate_tab(palette_tab, &target);
+            }
+        }
+    }
+}
+
+/// Cierra la pestaña de la paleta; si era la única, abre una nueva antes para no dejar la
+/// ventana vacía.
+fn close_palette_tab(tab_id: u32) {
+    let (exists, count) = {
+        let st = state().lock().unwrap();
+        (st.tab_index(tab_id).is_some(), st.tabs.len())
+    };
+    if !exists {
+        return;
+    }
+    if count <= 1 {
+        open_tab(crate::state::new_tab_url(), true);
+    }
+    close_tab(tab_id);
+}
+
+/// Navega una pestaña concreta por su id (la paleta pasa a ser la página elegida).
+fn navigate_tab(tab_id: u32, url: &str) {
+    let browser = {
+        let st = state().lock().unwrap();
+        st.tab_index(tab_id).and_then(|i| {
+            st.tabs[i]
+                .browser
+                .clone()
+                .or_else(|| st.tabs[i].view.as_ref().and_then(|v| v.browser()))
+        })
+    };
+    if let Some(browser) = browser {
+        if let Some(frame) = browser.main_frame() {
+            let c = CefString::from(url);
+            frame.load_url(Some(&c));
+        }
+    }
+}
+
 /// Abre la página interna de Escudos para el sitio de la pestaña activa.
 pub fn open_shields() {
     let site = {
