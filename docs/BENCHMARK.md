@@ -1,7 +1,9 @@
-# Benchmark de rendimiento — Jupiter Rust (Linux)
+# Benchmark de rendimiento — Jupiter Rust (Linux y Windows)
 
-Fecha: 2026-12-18. Equipo: ThinkPad X270 (4 hilos, 7,8 GiB RAM, gráficos Intel HD 520 /
-Skylake, Linux Mint Xfce con X11). Build: **release** (`cargo build --release`), CEF 158.1.1.
+## Linux — ThinkPad X270 (2026-12-18)
+
+Equipo: ThinkPad X270 (4 hilos, 7,8 GiB RAM, gráficos Intel HD 520 / Skylake, Linux Mint Xfce
+con X11). Build: **release** (`cargo build --release`), CEF 158.1.1.
 
 Métricas:
 
@@ -40,8 +42,10 @@ Navegación/calidades controladas por CDP (`JUPITER_CDP_PORT`), sin teclado sobr
 - El build oficial de CEF no incluye H264/AAC (`MediaSource.isTypeSupported` → `h264=false`), y
   YouTube sirve AV1/VP9. Por eso todo el vídeo de YouTube va por software aquí.
 
-**Windows / Victus:** pendiente de repetir este mismo benchmark (mismo vídeo, calidades y
-método) y comprobar en `SystemInfo`/`mediaCapabilities` si la GPU decodifica VP9/AV1 por hardware.
+**Windows / Victus:** medido el 2026-12-18 (ver sección siguiente): `mediaCapabilities` da
+`powerEfficient=true` para **AV1 4K** y YouTube 4K60 AV1 reproduce con ~0,25 de un núcleo (frente
+a ~2,76 en el ThinkPad Linux por software). VP9 4K sale `supported/smooth` pero
+`powerEfficient=false`; H.264 sigue sin soporte en el build oficial de CEF.
 
 ## Firefox 161 en el mismo equipo
 
@@ -57,3 +61,40 @@ tampoco usa VA-API aquí y en 4K rindió peor. Para 4K60 hace falta una GPU/driv
 VA-API (o DXVA en Windows). A 1080p Jupiter es usable; en reposo el coste es ~420 MiB PSS con 8
 procesos. Gecko tampoco es embebible en un shell Rust, así que el plan es mantener CEF y verificar
 Windows con `gabriel-windows`.
+
+## Windows — Victus (2026-12-18)
+
+Equipo: HP Victus 15-fb2xxx (AMD Ryzen 5 7535HS, 6 núcleos / 12 hilos, 16 GB RAM, AMD Radeon
+RX 6550M + Radeon Graphics, Windows 11 Pro). Build: **release**, CEF 158.1.1, ventana real.
+Medición con `scripts\bench.ps1`: RAM = working set sumado (WS) y memoria privada; CPU = delta de
+tiempo de CPU de todos los procesos en la ventana, en % de los 12 hilos lógicos y su equivalente
+en núcleos.
+
+| Escenario | Procesos | WS | Privada | CPU (% total) | De un núcleo | Notas |
+|---|---:|---:|---:|---:|---:|---|
+| Reposo, 1 pestaña nueva (15 s) | 5 | 293 MiB | 184 MiB | 0,16 % | 0,02 | browser + gpu + renderer + 2 utility |
+| 3 pestañas despiertas (15 s) | 7 | 419 MiB | 248 MiB | 0,04 % | 0,01 | `example.com` + `example.org` de fondo |
+| 3 pestañas, **2 dormidas** (15 s) | **5** | **306 MiB** | 189 MiB | 0,15 % | 0,02 | `sleep_after_secs=5`; páginas gzip de 67 y 66 B |
+| YouTube 4K60 AV1 forzado (20 s) | 7 | 1295 MiB | 1148 MiB | 1,89 % | 0,23 | 3840×2160@60, `av01.0.13M.08 / opus (251)`; +2 frames perdidos en ~25 s |
+| YouTube 4K60 AV1 (2ª ventana, 15 s) | 7 | 1289 MiB | 1137 MiB | 2,09 % | 0,25 | GPU 1,58 s + renderer 2,05 s + browser 0,17 s + utility 0,06 s |
+
+Vídeo usado: Big Buck Bunny 60fps 4K (`https://www.youtube.com/watch?v=aqz-KE-bpKQ`), calidad
+`2160p60` forzada por CDP (`setPlaybackQualityRange('hd2160','hd2160')`) y reproducción iniciada
+con gesto por CDP.
+
+**Decodificación por hardware en Windows:** `navigator.mediaCapabilities.decodingInfo()` para
+4K60 da AV1 (`av01.0.13M.08`) **`supported=true, smooth=true, powerEfficient=true`**; VP9
+(`vp09.00.51.08`) `supported=true, smooth=true, powerEfficient=false`; H.264 (`avc1.640028`)
+`supported=false`. Con el vídeo real 4K60 AV1 el consumo es **0,23–0,25 de un núcleo**, muy por
+debajo de los ~2,76 del ThinkPad Linux por software y de Firefox (~2,47). Se mantiene el workaround
+`--disable-direct-composition` de `app.rs`.
+
+**Validación Memory Saver v2 en vivo (misma máquina):**
+- Audio-aware: `flower.webm` en bucle con `sleep_after_secs=5` y `min_free_mb=0`; a los 9 s la
+  pestaña seguía despierta con `♪` en la barra y target CDP vivo, mientras `example.org` se durmió
+  en 66 B gzip.
+- LRU: `min_free_mb=999999` y `sleep_after_secs=0` con 3 pestañas de fondo; cayeron una por tick
+  de 5 s: `tab-2` a los 10 s, `tab-3` a los 15 s y `tab-4` a los 20 s (empate de inactividad
+  resuelto por id). Configuración original restaurada al terminar.
+
+Pendiente en Windows: comparativa formal contra Firefox/Chromium/Electron en esta misma máquina.

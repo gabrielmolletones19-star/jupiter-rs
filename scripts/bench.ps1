@@ -1,4 +1,4 @@
-# Benchmark reproducible (Windows) — Jupiter Rust vs otros navegadores.
+﻿# Benchmark reproducible (Windows) — Jupiter Rust vs otros navegadores.
 # Uso:  powershell -File scripts\bench.ps1 -Seconds 30 -Name jupiter-rs -Nota "YouTube 4K AV1"
 # Mide en una ventana de N segundos: procesos, RAM (working set y privada), tiempo de CPU
 # consumido y su % sobre el total de hilos lógicos del equipo. Misma metodología que docs/BENCHMARK.md.
@@ -29,6 +29,7 @@ Get-CimInstance Win32_Process -Filter "Name='$Name.exe'" | ForEach-Object {
   $p = Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue
   if (-not $p) { return }
   $tipo = if ($_.CommandLine -match '--type=([a-z-]+)') { $matches[1] } else { 'browser' }
-  $d = if ($cpu0.ContainsKey($_.ProcessId)) { $p.CPU - $cpu0[$_.ProcessId] } else { 0 }
-  [pscustomobject]@{ Tipo=$tipo; PID=$_.ProcessId; MB=[math]::Round($p.WorkingSet64/1MB); CPU_s=[math]::Round($d,2) }
+  $pidKey = [int]$_.ProcessId
+  $d = if ($cpu0.ContainsKey($pidKey)) { $p.CPU - $cpu0[$pidKey] } else { 0 }
+  [pscustomobject]@{ Tipo=$tipo; PID=$pidKey; MB=[math]::Round($p.WorkingSet64/1MB); CPU_s=[math]::Round($d,2) }
 } | Sort-Object MB -Descending | Format-Table -AutoSize | Out-String | Write-Output

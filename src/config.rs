@@ -3,21 +3,38 @@
 //! Archivo de configuración: `%LOCALAPPDATA%\JupiterRust\config.txt` (clave=valor):
 //!   memory_saver=1        activa dormir pestañas inactivas
 //!   sleep_after_secs=300  segundos de inactividad antes de dormir (0 = nunca)
+//!   min_free_mb=512       si la RAM libre del sistema baja de esto, se duermen inactivas (LRU); 0 = no
 //!   show_bookmarks_bar=1  muestra la barra de marcadores (Ctrl+Mayús+B la alterna)
+//!   search_engine=google  buscador de la barra: google | duckduckgo | bing
+//!   shields_enabled=1     Escudos activados (bloqueo de anuncios/rastreadores)
+//!   page_theme=aurora     fondo de páginas internas: aurora | black
 //!
 //! Sesión entre arranques: `%LOCALAPPDATA%\JupiterRust\session.txt`
 //! (índice activo + URLs de las pestañas y si estaban fijadas).
 //!
 //! Páginas de pestañas dormidas: `%LOCALAPPDATA%\JupiterRust\paging\tab-<id>.page`
-//! (título + URL; la pestaña se "pagina" a disco y se destruye su proceso renderer).
+//! (gzip: título + URL + historial). Se lee también el formato de texto antiguo.
 
+use std::io::{Read, Write};
 use std::path::PathBuf;
+
+use flate2::read::GzDecoder;
+use flate2::write::GzEncoder;
+use flate2::Compression;
+
+pub const SEARCH_GOOGLE: &str = "https://www.google.com/search?q=";
+pub const SEARCH_DUCKDUCKGO: &str = "https://duckduckgo.com/?q=";
+pub const SEARCH_BING: &str = "https://www.bing.com/search?q=";
 
 #[derive(Clone)]
 pub struct Config {
     pub memory_saver: bool,
     pub sleep_after_secs: u64,
+    pub min_free_mb: u64,
     pub show_bookmarks_bar: bool,
+    pub search_engine: String,
+    pub shields_enabled: bool,
+    pub page_theme: String,
 }
 
 impl Default for Config {
@@ -25,7 +42,22 @@ impl Default for Config {
         Self {
             memory_saver: true,
             sleep_after_secs: 300,
+            min_free_mb: 512,
             show_bookmarks_bar: true,
+            search_engine: "google".to_string(),
+            shields_enabled: true,
+            page_theme: "aurora".to_string(),
+        }
+    }
+}
+
+impl Config {
+    /// URL base del buscador elegido (con `?q=` al final).
+    pub fn search_url(&self) -> &'static str {
+        match self.search_engine.as_str() {
+            "duckduckgo" => SEARCH_DUCKDUCKGO,
+            "bing" => SEARCH_BING,
+            _ => SEARCH_GOOGLE,
         }
     }
 }
@@ -34,6 +66,93 @@ fn parse_bool(v: &str) -> bool {
     matches!(
         v.trim().to_ascii_lowercase().as_str(),
         "1" | "true" | "on" | "si" | "sí" | "yes"
+    )
+}
+
+fn valid_engine(v: &str) -> Option<String> {
+    match v.trim().to_ascii_lowercase().as_str() {
+        "google" => Some("google".to_string()),
+        "duckduckgo" | "ddg" => Some("duckduckgo".to_string()),
+        "bing" => Some("bing".to_string()),
+        _ => None,
+    }
+}
+
+fn valid_theme(v: &str) -> Option<String> {
+    match v.trim().to_ascii_lowercase().as_str() {
+        "aurora" | "default" => Some("aurora".to_string()),
+        "black" | "negro" | "oled" => Some("black".to_string()),
+        _ => None,
+    }
+}
+
+/// Parsea el texto de `config.txt` (función pura para pruebas).
+pub fn parse_config(text: &str) -> Config {
+    let mut cfg = Config::default();
+    for line in text.lines() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let Some((k, v)) = line.split_once('=') else {
+            continue;
+        };
+        let (k, v) = (k.trim(), v.trim());
+        match k {
+            "memory_saver" => cfg.memory_saver = parse_bool(v),
+            "sleep_after_secs" => {
+                if let Ok(n) = v.parse::<u64>() {
+                    cfg.sleep_after_secs = n;
+                }
+            }
+            "min_free_mb" => {
+                if let Ok(n) = v.parse::<u64>() {
+                    cfg.min_free_mb = n;
+                }
+            }
+            "show_bookmarks_bar" => cfg.show_bookmarks_bar = parse_bool(v),
+            "search_engine" => {
+                if let Some(e) = valid_engine(v) {
+                    cfg.search_engine = e;
+                }
+            }
+            "shields_enabled" => cfg.shields_enabled = parse_bool(v),
+            "page_theme" => {
+                if let Some(t) = valid_theme(v) {
+                    cfg.page_theme = t;
+                }
+            }
+            _ => {}
+        }
+    }
+    cfg
+}
+
+/// Serializa la configuración a texto (función pura para pruebas).
+pub fn format_config(cfg: &Config) -> String {
+    format!(
+        "# Jupiter Rust - configuracion\n\
+         # memory_saver=1 activa el ahorro de RAM (dormir pestanas inactivas)\n\
+         # sleep_after_secs: segundos de inactividad antes de dormir (0 = nunca)\n\
+         # min_free_mb: si la RAM libre baja de este umbral se duermen inactivas (LRU; 0 = no)\n\
+         # show_bookmarks_bar=1 muestra la barra de marcadores (Ctrl+Mayus+B)\n\
+         # search_engine=google|duckduckgo|bing buscador de la barra\n\
+         # shields_enabled=1 activa los Escudos\n\
+         # page_theme=aurora|black fondo de las paginas internas\n\
+         memory_saver={}\n\
+         sleep_after_secs={}\n\
+         min_free_mb={}\n\
+         show_bookmarks_bar={}\n\
+         search_engine={}\n\
+         shields_enabled={}\n\
+         page_theme={}\n",
+        cfg.memory_saver as u8,
+        cfg.sleep_after_secs,
+        cfg.min_free_mb,
+        cfg.show_bookmarks_bar as u8,
+        cfg.search_engine,
+        cfg.shields_enabled as u8,
+        cfg.page_theme
     )
 }
 
@@ -75,39 +194,11 @@ pub fn load() -> Config {
     let path = dir.join("config.txt");
     let mut cfg = Config::default();
     if !path.exists() {
-        let _ = std::fs::write(
-            &path,
-            "# Jupiter Rust - configuracion\n\
-             # memory_saver=1 activa el ahorro de RAM (dormir pestanas inactivas)\n\
-             # sleep_after_secs: segundos de inactividad antes de dormir (0 = nunca)\n\
-             # show_bookmarks_bar=1 muestra la barra de marcadores (Ctrl+Mayus+B)\n\
-             memory_saver=1\n\
-             sleep_after_secs=300\n\
-             show_bookmarks_bar=1\n",
-        );
+        let _ = std::fs::write(&path, format_config(&cfg));
         return cfg;
     }
     if let Ok(text) = std::fs::read_to_string(&path) {
-        for line in text.lines() {
-            let line = line.trim();
-            if line.is_empty() || line.starts_with('#') {
-                continue;
-            }
-            let Some((k, v)) = line.split_once('=') else {
-                continue;
-            };
-            let (k, v) = (k.trim(), v.trim());
-            match k {
-                "memory_saver" => cfg.memory_saver = parse_bool(v),
-                "sleep_after_secs" => {
-                    if let Ok(n) = v.parse::<u64>() {
-                        cfg.sleep_after_secs = n;
-                    }
-                }
-                "show_bookmarks_bar" => cfg.show_bookmarks_bar = parse_bool(v),
-                _ => {}
-            }
-        }
+        cfg = parse_config(&text);
     }
     cfg
 }
@@ -116,45 +207,33 @@ pub fn load() -> Config {
 pub fn save(cfg: &Config) -> std::io::Result<()> {
     let dir = data_dir();
     std::fs::create_dir_all(&dir)?;
-    let text = format!(
-        "# Jupiter Rust - configuracion\n\
-         # memory_saver=1 activa el ahorro de RAM (dormir pestanas inactivas)\n\
-         # sleep_after_secs: segundos de inactividad antes de dormir (0 = nunca)\n\
-         # show_bookmarks_bar=1 muestra la barra de marcadores (Ctrl+Mayus+B)\n\
-         memory_saver={}\n\
-         sleep_after_secs={}\n\
-         show_bookmarks_bar={}\n",
-        cfg.memory_saver as u8, cfg.sleep_after_secs, cfg.show_bookmarks_bar as u8
-    );
-    std::fs::write(dir.join("config.txt"), text)
+    std::fs::write(dir.join("config.txt"), format_config(cfg))
 }
 
 pub fn page_file(tab_id: u32) -> PathBuf {
     paging_dir().join(format!("tab-{tab_id}.page"))
 }
 
-/// Escribe la página de una pestaña dormida: título, URL actual, índice del historial
-/// y la pila de URLs visitadas (para que atrás/adelante sobrevivan a dormir la pestaña).
-pub fn write_page(
-    tab_id: u32,
-    title: &str,
-    url: &str,
-    history: &[String],
-    history_idx: usize,
-) -> std::io::Result<()> {
-    std::fs::create_dir_all(paging_dir())?;
-    let clean = |s: &str| s.replace(['\n', '\r'], " ");
-    let mut text = format!("{}\n{}\n{}\n", clean(title), clean(url), history_idx);
-    for h in history {
-        text.push_str(&clean(h));
-        text.push('\n');
-    }
-    std::fs::write(page_file(tab_id), text)
+fn clean_field(s: &str) -> String {
+    s.replace(['\n', '\r'], " ")
 }
 
-/// Lee la página paginada de una pestaña dormida.
-pub fn read_page(tab_id: u32) -> Option<(String, String, Vec<String>, usize)> {
-    let text = std::fs::read_to_string(page_file(tab_id)).ok()?;
+/// Texto plano de una página paginada (título, URL, índice y URLs del historial).
+fn format_page(title: &str, url: &str, history: &[String], history_idx: usize) -> String {
+    let mut text = format!(
+        "{}\n{}\n{}\n",
+        clean_field(title),
+        clean_field(url),
+        history_idx
+    );
+    for h in history {
+        text.push_str(&clean_field(h));
+        text.push('\n');
+    }
+    text
+}
+
+fn parse_page_text(text: &str) -> (String, String, Vec<String>, usize) {
     let mut lines = text.lines();
     let title = lines.next().unwrap_or("").to_string();
     let url = lines.next().unwrap_or("").to_string();
@@ -164,7 +243,53 @@ pub fn read_page(tab_id: u32) -> Option<(String, String, Vec<String>, usize)> {
         .map(|l| l.to_string())
         .collect();
     let history_idx = idx_line.parse::<usize>().unwrap_or(0);
-    Some((title, url, history, history_idx))
+    (title, url, history, history_idx)
+}
+
+/// Codifica la página de una pestaña dormida con gzip (el renderer se destruye y su
+/// estado mínimo queda en disco ocupando menos).
+pub fn encode_page(title: &str, url: &str, history: &[String], history_idx: usize) -> Vec<u8> {
+    let text = format_page(title, url, history, history_idx);
+    let mut enc = GzEncoder::new(Vec::new(), Compression::default());
+    if enc.write_all(text.as_bytes()).is_ok() {
+        if let Ok(bytes) = enc.finish() {
+            return bytes;
+        }
+    }
+    text.into_bytes()
+}
+
+/// Decodifica una página paginada: acepta gzip (cabecera `1f 8b`) o el texto plano antiguo.
+pub fn decode_page(bytes: &[u8]) -> Option<(String, String, Vec<String>, usize)> {
+    let text = if bytes.len() >= 2 && bytes[0] == 0x1f && bytes[1] == 0x8b {
+        let mut dec = GzDecoder::new(bytes);
+        let mut out = String::new();
+        dec.read_to_string(&mut out).ok()?;
+        out
+    } else {
+        String::from_utf8(bytes.to_vec()).ok()?
+    };
+    Some(parse_page_text(&text))
+}
+
+/// Escribe la página de una pestaña dormida comprimida: título, URL actual, índice del
+/// historial y la pila de URLs visitadas (para que atrás/adelante sobrevivan a dormirla).
+pub fn write_page(
+    tab_id: u32,
+    title: &str,
+    url: &str,
+    history: &[String],
+    history_idx: usize,
+) -> std::io::Result<()> {
+    std::fs::create_dir_all(paging_dir())?;
+    let bytes = encode_page(title, url, history, history_idx);
+    std::fs::write(page_file(tab_id), bytes)
+}
+
+/// Lee la página paginada de una pestaña dormida.
+pub fn read_page(tab_id: u32) -> Option<(String, String, Vec<String>, usize)> {
+    let bytes = std::fs::read(page_file(tab_id)).ok()?;
+    decode_page(&bytes)
 }
 
 pub fn remove_page(tab_id: u32) {
@@ -317,5 +442,54 @@ mod tests {
         };
         let parsed = parse_session(&format_session(&session)).unwrap();
         assert_eq!(parsed.tabs[0].url, "https://example.com/ab");
+    }
+
+    #[test]
+    fn config_roundtrip_and_validation() {
+        let mut cfg = Config::default();
+        cfg.memory_saver = false;
+        cfg.sleep_after_secs = 120;
+        cfg.min_free_mb = 0;
+        cfg.show_bookmarks_bar = false;
+        cfg.search_engine = "duckduckgo".to_string();
+        cfg.shields_enabled = false;
+        cfg.page_theme = "black".to_string();
+        let parsed = parse_config(&format_config(&cfg));
+        assert!(!parsed.memory_saver);
+        assert_eq!(parsed.sleep_after_secs, 120);
+        assert_eq!(parsed.min_free_mb, 0);
+        assert!(!parsed.show_bookmarks_bar);
+        assert_eq!(parsed.search_engine, "duckduckgo");
+        assert!(!parsed.shields_enabled);
+        assert_eq!(parsed.page_theme, "black");
+        assert_eq!(parsed.search_url(), SEARCH_DUCKDUCKGO);
+
+        let bad = parse_config("search_engine=yahoo\npage_theme=neon\nmin_free_mb=x\n");
+        let def = Config::default();
+        assert_eq!(bad.search_engine, def.search_engine);
+        assert_eq!(bad.page_theme, def.page_theme);
+        assert_eq!(bad.min_free_mb, def.min_free_mb);
+    }
+
+    #[test]
+    fn page_is_compressed_and_old_plain_format_still_reads() {
+        let urls: Vec<String> = (0..40)
+            .map(|i| format!("https://example.com/articulo/{i}?ref=jupiter"))
+            .collect();
+        let bytes = encode_page("Título", "https://example.com/articulo/39", &urls, 39);
+        assert!(bytes.len() < format_page("Título", "https://example.com/articulo/39", &urls, 39).len());
+        assert_eq!(&bytes[..2], &[0x1f, 0x8b]);
+        let (title, url, history, idx) = decode_page(&bytes).unwrap();
+        assert_eq!(title, "Título");
+        assert_eq!(url, "https://example.com/articulo/39");
+        assert_eq!(history, urls);
+        assert_eq!(idx, 39);
+
+        let plain = b"Vieja\nhttps://example.com/\n1\nhttps://example.com/\nhttps://example.org/\n";
+        let (t, u, h, i) = decode_page(plain).unwrap();
+        assert_eq!(t, "Vieja");
+        assert_eq!(u, "https://example.com/");
+        assert_eq!(h.len(), 2);
+        assert_eq!(i, 1);
     }
 }

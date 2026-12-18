@@ -13,9 +13,9 @@ Leyenda: ✅ hecho y probado · 🟡 en curso / parcial · ⬜ pendiente · 🔒
 | 3. Todo a Rust (interfaz nativa) | Fuera React, fuera HTTP local, fuera Message Router: widgets nativos CEF Views (`native_ui.rs`): pestañas, barra, dirección, botones. | **5 procesos / ~302–322 MB** (1 pestaña) |
 | 4. Memory Saver + paginación | Dormir pestañas inactivas: página a disco (`paging/tab-<id>.page`), se destruye el renderer; clic despierta; `config.txt` (`memory_saver`, `sleep_after_secs`); botones `★ Fijar` / `Dormir`; marcas `● ○ ◌ ★`; **historial atrás/adelante propio que sobrevive a dormir**. | 3 pestañas: 7 procs/~421 MB → 2 dormidas: **5 procs/~339 MB** |
 | 5. Experiencia | Iconos vectoriales conectados en la barra (`icons.rs`), página de nueva pestaña oscura con buscador/accesos, atajos globales (`src/shortcuts.rs`: Ctrl+T/W/L/R/H, Alt+←/→, Ctrl+Tab, F5, F11), foco/Escape en la barra, menú contextual estándar de CEF y cierre de pestaña sin fugar renderer (`do_close=1`). | ✅ Sin renderer fijo; Ctrl+W destruye el proceso (Xvfb: 2→1 páginas, 7→6 procesos) |
-| 6. Datos y sesión (inicio) | `config.rs` + `history.rs` + `bookmarks.rs`: `session.txt` (autoguardado cada 5 s y al cerrar; restaura pestañas web y fijadas), `history.txt` + página (`Ctrl+H`), `bookmarks.txt` + página (`Ctrl+Mayús+O`) + estrella/Ctrl+D + **barra de marcadores nativa** (chips clicables, Ctrl+Mayús+B, `show_bookmarks_bar`), zoom Ctrl+= / Ctrl+- / Ctrl+0, temas oscuros corregidos (`on_theme_changed`) y `data_dir` por SO. Faltan store de ajustes y página de ajustes. | 🟡 Sesión, historial, marcadores, barra y zoom probados en Xvfb; 23 pruebas unitarias |
+| 6. Datos, sesión y UX (Fase 6) + Memory Saver v2 | `config.rs` + `history.rs` + `bookmarks.rs`: `session.txt` (autoguardado y restauración), `history.txt` + página (`Ctrl+H`), `bookmarks.txt` + página (`Ctrl+Mayús+O`) + estrella/Ctrl+D + **barra de marcadores nativa** (`Ctrl+Mayús+B`), zoom, ajustes (`Ctrl+,`, `src/settings.rs`), autocompletado (`src/autocomplete.rs`: historial + marcadores, ★, flechas/Enter/clic), búsqueda en página (`Ctrl+F`), Escudos persistidos, buscador configurable y tema de páginas internas. **Memory Saver v2**: audio-aware (`♪` vía script inyectado), LRU por presión de RAM (`min_free_mb`, `src/memory.rs`), paginación gzip (`flate2`, 66–67 B; lee formato antiguo). | ✅ Windows/Victus release: reposo 5 procs/293 MB; 3 pestañas 7/419 MB → 2 dormidas 5/306 MB; audio-aware y LRU validados en vivo (`tab-2→3→4`, una por tick); YouTube 4K60 AV1 7/1289–1295 MB, 0,23–0,25 de un núcleo (`powerEfficient=true`); 37 pruebas unitarias |
 
-Fases 2–5 completadas; Fase 6 iniciada. Todo en GitHub (`master`), con la integración pendiente vía PR.
+Fases 2–6 completadas e integradas en `master` vía PR.
 
 ## 2. Lo que falta pasar a Rust (de `mi-navegador/`, el Jupiter Electron)
 
@@ -24,8 +24,8 @@ Mapeo directo de los módulos actuales de Jupiter → destino en `jupiter-rs`:
 | Jupiter Electron (TS/React) | Qué hace | Destino Rust | Estado |
 |---|---|---|---|
 | `src/main/index.ts` | Ventana, pestañas, atajos | `browser.rs`, `client.rs`, `shortcuts.rs` | ✅ ventana, pestañas y atajos |
-| `src/main/store.ts` | Ajustes/sesión/fondos/marcadores en disco | `config.rs` + `bookmarks.rs` + nuevo `store.rs` | 🟡 `config.txt`, `session.txt`, `bookmarks.txt` y barra nativa hechos; faltan ajustes/fondos y página de ajustes |
-| `src/main/history.ts` | Historial + sugerencias | `history.rs` | 🟡 historial en disco + página `Ctrl+H`; faltan sugerencias en dirección |
+| `src/main/store.ts` | Ajustes/sesión/fondos/marcadores en disco | `config.rs` + `bookmarks.rs` + `settings.rs` | 🟡 `config.txt`, `session.txt`, `bookmarks.txt`, ajustes y tema de páginas hechos; faltan fondos |
+| `src/main/history.ts` | Historial + sugerencias | `history.rs` + `autocomplete.rs` | ✅ historial en disco + página `Ctrl+H` + sugerencias en dirección |
 | `src/main/adblock.ts` (Ghostery) | Escudos: listas, allowlist, cookies, stats | `shields.rs` (`adblock-rust`) | 🟡 red + YouTube ok; faltan allowlist/cookies/stats |
 | `src/main/extensions.ts` | Extensiones Chrome descomprimidas | CEF `RequestContext::LoadExtension` | 🔒 API eliminada en Chromium M128; CEF 158 no trae LoadExtension ni CefExtensionHandler (tampoco Chrome Web Store) |
 | `src/main/updater.ts` | Auto-update GitHub Releases | updater propio | ⬜ |
@@ -33,7 +33,7 @@ Mapeo directo de los módulos actuales de Jupiter → destino en `jupiter-rs`:
 | `src/main/favicon.ts` | Favicons de pestañas | `icons.rs` + descarga/inyección | ⬜ |
 | `src/main/games.ts` | Doom/arcade offline | páginas internas + descarga | ⬜ |
 | `src/preload/*` | Puente `window.api` | **ya no hace falta** con UI nativa | ✅ eliminado |
-| `src/renderer/*` (React: pestañas, barra, inicio, ajustes, widgets, historial, marcadores, paleta) | Toda la interfaz | Widgets nativos (barra) + **páginas internas HTML** (ajustes/inicio/historial/marcadores/paleta) renderizadas bajo demanda en una pestaña | 🟡 nueva pestaña, historial y marcadores hechos (`data:`); faltan ajustes/paleta |
+| `src/renderer/*` (React: pestañas, barra, inicio, ajustes, widgets, historial, marcadores, paleta) | Toda la interfaz | Widgets nativos (barra) + **páginas internas HTML** (ajustes/inicio/historial/marcadores/paleta) renderizadas bajo demanda en una pestaña | 🟡 nueva pestaña, historial, marcadores y ajustes hechos (`data:`); faltan paleta y widgets |
 | `scripts/*`, `electron-builder.yml` | Iconos, instaladores | recursos + instalador | ⬜ |
 
 ## 3. Lo que NO está en Rust (y por qué nos limita)
@@ -49,18 +49,18 @@ Mapeo directo de los módulos actuales de Jupiter → destino en `jupiter-rs`:
 ## 4. Cómo bajar aún más la RAM (backlog ordenado por impacto)
 
 1. ✅ **Fase 5 terminada**: iconos + atajos + nueva pestaña, foco de dirección y menú contextual (sin costo de RAM en reposo).
-2. ⬜ **No dormir pestañas con audio** (AudioHandler / detectar media) y **dormir por presión de memoria** (LRU si RAM libre baja de umbral, además del tiempo).
-3. ⬜ **Paginación comprimida / archivo único** (`pagefile.bin` propio, p. ej. LZ4/zstd o RLE casero) + indicador de pestañas dormidas y RAM liberada.
-4. 🟡 **Pestañas internas bajo demanda**: nueva pestaña, historial y marcadores ya son páginas HTML en pestaña (renderer solo mientras están abiertas); faltan ajustes y paleta. La barra sigue nativa.
+2. ✅ **No dormir pestañas con audio + dormir por presión de memoria**: audio-aware con script inyectado (`♪`) y LRU con `min_free_mb` (`src/memory.rs`), una pestaña por tick; validado en vivo.
+3. 🟡 **Paginación comprimida / archivo único**: gzip con `flate2` hecho y validado (66–67 B por página; lee el formato de texto antiguo); faltan archivo único e indicador de RAM liberada.
+4. ✅ **Pestañas internas bajo demanda**: nueva pestaña, historial, marcadores y ajustes ya son páginas HTML en pestaña (renderer solo mientras están abiertas); faltan paleta y widgets. La barra sigue nativa.
 5. ⬜ **Menos procesos Chromium**: medir `SitePerProcess` off (comparte renderer entre iframes; cuesta aislamiento de seguridad), límite de renderers, y medir `--disable-features` extra con benchmark (no tocar a ciegas).
-6. 🟡 **Benchmark reproducible** RAM/CPU/GPU (YouTube 4K forzado): hecho en el ThinkPad Linux contra Firefox (ver `docs/BENCHMARK.md`); falta repetirlo en Windows/Victus con `gabriel-windows` (D3D11/DXVA) y, si se puede, con Chromium/Electron en la misma máquina.
+6. 🟡 **Benchmark reproducible** RAM/CPU/GPU (YouTube 4K forzado): hecho en el ThinkPad Linux contra Firefox y en Windows/Victus (reposo, 3 pestañas/2 dormidas y YouTube 4K60 AV1 con decodificación HW; ver `docs/BENCHMARK.md`); falta comparativa formal contra Firefox/Chromium/Electron en la misma máquina Windows.
 7. 🟡 **Pestañas dormidas al arrancar**: la sesión ya se restaura (pestañas web y fijadas, `session.txt`); falta abrir dormidas las de fondo para arranque casi instantáneo y RAM mínima.
-8. 🟡 **Caché/GPU**: en Linux HD 520 no hay perfiles VA-API VP9/AV1 y CEF oficial no trae H264 → YouTube 4K por software (Jupiter 4K60 ~276 % de un núcleo, 23 % frames perdidos; Firefox 4K60 ~247 % y peor fluidez). Corregido el nombre de feature `AcceleratedVideoDecodeLinuxGL`. Pendiente verificar hardware decode en Windows.
+8. 🟡 **Caché/GPU**: en Linux HD 520 no hay perfiles VA-API VP9/AV1 y CEF oficial no trae H264 → YouTube 4K por software (Jupiter 4K60 ~276 % de un núcleo, 23 % frames perdidos; Firefox 4K60 ~247 % y peor fluidez). Corregido el nombre de feature `AcceleratedVideoDecodeLinuxGL`. En Windows/Victus verificado AV1 4K por hardware (`powerEfficient=true`, ~0,25 de un núcleo).
 
 ## 5. Qué falta de funcionalidad para "usuario promedio" (orden propuesto)
 
 1. ✅ **Fase 5 completada**: iconos, atajos (Ctrl+T/W/L/R/H, Alt+←/→, F5, Ctrl+Tab, F11), nueva pestaña, foco de dirección y menú contextual estándar de CEF.
-2. 🟡 **Fase 6 (iniciada)**: hechos historial (`Ctrl+H`), sesión persistente, marcadores (estrella/Ctrl+D + página `Ctrl+Mayús+O` + barra nativa con chips y Ctrl+Mayús+B), zoom y atajos; faltan store de ajustes, autocompletado en dirección, búsqueda en página y página de ajustes (tema, búsqueda, Escudos, Memory Saver).
+2. ✅ **Fase 6 completada**: historial (`Ctrl+H`), sesión persistente, marcadores (estrella/Ctrl+D + página `Ctrl+Mayús+O` + barra nativa con chips y Ctrl+Mayús+B), zoom, atajos (Ctrl+F buscar en página, Ctrl+, ajustes), autocompletado en dirección (historial + marcadores), búsqueda en página y página de ajustes (Memory Saver, buscador, barra de marcadores, tema de páginas, Escudos y reset).
 3. **Fase 7**: Escudos completos (por sitio, allowlist, avisos cookies, cosméticos/scriptlets, stats).
 4. **Fase 8**: lo diferencial de Jupiter: paleta Ctrl+K, página de inicio con widgets (reloj, clima, Pomodoro, sonidos, accesos, fondos), temas/acento/Mica, juegos offline, updater/instaladores. (Extensiones Chrome: 🔒 no posibles en CEF 158.)
 
