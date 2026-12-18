@@ -7,6 +7,7 @@
 //!   show_bookmarks_bar=1  muestra la barra de marcadores (Ctrl+Mayús+B la alterna)
 //!   search_engine=google  buscador de la barra: google | duckduckgo | bing
 //!   shields_enabled=1     Escudos activados (bloqueo de anuncios/rastreadores)
+//!   shields_allowlist=    dominios donde los Escudos están desactivados (separados por coma)
 //!   page_theme=aurora     fondo de páginas internas: aurora | black
 //!
 //! Sesión entre arranques: `%LOCALAPPDATA%\JupiterRust\session.txt`
@@ -34,6 +35,7 @@ pub struct Config {
     pub show_bookmarks_bar: bool,
     pub search_engine: String,
     pub shields_enabled: bool,
+    pub shields_allowlist: Vec<String>,
     pub page_theme: String,
 }
 
@@ -46,6 +48,7 @@ impl Default for Config {
             show_bookmarks_bar: true,
             search_engine: "google".to_string(),
             shields_enabled: true,
+            shields_allowlist: Vec::new(),
             page_theme: "aurora".to_string(),
         }
     }
@@ -76,6 +79,49 @@ fn valid_engine(v: &str) -> Option<String> {
         "bing" => Some("bing".to_string()),
         _ => None,
     }
+}
+
+/// Normaliza una URL o host a dominio en minúsculas, sin esquema, ruta, puerto ni `www.`.
+/// Devuelve `None` si no parece un dominio válido.
+pub fn normalize_domain(input: &str) -> Option<String> {
+    let mut s = input.trim().to_ascii_lowercase();
+    if s.is_empty() {
+        return None;
+    }
+    if let Some((_, rest)) = s.split_once("://") {
+        s = rest.to_string();
+    }
+    let cut = s
+        .find(|c| matches!(c, '/' | '?' | '#'))
+        .unwrap_or(s.len());
+    s.truncate(cut);
+    if let Some((host, _port)) = s.split_once(':') {
+        s = host.to_string();
+    }
+    let s = s
+        .trim_end_matches('.')
+        .trim_start_matches("www.")
+        .to_string();
+    if s.is_empty()
+        || s.contains(char::is_whitespace)
+        || !s.chars().any(|c| c.is_ascii_alphanumeric())
+        || !s
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'))
+    {
+        return None;
+    }
+    Some(s)
+}
+
+fn parse_allowlist(value: &str) -> Vec<String> {
+    let mut domains: Vec<String> = value
+        .split(',')
+        .filter_map(normalize_domain)
+        .collect();
+    domains.sort();
+    domains.dedup();
+    domains
 }
 
 fn valid_theme(v: &str) -> Option<String> {
@@ -117,6 +163,7 @@ pub fn parse_config(text: &str) -> Config {
                 }
             }
             "shields_enabled" => cfg.shields_enabled = parse_bool(v),
+            "shields_allowlist" => cfg.shields_allowlist = parse_allowlist(v),
             "page_theme" => {
                 if let Some(t) = valid_theme(v) {
                     cfg.page_theme = t;
@@ -138,6 +185,7 @@ pub fn format_config(cfg: &Config) -> String {
          # show_bookmarks_bar=1 muestra la barra de marcadores (Ctrl+Mayus+B)\n\
          # search_engine=google|duckduckgo|bing buscador de la barra\n\
          # shields_enabled=1 activa los Escudos\n\
+         # shields_allowlist=dominios donde los Escudos estan desactivados (coma)\n\
          # page_theme=aurora|black fondo de las paginas internas\n\
          memory_saver={}\n\
          sleep_after_secs={}\n\
@@ -145,6 +193,7 @@ pub fn format_config(cfg: &Config) -> String {
          show_bookmarks_bar={}\n\
          search_engine={}\n\
          shields_enabled={}\n\
+         shields_allowlist={}\n\
          page_theme={}\n",
         cfg.memory_saver as u8,
         cfg.sleep_after_secs,
@@ -152,6 +201,7 @@ pub fn format_config(cfg: &Config) -> String {
         cfg.show_bookmarks_bar as u8,
         cfg.search_engine,
         cfg.shields_enabled as u8,
+        cfg.shields_allowlist.join(","),
         cfg.page_theme
     )
 }
@@ -453,6 +503,7 @@ mod tests {
         cfg.show_bookmarks_bar = false;
         cfg.search_engine = "duckduckgo".to_string();
         cfg.shields_enabled = false;
+        cfg.shields_allowlist = vec!["ejemplo.com".to_string(), "banco.es".to_string()];
         cfg.page_theme = "black".to_string();
         let parsed = parse_config(&format_config(&cfg));
         assert!(!parsed.memory_saver);
@@ -461,6 +512,7 @@ mod tests {
         assert!(!parsed.show_bookmarks_bar);
         assert_eq!(parsed.search_engine, "duckduckgo");
         assert!(!parsed.shields_enabled);
+        assert_eq!(parsed.shields_allowlist, vec!["banco.es", "ejemplo.com"]);
         assert_eq!(parsed.page_theme, "black");
         assert_eq!(parsed.search_url(), SEARCH_DUCKDUCKGO);
 
@@ -469,6 +521,13 @@ mod tests {
         assert_eq!(bad.search_engine, def.search_engine);
         assert_eq!(bad.page_theme, def.page_theme);
         assert_eq!(bad.min_free_mb, def.min_free_mb);
+
+        let allow = parse_config(
+            "shields_allowlist=https://www.Ejemplo.com/ruta, mal dominio, ejemplo.com, sub.banco.es\n",
+        );
+        assert_eq!(allow.shields_allowlist, vec!["ejemplo.com", "sub.banco.es"]);
+        assert_eq!(normalize_domain("https://www.YouTube.com:443/watch?v=1"), Some("youtube.com".to_string()));
+        assert_eq!(normalize_domain("no válido"), None);
     }
 
     #[test]

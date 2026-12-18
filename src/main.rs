@@ -23,6 +23,7 @@ mod native_ui;
 mod page_theme;
 mod settings;
 mod shields;
+mod shields_page;
 mod shortcuts;
 mod state;
 mod win_chrome;

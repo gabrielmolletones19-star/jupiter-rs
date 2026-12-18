@@ -15,6 +15,7 @@ use crate::state::{AppState, Tab, state};
 pub fn init() {
     let cfg = config::load();
     let shields = Arc::new(Shields::new(cfg.shields_enabled));
+    shields.set_allowlist(&cfg.shields_allowlist);
     shields.start_lists_update();
     // Limpiar páginas de una sesión anterior (las pestañas no se restauran entre arranques).
     let _ = std::fs::remove_dir_all(config::paging_dir());
@@ -44,6 +45,7 @@ wrap_task! {
     impl Task {
         fn execute(&self) {
             sleep_tick();
+            crate::native_ui::refresh_shields_button();
         }
     }
 }
@@ -665,16 +667,15 @@ pub fn open_settings() {
     open_tab(crate::settings::page_url(), true);
 }
 
-/// Activa/desactiva Escudos y guarda la preferencia en `config.txt`.
-pub fn toggle_shields() {
-    let cfg = {
-        let mut st = state().lock().unwrap();
-        let enabled = st.shields.toggle();
-        st.config.shields_enabled = enabled;
-        st.config.clone()
+/// Abre la página interna de Escudos para el sitio de la pestaña activa.
+pub fn open_shields() {
+    let site = {
+        let st = state().lock().unwrap();
+        st.active_tab()
+            .map(|tab| crate::shields::site_of(&tab.url))
+            .unwrap_or_default()
     };
-    let _ = config::save(&cfg);
-    native_ui::refresh_chrome();
+    open_tab(crate::shields_page::page_url(&site), true);
 }
 
 /// Añade o quita de marcadores la pestaña web activa (estrella / Ctrl+D).
