@@ -19,9 +19,20 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   barra de direcciones (Escape restaura la URL y Enter devuelve el foco a la página), Ctrl+R / F5
   recargar, Ctrl+Tab / Ctrl+Mayús+Tab (y Ctrl+Pág.Arriba/Abajo) cambiar de pestaña, Alt+←/→
   atrás/adelante, Ctrl+H historial, Ctrl+D marcador, Ctrl+Mayús+O página de marcadores,
-  Ctrl+Mayús+B mostrar/ocultar la barra de marcadores, Ctrl+= / Ctrl+- / Ctrl+0 zoom y F11
-  pantalla completa. Se capturan antes del renderer (`on_pre_key_event`) para que funcionen
-  aunque el foco esté en un campo de texto.
+  Ctrl+Mayús+B mostrar/ocultar la barra de marcadores, Ctrl+F buscar en la página, Ctrl+,
+  ajustes, Ctrl+= / Ctrl+- / Ctrl+0 zoom y F11 pantalla completa. Se capturan antes del renderer
+  (`on_pre_key_event`) para que funcionen aunque el foco esté en un campo de texto.
+- **Autocompletado de la barra** (`src/autocomplete.rs` + panel nativo): sugiere marcadores (★,
+  con prioridad) e historial mientras escribes; flechas arriba/abajo para elegir, Enter o clic
+  acepta y Escape cierra. También navega directamente si escribes una URL o buscas con el
+  buscador configurado (Google, DuckDuckGo o Bing).
+- **Búsqueda en página** (Ctrl+F): barra nativa con contador `n / total`, botones anterior,
+  siguiente y cerrar; Enter / Mayús+Enter para saltar coincidencias y Escape para cerrar.
+- **Ajustes** (Ctrl+, o el engranaje de la barra, `src/settings.rs`): página interna con Memory
+  Saver (activar, tiempo de inactividad, umbral de RAM libre), buscador, barra de marcadores,
+  tema de páginas internas (aurora o negro OLED), Escudos y restablecer valores. Los enlaces
+  internos (`https://jupiter.invalid/set?...`) se interceptan en Rust, guardan `config.txt` y
+  recargan la página al instante.
 - **Página de nueva pestaña, historial y marcadores** (`src/history.rs`, `src/bookmarks.rs`):
   páginas internas HTML autocontenidas (sin red ni servidor): nueva pestaña oscura con buscador y
   accesos rápidos, historial (`Ctrl+H`) y marcadores (`Ctrl+Mayús+O`), con búsqueda instantánea.
@@ -46,30 +57,41 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   de `ytInitialPlayerResponse`, `ytInitialData`, `JSON.parse` y `fetch` de `/youtubei/v1/*`, y
   oculta huecos de anuncios con CSS. Probado A/B: sin script salía anuncio de 60 s
   (`adPlacements=1`); con script `adPlacements=0` y el vídeo arranca directo.
-- **Memory Saver configurable + paginación de pestañas a disco** (`src/browser.rs`, `src/config.rs`):
+- **Memory Saver v2 configurable + paginación comprimida a disco** (`src/browser.rs`,
+  `src/memory.rs`, `src/config.rs`):
   - Las pestañas inactivas se **duermen** pasado un tiempo configurable: se escribe su página
-    (título + URL + historial de navegación) en `<data_dir>/paging/tab-<id>.page`,
-    se quita su `BrowserView` y se destruye su proceso renderer; la RAM se libera. Al hacer clic en
-    la pestaña se lee la página de disco y se recrea el navegador ("despertar").
+    (título + URL + historial de navegación) en `<data_dir>/paging/tab-<id>.page` **comprimida
+    con gzip** (`flate2`; 66–67 bytes en las pruebas; sigue leyendo el formato de texto plano
+    antiguo), se quita su `BrowserView` y se destruye su proceso renderer; la RAM se libera. Al
+    hacer clic en la pestaña se lee la página de disco y se recrea el navegador ("despertar").
+  - **Audio-aware**: un script inyectado en cada página (`MEDIA_WATCH_SCRIPT` en `app.rs`) avisa
+    por consola si hay un `<video>`/`<audio>` reproduciéndose; la pestaña se marca con `♪` y no
+    se duerme mientras suena. Probado con vídeo en bucle: siguió despierta tras superar el
+    umbral mientras una pestaña normal de fondo se durmió.
+  - **Dormir por presión de memoria (LRU)**: `src/memory.rs` consulta la RAM física disponible
+    (`GlobalMemoryStatusEx` en Windows, `/proc/meminfo` en Linux). Si baja de `min_free_mb`
+    (512 por defecto; 0 = no), se duerme la pestaña elegible menos usada, una por tick de 5 s.
+    Validado con umbral forzado: cayeron de una en una (`tab-2`, `tab-3`, `tab-4`).
   - **Atrás/adelante propios**: el historial se guarda por pestaña en Rust y viaja en el archivo de
     página, así que al despertar una pestaña dormida se puede seguir navegando hacia atrás/adelante
     (probado: example.com → example.org → Dormir → despertar → Atrás vuelve a example.com).
-  - Marcas en la barra: `●` activa, `○` despierta, `◌` dormida (paginada), `★` fijada (no dormir).
+  - Marcas en la barra: `●` activa, `○` despierta, `◌` dormida (paginada), `★` fijada (no dormir)
+    y `♪` reproduciendo audio/vídeo.
   - Botones de estrella (Fijar / Fijada) y luna (Dormir): el usuario elige qué pestaña no se duerme
     nunca o duerme la activa al momento. Si se duerme la activa, pasa a otra despierta.
-  - Configuración editable en `<data_dir>/config.txt`:
-    `memory_saver=1`, `sleep_after_secs=300` (0 = nunca), `show_bookmarks_bar=1`
-    (Ctrl+Mayús+B lo alterna). Se relee al arrancar.
+  - Configuración editable en `<data_dir>/config.txt` (o desde Ajustes, Ctrl+,):
+    `memory_saver=1`, `sleep_after_secs=300` (0 = nunca), `min_free_mb=512`, `show_bookmarks_bar=1`,
+    `search_engine=google|duckduckgo|bing`, `shields_enabled=1`,
+    `page_theme=aurora|black`. Se relee al arrancar.
   - `<data_dir>` es `%LOCALAPPDATA%\JupiterRust` en Windows y `$XDG_DATA_HOME/JupiterRust`
     (por defecto `~/.local/share/JupiterRust`) en Linux/Unix. Ahí viven `config.txt`,
     `session.txt`, `history.txt`, `bookmarks.txt`, `lists-v2.txt` y `paging/`.
   - Equivalente real a la "paginación de Windows": no se puede volcar a disco el heap vivo de un
     renderer de Chromium, así que se guarda el estado mínimo de la pestaña y se mata el proceso
-    (hibernación, como Chrome Memory Saver). Pendiente: serializar historial atrás/adelante y
-    formularios, y detectar audio sonando para no dormir pestañas que reproducen.
-  - Medido: 3 pestañas despiertas = 7 procesos / ~421 MB → con las 2 de fondo dormidas = 5
-    procesos / ~339 MB (la RAM de cada pestaña despierta desaparece; el archivo de página pesa
-    unos pocos bytes: título + URL + historial).
+    (hibernación, como Chrome Memory Saver). Pendiente: serializar formularios, archivo único de
+    paginación, indicador de RAM liberada y política por sitio.
+  - Medido en Windows (release, working set): reposo 5 procesos / 293 MB; 3 pestañas despiertas
+    7 / 419 MB → con las 2 de fondo dormidas 5 / 306 MB; páginas gzip de 66–67 bytes.
 - **Rendimiento** (`src/app.rs`, switches aplicados en `on_before_command_line_processing`):
   - Windows: `--disable-direct-composition` (workaround del crash del proceso GPU de Chromium 158
     en la GPU AMD de esta PC; con el flag el GPU vive y decodifica por hardware).
@@ -80,17 +102,24 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
     `disable-background-networking`, `disable-component-update`, `disable-sync`, `no-pings`.
 - **CDP** en el puerto 9222 (`JUPITER_CDP_PORT`, `0` lo apaga) para depurar las páginas.
 
-## Rendimiento medido (esta PC, release, working set sumado)
+## Rendimiento medido (Windows/Victus, release, working set sumado)
 
-| Escenario | Procesos | RAM (WS) |
-|---|---|---|
-| Reposo en `example.com` — fase 1 (UI React + sin tuning) | 9 | ~510 MB |
-| Reposo — fase 2 (tuning de procesos, UI React aún) | 6 | ~393 MB |
-| Reposo — **fase 3 (interfaz nativa Rust + tuning)** | **5** | **~302 MB** |
+| Escenario | Procesos | RAM (WS) | Notas |
+|---|---|---|---|
+| Reposo en `example.com` — fase 1 (UI React + sin tuning) | 9 | ~510 MB | — |
+| Reposo — fase 2 (tuning de procesos, UI React aún) | 6 | ~393 MB | — |
+| Reposo — **fase 3 (interfaz nativa Rust + tuning)** | **5** | **~302 MB** | — |
+| Reposo, 1 pestaña nueva — Fase 6 | 5 | 293 MB | CPU 0,16 % total (0,02 de un núcleo) |
+| 3 pestañas despiertas (`example.com`, `example.org`) | 7 | 419 MB | privada 248 MB |
+| 3 pestañas, **2 dormidas** (Memory Saver v2) | **5** | **306 MB** | privada 189 MB; páginas gzip 66–67 B |
+| YouTube 4K60 AV1 forzado por CDP | 7 | 1295 MB | 0,23–0,25 de un núcleo; AV1 `powerEfficient=true` (HW) |
 
 - YouTube (calidad 4K AV1 + Opus puesta a mano): ~0 frames perdidos de 711, ~0,78 de un núcleo
   entre renderer + GPU. Medido antes de quitar el renderer de la UI; con la UI nativa hay un
   renderer menos (~70 MB) y el proceso GPU es el que más pesa con 4K (buffers del decodificador).
+- En Windows/Victus la decodificación **AV1 4K sí va por hardware** (`mediaCapabilities` da
+  `powerEfficient=true`, `smooth=true`; el renderer+GPU gastan ~0,25 de un núcleo frente a
+  ~2,76 en el ThinkPad Linux por software). Ver [`docs/BENCHMARK.md`](docs/BENCHMARK.md).
 - El `.exe` pesa ~7 MB; el runtime de CEF en `target\release\` suma ~435 MB en 243 archivos.
 
 ### Cómo medir y comparar (para el equipo)
@@ -171,11 +200,14 @@ jupiter-rs/
 │  ├─ browser.rs           ventana, pestañas, navegación, callbacks, sesión
 │  ├─ client.rs            handlers/delegados CEF: pestaña, adblock, teclado, menú, ventana
 │  ├─ shortcuts.rs         atajos de teclado (mapeo puro + pruebas unitarias)
+│  ├─ autocomplete.rs      lógica de sugerencias de la barra (historial + marcadores)
+│  ├─ memory.rs            RAM disponible del sistema y orden LRU para Memory Saver
+│  ├─ settings.rs          página de ajustes Ctrl+, y acciones sobre config.txt
 │  ├─ history.rs           historial en disco y página interna Ctrl+H
 │  ├─ bookmarks.rs         marcadores en disco y página interna Ctrl+Mayús+O
 │  ├─ shields.rs           motor adblock-rust, lista integrada, descarga/caché de listas
 │  ├─ youtube.rs           script de bloqueo de anuncios de YouTube
-│  ├─ config.rs            config.txt, sesión, historial, marcadores y páginas a disco
+│  ├─ config.rs            config.txt, sesión, historial, marcadores y páginas gzip a disco
 │  └─ state.rs             AppState, handles de la UI nativa, normalización de URLs
 ```
 
@@ -214,17 +246,16 @@ jupiter-rs/
 
 ## Qué falta (siguientes fases)
 
-- **Memory Saver v2**: no dormir pestañas con audio/reproducción activa (AudioHandler), páginas
-  comprimidas / archivo único de paginación, política por sitio en config, dormir bajo presión de
-  memoria (LRU), indicador de cuántas pestañas están paginadas y cuánta RAM se liberó.
-- **Investigación CPU/GPU en vídeo 4K** (Windows vs Linux/VA-API) y comparativa formal contra
-  Firefox/Chromium/Electron Jupiter.
+- **Memory Saver v3**: política por sitio en config, archivo único de paginación, indicador de
+  RAM liberada y serializar formularios al dormir. Audio-aware, LRU y gzip ya están.
+- **Rediseño visual**: spike medido `egui + CEF OSR` frente a CEF Views (ver
+  [`docs/UI-EGUI.md`](docs/UI-EGUI.md)); pulir páginas internas y barra nativa si OSR no convence.
+- **Investigación CPU/GPU en vídeo 4K**: comparativa formal contra Firefox/Chromium/Electron en
+  la misma máquina (Linux ya medido; Windows/Victus confirmó AV1 por hardware en `BENCHMARK.md`).
 - **Track experimental Servo/Verso** (o fork Firefox como experimento separado, fuera del shell
   Rust) para comparar evolución.
-- **Completar funciones de usuario**: barra de marcadores nativa (y quitar/renombrar desde la
-  página de marcadores; por ahora se quitan con la estrella/Ctrl+D), página de inicio/configuración,
-  perfil persistente, descargas, allowlist de Escudos, actualizador e instaladores. Historial,
-  marcadores, sesión y atajos ya están (ver arriba).
+- **Completar funciones de usuario**: página de inicio con widgets, perfil persistente,
+  descargas, allowlist de Escudos, favicons, paleta Ctrl+K, actualizador e instaladores.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

@@ -76,7 +76,7 @@ Nosotros llevamos Chromium: los ~300 MB base son del motor, no de la barra.
 
 ## Estado
 
-- [ ] Cerrar bloque Memory Saver v2 / Fase 6 y commitear (en curso).
+- [x] Cerrar bloque Memory Saver v2 / Fase 6 y commitear (PR a `master`).
 - [ ] Spike `experiments/egui-shell` (eframe 0.38 + CEF OSR + `modern-egui`).
 - [ ] Medir y decidir migración vs CEF Views pulido.
 - [ ] Rediseño visual final + capturas antes/después.
