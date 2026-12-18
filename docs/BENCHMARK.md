@@ -191,3 +191,26 @@ Validación en vivo (servidor local con favicons PNG por ruta y un ICO de respal
 - Datos y configuración de usuario restaurados; 0 procesos al cerrar.
 - Capturas: `docs/capturas/despues-arranque-dormido.png` (arranque: activa con favicon y 3
   dormidas) y `docs/capturas/despues-favicons.png` (4 pestañas despiertas con favicon).
+
+## Paleta de comandos Ctrl+K — Fase 8a, entrega 1 (Windows/Victus, 2026-12-18)
+
+Rama `feat/fase8a-paleta-ctrl-k`. Reposo (1 pestaña nueva, 15 s): **5 procesos / 320 MiB WS /
+217 MiB privada / 0,28 s CPU = 0,16 % total (0,02 de un núcleo)**; GPU 97 MiB (variación habitual
+entre mediciones de 293–322 MiB; sin procesos extra).
+
+Validación en vivo (sesión de 2 pestañas: `127.0.0.1:8765/a` activa + `localhost:8765/b` dormida;
+marcadores e historial de prueba; teclado real con `keybd_event` y CDP):
+- `Ctrl+K` abre la pestaña `Paleta` (1 renderer extra): secciones Pestañas abiertas (2, con
+  «Anterior» en la de origen y «◌ Dormida» en la de fondo), Acciones (7), Marcadores (3) e
+  Historial reciente (3) = 15 resultados. `Ctrl+K` otra vez dentro no duplica la pestaña.
+- Filtro «ajustes» (sin acentos, instantáneo): quedan «Ajustes» + «Buscar «ajustes» en Google»;
+  Enter real navega la pestaña-paleta a Ajustes (`https://jupiter.invalid/palette?action=settings`
+  interceptado en `on_before_browse` y despachado al hilo UI). Título «Ajustes - Jupiter Rust».
+- Desde Ajustes: `Ctrl+K` → paleta; `Esc` → cierra la pestaña-paleta y vuelve a Ajustes.
+- Filtro `127.0.0.1:8765/b`: fila dinámica «Abrir 127.0.0.1:8765/b»; Enter navega a
+  `http://127.0.0.1:8765/b` (`action=go` + `state::normalize_input`), título «Página B».
+- Elegir la pestaña dormida «localhost» desde la paleta cierra la paleta, despierta esa pestaña
+  y activa `http://localhost:8765/b` (el resto de pestañas sigue intacto).
+- Datos y configuración de usuario restaurados; 0 procesos al cerrar.
+- Capturas: `docs/capturas/despues-paleta-ctrl-k.png` (paleta vacía) y
+  `docs/capturas/despues-paleta-filtro.png` (filtro «ajustes» con selección de teclado).

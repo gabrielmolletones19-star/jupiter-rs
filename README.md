@@ -21,8 +21,9 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   barra de direcciones (Escape restaura la URL y Enter devuelve el foco a la página), Ctrl+R / F5
   recargar, Ctrl+Tab / Ctrl+Mayús+Tab (y Ctrl+Pág.Arriba/Abajo) cambiar de pestaña, Alt+←/→
   atrás/adelante, Ctrl+H historial, Ctrl+D marcador, Ctrl+Mayús+O página de marcadores,
-  Ctrl+Mayús+B mostrar/ocultar la barra de marcadores, Ctrl+F buscar en la página, Ctrl+,
-  ajustes, Ctrl+= / Ctrl+- / Ctrl+0 zoom y F11 pantalla completa. Se capturan antes del renderer
+  Ctrl+Mayús+B mostrar/ocultar la barra de marcadores, Ctrl+K paleta de comandos, Ctrl+F buscar
+  en la página, Ctrl+, ajustes, Ctrl+= / Ctrl+- / Ctrl+0 zoom y F11 pantalla completa. Se capturan
+  antes del renderer
   (`on_pre_key_event`) para que funcionen aunque el foco esté en un campo de texto.
 - **Autocompletado de la barra** (`src/autocomplete.rs` + panel nativo): sugiere marcadores (★,
   con prioridad) e historial mientras escribes; flechas arriba/abajo para elegir, Enter o clic
@@ -45,6 +46,14 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   La estrella de la barra (o Ctrl+D) añade/quita el marcador de la pestaña activa; los marcadores
   aparecen como chips clicables en la **barra de marcadores nativa** (Ctrl+Mayús+B la alterna y la
   preferencia se guarda en `config.txt`).
+- **Paleta de comandos (`Ctrl+K`)** (`src/palette.rs`): página interna HTML autocontenida con
+  pestañas abiertas (incluidas las dormidas, que despiertan al elegirlas), acciones (nueva
+  pestaña, historial, marcadores, Escudos, ajustes, alternar barra de marcadores, cerrar),
+  marcadores e historial reciente. Filtro instantáneo sin acentos, navegación con ↑/↓, Enter y
+  Escape, y fila dinámica «Abrir URL» / «Buscar en el buscador configurado» (normaliza con
+  `state::normalize_input`). Las acciones (`https://jupiter.invalid/palette?...`) se interceptan
+  en `RequestHandler::on_before_browse` y se despachan al hilo UI; pulsar Ctrl+K dentro de la
+  paleta no la duplica.
 - **Zoom por página**: Ctrl+= / Ctrl+- en pasos de 0,5 (20 % aprox.) y Ctrl+0 para volver al 100 %.
 - **Sesión persistente**: las pestañas web abiertas y las fijadas se autoguardan cada 5 s y al cerrar
   en `session.txt`; al arrancar se restauran con las de fondo **dormidas** (solo se carga la activa;
@@ -148,6 +157,7 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
 | 3 pestañas, **2 dormidas** (Memory Saver v2) | **5** | **306 MB** | privada 189 MB; páginas gzip 66–67 B |
 | Arranque, 4 pestañas **todas despiertas** (antes) | 8 | 477 MB | privada 249 MB; 4 renderers |
 | Arranque, 4 pestañas **1 activa + 3 dormidas** | **5** | **278 MB** | privada 149 MB; 1 renderer |
+| Reposo, nueva pestaña — paleta Ctrl+K (Fase 8a) | 5 | 320 MB | privada 217 MB; CPU 0,16 % total (0,02 de un núcleo); GPU 97 MB |
 | YouTube 4K60 AV1 forzado por CDP | 7 | 1295 MB | 0,23–0,25 de un núcleo; AV1 `powerEfficient=true` (HW) |
 
 - YouTube (calidad 4K AV1 + Opus puesta a mano): ~0 frames perdidos de 711, ~0,78 de un núcleo
@@ -239,6 +249,7 @@ jupiter-rs/
 │  ├─ shortcuts.rs         atajos de teclado (mapeo puro + pruebas unitarias)
 │  ├─ autocomplete.rs      lógica de sugerencias de la barra (historial + marcadores)
 │  ├─ page_theme.rs        tokens y CSS base de las páginas internas (look OpenCode/ytm-rs)
+│  ├─ palette.rs           paleta de comandos Ctrl+K (pestañas, acciones, marcadores, historial)
 │  ├─ win_chrome.rs        DWM en Windows: título oscuro, esquinas Win11 y colores del marco
 │  ├─ memory.rs            RAM disponible del sistema y orden LRU para Memory Saver
 │  ├─ settings.rs          página de ajustes Ctrl+, y acciones sobre config.txt
@@ -287,6 +298,11 @@ jupiter-rs/
     `CefStringList` de URLs (a veces primero `/favicon.ico` y luego el `<link rel=icon>`). Se
     descarga con `ureq` en un hilo, se decodifica con `image` y se pinta con `Image::add_bitmap`
     (1.0/2.0) en el `LabelButton` de la pestaña; imagen y texto conviven sin tocar el layout.
+14. **Acciones de la paleta desde páginas `data:`**: los enlaces a
+    `https://jupiter.invalid/palette?...` se interceptan en `RequestHandler::on_before_browse`
+    (devolver 1 cancela la navegación) y se posponen con `post_task(ThreadId::UI)` antes de
+    cerrar/activar pestañas o llamar `frame.load_url`, para no destruir el `Browser` dentro de su
+    propio callback.
 
 ## Qué falta (siguientes fases)
 
@@ -300,7 +316,7 @@ jupiter-rs/
 - **Track experimental Servo/Verso** (o fork Firefox como experimento separado, fuera del shell
   Rust) para comparar evolución.
 - **Completar funciones de usuario**: página de inicio con widgets, perfil persistente,
-  descargas, paleta Ctrl+K, actualizador e instaladores.
+  descargas, actualizador e instaladores.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la
