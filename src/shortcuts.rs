@@ -6,9 +6,9 @@
 //!     nativo (barra de direcciones, botones…).
 //!
 //! Atajos: Ctrl+T (nueva pestaña), Ctrl+W (cerrar pestaña), Ctrl+L (foco en la barra de
-//! direcciones), Ctrl+R / F5 (recargar), Alt+←/→ (atrás/adelante), Ctrl+Tab / Ctrl+Mayús+Tab
-//! (siguiente/anterior pestaña; también Ctrl+Pág.Arriba / Pág.Abajo), Ctrl+F (buscar en
-//! página), Ctrl+, (ajustes) y F11 (pantalla completa).
+//! direcciones), Ctrl+K (paleta de comandos), Ctrl+R / F5 (recargar), Alt+←/→ (atrás/adelante),
+//! Ctrl+Tab / Ctrl+Mayús+Tab (siguiente/anterior pestaña; también Ctrl+Pág.Arriba / Pág.Abajo),
+//! Ctrl+F (buscar en página), Ctrl+, (ajustes) y F11 (pantalla completa).
 
 use cef::KeyEventType;
 
@@ -33,6 +33,7 @@ const VK_B: i32 = 0x42;
 const VK_D: i32 = 0x44;
 const VK_F: i32 = 0x46;
 const VK_H: i32 = 0x48;
+const VK_K: i32 = 0x4B;
 const VK_L: i32 = 0x4C;
 const VK_O: i32 = 0x4F;
 const VK_R: i32 = 0x52;
@@ -66,6 +67,7 @@ pub enum Command {
     ZoomReset,
     Fullscreen,
     Find,
+    Palette,
     Settings,
 }
 
@@ -94,6 +96,7 @@ pub fn command_for(key_code: i32, modifiers: u32) -> Option<Command> {
         VK_O if ctrl && shift && !alt => Some(Command::Bookmarks),
         VK_B if ctrl && shift && !alt => Some(Command::ToggleBookmarksBar),
         VK_F if ctrl && !alt && !shift => Some(Command::Find),
+        VK_K if ctrl && !alt && !shift => Some(Command::Palette),
         VK_OEM_COMMA if ctrl && !alt && !shift => Some(Command::Settings),
         VK_OEM_PLUS | VK_ADD if ctrl && !alt => Some(Command::ZoomIn),
         VK_OEM_MINUS | VK_SUBTRACT if ctrl && !alt => Some(Command::ZoomOut),
@@ -141,6 +144,7 @@ fn run(command: Command) {
         Command::ZoomReset => browser::zoom_active(None),
         Command::Fullscreen => native_ui::toggle_fullscreen(),
         Command::Find => browser::open_find(),
+        Command::Palette => browser::open_palette(),
         Command::Settings => browser::open_settings(),
     }
 }
@@ -212,6 +216,14 @@ mod tests {
         assert_eq!(command_for(VK_OEM_COMMA, MOD_CTRL), Some(Command::Settings));
         assert_eq!(command_for(VK_F, MOD_CTRL | MOD_SHIFT), None);
         assert_eq!(command_for(VK_OEM_COMMA, MOD_SHIFT), None);
+    }
+
+    #[test]
+    fn palette_shortcut() {
+        assert_eq!(command_for(VK_K, MOD_CTRL), Some(Command::Palette));
+        assert_eq!(command_for(VK_K, MOD_CTRL | MOD_SHIFT), None);
+        assert_eq!(command_for(VK_K, MOD_CTRL | MOD_ALT), None);
+        assert_eq!(command_for(VK_K, 0), None);
     }
 
     #[test]

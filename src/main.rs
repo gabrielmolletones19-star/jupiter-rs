@@ -22,6 +22,7 @@ mod icons;
 mod memory;
 mod native_ui;
 mod page_theme;
+mod palette;
 mod settings;
 mod shields;
 mod shields_page;
