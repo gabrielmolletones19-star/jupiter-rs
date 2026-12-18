@@ -1,0 +1,16 @@
+[package]
+name = "egui-shell"
+version = "0.1.0"
+edition = "2024"
+description = "Spike de interfaz egui 0.38 + modern-egui + CEF OSR para Jupiter Rust"
+
+[[bin]]
+name = "egui-shell"
+path = "src/main.rs"
+
+[dependencies]
+cef = { version = "158.1.1", default-features = false }
+eframe = { version = "0.38", default-features = false, features = ["glow", "default_fonts"] }
+modern-egui = "0.3"
+egui-phosphor = { version = "0.15", default-features = false, features = ["regular"] }
+raw-window-handle = "0.6"

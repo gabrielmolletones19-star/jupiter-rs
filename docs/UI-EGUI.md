@@ -76,7 +76,11 @@ Nosotros llevamos Chromium: los ~300 MB base son del motor, no de la barra.
 
 ## Estado
 
-- [x] Cerrar bloque Memory Saver v2 / Fase 6 y commitear (PR a `master`).
-- [ ] Spike `experiments/egui-shell` (eframe 0.38 + CEF OSR + `modern-egui`).
-- [ ] Medir y decidir migración vs CEF Views pulido.
-- [ ] Rediseño visual final + capturas antes/después.
+- [x] Cerrar bloque Memory Saver v2 / Fase 6 y commitear (PR #2 mergeado en `master`, `ce19fc5`).
+- [x] Spike `experiments/egui-shell` (eframe 0.38.1 + CEF OSR software + `modern-egui` 0.3.0): compila, renderiza, input validado, medidas y capturas.
+- [x] Medir y decidir migración vs CEF Views pulido: **no migrar a OSR software** (RAM +41 MiB en reposo; YouTube 4K ~0,84 vs ~0,24 de un núcleo). Mantener CEF Views + pulir páginas internas/barra nativa.
+- [ ] Rediseño visual final en CEF Views (páginas internas al look OpenCode/ytm-rs + pulido de barra) + capturas antes/después finales.
+
+Medidas y capturas del spike:
+[`experiments/egui-shell/README.md`](../experiments/egui-shell/README.md) y sección
+“Spike egui + CEF OSR” en [`docs/BENCHMARK.md`](BENCHMARK.md).

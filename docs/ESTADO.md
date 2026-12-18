@@ -55,16 +55,26 @@ Incluye:
   proceso (clave `[int]` del PID).
 - Detalle en `docs/BENCHMARK.md` (secciones Linux y Windows) y `docs/MAPA.md`.
 
-## Siguiente bloque: rediseño visual / spike egui + CEF OSR
-- Ver **`docs/UI-EGUI.md`**: objetivo look OpenCode/ytm-rs; spike `experiments/egui-shell` (rama
-  `experiments/egui-shell`, sin tocar `master`) con eframe/egui 0.38 + CEF OSR + `modern-egui`
-  0.3; medir RAM/CPU/YouTube 4K antes de migrar; si no convence, CEF Views + pulir páginas
-  internas. Enseñar capturas antes/después a Gabriel al terminar.
+## Spike egui + CEF OSR (rama `experiments/egui-shell`, sin tocar `master`)
+Implementado y validado en `experiments/egui-shell` (eframe/egui 0.38.1 glow + modern-egui 0.3.0 +
+egui-phosphor 0.15 + CEF 158 windowless/OSR software con `on_paint` → textura egui). Capturas en
+`experiments/egui-shell/captures/` (`antes-cef-views.png`, `egui-shell-wikipedia.png`,
+`egui-shell-youtube-4k.png`). Medido en Windows/Victus, release:
+- Reposo: 5 procs / 334 MiB WS / 228 MiB privada / ~0,00 núcleo (CEF Views: 293 / 184 / 0,02).
+- YouTube 4K60 AV1: 8 procs / 1331 MiB WS / **0,84 núcleo** (CEF Views: 7 / 1295 MiB / 0,23–0,25);
+  0 frames perdidos, AV1 HW `powerEfficient=true`. El sobrecoste está en el browser process
+  (13,33 s de los 16,7 s de CPU): copia OSR + textura egui + composición.
+- Entrada validada: clic, rueda, teclado (texto + Enter) y navegación.
+
+**Decisión:** no migrar a OSR software (empeora RAM y triplica CPU en 4K). Mantener CEF Views y
+pulir páginas internas + barra nativa. Detalle en `experiments/egui-shell/README.md`,
+`docs/BENCHMARK.md` y `docs/UI-EGUI.md`.
 
 ## Cómo retomar en una sesión nueva (pegar esto tal cual)
-> Estoy en `C:\Users\SMARTAUT17\Documents\navegador\jupiter-rs` (rama `experiments/egui-shell`
-> si existe; si no, crear desde `master`). Cuenta GitHub personal:
+> Estoy en `C:\Users\SMARTAUT17\Documents\navegador\jupiter-rs` (rama `experiments/egui-shell`;
+> `master` tiene Fase 6 + Memory Saver v2 en `ce19fc5`). Cuenta GitHub personal:
 > `gabrielmolletones19-star` (no preguntar; no tocar `mi-navegador/`; no registrar en SAM Horas).
 > Lee `docs/ESTADO.md`, `docs/UI-EGUI.md`, `CONTRIBUTING.md`, `docs/MAPA.md`,
-> `docs/BENCHMARK.md`, `git status` y `git log -3`. Sigue con el spike egui + CEF OSR con
-> mediciones y capturas; enseña resultados antes de decidir migración.
+> `docs/BENCHMARK.md`, `git status` y `git log -3`. Sigue con el rediseño visual final en CEF
+> Views: páginas internas al look OpenCode/ytm-rs y pulido de la barra nativa, con capturas
+> antes/después.

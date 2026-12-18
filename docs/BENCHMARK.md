@@ -98,3 +98,30 @@ debajo de los ~2,76 del ThinkPad Linux por software y de Firefox (~2,47). Se man
   resuelto por id). Configuración original restaurada al terminar.
 
 Pendiente en Windows: comparativa formal contra Firefox/Chromium/Electron en esta misma máquina.
+
+## Spike egui + CEF OSR (Windows/Victus, 2026-12-18)
+
+Rama `experiments/egui-shell`, sin tocar `master`: `eframe/egui 0.38.1` (glow) + `modern-egui 0.3.0`
++ `egui-phosphor 0.15` + CEF 158 windowless (OSR software con `RenderHandler::on_paint` → textura
+egui, `multi_threaded_message_loop=1`). Ventana 1200×780 DIP a 125 % de escala. Medición con
+`scripts\bench.ps1 -Name egui-shell`:
+
+| Escenario | Procesos | WS | Privada | CPU (% total) | De un núcleo | Notas |
+|---|---:|---:|---:|---:|---:|---|
+| Reposo, página interna simple (15 s) | 5 | 334 MiB | 228 MiB | 0,03 % | ~0,00 | UI event-driven; duerme sin frames |
+| YouTube 4K60 AV1 forzado por CDP (20 s) | 8 | 1331 MiB | 1151 MiB | 6,96 % | **0,84** | 0 frames perdidos en la ventana; `powerEfficient=true` AV1 |
+
+Comparado con CEF Views en el mismo Victus: reposo 5 procs / 293 MiB WS / 184 privada → **+41 MiB
+WS (+14 %) y +44 MiB privada**; YouTube 4K 7 procs / 1295 MiB / 0,23–0,25 núcleo → **+1 proceso,
++36 MiB y ~3,4× CPU**. El coste extra está en el proceso browser (13,33 s de 16,7 s de CPU en la
+ventana): copia BGRA→RGBA en `on_paint`, subida de textura egui y composición/swap. La GPU sigue
+decodificando AV1 por hardware (`mediaCapabilities` `powerEfficient=true`) y el vídeo no pierde
+frames, pero el peaje de OSR software es alto.
+
+Entrada validada: clic (coordenadas DIP correctas), rueda (mueve `scrollY`), teclado (texto +
+Enter en el buscador de Wikipedia) y chips de navegación. Capturas:
+`experiments/egui-shell/captures/` (`antes-cef-views.png`, `egui-shell-wikipedia.png`,
+`egui-shell-youtube-4k.png`).
+
+**Decisión:** no migrar a OSR software; mantener CEF Views y pulir páginas internas + barra
+nativa. Detalle en `experiments/egui-shell/README.md`.
