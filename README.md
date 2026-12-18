@@ -60,9 +60,20 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   contador real global y por dominio desglosado por tipo (scripts, imágenes, XHR, subframes,
   estilos, media, fuentes, otros). El botón **Escudos · N** de la barra abre la página interna
   del sitio actual (`src/shields_page.rs`) con estado, stats, botón para eximir/activar el
-  dominio, gestión de la allowlist y reinicio de contadores. Corregido además el origen de la
-  petición en `ResourceRequestHandler` usando `first_party_for_cookies`/`referrer` para que el
-  bloqueo y las stats funcionen ya en la carga inicial.
+  dominio, gestión de la allowlist, interruptores de **filtros cosméticos**, **scriptlets** y
+  **avisos de cookies**, y reinicio de contadores. Corregido además el origen de la petición en
+  `ResourceRequestHandler` usando `first_party_for_cookies`/`referrer` para que el bloqueo y las
+  stats funcionen ya en la carga inicial.
+  - **Filtros cosméticos**: selectores CSS de las listas (`url_cosmetic_resources`) + canal
+    `__JUPITER_COSMETIC__` para clases/ids genéricos vistos en el DOM (`hidden_class_id_selectors`),
+    inyectados como `<style>` al cargar la página.
+  - **Scriptlets**: catálogo propio de recursos JS (`set/set-constant`, `remove-attr/class`,
+    `cookie-remover`, `no-fetch-if`, `no-xhr-if`, `nowoif`, `noeval`, `nowebrtc`, `aopr/aopw`,
+    `set-local-storage-item`) inyectados antes de los scripts de la página cuando las listas
+    traen reglas `+js(...)`.
+  - **Avisos de cookies**: lista integrada de selectores de CMP/banners habituales (OneTrust,
+    Cookiebot, Didomi, Quantcast, Cookie Law Info, Complianz, etc.) + scriptlet de limpieza que
+    también barre shadow DOM y desbloquea el banner aunque se añada tarde.
 - **Adblock de YouTube** (`src/youtube.rs`): script inyectado al crear el contexto V8 de
   youtube.com (antes de los scripts de la página) que poda `adPlacements`/`playerAds`/`adSlots`
   de `ytInitialPlayerResponse`, `ytInitialData`, `JSON.parse` y `fetch` de `/youtubei/v1/*`, y
@@ -93,7 +104,8 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   - Configuración editable en `<data_dir>/config.txt` (o desde Ajustes, Ctrl+,):
     `memory_saver=1`, `sleep_after_secs=300` (0 = nunca), `min_free_mb=512`, `show_bookmarks_bar=1`,
     `search_engine=google|duckduckgo|bing`, `shields_enabled=1`,
-    `shields_allowlist=dominio1.com,dominio2.com`, `page_theme=aurora|black`. Se relee al arrancar.
+    `shields_allowlist=dominio1.com,dominio2.com`, `cosmetic_filters=1`, `scriptlets=1`,
+    `cookie_notices=1`, `page_theme=aurora|black`. Se relee al arrancar.
   - `<data_dir>` es `%LOCALAPPDATA%\JupiterRust` en Windows y `$XDG_DATA_HOME/JupiterRust`
     (por defecto `~/.local/share/JupiterRust`) en Linux/Unix. Ahí viven `config.txt`,
     `session.txt`, `history.txt`, `bookmarks.txt`, `lists-v2.txt` y `paging/`.
@@ -219,8 +231,8 @@ jupiter-rs/
 │  ├─ settings.rs          página de ajustes Ctrl+, y acciones sobre config.txt
 │  ├─ history.rs           historial en disco y página interna Ctrl+H
 │  ├─ bookmarks.rs         marcadores en disco y página interna Ctrl+Mayús+O
-│  ├─ shields.rs           motor adblock-rust, allowlist, lista integrada, descarga/caché, stats
-│  ├─ shields_page.rs      página interna de Escudos (sitio actual, stats, allowlist, acciones)
+│  ├─ shields.rs           motor adblock-rust, allowlist, stats, cosméticos, scriptlets y cookies
+│  ├─ shields_page.rs      página interna de Escudos (sitio actual, stats, filtros, allowlist)
 │  ├─ youtube.rs           script de bloqueo de anuncios de YouTube
 │  ├─ config.rs            config.txt, sesión, historial, marcadores y páginas gzip a disco
 │  └─ state.rs             AppState, handles de la UI nativa, normalización de URLs
@@ -272,8 +284,6 @@ jupiter-rs/
   Rust) para comparar evolución.
 - **Completar funciones de usuario**: página de inicio con widgets, perfil persistente,
   descargas, favicons, paleta Ctrl+K, actualizador e instaladores.
-- **Fase 7 restante (Escudos)**: avisos/política de cookies, filtros cosméticos y scriptlets;
-  por sitio, allowlist y stats ya están hechos.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

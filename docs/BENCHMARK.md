@@ -147,3 +147,19 @@ Validación en vivo con una página local que carga `ad.doubleclick.net/ad.png` 
 barra pasa a `Escudos · 2`. Al pulsar «Desactivar en este sitio» se añade `127.0.0.1` a
 `shields_allowlist` en `config.txt`, la página muestra «En allowlist» y al recargar el sitio ya
 no bloquea. «Activar en este sitio» lo revierte. Captura: `docs/capturas/despues-escudos.png`.
+
+## Escudos: cosméticos, scriptlets y avisos de cookies — Fase 7b (Windows/Victus, 2026-12-18)
+
+Rama `feat/fase7-escudos-cookies-cosmeticos`. Medición en reposo (1 pestaña nueva, 15 s):
+**5 procesos / 290 MiB WS / 185 MiB privada / 0,03 núcleo** (sin procesos extra ni regresión
+frente a 7a).
+
+Validación en vivo con página local (`http://127.0.0.2:8765/`):
+- `#cookie-banner` queda `display:none` por CSS y el scriptlet de limpieza se ejecuta
+  (`window.__jupiterCookieCleanup > 0`).
+- `#AC_ad` (regla genérica `###AC_ad` de la lista) queda oculto tras el escaneo de clases/ids
+  (`window.__jupCosmeticScan = 1`, `<style id="jup-shields-generic">` con `#AC_ad{...}`).
+- Toggle «Avisos de cookies» desde la página de Escudos: al desactivarlo y recargar,
+  `#cookie-banner` vuelve a `display:block` y `cleanup=0` (los cosméticos siguen activos); al
+  reactivarlo vuelve a ocultarse. Configuración y datos de usuario restaurados.
+- Captura: `docs/capturas/despues-escudos-filtros.png`.

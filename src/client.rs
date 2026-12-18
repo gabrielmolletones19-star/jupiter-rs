@@ -23,11 +23,11 @@ wrap_client! {
     }
     impl Client {
         fn display_handler(&self) -> Option<DisplayHandler> {
-            Some(TabDisplayHandler::new(self.tab_id))
+            Some(TabDisplayHandler::new(self.tab_id, self.shields.clone()))
         }
 
         fn load_handler(&self) -> Option<LoadHandler> {
-            Some(TabLoadHandler::new(self.tab_id))
+            Some(TabLoadHandler::new(self.tab_id, self.shields.clone()))
         }
 
         fn life_span_handler(&self) -> Option<LifeSpanHandler> {
@@ -139,6 +139,7 @@ fn handle_key(event: Option<&KeyEvent>) -> i32 {
 wrap_display_handler! {
     struct TabDisplayHandler {
         tab_id: u32,
+        shields: Arc<Shields>,
     }
     impl DisplayHandler {
         fn on_title_change(&self, _browser: Option<&mut Browser>, title: Option<&CefString>) {
@@ -166,7 +167,7 @@ wrap_display_handler! {
         // si la pestaña está reproduciendo audio/vídeo, para que Memory Saver no la duerma.
         fn on_console_message(
             &self,
-            _browser: Option<&mut Browser>,
+            browser: Option<&mut Browser>,
             _level: LogSeverity,
             message: Option<&CefString>,
             _source: Option<&CefString>,
@@ -177,6 +178,24 @@ wrap_display_handler! {
             if let Some(rest) = text.strip_prefix("__JUPITER_MEDIA__:") {
                 let playing = rest.trim().starts_with('1');
                 crate::browser::update_tab_media(self.tab_id, playing);
+                return 1;
+            }
+            if let Some(rest) = text.strip_prefix("__JUPITER_COSMETIC__:") {
+                if let (Some((classes, ids)), Some(browser)) = (rest.trim().split_once('|'), browser) {
+                    if let Some(frame) = browser.main_frame() {
+                        let url = CefString::from(&frame.url()).to_string();
+                        let css = self.shields.generic_hide_css(&url, classes, ids);
+                        if !css.is_empty() {
+                            let js = crate::shields::build_apply_css_js(
+                                "jup-shields-generic",
+                                &css,
+                            );
+                            let code = CefString::from(js.as_str());
+                            let src = CefString::from("jupiter://shields/generic.js");
+                            frame.execute_java_script(Some(&code), Some(&src), 0);
+                        }
+                    }
+                }
                 return 1;
             }
             0
@@ -203,9 +222,23 @@ wrap_find_handler! {
     }
 }
 
+fn inject_shields_page(shields: &Arc<Shields>, frame: Option<&mut Frame>) {
+    let Some(frame) = frame else { return };
+    if frame.is_main() == 0 {
+        return;
+    }
+    let url = CefString::from(&frame.url()).to_string();
+    if let Some(js) = shields.page_injection(&url) {
+        let code = CefString::from(js.as_str());
+        let src = CefString::from("jupiter://shields/page.js");
+        frame.execute_java_script(Some(&code), Some(&src), 0);
+    }
+}
+
 wrap_load_handler! {
     struct TabLoadHandler {
         tab_id: u32,
+        shields: Arc<Shields>,
     }
     impl LoadHandler {
         fn on_loading_state_change(
@@ -216,6 +249,26 @@ wrap_load_handler! {
             _can_go_forward: i32,
         ) {
             set_tab_loading(self.tab_id, is_loading != 0);
+        }
+
+        // Inyección temprana (cosméticos + scriptlets + avisos de cookies) y refuerzo al
+        // terminar la carga por si on_load_start corre en el contexto anterior.
+        fn on_load_start(
+            &self,
+            _browser: Option<&mut Browser>,
+            frame: Option<&mut Frame>,
+            _transition_type: TransitionType,
+        ) {
+            inject_shields_page(&self.shields, frame);
+        }
+
+        fn on_load_end(
+            &self,
+            _browser: Option<&mut Browser>,
+            frame: Option<&mut Frame>,
+            _http_status_code: i32,
+        ) {
+            inject_shields_page(&self.shields, frame);
         }
     }
 }

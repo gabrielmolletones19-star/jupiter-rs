@@ -707,6 +707,7 @@ name = "jupiter-rs"
 version = "0.1.0"
 dependencies = [
  "adblock",
+ "base64",
  "cef",
  "flate2",
  "ureq",
