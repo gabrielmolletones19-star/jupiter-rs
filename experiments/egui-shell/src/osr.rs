@@ -55,18 +55,21 @@ fn request_repaint(shared: &Shared) {
 }
 
 /// HWND de la ventana eframe (padre para diálogos/monitor de CEF OSR).
+#[cfg(target_os = "windows")]
 pub fn parent_handle(cc: &eframe::CreationContext<'_>) -> cef::sys::cef_window_handle_t {
     use raw_window_handle::{HasWindowHandle, RawWindowHandle};
     let Ok(handle) = cc.window_handle() else {
         return cef::sys::HWND(std::ptr::null_mut());
     };
     match handle.as_raw() {
-        #[cfg(target_os = "windows")]
-        RawWindowHandle::Win32(h) => {
-            cef::sys::HWND(h.hwnd.get() as *mut cef::sys::HWND__)
-        }
+        RawWindowHandle::Win32(h) => cef::sys::HWND(h.hwnd.get() as *mut cef::sys::HWND__),
         _ => cef::sys::HWND(std::ptr::null_mut()),
     }
+}
+
+#[cfg(not(target_os = "windows"))]
+pub fn parent_handle(_cc: &eframe::CreationContext<'_>) -> cef::sys::cef_window_handle_t {
+    0
 }
 
 wrap_render_handler! {
