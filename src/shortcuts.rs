@@ -28,6 +28,7 @@ const VK_PAGEDOWN: i32 = 0x22;
 const VK_LEFT: i32 = 0x25;
 const VK_RIGHT: i32 = 0x27;
 const VK_0: i32 = 0x30;
+const VK_B: i32 = 0x42;
 const VK_D: i32 = 0x44;
 const VK_H: i32 = 0x48;
 const VK_L: i32 = 0x4C;
@@ -56,6 +57,7 @@ pub enum Command {
     History,
     ToggleBookmark,
     Bookmarks,
+    ToggleBookmarksBar,
     ZoomIn,
     ZoomOut,
     ZoomReset,
@@ -85,6 +87,7 @@ pub fn command_for(key_code: i32, modifiers: u32) -> Option<Command> {
         VK_H if ctrl && !alt && !shift => Some(Command::History),
         VK_D if ctrl && !alt && !shift => Some(Command::ToggleBookmark),
         VK_O if ctrl && shift && !alt => Some(Command::Bookmarks),
+        VK_B if ctrl && shift && !alt => Some(Command::ToggleBookmarksBar),
         VK_OEM_PLUS | VK_ADD if ctrl && !alt => Some(Command::ZoomIn),
         VK_OEM_MINUS | VK_SUBTRACT if ctrl && !alt => Some(Command::ZoomOut),
         VK_0 if ctrl && !alt => Some(Command::ZoomReset),
@@ -125,6 +128,7 @@ fn run(command: Command) {
         Command::History => browser::open_history(),
         Command::ToggleBookmark => browser::toggle_bookmark_active(),
         Command::Bookmarks => browser::open_bookmarks(),
+        Command::ToggleBookmarksBar => browser::toggle_bookmarks_bar(),
         Command::ZoomIn => browser::zoom_active(Some(0.5)),
         Command::ZoomOut => browser::zoom_active(Some(-0.5)),
         Command::ZoomReset => browser::zoom_active(None),
@@ -147,6 +151,10 @@ mod tests {
         assert_eq!(
             command_for(VK_O, MOD_CTRL | MOD_SHIFT),
             Some(Command::Bookmarks)
+        );
+        assert_eq!(
+            command_for(VK_B, MOD_CTRL | MOD_SHIFT),
+            Some(Command::ToggleBookmarksBar)
         );
     }
 
@@ -197,6 +205,7 @@ mod tests {
         assert_eq!(command_for(VK_W, MOD_ALT), None);
         assert_eq!(command_for(VK_D, MOD_CTRL | MOD_SHIFT), None);
         assert_eq!(command_for(VK_O, MOD_CTRL), None);
+        assert_eq!(command_for(VK_B, MOD_CTRL), None);
     }
 
     #[test]

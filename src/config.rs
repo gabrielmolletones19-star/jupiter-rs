@@ -3,6 +3,7 @@
 //! Archivo de configuración: `%LOCALAPPDATA%\JupiterRust\config.txt` (clave=valor):
 //!   memory_saver=1        activa dormir pestañas inactivas
 //!   sleep_after_secs=300  segundos de inactividad antes de dormir (0 = nunca)
+//!   show_bookmarks_bar=1  muestra la barra de marcadores (Ctrl+Mayús+B la alterna)
 //!
 //! Sesión entre arranques: `%LOCALAPPDATA%\JupiterRust\session.txt`
 //! (índice activo + URLs de las pestañas y si estaban fijadas).
@@ -16,6 +17,7 @@ use std::path::PathBuf;
 pub struct Config {
     pub memory_saver: bool,
     pub sleep_after_secs: u64,
+    pub show_bookmarks_bar: bool,
 }
 
 impl Default for Config {
@@ -23,8 +25,16 @@ impl Default for Config {
         Self {
             memory_saver: true,
             sleep_after_secs: 300,
+            show_bookmarks_bar: true,
         }
     }
+}
+
+fn parse_bool(v: &str) -> bool {
+    matches!(
+        v.trim().to_ascii_lowercase().as_str(),
+        "1" | "true" | "on" | "si" | "sí" | "yes"
+    )
 }
 
 /// Carpeta de datos de usuario:
@@ -70,8 +80,10 @@ pub fn load() -> Config {
             "# Jupiter Rust - configuracion\n\
              # memory_saver=1 activa el ahorro de RAM (dormir pestanas inactivas)\n\
              # sleep_after_secs: segundos de inactividad antes de dormir (0 = nunca)\n\
+             # show_bookmarks_bar=1 muestra la barra de marcadores (Ctrl+Mayus+B)\n\
              memory_saver=1\n\
-             sleep_after_secs=300\n",
+             sleep_after_secs=300\n\
+             show_bookmarks_bar=1\n",
         );
         return cfg;
     }
@@ -86,22 +98,35 @@ pub fn load() -> Config {
             };
             let (k, v) = (k.trim(), v.trim());
             match k {
-                "memory_saver" => {
-                    cfg.memory_saver = matches!(
-                        v.to_ascii_lowercase().as_str(),
-                        "1" | "true" | "on" | "si" | "sí" | "yes"
-                    );
-                }
+                "memory_saver" => cfg.memory_saver = parse_bool(v),
                 "sleep_after_secs" => {
                     if let Ok(n) = v.parse::<u64>() {
                         cfg.sleep_after_secs = n;
                     }
                 }
+                "show_bookmarks_bar" => cfg.show_bookmarks_bar = parse_bool(v),
                 _ => {}
             }
         }
     }
     cfg
+}
+
+/// Escribe la configuración completa (se llama al alternar opciones desde la UI).
+pub fn save(cfg: &Config) -> std::io::Result<()> {
+    let dir = data_dir();
+    std::fs::create_dir_all(&dir)?;
+    let text = format!(
+        "# Jupiter Rust - configuracion\n\
+         # memory_saver=1 activa el ahorro de RAM (dormir pestanas inactivas)\n\
+         # sleep_after_secs: segundos de inactividad antes de dormir (0 = nunca)\n\
+         # show_bookmarks_bar=1 muestra la barra de marcadores (Ctrl+Mayus+B)\n\
+         memory_saver={}\n\
+         sleep_after_secs={}\n\
+         show_bookmarks_bar={}\n",
+        cfg.memory_saver as u8, cfg.sleep_after_secs, cfg.show_bookmarks_bar as u8
+    );
+    std::fs::write(dir.join("config.txt"), text)
 }
 
 pub fn page_file(tab_id: u32) -> PathBuf {
@@ -270,6 +295,15 @@ mod tests {
     fn invalid_urls_and_empty_sessions_are_discarded() {
         let text = "active=0\ntab=0\tjavascript:alert(1)\ntab=0\tdata:text/html,x\n";
         assert_eq!(parse_session(text), None);
+    }
+
+    #[test]
+    fn parses_boolean_values() {
+        assert!(parse_bool("1"));
+        assert!(parse_bool("true"));
+        assert!(parse_bool("Sí"));
+        assert!(!parse_bool("0"));
+        assert!(!parse_bool("off"));
     }
 
     #[test]

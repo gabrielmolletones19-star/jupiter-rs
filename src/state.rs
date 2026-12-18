@@ -104,6 +104,8 @@ pub struct Tab {
 pub struct NativeUi {
     pub tabstrip: Panel,
     pub toolbar: Panel,
+    pub bookmarks_bar: Panel,
+    pub bookmark_bar_buttons: Vec<LabelButton>,
     pub address: Textfield,
     pub bookmark_btn: LabelButton,
     pub back_btn: LabelButton,

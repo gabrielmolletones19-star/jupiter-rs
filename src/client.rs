@@ -346,6 +346,12 @@ wrap_window_delegate! {
                 height: 860,
             }
         }
+
+        fn on_theme_changed(&self, view: Option<&mut View>) {
+            if let Some(view) = view {
+                view.set_background_color(crate::native_ui::window_background());
+            }
+        }
     }
     impl PanelDelegate {}
     impl WindowDelegate {

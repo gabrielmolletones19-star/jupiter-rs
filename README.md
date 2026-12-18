@@ -19,13 +19,16 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   barra de direcciones (Escape restaura la URL y Enter devuelve el foco a la página), Ctrl+R / F5
   recargar, Ctrl+Tab / Ctrl+Mayús+Tab (y Ctrl+Pág.Arriba/Abajo) cambiar de pestaña, Alt+←/→
   atrás/adelante, Ctrl+H historial, Ctrl+D marcador, Ctrl+Mayús+O página de marcadores,
-  Ctrl+= / Ctrl+- / Ctrl+0 zoom y F11 pantalla completa. Se capturan antes del renderer
-  (`on_pre_key_event`) para que funcionen aunque el foco esté en un campo de texto.
+  Ctrl+Mayús+B mostrar/ocultar la barra de marcadores, Ctrl+= / Ctrl+- / Ctrl+0 zoom y F11
+  pantalla completa. Se capturan antes del renderer (`on_pre_key_event`) para que funcionen
+  aunque el foco esté en un campo de texto.
 - **Página de nueva pestaña, historial y marcadores** (`src/history.rs`, `src/bookmarks.rs`):
   páginas internas HTML autocontenidas (sin red ni servidor): nueva pestaña oscura con buscador y
   accesos rápidos, historial (`Ctrl+H`) y marcadores (`Ctrl+Mayús+O`), con búsqueda instantánea.
   El historial persiste en `history.txt` (últimas 500 visitas) y los marcadores en `bookmarks.txt`.
-  La estrella de la barra (o Ctrl+D) añade/quita el marcador de la pestaña activa.
+  La estrella de la barra (o Ctrl+D) añade/quita el marcador de la pestaña activa; los marcadores
+  aparecen como chips clicables en la **barra de marcadores nativa** (Ctrl+Mayús+B la alterna y la
+  preferencia se guarda en `config.txt`).
 - **Zoom por página**: Ctrl+= / Ctrl+- en pasos de 0,5 (20 % aprox.) y Ctrl+0 para volver al 100 %.
 - **Sesión persistente**: las pestañas web abiertas y las fijadas se autoguardan cada 5 s y al cerrar
   en `session.txt`; al arrancar se restauran (las páginas internas no se guardan; pendiente
@@ -55,7 +58,8 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   - Botones de estrella (Fijar / Fijada) y luna (Dormir): el usuario elige qué pestaña no se duerme
     nunca o duerme la activa al momento. Si se duerme la activa, pasa a otra despierta.
   - Configuración editable en `<data_dir>/config.txt`:
-    `memory_saver=1`, `sleep_after_secs=300` (0 = nunca). Se relee al arrancar.
+    `memory_saver=1`, `sleep_after_secs=300` (0 = nunca), `show_bookmarks_bar=1`
+    (Ctrl+Mayús+B lo alterna). Se relee al arrancar.
   - `<data_dir>` es `%LOCALAPPDATA%\JupiterRust` en Windows y `$XDG_DATA_HOME/JupiterRust`
     (por defecto `~/.local/share/JupiterRust`) en Linux/Unix. Ahí viven `config.txt`,
     `session.txt`, `history.txt`, `bookmarks.txt`, `lists-v2.txt` y `paging/`.
@@ -204,6 +208,9 @@ jupiter-rs/
    (renombrada en Chromium 131); `VaapiVideoDecodeLinuxGL` ya no existe en `libcef.so`. Aun con el
    flag nuevo, en Intel HD 520 Skylake `vainfo` no expone VP9/AV1 y el CEF oficial no trae H264;
    YouTube va por software (`docs/BENCHMARK.md`).
+12. **Fondos oscuros en CEF Views**: `View::set_background_color` se resetea solo con
+   `ViewDelegate::on_theme_changed`. Reaplicar el color en ese callback (paneles, ventana y
+   botones); si no, el tema claro pinta fondo blanco bajo iconos/textos claros.
 
 ## Qué falta (siguientes fases)
 

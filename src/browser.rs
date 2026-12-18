@@ -602,7 +602,18 @@ pub fn toggle_bookmark_active() {
     if let Some((url, title)) = info {
         crate::bookmarks::toggle(&url, &title);
     }
-    native_ui::refresh_chrome();
+    native_ui::refresh_all();
+}
+
+/// Muestra u oculta la barra de marcadores (Ctrl+Mayús+B) y guarda la preferencia.
+pub fn toggle_bookmarks_bar() {
+    let cfg = {
+        let mut st = state().lock().unwrap();
+        st.config.show_bookmarks_bar = !st.config.show_bookmarks_bar;
+        st.config.clone()
+    };
+    let _ = config::save(&cfg);
+    native_ui::refresh_bookmarks_bar();
 }
 
 /// Ajusta el zoom de la página activa: `Some(paso)` acerca/aleja, `None` restablece al 100 %.

@@ -13,7 +13,7 @@ Leyenda: ✅ hecho y probado · 🟡 en curso / parcial · ⬜ pendiente · 🔒
 | 3. Todo a Rust (interfaz nativa) | Fuera React, fuera HTTP local, fuera Message Router: widgets nativos CEF Views (`native_ui.rs`): pestañas, barra, dirección, botones. | **5 procesos / ~302–322 MB** (1 pestaña) |
 | 4. Memory Saver + paginación | Dormir pestañas inactivas: página a disco (`paging/tab-<id>.page`), se destruye el renderer; clic despierta; `config.txt` (`memory_saver`, `sleep_after_secs`); botones `★ Fijar` / `Dormir`; marcas `● ○ ◌ ★`; **historial atrás/adelante propio que sobrevive a dormir**. | 3 pestañas: 7 procs/~421 MB → 2 dormidas: **5 procs/~339 MB** |
 | 5. Experiencia | Iconos vectoriales conectados en la barra (`icons.rs`), página de nueva pestaña oscura con buscador/accesos, atajos globales (`src/shortcuts.rs`: Ctrl+T/W/L/R/H, Alt+←/→, Ctrl+Tab, F5, F11), foco/Escape en la barra, menú contextual estándar de CEF y cierre de pestaña sin fugar renderer (`do_close=1`). | ✅ Sin renderer fijo; Ctrl+W destruye el proceso (Xvfb: 2→1 páginas, 7→6 procesos) |
-| 6. Datos y sesión (inicio) | `config.rs` + `history.rs` + `bookmarks.rs`: `session.txt` (autoguardado cada 5 s y al cerrar; restaura pestañas web y fijadas), `history.txt` + página del historial (`Ctrl+H`), `bookmarks.txt` + página (`Ctrl+Mayús+O`) + estrella/Ctrl+D, zoom Ctrl+= / Ctrl+- / Ctrl+0 y `data_dir` por SO (`%LOCALAPPDATA%` / `~/.local/share`). Faltan store de ajustes, barra nativa de marcadores y página de ajustes. | 🟡 Sesión, historial, marcadores y zoom probados en Xvfb; 22 pruebas unitarias |
+| 6. Datos y sesión (inicio) | `config.rs` + `history.rs` + `bookmarks.rs`: `session.txt` (autoguardado cada 5 s y al cerrar; restaura pestañas web y fijadas), `history.txt` + página (`Ctrl+H`), `bookmarks.txt` + página (`Ctrl+Mayús+O`) + estrella/Ctrl+D + **barra de marcadores nativa** (chips clicables, Ctrl+Mayús+B, `show_bookmarks_bar`), zoom Ctrl+= / Ctrl+- / Ctrl+0, temas oscuros corregidos (`on_theme_changed`) y `data_dir` por SO. Faltan store de ajustes y página de ajustes. | 🟡 Sesión, historial, marcadores, barra y zoom probados en Xvfb; 23 pruebas unitarias |
 
 Fases 2–5 completadas; Fase 6 iniciada. Todo en GitHub (`master`), con la integración pendiente vía PR.
 
@@ -24,7 +24,7 @@ Mapeo directo de los módulos actuales de Jupiter → destino en `jupiter-rs`:
 | Jupiter Electron (TS/React) | Qué hace | Destino Rust | Estado |
 |---|---|---|---|
 | `src/main/index.ts` | Ventana, pestañas, atajos | `browser.rs`, `client.rs`, `shortcuts.rs` | ✅ ventana, pestañas y atajos |
-| `src/main/store.ts` | Ajustes/sesión/fondos/marcadores en disco | `config.rs` + `bookmarks.rs` + nuevo `store.rs` | 🟡 `config.txt`, `session.txt` y `bookmarks.txt` hechos; faltan ajustes/fondos y barra nativa |
+| `src/main/store.ts` | Ajustes/sesión/fondos/marcadores en disco | `config.rs` + `bookmarks.rs` + nuevo `store.rs` | 🟡 `config.txt`, `session.txt`, `bookmarks.txt` y barra nativa hechos; faltan ajustes/fondos y página de ajustes |
 | `src/main/history.ts` | Historial + sugerencias | `history.rs` | 🟡 historial en disco + página `Ctrl+H`; faltan sugerencias en dirección |
 | `src/main/adblock.ts` (Ghostery) | Escudos: listas, allowlist, cookies, stats | `shields.rs` (`adblock-rust`) | 🟡 red + YouTube ok; faltan allowlist/cookies/stats |
 | `src/main/extensions.ts` | Extensiones Chrome descomprimidas | CEF `RequestContext::LoadExtension` | 🔒 API eliminada en Chromium M128; CEF 158 no trae LoadExtension ni CefExtensionHandler (tampoco Chrome Web Store) |
@@ -60,7 +60,7 @@ Mapeo directo de los módulos actuales de Jupiter → destino en `jupiter-rs`:
 ## 5. Qué falta de funcionalidad para "usuario promedio" (orden propuesto)
 
 1. ✅ **Fase 5 completada**: iconos, atajos (Ctrl+T/W/L/R/H, Alt+←/→, F5, Ctrl+Tab, F11), nueva pestaña, foco de dirección y menú contextual estándar de CEF.
-2. 🟡 **Fase 6 (iniciada)**: hechos historial (`Ctrl+H`), sesión persistente, marcadores (estrella/Ctrl+D + página `Ctrl+Mayús+O`; falta barra nativa), zoom y atajos; faltan store de ajustes, autocompletado en dirección, búsqueda en página y página de ajustes (tema, búsqueda, Escudos, Memory Saver).
+2. 🟡 **Fase 6 (iniciada)**: hechos historial (`Ctrl+H`), sesión persistente, marcadores (estrella/Ctrl+D + página `Ctrl+Mayús+O` + barra nativa con chips y Ctrl+Mayús+B), zoom y atajos; faltan store de ajustes, autocompletado en dirección, búsqueda en página y página de ajustes (tema, búsqueda, Escudos, Memory Saver).
 3. **Fase 7**: Escudos completos (por sitio, allowlist, avisos cookies, cosméticos/scriptlets, stats).
 4. **Fase 8**: lo diferencial de Jupiter: paleta Ctrl+K, página de inicio con widgets (reloj, clima, Pomodoro, sonidos, accesos, fondos), temas/acento/Mica, juegos offline, updater/instaladores. (Extensiones Chrome: 🔒 no posibles en CEF 158.)
 
