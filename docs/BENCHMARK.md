@@ -25,8 +25,7 @@ Métricas:
 | YouTube 1080p60 VP9 (AV1 bloqueado) | 8 | 1146 MiB | 123,6 % | misma prueba en display real |
 
 Vídeo usado: Big Buck Bunny 60fps 4K (`https://www.youtube.com/watch?v=aqz-KE-bpKQ`).
-Navegación/calidades controladas por CDP (`JUPITER_CDP_PORT=9222`, actualmente apagado por
-defecto), sin teclado sobre el escritorio.
+Navegación/calidades controladas por CDP (`JUPITER_CDP_PORT`), sin teclado sobre el escritorio.
 
 ## ¿Decodifica por hardware?
 
@@ -216,28 +215,41 @@ marcadores e historial de prueba; teclado real con `keybd_event` y CDP):
 - Capturas: `docs/capturas/despues-paleta-ctrl-k.png` (paleta vacía) y
   `docs/capturas/despues-paleta-filtro.png` (filtro «ajustes» con selección de teclado).
 
-## DevTools integrado y CDP opt-in — rama `feat/devtools-gabriel-linux` (Linux/Xvfb, 2026-12-19)
+## Inicio con widgets, acento y fondos — Fase 8a, entrega 2 (Linux/Xvfb, 2026-12-19)
 
-Base `master` = `1643179`. Medición en Xvfb aislado (1280×860, `HOME` y `XDG_*` temporales,
-release). Mismo método PSS/CPU que la sección Linux; el CPU de Xvfb no es comparable con display
-real.
+Rama `feat/fase8a-widgets-temas-gabriel-linux` (base `master` = `1643179`). Medición con
+**Xvfb aislado** (1280×900, sin escritorio real), `HOME`/`XDG_DATA_HOME` temporales, binarios
+**release** y el mismo método que la sección Linux: PSS/RSS de `/proc/<pid>/smaps_rollup` y delta
+de ticks de `/proc/<pid>/stat` en ventana de 10 s. Al ser compositing por software, el CPU
+absoluto no es comparable con la tabla de display real; sirve para comparar antes/después en
+igualdad de condiciones. Ambos binarios se midieron con ventana de 16 s y otra a los 34 s: en las
+dos versiones aparece un 7.º proceso transitorio (service worker/arranque) que desaparece solo;
+el estado estable son **6 procesos**.
 
-| Estado (reposo, nueva pestaña, ventana 10 s) | Procesos | PSS | Privada | CPU (1 núcleo) |
-|---|---:|---:|---:|---:|
-| DevTools cerrado (inicio) | 6 | 439,5 MiB | 314,1 MiB | 4,0 % |
-| DevTools abierto | 7 | 625,4 MiB | 456,4 MiB | 1,4 % |
-| DevTools cerrado tras usarlo | 6 | 504,1 MiB | 375,1 MiB | 3,2 % |
+| Versión (reposo, nueva pestaña, 34 s) | Procesos | PSS | Privada | CPU (1 núcleo) | Renderer |
+|---|---:|---:|---:|---:|---:|
+| `master` `1643179` (antes) | 6 | 434,5 MiB | 313,9 MiB | 3,70 % | 3,20 % |
+| Widgets + acento/fondos (después) | 6 | 457,2 MiB | 333,3 MiB | 3,00 % | 2,50 % |
 
-- DevTools es la ventana propia de CEF (`ShowDevTools`): mientras está abierta suma **1 proceso
-  renderer** y ~186 MiB PSS en esta medición; al cerrarla vuelve a 6 procesos (el frontend deja
-  caché y no se fuerza GC). El uso normal no lo abre, así que el coste en reposo no cambia.
-- Verificación funcional con `xdotool` solo dentro de Xvfb: `F12` abre/cierra; `Ctrl+Mayús+I`
-  abre/cierra (también con el foco en DevTools); `Ctrl+Mayús+J` abre y no anida; clic derecho →
-  `End` + `Enter` (Inspeccionar elemento) abre DevTools con `&panel=elements`; la app sigue viva
-  en todos los casos. Sin `JUPITER_CDP_PORT`, los puertos 9222 y 9342 están cerrados y DevTools
-  integrado sigue funcionando.
-- Bug de CEF documentado (README fallo #15): con `LifeSpanHandler` propio en una pestaña
-  `CefBrowserView`, `ShowDevTools` crashea en `NotifyBrowserCreated` salvo que
-  `on_before_dev_tools_popup` marque `use_default_window = true` y se pase un `CefClient` no nulo.
-- Capturas: `docs/capturas/despues-devtools.png` (Elements/Styles sobre la nueva pestaña) y
-  `docs/capturas/despues-menu-inspeccionar.png` (menú contextual con «Inspeccionar elemento»).
+- Δ después: **+22,7 MiB PSS / +19,4 MiB privada**, mismo número de procesos (el DOM/CSS de los
+  widgets vive en el renderer existente; ~+8 MiB renderer, +4 navegador, +9 red variable).
+  CPU sin subida medible (3,0 % vs 3,7 %, dentro de la variación de Xvfb). A los 16 s: 7 procs /
+  465,1 MiB PSS / 3,00 % en la nueva frente a 7 procs / 442,7 MiB PSS / 3,10 % del baseline.
+- **Reloj y CPU**: el primer prototipo actualizaba segundos cada segundo y gastaba **6,3 %** de un
+  núcleo en Xvfb (renderer 5,6 %; `contain`/`will-change` solo bajaba a 5,5 %) por repintar la
+  página cada segundo. Se cambió a minutos alineados al minuto (coste ~0 en reposo) con segundos
+  opcionales al hacer clic: 3,0 % y 6,3 % medidos con el mismo perfil.
+- Validación en vivo por CDP (Xvfb aislado): reloj `15:05` → clic → `15:05:56` → `15:05:57` →
+  clic → `15:05`; Pomodoro 25:00 → modo corto 05:00 → iniciar 04:59 → pausar/reanudar → reset;
+  sonidos lluvia/ruido marrón/oleaje/viento alternan, volumen 55→80 % (label y ganancia) y
+  detener los apaga (`AudioContext` creado y sin errores; en Xvfb queda `suspended` por no haber
+  salida de audio); selector de fondo océano escribe `page_theme=ocean` en `config.txt`;
+  Ajustes cambia acento azul (`--accent:#3f8cff`), fondo negro OLED
+  (`--bg:#050608`, glows transparentes), atardecer (`--bg:#17100e`) y `mica=1`; «Restablecer»
+  vuelve a `accent=violet`, `page_theme=aurora`, `mica=0` y la nueva pestaña lo refleja.
+- **Pendiente de validar**: salida de audio real (Xvfb no tiene dispositivo; el grafo Web Audio se
+  crea sin errores) y Mica en Windows/Victus (código DWM `cfg(windows)` compilado en esta rama
+  Linux no se ejecuta aquí).
+- Capturas: `docs/capturas/despues-inicio-widgets.png` (inicio con widgets),
+  `docs/capturas/despues-inicio-acento.png` (fondo atardecer + acento azul) y
+  `docs/capturas/despues-ajustes-apariencia.png` (tarjeta Apariencia de Ajustes).

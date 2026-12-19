@@ -505,6 +505,14 @@ wrap_request_handler! {
                 crate::browser::dispatch_palette_action(tab_id, action);
                 return 1;
             }
+            if crate::newtab::handle_action(&url) {
+                if let Some(frame) = frame {
+                    let next = crate::newtab::page_url();
+                    let c = CefString::from(next.as_str());
+                    frame.load_url(Some(&c));
+                }
+                return 1;
+            }
             if crate::settings::handle_action(&url) {
                 if let Some(frame) = frame {
                     let next = crate::settings::page_url();
