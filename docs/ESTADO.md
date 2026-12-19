@@ -5,11 +5,11 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
-- `master` = merge del PR #13 (**Descargas nativas**) sobre el PR #12 (**Memory Saver v3**) +
-  documentación consolidada; incluye los PRs #8–#13 (base anterior: PR #7 `Ctrl+K`).
-  **73 pruebas unitarias OK** y release Linux sin warnings. **No se ha compilado/probado
-  todavía en Windows/MSVC** (Mica, audio real, atajos DevTools, descargas y estimación de RAM en
-  Windows quedan pendientes de Victus).
+- `master` = PR #14 (plan de ejecución, `f09f6aa`) sobre el PR #13 (**Descargas nativas**,
+  `6da3137`) y el PR #12 (**Memory Saver v3**); incluye los PRs #8–#14 (base anterior: PR #7
+  `Ctrl+K`). **73 pruebas unitarias OK** y release Linux sin warnings. **No se ha
+  compilado/probado todavía en Windows/MSVC** (Mica, audio real, atajos DevTools, descargas y
+  estimación de RAM en Windows quedan pendientes de Victus).
 - **Plan vigente**: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md) (mapa completo de avances,
   pendientes, ramas/worktrees, protocolo de medición y recuperación de contexto) y
   [`docs/PLAN-RAMAS.md`](PLAN-RAMAS.md) (reglas, main CEF + WebView2 Windows + laboratorio
@@ -33,6 +33,8 @@
   pausar/cambiar/ocultar. Linux/Xvfb: 6 procs; 2048 idle 0,6 % CPU. Capturas
   `despues-juegos-2048.png`, `despues-juegos-serpiente.png`.
 - **#11 — Plan de ramas y laboratorio** (`docs/PLAN-RAMAS.md`, MAPA/ESTADO/README).
+- **#14 — Plan de ejecución persistente** (`docs/PLAN-EJECUCION.md`): mapa de avances,
+  pendientes, worktrees, medición, bitácora y recuperación de contexto.
 - **#12 — Memory Saver v3** (`page_state.rs`, `config.rs`, `browser.rs`, `memory.rs`,
   `native_ui.rs`, `settings.rs`): `sleep_never` por sitio (Ajustes con chips/formulario), archivo
   único `paging.bin` gzip (lee formato antiguo), snapshot de formularios/scroll (sin

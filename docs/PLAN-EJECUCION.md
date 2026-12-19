@@ -9,8 +9,9 @@
 ## 1. Cómo retomar en 60 segundos
 
 - Repo principal: `/home/gabriel/Descargas/mi-navegador/jupiter-rs`.
-- `master` = `6da3137` (merge del PR #13, **Descargas nativas**), limpio y subido.
-  Incluye PRs #8–#13; **73 tests OK** en Linux; release sin warnings.
+- `master` = `f09f6aa` (PR #14, este plan) sobre `6da3137` (merge del PR #13,
+  **Descargas nativas**), limpio y subido. Incluye PRs #8–#14; **73 tests OK** en Linux;
+  release sin warnings.
 - **No tocar** `mi-navegador/`, `Documentos/jupiter`, ventanas reales del escritorio ni
   OpenCode. Pruebas de UI solo en Xvfb aislado (`xdotool`/CDP) o contra Jupiter.
 - Toolchain:
@@ -281,7 +282,8 @@ SO/entornos distintos como si fueran el mismo benchmark.
 
 - Mergeado PR #13 (Descargas nativas) en `master` (`6da3137`); 73 tests OK; release Linux
   sin warnings; benchmark y captura `despues-descargas.png` documentados.
-- Creado este plan de ejecución para conservar el mapa completo entre sesiones.
+- Mergeado PR #14 (`f09f6aa`): creado este plan de ejecución y enlaces en
+  ESTADO/PLAN-RAMAS/MAPA/README/CONTRIBUTING para conservar el mapa entre sesiones.
 - Lanzados en paralelo dos subagentes (modelo `opencode-go/deepseek-v4.1-flash#max`):
   - **EngineBackend** (`/tmp/opencode/wt-engine`, rama
     `feat/engine-backend-gabriel-linux`): primer slice conservador de `src/engine.rs` +
