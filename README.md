@@ -306,6 +306,9 @@ jupiter-rs/
 
 ## Qué falta (siguientes fases)
 
+- **Plan de ramas y laboratorio**: ver **[`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md)**. Main:
+  Memory Saver v3, ajustes CEF medidos y WebView2 Windows; laboratorio paralelo:
+  `experiments/servo-shell` (Servo, sin merge hasta pasar benchmarks/matriz).
 - **Memory Saver v3**: política por sitio en config, archivo único de paginación, indicador de
   RAM liberada y serializar formularios al dormir. Audio-aware, LRU y gzip ya están.
 - **Rediseño visual**: CEF Views pulido al look OpenCode/ytm-rs (barra nativa, páginas internas
