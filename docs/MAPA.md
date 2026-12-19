@@ -86,7 +86,8 @@ Mapeo directo de los módulos actuales de Jupiter → destino en `jupiter-rs`:
 ## 6. Plan de trabajo: main CEF, WebView2 y laboratorio Servo
 
 El plan completo (ramas activas, orden de merge, hitos del laboratorio, puertas de medición
-y protocolo) vive en **[docs/PLAN-RAMAS.md](PLAN-RAMAS.md)**. Resumen:
+y protocolo) vive en **[docs/PLAN-RAMAS.md](PLAN-RAMAS.md)**; el estado operativo, bitácora y
+checklist de recuperación están en **[docs/PLAN-EJECUCION.md](PLAN-EJECUCION.md)**. Resumen:
 
 - **Main (`master`, CEF)**: features y reducción de recursos ya validables en Linux/Windows.
   Integrados #8–#13: widgets/temas/Mica, DevTools/CDP opt-in, juegos offline, **Memory Saver v3**

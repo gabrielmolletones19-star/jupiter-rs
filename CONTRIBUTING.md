@@ -25,7 +25,7 @@ se pregunta primero al dueño del área; si no está disponible, se abre un issu
 | Build Windows (MSVC + CMake + Ninja) | `scripts/build.cmd` | Gabriel | Gabriel |
 | Build Linux, VA-API, medición CPU/GPU en Linux | `scripts/build.sh`, flags Linux en `src/app.rs` | **Yeison** (usuario GitHub pendiente) | Yeison |
 | Funciones por asignar (extensiones, updater, historial/marcadores, ajustes…) | según fase en `docs/MAPA.md` | por definir | Gabriel por ahora |
-| Documentación y roadmap | `docs/MAPA.md`, `README.md`, `CONTRIBUTING.md` | Gabriel (todos proponen con PR) | Gabriel |
+| Documentación y roadmap | `docs/MAPA.md`, `docs/PLAN-EJECUCION.md`, `docs/PLAN-RAMAS.md`, `README.md`, `CONTRIBUTING.md` | Gabriel (todos proponen con PR) | Gabriel |
 
 - **Gabriel** (`@gabrielmolletones19-star`): mantiene `master`, integra PRs y decide prioridades. Trabaja en Windows y Linux con **dos identidades de commit/reporte**:
   - **`gabriel-linux`**: sesión de esta máquina Linux (build, pruebas y mediciones Linux).
@@ -62,9 +62,10 @@ se pregunta primero al dueño del área; si no está disponible, se abre un issu
 5. **Issues** para bugs, ideas y tareas pendientes: usa `docs/MAPA.md` para ver qué falta y abre un
    issue con etiqueta del área (`core`, `ui`, `escudos`, `memory-saver`, `linux`, `docs`, `benchmark`).
    Un bug debe traer: qué pasó, pasos para reproducir, SO, y si es de rendimiento los números.
-6. **Al terminar una tarea**, actualiza `docs/MAPA.md` (estado ✅/🟡/⬜ y mediciones) y el README si
-   cambia el comportamiento o la config. **Definición de terminado**: compila, probado, documentado,
-   medido (si aplica), sin warnings nuevos sin justificar.
+6. **Al terminar una tarea**, actualiza `docs/PLAN-EJECUCION.md` (avances, pendientes y bitácora),
+   `docs/MAPA.md` (estado ✅/🟡/⬜ y mediciones) y el README si cambia el comportamiento o la
+   config. **Definición de terminado**: compila, probado, documentado, medido (si aplica), sin
+   warnings nuevos sin justificar.
 
 ## 4. Si algo falla, ¿a quién le pregunto?
 

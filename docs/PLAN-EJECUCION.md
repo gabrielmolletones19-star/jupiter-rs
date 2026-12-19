@@ -1,0 +1,305 @@
+# Plan de ejecución y memoria de trabajo — Jupiter Rust
+
+> Documento vivo para no perder el hilo aunque el contexto de una sesión se llene.
+> **Si retomas en una sesión nueva, lee primero este archivo, `docs/ESTADO.md` y
+> `docs/PLAN-RAMAS.md`**, y después `README.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`,
+> `CONTRIBUTING.md`, `git status`, `git branch -a` y `git worktree list`.
+> Última actualización: **2026-12-19**.
+
+## 1. Cómo retomar en 60 segundos
+
+- Repo principal: `/home/gabriel/Descargas/mi-navegador/jupiter-rs`.
+- `master` = `6da3137` (merge del PR #13, **Descargas nativas**), limpio y subido.
+  Incluye PRs #8–#13; **73 tests OK** en Linux; release sin warnings.
+- **No tocar** `mi-navegador/`, `Documentos/jupiter`, ventanas reales del escritorio ni
+  OpenCode. Pruebas de UI solo en Xvfb aislado (`xdotool`/CDP) o contra Jupiter.
+- Toolchain:
+  `export PATH="$HOME/.cargo/bin:$HOME/.local/share/mamba/envs/rust-build/bin:$PATH"`.
+- CDP es **opt-in**: solo se abre con `JUPITER_CDP_PORT>0` (apagado por defecto).
+- Al retomar:
+  1. `git fetch origin && git status --short --branch && git worktree list`
+  2. `git log --oneline -8`
+  3. Ver la sección **Trabajo en curso** de este archivo y el estado de las ramas.
+  4. `cargo test --release` y, si hay cambios de UI, prueba en Xvfb siguiendo
+     `docs/BENCHMARK.md`/README.
+- Si una rama/worktree local no existe (p. ej. tras limpiar `/tmp`), comprobar el remoto
+  con `git branch -a`; las ramas de features importantes deben subirse a GitHub.
+
+## 2. Norte y reglas de decisión
+
+Objetivo del proyecto: **reducir RAM/CPU/GPU sin perder compatibilidad para un usuario
+promedio**, y experimentar con motores alternativos sin frenar el navegador estable.
+
+1. **`master` (CEF/Chromium) es el navegador estable y completo.** No rebajar funciones del
+   usuario promedio para forzar un experimento.
+2. **Dos carriles**: main CEF estable + experimentos en ramas `experiments/...` sin merge.
+   Un experimento puede ofrecerse como canal/modo ligero cuando pase las puertas.
+3. **La métrica manda**: toda feature o flag se mide (procesos, PSS/WS, privada, CPU,
+   arranque/tamaño y 4K si aplica) antes/después y se documenta en `docs/BENCHMARK.md`.
+4. **Puerta orientativa para migrar motor**: ≥30 % menos RAM/PSS y procesos que CEF en la
+   misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs/formularios/login.
+5. **Servo**: apostar por Servo como laboratorio a largo plazo sí, pero aislado por una
+   capa de motor; no es 100 % Rust (SpiderMonkey es C++, códecs/GPU del sistema), su API
+   de embedding cambia y tiene política upstream **“No AI”** (usar como dependencia, no
+   enviar parches generados por IA a su repo). Verso está archivado.
+6. **WebView2** es solo Windows y sigue siendo Blink/V8; puede ganar runtime compartido,
+   tamaño y compatibilidad, pero no es Rust puro ni sustituye a CEF en Linux.
+7. **Blitz/Nova/Ladybird** se siguen, no se integran aún (no son un navegador completo
+   embebible equivalente). `experiments/egui-shell` está descartado.
+8. **Extensiones Chrome**: imposibles en CEF 158 (API eliminada en Chromium M128).
+9. **Cada feature actualiza** `docs/MAPA.md`, README si cambia comportamiento,
+   `docs/ESTADO.md`, `docs/BENCHMARK.md` si hay medición y, si cambia el plan,
+   este archivo/`docs/PLAN-RAMAS.md` + `CONTRIBUTING.md` si toca reglas.
+10. **Fallos CEF que no deben volver**: README #18 (`DownloadHandler::can_download` del
+    wrapper Rust devuelve false por defecto) y #19 (aceptar permiso
+    `MULTIPLE_DOWNLOADS`), más #1–#17.
+
+## 3. Estado actual (cierre 2026-12-19)
+
+### Hecho y en `master`
+
+- **UI nativa 100 % Rust** (CEF Views) sin React/Electron/Node/servidor local.
+- **Pestañas**, popups a pestaña, atajos, autocompletado, búsqueda en página, menú
+  contextual, sesión persistente, favoritos/favicons, zoom.
+- **Escudos** (`adblock-rust` + filtros/scriptlets/cookies + YouTube) y página de Escudos.
+- **Inicio con widgets** (reloj, Pomodoro, 4 sonidos Web Audio, accesos, fondos), 5 acentos,
+  4 fondos, **Mica** experimental Windows.
+- **DevTools integrado** + CDP opt-in (PR #9), **Juegos offline** 2048/Serpiente (PR #10).
+- **Memory Saver v3** (PR #12): `sleep_never`, `paging.bin` gzip único, snapshot de
+  formularios/scroll, indicador nativo `◌ N · ~X MB`.
+- **Descargas nativas** (PR #13): guardado automático en `~/Downloads`
+  (`%USERPROFILE%\Downloads`), nombre saneado/único, botón `↓ N`, página `Descargas`,
+  acción `Ctrl+K → Descargas`, handlers CEF de descarga/permiso, fallos CEF #18/#19.
+- **Mediciones Linux/Xvfb** y documentación en `docs/BENCHMARK.md`; capturas en
+  `docs/capturas/`.
+- **Plan de ramas** en `docs/PLAN-RAMAS.md` y laboratorio Servo creado como rama
+  `experiments/servo-shell` (`326314c`) con README e hitos S0–S4 (sin código aún).
+
+### Pendiente crítico fuera de Linux
+
+- **Validación Windows/MSVC de #8–#13** en Victus (`gabriel-windows`): compilación/tests,
+  Mica Win11, audio real, atajos/DevTools, indicador MSv3 y descargas.
+
+### Mapa de ramas/worktrees
+
+| Rama | Estado | Contenido |
+|---|---|---|
+| `master` | estable, `6da3137` | CEF completo + #8–#13; 73 tests |
+| `feat/engine-backend-gabriel-linux` | **en curso** | Primer slice de `EngineBackend` + `CefBackend` |
+| `experiments/servo-shell` | **en curso (S0)** | README/hitos + scaffold S0 de Servo |
+| `experiments/webview2-windows` | ⬜ planificada | PoC WebView2 solo Windows (requiere máquina Windows) |
+| `experiments/egui-shell` | archivada/descartada | spike egui + CEF OSR descartado |
+| `feat/...` #8–#13 | mergeadas | se pueden borrar en remoto cuando se quiera |
+
+> En la sesión del 2026-12-19 hay dos subagentes trabajando en paralelo con el mismo
+> modelo de la sesión (`opencode-go/deepseek-v4.1-flash#max`):
+> - **EngineBackend**: worktree `/tmp/opencode/wt-engine`, rama
+>   `feat/engine-backend-gabriel-linux`.
+> - **Servo S0**: worktree `/tmp/opencode/wt-servo`, rama `experiments/servo-shell`.
+> Los worktrees en `/tmp` son temporales; si desaparecen, mirar si la rama se subió a
+> origin o recuperar los cambios antes de borrar `/tmp/opencode`.
+
+## 4. Backlog por carriles
+
+### Carril 0 — Validación Windows/Victus (prioridad inmediata)
+
+- [ ] `scripts\build.cmd test --release` sobre `master` (mínimo 73 tests).
+- [ ] Mica en Windows 11 (visual real; en Linux es no-op).
+- [ ] Sonidos Web Audio reales (lluvia/marrón/oleaje/viento) y volumen/detener.
+- [ ] Atajos F12 / Ctrl+Mayús+I / Ctrl+Mayús+J, cierre de DevTools, clic derecho →
+      Inspeccionar elemento (`panel=elements`).
+- [ ] Indicador `◌ N · ~X MB` de Memory Saver v3 y sueño/despertar con snapshot en Windows.
+- [ ] Descargas: `%USERPROFILE%\Downloads`, duplicados ` (1)`, nombres inválidos/reservados
+      Windows, `MULTIPLE_DOWNLOADS`, tooltip y layout del botón `↓ N`.
+- [ ] Reportar resultados y actualizar `docs/ESTADO.md`/`docs/BENCHMARK.md` (identidad
+      `gabriel-windows`, no mezclar mediciones de SO).
+
+### Carril 1 — Capa de motor agnóstica (`EngineBackend`)
+
+**Por qué**: compartir núcleo Rust (config, sesión, historial, marcadores, Escudos,
+descargas, Memory Saver/páginas internas) entre CEF, WebView2 y Servo sin reescribir todo,
+y aislar APIs de motor que cambian.
+
+**Estado**: en curso (primer slice en `feat/engine-backend-gabriel-linux`). Debe incluir
+`src/engine.rs` con trait neutral + `CefBackend`, call sites seguros migrados y tests;
+sin cambiar comportamiento ni tocar UI nativa CEF Views.
+
+**Siguientes pasos al terminar el primer slice**:
+- [ ] Revisar el diseño del trait: evitar tipos CEF en la interfaz; ids de pestaña
+      estables; sin deadlocks con `state()`; operaciones puras testeables.
+- [ ] Completar operaciones: crear/mostrar/cerrar pestaña y ciclo de vida (eventos de
+      creación/cierre/carga/título/URL), historial propio atrás/adelante, foco, zoom,
+      búsqueda en página, DevTools/inspección, descargas/permisos, favicons e inyección.
+- [ ] Separar explícitamente lo que sigue siendo específico de CEF Views (widgets de la
+      ventana nativa) del contenido web; el shell de Servo/WebView2 podrá tener su propia
+      UI nativa usando el mismo núcleo.
+- [ ] Añadir un backend falso/stub en tests que permita probar acciones de UI sin CEF.
+- [ ] Mantener CEF como implementación por defecto y `master` siempre compilando.
+
+### Carril 2 — Laboratorio Servo (`experiments/servo-shell`, sin merge)
+
+**Estado**: rama creada (`326314c`), README con línea base CEF e hitos S0–S4; **S0 en
+curso** en worktree `/tmp/opencode/wt-servo` (entorno, versión/API fijada, shell mínimo y
+primeras mediciones reales; no inventar cifras).
+
+- [ ] **S0 — Entorno y shell mínimo (Linux)**: compilar/embeber Servo 0.9.x con
+      SpiderMonkey/toolchain C++ documentado; ventana con página local y HTTP
+      (`127.0.0.1`), título/scroll/entrada básica; medir build, tamaño binario, arranque,
+      procesos, PSS/privada y CPU en reposo. Salida reproducible en
+      `experiments/servo-shell/s0/` y `REPORT.md`.
+- [ ] **S1 — Navegación**: varias pestañas/ventanas, atrás/adelante/recargar, barra de
+      dirección, teclado/scroll, foco; páginas internas `data:` o esquema propio.
+- [ ] **S2 — Núcleo Rust compartido**: reutilizar `config`, sesión, historial, marcadores,
+      Escudos (`adblock-rust`), descargas y `page_state`/Memory Saver mediante
+      `EngineBackend`, sin copiar lógica de CEF.
+- [ ] **S3 — Matriz de compatibilidad**: 10 webs reales representativas (noticias, docs,
+      GitHub, Wikipedia, vídeo, login/formulario, comercio, redes, web app JS, página
+      pesada local), formularios/login, cookies/sesión, teclado/scroll; registrar fallos.
+- [ ] **S4 — Medios/GPU y evaluación**: YouTube 1080p (y 4K si aplica), códecs/GPU,
+      consumo; decidir si sirve como “modo ligero”/lector o sigue laboratorio.
+
+**Puerta para promover**: ≥30 % menos RAM/PSS y procesos que CEF en la misma máquina,
+CPU/1080p no peor, matriz de webs/formularios superada y tamaño/arranque medidos. Si no,
+se queda en `experiments/servo-shell` documentado. Actualizar Servo por versiones fijadas
+y medir cada salto; no perseguir commits diarios.
+
+### Carril 3 — WebView2 en Windows (PoC separada)
+
+**Estado**: planificado, no iniciado. Requiere máquina Windows/Victus (no compilar a
+ciegas en Linux) y la interfaz `EngineBackend`.
+
+- [ ] Crear rama `experiments/webview2-windows` con README/objetivo y versión fijada de
+      crates (`webview2-com`/`windows` u opción equivalente) + runtime Edge.
+- [ ] Implementar backend WebView2 detrás de `EngineBackend` con ventana mínima, pestañas
+      o una vista, navegación, inyección de Escudos/YouTube y páginas internas.
+- [ ] Medir con el mismo benchmark: procesos, RAM/WS, arranque, tamaño de distribución,
+      CPU en reposo/1080p, compatibilidad de webs/login y diferencias de runtime Edge.
+- [ ] Comparar contra CEF Windows; solo ofrecer como backend Windows si gana con datos y
+      no compromete control/privacidad. No es Rust puro ni aplica a Linux.
+
+### Carril 4 — Reducir recursos en CEF (medido, sin fe)
+
+Flags actuales en `src/app.rs`: `disable-direct-composition` (Windows workaround GPU AMD),
+Linux `AcceleratedVideoDecodeLinuxGL` + `VaapiIgnoreDriverChecks` + `ignore-gpu-blocklist`;
+`disable-features` con `SpareRendererForSitePerProcess,AudioServiceOutOfProcess`; red de
+fondo off (`disable-background-networking`, `disable-component-update`, `disable-sync`,
+`no-pings`).
+
+- [ ] Probar en ramas aisladas y con benchmark reproducible: `SitePerProcess` off (menos
+      renderers; medir coste de aislamiento), límites de renderers/spare renderer y
+      features de red/GPU adicionales.
+- [ ] No activar ningún flag sin medición antes/después en Linux/Xvfb y, cuando aplique,
+      Windows/Victus; documentar en `docs/BENCHMARK.md` y `docs/MAPA.md`.
+- [ ] Mantener Memory Saver v3 como base y medir cualquier cambio de política/arquitectura
+      contra esa línea base.
+
+### Carril 5 — Producto / funciones restantes
+
+- [ ] Clima opcional con permiso en el inicio (si se decide; sin servicios de terceros
+      sorpresa ni red no pedida).
+- [ ] Perfil persistente (separar/configurar datos de usuario si hace falta).
+- [ ] Actualizador e instaladores.
+- [ ] Doom offline (los juegos 2048 y Serpiente ya están en `games.rs`).
+- [ ] Decisión **H.264/AAC** (CEF oficial no los trae; build propio/comunidad, WebView2
+      Windows o asumir limitación).
+- 🔒 Extensiones Chrome: no posibles en CEF 158 (no reabrir sin cambio de motor/API).
+- [ ] Validar/actualizar documentación y pruebas de todo lo anterior.
+
+### Carril 6 — Ecosistema (vigilar, no integrar aún)
+
+- **Servo**: releases mensuales (v0.9.0, 11-dic-2026); mejoras de embedding/WebDriver y
+  compatibilidad; política upstream “No AI”.
+- **Blitz** (DioxusLabs): HTML/CSS modular en Rust; posible experimento futuro de
+  lector/documentos ligeros, no navegador completo.
+- **Nova**: motor JS experimental en Rust; solo seguimiento.
+- **Ladybird**: navegador independiente activo, no embebible como CEF.
+- **UI Rust**: egui, iced, gpui, slint, xilem, wgpu/WebRender; aprovechar avances para el
+  shell del laboratorio, sin introducir renderer web fijo en la barra estable.
+
+## 5. Protocolo de medición (para comparar CEF vs WebView2 vs Servo)
+
+### Linux/Xvfb aislado
+
+1. Matar procesos previos de prueba y crear `HOME`/`XDG_*` temporales bajo
+   `/tmp/opencode/...` (no usar el home real).
+2. Lanzar `Xvfb :N -screen 0 1280x860x24` y la app con
+   `LD_LIBRARY_PATH="$PWD/target/release"` y `JUPITER_CDP_PORT` solo para automatización.
+3. Medir con PSS/RSS/privada/CPU de todos los procesos del navegador en una ventana de
+   10 s tras reposo estable (no justo tras arrancar; el arranque se reporta aparte).
+4. Comparar siempre **misma máquina, misma sesión, mismo escenario**; anotar varianza y
+   si Xvfb usa compositing software (el cursor parpadeante del buscador pesa en CPU).
+5. Limpiar procesos y Xvfb al terminar. Para pruebas de UI usar `xdotool` dentro del Xvfb
+   y/o CDP (`Runtime.evaluate` con `userGesture`, `Input.dispatchMouseEvent`).
+6. Guardar capturas relevantes en `docs/capturas/despues-*.png` y cifras en
+   `docs/BENCHMARK.md`, `docs/MAPA.md`, `docs/ESTADO.md`.
+
+### Windows/Victus
+
+- RAM: `Get-Process -Name jupiter-rs | Measure-Object WorkingSet64 -Sum` y privada por
+  proceso (`Get-CimInstance Win32_Process`).
+- CPU: delta de `CPU` de todos los procesos en 10 s, mismo vídeo/calidad; recordar que el
+  % del Administrador de tareas es sobre todos los hilos (1 % de 12 hilos = 0,12 núcleo).
+- Vídeo: `video.getVideoPlaybackQuality()` y `movie_player.getStatsForNerds()`.
+- Reportar con identidad `gabriel-windows` y no mezclar con cifras Linux.
+
+### Matriz común de motores (mínimo)
+
+| Escenario | Qué medir |
+|---|---|
+| Reposo nueva pestaña | procesos, PSS/WS, privada, CPU 10 s, arranque |
+| 10 webs reales | carga OK/fallos, procesos, RAM, CPU, tiempo de carga percibido |
+| YouTube 1080p | frames perdidos, CPU, GPU/códec, RAM |
+| Formularios/login | campos, envío, cookies/sesión, contraseñas no persistidas |
+| Páginas internas | inicio, ajustes, historial, marcadores, Escudos, Descargas, paleta |
+| Distribución | tamaño binario, runtime/dependencias, tiempo de build |
+
+Registrar cada corrida con fecha, commit, SO, comando y resultado; no comparar números de
+SO/entornos distintos como si fueran el mismo benchmark.
+
+## 6. Fases de trabajo
+
+- **Fase A (ahora, 2026-12-19)**:
+  - [x] Documentar este plan y el estado operativo.
+  - [ ] Terminar/revisar primer slice de `EngineBackend` y mergearlo a `master`.
+  - [ ] Terminar S0 de Servo (o dejar bloqueo/entorno reproducible documentado).
+  - [ ] En cuanto haya Victus: validación Windows de #8–#13.
+- **Fase B**:
+  - [ ] Completar abstracción de ciclo de vida/eventos y núcleo compartido.
+  - [ ] Crear benchmark reproducible en repo para matriz de motores.
+  - [ ] Medir flags CEF candidatos en ramas aisladas.
+- **Fase C**:
+  - [ ] PoC WebView2 en Windows con `EngineBackend` y benchmark.
+  - [ ] Servo S1/S2 (navegación + núcleo compartido) y matriz S3.
+- **Fase D**:
+  - [ ] Servo S4 medios/GPU y decisión “modo ligero” vs laboratorio.
+  - [ ] Funciones de producto restantes (clima/perfil/updater/Doom/H.264) según prioridad.
+  - [ ] Revisión periódica de releases de Servo y ecosistema Rust.
+
+## 7. Trabajo en curso y bitácora
+
+### 2026-12-19
+
+- Mergeado PR #13 (Descargas nativas) en `master` (`6da3137`); 73 tests OK; release Linux
+  sin warnings; benchmark y captura `despues-descargas.png` documentados.
+- Creado este plan de ejecución para conservar el mapa completo entre sesiones.
+- Lanzados en paralelo dos subagentes (modelo `opencode-go/deepseek-v4.1-flash#max`):
+  - **EngineBackend** (`/tmp/opencode/wt-engine`, rama
+    `feat/engine-backend-gabriel-linux`): primer slice conservador de `src/engine.rs` +
+    `CefBackend` + tests. **Estado: en curso / pendiente revisar e integrar.**
+  - **Servo S0** (`/tmp/opencode/wt-servo`, rama `experiments/servo-shell`): inspección
+    de entorno, versión/API fijada y scaffold/mediciones S0. **Estado: en curso /
+    pendiente revisar e integrar.**
+- Pendiente inmediato al recibir resultados: revisar commits/diffs de ambos worktrees,
+  ejecutar pruebas, actualizar este documento con commits/estado real y abrir/mergear PR
+  del slice de EngineBackend si procede (Servo no se mergea a `master`).
+
+## 8. Checklist de recuperación de contexto
+
+1. Leer `docs/PLAN-EJECUCION.md` (este archivo), `docs/ESTADO.md`, `docs/PLAN-RAMAS.md`.
+2. `git log --oneline -8`, `git branch -a`, `git worktree list`, `git status`.
+3. Revisar `docs/BENCHMARK.md` (últimas mediciones) y `README.md` (fallos CEF #1–#19).
+4. Si hay worktrees en `/tmp/opencode`, mirar sus ramas/commits; si no, comprobar origin.
+5. Seguir el primer checkbox sin terminar de la sección **Fases de trabajo** y actualizar
+   este archivo al cerrar cada bloque.
+6. Recordar: no tocar `mi-navegador/`, `Documentos/jupiter` ni ventanas reales; pruebas UI
+   solo en Xvfb aislado/contra Jupiter; CDP solo con `JUPITER_CDP_PORT>0`.

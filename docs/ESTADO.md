@@ -2,6 +2,7 @@
 
 > Memoria corta del desarrollo en curso. Se actualiza en cada bloque/commit.
 > Lo estable está en `master`; los experimentos viven en `experiments/...`.
+> **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
 - `master` = merge del PR #13 (**Descargas nativas**) sobre el PR #12 (**Memory Saver v3**) +
@@ -9,8 +10,10 @@
   **73 pruebas unitarias OK** y release Linux sin warnings. **No se ha compilado/probado
   todavía en Windows/MSVC** (Mica, audio real, atajos DevTools, descargas y estimación de RAM en
   Windows quedan pendientes de Victus).
-- **Plan vigente**: [`docs/PLAN-RAMAS.md`](PLAN-RAMAS.md) (main CEF + WebView2 Windows +
-  laboratorio `experiments/servo-shell`, reglas, hitos y puertas de medición).
+- **Plan vigente**: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md) (mapa completo de avances,
+  pendientes, ramas/worktrees, protocolo de medición y recuperación de contexto) y
+  [`docs/PLAN-RAMAS.md`](PLAN-RAMAS.md) (reglas, main CEF + WebView2 Windows + laboratorio
+  `experiments/servo-shell`).
 
 ## Integrado en `master` (PRs #8–#13, 2026-12-19)
 - **#8 — Inicio con widgets, acentos/fondos y Mica** (`newtab.rs`, `page_theme.rs`,
@@ -48,22 +51,29 @@
   CEF #18 y #19 en README. Detalle en `docs/BENCHMARK.md`.
 
 ## Ramas y laboratorio
-- `experiments/servo-shell` (creada y subida, **sin merge**): README con línea base CEF a batir,
-  hitos S0–S4 (shell mínimo/medición, navegación, núcleo Rust compartido, matriz de webs,
-  medios/GPU) y riesgos. Servo sigue activo (v0.9.0 dic-2026); Verso archivado; SpiderMonkey C++;
-  política upstream “No AI”. Próximo hito: **S0**.
+- **En curso (2026-12-19)**, detalle vivo en [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md):
+  - `feat/engine-backend-gabriel-linux`: primer slice de `EngineBackend` + `CefBackend` en
+    worktree `/tmp/opencode/wt-engine`; pendiente revisar, probar e integrar.
+  - `experiments/servo-shell` (`326314c`, **sin merge**): README con línea base CEF a batir,
+    hitos S0–S4 y riesgos; **S0 en curso** en worktree `/tmp/opencode/wt-servo`.
+  - `experiments/webview2-windows`: ⬜ planificada (solo Windows, requiere Victus).
+- **Servo** sigue activo (v0.9.0 dic-2026); Verso archivado; SpiderMonkey C++; política
+  upstream “No AI” (usar como dependencia, no enviar parches de IA).
 - `experiments/egui-shell` (antigua): spike OSR descartado por RAM/CPU en 4K.
 - Ramas `feat/...` de #8–#13 ya mergeadas; se pueden borrar en remoto cuando se quiera.
 
 ## Siguiente bloque propuesto
-1. **Validar en Windows/Victus** (`gabriel-windows`): `scripts\build.cmd test --release` sobre
+1. **Revisar e integrar** los resultados en curso de `EngineBackend` y S0 de Servo; actualizar
+   `docs/PLAN-EJECUCION.md` con commits/estado real.
+2. **Validar en Windows/Victus** (`gabriel-windows`): `scripts\build.cmd test --release` sobre
    `master`, Mica en Win11, audio real, teclado DevTools/inspección, indicador de RAM de MSv3 y
    descargas (`%USERPROFILE%\Downloads`, nombre único y permisos de descargas múltiples).
-2. **Main CEF**: capa de motor agnóstica (`EngineBackend` con backend CEF actual), ajustes de
-   procesos/GPU medidos y PoC **WebView2** en Windows (runtime compartido; solo Windows).
-3. **Laboratorio Servo**: hito S0 en `experiments/servo-shell` (Servo 0.9.x + shell mínimo +
-   primera medición) sin tocar `master`.
-4. Fase 8 restante: clima opcional con permiso, updater/instaladores y Doom offline.
+3. **Main CEF**: completar la capa de motor agnóstica (`EngineBackend` con backend CEF actual),
+   benchmark reproducible y ajustes de procesos/GPU medidos; luego PoC **WebView2** en Windows.
+4. **Laboratorio Servo**: S0 → S1–S4 en `experiments/servo-shell` sin tocar `master`; puerta de
+   promoción con la matriz de webs/mediciones.
+5. Fase 8 restante: clima opcional con permiso, perfil persistente, updater/instaladores, Doom
+   offline y decisión H.264/AAC.
 
 ## Bloques anteriores (ya en `master`)
 - **Fase 8a-1 — paleta `Ctrl+K`** (PR #7): página con pestañas/acciones/marcadores/historial,
@@ -81,6 +91,8 @@
 ## Cómo retomar en una sesión nueva (pegar esto tal cual)
 > Estoy en `C:\Users\SMARTAUT17\Documents\navegador\jupiter-rs` (rama `master`). Cuenta GitHub
 > personal: `gabrielmolletones19-star` (no preguntar; no tocar `mi-navegador/`; no registrar en
-> SAM Horas). Lee `docs/ESTADO.md`, `docs/PLAN-RAMAS.md`, `CONTRIBUTING.md`, `docs/MAPA.md`,
-> `docs/BENCHMARK.md`, `git status` y `git log -3`. Sigue con la validación Windows de
-> `master`, la capa de motor agnóstica/WebView2 o el hito S0 de `experiments/servo-shell`.
+> SAM Horas). Lee `docs/PLAN-EJECUCION.md`, `docs/ESTADO.md`, `docs/PLAN-RAMAS.md`,
+> `CONTRIBUTING.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`, `git status`, `git worktree list` y
+> `git log -5`. Sigue con la validación Windows de `master`, la capa de motor agnóstica/WebView2
+> o el hito S0 de `experiments/servo-shell`, y actualiza `docs/PLAN-EJECUCION.md` al cerrar cada
+> bloque.
