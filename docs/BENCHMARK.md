@@ -253,3 +253,81 @@ el estado estable son **6 procesos**.
 - Capturas: `docs/capturas/despues-inicio-widgets.png` (inicio con widgets),
   `docs/capturas/despues-inicio-acento.png` (fondo atardecer + acento azul) y
   `docs/capturas/despues-ajustes-apariencia.png` (tarjeta Apariencia de Ajustes).
+
+## DevTools integrado y CDP opt-in (Linux/Xvfb, 2026-12-19)
+
+Base `master` = `1643179`. Medición en Xvfb aislado (1280×860, `HOME` y `XDG_*` temporales,
+release). Mismo método PSS/CPU que la sección Linux; el CPU de Xvfb no es comparable con display
+real.
+
+| Estado (reposo, nueva pestaña, ventana 10 s) | Procesos | PSS | Privada | CPU (1 núcleo) |
+|---|---:|---:|---:|---:|
+| DevTools cerrado (inicio) | 6 | 439,5 MiB | 314,1 MiB | 4,0 % |
+| DevTools abierto | 7 | 625,4 MiB | 456,4 MiB | 1,4 % |
+| DevTools cerrado tras usarlo | 6 | 504,1 MiB | 375,1 MiB | 3,2 % |
+
+- DevTools es la ventana propia de CEF (`ShowDevTools`): mientras está abierta suma **1 proceso
+  renderer** y ~186 MiB PSS en esta medición; al cerrarla vuelve a 6 procesos (el frontend deja
+  caché y no se fuerza GC). El uso normal no lo abre, así que el coste en reposo no cambia.
+- Verificación funcional con `xdotool` solo dentro de Xvfb: `F12` abre/cierra; `Ctrl+Mayús+I`
+  abre/cierra (también con el foco en DevTools); `Ctrl+Mayús+J` abre y no anida; clic derecho →
+  `End` + `Enter` (Inspeccionar elemento) abre DevTools con `&panel=elements`; la app sigue viva
+  en todos los casos. Sin `JUPITER_CDP_PORT`, los puertos 9222 y 9342 están cerrados y DevTools
+  integrado sigue funcionando.
+- Bug de CEF documentado (README fallo #15): con `LifeSpanHandler` propio en una pestaña
+  `CefBrowserView`, `ShowDevTools` crashea en `NotifyBrowserCreated` salvo que
+  `on_before_dev_tools_popup` marque `use_default_window = true` y se pase un `CefClient` no nulo.
+- Capturas: `docs/capturas/despues-devtools.png` (Elements/Styles sobre la nueva pestaña) y
+  `docs/capturas/despues-menu-inspeccionar.png` (menú contextual con «Inspeccionar elemento»).
+
+## Juegos offline: 2048 y Serpiente (Linux/Xvfb, 2026-12-19)
+
+Base `master` = `1643179`. Medición en Xvfb aislado (1280×860, `HOME`/`XDG_*` temporales, release),
+PSS/CPU con ventana de 10 s tras 22 s de reposo:
+
+| Página abierta (1 pestaña) | Procesos | PSS | Privada | CPU (1 núcleo) |
+|---|---:|---:|---:|---:|
+| Nueva pestaña (con buscador autofocus) | 6 | 448,8 MiB | 323,1 MiB | 4,0 % |
+| Juegos → 2048 idle | 6 | 459,5 MiB | 333,2 MiB | **0,6 %** |
+| Juegos → Serpiente pausada | 6 | 480,3 MiB | 353,3 MiB | **0,5 %** |
+
+- Mismos 6 procesos: los juegos viven en el renderer de la pestaña bajo demanda. La CPU baja
+  respecto a la nueva pestaña porque 2048 es dirigido por eventos y Serpiente detiene su
+  `setInterval` al pausar/cambiar de juego (en Xvfb el cursor parpadeante del buscador de la
+  nueva pestaña pesa más que el juego en reposo). El PSS sube ~11 MiB con 2048 y ~31 MiB tras
+  dibujar el canvas de Serpiente (varianza de allocator/Xvfb incluida; sin bucle de animación).
+- En vivo: `Ctrl+K` → texto «juegos» → Enter abre la página; flechas reales en 2048 (puntos 28),
+  200 movimientos lógicos sin errores (puntos 368, récord 3096), nuevo juego reinicia a 2 fichas;
+  Serpiente inicia con botón/Espacio, gira con Down/Left, Espacio pausa («Reanudar»/«En pausa»),
+  reanuda y al cambiar a 2048 queda pausada.
+- Capturas: `docs/capturas/despues-juegos-2048.png` y `docs/capturas/despues-juegos-serpiente.png`.
+
+## Memory Saver v3 (Linux/Xvfb, 2026-12-19)
+
+Base `master` = `1643179`. Pruebas en Xvfb aislado (1280×860, `HOME`/`XDG_*` temporales, release,
+servidor HTTP local para el formulario). 60 tests unitarios OK, build sin warnings.
+
+Medición con 3 pestañas (form local + nueva pestaña + Ajustes activo), ventana de 10 s tras dormir:
+
+| Estado | Procesos | PSS | Privada | CPU (1 núcleo) |
+|---|---:|---:|---:|---:|
+| 3 pestañas despiertas (ventana corta de 3 s) | 9 | 503,7 MiB | 338,9 MiB | — (incluye carga) |
+| 2 dormidas (solo Ajustes despierto, 10 s) | 7 | 462,6 MiB | 316,3 MiB | 0,60 % |
+
+- Δ al dormir 2 pestañas: **−2 procesos, −41,1 MiB PSS, −22,6 MiB privada** (páginas simples en
+  Xvfb). El indicador nativo mostró `◌ 2 · ~22 MB`, estimación conservadora (muestrea PSS a
+  0,5/1,2 s; el ΔPSS externo de la ventana fue 41,1 MiB).
+- **Política `sleep_never`**: con `sleep_never=localhost` y `sleep_after_secs=2`, tras 10 s
+  seguían 2 páginas CDP vivas y no se creó `paging.bin`.
+- **Ajustes**: chip `localhost ×` y formulario «Añadir sitio»; añadir `example.com` y quitar
+  `localhost` guardó `sleep_never=example.com` en `config.txt` y al siguiente tick durmieron
+  formulario y nueva pestaña (`pages=1`, `paging.bin` de **277 B gzip**, sin carpeta `paging/`).
+- **Snapshot**: el registro del formulario en `paging.bin` incluyó `#snapshot:{"scrollY":900,...}`
+  con nombre `Ada Lovelace`, notas `hola mundo` y select; **no** incluyó la contraseña (`secreto`)
+  ni el input `hidden` (`no-debe-guardarse`). Al despertar con Ctrl+Tab se restauraron nombre,
+  notas, select (`verde`/`azul`), checkbox, radio y scroll (`900`/`750`); la contraseña quedó vacía.
+- **Archivo único**: `paging.bin` gzip con cabecera `JPG1` y registros `[id u32][len u32][texto]`;
+  se mantiene lectura de `paging/tab-<id>.page` antiguo (gzip o texto plano).
+- Captura: `docs/capturas/despues-memory-saver-v3.png` (Ajustes con chip y botón `◌ 2 · ~22 MB`).
+- **Pendiente Windows/MSVC**: validar compilación, estimación de RAM por variación de disponible
+  y indicador/atajos en Victus.

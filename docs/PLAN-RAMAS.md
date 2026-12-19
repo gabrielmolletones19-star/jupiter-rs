@@ -29,31 +29,30 @@
 
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
-| `master` | estable | `1643179` | CEF + UI Rust; fase 7 y paleta `Ctrl+K` (PR #7). Base de todo. |
-| `feat/fase8a-widgets-temas-gabriel-linux` | feature | PR #8 abierto | Inicio con widgets (reloj, Pomodoro, sonidos Web Audio, accesos, fondos), 5 acentos y Mica Windows experimental. 61 tests. **Pendiente**: compilar/probar Windows (Mica/audio) y mergear. |
-| `feat/devtools-gabriel-linux` | feature | PR #9 abierto | F12 / Ctrl+Mayús+I / Ctrl+Mayús+J, «Inspeccionar elemento» (`panel=elements`), `DevToolsClient`, fix CEF Views, CDP apagado por defecto (`JUPITER_CDP_PORT` opt-in). 55 tests. **Pendiente**: Windows/MSVC. |
-| `feat/juegos-offline-gabriel-linux` | feature | PR #10 abierto | Página Juegos offline (2048 + Serpiente), acción en la paleta. 56 tests. **Pendiente**: Windows/MSVC. |
-| `feat/memory-saver-v3-gabriel-linux` | feature | **en curso (WIP)** | Memory Saver v3: `sleep_never` por sitio, archivo único `paging.bin`, snapshot de formularios/scroll, indicador de RAM liberada. Sin PR aún. |
-| `docs/plan-ramas-servo` | docs | este PR | `docs/PLAN-RAMAS.md`, `docs/MAPA.md`, `docs/ESTADO.md` y guía del laboratorio. |
-| `experiments/servo-shell` | experimento | creada, sin merge | Laboratorio Servo: README/plan y primeros hitos S0–S4. **No se mergea a `master`**; solo se promueve si pasa puertas de medición/compatibilidad. |
+| `master` | estable | merge de #8–#12 + docs | CEF + UI Rust con widgets/temas/Mica, DevTools, juegos offline y Memory Saver v3; **70 tests**. Pendiente validación Windows/MSVC (Mica/audio/teclado/indicador). |
+| `feat/fase8a-widgets-temas-gabriel-linux` | feature | PR #8 mergeado | Inicio con widgets, 5 acentos, 4 fondos y Mica experimental. |
+| `feat/devtools-gabriel-linux` | feature | PR #9 mergeado | F12 / Ctrl+Mayús+I/J, «Inspeccionar elemento», `DevToolsClient`, fix CEF Views #15, CDP opt-in (`JUPITER_CDP_PORT`). |
+| `feat/juegos-offline-gabriel-linux` | feature | PR #10 mergeado | 2048 y Serpiente offline en `games.rs`; acción Juegos en `Ctrl+K`. |
+| `docs/plan-ramas-servo` | docs | PR #11 mergeado | Este plan, MAPA/ESTADO/README. |
+| `feat/memory-saver-v3-gabriel-linux` | feature | PR #12 mergeado | `sleep_never`, `paging.bin` único, snapshot formularios/scroll, indicador `◌ N · ~X MB`. |
+| `experiments/servo-shell` | experimento | activa (sin merge) | README con línea base CEF, hitos S0–S4 y riesgos; siguiente: S0 (shell mínimo Servo 0.9.x + medición). |
 | `experiments/egui-shell` | experimento | archivada/descartada | Spike egui + CEF OSR: peor RAM/CPU en 4K; referencia histórica. |
 
-### Orden de integración recomendado
+### Orden de trabajo vigente
 
-1. **Validar en Windows/Victus** (#8, #9, #10) con `scripts\build.cmd test --release` y
-   pruebas manuales (Mica, audio real, DevTools, juegos). Resolver conflictos de docs al
-   mergear (varias ramas tocan README/ESTADO/MAPA/BENCHMARK).
-2. Mergear PRs #8–#10 en orden (sugerido: #8 → #9 → #10) y **rebase** de las ramas
-   siguientes sobre el `master` actualizado.
-3. Terminar y mergear **Memory Saver v3** (`feat/memory-saver-v3-gabriel-linux`) con su
-   medición y pruebas en vivo.
-4. **WebView2 en Windows** (rama aparte, p. ej. `experiments/webview2-windows`): PoC y
-   comparativa; no sustituye a CEF hasta medir y validar.
-5. Avanzar **`experiments/servo-shell`** por hitos con benchmark y matriz de compatibilidad.
+1. **Hecho**: PRs #8–#12 mergeados en `master` (orden #8 → #9 → #10 → #11 → #12), con docs
+   consolidadas y 70 tests OK en Linux.
+2. **Siguiente inmediato**: validar en Windows/Victus (`scripts\build.cmd test --release` y
+   pruebas manuales de Mica, audio real, DevTools/inspección, juegos e indicador MSv3).
+3. **Main CEF**: capa de motor agnóstica (`EngineBackend` con CEF actual), ajustes de procesos
+   medidos y PoC **WebView2 en Windows** (`experiments/webview2-windows`): no sustituye a CEF
+   sin medición y matriz de webs.
+4. **En paralelo**: avanzar **`experiments/servo-shell`** por hitos S0–S4 con benchmark y matriz
+   de compatibilidad; sin merge a `master` hasta pasar puertas.
 
 ## 3. Línea main (CEF): reducir recursos ya
 
-### 3.1 Memory Saver v3 (en curso)
+### 3.1 Memory Saver v3 (✅ integrado en `master`, PR #12; pendiente validar Windows)
 - **Política por sitio** `sleep_never=dominio1.com,dominio2.com` en `config.txt` y Ajustes:
   dominios (y subdominios) que nunca se duermen automáticamente; `sleep_after_secs`,
   `min_free_mb` y `★ Fijar` siguen funcionando.
@@ -64,11 +63,12 @@
   restaura con `JSON.parse` escapado (sin inyectar código) tras `on_load_end`.
 - **Indicador de RAM liberada**: botón/etiqueta `◌ N · ~X MB` en la barra nativa + tooltip;
   estimación por PSS de los procesos (Linux) o variación de RAM disponible (fallback).
-- **Medir**: RAM/PSS antes/después con 1–4 pestañas, CPU en reposo, y prueba en vivo de
-  formulario + scroll + política `sleep_never`.
-- **Pendiente Windows**: medir indicador y validar compilación MSVC.
+- **Medido (Linux/Xvfb)**: 3 pestañas despiertas 9 procs / 503,7 MiB PSS / 338,9 privada → 2
+  dormidas 7 procs / 462,6 MiB / 316,3 privada (−41,1 MiB) y 0,60 % CPU; `paging.bin` 277 B con
+  formulario/scroll restaurados sin contraseña/hidden. Detalle en `docs/BENCHMARK.md`.
+- **Pendiente Windows**: medir indicador (fallback por RAM disponible) y validar compilación MSVC.
 
-### 3.2 WebView2 en Windows (PoC, después de validar main)
+### 3.2 WebView2 en Windows (siguiente PoC)
 - **Por qué**: en Windows comparte el runtime de Edge (sin copiar los ~435 MB de CEF), `.exe`
   diminuto, compatibilidad Blink/V8 alta. En Linux no aplica (WebKitGTK/WKWebView son otros
   motores).

@@ -22,17 +22,25 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   recargar, Ctrl+Tab / Ctrl+Mayús+Tab (y Ctrl+Pág.Arriba/Abajo) cambiar de pestaña, Alt+←/→
   atrás/adelante, Ctrl+H historial, Ctrl+D marcador, Ctrl+Mayús+O página de marcadores,
   Ctrl+Mayús+B mostrar/ocultar la barra de marcadores, Ctrl+K paleta de comandos, Ctrl+F buscar
-  en la página, Ctrl+, ajustes, Ctrl+= / Ctrl+- / Ctrl+0 zoom y F11 pantalla completa. Se capturan
-  antes del renderer
-  (`on_pre_key_event`) para que funcionen aunque el foco esté en un campo de texto.
+  en la página, Ctrl+, ajustes, Ctrl+= / Ctrl+- / Ctrl+0 zoom, F11 pantalla completa y
+  F12 / Ctrl+Mayús+I (DevTools) / Ctrl+Mayús+J (abrir/enfocar DevTools). Se capturan antes del
+  renderer (`on_pre_key_event`) para que funcionen aunque el foco esté en un campo de texto.
 - **Autocompletado de la barra** (`src/autocomplete.rs` + panel nativo): sugiere marcadores (★,
   con prioridad) e historial mientras escribes; flechas arriba/abajo para elegir, Enter o clic
   acepta y Escape cierra. También navega directamente si escribes una URL o buscas con el
   buscador configurado (Google, DuckDuckGo o Bing).
 - **Búsqueda en página** (Ctrl+F): barra nativa con contador `n / total`, botones anterior,
   siguiente y cerrar; Enter / Mayús+Enter para saltar coincidencias y Escape para cerrar.
+- **DevTools integrado (consola e inspector)** (`src/browser.rs`, `src/client.rs`,
+  `src/shortcuts.rs`): `F12` o `Ctrl+Mayús+I` abren/cierran la ventana propia de DevTools de la
+  pestaña activa; `Ctrl+Mayús+J` la abre/enfoca (la pestaña **Console** está dentro de DevTools).
+  Clic derecho en la página → **Inspeccionar elemento** abre DevTools en el punto pulsado
+  (`panel=elements`). Con el foco en DevTools, `F12`/`Ctrl+Mayús+I` la cierran sin anidar otra
+  ventana; añade un renderer extra solo mientras está abierta. CEF/DevTools exige cliente no nulo
+  y `on_before_dev_tools_popup` → `use_default_window = true` (ver fallo CEF #15).
 - **Ajustes** (Ctrl+, o el engranaje de la barra, `src/settings.rs`): página interna con Memory
-  Saver (activar, tiempo de inactividad, umbral de RAM libre), buscador, barra de marcadores,
+  Saver (activar, tiempo de inactividad, umbral de RAM libre y **sitios que nunca se duermen**
+  `sleep_never` con chips/formulario), buscador, barra de marcadores,
   **Apariencia** (acento de la interfaz entre violeta, azul, esmeralda, ámbar y rosa; fondo de
   páginas internas aurora, negro OLED, océano o atardecer; y Mica experimental en Windows 11),
   Escudos y restablecer valores. Los enlaces internos (`https://jupiter.invalid/set?...`) se
@@ -45,8 +53,13 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   volumen y detener, se paran al ocultar la pestaña) y **selector de fondo** (aurora, negro OLED,
   océano, atardecer) que guarda `page_theme` en `config.txt`. Todo en un solo renderer bajo
   demanda; sin procesos extra permanentes ni peticiones de red.
+- **Juegos offline** (`src/games.rs`): página interna con **2048** (tablero 4×4, flechas/WASD,
+  puntos/récord de sesión, nuevo juego) y **Serpiente** (canvas 20×20, flechas/WASD, Espacio
+  pausa/reanuda, reiniciar), accesible desde **Ctrl+K → Juegos**. HTML/CSS/JS autocontenido sin
+  red ni recursos externos; el temporizador de Serpiente se para al pausar/terminar/cambiar de
+  juego u ocultar la pestaña. Sin procesos extra (vive en el renderer de su pestaña).
 - **Páginas internas y tema común** (`src/history.rs`, `src/bookmarks.rs`, `src/settings.rs`,
-  `src/shields_page.rs`, `src/palette.rs`, estilo común en `src/page_theme.rs`): HTML
+  `src/shields_page.rs`, `src/palette.rs`, `src/games.rs`, estilo común en `src/page_theme.rs`): HTML
   autocontenido con el rediseño oscuro tipo OpenCode/ytm-rs, tarjetas redondeadas, pills,
   badges, búsqueda instantánea y estados vacíos cuidados. `page_theme.rs` inyecta los tokens de
   **acento y fondo** configurados en todas las páginas internas; el acento también colorea los
@@ -58,7 +71,8 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   preferencia se guarda en `config.txt`).
 - **Paleta de comandos (`Ctrl+K`)** (`src/palette.rs`): página interna HTML autocontenida con
   pestañas abiertas (incluidas las dormidas, que despiertan al elegirlas), acciones (nueva
-  pestaña, historial, marcadores, Escudos, ajustes, alternar barra de marcadores, cerrar),
+  pestaña, historial, marcadores, Escudos, ajustes, **Juegos**, alternar barra de marcadores,
+  cerrar),
   marcadores e historial reciente. Filtro instantáneo sin acentos, navegación con ↑/↓, Enter y
   Escape, y fila dinámica «Abrir URL» / «Buscar en el buscador configurado» (normaliza con
   `state::normalize_input`). Las acciones (`https://jupiter.invalid/palette?...`) se interceptan
@@ -69,7 +83,7 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   en `session.txt`; al arrancar se restauran con las de fondo **dormidas** (solo se carga la activa;
   las páginas internas no se guardan).
 - **Menú contextual** estándar de CEF en el contenido web (atrás/adelante, recargar, copiar/pegar,
-  imprimir…).
+  imprimir…) más **Inspeccionar elemento** para abrir DevTools en el punto pulsado.
 - **Iconos vectoriales** (`src/icons.rs`): 18×18 RGBA dibujados en Rust (atrás, adelante, recargar,
   +, cerrar, estrella de marcador, chincheta de pestaña fijada, luna, escudo), sin fuentes de iconos
   ni emojis.
@@ -104,34 +118,36 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   de `ytInitialPlayerResponse`, `ytInitialData`, `JSON.parse` y `fetch` de `/youtubei/v1/*`, y
   oculta huecos de anuncios con CSS. Probado A/B: sin script salía anuncio de 60 s
   (`adPlacements=1`); con script `adPlacements=0` y el vídeo arranca directo.
-- **Memory Saver v2 configurable + paginación comprimida a disco** (`src/browser.rs`,
-  `src/memory.rs`, `src/config.rs`):
-  - Las pestañas inactivas se **duermen** pasado un tiempo configurable: se escribe su página
-    (título + URL + historial de navegación) en `<data_dir>/paging/tab-<id>.page` **comprimida
-    con gzip** (`flate2`; 66–67 bytes en las pruebas; sigue leyendo el formato de texto plano
-    antiguo), se quita su `BrowserView` y se destruye su proceso renderer; la RAM se libera. Al
-    hacer clic en la pestaña se lee la página de disco y se recrea el navegador ("despertar").
+- **Memory Saver v3 configurable + archivo único a disco** (`src/browser.rs`,
+  `src/memory.rs`, `src/config.rs`, `src/page_state.rs`):
+  - Las pestañas inactivas se **duermen** pasado un tiempo configurable: se pide antes a la
+    página un **snapshot de formularios y scroll**, se escribe su estado (título + URL +
+    historial de navegación + snapshot) en `<data_dir>/paging.bin`, un **archivo único gzip**
+    con un registro por pestaña (`flate2`; sigue leyendo los antiguos `paging/tab-<id>.page`
+    gzip o texto plano), se quita su `BrowserView` y se destruye su proceso renderer; la RAM se
+    libera. Al hacer clic se lee el registro, se recrea el navegador y al terminar la carga se
+    restauran scroll y controles (`JSON.parse` escapado; nunca contraseñas, `file` ni `hidden`).
+  - **Política por sitio (`sleep_never`)**: dominios (y subdominios) que nunca se duermen
+    automáticamente; se gestiona desde Ajustes → Memory Saver o en `config.txt`. El botón luna
+    (`Dormir`) y `★ Fijar` siguen mandando en manual.
   - **Audio-aware**: un script inyectado en cada página (`MEDIA_WATCH_SCRIPT` en `app.rs`) avisa
     por consola si hay un `<video>`/`<audio>` reproduciéndose; la pestaña se marca con `♪` y no
-    se duerme mientras suena. Probado con vídeo en bucle: siguió despierta tras superar el
-    umbral mientras una pestaña normal de fondo se durmió.
+    se duerme mientras suena.
   - **Dormir por presión de memoria (LRU)**: `src/memory.rs` consulta la RAM física disponible
     (`GlobalMemoryStatusEx` en Windows, `/proc/meminfo` en Linux). Si baja de `min_free_mb`
     (512 por defecto; 0 = no), se duerme la pestaña elegible menos usada, una por tick de 5 s.
-    Validado con umbral forzado: cayeron de una en una (`tab-2`, `tab-3`, `tab-4`).
-  - **Atrás/adelante propios**: el historial se guarda por pestaña en Rust y viaja en el archivo de
-    página, así que al despertar una pestaña dormida se puede seguir navegando hacia atrás/adelante
-    (probado: example.com → example.org → Dormir → despertar → Atrás vuelve a example.com).
+  - **Atrás/adelante propios**: el historial se guarda por pestaña en Rust y viaja en el registro,
+    así que sobrevive a dormir/despertar.
   - Marcas en la barra: `●` activa, `○` despierta, `◌` dormida (sin cargar o paginada), `★` fijada
     (no dormir) y `♪` reproduciendo audio/vídeo.
   - **Arranque con pestañas de fondo dormidas**: al restaurar la sesión todas nacen dormidas (sin
-    `BrowserView` ni renderer) y solo se carga la activa; las de fondo cargan al hacer clic. Con 4
-    pestañas: 8 procesos / 477 MB WS (todas despiertas) → **5 procesos / 278 MB WS / 149 MB
-    privada** (solo la activa).
-  - Botones de estrella (Fijar / Fijada) y luna (Dormir): el usuario elige qué pestaña no se duerme
-    nunca o duerme la activa al momento. Si se duerme la activa, pasa a otra despierta.
+    `BrowserView` ni renderer) y solo se carga la activa; las de fondo cargan al hacer clic.
+  - Botones de estrella (Fijar / Fijada), luna (Dormir) y **indicador nativo `◌ N · ~X MB`** de
+    pestañas dormidas y RAM estimada liberada en la sesión (PSS de procesos en Linux; variación
+    de RAM disponible como respaldo). Clic en el indicador abre Ajustes.
   - Configuración editable en `<data_dir>/config.txt` (o desde Ajustes, Ctrl+,):
-    `memory_saver=1`, `sleep_after_secs=300` (0 = nunca), `min_free_mb=512`, `show_bookmarks_bar=1`,
+    `memory_saver=1`, `sleep_after_secs=300` (0 = nunca), `min_free_mb=512`,
+    `sleep_never=dominio1.com,dominio2.com`, `show_bookmarks_bar=1`,
     `search_engine=google|duckduckgo|bing`, `shields_enabled=1`,
     `shields_allowlist=dominio1.com,dominio2.com`, `cosmetic_filters=1`, `scriptlets=1`,
     `cookie_notices=1`, `accent=violet|blue|emerald|amber|rose`,
@@ -139,13 +155,13 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
     arrancar.
   - `<data_dir>` es `%LOCALAPPDATA%\JupiterRust` en Windows y `$XDG_DATA_HOME/JupiterRust`
     (por defecto `~/.local/share/JupiterRust`) en Linux/Unix. Ahí viven `config.txt`,
-    `session.txt`, `history.txt`, `bookmarks.txt`, `lists-v2.txt` y `paging/`.
+    `session.txt`, `history.txt`, `bookmarks.txt`, `lists-v2.txt` y `paging.bin`.
   - Equivalente real a la "paginación de Windows": no se puede volcar a disco el heap vivo de un
-    renderer de Chromium, así que se guarda el estado mínimo de la pestaña y se mata el proceso
-    (hibernación, como Chrome Memory Saver). Pendiente: serializar formularios, archivo único de
-    paginación, indicador de RAM liberada y política por sitio.
+    renderer de Chromium, así que se guarda el estado de la pestaña (incluidos formularios/scroll
+    en `paging.bin`) y se mata el proceso (hibernación, como Chrome Memory Saver).
   - Medido en Windows (release, working set): reposo 5 procesos / 293 MB; 3 pestañas despiertas
-    7 / 419 MB → con las 2 de fondo dormidas 5 / 306 MB; páginas gzip de 66–67 bytes.
+    7 / 419 MB → con las 2 de fondo dormidas 5 / 306 MB. En Linux/Xvfb (v3): 3 despiertas
+    9 procs / 503,7 MiB PSS → 2 dormidas 7 procs / 462,6 MiB (−41,1 MiB) y 0,60 % CPU.
 - **Rendimiento** (`src/app.rs`, switches aplicados en `on_before_command_line_processing`):
   - Windows: `--disable-direct-composition` (workaround del crash del proceso GPU de Chromium 158
     en la GPU AMD de esta PC; con el flag el GPU vive y decodifica por hardware).
@@ -154,7 +170,9 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
     YouTube decodifica por software).
   - Ambos: `disable-features=SpareRendererForSitePerProcess,AudioServiceOutOfProcess`, y
     `disable-background-networking`, `disable-component-update`, `disable-sync`, `no-pings`.
-- **CDP** en el puerto 9222 (`JUPITER_CDP_PORT`, `0` lo apaga) para depurar las páginas.
+- **CDP opcional (apagado por defecto)**: `JUPITER_CDP_PORT=9222` (o el puerto que se quiera)
+  activa la depuración remota para automatización/pruebas externas; sin esa variable no se abre
+  ningún puerto. El uso normal de consola/inspector es con el DevTools integrado (`F12`).
 
 ## Rendimiento medido (Windows/Victus, release, working set sumado)
 
@@ -190,6 +208,19 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   `despues-inicio-acento.png`. **Mica** solo se compiló la rama Windows (`win_chrome.rs`);
   falta validarlo visualmente en Victus.
 
+- **DevTools integrado** (Linux/Xvfb, release, 2026-12-19): cerrado **6 procs / 439,5 MiB PSS /
+  314,1 privada / 4,0 % de un núcleo**; abierto **7 procs / 625,4 MiB PSS / 456,4 privada**;
+  cerrar vuelve a 6 procs (caché inmediata 504,1 MiB). `F12`, `Ctrl+Mayús+I/J`, cierre desde
+  DevTools y clic derecho → `panel=elements` validados con `xdotool` en Xvfb.
+- **Juegos offline** (Linux/Xvfb, release, 2026-12-19): 6 procs siempre; nueva pestaña
+  448,8 MiB PSS / 4,0 % CPU → Juegos 2048 idle 459,5 MiB / **0,6 %** → Serpiente pausada
+  480,3 MiB / **0,5 %** (sin temporizador; en Xvfb el cursor del buscador pesa más).
+- **Memory Saver v3** (Linux/Xvfb, release, 2026-12-19): 3 pestañas despiertas 9 procs /
+  503,7 MiB PSS / 338,9 privada → 2 dormidas 7 procs / **462,6 MiB / 316,3 privada** (−41,1 MiB)
+  y 0,60 % CPU; `paging.bin` 277 B gzip con 2 registros, snapshot de formulario/scroll restaurado
+  sin contraseña ni hidden; indicador `◌ 2 · ~22 MB`.
+- Detalle de estas mediciones, capturas y matrices en [`docs/BENCHMARK.md`](docs/BENCHMARK.md).
+
 ### Cómo medir y comparar (para el equipo)
 
 - **RAM**: `Get-Process -Name jupiter-rs | Measure-Object WorkingSet64 -Sum` (o
@@ -222,7 +253,8 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   Chromium M128. No es un pendiente de implementación: CEF ya no trae ese soporte. Alternativas:
   usar Chrome/Edge como proceso externo o WebView2 en Windows (no embebible con nuestra UI), o
   reimplementar funciones concretas de forma nativa (como ya hacemos con Escudos). El puerto CDP
-  9222 sigue disponible para automatizar/pruebas con herramientas externas.
+  puede activarse con `JUPITER_CDP_PORT=9222` para automatizar/pruebas con herramientas externas
+  (por defecto está apagado).
 - **Códec H.264/AAC**: el build oficial de CEF 158 no los trae (sí VP9, AV1, Opus, MP3).
   YouTube va perfecto con AV1/VP9; para MP4 H.264/AAC (X, Instagram, muchas webs) hay que decidir:
   build de CEF con códecs propietarios (compilar desde fuente es muy pesado; hay builds de
@@ -272,16 +304,18 @@ jupiter-rs/
 │  ├─ autocomplete.rs      lógica de sugerencias de la barra (historial + marcadores)
 │  ├─ page_theme.rs        tokens, acentos y fondos de las páginas internas (look OpenCode/ytm-rs)
 │  ├─ newtab.rs            inicio con widgets (reloj, Pomodoro, sonidos, accesos, fondos)
+│  ├─ games.rs             juegos offline (2048 y Serpiente) en página interna
 │  ├─ palette.rs           paleta de comandos Ctrl+K (pestañas, acciones, marcadores, historial)
 │  ├─ win_chrome.rs        DWM en Windows: título oscuro, esquinas Win11, marco y Mica opcional
-│  ├─ memory.rs            RAM disponible del sistema y orden LRU para Memory Saver
+│  ├─ memory.rs            RAM del sistema, huella PSS, indicador y orden LRU para Memory Saver
+│  ├─ page_state.rs        snapshot/restauración de formularios y scroll al dormir/despertar
 │  ├─ settings.rs          página de ajustes Ctrl+, y acciones sobre config.txt
 │  ├─ history.rs           historial en disco y página interna Ctrl+H
 │  ├─ bookmarks.rs         marcadores en disco y página interna Ctrl+Mayús+O
 │  ├─ shields.rs           motor adblock-rust, allowlist, stats, cosméticos, scriptlets y cookies
 │  ├─ shields_page.rs      página interna de Escudos (sitio actual, stats, filtros, allowlist)
 │  ├─ youtube.rs           script de bloqueo de anuncios de YouTube
-│  ├─ config.rs            config.txt, sesión, historial, marcadores y páginas gzip a disco
+│  ├─ config.rs            config.txt, sesión, historial, marcadores y paging.bin gzip
 │  └─ state.rs             AppState, handles de la UI nativa, normalización de URLs
 ```
 
@@ -326,13 +360,21 @@ jupiter-rs/
     (devolver 1 cancela la navegación) y se posponen con `post_task(ThreadId::UI)` antes de
     cerrar/activar pestañas o llamar `frame.load_url`, para no destruir el `Browser` dentro de su
     propio callback.
-15. **Widgets en páginas internas `data:`**: el origen es opaco (no hay `localStorage` fiable),
+15. **DevTools con CEF Views (`ShowDevTools`)**: con pestañas en `CefBrowserView` hay que pasar un
+    `CefClient` no nulo (si no, CEF avisa “Creating a chrome browser without a client” y falla) y,
+    si el `LifeSpanHandler` de la pestaña está implementado, marcar
+    `use_default_window = true` en `LifeSpanHandler::on_before_dev_tools_popup`; de lo contrario
+    CEF intenta un popup Views-hosted sin `BrowserView` y crashea en
+    `CefBrowserPlatformDelegateChromeViews::NotifyBrowserCreated`. `DevToolsClient` en
+    `client.rs` aporta cliente + `do_close = 1` + atajos para cerrar/evitar DevTools anidados.
+    Con `show_dev_tools(..., Some(Point{x,y}))` se abre directamente inspeccionando el elemento.
+16. **Widgets en páginas internas `data:`**: el origen es opaco (no hay `localStorage` fiable),
     así que el fondo/acento viven en `config.txt` vía acciones `jupiter.invalid/newtab?bg=...` y
     `jupiter.invalid/set?...`. Además, actualizar el reloj cada segundo repinta toda la página
     bajo compositing software (~3 % de un núcleo en Xvfb); el reloj se actualiza al minuto y los
     segundos solo se activan con clic (`newtab.rs`). Los sonidos se sintetizan con Web Audio y se
     detienen al ocultar la pestaña para no pelear con Memory Saver.
-16. **Mica en Windows con CEF Views**: `win_chrome.rs` aplica `DWMWA_SYSTEMBACKDROP_TYPE` (38) y
+17. **Mica en Windows con CEF Views**: `win_chrome.rs` aplica `DWMWA_SYSTEMBACKDROP_TYPE` (38) y
     `DWMWA_MICA_EFFECT` (1029) best-effort, y `native_ui::window_background()` deja la ventana
     transparente cuando `mica=1`. Las vistas hijas de CEF Views pintan su propio fondo opaco, así
     que el efecto visual real está pendiente de validar en Windows/Victus (en Linux es no-op).
@@ -340,21 +382,22 @@ jupiter-rs/
 ## Qué falta (siguientes fases)
 
 - **Plan de ramas y laboratorio**: ver **[`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md)**. Main:
-  Memory Saver v3, ajustes CEF medidos y WebView2 Windows; laboratorio paralelo:
+  validación Windows de #8–#12, ajustes CEF medidos y WebView2 Windows; laboratorio paralelo:
   `experiments/servo-shell` (Servo, sin merge hasta pasar benchmarks/matriz).
-- **Memory Saver v3**: política por sitio en config, archivo único de paginación, indicador de
-  RAM liberada y serializar formularios al dormir. Audio-aware, LRU y gzip ya están.
+- **Memory Saver v3**: hecho e integrado (política `sleep_never`, `paging.bin` único, snapshot
+  de formularios/scroll e indicador de RAM liberada); pendiente validar Windows/MSVC.
 - **Rediseño visual**: CEF Views pulido al look OpenCode/ytm-rs (barra nativa, páginas internas
   con `page_theme.rs` y DWM oscuro). Spike `egui + CEF OSR` descartado por CPU en 4K (ver
   [`docs/UI-EGUI.md`](docs/UI-EGUI.md) y `docs/capturas/`).
 - **Investigación CPU/GPU en vídeo 4K**: comparativa formal contra Firefox/Chromium/Electron en
   la misma máquina (Linux ya medido; Windows/Victus confirmó AV1 por hardware en `BENCHMARK.md`).
-- **Track experimental Servo/Verso** (o fork Firefox como experimento separado, fuera del shell
-  Rust) para comparar evolución.
+- **Track experimental Servo** (`experiments/servo-shell`, rama sin merge; Verso quedó archivado):
+  hitos S0–S4 y puertas de medición en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
 - **Completar funciones de usuario**: clima opcional con permiso en el inicio, perfil persistente,
-  juegos offline, descargas, actualizador e instaladores. La página de inicio con widgets
-  (reloj, Pomodoro, sonidos, accesos, fondos), el acento y el toggle Mica ya están; Mica queda
-  pendiente de validación visual en Windows/Victus.
+  descargas, actualizador e instaladores, Doom/descargas de juegos. Ya integrados: inicio con
+  widgets (reloj, Pomodoro, sonidos, accesos, fondos), acentos/fondos/Mica, DevTools/inspección,
+  juegos offline 2048/Serpiente y Memory Saver v3; Mica y las ramas #8–#12 quedan pendientes de
+  validación en Windows/Victus.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

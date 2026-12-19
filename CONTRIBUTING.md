@@ -19,7 +19,7 @@ se pregunta primero al dueño del área; si no está disponible, se abre un issu
 | Núcleo: ventana, pestañas, navegación, cierre | `src/browser.rs`, `src/client.rs`, `src/main.rs`, `src/app.rs` | Gabriel (`@gabrielmolletones19-star`) | Gabriel |
 | Interfaz nativa Rust (CEF Views), iconos y atajos | `src/native_ui.rs`, `src/icons.rs`, `src/shortcuts.rs`, `src/state.rs` | Gabriel | Gabriel |
 | Escudos / adblock / bloqueo YouTube | `src/shields.rs`, `src/youtube.rs`, `resources/filters.txt` | Gabriel | Gabriel |
-| Memory Saver / paginación a disco / config | `src/browser.rs`, `src/config.rs`, `src/state.rs` | Gabriel | Gabriel |
+| Memory Saver / paginación a disco / config | `src/browser.rs`, `src/config.rs`, `src/state.rs`, `src/memory.rs`, `src/page_state.rs` | Gabriel | Gabriel |
 | Historial / marcadores / sesión persistente | `src/history.rs`, `src/bookmarks.rs`, `src/config.rs` (sesión), `src/browser.rs` (guardar/restaurar) | Gabriel | Gabriel |
 | Build Windows (MSVC + CMake + Ninja) | `scripts/build.cmd` | Gabriel | Gabriel |
 | Build Linux, VA-API, medición CPU/GPU en Linux | `scripts/build.sh`, flags Linux en `src/app.rs` | **Yeison** (usuario GitHub pendiente) | Yeison |
@@ -89,10 +89,13 @@ se pregunta primero al dueño del área; si no está disponible, se abre un issu
 - Datos de usuario (`<data_dir>`): `%LOCALAPPDATA%\JupiterRust` en Windows y
   `$XDG_DATA_HOME/JupiterRust` o `~/.local/share/JupiterRust` en Linux/Unix. No usar `/tmp` como
   carpeta principal en Linux.
-- Páginas de pestañas dormidas: `<data_dir>/paging/tab-<id>.page` (formato: título, URL, índice de
-  historial, URLs del historial). No cambiar el formato sin actualizar `config.rs` y avisar.
+- Páginas de pestañas dormidas: `<data_dir>/paging.bin` (gzip con registros por pestaña: título,
+  URL, índice del historial, URLs y última línea opcional `#snapshot:<json>` con formularios/scroll;
+  nunca contraseñas/file/hidden). Cabecera interna `JPG1` + `[id u32][len u32][texto]` por registro.
+  Se siguen leyendo los antiguos `paging/tab-<id>.page` (gzip o texto plano). No cambiar sin
+  actualizar `config.rs`/`page_state.rs` y sus pruebas.
 - Config de usuario: `<data_dir>/config.txt` (`memory_saver`, `sleep_after_secs`, `min_free_mb`,
-  `show_bookmarks_bar`, `search_engine`, `shields_enabled`, `shields_allowlist`,
+  `sleep_never`, `show_bookmarks_bar`, `search_engine`, `shields_enabled`, `shields_allowlist`,
   `cosmetic_filters`, `scriptlets`, `cookie_notices`, `accent`, `page_theme`, `mica`; ver
   `src/config.rs`).
 - Páginas internas: HTML autocontenido (`data:`) en una pestaña bajo demanda, sin servidor ni red;
