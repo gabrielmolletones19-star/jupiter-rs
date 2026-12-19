@@ -29,21 +29,23 @@
 
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
-| `master` | estable | merge de #8–#12 + docs | CEF + UI Rust con widgets/temas/Mica, DevTools, juegos offline y Memory Saver v3; **70 tests**. Pendiente validación Windows/MSVC (Mica/audio/teclado/indicador). |
+| `master` | estable | merge de #8–#13 + docs | CEF + UI Rust con widgets/temas/Mica, DevTools, juegos offline, descargas nativas y Memory Saver v3; **73 tests**. Pendiente validación Windows/MSVC (Mica/audio/teclado/indicador/descargas). |
 | `feat/fase8a-widgets-temas-gabriel-linux` | feature | PR #8 mergeado | Inicio con widgets, 5 acentos, 4 fondos y Mica experimental. |
 | `feat/devtools-gabriel-linux` | feature | PR #9 mergeado | F12 / Ctrl+Mayús+I/J, «Inspeccionar elemento», `DevToolsClient`, fix CEF Views #15, CDP opt-in (`JUPITER_CDP_PORT`). |
 | `feat/juegos-offline-gabriel-linux` | feature | PR #10 mergeado | 2048 y Serpiente offline en `games.rs`; acción Juegos en `Ctrl+K`. |
 | `docs/plan-ramas-servo` | docs | PR #11 mergeado | Este plan, MAPA/ESTADO/README. |
 | `feat/memory-saver-v3-gabriel-linux` | feature | PR #12 mergeado | `sleep_never`, `paging.bin` único, snapshot formularios/scroll, indicador `◌ N · ~X MB`. |
+| `feat/descargas-gabriel-linux` | feature | PR #13 mergeado | Descargas nativas en `~/Downloads` sin diálogo, nombre saneado/único, botón `↓ N`, página `Descargas` (`Ctrl+K`), fallos CEF #18–#19. |
 | `experiments/servo-shell` | experimento | activa (sin merge) | README con línea base CEF, hitos S0–S4 y riesgos; siguiente: S0 (shell mínimo Servo 0.9.x + medición). |
 | `experiments/egui-shell` | experimento | archivada/descartada | Spike egui + CEF OSR: peor RAM/CPU en 4K; referencia histórica. |
 
 ### Orden de trabajo vigente
 
-1. **Hecho**: PRs #8–#12 mergeados en `master` (orden #8 → #9 → #10 → #11 → #12), con docs
-   consolidadas y 70 tests OK en Linux.
+1. **Hecho**: PRs #8–#13 mergeados en `master` (orden #8 → #9 → #10 → #11 → #12 → #13), con docs
+   consolidadas y 73 tests OK en Linux.
 2. **Siguiente inmediato**: validar en Windows/Victus (`scripts\build.cmd test --release` y
-   pruebas manuales de Mica, audio real, DevTools/inspección, juegos e indicador MSv3).
+   pruebas manuales de Mica, audio real, DevTools/inspección, juegos, indicador MSv3 y descargas
+   en `%USERPROFILE%\Downloads` con nombres repetidos/peligrosos).
 3. **Main CEF**: capa de motor agnóstica (`EngineBackend` con CEF actual), ajustes de procesos
    medidos y PoC **WebView2 en Windows** (`experiments/webview2-windows`): no sustituye a CEF
    sin medición y matriz de webs.

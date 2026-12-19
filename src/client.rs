@@ -49,6 +49,40 @@ wrap_client! {
         fn find_handler(&self) -> Option<FindHandler> {
             Some(TabFindHandler::new(self.tab_id))
         }
+
+        fn download_handler(&self) -> Option<DownloadHandler> {
+            Some(TabDownloadHandler::new())
+        }
+
+        fn permission_handler(&self) -> Option<PermissionHandler> {
+            Some(TabPermissionHandler::new())
+        }
+    }
+}
+
+// Descargas múltiples: CEF pide permiso al repetir descargas del mismo sitio; como Jupiter
+// guarda automáticamente en la carpeta Descargas, se acepta ese permiso y el resto sigue
+// el comportamiento por defecto.
+wrap_permission_handler! {
+    struct TabPermissionHandler {}
+    impl PermissionHandler {
+        fn on_show_permission_prompt(
+            &self,
+            _browser: Option<&mut Browser>,
+            _prompt_id: u64,
+            _requesting_origin: Option<&CefString>,
+            requested_permissions: u32,
+            callback: Option<&mut PermissionPromptCallback>,
+        ) -> i32 {
+            let multiple_downloads = PermissionRequestTypes::MULTIPLE_DOWNLOADS.get_raw();
+            if requested_permissions & multiple_downloads != 0 {
+                if let Some(callback) = callback {
+                    callback.cont(PermissionRequestResult::ACCEPT);
+                }
+                return 1;
+            }
+            0
+        }
     }
 }
 
@@ -140,6 +174,75 @@ wrap_life_span_handler! {
     impl LifeSpanHandler {
         fn do_close(&self, _browser: Option<&mut Browser>) -> i32 {
             1
+        }
+    }
+}
+
+// Descargas: se guardan automáticamente en la carpeta Descargas del usuario con nombre
+// saneado/único (sin diálogo "Guardar como"); el estado se muestra en la página Descargas
+// y en el botón nativo ↓ N.
+wrap_download_handler! {
+    struct TabDownloadHandler {}
+    impl DownloadHandler {
+        fn can_download(
+            &self,
+            _browser: Option<&mut Browser>,
+            _url: Option<&CefString>,
+            _request_method: Option<&CefString>,
+        ) -> i32 {
+            // El wrapper Rust de CEF devuelve false por defecto; sin esto se cancelan
+            // todas las descargas antes de llegar a on_before_download.
+            1
+        }
+
+        fn on_before_download(
+            &self,
+            _browser: Option<&mut Browser>,
+            download_item: Option<&mut DownloadItem>,
+            suggested_name: Option<&CefString>,
+            callback: Option<&mut BeforeDownloadCallback>,
+        ) -> i32 {
+            let (Some(item), Some(callback)) = (download_item, callback) else {
+                return 0;
+            };
+            let id = item.id();
+            let url = CefString::from(&item.url()).to_string();
+            let mut name = suggested_name
+                .map(CefString::to_string)
+                .unwrap_or_default();
+            if name.trim().is_empty() {
+                name = CefString::from(&item.suggested_file_name()).to_string();
+            }
+            let Some(path) = crate::downloads::begin_download(id, &url, &name) else {
+                return 0;
+            };
+            let path_str = path.to_string_lossy().into_owned();
+            let c = CefString::from(path_str.as_str());
+            callback.cont(Some(&c), 0);
+            crate::native_ui::refresh_downloads_indicator();
+            1
+        }
+
+        fn on_download_updated(
+            &self,
+            _browser: Option<&mut Browser>,
+            download_item: Option<&mut DownloadItem>,
+            _callback: Option<&mut DownloadItemCallback>,
+        ) {
+            let Some(item) = download_item else { return };
+            let id = item.id();
+            let url = CefString::from(&item.url()).to_string();
+            let name = CefString::from(&item.suggested_file_name()).to_string();
+            let received = item.received_bytes();
+            let total = item.total_bytes();
+            let percent = item.percent_complete();
+            let complete = item.is_complete() != 0;
+            let canceled = item.is_canceled() != 0;
+            let interrupted = item.is_interrupted() != 0;
+            crate::downloads::update_download(
+                id, &url, &name, received, total, percent, complete, canceled, interrupted,
+            );
+            crate::native_ui::refresh_downloads_indicator();
         }
     }
 }

@@ -16,6 +16,7 @@ mod bookmarks;
 mod browser;
 mod client;
 mod config;
+mod downloads;
 mod favicon;
 mod games;
 mod history;

@@ -128,6 +128,7 @@ pub struct NativeUi {
     pub keep_btn: LabelButton,
     pub sleep_btn: LabelButton,
     pub memory_btn: LabelButton,
+    pub downloads_btn: LabelButton,
     pub shields_btn: LabelButton,
     pub plus_btn: LabelButton,
     pub settings_btn: LabelButton,

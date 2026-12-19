@@ -936,6 +936,11 @@ pub fn open_settings() {
     open_tab(crate::settings::page_url(), true);
 }
 
+/// Abre la página interna de Descargas en una pestaña nueva.
+pub fn open_downloads() {
+    open_tab(crate::downloads::page_url(), true);
+}
+
 /// Abre la paleta de comandos (`Ctrl+K`): página interna con pestañas, acciones, marcadores
 /// e historial. Si la pestaña activa ya es la paleta, solo le devuelve el foco.
 pub fn open_palette() {
@@ -992,6 +997,7 @@ fn run_palette_action(palette_tab: u32, action: crate::palette::Action) {
         Action::Settings => navigate_tab(palette_tab, &crate::settings::page_url()),
         Action::Shields => navigate_tab(palette_tab, &crate::shields_page::page_url("")),
         Action::Games => navigate_tab(palette_tab, &crate::games::page_url()),
+        Action::Downloads => navigate_tab(palette_tab, &crate::downloads::page_url()),
         Action::ToggleBookmarksBar => {
             toggle_bookmarks_bar();
             close_palette_tab(palette_tab);
