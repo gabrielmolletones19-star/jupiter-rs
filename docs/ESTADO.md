@@ -6,6 +6,23 @@
 ## Último punto estable
 - `master` = merge del PR de `feat/fase8a-paleta-ctrl-k` (Fase 8a, entrega 1: paleta `Ctrl+K`;
   ver `git log -1` en `master`). Antes: `ddeb450` (arranque dormido + favicons).
+- **Plan vigente**: [`docs/PLAN-RAMAS.md`](PLAN-RAMAS.md) (main CEF + WebView2 Windows +
+  laboratorio `experiments/servo-shell`, orden de PRs y puertas de medición).
+
+## En curso / ramas abiertas (2026-12-19)
+- **PR #8** `feat/fase8a-widgets-temas-gabriel-linux`: widgets de inicio, acentos/fondos y
+  Mica experimental; 61 tests; pendiente validar Windows/Mica/audio.
+- **PR #9** `feat/devtools-gabriel-linux`: DevTools F12/Ctrl+Mayús+I/J, «Inspeccionar
+  elemento», CDP opt-in (`JUPITER_CDP_PORT`) y fix CEF Views #15; 55 tests; pendiente Windows.
+- **PR #10** `feat/juegos-offline-gabriel-linux`: página Juegos offline (2048 + Serpiente) y
+  acción en la paleta; 56 tests; pendiente Windows.
+- **WIP local** `feat/memory-saver-v3-gabriel-linux`: política `sleep_never` por sitio,
+  archivo único `paging.bin`, snapshot de formularios/scroll y indicador de RAM liberada;
+  código a medias (guardado en stash mientras se escribía el plan) — siguiente feature a
+  terminar y PR.
+- **`experiments/servo-shell`**: rama de laboratorio creada con README/plan; sin merge a
+  `master`; empezar por S0 (shell mínimo + medición) tras cerrar Memory Saver v3.
+- **Docs/plan**: rama `docs/plan-ramas-servo` con `docs/PLAN-RAMAS.md` y este estado.
 
 ## Bloque cerrado: Fase 8a (entrega 1) — paleta de comandos `Ctrl+K`
 Compila release en Windows/Victus y **54 pruebas unitarias** pasan (`scripts\build.cmd test
