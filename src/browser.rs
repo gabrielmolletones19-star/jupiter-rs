@@ -991,6 +991,7 @@ fn run_palette_action(palette_tab: u32, action: crate::palette::Action) {
         Action::Bookmarks => navigate_tab(palette_tab, &crate::bookmarks::page_url()),
         Action::Settings => navigate_tab(palette_tab, &crate::settings::page_url()),
         Action::Shields => navigate_tab(palette_tab, &crate::shields_page::page_url("")),
+        Action::Games => navigate_tab(palette_tab, &crate::games::page_url()),
         Action::ToggleBookmarksBar => {
             toggle_bookmarks_bar();
             close_palette_tab(palette_tab);
@@ -1133,6 +1134,36 @@ pub fn take_restore_snapshot(tab_id: u32) -> Option<String> {
     let mut st = state().lock().unwrap();
     let i = st.tab_index(tab_id)?;
     st.tabs[i].restore_snapshot.take()
+}
+
+/// Id propio para “Inspeccionar elemento” en el menú contextual (rango de usuario de CEF).
+pub const INSPECT_ELEMENT_MENU_ID: i32 = 26500;
+
+/// Abre DevTools para un navegador concreto (ventana propia de CEF; `window_info` se ignora
+/// en BrowserView). Si `inspect` trae coordenadas, inspecciona el elemento de ese punto.
+pub fn show_dev_tools_for(browser: &Browser, inspect: Option<(i32, i32)>) {
+    let Some(host) = browser.host() else { return };
+    let settings = BrowserSettings::default();
+    let point = inspect.map(|(x, y)| Point { x, y });
+    let mut client = crate::client::DevToolsClient::new();
+    host.show_dev_tools(None, Some(&mut client), Some(&settings), point.as_ref());
+}
+
+/// Alterna DevTools de la pestaña activa (F12 / Ctrl+Mayús+I).
+pub fn toggle_devtools() {
+    let Some(browser) = active_browser() else { return };
+    let Some(host) = browser.host() else { return };
+    if host.has_dev_tools() != 0 {
+        host.close_dev_tools();
+    } else {
+        show_dev_tools_for(&browser, None);
+    }
+}
+
+/// Abre (o enfoca) DevTools de la pestaña activa (Ctrl+Mayús+J; la consola está en su pestaña).
+pub fn open_devtools() {
+    let Some(browser) = active_browser() else { return };
+    show_dev_tools_for(&browser, None);
 }
 
 /// Devuelve el foco del teclado al contenido de la pestaña activa.

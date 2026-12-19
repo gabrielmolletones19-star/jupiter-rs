@@ -88,6 +88,7 @@ pub fn handle_action(url: &str) -> bool {
         }
         let _ = config::save(&cfg);
         crate::native_ui::refresh_all();
+        crate::native_ui::apply_window_theme();
     }
     true
 }
@@ -173,12 +174,25 @@ pub fn apply_query_to(cfg: &mut Config, query: &str) -> bool {
                 }
             }
             "page_theme" => {
-                let v = match value {
-                    "aurora" | "black" => value,
-                    _ => continue,
-                };
-                if cfg.page_theme != v {
-                    cfg.page_theme = v.to_string();
+                if let Some(t) = config::normalize_page_theme(value) {
+                    if cfg.page_theme != t {
+                        cfg.page_theme = t;
+                        changed = true;
+                    }
+                }
+            }
+            "accent" => {
+                if let Some(a) = config::normalize_accent(value) {
+                    if cfg.accent != a {
+                        cfg.accent = a;
+                        changed = true;
+                    }
+                }
+            }
+            "mica" => {
+                let v = matches!(value, "1" | "true" | "on");
+                if cfg.mica != v {
+                    cfg.mica = v;
                     changed = true;
                 }
             }
@@ -202,6 +216,7 @@ fn row(title: &str, desc: &str, options: &str) -> String {
 const ICON_BOLT: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 4.5 14H11l-1 7.5L19.5 10H13l0-7.5z"/></svg>"#;
 const ICON_GLOBE: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.3 4 5.2 4 8.5s-1.4 6.2-4 8.5c-2.6-2.3-4-5.2-4-8.5s1.4-6.2 4-8.5z"/></svg>"#;
 const ICON_SHIELD: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v6c0 5-3.3 8.2-8 10-4.7-1.8-8-5-8-10V6l8-3z"/><path d="m9 12 2 2 4-4"/></svg>"#;
+const ICON_PALETTE: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a8.8 8.8 0 1 0 0 17.6c1.5 0 2.3-.9 2.3-2 0-1-.7-1.8-.7-2.7 0-.9.7-1.6 1.8-1.6h1.8c2.1 0 3.6-1.4 3.6-3.6C20.8 6.2 16.8 3.2 12 3.2z"/><circle cx="7.7" cy="10.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.5" cy="6.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.7" cy="7.1" r="1.1" fill="currentColor" stroke="none"/><circle cx="17.2" cy="10.3" r="1.1" fill="currentColor" stroke="none"/></svg>"#;
 
 fn card(icon: &str, title: &str, body: &str) -> String {
     format!(
@@ -213,7 +228,7 @@ const PAGE_STYLE: &str = r#"
 .shell{max-width:920px}
 .card{padding:20px 22px;margin-bottom:14px}
 .card-head{display:flex;align-items:center;gap:12px;margin-bottom:4px}
-.card-icon{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:#cfc8ff;background:var(--accent-soft);border:1px solid rgba(124,108,255,.28);flex:0 0 auto}
+.card-icon{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:var(--accent-text);background:var(--accent-soft);border:1px solid rgba(var(--accent-rgb),.28);flex:0 0 auto}
 .card-icon svg{width:18px;height:18px}
 h2{margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#c9cfdd;font-weight:750}
 .row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 0;border-top:1px solid rgba(255,255,255,.06);flex-wrap:wrap}
@@ -223,16 +238,16 @@ h2{margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#
 .label small{font-size:12px;color:var(--muted)}
 .opts{display:flex;gap:6px;flex-wrap:wrap}
 .opt{display:inline-block;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:650;text-decoration:none;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--border);transition:color .15s,border-color .15s,background .15s}
-.opt:hover{color:#fff;border-color:rgba(124,108,255,.55);background:rgba(124,108,255,.09)}
-.opt.on{color:#141824;background:linear-gradient(135deg,#d6d0ff,#9fb8ff);border-color:transparent;box-shadow:0 5px 16px rgba(124,108,255,.24)}
+.opt:hover{color:#fff;border-color:rgba(var(--accent-rgb),.55);background:rgba(var(--accent-rgb),.09)}
+.opt.on{color:#141824;background:linear-gradient(135deg,var(--accent-text),var(--accent-2));border-color:transparent;box-shadow:0 5px 16px rgba(var(--accent-rgb),.24)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;max-width:430px}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;font-size:11.5px;font-weight:650;color:#c9cfdd;background:rgba(255,255,255,.045);border:1px solid var(--border);text-decoration:none}
 .chip:hover{color:#fff;border-color:rgba(255,107,107,.5);background:rgba(255,107,107,.12)}
 .note{color:var(--muted);font-size:12px}
 .never-form{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0 2px;border-top:1px solid rgba(255,255,255,.06)}
 .never-form input{flex:1;min-width:200px;height:36px;border-radius:10px;border:1px solid var(--border);background:rgba(17,19,27,.9);color:var(--text-strong);font-size:12.5px;padding:0 11px;outline:none}
-.never-form input:focus{border-color:rgba(124,108,255,.85);box-shadow:0 0 0 4px rgba(124,108,255,.16)}
-.never-form button{height:36px;padding:0 13px;border-radius:10px;border:1px solid transparent;font-size:12px;font-weight:700;color:#141824;background:linear-gradient(135deg,#d6d0ff,#9fb8ff);cursor:pointer}
+.never-form input:focus{border-color:rgba(var(--accent-rgb),.85);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.16)}
+.never-form button{height:36px;padding:0 13px;border-radius:10px;border:1px solid transparent;font-size:12px;font-weight:700;color:#141824;background:linear-gradient(135deg,var(--accent-text),var(--accent-2));cursor:pointer}
 .footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:18px}
 .reset{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:11px;font-size:12.5px;font-weight:650;text-decoration:none;color:#ffd8a1;background:rgba(255,210,138,.08);border:1px solid rgba(255,210,138,.24);transition:background .15s,border-color .15s}
 .reset:hover{background:rgba(255,210,138,.14);border-color:rgba(255,210,138,.45)}
@@ -243,7 +258,7 @@ kbd{font:inherit;font-size:11px;font-weight:650;color:#cfd5e2;padding:2px 6px;bo
 /// Genera el HTML de ajustes a partir de la config (función pura para pruebas).
 pub fn render_page(cfg: &Config) -> String {
     let mut html = String::with_capacity(4096);
-    html.push_str(&crate::page_theme::page_start("Ajustes", PAGE_STYLE));
+    html.push_str(&crate::page_theme::page_start_config("Ajustes", PAGE_STYLE, cfg));
     html.push_str("<body><main class=\"shell\">");
     html.push_str(crate::page_theme::brand());
     html.push_str("<header class=\"page-head\"><div><p class=\"eyebrow\">Preferencias</p><h1>Ajustes</h1><p class=\"subtitle\">Los cambios se aplican al instante y se guardan en config.txt.</p></div></header>");
@@ -318,16 +333,37 @@ pub fn render_page(cfg: &Config) -> String {
             opt("Ocultar", !cfg.show_bookmarks_bar, "show_bookmarks_bar=0")
         ),
     ));
-    nav.push_str(&row(
+    html.push_str(&card(ICON_GLOBE, "Navegación", &nav));
+
+    let mut look = String::new();
+    let accent_opts: String = crate::page_theme::ACCENTS
+        .iter()
+        .map(|a| opt(a.label, cfg.accent == a.id, &format!("accent={}", a.id)))
+        .collect();
+    look.push_str(&row(
+        "Acento de la interfaz",
+        "Color de acentos, botones y detalles de la barra",
+        &accent_opts,
+    ));
+    let bg_opts: String = crate::page_theme::BACKGROUNDS
+        .iter()
+        .map(|b| opt(b.label, cfg.page_theme == b.id, &format!("page_theme={}", b.id)))
+        .collect();
+    look.push_str(&row(
         "Fondo de páginas internas",
-        "Aurora violeta o negro OLED puro",
+        "Aurora, negro OLED, océano o atardecer",
+        &bg_opts,
+    ));
+    look.push_str(&row(
+        "Mica en el marco (Windows 11)",
+        "Fondo translúcido del sistema (experimental, solo Windows; requiere validar en Victus)",
         &format!(
             "{}{}",
-            opt("Aurora", cfg.page_theme == "aurora", "page_theme=aurora"),
-            opt("Negro OLED", cfg.page_theme == "black", "page_theme=black")
+            opt("Activado", cfg.mica, "mica=1"),
+            opt("Desactivado", !cfg.mica, "mica=0")
         ),
     ));
-    html.push_str(&card(ICON_GLOBE, "Navegación y apariencia", &nav));
+    html.push_str(&card(ICON_PALETTE, "Apariencia", &look));
 
     let shields = row(
         "Bloqueo de anuncios y rastreadores",
@@ -354,16 +390,24 @@ mod tests {
     #[test]
     fn query_updates_valid_fields_only() {
         let mut cfg = Config::default();
-        assert!(apply_query_to(&mut cfg, "memory_saver=0&search_engine=bing&min_free_mb=1024"));
+        assert!(apply_query_to(
+            &mut cfg,
+            "memory_saver=0&search_engine=bing&min_free_mb=1024&accent=amber&page_theme=ocean&mica=1"
+        ));
         assert!(!cfg.memory_saver);
         assert_eq!(cfg.search_engine, "bing");
         assert_eq!(cfg.min_free_mb, 1024);
+        assert_eq!(cfg.accent, "amber");
+        assert_eq!(cfg.page_theme, "ocean");
+        assert!(cfg.mica);
         assert!(!apply_query_to(
             &mut cfg,
-            "search_engine=yahoo&min_free_mb=x&nada=1"
+            "search_engine=yahoo&min_free_mb=x&accent=neon&page_theme=neon&nada=1"
         ));
         assert_eq!(cfg.search_engine, "bing");
         assert_eq!(cfg.min_free_mb, 1024);
+        assert_eq!(cfg.accent, "amber");
+        assert_eq!(cfg.page_theme, "ocean");
 
         assert!(apply_query_to(
             &mut cfg,
@@ -381,10 +425,14 @@ mod tests {
         let mut cfg = Config::default();
         cfg.memory_saver = false;
         cfg.page_theme = "black".to_string();
+        cfg.accent = "rose".to_string();
+        cfg.mica = true;
         cfg.sleep_never = vec!["example.com".to_string()];
         assert!(apply_query_to(&mut cfg, "reset=1"));
         assert!(cfg.memory_saver);
         assert_eq!(cfg.page_theme, "aurora");
+        assert_eq!(cfg.accent, "violet");
+        assert!(!cfg.mica);
         assert!(cfg.sleep_never.is_empty());
     }
 
@@ -392,16 +440,22 @@ mod tests {
     fn page_marks_active_options_and_escapes_nothing_dynamic() {
         let mut cfg = Config::default();
         cfg.page_theme = "black".to_string();
+        cfg.accent = "rose".to_string();
         cfg.search_engine = "duckduckgo".to_string();
         let html = render_page(&cfg);
         assert!(html.contains("class=\"opt on\" href=\"https://jupiter.invalid/set?page_theme=black\""));
+        assert!(html.contains("class=\"opt on\" href=\"https://jupiter.invalid/set?accent=rose\""));
         assert!(html.contains("class=\"opt on\" href=\"https://jupiter.invalid/set?search_engine=duckduckgo\""));
         assert!(html.contains("reset=1"));
         assert!(html.contains("Memory Saver"));
         assert!(html.contains("Sitios que nunca se duermen"));
         assert!(html.contains("name=\"sleep_never_add\""));
         assert!(html.contains("action=\"https://jupiter.invalid/set\""));
+        assert!(html.contains("Mica"));
+        assert!(html.contains("--accent:#e65c8e"));
+        assert!(html.contains("--bg:#050608"));
         assert!(!html.contains("class=\"opt on\" href=\"https://jupiter.invalid/set?page_theme=aurora\""));
+        assert!(!html.contains("class=\"opt on\" href=\"https://jupiter.invalid/set?accent=violet\""));
     }
 
     #[test]

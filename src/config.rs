@@ -12,7 +12,9 @@
 //!   cosmetic_filters=1    filtros cosméticos (ocultar anuncios/huecos con CSS)
 //!   scriptlets=1          scriptlets (pequeños JS de bloqueo de anuncios/rastreadores)
 //!   cookie_notices=1      ocultar avisos/banners de cookies
-//!   page_theme=aurora     fondo de páginas internas: aurora | black
+//!   accent=violet         acento de la interfaz: violet | blue | emerald | amber | rose
+//!   page_theme=aurora     fondo de páginas internas: aurora | black | ocean | sunset
+//!   mica=0                fondo Mica de Windows 11 (experimental; 0/1, solo Windows)
 //!
 //! Sesión entre arranques: `%LOCALAPPDATA%\JupiterRust\session.txt`
 //! (índice activo + URLs de las pestañas y si estaban fijadas).
@@ -48,7 +50,9 @@ pub struct Config {
     pub cosmetic_filters: bool,
     pub scriptlets: bool,
     pub cookie_notices: bool,
+    pub accent: String,
     pub page_theme: String,
+    pub mica: bool,
 }
 
 impl Default for Config {
@@ -65,7 +69,9 @@ impl Default for Config {
             cosmetic_filters: true,
             scriptlets: true,
             cookie_notices: true,
+            accent: "violet".to_string(),
             page_theme: "aurora".to_string(),
+            mica: false,
         }
     }
 }
@@ -150,10 +156,25 @@ fn parse_allowlist(value: &str) -> Vec<String> {
     domains
 }
 
-fn valid_theme(v: &str) -> Option<String> {
-    match v.trim().to_ascii_lowercase().as_str() {
+/// Normaliza el identificador de un fondo de páginas internas.
+pub fn normalize_page_theme(v: &str) -> Option<String> {
+    match v.trim().to_lowercase().as_str() {
         "aurora" | "default" => Some("aurora".to_string()),
         "black" | "negro" | "oled" => Some("black".to_string()),
+        "ocean" | "oceano" | "océano" => Some("ocean".to_string()),
+        "sunset" | "atardecer" => Some("sunset".to_string()),
+        _ => None,
+    }
+}
+
+/// Normaliza el identificador de un acento de la interfaz.
+pub fn normalize_accent(v: &str) -> Option<String> {
+    match v.trim().to_lowercase().as_str() {
+        "violet" | "violeta" | "purple" | "morado" => Some("violet".to_string()),
+        "blue" | "azul" => Some("blue".to_string()),
+        "emerald" | "green" | "verde" | "esmeralda" => Some("emerald".to_string()),
+        "amber" | "ambar" | "ámbar" | "orange" | "naranja" => Some("amber".to_string()),
+        "rose" | "rosa" | "pink" => Some("rose".to_string()),
         _ => None,
     }
 }
@@ -194,11 +215,17 @@ pub fn parse_config(text: &str) -> Config {
             "cosmetic_filters" => cfg.cosmetic_filters = parse_bool(v),
             "scriptlets" => cfg.scriptlets = parse_bool(v),
             "cookie_notices" => cfg.cookie_notices = parse_bool(v),
+            "accent" => {
+                if let Some(a) = normalize_accent(v) {
+                    cfg.accent = a;
+                }
+            }
             "page_theme" => {
-                if let Some(t) = valid_theme(v) {
+                if let Some(t) = normalize_page_theme(v) {
                     cfg.page_theme = t;
                 }
             }
+            "mica" => cfg.mica = parse_bool(v),
             _ => {}
         }
     }
@@ -220,7 +247,9 @@ pub fn format_config(cfg: &Config) -> String {
          # cosmetic_filters=1 filtros cosmeticos (CSS) de las listas\n\
          # scriptlets=1 scriptlets JS de bloqueo\n\
          # cookie_notices=1 ocultar avisos de cookies\n\
-         # page_theme=aurora|black fondo de las paginas internas\n\
+         # accent=violet|blue|emerald|amber|rose acento de la interfaz\n\
+         # page_theme=aurora|black|ocean|sunset fondo de las paginas internas\n\
+         # mica=0 fondo Mica de Windows 11 (experimental, solo Windows)\n\
          memory_saver={}\n\
          sleep_after_secs={}\n\
          min_free_mb={}\n\
@@ -232,7 +261,9 @@ pub fn format_config(cfg: &Config) -> String {
          cosmetic_filters={}\n\
          scriptlets={}\n\
          cookie_notices={}\n\
-         page_theme={}\n",
+         accent={}\n\
+         page_theme={}\n\
+         mica={}\n",
         cfg.memory_saver as u8,
         cfg.sleep_after_secs,
         cfg.min_free_mb,
@@ -244,7 +275,9 @@ pub fn format_config(cfg: &Config) -> String {
         cfg.cosmetic_filters as u8,
         cfg.scriptlets as u8,
         cfg.cookie_notices as u8,
-        cfg.page_theme
+        cfg.accent,
+        cfg.page_theme,
+        cfg.mica as u8
     )
 }
 
@@ -737,7 +770,9 @@ mod tests {
         cfg.cosmetic_filters = false;
         cfg.scriptlets = false;
         cfg.cookie_notices = false;
-        cfg.page_theme = "black".to_string();
+        cfg.accent = "rose".to_string();
+        cfg.page_theme = "sunset".to_string();
+        cfg.mica = true;
         let parsed = parse_config(&format_config(&cfg));
         assert!(!parsed.memory_saver);
         assert_eq!(parsed.sleep_after_secs, 120);
@@ -750,14 +785,20 @@ mod tests {
         assert!(!parsed.cosmetic_filters);
         assert!(!parsed.scriptlets);
         assert!(!parsed.cookie_notices);
-        assert_eq!(parsed.page_theme, "black");
+        assert_eq!(parsed.accent, "rose");
+        assert_eq!(parsed.page_theme, "sunset");
+        assert!(parsed.mica);
         assert_eq!(parsed.search_url(), SEARCH_DUCKDUCKGO);
 
-        let bad = parse_config("search_engine=yahoo\npage_theme=neon\nmin_free_mb=x\n");
+        let bad = parse_config("search_engine=yahoo\npage_theme=neon\naccent=neon\nmin_free_mb=x\n");
         let def = Config::default();
         assert_eq!(bad.search_engine, def.search_engine);
         assert_eq!(bad.page_theme, def.page_theme);
+        assert_eq!(bad.accent, def.accent);
         assert_eq!(bad.min_free_mb, def.min_free_mb);
+        assert_eq!(normalize_page_theme("Océano"), Some("ocean".to_string()));
+        assert_eq!(normalize_accent("Ámbar"), Some("amber".to_string()));
+        assert_eq!(normalize_accent("blue"), Some("blue".to_string()));
 
         let allow = parse_config(
             "shields_allowlist=https://www.Ejemplo.com/ruta, mal dominio, ejemplo.com, sub.banco.es\n",

@@ -27,6 +27,7 @@ pub enum Action {
     Bookmarks,
     Settings,
     Shields,
+    Games,
     ToggleBookmarksBar,
     Go(String),
 }
@@ -59,6 +60,7 @@ pub fn parse_action(url: &str) -> Option<Action> {
         "bookmarks" => Some(Action::Bookmarks),
         "settings" => Some(Action::Settings),
         "shields" => Some(Action::Shields),
+        "games" => Some(Action::Games),
         "bookmarks-bar" => Some(Action::ToggleBookmarksBar),
         "go" => {
             let q = get("q").unwrap_or("").trim();
@@ -207,6 +209,7 @@ const IC_PLUS: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 const IC_CLOCK: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>"#;
 const IC_STAR: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8L12 3.6z"/></svg>"#;
 const IC_SHIELD: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3 20 6v6c0 5-3.3 8.2-8 10-4.7-1.8-8-5-8-10V6l8-3z"/><path d="m9 12 2 2 4-4"/></svg>"#;
+const IC_GAME: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 8h9a4.5 4.5 0 0 1 4.4 5.5l-.7 3.2a2.3 2.3 0 0 1-4 1l-1.5-1.7H9.3l-1.5 1.7a2.3 2.3 0 0 1-4-1l-.7-3.2A4.5 4.5 0 0 1 7.5 8z"/><path d="M7.5 11v3M6 12.5h3"/><circle cx="15.7" cy="11.6" r=".8" fill="currentColor" stroke="none"/><circle cx="17.8" cy="13.6" r=".8" fill="currentColor" stroke="none"/></svg>"#;
 const IC_GEAR: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/></svg>"#;
 const IC_BAR: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9.5h18M7.5 14.5h5"/></svg>"#;
 const IC_CLOSE: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>"#;
@@ -255,6 +258,14 @@ const ACTIONS: &[(&str, &str, &str, &str, &str, &str)] = &[
         "ajustes configuracion preferencias settings",
     ),
     (
+        "Juegos",
+        "2048 y Serpiente offline",
+        "games",
+        "",
+        IC_GAME,
+        "juegos games 2048 serpiente snake arcade offline",
+    ),
+    (
         "Alternar barra de marcadores",
         "Mostrar u ocultar la barra bajo la dirección",
         "bookmarks-bar",
@@ -277,24 +288,24 @@ body{min-height:100vh;display:flex;justify-content:center;align-items:flex-start
 .pal-wrap{width:min(780px,100%)}
 .pal-brand{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-weight:700;letter-spacing:-.01em}
 .pal-brand .orb{width:24px;height:24px}
-.pal-brand .tag{font-size:10px;letter-spacing:.10em;text-transform:uppercase;color:#c9c2ff;background:rgba(124,108,255,.12);border:1px solid rgba(124,108,255,.30);padding:4px 9px;border-radius:999px;font-weight:650}
-.pal-box{border:1px solid var(--border-strong);border-radius:20px;background:linear-gradient(180deg,rgba(25,29,40,.96),rgba(15,17,24,.97));box-shadow:0 28px 80px rgba(0,0,0,.55),0 0 0 1px rgba(124,108,255,.08);overflow:hidden}
+.pal-brand .tag{font-size:10px;letter-spacing:.10em;text-transform:uppercase;color:var(--accent-text);background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.30);padding:4px 9px;border-radius:999px;font-weight:650}
+.pal-box{border:1px solid var(--border-strong);border-radius:20px;background:linear-gradient(180deg,rgba(25,29,40,.96),rgba(15,17,24,.97));box-shadow:0 28px 80px rgba(0,0,0,.55),0 0 0 1px rgba(var(--accent-rgb),.08);overflow:hidden}
 .pal-search{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.02)}
-.pal-search svg{width:20px;height:20px;color:#b7adff;flex:0 0 auto}
+.pal-search svg{width:20px;height:20px;color:var(--accent-text);flex:0 0 auto}
 .pal-search input{flex:1;min-width:0;border:0;background:transparent;outline:none;color:var(--text-strong);font-size:17px;font-weight:550;letter-spacing:-.01em;padding:6px 0}
 .pal-search input::placeholder{color:var(--faint);font-weight:450}
 .pal-results{padding:8px;max-height:min(56vh,520px);overflow-y:auto;overscroll-behavior:contain}
 .group+.group{margin-top:6px}
-.group-head{padding:8px 10px 4px;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#a79cf2}
+.group-head{padding:8px 10px 4px;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-text)}
 .item{display:flex;align-items:center;gap:12px;padding:9px 11px;border-radius:12px;border:1px solid transparent;text-decoration:none;color:var(--text);transition:background .1s,border-color .1s}
-.item:hover,.item.on{background:rgba(124,108,255,.14);border-color:rgba(124,108,255,.36)}
+.item:hover,.item.on{background:rgba(var(--accent-rgb),.14);border-color:rgba(var(--accent-rgb),.36)}
 .item.on .t{color:#fff}
-.ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto;font-weight:750;font-size:13px;background:rgba(255,255,255,.055);border:1px solid var(--border);color:#d8d2ff}
+.ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto;font-weight:750;font-size:13px;background:rgba(255,255,255,.055);border:1px solid var(--border);color:var(--accent-text)}
 .ic svg{width:16px;height:16px}
-.ic.tab{background:linear-gradient(135deg,rgba(207,200,255,.22),rgba(143,178,255,.14));color:#e8e3ff;font-size:14px}
-.ic.act{background:var(--accent-soft);border-color:rgba(124,108,255,.28);color:#cfc8ff}
+.ic.tab{background:linear-gradient(135deg,rgba(var(--accent-text-rgb),.22),rgba(var(--accent-2-rgb),.14));color:var(--accent-text);font-size:14px}
+.ic.act{background:var(--accent-soft);border-color:rgba(var(--accent-rgb),.28);color:var(--accent-text)}
 .ic.star{background:rgba(255,210,138,.10);border-color:rgba(255,210,138,.24);color:var(--warning)}
-.ic.clock{background:rgba(159,184,255,.10);border-color:rgba(159,184,255,.23);color:var(--accent-2)}
+.ic.clock{background:rgba(var(--accent-2-rgb),.10);border-color:rgba(var(--accent-2-rgb),.23);color:var(--accent-2)}
 .main{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
 .t{font-size:13.8px;font-weight:650;color:var(--text-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .s{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -591,6 +602,10 @@ mod tests {
             Some(Action::Shields)
         );
         assert_eq!(
+            parse_action("https://jupiter.invalid/palette?action=games"),
+            Some(Action::Games)
+        );
+        assert_eq!(
             parse_action("https://jupiter.invalid/palette?action=bookmarks-bar"),
             Some(Action::ToggleBookmarksBar)
         );
@@ -637,6 +652,8 @@ mod tests {
         assert!(html.contains("action=bookmarks-bar"));
         assert!(html.contains("Dormida"));
         assert!(html.contains("action=settings"));
+        assert!(html.contains("action=games"));
+        assert!(html.contains(">Juegos</span>"));
         assert!(html.contains("https://rust-lang.org/"));
         assert!(html.contains("https://news.example.net/"));
         // Escapado: nada del contenido dinámico debe inyectar HTML.

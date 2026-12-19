@@ -215,32 +215,41 @@ marcadores e historial de prueba; teclado real con `keybd_event` y CDP):
 - Capturas: `docs/capturas/despues-paleta-ctrl-k.png` (paleta vacía) y
   `docs/capturas/despues-paleta-filtro.png` (filtro «ajustes» con selección de teclado).
 
-## Memory Saver v3 — rama `feat/memory-saver-v3-gabriel-linux` (Linux/Xvfb, 2026-12-19)
+## Inicio con widgets, acento y fondos — Fase 8a, entrega 2 (Linux/Xvfb, 2026-12-19)
 
-Base `master` = `1643179`. Pruebas en Xvfb aislado (1280×860, `HOME`/`XDG_*` temporales, release,
-servidor HTTP local para el formulario). 60 tests unitarios OK, build sin warnings.
+Rama `feat/fase8a-widgets-temas-gabriel-linux` (base `master` = `1643179`). Medición con
+**Xvfb aislado** (1280×900, sin escritorio real), `HOME`/`XDG_DATA_HOME` temporales, binarios
+**release** y el mismo método que la sección Linux: PSS/RSS de `/proc/<pid>/smaps_rollup` y delta
+de ticks de `/proc/<pid>/stat` en ventana de 10 s. Al ser compositing por software, el CPU
+absoluto no es comparable con la tabla de display real; sirve para comparar antes/después en
+igualdad de condiciones. Ambos binarios se midieron con ventana de 16 s y otra a los 34 s: en las
+dos versiones aparece un 7.º proceso transitorio (service worker/arranque) que desaparece solo;
+el estado estable son **6 procesos**.
 
-Medición con 3 pestañas (form local + nueva pestaña + Ajustes activo), ventana de 10 s tras dormir:
+| Versión (reposo, nueva pestaña, 34 s) | Procesos | PSS | Privada | CPU (1 núcleo) | Renderer |
+|---|---:|---:|---:|---:|---:|
+| `master` `1643179` (antes) | 6 | 434,5 MiB | 313,9 MiB | 3,70 % | 3,20 % |
+| Widgets + acento/fondos (después) | 6 | 457,2 MiB | 333,3 MiB | 3,00 % | 2,50 % |
 
-| Estado | Procesos | PSS | Privada | CPU (1 núcleo) |
-|---|---:|---:|---:|---:|
-| 3 pestañas despiertas (ventana corta de 3 s) | 9 | 503,7 MiB | 338,9 MiB | — (incluye carga) |
-| 2 dormidas (solo Ajustes despierto, 10 s) | 7 | 462,6 MiB | 316,3 MiB | 0,60 % |
-
-- Δ al dormir 2 pestañas: **−2 procesos, −41,1 MiB PSS, −22,6 MiB privada** (páginas simples en
-  Xvfb). El indicador nativo mostró `◌ 2 · ~22 MB`, estimación conservadora (muestrea PSS a
-  0,5/1,2 s; el ΔPSS externo de la ventana fue 41,1 MiB).
-- **Política `sleep_never`**: con `sleep_never=localhost` y `sleep_after_secs=2`, tras 10 s
-  seguían 2 páginas CDP vivas y no se creó `paging.bin`.
-- **Ajustes**: chip `localhost ×` y formulario «Añadir sitio»; añadir `example.com` y quitar
-  `localhost` guardó `sleep_never=example.com` en `config.txt` y al siguiente tick durmieron
-  formulario y nueva pestaña (`pages=1`, `paging.bin` de **277 B gzip**, sin carpeta `paging/`).
-- **Snapshot**: el registro del formulario en `paging.bin` incluyó `#snapshot:{"scrollY":900,...}`
-  con nombre `Ada Lovelace`, notas `hola mundo` y select; **no** incluyó la contraseña (`secreto`)
-  ni el input `hidden` (`no-debe-guardarse`). Al despertar con Ctrl+Tab se restauraron nombre,
-  notas, select (`verde`/`azul`), checkbox, radio y scroll (`900`/`750`); la contraseña quedó vacía.
-- **Archivo único**: `paging.bin` gzip con cabecera `JPG1` y registros `[id u32][len u32][texto]`;
-  se mantiene lectura de `paging/tab-<id>.page` antiguo (gzip o texto plano).
-- Captura: `docs/capturas/despues-memory-saver-v3.png` (Ajustes con chip y botón `◌ 2 · ~22 MB`).
-- **Pendiente Windows/MSVC**: validar compilación, estimación de RAM por variación de disponible
-  y indicador/atajos en Victus.
+- Δ después: **+22,7 MiB PSS / +19,4 MiB privada**, mismo número de procesos (el DOM/CSS de los
+  widgets vive en el renderer existente; ~+8 MiB renderer, +4 navegador, +9 red variable).
+  CPU sin subida medible (3,0 % vs 3,7 %, dentro de la variación de Xvfb). A los 16 s: 7 procs /
+  465,1 MiB PSS / 3,00 % en la nueva frente a 7 procs / 442,7 MiB PSS / 3,10 % del baseline.
+- **Reloj y CPU**: el primer prototipo actualizaba segundos cada segundo y gastaba **6,3 %** de un
+  núcleo en Xvfb (renderer 5,6 %; `contain`/`will-change` solo bajaba a 5,5 %) por repintar la
+  página cada segundo. Se cambió a minutos alineados al minuto (coste ~0 en reposo) con segundos
+  opcionales al hacer clic: 3,0 % y 6,3 % medidos con el mismo perfil.
+- Validación en vivo por CDP (Xvfb aislado): reloj `15:05` → clic → `15:05:56` → `15:05:57` →
+  clic → `15:05`; Pomodoro 25:00 → modo corto 05:00 → iniciar 04:59 → pausar/reanudar → reset;
+  sonidos lluvia/ruido marrón/oleaje/viento alternan, volumen 55→80 % (label y ganancia) y
+  detener los apaga (`AudioContext` creado y sin errores; en Xvfb queda `suspended` por no haber
+  salida de audio); selector de fondo océano escribe `page_theme=ocean` en `config.txt`;
+  Ajustes cambia acento azul (`--accent:#3f8cff`), fondo negro OLED
+  (`--bg:#050608`, glows transparentes), atardecer (`--bg:#17100e`) y `mica=1`; «Restablecer»
+  vuelve a `accent=violet`, `page_theme=aurora`, `mica=0` y la nueva pestaña lo refleja.
+- **Pendiente de validar**: salida de audio real (Xvfb no tiene dispositivo; el grafo Web Audio se
+  crea sin errores) y Mica en Windows/Victus (código DWM `cfg(windows)` compilado en esta rama
+  Linux no se ejecuta aquí).
+- Capturas: `docs/capturas/despues-inicio-widgets.png` (inicio con widgets),
+  `docs/capturas/despues-inicio-acento.png` (fondo atardecer + acento azul) y
+  `docs/capturas/despues-ajustes-apariencia.png` (tarjeta Apariencia de Ajustes).
