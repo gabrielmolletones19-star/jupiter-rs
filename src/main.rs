@@ -56,11 +56,13 @@ fn main() -> Result<(), &'static str> {
         return Ok(());
     }
 
-    // Puerto de depuración remota (CDP) para desarrollo/pruebas; 0 lo desactiva.
+    // Puerto de depuración remota (CDP) opcional para desarrollo/pruebas. Apagado por
+    // defecto (0): solo se abre si se define JUPITER_CDP_PORT con un puerto > 0.
     let debug_port = std::env::var("JUPITER_CDP_PORT")
         .ok()
-        .and_then(|v| v.parse::<i32>().ok())
-        .unwrap_or(9222);
+        .and_then(|v| v.trim().parse::<i32>().ok())
+        .filter(|p| *p > 0)
+        .unwrap_or(0);
     let settings = Settings {
         no_sandbox: 1,
         remote_debugging_port: debug_port,

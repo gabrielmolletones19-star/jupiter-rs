@@ -8,7 +8,8 @@
 //! Atajos: Ctrl+T (nueva pestaña), Ctrl+W (cerrar pestaña), Ctrl+L (foco en la barra de
 //! direcciones), Ctrl+K (paleta de comandos), Ctrl+R / F5 (recargar), Alt+←/→ (atrás/adelante),
 //! Ctrl+Tab / Ctrl+Mayús+Tab (siguiente/anterior pestaña; también Ctrl+Pág.Arriba / Pág.Abajo),
-//! Ctrl+F (buscar en página), Ctrl+, (ajustes) y F11 (pantalla completa).
+//! Ctrl+F (buscar en página), Ctrl+, (ajustes), F11 (pantalla completa) y F12 /
+//! Ctrl+Mayús+I (DevTools) / Ctrl+Mayús+J (abrir DevTools para la consola).
 
 use cef::KeyEventType;
 
@@ -33,6 +34,8 @@ const VK_B: i32 = 0x42;
 const VK_D: i32 = 0x44;
 const VK_F: i32 = 0x46;
 const VK_H: i32 = 0x48;
+const VK_I: i32 = 0x49;
+const VK_J: i32 = 0x4A;
 const VK_K: i32 = 0x4B;
 const VK_L: i32 = 0x4C;
 const VK_O: i32 = 0x4F;
@@ -43,6 +46,7 @@ const VK_ADD: i32 = 0x6B;
 const VK_SUBTRACT: i32 = 0x6D;
 const VK_F5: i32 = 0x74;
 const VK_F11: i32 = 0x7A;
+const VK_F12: i32 = 0x7B;
 const VK_OEM_PLUS: i32 = 0xBB;
 const VK_OEM_COMMA: i32 = 0xBC;
 const VK_OEM_MINUS: i32 = 0xBD;
@@ -66,6 +70,8 @@ pub enum Command {
     ZoomOut,
     ZoomReset,
     Fullscreen,
+    DevTools,
+    DevToolsConsole,
     Find,
     Palette,
     Settings,
@@ -80,6 +86,9 @@ pub fn command_for(key_code: i32, modifiers: u32) -> Option<Command> {
     match key_code {
         VK_F5 if !ctrl && !alt => Some(Command::Reload),
         VK_F11 if !ctrl && !alt && !shift => Some(Command::Fullscreen),
+        VK_F12 if !ctrl && !alt => Some(Command::DevTools),
+        VK_I if ctrl && shift && !alt => Some(Command::DevTools),
+        VK_J if ctrl && shift && !alt => Some(Command::DevToolsConsole),
         VK_LEFT if alt && !ctrl => Some(Command::Back),
         VK_RIGHT if alt && !ctrl => Some(Command::Forward),
         VK_TAB if ctrl && !alt => {
@@ -143,6 +152,8 @@ fn run(command: Command) {
         Command::ZoomOut => browser::zoom_active(Some(-0.5)),
         Command::ZoomReset => browser::zoom_active(None),
         Command::Fullscreen => native_ui::toggle_fullscreen(),
+        Command::DevTools => browser::toggle_devtools(),
+        Command::DevToolsConsole => browser::open_devtools(),
         Command::Find => browser::open_find(),
         Command::Palette => browser::open_palette(),
         Command::Settings => browser::open_settings(),
@@ -208,6 +219,25 @@ mod tests {
     fn function_keys() {
         assert_eq!(command_for(VK_F5, 0), Some(Command::Reload));
         assert_eq!(command_for(VK_F11, 0), Some(Command::Fullscreen));
+        assert_eq!(command_for(VK_F12, 0), Some(Command::DevTools));
+        assert_eq!(command_for(VK_F12, MOD_SHIFT), Some(Command::DevTools));
+        assert_eq!(command_for(VK_F12, MOD_CTRL), None);
+    }
+
+    #[test]
+    fn devtools_shortcuts() {
+        assert_eq!(
+            command_for(VK_I, MOD_CTRL | MOD_SHIFT),
+            Some(Command::DevTools)
+        );
+        assert_eq!(
+            command_for(VK_J, MOD_CTRL | MOD_SHIFT),
+            Some(Command::DevToolsConsole)
+        );
+        assert_eq!(command_for(VK_I, MOD_CTRL), None);
+        assert_eq!(command_for(VK_J, MOD_CTRL), None);
+        assert_eq!(command_for(VK_I, MOD_SHIFT), None);
+        assert_eq!(command_for(VK_J, MOD_CTRL | MOD_SHIFT | MOD_ALT), None);
     }
 
     #[test]
