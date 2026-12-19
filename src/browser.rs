@@ -953,6 +953,36 @@ pub fn cycle_tab(forward: bool) {
     }
 }
 
+/// Id propio para “Inspeccionar elemento” en el menú contextual (rango de usuario de CEF).
+pub const INSPECT_ELEMENT_MENU_ID: i32 = 26500;
+
+/// Abre DevTools para un navegador concreto (ventana propia de CEF; `window_info` se ignora
+/// en BrowserView). Si `inspect` trae coordenadas, inspecciona el elemento de ese punto.
+pub fn show_dev_tools_for(browser: &Browser, inspect: Option<(i32, i32)>) {
+    let Some(host) = browser.host() else { return };
+    let settings = BrowserSettings::default();
+    let point = inspect.map(|(x, y)| Point { x, y });
+    let mut client = crate::client::DevToolsClient::new();
+    host.show_dev_tools(None, Some(&mut client), Some(&settings), point.as_ref());
+}
+
+/// Alterna DevTools de la pestaña activa (F12 / Ctrl+Mayús+I).
+pub fn toggle_devtools() {
+    let Some(browser) = active_browser() else { return };
+    let Some(host) = browser.host() else { return };
+    if host.has_dev_tools() != 0 {
+        host.close_dev_tools();
+    } else {
+        show_dev_tools_for(&browser, None);
+    }
+}
+
+/// Abre (o enfoca) DevTools de la pestaña activa (Ctrl+Mayús+J; la consola está en su pestaña).
+pub fn open_devtools() {
+    let Some(browser) = active_browser() else { return };
+    show_dev_tools_for(&browser, None);
+}
+
 /// Devuelve el foco del teclado al contenido de la pestaña activa.
 pub fn focus_active_page() {
     native_ui::close_suggestions();
