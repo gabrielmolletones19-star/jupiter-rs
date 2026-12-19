@@ -1,5 +1,6 @@
 //! Ajustes nativos de la ventana en Windows: título oscuro, esquinas redondeadas
-//! (Win11) y colores de borde/caption alineados con la paleta oscura de Jupiter.
+//! (Win11), colores de borde/caption alineados con la paleta oscura de Jupiter y Mica
+//! opcional (DWM `DWMWA_SYSTEMBACKDROP_TYPE`, experimental con CEF Views).
 //! Son llamadas best-effort: en Windows 10 o si DWM no lo soporta, no pasa nada.
 
 use cef::Window;
@@ -43,6 +44,18 @@ pub fn apply(window: &Window) {
         set(35, &caption as *const u32 as *const c_void, 4);
         let text: u32 = 0x00F5_EBE8;
         set(36, &text as *const u32 as *const c_void, 4);
+
+        // Fondo Mica (opt-in en Ajustes; experimental en CEF Views porque la vista
+        // pinta su propio fondo opaco). DWMWA_SYSTEMBACKDROP_TYPE = 38 en Win11 22H2+:
+        // 2 = Mica, 1 = None. En builds 21H2 se intenta DWMWA_MICA_EFFECT = 1029.
+        let mica = crate::state::STATE
+            .get()
+            .and_then(|m| m.lock().ok().map(|st| st.config.mica))
+            .unwrap_or(false);
+        let backdrop: i32 = if mica { 2 } else { 1 };
+        set(38, &backdrop as *const i32 as *const c_void, 4);
+        let legacy_mica: i32 = if mica { 1 } else { 0 };
+        set(1029, &legacy_mica as *const i32 as *const c_void, 4);
     }
 }
 
