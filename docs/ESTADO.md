@@ -4,66 +4,71 @@
 > Lo estable está en `master`; lo que está a medias vive en una rama.
 
 ## Último punto estable
-- `master` = merge del PR de `feat/fase8a-paleta-ctrl-k` (Fase 8a, entrega 1: paleta `Ctrl+K`;
-  ver `git log -1` en `master`). Antes: `ddeb450` (arranque dormido + favicons).
+- `master` = `0523dd5` (merge del PR #11: plan de ramas/laboratorio Servo; antes `1643179`
+  paleta `Ctrl+K`). Antes: `ddeb450` (arranque dormido + favicons).
+- **Plan vigente**: [`docs/PLAN-RAMAS.md`](PLAN-RAMAS.md) (main CEF + WebView2 Windows +
+  laboratorio `experiments/servo-shell`, orden de PRs y puertas de medición).
 
-## Bloque en rama: Juegos offline (2048 + Serpiente)
-Rama `feat/juegos-offline-gabriel-linux` (base `master` = `1643179`). **56 pruebas unitarias**
-pasan y compila release en Linux sin warnings (**pendiente compilar en Windows/MSVC**). Incluye:
-- **`src/games.rs`** (nuevo): página interna HTML/CSS/JS autocontenida (`data:`) con dos juegos:
-  - **2048**: tablero 4×4, flechas/WASD, puntos y récord de sesión, «Nuevo juego», detección de
-    victoria (2048) y fin de partida; lógica `slideLine` + `hasMoves2048` dirigida por eventos.
-  - **Serpiente**: canvas 20×20 (420 px lógicos), flechas/WASD, Espacio pausa/reanuda, reiniciar,
-    comida y colisiones; el temporizador (`setInterval` 130 ms) solo existe mientras corre y se
-    detiene al pausar, terminar, cambiar de juego o pasar la pestaña a segundo plano.
-  - Pestañas 2048/Serpiente, estética `page_theme.rs`, sin red ni recursos externos; hook de solo
-    lectura `window.__jupiterGames` para pruebas.
-- **Paleta/browser**: `Action::Games` (`action=games`), entrada «Juegos» en `palette.rs` (icono
-  mando) y `run_palette_action` navega la pestaña de la paleta a `games::page_url()`.
-- **Medición Linux/Xvfb** (release, 6 procesos siempre): nueva pestaña 448,8 MiB PSS / 323,1
-  privada / 4,0 % de un núcleo → página Juegos (2048 idle) 459,5 / 333,2 / **0,6 %** → Serpiente
-  pausada 480,3 / 353,3 / **0,5 %**. Sin procesos extra; CPU baja porque no hay temporizador y la
-  nueva pestaña tiene el cursor parpadeando en el buscador bajo Xvfb.
-- **Validación en vivo** (Xvfb + `xdotool`/CDP): `Ctrl+K` → «juegos» → Enter abre `Juegos`;
-  flechas reales en 2048 (puntos 28), 200 movimientos lógicos sin errores (puntos 368, récord
-  3096), «Nuevo juego» deja 2 fichas; Serpiente inicia, gira con Down/Left, Espacio pausa
-  («Reanudar»/«En pausa»), reanuda y al cambiar a 2048 queda pausada. Capturas
-  `docs/capturas/despues-juegos-2048.png` y `despues-juegos-serpiente.png`.
-- **Documentación**: README (feature, estructura, paleta), `docs/MAPA.md`, `docs/BENCHMARK.md`.
+## En curso / ramas abiertas (2026-12-19)
+- **PR #8** `feat/fase8a-widgets-temas-gabriel-linux`: widgets de inicio, acentos/fondos y
+  Mica experimental; 61 tests; integrando en `master` (validación Windows pendiente).
+- **PR #9** `feat/devtools-gabriel-linux`: DevTools F12/Ctrl+Mayús+I/J, «Inspeccionar
+  elemento», CDP opt-in (`JUPITER_CDP_PORT`) y fix CEF Views #15; 55 tests.
+- **PR #10** `feat/juegos-offline-gabriel-linux`: página Juegos offline (2048 + Serpiente) y
+  acción en la paleta; 56 tests.
+- **PR #12** `feat/memory-saver-v3-gabriel-linux`: política `sleep_never` por sitio, archivo
+  único `paging.bin`, snapshot de formularios/scroll e indicador de RAM liberada; 60 tests.
+- **`experiments/servo-shell`**: rama de laboratorio creada con README/plan S0–S4; sin merge a
+  `master`; empezar por S0 (shell mínimo + medición) cuando toque.
 
-> Nota: hay dos PRs abiertos en paralelo (#8 widgets/temas+Mica y #9 DevTools+CDP opt-in). Al
-> integrar el segundo habrá que resolver conflictos de docs; este bloque es independiente.
-
-## Bloque cerrado: Fase 8a (entrega 1) — paleta de comandos `Ctrl+K`
-Compila release en Windows/Victus y **54 pruebas unitarias** pasan (`scripts\build.cmd test
---release`). Incluye:
-- **`src/palette.rs`** (nuevo): página interna HTML autocontenida (`data:`), título `Paleta`,
-  centrada con la estética de `page_theme.rs`. Secciones: **Pestañas abiertas** (con pastillas
-  «Anterior» y «◌ Dormida»), **Acciones** (Nueva pestaña, Historial, Marcadores, Escudos, Ajustes,
-  Alternar barra de marcadores, Cerrar paleta), **Marcadores** (40 recientes, invertidos) e
-  **Historial reciente** (40 sin duplicados). Filtro en JS normalizando acentos; navegación
-  ↑/↓/Enter/Esc y clic; contador de resultados. Fila dinámica «Abrir URL» / «Buscar «texto» en
-  <motor>» que envía `action=go&q=…`.
-- **`parse_action`** (pura, testeada): `activate&tab=id`, `close`, `newtab`, `history`,
-  `bookmarks`, `settings`, `shields`, `bookmarks-bar`, `go&q=…` (percent-decode).
-- **Rust** (`shortcuts.rs`, `browser.rs`, `client.rs`, `main.rs`):
-  - `Ctrl+K` → `Command::Palette` → `browser::open_palette()`; si la pestaña activa ya es
-    `Paleta` solo devuelve el foco; si no, abre pestaña nueva con `palette::page_url()`.
-  - En `TabRequestHandler::on_before_browse`, las URLs `https://jupiter.invalid/palette?...` se
-    interceptan (devolver 1) y se encolan con `post_task(ThreadId::UI)` (`PaletteTask`) para:
-    activar/despertar otra pestaña y cerrar la paleta, cerrar la paleta (si era la última abre
-    nueva pestaña), navegar la pestaña de la paleta (`navigate_tab`) a nueva pestaña/historial/
-    marcadores/ajustes/Escudos o a `state::normalize_input(q)`, o alternar barra de marcadores y
-    cerrar.
-- **Documentación**: README (atajo, feature, estructura, tabla de rendimiento y fallo CEF #14),
-  `docs/MAPA.md` y `docs/BENCHMARK.md`.
-- **Medición** (reposo, nueva pestaña, 15 s): 5 procesos / 320 MiB WS / 217 MiB privada /
-  0,02 núcleo (GPU 97 MiB; rango habitual 293–322 MiB, sin procesos extra). En vivo: Ctrl+K,
-  Ctrl+K sin duplicar, filtro «ajustes» + Enter → Ajustes, Esc → vuelve a Ajustes, «127.0.0.1:8765/b»
-  + Enter → Página B, y activar la pestaña dormida «localhost» la despierta. Capturas
-  `docs/capturas/despues-paleta-ctrl-k.png` y `docs/capturas/despues-paleta-filtro.png`.
+## Bloque en rama (pendiente de PR/merge): Fase 8a entrega 2 — inicio con widgets + temas
+Rama `feat/fase8a-widgets-temas-gabriel-linux` (base `master` `1643179`). Compila release en
+Linux sin warnings y **61 pruebas unitarias** pasan (`cargo test --release`). **No se ha compilado
+todavía en Windows/MSVC** (el código nuevo de Mica está bajo `cfg(target_os = "windows")`; hay que
+pasarlo por Victus y validar visualmente Mica y el audio real). Incluye:
+- **`src/newtab.rs`** (nuevo; la página de nueva pestaña sale de `state.rs`): HTML autocontenido
+  con buscador (motor configurado) y 6 accesos rápidos; **Reloj** (HH:MM alineado al minuto; clic
+  en el reloj muestra/oculta segundos), **Pomodoro** (Enfoque 25 / Descanso 5 / Largo 15,
+  iniciar/pausar/reanudar/reiniciar, barra de progreso, campana y ciclo automático), **Sonidos**
+  ambientales sintetizados con Web Audio (lluvia, ruido marrón, oleaje, viento; volumen y detener;
+  se paran al ocultar la pestaña) y **selector de fondo** (Aurora / Negro OLED / Océano /
+  Atardecer). Los fondos se guardan con `https://jupiter.invalid/newtab?bg=...` interceptado en
+  `client.rs` y recargando la pestaña. Hook de pruebas `window.__jupiterWidgets`.
+- **`src/page_theme.rs`**: paletas `ACCENTS` (violeta, azul, esmeralda, ámbar, rosa) y `BACKGROUNDS`
+  (aurora, black, ocean, sunset); `theme_css()` inyecta tokens CSS (`--accent*`, `--bg*`) en todas
+  las páginas internas (`page_start_config` / `page_start`) sin tocar red. Se sustituyeron los
+  violetas fijos en `settings.rs`, `shields_page.rs`, `palette.rs`, `history.rs` y `newtab.rs`.
+- **`src/config.rs`**: nuevas claves `accent=violet|blue|emerald|amber|rose`,
+  `page_theme=aurora|black|ocean|sunset`, `mica=0|1`; alias en español y validación;
+  `format_config`/`parse_config` con pruebas.
+- **Ajustes (`src/settings.rs`)**: nueva tarjeta **Apariencia** (5 acentos, 4 fondos, Mica
+  Windows 11 experimental). Aplica y guarda al instante; llama a `native_ui::apply_window_theme()`.
+- **Barra nativa (`src/native_ui.rs`)**: el acento configurado colorea pestaña activa, estrella de
+  marcador, Escudos y sugerencia seleccionada; `window_background()` deja la ventana transparente
+  con Mica en Windows; `apply_window_theme()` reaplica fondo + DWM.
+- **Mica (`src/win_chrome.rs`)**: `DWMWA_SYSTEMBACKDROP_TYPE=38` (2 Mica / 1 None) y
+  `DWMWA_MICA_EFFECT=1029`, best-effort; en Linux es no-op. Las vistas CEF siguen siendo opacas:
+  el efecto real está pendiente de validar en Windows/Victus.
+- **Documentación**: README (features, config, estructura, tabla de rendimiento, fallos CEF #15 y
+  #16, pendientes), `docs/MAPA.md`, `docs/BENCHMARK.md`, `CONTRIBUTING.md` y este archivo.
+- **Medición Linux/Xvfb aislado** (release, reposo, 6 procesos; antes/después con ventana de 10 s):
+  `master` 434,5 MiB PSS / 313,9 privada / 3,70 % de un núcleo → **457,2 / 333,3 / 3,00 %**
+  (Δ +22,7 MiB PSS y +19,4 privada en el renderer existente, sin procesos extra permanentes).
+  El prototipo con segundos cada segundo gastaba 6,3 % de un núcleo en Xvfb; el reloj de minutos
+  volvió a 3,0 % (segundos solo al hacer clic). A los 16 s aparece un 7.º proceso transitorio
+  idéntico en el baseline (desaparece solo).
+- **Validación en vivo por CDP** (Xvfb + perfil temporal): reloj minutos/segundos con clic,
+  Pomodoro (cambio de modo, marcha 04:59, pausa, reset), 4 sonidos (alternancia, volumen 55→80 %,
+  detener; `AudioContext` creado, en Xvfb `suspended` por falta de dispositivo de audio), fondo
+  océano guardado en `config.txt`, Ajustes con acento azul, fondos negro OLED/atardecer, Mica=1,
+  restablecer a defaults y nueva pestaña reflejando cada cambio. Capturas:
+  `docs/capturas/despues-inicio-widgets.png`, `despues-inicio-acento.png`,
+  `despues-ajustes-apariencia.png`.
 
 ## Bloques anteriores (ya en `master`)
+- **Fase 8a entrega 1 — paleta `Ctrl+K`** (`1643179`, PR #7): `palette.rs`, acciones por
+  `jupiter.invalid/palette?...`, filtro, teclado, marcadores/historial; 54 tests; reposo 5 procs /
+  320 MB WS / 0,02 núcleo; capturas `despues-paleta-ctrl-k.png` y `despues-paleta-filtro.png`.
 - **Arranque dormido + favicons** (`ddeb450`, PR #6): pestañas de fondo restauradas sin
   `BrowserView` y favicons descargados/decodificados a 16/32 px; 50 tests; 4 pestañas 8/477 MiB
   → 5/278 MiB.
@@ -77,17 +82,16 @@ Compila release en Windows/Victus y **54 pruebas unitarias** pasan (`scripts\bui
 - **Spike egui + CEF OSR** descartado (rama `experiments/egui-shell`, no mergeada): 334 MiB vs
   293 en reposo y 0,84 vs 0,23–0,25 núcleo en YouTube 4K.
 
-## Siguiente bloque propuesto (Fase 8a, entregas 2+)
-- **Validar en Windows/Victus** (`gabriel-windows`): compilar/probar las ramas abiertas
-  (`feat/devtools-gabriel-linux`, `feat/fase8a-widgets-temas-gabriel-linux`,
-  `feat/juegos-offline-gabriel-linux`).
-- **Inicio con widgets** (PR #8): página de nueva pestaña con reloj, Pomodoro, sonidos locales,
-  accesos rápidos y fondos; temas/acento/Mica.
-- Después Fase 8b (clima opcional, Doom/descargas, updater e instaladores) y Memory Saver v3.
+## Siguiente bloque propuesto (Fase 8 restante)
+- **Validar en Windows/Victus** (`gabriel-windows`): compilación release, prueba de Mica en Win11,
+  audio real de los sonidos y benchmark de la nueva pestaña (WS/privada/CPU) para completar
+  `docs/BENCHMARK.md`.
+- **Fase 8 restante**: clima opcional con permiso en el inicio (sin red obligatoria), juegos
+  offline, updater/instaladores y Memory Saver v3 (política por sitio, archivo único, formularios).
 
 ## Cómo retomar en una sesión nueva (pegar esto tal cual)
-> Estoy en `C:\Users\SMARTAUT17\Documents\navegador\jupiter-rs` (rama `master`). Cuenta GitHub
-> personal: `gabrielmolletones19-star` (no preguntar; no tocar `mi-navegador/`; no registrar en
-> SAM Horas). Lee `docs/ESTADO.md`, `docs/UI-EGUI.md`, `CONTRIBUTING.md`, `docs/MAPA.md`,
-> `docs/BENCHMARK.md`, `git status` y `git log -3`. Sigue con la Fase 8a (inicio con widgets y
-> temas) o el bloque que priorice Gabriel.
+> Estoy en `C:\Users\SMARTAUT17\Documents\navegador\jupiter-rs` (rama `master` o la rama del PR
+> de Fase 8a entrega 2). Cuenta GitHub personal: `gabrielmolletones19-star` (no preguntar; no
+> tocar `mi-navegador/`; no registrar en SAM Horas). Lee `docs/ESTADO.md`, `docs/UI-EGUI.md`,
+> `CONTRIBUTING.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`, `git status` y `git log -3`. Sigue con
+> la validación Windows del PR de widgets/temas o el bloque que priorice Gabriel.

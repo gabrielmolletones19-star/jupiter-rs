@@ -20,9 +20,9 @@ Leyenda: ✅ hecho y probado · 🟡 en curso / parcial · ⬜ pendiente · 🔒
 
 | Extra. Arranque dormido + favicons | Restauración de sesión: todas las pestañas nacen dormidas sin `BrowserView` y solo se despierta la activa (`restore_session` + `open_sleeping_tab`); las de fondo cargan al hacer clic. `favicon.rs`: descarga con `ureq` en un hilo (timeout 6 s, 512 KB, caché por URL), decodifica ICO/PNG/JPEG/GIF/WebP con `image` a 16/32 px RGBA premultiplicado y pinta el `LabelButton` vía `on_favicon_urlchange` (respaldo `/favicon.ico` y `data:`). | ✅ 50 tests; 4 pestañas restauradas: 8 procs / 477 MB WS / 249 privada → **5 procs / 278 MB WS / 149 privada** (1 renderer); favicons PNG e ICO (respaldo) validados en vivo. Capturas `docs/capturas/despues-arranque-dormido.png` y `despues-favicons.png`. |
 | 8a-1. Paleta de comandos `Ctrl+K` (Fase 8a, entrega 1) | `palette.rs`: página interna HTML con pestañas abiertas (incluye dormidas, que despiertan al elegirla), 7 acciones (nueva pestaña, historial, marcadores, Escudos, ajustes, barra de marcadores, cerrar), marcadores e historial reciente; filtro JS sin acentos, ↑/↓/Enter/Esc y fila dinámica Abrir URL / Buscar (con `normalize_input`). Acciones `https://jupiter.invalid/palette?...` interceptadas en `on_before_browse` y despachadas al hilo UI (`PaletteTask`); `Ctrl+K` en `shortcuts.rs` y `browser::open_palette` (no duplica si ya está delante). | ✅ 54 tests; reposo 5 procs / 320 MB WS / 217 privada / 0,02 núcleo (sin procesos extra); en vivo con teclado real: Ctrl+K abre (1 renderer extra), filtro «ajustes» + Enter → Ajustes, Esc cierra y vuelve, «127.0.0.1:8765/b» + Enter navega, y activar la pestaña dormida desde la paleta la despierta. Capturas `docs/capturas/despues-paleta-ctrl-k.png` y `despues-paleta-filtro.png`. |
-| Extra. Juegos offline: 2048 + Serpiente (rama `feat/juegos-offline-gabriel-linux`) | `games.rs`: página interna HTML/CSS/JS autocontenida con 2048 (tablero 4×4, flechas/WASD, puntos/récord, nuevo juego) y Serpiente (canvas 20×20, flechas/WASD, Espacio pausa/reanuda, reiniciar); pestañas para cambiar de juego; temporizador de Serpiente se detiene al pausar/terminar/cambiar de juego y al ocultar la pestaña; récords en memoria de la sesión. Acción **Juegos** en la paleta (`palette.rs`) y despacho en `browser.rs`. | ✅ 56 tests; Linux/Xvfb: 6 procs en ambos casos; reposo nueva pestaña 448,8 MiB PSS / 323,1 privada / 4,0 % CPU (1 núcleo) → juegos 2048 idle 459,5 / 333,2 / 0,6 % → Serpiente pausada 480,3 / 353,3 / 0,5 % (sin temporizador; la nueva pestaña tiene el cursor parpadeando en el buscador). En vivo: Ctrl+K → «juegos» → Enter abre Juegos; flechas reales en 2048 (puntos 28), 200 movimientos lógicos sin errores (puntos 368, récord 3096), nuevo juego deja 2 fichas; Serpiente inicia, gira con Down/Left, Espacio pausa («Reanudar»/«En pausa»), reanuda y al cambiar a 2048 queda pausada. Capturas `docs/capturas/despues-juegos-2048.png` y `despues-juegos-serpiente.png`. Sin compilar aún en Windows/MSVC. |
+| 8a-2. Inicio con widgets + acento/fondos/Mica (Fase 8a, entrega 2) | `newtab.rs`: página de inicio HTML autocontenida con buscador, 6 accesos rápidos, reloj (minutos alineados al minuto; clic = segundos), Pomodoro (25/5/15, iniciar/pausar/reiniciar, progreso y aviso), sonidos ambientales locales con Web Audio (lluvia, ruido marrón, oleaje, viento; volumen/detener) y selector de fondo. `page_theme.rs`: paletas de acento (violeta, azul, esmeralda, ámbar, rosa) y fondos (aurora, negro OLED, océano, atardecer) inyectados como tokens CSS en todas las páginas internas y en detalles de la barra nativa. `config.rs`: `accent`, `page_theme` ampliado y `mica`; Ajustes gana tarjeta Apariencia. `win_chrome.rs`/`native_ui.rs`: Mica DWM best-effort en Windows 11 (experimental, pendiente validar en Victus). Reloj de segundos opcional para no repintar cada segundo. | ✅ 61 tests; Linux/Xvfb (release, reposo, 6 procs): 457 MiB PSS / 333 privada / 3,0 % de un núcleo vs 435 / 314 / 3,7 % del `master` anterior (+22 MiB PSS, mismo renderer; reloj con segundos subía a 6,3 %). En vivo por CDP: reloj, Pomodoro, 4 sonidos, volumen, fondo océano, Ajustes con acento azul/negro/atardecer/Mica y reset. Capturas `despues-inicio-widgets.png`, `despues-inicio-acento.png`, `despues-ajustes-apariencia.png`. Pendiente: audio real y Mica en Victus. |
 
-Fases 2–6, rediseño visual (6b), Fase 7 completa (7a + 7b), arranque dormido + favicons y paleta `Ctrl+K` (8a-1) integrados en `master` vía PR; juegos offline en rama `feat/juegos-offline-gabriel-linux`, pendiente de PR/merge y validación Windows.
+Fases 2–6, rediseño visual (6b), Fase 7 completa (7a + 7b), arranque dormido + favicons y paleta `Ctrl+K` (8a-1) integrados en `master` vía PR; inicio con widgets/temas (8a-2) en rama `feat/fase8a-widgets-temas-gabriel-linux`, pendiente de PR/merge y de validación Windows.
 
 ## 2. Lo que falta pasar a Rust (de `mi-navegador/`, el Jupiter Electron)
 
@@ -31,16 +31,16 @@ Mapeo directo de los módulos actuales de Jupiter → destino en `jupiter-rs`:
 | Jupiter Electron (TS/React) | Qué hace | Destino Rust | Estado |
 |---|---|---|---|
 | `src/main/index.ts` | Ventana, pestañas, atajos | `browser.rs`, `client.rs`, `shortcuts.rs` | ✅ ventana, pestañas y atajos |
-| `src/main/store.ts` | Ajustes/sesión/fondos/marcadores en disco | `config.rs` + `bookmarks.rs` + `settings.rs` | 🟡 `config.txt`, `session.txt`, `bookmarks.txt`, ajustes y tema de páginas hechos; faltan fondos |
+| `src/main/store.ts` | Ajustes/sesión/fondos/marcadores en disco | `config.rs` + `bookmarks.rs` + `settings.rs` | 🟡 `config.txt`, `session.txt`, `bookmarks.txt`, ajustes, acentos y fondos de páginas hechos; faltan clima opcional y perfil |
 | `src/main/history.ts` | Historial + sugerencias | `history.rs` + `autocomplete.rs` | ✅ historial en disco + página `Ctrl+H` + sugerencias en dirección |
 | `src/main/adblock.ts` (Ghostery) | Escudos: listas, allowlist, cookies, stats | `shields.rs` + `shields_page.rs` (`adblock-rust`) | ✅ red + YouTube + allowlist + stats por sitio/tipo + cosméticos + scriptlets + avisos de cookies |
 | `src/main/extensions.ts` | Extensiones Chrome descomprimidas | CEF `RequestContext::LoadExtension` | 🔒 API eliminada en Chromium M128; CEF 158 no trae LoadExtension ni CefExtensionHandler (tampoco Chrome Web Store) |
 | `src/main/updater.ts` | Auto-update GitHub Releases | updater propio | ⬜ |
-| `src/main/system.ts` | GPU/Mica/info sistema | `app.rs` + Win32 | 🟡 GPU flags hechos; Mica ⬜ |
+| `src/main/system.ts` | GPU/Mica/info sistema | `app.rs` + Win32 | 🟡 GPU flags hechos; Mica DWM best-effort implementado (`win_chrome.rs`), pendiente validar en Windows/Victus |
 | `src/main/favicon.ts` | Favicons de pestañas | `favicon.rs` + `on_favicon_urlchange` + `CefImage` 16/32 px | ✅ icono real en pestañas (PNG/ICO/`data:`, caché; las dormidas lo cargan al despertar) |
-| `src/main/games.ts` | Doom/arcade offline | páginas internas + descarga | 🟡 2048 y Serpiente nativos en `games.rs` (sin Doom ni descargas) |
+| `src/main/games.ts` | Doom/arcade offline | páginas internas + descarga | ⬜ |
 | `src/preload/*` | Puente `window.api` | **ya no hace falta** con UI nativa | ✅ eliminado |
-| `src/renderer/*` (React: pestañas, barra, inicio, ajustes, widgets, historial, marcadores, paleta) | Toda la interfaz | Widgets nativos (barra) + **páginas internas HTML** (ajustes/inicio/historial/marcadores/paleta) renderizadas bajo demanda en una pestaña | 🟡 nueva pestaña, historial, marcadores, ajustes y paleta (`Ctrl+K`) hechos (`data:`); faltan widgets de inicio y temas |
+| `src/renderer/*` (React: pestañas, barra, inicio, ajustes, widgets, historial, marcadores, paleta) | Toda la interfaz | Widgets nativos (barra) + **páginas internas HTML** (ajustes/inicio/historial/marcadores/paleta) renderizadas bajo demanda en una pestaña | 🟡 inicio con widgets, historial, marcadores, ajustes, paleta (`Ctrl+K`) y temas/acento hechos (`data:`); faltan juegos offline, updater/instaladores y clima opcional |
 | `scripts/*`, `electron-builder.yml` | Iconos, instaladores | recursos + instalador | ⬜ |
 
 ## 3. Lo que NO está en Rust (y por qué nos limita)
@@ -48,7 +48,7 @@ Mapeo directo de los módulos actuales de Jupiter → destino en `jupiter-rs`:
 - 🔒 **Chromium/CEF**: es C++ (Blink, V8, GPU, red). Nuestro código Rust es el shell + lógica; los procesos renderer/GPU/utility son Chromium. No hay forma realista de reescribirlo.
 - 🔒 **Códecs H.264/AAC**: el build oficial de CEF no los trae. Salidas: build de CEF con códecs (fuente pesada o builds de comunidad tipo `godwinmix-cef`) o WebView2 (Edge) en Windows. Decisión pendiente.
 - 🔒 **Gecko/Firefox**: sin API de embedding de escritorio; no se puede usar como librería. Servo/Verso (Rust) es el único motor alternativo embebible, aún experimental → track aparte para comparar.
-- 🟡 **CEF Views**: los widgets (botones, panel, textfield, ventana) son C++ de Chromium; los controlamos desde Rust pero no podemos estilizarlos al 100 % como CSS (sin radios de esquina ni blur; por eso los iconos son imágenes generadas por nosotros). Sí se han pulido paleta, hover, tamaños/espaciado, iconos y el marco DWM (título oscuro y esquinas Win11).
+- 🟡 **CEF Views**: los widgets (botones, panel, textfield, ventana) son C++ de Chromium; los controlamos desde Rust pero no podemos estilizarlos al 100 % como CSS (sin radios de esquina ni blur; por eso los iconos son imágenes generadas por nosotros). Sí se han pulido paleta, hover, tamaños/espaciado, iconos, el marco DWM (título oscuro y esquinas Win11) y Mica best-effort en Windows (el fondo de las vistas hijas sigue siendo opaco; validar en Victus).
 - 🔒 **Extensiones Chrome**: CEF 158 (Chromium 158) ya no trae la API de extensiones (eliminada en Chromium M128). No se pueden cargar extensiones de Chrome Web Store ni descomprimidas; alternativas: Chrome/Edge externo, WebView2 en Windows o reimplementar funciones concretas de forma nativa (como Escudos).
 - 🟡 **Contenido web**: HTML/JS/CSS de las páginas y de YouTube es lo que es; solo podemos bloquear/inyectar (Escudos, script YouTube).
 - 🔒 **Drivers/VA-API/DirectComposition**: dependen de GPU y SO; nuestro trabajo es elegir flags y rutas de decodificación.
@@ -58,7 +58,7 @@ Mapeo directo de los módulos actuales de Jupiter → destino en `jupiter-rs`:
 1. ✅ **Fase 5 terminada**: iconos + atajos + nueva pestaña, foco de dirección y menú contextual (sin costo de RAM en reposo).
 2. ✅ **No dormir pestañas con audio + dormir por presión de memoria**: audio-aware con script inyectado (`♪`) y LRU con `min_free_mb` (`src/memory.rs`), una pestaña por tick; validado en vivo.
 3. 🟡 **Paginación comprimida / archivo único**: gzip con `flate2` hecho y validado (66–67 B por página; lee el formato de texto antiguo); faltan archivo único e indicador de RAM liberada.
-4. ✅ **Pestañas internas bajo demanda**: nueva pestaña, historial, marcadores, ajustes y paleta `Ctrl+K` ya son páginas HTML en pestaña (renderer solo mientras están abiertas) y tienen el rediseño visual común (`page_theme.rs`); faltan widgets de inicio y temas. La barra sigue nativa.
+4. ✅ **Pestañas internas bajo demanda**: nueva pestaña con widgets, historial, marcadores, ajustes y paleta `Ctrl+K` ya son páginas HTML en pestaña (renderer solo mientras están abiertas) con tema común (`page_theme.rs`: acento y fondos configurables, también en detalles de la barra nativa). La barra sigue nativa. Medido en Linux/Xvfb: +22 MiB PSS en el renderer existente, sin procesos extra permanentes y sin subida de CPU (reloj al minuto).
 5. ⬜ **Menos procesos Chromium**: medir `SitePerProcess` off (comparte renderer entre iframes; cuesta aislamiento de seguridad), límite de renderers, y medir `--disable-features` extra con benchmark (no tocar a ciegas).
 6. 🟡 **Benchmark reproducible** RAM/CPU/GPU (YouTube 4K forzado): hecho en el ThinkPad Linux contra Firefox y en Windows/Victus (reposo, 3 pestañas/2 dormidas y YouTube 4K60 AV1 con decodificación HW; ver `docs/BENCHMARK.md`); falta comparativa formal contra Firefox/Chromium/Electron en la misma máquina Windows.
 7. ✅ **Pestañas dormidas al arrancar**: la sesión se restaura con las de fondo dormidas sin `BrowserView` (solo la activa se carga) y despiertan al hacer clic; 4 pestañas: 8 procs / 477 MB → **5 procs / 278 MB WS**.
@@ -72,10 +72,34 @@ Mapeo directo de los módulos actuales de Jupiter → destino en `jupiter-rs`:
 3. ✅ **Fase 7 completada**: Escudos por sitio, allowlist persistente, stats globales/por sitio con tipos, página de Escudos, filtros cosméticos, scriptlets y avisos de cookies.
 3b. ✅ **Arranque dormido + favicons**: pestañas de fondo restauradas sin cargar (despiertan al clic) y favicon real en cada pestaña (PNG/ICO/`data:`, 1x/2x).
 3c. ✅ **Fase 8a (entrega 1)**: paleta de comandos `Ctrl+K` (`palette.rs`): pestañas abiertas (despierta dormidas), acciones, marcadores, historial, filtro instantáneo, teclado y Abrir URL / Buscar.
-3d. ✅ **Juegos offline** (rama `feat/juegos-offline-gabriel-linux`): 2048 y Serpiente en `games.rs`, acción **Juegos** en la paleta, 56 tests; sin red ni procesos extra.
-4. 🟡 **Fase 8 restante**: página de inicio con widgets (reloj, clima, Pomodoro, sonidos, accesos, fondos), temas/acento/Mica, updater/instaladores y Doom/descargas de juegos. (2048 + Serpiente offline ya en `games.rs`; extensiones Chrome: 🔒 no posibles en CEF 158.)
+3d. ✅ **Fase 8a (entrega 2)**: inicio con widgets (`newtab.rs`: reloj, Pomodoro, sonidos locales, accesos, fondos), 5 acentos, 4 fondos y Mica experimental en Windows (`win_chrome.rs`); 61 tests. Pendiente validar audio real y Mica en Victus.
+4. 🟡 **Fase 8 restante**: clima opcional con permiso en el inicio, juegos offline, updater/instaladores y Memory Saver v3. (Extensiones Chrome: 🔒 no posibles en CEF 158.)
 
-## 6. Cómo contribuir (para amigos)
+## 6. Plan de trabajo: main CEF, WebView2 y laboratorio Servo
+
+El plan completo (ramas activas, orden de merge, hitos del laboratorio, puertas de medición
+y protocolo) vive en **[docs/PLAN-RAMAS.md](PLAN-RAMAS.md)**. Resumen:
+
+- **Main (`master`, CEF)**: features y reducción de recursos ya validables en Linux/Windows.
+  En curso: **Memory Saver v3** (política `sleep_never` por sitio, archivo único
+  `paging.bin`, snapshot de formularios/scroll, indicador `◌ N · ~X MB` de RAM liberada).
+  Después: ajustes de procesos CEF medidos y PoC **WebView2** en Windows (comparte runtime
+  de Edge; no es Rust puro y solo aplica a Windows).
+- **PRs abiertos pendientes de validación Windows**: #8 widgets/temas+Mica, #9 DevTools+CDP
+  opt-in, #10 juegos offline. Orden recomendado de merge: #8 → #9 → #10, rebasando después
+  las ramas siguientes y resolviendo conflictos de docs.
+- **Laboratorio (`experiments/servo-shell`, sin merge)**: experimento paralelo con Servo
+  (activo en dic-2026, releases mensuales v0.9.0; Verso archivado; ojo: SpiderMonkey es C++
+  y Servo tiene política upstream “No AI”). Hitos S0 shell mínimo/medición, S1 navegación,
+  S2 núcleo Rust compartido (`config`/sesión/historial/marcadores/Escudos/`page_state`),
+  S3 matriz de webs, S4 medios/GPU. Solo se promueve si pasa benchmark y matriz; como mucho
+  un “modo ligero” al principio.
+- **Núcleo agnóstico**: antes de crecer con Servo, separar una interfaz de motor con backend
+  CEF actual y futuro Servo, para no reescribir datos/lógica/UI.
+- **Regla**: toda feature se mide (procesos, PSS/WS, CPU, 4K si aplica) y se documenta en
+  `docs/BENCHMARK.md`; nada experimental entra directo a `master`.
+
+## 7. Cómo contribuir (para amigos)
 
 El contrato completo del equipo (dueños por área, flujo git, issues, PRs, definición de terminado,
 a quién preguntar según el fallo y convenciones técnicas) está en **[CONTRIBUTING.md](../CONTRIBUTING.md)**.

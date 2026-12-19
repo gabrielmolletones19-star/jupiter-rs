@@ -215,24 +215,41 @@ marcadores e historial de prueba; teclado real con `keybd_event` y CDP):
 - Capturas: `docs/capturas/despues-paleta-ctrl-k.png` (paleta vacía) y
   `docs/capturas/despues-paleta-filtro.png` (filtro «ajustes» con selección de teclado).
 
-## Juegos offline: 2048 y Serpiente — rama `feat/juegos-offline-gabriel-linux` (Linux/Xvfb, 2026-12-19)
+## Inicio con widgets, acento y fondos — Fase 8a, entrega 2 (Linux/Xvfb, 2026-12-19)
 
-Base `master` = `1643179`. Medición en Xvfb aislado (1280×860, `HOME`/`XDG_*` temporales, release),
-PSS/CPU con ventana de 10 s tras 22 s de reposo:
+Rama `feat/fase8a-widgets-temas-gabriel-linux` (base `master` = `1643179`). Medición con
+**Xvfb aislado** (1280×900, sin escritorio real), `HOME`/`XDG_DATA_HOME` temporales, binarios
+**release** y el mismo método que la sección Linux: PSS/RSS de `/proc/<pid>/smaps_rollup` y delta
+de ticks de `/proc/<pid>/stat` en ventana de 10 s. Al ser compositing por software, el CPU
+absoluto no es comparable con la tabla de display real; sirve para comparar antes/después en
+igualdad de condiciones. Ambos binarios se midieron con ventana de 16 s y otra a los 34 s: en las
+dos versiones aparece un 7.º proceso transitorio (service worker/arranque) que desaparece solo;
+el estado estable son **6 procesos**.
 
-| Página abierta (1 pestaña) | Procesos | PSS | Privada | CPU (1 núcleo) |
-|---|---:|---:|---:|---:|
-| Nueva pestaña (con buscador autofocus) | 6 | 448,8 MiB | 323,1 MiB | 4,0 % |
-| Juegos → 2048 idle | 6 | 459,5 MiB | 333,2 MiB | **0,6 %** |
-| Juegos → Serpiente pausada | 6 | 480,3 MiB | 353,3 MiB | **0,5 %** |
+| Versión (reposo, nueva pestaña, 34 s) | Procesos | PSS | Privada | CPU (1 núcleo) | Renderer |
+|---|---:|---:|---:|---:|---:|
+| `master` `1643179` (antes) | 6 | 434,5 MiB | 313,9 MiB | 3,70 % | 3,20 % |
+| Widgets + acento/fondos (después) | 6 | 457,2 MiB | 333,3 MiB | 3,00 % | 2,50 % |
 
-- Mismos 6 procesos: los juegos viven en el renderer de la pestaña bajo demanda. La CPU baja
-  respecto a la nueva pestaña porque 2048 es dirigido por eventos y Serpiente detiene su
-  `setInterval` al pausar/cambiar de juego (en Xvfb el cursor parpadeante del buscador de la
-  nueva pestaña pesa más que el juego en reposo). El PSS sube ~11 MiB con 2048 y ~31 MiB tras
-  dibujar el canvas de Serpiente (varianza de allocator/Xvfb incluida; sin bucle de animación).
-- En vivo: `Ctrl+K` → texto «juegos» → Enter abre la página; flechas reales en 2048 (puntos 28),
-  200 movimientos lógicos sin errores (puntos 368, récord 3096), nuevo juego reinicia a 2 fichas;
-  Serpiente inicia con botón/Espacio, gira con Down/Left, Espacio pausa («Reanudar»/«En pausa»),
-  reanuda y al cambiar a 2048 queda pausada.
-- Capturas: `docs/capturas/despues-juegos-2048.png` y `docs/capturas/despues-juegos-serpiente.png`.
+- Δ después: **+22,7 MiB PSS / +19,4 MiB privada**, mismo número de procesos (el DOM/CSS de los
+  widgets vive en el renderer existente; ~+8 MiB renderer, +4 navegador, +9 red variable).
+  CPU sin subida medible (3,0 % vs 3,7 %, dentro de la variación de Xvfb). A los 16 s: 7 procs /
+  465,1 MiB PSS / 3,00 % en la nueva frente a 7 procs / 442,7 MiB PSS / 3,10 % del baseline.
+- **Reloj y CPU**: el primer prototipo actualizaba segundos cada segundo y gastaba **6,3 %** de un
+  núcleo en Xvfb (renderer 5,6 %; `contain`/`will-change` solo bajaba a 5,5 %) por repintar la
+  página cada segundo. Se cambió a minutos alineados al minuto (coste ~0 en reposo) con segundos
+  opcionales al hacer clic: 3,0 % y 6,3 % medidos con el mismo perfil.
+- Validación en vivo por CDP (Xvfb aislado): reloj `15:05` → clic → `15:05:56` → `15:05:57` →
+  clic → `15:05`; Pomodoro 25:00 → modo corto 05:00 → iniciar 04:59 → pausar/reanudar → reset;
+  sonidos lluvia/ruido marrón/oleaje/viento alternan, volumen 55→80 % (label y ganancia) y
+  detener los apaga (`AudioContext` creado y sin errores; en Xvfb queda `suspended` por no haber
+  salida de audio); selector de fondo océano escribe `page_theme=ocean` en `config.txt`;
+  Ajustes cambia acento azul (`--accent:#3f8cff`), fondo negro OLED
+  (`--bg:#050608`, glows transparentes), atardecer (`--bg:#17100e`) y `mica=1`; «Restablecer»
+  vuelve a `accent=violet`, `page_theme=aurora`, `mica=0` y la nueva pestaña lo refleja.
+- **Pendiente de validar**: salida de audio real (Xvfb no tiene dispositivo; el grafo Web Audio se
+  crea sin errores) y Mica en Windows/Victus (código DWM `cfg(windows)` compilado en esta rama
+  Linux no se ejecuta aquí).
+- Capturas: `docs/capturas/despues-inicio-widgets.png` (inicio con widgets),
+  `docs/capturas/despues-inicio-acento.png` (fondo atardecer + acento azul) y
+  `docs/capturas/despues-ajustes-apariencia.png` (tarjeta Apariencia de Ajustes).
