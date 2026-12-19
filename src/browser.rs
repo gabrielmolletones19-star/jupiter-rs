@@ -320,7 +320,7 @@ pub fn activate_tab(id: u32) {
         return;
     }
 
-    {
+    let should_focus = {
         let mut st = state().lock().unwrap();
         let Some(idx) = st.tab_index(id) else { return };
 
@@ -351,11 +351,10 @@ pub fn activate_tab(id: u32) {
         if let Some(window) = &st.window {
             window.set_title(Some(&CefString::from(title.as_str())));
         }
-        if let Some(browser) = st.tabs[idx].browser.clone() {
-            if let Some(host) = browser.host() {
-                host.set_focus(1);
-            }
-        }
+        st.tabs[idx].browser.is_some()
+    };
+    if should_focus {
+        crate::engine::backend().focus(id);
     }
     native_ui::refresh_all();
 }
@@ -483,21 +482,8 @@ pub fn sleep_tab(id: u32) {
 }
 
 fn request_snapshot(tab_id: u32) -> bool {
-    let browser = {
-        let st = state().lock().unwrap();
-        st.tab_index(tab_id).and_then(|i| {
-            st.tabs[i]
-                .browser
-                .clone()
-                .or_else(|| st.tabs[i].view.as_ref().and_then(|v| v.browser()))
-        })
-    };
-    let Some(browser) = browser else { return false };
-    let Some(frame) = browser.main_frame() else { return false };
-    let code = CefString::from(crate::page_state::snapshot_script());
-    let src = CefString::from("jupiter://memory/snapshot.js");
-    frame.execute_java_script(Some(&code), Some(&src), 0);
-    true
+    let code = crate::page_state::snapshot_script();
+    crate::engine::backend().execute_script(tab_id, &code, "jupiter://memory/snapshot.js")
 }
 
 /// Recibe por consola el snapshot de una pestaña que se está durmiendo y completa el sueño.
@@ -827,6 +813,11 @@ pub fn ensure_tab() {
     }
 }
 
+fn active_tab_id() -> Option<u32> {
+    state().lock().unwrap().active_id
+}
+
+/// `Browser` vivo de la pestaña activa (solo para operaciones CEF específicas como DevTools).
 fn active_browser() -> Option<Browser> {
     let st = state().lock().unwrap();
     let tab = st.active_tab()?;
@@ -836,11 +827,8 @@ fn active_browser() -> Option<Browser> {
 }
 
 pub fn navigate_active(url: &str) {
-    if let Some(browser) = active_browser() {
-        if let Some(frame) = browser.main_frame() {
-            let u = CefString::from(url);
-            frame.load_url(Some(&u));
-        }
+    if let Some(id) = active_tab_id() {
+        crate::engine::backend().navigate(id, url);
     }
 }
 
@@ -880,11 +868,11 @@ pub fn active_back() {
             None
         } else {
             tab.history_idx -= 1;
-            Some(tab.history[tab.history_idx].clone())
+            Some((id, tab.history[tab.history_idx].clone()))
         }
     };
-    if let Some(url) = target {
-        navigate_active(&url);
+    if let Some((id, url)) = target {
+        crate::engine::backend().navigate(id, &url);
     } else {
         native_ui::refresh_chrome();
     }
@@ -900,19 +888,19 @@ pub fn active_forward() {
             None
         } else {
             tab.history_idx += 1;
-            Some(tab.history[tab.history_idx].clone())
+            Some((id, tab.history[tab.history_idx].clone()))
         }
     };
-    if let Some(url) = target {
-        navigate_active(&url);
+    if let Some((id, url)) = target {
+        crate::engine::backend().navigate(id, &url);
     } else {
         native_ui::refresh_chrome();
     }
 }
 
 pub fn active_reload() {
-    if let Some(browser) = active_browser() {
-        browser.reload();
+    if let Some(id) = active_tab_id() {
+        crate::engine::backend().reload(id);
     }
 }
 
@@ -1029,21 +1017,7 @@ fn close_palette_tab(tab_id: u32) {
 
 /// Navega una pestaña concreta por su id (la paleta pasa a ser la página elegida).
 fn navigate_tab(tab_id: u32, url: &str) {
-    let browser = {
-        let st = state().lock().unwrap();
-        st.tab_index(tab_id).and_then(|i| {
-            st.tabs[i]
-                .browser
-                .clone()
-                .or_else(|| st.tabs[i].view.as_ref().and_then(|v| v.browser()))
-        })
-    };
-    if let Some(browser) = browser {
-        if let Some(frame) = browser.main_frame() {
-            let c = CefString::from(url);
-            frame.load_url(Some(&c));
-        }
-    }
+    crate::engine::backend().navigate(tab_id, url);
 }
 
 /// Abre la página interna de Escudos para el sitio de la pestaña activa.
@@ -1092,14 +1066,8 @@ pub fn toggle_bookmarks_bar() {
 
 /// Ajusta el zoom de la página activa: `Some(paso)` acerca/aleja, `None` restablece al 100 %.
 pub fn zoom_active(step: Option<f64>) {
-    if let Some(browser) = active_browser() {
-        if let Some(host) = browser.host() {
-            let level = match step {
-                Some(delta) => ((host.zoom_level() + delta).clamp(-3.0, 4.0) * 2.0).round() / 2.0,
-                None => 0.0,
-            };
-            host.set_zoom_level(level);
-        }
+    if let Some(id) = active_tab_id() {
+        crate::engine::backend().zoom(id, step);
     }
 }
 
@@ -1175,10 +1143,8 @@ pub fn open_devtools() {
 /// Devuelve el foco del teclado al contenido de la pestaña activa.
 pub fn focus_active_page() {
     native_ui::close_suggestions();
-    if let Some(browser) = active_browser() {
-        if let Some(host) = browser.host() {
-            host.set_focus(1);
-        }
+    if let Some(id) = active_tab_id() {
+        crate::engine::backend().focus(id);
     }
 }
 
@@ -1196,10 +1162,8 @@ pub fn open_find() {
 pub fn find_update(query: &str) {
     let q = query.trim();
     if q.is_empty() {
-        if let Some(browser) = active_browser() {
-            if let Some(host) = browser.host() {
-                host.stop_finding(1);
-            }
+        if let Some(id) = active_tab_id() {
+            crate::engine::backend().stop_find(id);
         }
         {
             let mut st = state().lock().unwrap();
@@ -1209,11 +1173,8 @@ pub fn find_update(query: &str) {
         native_ui::refresh_find_label();
         return;
     }
-    if let Some(browser) = active_browser() {
-        if let Some(host) = browser.host() {
-            let text = CefString::from(q);
-            host.find(Some(&text), 1, 0, 0);
-        }
+    if let Some(id) = active_tab_id() {
+        crate::engine::backend().find(id, q, true, false);
     }
 }
 
@@ -1224,11 +1185,8 @@ pub fn find_next(forward: bool) {
     if q.is_empty() {
         return;
     }
-    if let Some(browser) = active_browser() {
-        if let Some(host) = browser.host() {
-            let text = CefString::from(q);
-            host.find(Some(&text), if forward { 1 } else { 0 }, 0, 1);
-        }
+    if let Some(id) = active_tab_id() {
+        crate::engine::backend().find(id, q, forward, true);
     }
 }
 
@@ -1247,10 +1205,8 @@ pub fn on_find_result(tab_id: u32, count: i32, ordinal: i32) {
 
 /// Cierra la barra de búsqueda en página y limpia el resaltado.
 pub fn close_find() {
-    if let Some(browser) = active_browser() {
-        if let Some(host) = browser.host() {
-            host.stop_finding(1);
-        }
+    if let Some(id) = active_tab_id() {
+        crate::engine::backend().stop_find(id);
     }
     {
         let mut st = state().lock().unwrap();

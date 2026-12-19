@@ -17,6 +17,7 @@ mod browser;
 mod client;
 mod config;
 mod downloads;
+mod engine;
 mod favicon;
 mod games;
 mod history;
