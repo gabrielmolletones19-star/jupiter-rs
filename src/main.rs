@@ -17,6 +17,7 @@ mod browser;
 mod client;
 mod config;
 mod favicon;
+mod games;
 mod history;
 mod icons;
 mod memory;
