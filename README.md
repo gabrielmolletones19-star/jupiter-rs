@@ -406,7 +406,9 @@ jupiter-rs/
 
 ## Qué falta (siguientes fases)
 
-- **Plan de ramas y laboratorio**: ver **[`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md)**. Main:
+- **Plan de ramas y laboratorio**: ver **[`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md)** y el mapa
+  operativo completo (avances, pendientes, ramas/worktrees, protocolo de medición y recuperación
+  de contexto) en **[`docs/PLAN-EJECUCION.md`](docs/PLAN-EJECUCION.md)**. Main:
   validación Windows de #8–#13, ajustes CEF medidos y WebView2 Windows; laboratorio paralelo:
   `experiments/servo-shell` (Servo, sin merge hasta pasar benchmarks/matriz).
 - **Memory Saver v3**: hecho e integrado (política `sleep_never`, `paging.bin` único, snapshot

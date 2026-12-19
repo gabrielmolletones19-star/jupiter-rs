@@ -3,6 +3,7 @@
 > Documento vivo de organización. Actualizado: 2026-12-19.
 > Objetivo: **bajar RAM/CPU/GPU sin perder compatibilidad para usuario promedio**, con
 > experimentos aislados que puedan crecer sin frenar ni romper la línea principal.
+> **Plan de ejecución, bitácora y checklist de recuperación: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## 1. Reglas de oro
 
@@ -36,7 +37,9 @@
 | `docs/plan-ramas-servo` | docs | PR #11 mergeado | Este plan, MAPA/ESTADO/README. |
 | `feat/memory-saver-v3-gabriel-linux` | feature | PR #12 mergeado | `sleep_never`, `paging.bin` único, snapshot formularios/scroll, indicador `◌ N · ~X MB`. |
 | `feat/descargas-gabriel-linux` | feature | PR #13 mergeado | Descargas nativas en `~/Downloads` sin diálogo, nombre saneado/único, botón `↓ N`, página `Descargas` (`Ctrl+K`), fallos CEF #18–#19. |
-| `experiments/servo-shell` | experimento | activa (sin merge) | README con línea base CEF, hitos S0–S4 y riesgos; siguiente: S0 (shell mínimo Servo 0.9.x + medición). |
+| `feat/engine-backend-gabriel-linux` | feature | en curso | Primer slice de `EngineBackend` + `CefBackend` (worktree `/tmp/opencode/wt-engine`); pendiente revisar/integrar. |
+| `experiments/servo-shell` | experimento | activa (sin merge) | README con línea base CEF, hitos S0–S4 y riesgos; **S0 en curso** en `/tmp/opencode/wt-servo` (shell mínimo Servo 0.9.x + medición). |
+| `experiments/webview2-windows` | experimento | planificada | PoC WebView2 solo Windows; requiere Victus y `EngineBackend`. |
 | `experiments/egui-shell` | experimento | archivada/descartada | Spike egui + CEF OSR: peor RAM/CPU en 4K; referencia histórica. |
 
 ### Orden de trabajo vigente
@@ -46,11 +49,13 @@
 2. **Siguiente inmediato**: validar en Windows/Victus (`scripts\build.cmd test --release` y
    pruebas manuales de Mica, audio real, DevTools/inspección, juegos, indicador MSv3 y descargas
    en `%USERPROFILE%\Downloads` con nombres repetidos/peligrosos).
-3. **Main CEF**: capa de motor agnóstica (`EngineBackend` con CEF actual), ajustes de procesos
-   medidos y PoC **WebView2 en Windows** (`experiments/webview2-windows`): no sustituye a CEF
-   sin medición y matriz de webs.
+3. **Main CEF**: capa de motor agnóstica (`EngineBackend` con CEF actual; primer slice en
+   `feat/engine-backend-gabriel-linux`), benchmark reproducible, ajustes de procesos medidos y
+   PoC **WebView2 en Windows** (`experiments/webview2-windows`): no sustituye a CEF sin medición
+   y matriz de webs.
 4. **En paralelo**: avanzar **`experiments/servo-shell`** por hitos S0–S4 con benchmark y matriz
-   de compatibilidad; sin merge a `master` hasta pasar puertas.
+   de compatibilidad (S0 en curso); sin merge a `master` hasta pasar puertas. Plan detallado,
+   mediciones y checklist de recuperación en [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md).
 
 ## 3. Línea main (CEF): reducir recursos ya
 
