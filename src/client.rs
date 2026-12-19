@@ -187,6 +187,10 @@ wrap_display_handler! {
         ) -> i32 {
             let Some(msg) = message else { return 0 };
             let text = CefString::to_string(msg);
+            if let Some(rest) = text.strip_prefix(crate::page_state::SNAPSHOT_PREFIX) {
+                crate::browser::on_sleep_snapshot(self.tab_id, rest);
+                return 1;
+            }
             if let Some(rest) = text.strip_prefix("__JUPITER_MEDIA__:") {
                 let playing = rest.trim().starts_with('1');
                 crate::browser::update_tab_media(self.tab_id, playing);
@@ -280,7 +284,17 @@ wrap_load_handler! {
             frame: Option<&mut Frame>,
             _http_status_code: i32,
         ) {
-            inject_shields_page(&self.shields, frame);
+            if let Some(frame) = frame {
+                if frame.is_main() != 0 {
+                    if let Some(snapshot) = crate::browser::take_restore_snapshot(self.tab_id) {
+                        let js = crate::page_state::restore_script(&snapshot);
+                        let code = CefString::from(js.as_str());
+                        let src = CefString::from("jupiter://memory/restore.js");
+                        frame.execute_java_script(Some(&code), Some(&src), 0);
+                    }
+                }
+                inject_shields_page(&self.shields, Some(frame));
+            }
         }
     }
 }

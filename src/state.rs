@@ -155,6 +155,12 @@ pub struct Tab {
     pub close_btn: Option<LabelButton>,
     /// Dormida = su vista/navegador se destruyó y su página está en disco.
     pub sleeping: bool,
+    /// Hay una petición de snapshot en curso antes de destruir el renderer.
+    pub sleep_pending: bool,
+    /// Snapshot JSON de formularios/scroll capturado mientras se duerme.
+    pub sleep_snapshot: Option<String>,
+    /// Snapshot JSON pendiente de aplicar tras despertar y terminar la carga.
+    pub restore_snapshot: Option<String>,
     /// El usuario pidió que esta pestaña no se duerma automáticamente.
     pub keep_awake: bool,
     /// La página está reproduciendo audio o vídeo (script inyectado -> consola); no se duerme.
@@ -208,6 +214,7 @@ pub struct NativeUi {
     pub reload_btn: LabelButton,
     pub keep_btn: LabelButton,
     pub sleep_btn: LabelButton,
+    pub memory_btn: LabelButton,
     pub shields_btn: LabelButton,
     pub plus_btn: LabelButton,
     pub settings_btn: LabelButton,
@@ -241,6 +248,10 @@ pub struct AppState {
     /// Resultado de la última búsqueda en página (`on_find_result`).
     pub find_count: i32,
     pub find_ordinal: i32,
+    /// Pestañas dormidas en esta sesión y RAM estimada liberada (PSS de renderers).
+    pub sleeps: u32,
+    pub freed_mb: u64,
+    pub measuring_freed: bool,
 }
 
 impl AppState {
@@ -260,6 +271,9 @@ impl AppState {
             config,
             find_count: 0,
             find_ordinal: 0,
+            sleeps: 0,
+            freed_mb: 0,
+            measuring_freed: false,
         }
     }
 

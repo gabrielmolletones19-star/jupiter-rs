@@ -471,6 +471,18 @@ pub fn build(window: &Window) {
         "Dormir ahora esta pestaña: se pagina a disco y libera su RAM (clic en la pestaña para despertarla)",
     )));
 
+    let memory_btn = make_button(
+        Action::OpenSettings,
+        "◌ 0",
+        122,
+        32,
+        TEXT_DIM,
+        BG_SHIELD,
+    );
+    memory_btn.set_tooltip_text(Some(&CefString::from(
+        "Memory Saver: pestañas dormidas y RAM estimada liberada en esta sesión (clic para Ajustes)",
+    )));
+
     let shields_btn = make_button(
         Action::OpenShields,
         "Escudos · 0",
@@ -503,6 +515,7 @@ pub fn build(window: &Window) {
         View::from(&bookmark_btn),
         View::from(&keep_btn),
         View::from(&sleep_btn),
+        View::from(&memory_btn),
         View::from(&shields_btn),
         View::from(&settings_btn),
     ] {
@@ -621,6 +634,7 @@ pub fn build(window: &Window) {
             reload_btn,
             keep_btn,
             sleep_btn,
+            memory_btn,
             shields_btn,
             plus_btn,
             settings_btn,
@@ -1159,6 +1173,32 @@ pub fn refresh_chrome() {
     ui.shields_btn.set_enabled_text_colors(shields_color);
     apply_icon(&ui.shields_btn, Icon::Shield, shields_rgb);
     ui.shields_btn.set_tooltip_text(Some(&CefString::from(shields_tip.as_str())));
+    apply_memory_button(ui, st.sleeps, st.freed_mb);
+}
+
+fn apply_memory_button(ui: &crate::state::NativeUi, sleeps: u32, freed_mb: u64) {
+    let text = crate::memory::indicator_text(sleeps, freed_mb);
+    let color = if sleeps == 0 { TEXT_DIM } else { TEXT_PLAY };
+    let tip = if sleeps == 0 {
+        "Memory Saver: ninguna pestaña dormida todavía en esta sesión (clic para Ajustes)"
+            .to_string()
+    } else {
+        format!(
+            "Memory Saver: {sleeps} pestaña(s) dormida(s) · ~{freed_mb} MB de RAM estimada liberada en esta sesión\n(estimación por PSS de los renderers cerrados; clic para Ajustes)"
+        )
+    };
+    ui.memory_btn
+        .set_text(Some(&CefString::from(text.as_str())));
+    ui.memory_btn.set_enabled_text_colors(color);
+    ui.memory_btn
+        .set_tooltip_text(Some(&CefString::from(tip.as_str())));
+}
+
+/// Actualiza solo el indicador de RAM liberada (cuando termina la medición tras dormir).
+pub fn refresh_memory_indicator() {
+    let st = state().lock().unwrap();
+    let Some(ui) = st.ui.as_ref() else { return };
+    apply_memory_button(ui, st.sleeps, st.freed_mb);
 }
 
 fn shields_button_state(

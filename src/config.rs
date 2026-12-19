@@ -4,6 +4,7 @@
 //!   memory_saver=1        activa dormir pestañas inactivas
 //!   sleep_after_secs=300  segundos de inactividad antes de dormir (0 = nunca)
 //!   min_free_mb=512       si la RAM libre del sistema baja de esto, se duermen inactivas (LRU); 0 = no
+//!   sleep_never=          dominios (coma) que nunca se duermen automáticamente (incluye subdominios)
 //!   show_bookmarks_bar=1  muestra la barra de marcadores (Ctrl+Mayús+B la alterna)
 //!   search_engine=google  buscador de la barra: google | duckduckgo | bing
 //!   shields_enabled=1     Escudos activados (bloqueo de anuncios/rastreadores)
@@ -16,11 +17,15 @@
 //! Sesión entre arranques: `%LOCALAPPDATA%\JupiterRust\session.txt`
 //! (índice activo + URLs de las pestañas y si estaban fijadas).
 //!
-//! Páginas de pestañas dormidas: `%LOCALAPPDATA%\JupiterRust\paging\tab-<id>.page`
-//! (gzip: título + URL + historial). Se lee también el formato de texto antiguo.
+//! Páginas de pestañas dormidas: `%LOCALAPPDATA%\JupiterRust\paging.bin` (archivo único gzip con
+//! un registro por pestaña: título, URL, índice del historial, URLs y snapshot opcional de
+//! formularios/scroll). Se siguen leyendo los archivos antiguos `paging/tab-<id>.page`
+//! (gzip o texto plano).
 
+use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::path::PathBuf;
+use std::sync::{Mutex, OnceLock};
 
 use flate2::read::GzDecoder;
 use flate2::write::GzEncoder;
@@ -35,6 +40,7 @@ pub struct Config {
     pub memory_saver: bool,
     pub sleep_after_secs: u64,
     pub min_free_mb: u64,
+    pub sleep_never: Vec<String>,
     pub show_bookmarks_bar: bool,
     pub search_engine: String,
     pub shields_enabled: bool,
@@ -51,6 +57,7 @@ impl Default for Config {
             memory_saver: true,
             sleep_after_secs: 300,
             min_free_mb: 512,
+            sleep_never: Vec::new(),
             show_bookmarks_bar: true,
             search_engine: "google".to_string(),
             shields_enabled: true,
@@ -123,6 +130,16 @@ pub fn normalize_domain(input: &str) -> Option<String> {
     Some(s)
 }
 
+/// ¿La URL pertenece a un dominio de la lista (o a uno de sus subdominios)?
+pub fn url_in_domains(url: &str, domains: &[String]) -> bool {
+    let Some(domain) = normalize_domain(url) else {
+        return false;
+    };
+    domains
+        .iter()
+        .any(|entry| domain == *entry || domain.ends_with(&format!(".{entry}")))
+}
+
 fn parse_allowlist(value: &str) -> Vec<String> {
     let mut domains: Vec<String> = value
         .split(',')
@@ -165,6 +182,7 @@ pub fn parse_config(text: &str) -> Config {
                     cfg.min_free_mb = n;
                 }
             }
+            "sleep_never" => cfg.sleep_never = parse_allowlist(v),
             "show_bookmarks_bar" => cfg.show_bookmarks_bar = parse_bool(v),
             "search_engine" => {
                 if let Some(e) = valid_engine(v) {
@@ -194,6 +212,7 @@ pub fn format_config(cfg: &Config) -> String {
          # memory_saver=1 activa el ahorro de RAM (dormir pestanas inactivas)\n\
          # sleep_after_secs: segundos de inactividad antes de dormir (0 = nunca)\n\
          # min_free_mb: si la RAM libre baja de este umbral se duermen inactivas (LRU; 0 = no)\n\
+         # sleep_never=dominio1.com,dominio2.com sitios que nunca se duermen automaticamente\n\
          # show_bookmarks_bar=1 muestra la barra de marcadores (Ctrl+Mayus+B)\n\
          # search_engine=google|duckduckgo|bing buscador de la barra\n\
          # shields_enabled=1 activa los Escudos\n\
@@ -205,6 +224,7 @@ pub fn format_config(cfg: &Config) -> String {
          memory_saver={}\n\
          sleep_after_secs={}\n\
          min_free_mb={}\n\
+         sleep_never={}\n\
          show_bookmarks_bar={}\n\
          search_engine={}\n\
          shields_enabled={}\n\
@@ -216,6 +236,7 @@ pub fn format_config(cfg: &Config) -> String {
         cfg.memory_saver as u8,
         cfg.sleep_after_secs,
         cfg.min_free_mb,
+        cfg.sleep_never.join(","),
         cfg.show_bookmarks_bar as u8,
         cfg.search_engine,
         cfg.shields_enabled as u8,
@@ -259,6 +280,17 @@ pub fn paging_dir() -> PathBuf {
     data_dir().join("paging")
 }
 
+/// Archivo único de paginación (gzip con registros por pestaña).
+pub fn paging_archive_file() -> PathBuf {
+    data_dir().join("paging.bin")
+}
+
+/// Borra la paginación de una sesión anterior (archivo nuevo y carpeta antigua).
+pub fn clear_pages() {
+    let _ = std::fs::remove_file(paging_archive_file());
+    let _ = std::fs::remove_dir_all(paging_dir());
+}
+
 pub fn load() -> Config {
     let dir = data_dir();
     let _ = std::fs::create_dir_all(&dir);
@@ -289,8 +321,23 @@ fn clean_field(s: &str) -> String {
     s.replace(['\n', '\r'], " ")
 }
 
-/// Texto plano de una página paginada (título, URL, índice y URLs del historial).
-fn format_page(title: &str, url: &str, history: &[String], history_idx: usize) -> String {
+const SNAPSHOT_LINE_PREFIX: &str = "#snapshot:";
+const ARCHIVE_MAGIC: &[u8; 4] = b"JPG1";
+
+fn paging_lock() -> &'static Mutex<()> {
+    static LOCK: OnceLock<Mutex<()>> = OnceLock::new();
+    LOCK.get_or_init(|| Mutex::new(()))
+}
+
+/// Texto plano de una página paginada (título, URL, índice, URLs del historial y snapshot
+/// opcional de formularios/scroll en una última línea `#snapshot:<json>`).
+fn format_page_with_state(
+    title: &str,
+    url: &str,
+    history: &[String],
+    history_idx: usize,
+    snapshot: Option<&str>,
+) -> String {
     let mut text = format!(
         "{}\n{}\n{}\n",
         clean_field(title),
@@ -301,26 +348,70 @@ fn format_page(title: &str, url: &str, history: &[String], history_idx: usize) -
         text.push_str(&clean_field(h));
         text.push('\n');
     }
+    if let Some(snap) = snapshot {
+        let clean = clean_field(snap);
+        if !clean.trim().is_empty() {
+            text.push_str(SNAPSHOT_LINE_PREFIX);
+            text.push_str(clean.trim());
+            text.push('\n');
+        }
+    }
     text
 }
 
-fn parse_page_text(text: &str) -> (String, String, Vec<String>, usize) {
+#[cfg(test)]
+fn format_page(title: &str, url: &str, history: &[String], history_idx: usize) -> String {
+    format_page_with_state(title, url, history, history_idx, None)
+}
+
+fn parse_page_with_state(
+    text: &str,
+) -> (String, String, Vec<String>, usize, Option<String>) {
     let mut lines = text.lines();
     let title = lines.next().unwrap_or("").to_string();
     let url = lines.next().unwrap_or("").to_string();
     let idx_line = lines.next().unwrap_or("");
-    let history: Vec<String> = lines
-        .filter(|l| !l.trim().is_empty())
-        .map(|l| l.to_string())
-        .collect();
+    let mut history = Vec::new();
+    let mut snapshot = None;
+    for line in lines {
+        if line.trim().is_empty() {
+            continue;
+        }
+        if let Some(rest) = line.strip_prefix(SNAPSHOT_LINE_PREFIX) {
+            let trimmed = rest.trim();
+            if !trimmed.is_empty() {
+                snapshot = Some(trimmed.to_string());
+            }
+            continue;
+        }
+        history.push(line.to_string());
+    }
     let history_idx = idx_line.parse::<usize>().unwrap_or(0);
+    (title, url, history, history_idx, snapshot)
+}
+
+#[cfg(test)]
+fn parse_page_text(text: &str) -> (String, String, Vec<String>, usize) {
+    let (title, url, history, history_idx, _) = parse_page_with_state(text);
     (title, url, history, history_idx)
 }
 
-/// Codifica la página de una pestaña dormida con gzip (el renderer se destruye y su
-/// estado mínimo queda en disco ocupando menos).
+/// Codifica una página (sin snapshot) con gzip.
+#[cfg(test)]
 pub fn encode_page(title: &str, url: &str, history: &[String], history_idx: usize) -> Vec<u8> {
-    let text = format_page(title, url, history, history_idx);
+    encode_page_with_state(title, url, history, history_idx, None)
+}
+
+/// Codifica página + snapshot opcional con gzip (compatibilidad y pruebas).
+#[cfg(test)]
+pub fn encode_page_with_state(
+    title: &str,
+    url: &str,
+    history: &[String],
+    history_idx: usize,
+    snapshot: Option<&str>,
+) -> Vec<u8> {
+    let text = format_page_with_state(title, url, history, history_idx, snapshot);
     let mut enc = GzEncoder::new(Vec::new(), Compression::default());
     if enc.write_all(text.as_bytes()).is_ok() {
         if let Ok(bytes) = enc.finish() {
@@ -330,8 +421,17 @@ pub fn encode_page(title: &str, url: &str, history: &[String], history_idx: usiz
     text.into_bytes()
 }
 
-/// Decodifica una página paginada: acepta gzip (cabecera `1f 8b`) o el texto plano antiguo.
+/// Decodifica una página paginada (sin snapshot): gzip o texto plano antiguo.
+#[cfg(test)]
 pub fn decode_page(bytes: &[u8]) -> Option<(String, String, Vec<String>, usize)> {
+    let (title, url, history, history_idx, _) = decode_page_with_state(bytes)?;
+    Some((title, url, history, history_idx))
+}
+
+/// Decodifica página + snapshot: acepta gzip (`1f 8b`) o texto plano antiguo.
+pub fn decode_page_with_state(
+    bytes: &[u8],
+) -> Option<(String, String, Vec<String>, usize, Option<String>)> {
     let text = if bytes.len() >= 2 && bytes[0] == 0x1f && bytes[1] == 0x8b {
         let mut dec = GzDecoder::new(bytes);
         let mut out = String::new();
@@ -340,11 +440,82 @@ pub fn decode_page(bytes: &[u8]) -> Option<(String, String, Vec<String>, usize)>
     } else {
         String::from_utf8(bytes.to_vec()).ok()?
     };
-    Some(parse_page_text(&text))
+    Some(parse_page_with_state(&text))
 }
 
-/// Escribe la página de una pestaña dormida comprimida: título, URL actual, índice del
-/// historial y la pila de URLs visitadas (para que atrás/adelante sobrevivan a dormirla).
+/// Serializa el mapa de páginas a un único archivo gzip con cabecera `JPG1`.
+fn encode_archive(entries: &HashMap<u32, Vec<u8>>) -> Vec<u8> {
+    let mut payload = Vec::new();
+    payload.extend_from_slice(ARCHIVE_MAGIC);
+    let mut ids: Vec<u32> = entries.keys().copied().collect();
+    ids.sort_unstable();
+    for id in ids {
+        let data = &entries[&id];
+        if data.len() > u32::MAX as usize {
+            continue;
+        }
+        payload.extend_from_slice(&id.to_le_bytes());
+        payload.extend_from_slice(&(data.len() as u32).to_le_bytes());
+        payload.extend_from_slice(data);
+    }
+    let mut enc = GzEncoder::new(Vec::new(), Compression::default());
+    if enc.write_all(&payload).is_ok() {
+        if let Ok(bytes) = enc.finish() {
+            return bytes;
+        }
+    }
+    payload
+}
+
+/// Decodifica un archivo de paginación (gzip + registros); vacío si está corrupto.
+fn decode_archive(bytes: &[u8]) -> HashMap<u32, Vec<u8>> {
+    let payload = if bytes.len() >= 2 && bytes[0] == 0x1f && bytes[1] == 0x8b {
+        let mut dec = GzDecoder::new(bytes);
+        let mut out = Vec::new();
+        if dec.read_to_end(&mut out).is_err() {
+            return HashMap::new();
+        }
+        out
+    } else {
+        bytes.to_vec()
+    };
+    if payload.len() < 4 || &payload[..4] != ARCHIVE_MAGIC {
+        return HashMap::new();
+    }
+    let mut entries = HashMap::new();
+    let mut pos = 4;
+    while pos + 8 <= payload.len() {
+        let id = u32::from_le_bytes(payload[pos..pos + 4].try_into().unwrap());
+        let len = u32::from_le_bytes(payload[pos + 4..pos + 8].try_into().unwrap()) as usize;
+        pos += 8;
+        if pos + len > payload.len() {
+            break;
+        }
+        entries.insert(id, payload[pos..pos + len].to_vec());
+        pos += len;
+    }
+    entries
+}
+
+fn read_archive_map() -> HashMap<u32, Vec<u8>> {
+    let Ok(bytes) = std::fs::read(paging_archive_file()) else {
+        return HashMap::new();
+    };
+    decode_archive(&bytes)
+}
+
+fn write_archive_map(entries: &HashMap<u32, Vec<u8>>) -> std::io::Result<()> {
+    if entries.is_empty() {
+        let _ = std::fs::remove_file(paging_archive_file());
+        return Ok(());
+    }
+    let dir = data_dir();
+    std::fs::create_dir_all(&dir)?;
+    std::fs::write(paging_archive_file(), encode_archive(entries))
+}
+
+/// Escribe la página de una pestaña dormida en el archivo único (sin snapshot).
+#[allow(dead_code)]
 pub fn write_page(
     tab_id: u32,
     title: &str,
@@ -352,18 +523,55 @@ pub fn write_page(
     history: &[String],
     history_idx: usize,
 ) -> std::io::Result<()> {
-    std::fs::create_dir_all(paging_dir())?;
-    let bytes = encode_page(title, url, history, history_idx);
-    std::fs::write(page_file(tab_id), bytes)
+    write_page_with_state(tab_id, title, url, history, history_idx, None)
 }
 
-/// Lee la página paginada de una pestaña dormida.
+/// Escribe página + snapshot opcional de formularios/scroll en `paging.bin`.
+pub fn write_page_with_state(
+    tab_id: u32,
+    title: &str,
+    url: &str,
+    history: &[String],
+    history_idx: usize,
+    snapshot: Option<&str>,
+) -> std::io::Result<()> {
+    let text = format_page_with_state(title, url, history, history_idx, snapshot);
+    let _guard = paging_lock().lock().ok();
+    let mut entries = read_archive_map();
+    entries.insert(tab_id, text.into_bytes());
+    write_archive_map(&entries)
+}
+
+/// Lee la página paginada (sin snapshot) del archivo único o del formato antiguo.
+#[allow(dead_code)]
 pub fn read_page(tab_id: u32) -> Option<(String, String, Vec<String>, usize)> {
+    let (title, url, history, history_idx, _) = read_page_with_state(tab_id)?;
+    Some((title, url, history, history_idx))
+}
+
+/// Lee página + snapshot del archivo único; si no está, prueba `paging/tab-<id>.page`.
+pub fn read_page_with_state(
+    tab_id: u32,
+) -> Option<(String, String, Vec<String>, usize, Option<String>)> {
+    {
+        let _guard = paging_lock().lock().ok();
+        let entries = read_archive_map();
+        if let Some(bytes) = entries.get(&tab_id) {
+            return decode_page_with_state(bytes);
+        }
+    }
     let bytes = std::fs::read(page_file(tab_id)).ok()?;
-    decode_page(&bytes)
+    decode_page_with_state(&bytes)
 }
 
 pub fn remove_page(tab_id: u32) {
+    {
+        let _guard = paging_lock().lock().ok();
+        let mut entries = read_archive_map();
+        if entries.remove(&tab_id).is_some() {
+            let _ = write_archive_map(&entries);
+        }
+    }
     let _ = std::fs::remove_file(page_file(tab_id));
 }
 
@@ -521,6 +729,7 @@ mod tests {
         cfg.memory_saver = false;
         cfg.sleep_after_secs = 120;
         cfg.min_free_mb = 0;
+        cfg.sleep_never = vec!["banco.es".to_string(), "ejemplo.com".to_string()];
         cfg.show_bookmarks_bar = false;
         cfg.search_engine = "duckduckgo".to_string();
         cfg.shields_enabled = false;
@@ -533,6 +742,7 @@ mod tests {
         assert!(!parsed.memory_saver);
         assert_eq!(parsed.sleep_after_secs, 120);
         assert_eq!(parsed.min_free_mb, 0);
+        assert_eq!(parsed.sleep_never, vec!["banco.es", "ejemplo.com"]);
         assert!(!parsed.show_bookmarks_bar);
         assert_eq!(parsed.search_engine, "duckduckgo");
         assert!(!parsed.shields_enabled);
@@ -553,6 +763,12 @@ mod tests {
             "shields_allowlist=https://www.Ejemplo.com/ruta, mal dominio, ejemplo.com, sub.banco.es\n",
         );
         assert_eq!(allow.shields_allowlist, vec!["ejemplo.com", "sub.banco.es"]);
+        let never = parse_config("sleep_never=Example.com, sub.banco.es, mal dominio\n");
+        assert_eq!(never.sleep_never, vec!["example.com", "sub.banco.es"]);
+        assert!(url_in_domains("https://www.example.com/x", &never.sleep_never));
+        assert!(url_in_domains("https://app.sub.banco.es/", &never.sleep_never));
+        assert!(!url_in_domains("https://example.org/", &never.sleep_never));
+        assert!(!url_in_domains("", &never.sleep_never));
         assert_eq!(normalize_domain("https://www.YouTube.com:443/watch?v=1"), Some("youtube.com".to_string()));
         assert_eq!(normalize_domain("no válido"), None);
     }
@@ -577,5 +793,45 @@ mod tests {
         assert_eq!(u, "https://example.com/");
         assert_eq!(h.len(), 2);
         assert_eq!(i, 1);
+    }
+
+    #[test]
+    fn page_snapshot_and_single_archive_roundtrip() {
+        let snap = r#"{"scrollX":0,"scrollY":321,"controls":[{"i":0,"tag":"input","type":"text","value":"hola"}]}"#;
+        let bytes = encode_page_with_state(
+            "Formulario",
+            "https://example.com/form",
+            &["https://example.com/form".to_string()],
+            0,
+            Some(snap),
+        );
+        assert_eq!(&bytes[..2], &[0x1f, 0x8b]);
+        let (t, u, h, i, s) = decode_page_with_state(&bytes).unwrap();
+        assert_eq!(t, "Formulario");
+        assert_eq!(u, "https://example.com/form");
+        assert_eq!(h.len(), 1);
+        assert_eq!(i, 0);
+        assert_eq!(s.as_deref(), Some(snap));
+        let legacy = decode_page(&bytes).unwrap();
+        assert_eq!(legacy.1, "https://example.com/form");
+
+        let mut map = HashMap::new();
+        map.insert(
+            2u32,
+            format_page_with_state("A", "https://a.test/", &[], 0, None).into_bytes(),
+        );
+        map.insert(
+            9u32,
+            format_page_with_state("B", "https://b.test/", &[], 0, Some(snap)).into_bytes(),
+        );
+        let archive = encode_archive(&map);
+        assert_eq!(&archive[..2], &[0x1f, 0x8b]);
+        assert!(archive.len() < 700);
+        let decoded = decode_archive(&archive);
+        assert_eq!(decoded.len(), 2);
+        let (bt, bu, _, _, bs) = decode_page_with_state(&decoded[&9]).unwrap();
+        assert_eq!((bt.as_str(), bu.as_str()), ("B", "https://b.test/"));
+        assert_eq!(bs.as_deref(), Some(snap));
+        assert!(decode_archive(b"basura").is_empty());
     }
 }
