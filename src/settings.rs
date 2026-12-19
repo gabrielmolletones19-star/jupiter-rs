@@ -9,6 +9,52 @@ use crate::state::{html_data_url, state};
 
 /// Prefijo de las acciones de ajustes (dominio `.invalid`: nunca sale a la red).
 pub const ACTION_PREFIX: &str = "https://jupiter.invalid/set?";
+/// Base para formularios GET (`.../set?clave=valor` lo forma el navegador).
+const ACTION_BASE: &str = "https://jupiter.invalid/set";
+
+fn escape_html(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for ch in text.chars() {
+        match ch {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '"' => out.push_str("&quot;"),
+            '\'' => out.push_str("&#39;"),
+            _ => out.push(ch),
+        }
+    }
+    out
+}
+
+fn percent_decode(input: &str) -> String {
+    let bytes = input.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'+' => {
+                out.push(b' ');
+                i += 1;
+            }
+            b'%' if i + 2 < bytes.len() => {
+                let hex = std::str::from_utf8(&bytes[i + 1..i + 3]).ok();
+                if let Some(v) = hex.and_then(|h| u8::from_str_radix(h, 16).ok()) {
+                    out.push(v);
+                    i += 3;
+                } else {
+                    out.push(bytes[i]);
+                    i += 1;
+                }
+            }
+            b => {
+                out.push(b);
+                i += 1;
+            }
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
 
 fn current_config() -> Config {
     let Ok(st) = state().lock() else {
@@ -54,6 +100,8 @@ pub fn apply_query_to(cfg: &mut Config, query: &str) -> bool {
         let Some((key, value)) = pair.split_once('=') else {
             continue;
         };
+        let decoded = percent_decode(value);
+        let value = decoded.as_str();
         match key {
             "reset" => {
                 *cfg = Config::default();
@@ -78,6 +126,25 @@ pub fn apply_query_to(cfg: &mut Config, query: &str) -> bool {
                 if let Ok(n) = value.parse::<u64>() {
                     if cfg.min_free_mb != n {
                         cfg.min_free_mb = n;
+                        changed = true;
+                    }
+                }
+            }
+            "sleep_never_add" => {
+                if let Some(domain) = config::normalize_domain(value) {
+                    if !cfg.sleep_never.contains(&domain) {
+                        cfg.sleep_never.push(domain);
+                        cfg.sleep_never.sort();
+                        cfg.sleep_never.dedup();
+                        changed = true;
+                    }
+                }
+            }
+            "sleep_never_remove" => {
+                if let Some(domain) = config::normalize_domain(value) {
+                    let before = cfg.sleep_never.len();
+                    cfg.sleep_never.retain(|d| d != &domain);
+                    if cfg.sleep_never.len() != before {
                         changed = true;
                     }
                 }
@@ -173,6 +240,14 @@ h2{margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#
 .opt{display:inline-block;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:650;text-decoration:none;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--border);transition:color .15s,border-color .15s,background .15s}
 .opt:hover{color:#fff;border-color:rgba(var(--accent-rgb),.55);background:rgba(var(--accent-rgb),.09)}
 .opt.on{color:#141824;background:linear-gradient(135deg,var(--accent-text),var(--accent-2));border-color:transparent;box-shadow:0 5px 16px rgba(var(--accent-rgb),.24)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;max-width:430px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;font-size:11.5px;font-weight:650;color:#c9cfdd;background:rgba(255,255,255,.045);border:1px solid var(--border);text-decoration:none}
+.chip:hover{color:#fff;border-color:rgba(255,107,107,.5);background:rgba(255,107,107,.12)}
+.note{color:var(--muted);font-size:12px}
+.never-form{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0 2px;border-top:1px solid rgba(255,255,255,.06)}
+.never-form input{flex:1;min-width:200px;height:36px;border-radius:10px;border:1px solid var(--border);background:rgba(17,19,27,.9);color:var(--text-strong);font-size:12.5px;padding:0 11px;outline:none}
+.never-form input:focus{border-color:rgba(var(--accent-rgb),.85);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.16)}
+.never-form button{height:36px;padding:0 13px;border-radius:10px;border:1px solid transparent;font-size:12px;font-weight:700;color:#141824;background:linear-gradient(135deg,var(--accent-text),var(--accent-2));cursor:pointer}
 .footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:18px}
 .reset{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:11px;font-size:12.5px;font-weight:650;text-decoration:none;color:#ffd8a1;background:rgba(255,210,138,.08);border:1px solid rgba(255,210,138,.24);transition:background .15s,border-color .15s}
 .reset:hover{background:rgba(255,210,138,.14);border-color:rgba(255,210,138,.45)}
@@ -217,6 +292,24 @@ pub fn render_page(cfg: &Config) -> String {
         "Dormir si la RAM libre baja de",
         "Umbral de presión de memoria (política LRU)",
         &ram_opts,
+    ));
+    let never_chips = if cfg.sleep_never.is_empty() {
+        "<span class=\"note\">Ninguno: Memory Saver puede dormir cualquier sitio.</span>"
+            .to_string()
+    } else {
+        cfg.sleep_never
+            .iter()
+            .map(|domain| {
+                let d = escape_html(domain);
+                format!(
+                    "<a class=\"chip\" href=\"{ACTION_PREFIX}sleep_never_remove={d}\" title=\"Quitar de dominios que nunca se duermen\">{d} ×</a>"
+                )
+            })
+            .collect::<Vec<_>>()
+            .join("")
+    };
+    memory.push_str(&format!(
+        "<div class=\"row\"><span class=\"label\"><strong>Sitios que nunca se duermen</strong><small>Dominios y subdominios exentos del sueño automático (sleep_never)</small></span><span class=\"chips\">{never_chips}</span></div><form class=\"never-form\" action=\"{ACTION_BASE}\" method=\"GET\"><input type=\"text\" name=\"sleep_never_add\" placeholder=\"ejemplo.com\" autocomplete=\"off\" aria-label=\"Añadir dominio a sleep_never\"><button type=\"submit\">Añadir sitio</button></form>"
     ));
     html.push_str(&card(ICON_BOLT, "Memory Saver", &memory));
 
@@ -315,6 +408,16 @@ mod tests {
         assert_eq!(cfg.min_free_mb, 1024);
         assert_eq!(cfg.accent, "amber");
         assert_eq!(cfg.page_theme, "ocean");
+
+        assert!(apply_query_to(
+            &mut cfg,
+            "sleep_never_add=https%3A%2F%2Fwww.Banco.es%2Fapp&sleep_never_add=example.com"
+        ));
+        assert_eq!(cfg.sleep_never, vec!["banco.es", "example.com"]);
+        assert!(!apply_query_to(&mut cfg, "sleep_never_add=banco.es"));
+        assert!(apply_query_to(&mut cfg, "sleep_never_remove=banco.es"));
+        assert_eq!(cfg.sleep_never, vec!["example.com"]);
+        assert!(!apply_query_to(&mut cfg, "sleep_never_remove=no-existe.com"));
     }
 
     #[test]
@@ -324,11 +427,13 @@ mod tests {
         cfg.page_theme = "black".to_string();
         cfg.accent = "rose".to_string();
         cfg.mica = true;
+        cfg.sleep_never = vec!["example.com".to_string()];
         assert!(apply_query_to(&mut cfg, "reset=1"));
         assert!(cfg.memory_saver);
         assert_eq!(cfg.page_theme, "aurora");
         assert_eq!(cfg.accent, "violet");
         assert!(!cfg.mica);
+        assert!(cfg.sleep_never.is_empty());
     }
 
     #[test]
@@ -343,10 +448,23 @@ mod tests {
         assert!(html.contains("class=\"opt on\" href=\"https://jupiter.invalid/set?search_engine=duckduckgo\""));
         assert!(html.contains("reset=1"));
         assert!(html.contains("Memory Saver"));
+        assert!(html.contains("Sitios que nunca se duermen"));
+        assert!(html.contains("name=\"sleep_never_add\""));
+        assert!(html.contains("action=\"https://jupiter.invalid/set\""));
         assert!(html.contains("Mica"));
         assert!(html.contains("--accent:#e65c8e"));
         assert!(html.contains("--bg:#050608"));
         assert!(!html.contains("class=\"opt on\" href=\"https://jupiter.invalid/set?page_theme=aurora\""));
         assert!(!html.contains("class=\"opt on\" href=\"https://jupiter.invalid/set?accent=violet\""));
+    }
+
+    #[test]
+    fn page_shows_sleep_never_chips_escaped() {
+        let mut cfg = Config::default();
+        cfg.sleep_never = vec!["<x>.com".to_string(), "banco.es".to_string()];
+        let html = render_page(&cfg);
+        assert!(html.contains("sleep_never_remove=&lt;x&gt;.com"));
+        assert!(html.contains("sleep_never_remove=banco.es"));
+        assert!(!html.contains("<x>.com"));
     }
 }

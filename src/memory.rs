@@ -65,6 +65,66 @@ fn platform_available_mb() -> Option<u64> {
     None
 }
 
+/// Huella de memoria aproximada (PSS sumada) de todos los procesos de Jupiter, en MiB.
+/// En Linux lee `/proc/<pid>/smaps_rollup` de los procesos cuyo ejecutable es este binario;
+/// en otras plataformas devuelve `None` (se usa la variación de RAM disponible).
+pub fn total_footprint_mb() -> Option<u64> {
+    platform_total_footprint_mb()
+}
+
+#[cfg(target_os = "linux")]
+fn platform_total_footprint_mb() -> Option<u64> {
+    let exe = std::fs::read_link("/proc/self/exe").ok()?;
+    let name = exe.file_name()?.to_string_lossy().into_owned();
+    let mut total_kb = 0u64;
+    let mut found = false;
+    for entry in std::fs::read_dir("/proc").ok()? {
+        let Ok(entry) = entry else { continue };
+        let fname = entry.file_name();
+        let pid = fname.to_string_lossy();
+        if pid.is_empty() || !pid.chars().all(|c| c.is_ascii_digit()) {
+            continue;
+        }
+        let Ok(link) = std::fs::read_link(entry.path().join("exe")) else {
+            continue;
+        };
+        if link.file_name().and_then(|n| n.to_str()) != Some(name.as_str()) {
+            continue;
+        }
+        let Ok(text) = std::fs::read_to_string(entry.path().join("smaps_rollup")) else {
+            continue;
+        };
+        for line in text.lines() {
+            if let Some(rest) = line.strip_prefix("Pss:") {
+                if let Some(kb) = rest.split_whitespace().next().and_then(|v| v.parse::<u64>().ok()) {
+                    if kb > 0 {
+                        total_kb = total_kb.saturating_add(kb);
+                        found = true;
+                    }
+                }
+                break;
+            }
+        }
+    }
+    found.then_some(total_kb / 1024)
+}
+
+#[cfg(not(target_os = "linux"))]
+fn platform_total_footprint_mb() -> Option<u64> {
+    None
+}
+
+/// Texto compacto del indicador de Memory Saver en la barra.
+pub fn indicator_text(sleeps: u32, freed_mb: u64) -> String {
+    if sleeps == 0 {
+        "◌ 0".to_string()
+    } else if freed_mb == 0 {
+        format!("◌ {sleeps}")
+    } else {
+        format!("◌ {sleeps} · ~{freed_mb} MB")
+    }
+}
+
 /// Ordena pestañas candidatas de la menos usada a la más usada (LRU):
 /// recibe `(id, segundos_inactiva)` y devuelve primero las de mayor inactividad.
 pub fn lru_order(candidates: &[(u32, u64)]) -> Vec<u32> {
@@ -96,5 +156,15 @@ mod tests {
         assert!(under_pressure(300, 512));
         assert!(!under_pressure(600, 512));
         assert!(!under_pressure(10, 0));
+    }
+
+    #[test]
+    fn indicator_text_is_compact() {
+        assert_eq!(indicator_text(0, 0), "◌ 0");
+        assert_eq!(indicator_text(1, 0), "◌ 1");
+        assert_eq!(indicator_text(2, 148), "◌ 2 · ~148 MB");
+        // En Linux debe poder medir la huella del propio proceso de test.
+        #[cfg(target_os = "linux")]
+        assert!(total_footprint_mb().map(|mb| mb > 0).unwrap_or(false));
     }
 }
