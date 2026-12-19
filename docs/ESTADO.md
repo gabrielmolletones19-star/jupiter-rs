@@ -5,11 +5,12 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
-- `master` = PR #14 (plan de ejecución, `f09f6aa`) sobre el PR #13 (**Descargas nativas**,
-  `6da3137`) y el PR #12 (**Memory Saver v3**); incluye los PRs #8–#14 (base anterior: PR #7
-  `Ctrl+K`). **73 pruebas unitarias OK** y release Linux sin warnings. **No se ha
-  compilado/probado todavía en Windows/MSVC** (Mica, audio real, atajos DevTools, descargas y
-  estimación de RAM en Windows quedan pendientes de Victus).
+- `master` = PR #15 (primer slice de `EngineBackend`, `b0a6801`) sobre el PR #14 (plan de
+  ejecución, `f09f6aa`), el PR #13 (**Descargas nativas**, `6da3137`) y el PR #12
+  (**Memory Saver v3**); incluye los PRs #8–#15 (base anterior: PR #7 `Ctrl+K`).
+  **75 pruebas unitarias OK** y release Linux sin warnings. **No se ha compilado/probado
+  todavía en Windows/MSVC** (Mica, audio real, atajos DevTools, descargas, estimación de
+  RAM y `EngineBackend` en Windows quedan pendientes de Victus).
 - **Plan vigente**: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md) (mapa completo de avances,
   pendientes, ramas/worktrees, protocolo de medición y recuperación de contexto) y
   [`docs/PLAN-RAMAS.md`](PLAN-RAMAS.md) (reglas, main CEF + WebView2 Windows + laboratorio
@@ -52,26 +53,37 @@
   466,2 MiB PSS vs 465,8 en nueva pestaña, 0,9 % CPU). Captura `despues-descargas.png`; fallos
   CEF #18 y #19 en README. Detalle en `docs/BENCHMARK.md`.
 
+- **#15 — `EngineBackend` (primer slice)** (`engine.rs`, `browser.rs`, `main.rs`): trait
+  neutral sin tipos CEF (`navigate`, `reload`, `go_back`, `go_forward`, `stop`, `focus`,
+  `zoom`, `find`, `stop_find`, `execute_script`), `CefBackend` con liberación del Mutex
+  antes de tocar CEF, `backend()` global y `next_zoom_level()` puro; migrados navegación,
+  recarga, atrás/adelante, foco, zoom, búsqueda y snapshot de Memory Saver. 75 tests (2
+  nuevos con `FakeBackend`), release sin warnings, smoke test Xvfb con `xdotool`/CDP
+  (navegación, recarga, Ctrl+F, Alt+←/→, zoom). Quedan ciclo de vida/eventos de pestaña,
+  DevTools/descargas/inyecciones y backends WebView2/Servo.
+
 ## Ramas y laboratorio
 - **En curso (2026-12-19)**, detalle vivo en [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md):
-  - `feat/engine-backend-gabriel-linux`: primer slice de `EngineBackend` + `CefBackend` en
-    worktree `/tmp/opencode/wt-engine`; pendiente revisar, probar e integrar.
+  - `feat/engine-backend-gabriel-linux`: ✅ integrado como PR #15 (`b0a6801`, 75 tests).
   - `experiments/servo-shell` (`326314c`, **sin merge**): README con línea base CEF a batir,
     hitos S0–S4 y riesgos; **S0 en curso** en worktree `/tmp/opencode/wt-servo`.
-  - `experiments/webview2-windows`: ⬜ planificada (solo Windows, requiere Victus).
+  - `experiments/webview2-windows`: ⬜ planificada (solo Windows, requiere Victus y más
+    ciclo de vida en `EngineBackend`).
 - **Servo** sigue activo (v0.9.0 dic-2026); Verso archivado; SpiderMonkey C++; política
   upstream “No AI” (usar como dependencia, no enviar parches de IA).
 - `experiments/egui-shell` (antigua): spike OSR descartado por RAM/CPU en 4K.
 - Ramas `feat/...` de #8–#13 ya mergeadas; se pueden borrar en remoto cuando se quiera.
 
 ## Siguiente bloque propuesto
-1. **Revisar e integrar** los resultados en curso de `EngineBackend` y S0 de Servo; actualizar
+1. **Revisar e integrar** el resultado en curso de Servo S0 y actualizar
    `docs/PLAN-EJECUCION.md` con commits/estado real.
 2. **Validar en Windows/Victus** (`gabriel-windows`): `scripts\build.cmd test --release` sobre
-   `master`, Mica en Win11, audio real, teclado DevTools/inspección, indicador de RAM de MSv3 y
-   descargas (`%USERPROFILE%\Downloads`, nombre único y permisos de descargas múltiples).
-3. **Main CEF**: completar la capa de motor agnóstica (`EngineBackend` con backend CEF actual),
-   benchmark reproducible y ajustes de procesos/GPU medidos; luego PoC **WebView2** en Windows.
+   `master`, Mica en Win11, audio real, teclado DevTools/inspección, indicador de RAM de MSv3,
+   descargas (`%USERPROFILE%\Downloads`, nombre único y permisos de descargas múltiples) y
+   compilación de `EngineBackend`.
+3. **Main CEF**: completar la capa de motor agnóstica (ciclo de vida/eventos de pestaña,
+   DevTools/descargas/inyecciones), benchmark reproducible y ajustes de procesos/GPU medidos;
+   luego PoC **WebView2** en Windows con `EngineBackend`.
 4. **Laboratorio Servo**: S0 → S1–S4 en `experiments/servo-shell` sin tocar `master`; puerta de
    promoción con la matriz de webs/mediciones.
 5. Fase 8 restante: clima opcional con permiso, perfil persistente, updater/instaladores, Doom

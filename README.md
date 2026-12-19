@@ -311,6 +311,7 @@ jupiter-rs/
 │  ├─ main.rs              arranque: api_hash, execute_process, CefInitialize, run_message_loop
 │  ├─ app.rs               CefApp, switches de rendimiento/GPU, inyección YouTube en renderer
 │  ├─ favicon.rs           descarga/decodificación de favicons (16/32 px) para las pestañas
+│  ├─ engine.rs            capa de motor agnóstica (EngineBackend) + backend CEF actual
 │  ├─ native_ui.rs         interfaz nativa (CEF Views): pestañas, barra, botones, Escudos
 │  ├─ browser.rs           ventana, pestañas, navegación, callbacks, sesión
 │  ├─ client.rs            handlers/delegados CEF: pestaña, adblock, teclado, menú, ventana
