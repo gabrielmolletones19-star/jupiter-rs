@@ -7,6 +7,33 @@
 - `master` = merge del PR de `feat/fase8a-paleta-ctrl-k` (Fase 8a, entrega 1: paleta `Ctrl+K`;
   ver `git log -1` en `master`). Antes: `ddeb450` (arranque dormido + favicons).
 
+## Bloque en rama: Juegos offline (2048 + Serpiente)
+Rama `feat/juegos-offline-gabriel-linux` (base `master` = `1643179`). **56 pruebas unitarias**
+pasan y compila release en Linux sin warnings (**pendiente compilar en Windows/MSVC**). Incluye:
+- **`src/games.rs`** (nuevo): página interna HTML/CSS/JS autocontenida (`data:`) con dos juegos:
+  - **2048**: tablero 4×4, flechas/WASD, puntos y récord de sesión, «Nuevo juego», detección de
+    victoria (2048) y fin de partida; lógica `slideLine` + `hasMoves2048` dirigida por eventos.
+  - **Serpiente**: canvas 20×20 (420 px lógicos), flechas/WASD, Espacio pausa/reanuda, reiniciar,
+    comida y colisiones; el temporizador (`setInterval` 130 ms) solo existe mientras corre y se
+    detiene al pausar, terminar, cambiar de juego o pasar la pestaña a segundo plano.
+  - Pestañas 2048/Serpiente, estética `page_theme.rs`, sin red ni recursos externos; hook de solo
+    lectura `window.__jupiterGames` para pruebas.
+- **Paleta/browser**: `Action::Games` (`action=games`), entrada «Juegos» en `palette.rs` (icono
+  mando) y `run_palette_action` navega la pestaña de la paleta a `games::page_url()`.
+- **Medición Linux/Xvfb** (release, 6 procesos siempre): nueva pestaña 448,8 MiB PSS / 323,1
+  privada / 4,0 % de un núcleo → página Juegos (2048 idle) 459,5 / 333,2 / **0,6 %** → Serpiente
+  pausada 480,3 / 353,3 / **0,5 %**. Sin procesos extra; CPU baja porque no hay temporizador y la
+  nueva pestaña tiene el cursor parpadeando en el buscador bajo Xvfb.
+- **Validación en vivo** (Xvfb + `xdotool`/CDP): `Ctrl+K` → «juegos» → Enter abre `Juegos`;
+  flechas reales en 2048 (puntos 28), 200 movimientos lógicos sin errores (puntos 368, récord
+  3096), «Nuevo juego» deja 2 fichas; Serpiente inicia, gira con Down/Left, Espacio pausa
+  («Reanudar»/«En pausa»), reanuda y al cambiar a 2048 queda pausada. Capturas
+  `docs/capturas/despues-juegos-2048.png` y `despues-juegos-serpiente.png`.
+- **Documentación**: README (feature, estructura, paleta), `docs/MAPA.md`, `docs/BENCHMARK.md`.
+
+> Nota: hay dos PRs abiertos en paralelo (#8 widgets/temas+Mica y #9 DevTools+CDP opt-in). Al
+> integrar el segundo habrá que resolver conflictos de docs; este bloque es independiente.
+
 ## Bloque cerrado: Fase 8a (entrega 1) — paleta de comandos `Ctrl+K`
 Compila release en Windows/Victus y **54 pruebas unitarias** pasan (`scripts\build.cmd test
 --release`). Incluye:
@@ -51,10 +78,12 @@ Compila release en Windows/Victus y **54 pruebas unitarias** pasan (`scripts\bui
   293 en reposo y 0,84 vs 0,23–0,25 núcleo en YouTube 4K.
 
 ## Siguiente bloque propuesto (Fase 8a, entregas 2+)
-- **Inicio con widgets**: página de nueva pestaña con reloj, Pomodoro, sonidos locales,
-  accesos rápidos y fondos (todo Rust/HTML, sin red obligatoria; clima opcional con permiso).
-- **Temas/acento/Mica**: ajuste de acento/tema y DWM Mica en Windows; después Fase 8b (juegos
-  offline, updater e instaladores) y Memory Saver v3.
+- **Validar en Windows/Victus** (`gabriel-windows`): compilar/probar las ramas abiertas
+  (`feat/devtools-gabriel-linux`, `feat/fase8a-widgets-temas-gabriel-linux`,
+  `feat/juegos-offline-gabriel-linux`).
+- **Inicio con widgets** (PR #8): página de nueva pestaña con reloj, Pomodoro, sonidos locales,
+  accesos rápidos y fondos; temas/acento/Mica.
+- Después Fase 8b (clima opcional, Doom/descargas, updater e instaladores) y Memory Saver v3.
 
 ## Cómo retomar en una sesión nueva (pegar esto tal cual)
 > Estoy en `C:\Users\SMARTAUT17\Documents\navegador\jupiter-rs` (rama `master`). Cuenta GitHub

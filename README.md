@@ -53,7 +53,13 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   Escape, y fila dinámica «Abrir URL» / «Buscar en el buscador configurado» (normaliza con
   `state::normalize_input`). Las acciones (`https://jupiter.invalid/palette?...`) se interceptan
   en `RequestHandler::on_before_browse` y se despachan al hilo UI; pulsar Ctrl+K dentro de la
-  paleta no la duplica.
+  paleta no la duplica. Incluye acción **Juegos** (2048 y Serpiente offline).
+- **Juegos offline** (`src/games.rs`): página interna con **2048** y **Serpiente** (canvas),
+  accesible desde **Ctrl+K → Juegos**. Todo el HTML/CSS/JS es autocontenido: sin red, sin
+  archivos externos ni instalación. 2048 es dirigido por eventos (flechas o WASD, nuevo juego,
+  puntos/récord de sesión); Serpiente usa un temporizador que se detiene al pausar, terminar,
+  cambiar de juego o pasar la pestaña a segundo plano, y se controla con flechas/WASD y Espacio.
+  No añade procesos: vive en la pestaña/renderer bajo demanda mientras está abierta.
 - **Zoom por página**: Ctrl+= / Ctrl+- en pasos de 0,5 (20 % aprox.) y Ctrl+0 para volver al 100 %.
 - **Sesión persistente**: las pestañas web abiertas y las fijadas se autoguardan cada 5 s y al cerrar
   en `session.txt`; al arrancar se restauran con las de fondo **dormidas** (solo se carga la activa;
@@ -249,6 +255,7 @@ jupiter-rs/
 │  ├─ shortcuts.rs         atajos de teclado (mapeo puro + pruebas unitarias)
 │  ├─ autocomplete.rs      lógica de sugerencias de la barra (historial + marcadores)
 │  ├─ page_theme.rs        tokens y CSS base de las páginas internas (look OpenCode/ytm-rs)
+│  ├─ games.rs             juegos offline (2048 y Serpiente) en página interna
 │  ├─ palette.rs           paleta de comandos Ctrl+K (pestañas, acciones, marcadores, historial)
 │  ├─ win_chrome.rs        DWM en Windows: título oscuro, esquinas Win11 y colores del marco
 │  ├─ memory.rs            RAM disponible del sistema y orden LRU para Memory Saver

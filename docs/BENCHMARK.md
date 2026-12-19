@@ -214,3 +214,25 @@ marcadores e historial de prueba; teclado real con `keybd_event` y CDP):
 - Datos y configuración de usuario restaurados; 0 procesos al cerrar.
 - Capturas: `docs/capturas/despues-paleta-ctrl-k.png` (paleta vacía) y
   `docs/capturas/despues-paleta-filtro.png` (filtro «ajustes» con selección de teclado).
+
+## Juegos offline: 2048 y Serpiente — rama `feat/juegos-offline-gabriel-linux` (Linux/Xvfb, 2026-12-19)
+
+Base `master` = `1643179`. Medición en Xvfb aislado (1280×860, `HOME`/`XDG_*` temporales, release),
+PSS/CPU con ventana de 10 s tras 22 s de reposo:
+
+| Página abierta (1 pestaña) | Procesos | PSS | Privada | CPU (1 núcleo) |
+|---|---:|---:|---:|---:|
+| Nueva pestaña (con buscador autofocus) | 6 | 448,8 MiB | 323,1 MiB | 4,0 % |
+| Juegos → 2048 idle | 6 | 459,5 MiB | 333,2 MiB | **0,6 %** |
+| Juegos → Serpiente pausada | 6 | 480,3 MiB | 353,3 MiB | **0,5 %** |
+
+- Mismos 6 procesos: los juegos viven en el renderer de la pestaña bajo demanda. La CPU baja
+  respecto a la nueva pestaña porque 2048 es dirigido por eventos y Serpiente detiene su
+  `setInterval` al pausar/cambiar de juego (en Xvfb el cursor parpadeante del buscador de la
+  nueva pestaña pesa más que el juego en reposo). El PSS sube ~11 MiB con 2048 y ~31 MiB tras
+  dibujar el canvas de Serpiente (varianza de allocator/Xvfb incluida; sin bucle de animación).
+- En vivo: `Ctrl+K` → texto «juegos» → Enter abre la página; flechas reales en 2048 (puntos 28),
+  200 movimientos lógicos sin errores (puntos 368, récord 3096), nuevo juego reinicia a 2 fichas;
+  Serpiente inicia con botón/Espacio, gira con Down/Left, Espacio pausa («Reanudar»/«En pausa»),
+  reanuda y al cambiar a 2048 queda pausada.
+- Capturas: `docs/capturas/despues-juegos-2048.png` y `docs/capturas/despues-juegos-serpiente.png`.
