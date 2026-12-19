@@ -183,8 +183,8 @@ const PAGE_STYLE: &str = r#"
 .entry+.entry{margin-top:2px}
 .entry:hover{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.06)}
 .entry a{min-width:0;display:flex;flex-direction:column;gap:3px;text-decoration:none;color:var(--text)}
-.entry a:hover .title{color:#d9d3ff}
-.badge{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-weight:750;font-size:13px;color:#10131c;background:linear-gradient(135deg,#cfc8ff,#8fb2ff);box-shadow:0 5px 16px rgba(124,108,255,.18)}
+.entry a:hover .title{color:var(--accent-text)}
+.badge{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-weight:750;font-size:13px;color:#10131c;background:linear-gradient(135deg,var(--accent-text),var(--accent-2));box-shadow:0 5px 16px rgba(var(--accent-rgb),.18)}
 .title{font-weight:650;font-size:14.5px;color:var(--text-strong);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .url{color:var(--muted);font-size:12.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 time{flex-shrink:0;color:var(--faint);font-size:11.5px;font-variant-numeric:tabular-nums;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--border)}

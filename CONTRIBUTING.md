@@ -91,7 +91,13 @@ se pregunta primero al dueño del área; si no está disponible, se abre un issu
   carpeta principal en Linux.
 - Páginas de pestañas dormidas: `<data_dir>/paging/tab-<id>.page` (formato: título, URL, índice de
   historial, URLs del historial). No cambiar el formato sin actualizar `config.rs` y avisar.
-- Config de usuario: `<data_dir>/config.txt` (`memory_saver`, `sleep_after_secs`, `show_bookmarks_bar`).
+- Config de usuario: `<data_dir>/config.txt` (`memory_saver`, `sleep_after_secs`, `min_free_mb`,
+  `show_bookmarks_bar`, `search_engine`, `shields_enabled`, `shields_allowlist`,
+  `cosmetic_filters`, `scriptlets`, `cookie_notices`, `accent`, `page_theme`, `mica`; ver
+  `src/config.rs`).
+- Páginas internas: HTML autocontenido (`data:`) en una pestaña bajo demanda, sin servidor ni red;
+  los enlaces a `https://jupiter.invalid/...` se interceptan en `client.rs` y aplican cambios de
+  config/acciones. El tema común (acento/fondo) vive en `src/page_theme.rs` y `config.txt`.
 - Sesión: `<data_dir>/session.txt` (`active=N` + líneas `tab=<0|1>\t<url>`, 1 = fijada; solo
   `http(s)://` y `file://`). Se autoguarda cada 5 s y al cerrar; se restaura al arrancar.
 - Historial: `<data_dir>/history.txt` (`segundos_unix\turl\ttítulo`, máx. 500 visitas). No cambiar

@@ -33,15 +33,25 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   siguiente y cerrar; Enter / Mayús+Enter para saltar coincidencias y Escape para cerrar.
 - **Ajustes** (Ctrl+, o el engranaje de la barra, `src/settings.rs`): página interna con Memory
   Saver (activar, tiempo de inactividad, umbral de RAM libre), buscador, barra de marcadores,
-  tema de páginas internas (aurora o negro OLED), Escudos y restablecer valores. Los enlaces
-  internos (`https://jupiter.invalid/set?...`) se interceptan en Rust, guardan `config.txt` y
-  recargan la página al instante.
-- **Página de nueva pestaña, historial, marcadores y ajustes** (`src/history.rs`,
-  `src/bookmarks.rs`, `src/settings.rs`, estilo común en `src/page_theme.rs`): páginas internas
-  HTML autocontenidas (sin red ni servidor) con el rediseño oscuro tipo OpenCode/ytm-rs: fondo
-  aurora, tarjetas redondeadas, pills, badges, búsqueda instantánea con foco violeta y estados
-  vacíos cuidados. Nueva pestaña con tarjetas de accesos y buscador (usa el motor configurado),
-  historial (`Ctrl+H`) y marcadores (`Ctrl+Mayús+O`).
+  **Apariencia** (acento de la interfaz entre violeta, azul, esmeralda, ámbar y rosa; fondo de
+  páginas internas aurora, negro OLED, océano o atardecer; y Mica experimental en Windows 11),
+  Escudos y restablecer valores. Los enlaces internos (`https://jupiter.invalid/set?...`) se
+  interceptan en Rust, guardan `config.txt` y recargan la página al instante.
+- **Página de inicio con widgets** (`src/newtab.rs`, HTML autocontenido sin red ni servidor):
+  buscador con el motor configurado, 6 accesos rápidos, **reloj** (minutos alineados al minuto;
+  clic para mostrar segundos), **Pomodoro** (enfoque 25 / descanso 5 / largo 15 min, iniciar,
+  pausar, reiniciar, barra de progreso y aviso al terminar), **sonidos ambientales locales**
+  (lluvia, ruido marrón, oleaje y viento sintetizados con Web Audio, sin archivos ni descargas;
+  volumen y detener, se paran al ocultar la pestaña) y **selector de fondo** (aurora, negro OLED,
+  océano, atardecer) que guarda `page_theme` en `config.txt`. Todo en un solo renderer bajo
+  demanda; sin procesos extra permanentes ni peticiones de red.
+- **Páginas internas y tema común** (`src/history.rs`, `src/bookmarks.rs`, `src/settings.rs`,
+  `src/shields_page.rs`, `src/palette.rs`, estilo común en `src/page_theme.rs`): HTML
+  autocontenido con el rediseño oscuro tipo OpenCode/ytm-rs, tarjetas redondeadas, pills,
+  badges, búsqueda instantánea y estados vacíos cuidados. `page_theme.rs` inyecta los tokens de
+  **acento y fondo** configurados en todas las páginas internas; el acento también colorea los
+  detalles de la barra nativa (pestaña activa, estrella de marcador y Escudos). Historial
+  (`Ctrl+H`) y marcadores (`Ctrl+Mayús+O`) con búsqueda instantánea.
   El historial persiste en `history.txt` (últimas 500 visitas) y los marcadores en `bookmarks.txt`.
   La estrella de la barra (o Ctrl+D) añade/quita el marcador de la pestaña activa; los marcadores
   aparecen como chips clicables en la **barra de marcadores nativa** (Ctrl+Mayús+B la alterna y la
@@ -124,7 +134,9 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
     `memory_saver=1`, `sleep_after_secs=300` (0 = nunca), `min_free_mb=512`, `show_bookmarks_bar=1`,
     `search_engine=google|duckduckgo|bing`, `shields_enabled=1`,
     `shields_allowlist=dominio1.com,dominio2.com`, `cosmetic_filters=1`, `scriptlets=1`,
-    `cookie_notices=1`, `page_theme=aurora|black`. Se relee al arrancar.
+    `cookie_notices=1`, `accent=violet|blue|emerald|amber|rose`,
+    `page_theme=aurora|black|ocean|sunset`, `mica=0` (Windows 11 experimental). Se relee al
+    arrancar.
   - `<data_dir>` es `%LOCALAPPDATA%\JupiterRust` en Windows y `$XDG_DATA_HOME/JupiterRust`
     (por defecto `~/.local/share/JupiterRust`) en Linux/Unix. Ahí viven `config.txt`,
     `session.txt`, `history.txt`, `bookmarks.txt`, `lists-v2.txt` y `paging/`.
@@ -167,6 +179,16 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   `powerEfficient=true`, `smooth=true`; el renderer+GPU gastan ~0,25 de un núcleo frente a
   ~2,76 en el ThinkPad Linux por software). Ver [`docs/BENCHMARK.md`](docs/BENCHMARK.md).
 - El `.exe` pesa ~7 MB; el runtime de CEF en `target\release\` suma ~435 MB en 243 archivos.
+- **Inicio con widgets y temas** (Linux/Xvfb aislado, release, 2026-12-19; PSS sumado):
+  reposo en nueva pestaña **6 procesos / 457 MiB PSS / 333 MiB privada / 3,0 % de un núcleo**
+  frente a **6 / 435 / 314 / 3,7 %** del `master` anterior en el mismo entorno (Δ +22 MiB PSS
+  por el DOM/CSS de widgets en el mismo renderer; el reloj de minutos no gasta CPU extra y
+  activar segundos cada segundo subía a 6,3 % bajo compositing software). Medido también en
+  vivo: reloj, Pomodoro, sonidos, cambio de fondo, Ajustes con acento/fondo/Mica y reset.
+  Detalle y metodología en [`docs/BENCHMARK.md`](docs/BENCHMARK.md); capturas
+  `docs/capturas/despues-inicio-widgets.png`, `despues-ajustes-apariencia.png` y
+  `despues-inicio-acento.png`. **Mica** solo se compiló la rama Windows (`win_chrome.rs`);
+  falta validarlo visualmente en Victus.
 
 ### Cómo medir y comparar (para el equipo)
 
@@ -248,9 +270,10 @@ jupiter-rs/
 │  ├─ client.rs            handlers/delegados CEF: pestaña, adblock, teclado, menú, ventana
 │  ├─ shortcuts.rs         atajos de teclado (mapeo puro + pruebas unitarias)
 │  ├─ autocomplete.rs      lógica de sugerencias de la barra (historial + marcadores)
-│  ├─ page_theme.rs        tokens y CSS base de las páginas internas (look OpenCode/ytm-rs)
+│  ├─ page_theme.rs        tokens, acentos y fondos de las páginas internas (look OpenCode/ytm-rs)
+│  ├─ newtab.rs            inicio con widgets (reloj, Pomodoro, sonidos, accesos, fondos)
 │  ├─ palette.rs           paleta de comandos Ctrl+K (pestañas, acciones, marcadores, historial)
-│  ├─ win_chrome.rs        DWM en Windows: título oscuro, esquinas Win11 y colores del marco
+│  ├─ win_chrome.rs        DWM en Windows: título oscuro, esquinas Win11, marco y Mica opcional
 │  ├─ memory.rs            RAM disponible del sistema y orden LRU para Memory Saver
 │  ├─ settings.rs          página de ajustes Ctrl+, y acciones sobre config.txt
 │  ├─ history.rs           historial en disco y página interna Ctrl+H
@@ -303,6 +326,16 @@ jupiter-rs/
     (devolver 1 cancela la navegación) y se posponen con `post_task(ThreadId::UI)` antes de
     cerrar/activar pestañas o llamar `frame.load_url`, para no destruir el `Browser` dentro de su
     propio callback.
+15. **Widgets en páginas internas `data:`**: el origen es opaco (no hay `localStorage` fiable),
+    así que el fondo/acento viven en `config.txt` vía acciones `jupiter.invalid/newtab?bg=...` y
+    `jupiter.invalid/set?...`. Además, actualizar el reloj cada segundo repinta toda la página
+    bajo compositing software (~3 % de un núcleo en Xvfb); el reloj se actualiza al minuto y los
+    segundos solo se activan con clic (`newtab.rs`). Los sonidos se sintetizan con Web Audio y se
+    detienen al ocultar la pestaña para no pelear con Memory Saver.
+16. **Mica en Windows con CEF Views**: `win_chrome.rs` aplica `DWMWA_SYSTEMBACKDROP_TYPE` (38) y
+    `DWMWA_MICA_EFFECT` (1029) best-effort, y `native_ui::window_background()` deja la ventana
+    transparente cuando `mica=1`. Las vistas hijas de CEF Views pintan su propio fondo opaco, así
+    que el efecto visual real está pendiente de validar en Windows/Victus (en Linux es no-op).
 
 ## Qué falta (siguientes fases)
 
@@ -318,8 +351,10 @@ jupiter-rs/
   la misma máquina (Linux ya medido; Windows/Victus confirmó AV1 por hardware en `BENCHMARK.md`).
 - **Track experimental Servo/Verso** (o fork Firefox como experimento separado, fuera del shell
   Rust) para comparar evolución.
-- **Completar funciones de usuario**: página de inicio con widgets, perfil persistente,
-  descargas, actualizador e instaladores.
+- **Completar funciones de usuario**: clima opcional con permiso en el inicio, perfil persistente,
+  juegos offline, descargas, actualizador e instaladores. La página de inicio con widgets
+  (reloj, Pomodoro, sonidos, accesos, fondos), el acento y el toggle Mica ya están; Mica queda
+  pendiente de validación visual en Windows/Victus.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

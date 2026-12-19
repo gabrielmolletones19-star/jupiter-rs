@@ -21,6 +21,7 @@ mod history;
 mod icons;
 mod memory;
 mod native_ui;
+mod newtab;
 mod page_theme;
 mod palette;
 mod settings;
