@@ -25,7 +25,8 @@ Métricas:
 | YouTube 1080p60 VP9 (AV1 bloqueado) | 8 | 1146 MiB | 123,6 % | misma prueba en display real |
 
 Vídeo usado: Big Buck Bunny 60fps 4K (`https://www.youtube.com/watch?v=aqz-KE-bpKQ`).
-Navegación/calidades controladas por CDP (`JUPITER_CDP_PORT`), sin teclado sobre el escritorio.
+Navegación/calidades controladas por CDP (`JUPITER_CDP_PORT=9222`, actualmente apagado por
+defecto), sin teclado sobre el escritorio.
 
 ## ¿Decodifica por hardware?
 
@@ -214,3 +215,29 @@ marcadores e historial de prueba; teclado real con `keybd_event` y CDP):
 - Datos y configuración de usuario restaurados; 0 procesos al cerrar.
 - Capturas: `docs/capturas/despues-paleta-ctrl-k.png` (paleta vacía) y
   `docs/capturas/despues-paleta-filtro.png` (filtro «ajustes» con selección de teclado).
+
+## DevTools integrado y CDP opt-in — rama `feat/devtools-gabriel-linux` (Linux/Xvfb, 2026-12-19)
+
+Base `master` = `1643179`. Medición en Xvfb aislado (1280×860, `HOME` y `XDG_*` temporales,
+release). Mismo método PSS/CPU que la sección Linux; el CPU de Xvfb no es comparable con display
+real.
+
+| Estado (reposo, nueva pestaña, ventana 10 s) | Procesos | PSS | Privada | CPU (1 núcleo) |
+|---|---:|---:|---:|---:|
+| DevTools cerrado (inicio) | 6 | 439,5 MiB | 314,1 MiB | 4,0 % |
+| DevTools abierto | 7 | 625,4 MiB | 456,4 MiB | 1,4 % |
+| DevTools cerrado tras usarlo | 6 | 504,1 MiB | 375,1 MiB | 3,2 % |
+
+- DevTools es la ventana propia de CEF (`ShowDevTools`): mientras está abierta suma **1 proceso
+  renderer** y ~186 MiB PSS en esta medición; al cerrarla vuelve a 6 procesos (el frontend deja
+  caché y no se fuerza GC). El uso normal no lo abre, así que el coste en reposo no cambia.
+- Verificación funcional con `xdotool` solo dentro de Xvfb: `F12` abre/cierra; `Ctrl+Mayús+I`
+  abre/cierra (también con el foco en DevTools); `Ctrl+Mayús+J` abre y no anida; clic derecho →
+  `End` + `Enter` (Inspeccionar elemento) abre DevTools con `&panel=elements`; la app sigue viva
+  en todos los casos. Sin `JUPITER_CDP_PORT`, los puertos 9222 y 9342 están cerrados y DevTools
+  integrado sigue funcionando.
+- Bug de CEF documentado (README fallo #15): con `LifeSpanHandler` propio en una pestaña
+  `CefBrowserView`, `ShowDevTools` crashea en `NotifyBrowserCreated` salvo que
+  `on_before_dev_tools_popup` marque `use_default_window = true` y se pase un `CefClient` no nulo.
+- Capturas: `docs/capturas/despues-devtools.png` (Elements/Styles sobre la nueva pestaña) y
+  `docs/capturas/despues-menu-inspeccionar.png` (menú contextual con «Inspeccionar elemento»).

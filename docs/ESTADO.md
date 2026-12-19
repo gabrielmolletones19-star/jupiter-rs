@@ -7,6 +7,41 @@
 - `master` = merge del PR de `feat/fase8a-paleta-ctrl-k` (Fase 8a, entrega 1: paleta `Ctrl+K`;
   ver `git log -1` en `master`). Antes: `ddeb450` (arranque dormido + favicons).
 
+## Bloque en rama: DevTools integrado + CDP opt-in
+Rama `feat/devtools-gabriel-linux` (base `master` = `1643179`). **55 pruebas unitarias** pasan y
+compila release en Linux sin warnings (**pendiente compilar/probar en Windows/MSVC**; código de
+atajos de teclado tiene variantes `cfg` por plataforma). Incluye:
+- **Atajos** (`shortcuts.rs` → `browser.rs`): `F12` y `Ctrl+Mayús+I` alternan DevTools de la
+  pestaña activa (`BrowserHost::show_dev_tools` / `close_dev_tools` / `has_dev_tools`);
+  `Ctrl+Mayús+J` abre o enfoca DevTools (la pestaña Console está dentro de DevTools; CEF no
+  permite elegir panel al abrir).
+- **«Inspeccionar elemento»** (`client.rs` `TabContextMenuHandler`): añade separador + ítem con
+  id propio 26500 al menú estándar de CEF; al pulsarlo llama `show_dev_tools` con
+  `Point{x,y}` del clic y DevTools abre en `panel=elements`.
+- **`DevToolsClient`** (`client.rs`): cliente mínimo para la ventana propia de DevTools con
+  `do_close = 1` y `DevToolsKeyboardHandler` (con foco en DevTools, F12 / Ctrl+Mayús+I la cierra y
+  Ctrl+Mayús+J no anida otra ventana). En `TabLifeSpanHandler` se implementó
+  `on_before_dev_tools_popup` con `use_default_window = true` para evitar el crash de
+  `CefBrowserPlatformDelegateChromeViews::NotifyBrowserCreated` (CEF intentaba popup
+  Views-hosted sin `BrowserView`); pasar un cliente no nulo también es obligatorio en CEF Views
+  (si no: “Creating a chrome browser without a client”). Documentado como fallo CEF #15.
+- **CDP apagado por defecto** (`main.rs`): `remote_debugging_port` queda en 0 salvo que se defina
+  `JUPITER_CDP_PORT` con un puerto > 0 (antes 9222 estaba abierto siempre). Verificado: sin la
+  variable los puertos 9222/9342 están cerrados y DevTools integrado funciona igual.
+- **Medición Linux/Xvfb aislado** (release, reposo): DevTools cerrado 6 procs / 439,5 MiB PSS /
+  314,1 privada / 4,0 % de un núcleo; abierto 7 procs / 625,4 PSS / 456,4 privada / 1,4 % CPU;
+  tras cerrarlo vuelve a 6 procs (504,1 MiB PSS inmediato; el frontend deja caché y no se fuerza
+  GC). En vivo con `xdotool` dentro de Xvfb: F12 abre/cierra, Ctrl+Mayús+I abre/cierra (también
+  con foco en DevTools), Ctrl+Mayús+J abre y no anida, clic derecho → End+Enter abre con
+  `panel=elements`, app viva en todos los casos. Capturas `docs/capturas/despues-devtools.png` y
+  `despues-menu-inspeccionar.png`.
+- **Documentación**: README (atajos, feature, CDP opt-in, fallo CEF #15), `docs/MAPA.md` y
+  `docs/BENCHMARK.md`.
+
+> Nota: el PR #8 (`feat/fase8a-widgets-temas-gabriel-linux`: inicio con widgets + acentos/fondos
+> + Mica) sigue abierto en paralelo, pendiente de validación Windows/Mica; tocará resolver
+> conflictos de docs al integrar el segundo.
+
 ## Bloque cerrado: Fase 8a (entrega 1) — paleta de comandos `Ctrl+K`
 Compila release en Windows/Victus y **54 pruebas unitarias** pasan (`scripts\build.cmd test
 --release`). Incluye:
@@ -51,10 +86,11 @@ Compila release en Windows/Victus y **54 pruebas unitarias** pasan (`scripts\bui
   293 en reposo y 0,84 vs 0,23–0,25 núcleo en YouTube 4K.
 
 ## Siguiente bloque propuesto (Fase 8a, entregas 2+)
-- **Inicio con widgets**: página de nueva pestaña con reloj, Pomodoro, sonidos locales,
-  accesos rápidos y fondos (todo Rust/HTML, sin red obligatoria; clima opcional con permiso).
-- **Temas/acento/Mica**: ajuste de acento/tema y DWM Mica en Windows; después Fase 8b (juegos
-  offline, updater e instaladores) y Memory Saver v3.
+- **Validar en Windows/Victus** (`gabriel-windows`): compilar y probar las ramas abiertas
+  (`feat/devtools-gabriel-linux` y `feat/fase8a-widgets-temas-gabriel-linux`: Mica, audio).
+- **Inicio con widgets** (PR #8): página de nueva pestaña con reloj, Pomodoro, sonidos locales,
+  accesos rápidos y fondos; temas/acento/Mica.
+- Después Fase 8b (clima opcional, juegos offline, updater e instaladores) y Memory Saver v3.
 
 ## Cómo retomar en una sesión nueva (pegar esto tal cual)
 > Estoy en `C:\Users\SMARTAUT17\Documents\navegador\jupiter-rs` (rama `master`). Cuenta GitHub

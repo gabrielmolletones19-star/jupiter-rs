@@ -22,7 +22,8 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   recargar, Ctrl+Tab / Ctrl+Mayús+Tab (y Ctrl+Pág.Arriba/Abajo) cambiar de pestaña, Alt+←/→
   atrás/adelante, Ctrl+H historial, Ctrl+D marcador, Ctrl+Mayús+O página de marcadores,
   Ctrl+Mayús+B mostrar/ocultar la barra de marcadores, Ctrl+K paleta de comandos, Ctrl+F buscar
-  en la página, Ctrl+, ajustes, Ctrl+= / Ctrl+- / Ctrl+0 zoom y F11 pantalla completa. Se capturan
+  en la página, Ctrl+, ajustes, Ctrl+= / Ctrl+- / Ctrl+0 zoom, F11 pantalla completa y
+  F12 / Ctrl+Mayús+I (DevTools) / Ctrl+Mayús+J (abrir DevTools). Se capturan
   antes del renderer
   (`on_pre_key_event`) para que funcionen aunque el foco esté en un campo de texto.
 - **Autocompletado de la barra** (`src/autocomplete.rs` + panel nativo): sugiere marcadores (★,
@@ -31,6 +32,13 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   buscador configurado (Google, DuckDuckGo o Bing).
 - **Búsqueda en página** (Ctrl+F): barra nativa con contador `n / total`, botones anterior,
   siguiente y cerrar; Enter / Mayús+Enter para saltar coincidencias y Escape para cerrar.
+- **DevTools integrado (consola e inspector)** (`src/browser.rs`, `src/client.rs`,
+  `src/shortcuts.rs`): `F12` o `Ctrl+Mayús+I` abren/cierran la ventana de DevTools de la pestaña
+  activa; `Ctrl+Mayús+J` la abre/enfoca (la pestaña **Console** está dentro de DevTools). Clic
+  derecho en la página → **Inspeccionar elemento** abre DevTools inspeccionando el elemento de
+  ese punto (`panel=elements`). CEF aporta Elements, Console, Network, Sources, etc. en una
+  ventana propia (no se puede acoplar en CEF Views) que añade un renderer extra solo mientras está
+  abierta; con el foco dentro de DevTools, `F12` / `Ctrl+Mayús+I` la cierran en vez de anidarla.
 - **Ajustes** (Ctrl+, o el engranaje de la barra, `src/settings.rs`): página interna con Memory
   Saver (activar, tiempo de inactividad, umbral de RAM libre), buscador, barra de marcadores,
   tema de páginas internas (aurora o negro OLED), Escudos y restablecer valores. Los enlaces
@@ -59,7 +67,7 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   en `session.txt`; al arrancar se restauran con las de fondo **dormidas** (solo se carga la activa;
   las páginas internas no se guardan).
 - **Menú contextual** estándar de CEF en el contenido web (atrás/adelante, recargar, copiar/pegar,
-  imprimir…).
+  imprimir…) más **Inspeccionar elemento** para abrir DevTools en el punto pulsado.
 - **Iconos vectoriales** (`src/icons.rs`): 18×18 RGBA dibujados en Rust (atrás, adelante, recargar,
   +, cerrar, estrella de marcador, chincheta de pestaña fijada, luna, escudo), sin fuentes de iconos
   ni emojis.
@@ -142,7 +150,10 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
     YouTube decodifica por software).
   - Ambos: `disable-features=SpareRendererForSitePerProcess,AudioServiceOutOfProcess`, y
     `disable-background-networking`, `disable-component-update`, `disable-sync`, `no-pings`.
-- **CDP** en el puerto 9222 (`JUPITER_CDP_PORT`, `0` lo apaga) para depurar las páginas.
+- **CDP opcional (apagado por defecto)**: `JUPITER_CDP_PORT=9222` (o el puerto que se quiera)
+  activa el puerto de depuración remota para automatización/pruebas con herramientas externas;
+  sin esa variable no se abre ningún puerto. El uso normal de consola/inspector es con el
+  DevTools integrado de arriba.
 
 ## Rendimiento medido (Windows/Victus, release, working set sumado)
 
@@ -200,7 +211,8 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   Chromium M128. No es un pendiente de implementación: CEF ya no trae ese soporte. Alternativas:
   usar Chrome/Edge como proceso externo o WebView2 en Windows (no embebible con nuestra UI), o
   reimplementar funciones concretas de forma nativa (como ya hacemos con Escudos). El puerto CDP
-  9222 sigue disponible para automatizar/pruebas con herramientas externas.
+  sigue disponible para automatizar/pruebas con herramientas externas activándolo con
+  `JUPITER_CDP_PORT=9222` (por defecto está apagado).
 - **Códec H.264/AAC**: el build oficial de CEF 158 no los trae (sí VP9, AV1, Opus, MP3).
   YouTube va perfecto con AV1/VP9; para MP4 H.264/AAC (X, Instagram, muchas webs) hay que decidir:
   build de CEF con códecs propietarios (compilar desde fuente es muy pesado; hay builds de
@@ -303,6 +315,14 @@ jupiter-rs/
     (devolver 1 cancela la navegación) y se posponen con `post_task(ThreadId::UI)` antes de
     cerrar/activar pestañas o llamar `frame.load_url`, para no destruir el `Browser` dentro de su
     propio callback.
+15. **DevTools con CEF Views (`ShowDevTools`)**: con pestañas en `CefBrowserView` hay que pasar un
+    `CefClient` no nulo (si no, CEF avisa “Creating a chrome browser without a client” y falla) y,
+    si el `LifeSpanHandler` de la pestaña está implementado, marcar
+    `use_default_window = true` en `LifeSpanHandler::on_before_dev_tools_popup`; de lo contrario
+    CEF intenta un popup Views-hosted sin `BrowserView` y crashea en
+    `CefBrowserPlatformDelegateChromeViews::NotifyBrowserCreated`. `DevToolsClient` en
+    `client.rs` aporta cliente + `do_close = 1` + atajos para cerrar/evitar DevTools anidados.
+    Con `show_dev_tools(..., Some(Point{x,y}))` se abre directamente inspeccionando el elemento.
 
 ## Qué falta (siguientes fases)
 
