@@ -214,3 +214,33 @@ marcadores e historial de prueba; teclado real con `keybd_event` y CDP):
 - Datos y configuración de usuario restaurados; 0 procesos al cerrar.
 - Capturas: `docs/capturas/despues-paleta-ctrl-k.png` (paleta vacía) y
   `docs/capturas/despues-paleta-filtro.png` (filtro «ajustes» con selección de teclado).
+
+## Memory Saver v3 — rama `feat/memory-saver-v3-gabriel-linux` (Linux/Xvfb, 2026-12-19)
+
+Base `master` = `1643179`. Pruebas en Xvfb aislado (1280×860, `HOME`/`XDG_*` temporales, release,
+servidor HTTP local para el formulario). 60 tests unitarios OK, build sin warnings.
+
+Medición con 3 pestañas (form local + nueva pestaña + Ajustes activo), ventana de 10 s tras dormir:
+
+| Estado | Procesos | PSS | Privada | CPU (1 núcleo) |
+|---|---:|---:|---:|---:|
+| 3 pestañas despiertas (ventana corta de 3 s) | 9 | 503,7 MiB | 338,9 MiB | — (incluye carga) |
+| 2 dormidas (solo Ajustes despierto, 10 s) | 7 | 462,6 MiB | 316,3 MiB | 0,60 % |
+
+- Δ al dormir 2 pestañas: **−2 procesos, −41,1 MiB PSS, −22,6 MiB privada** (páginas simples en
+  Xvfb). El indicador nativo mostró `◌ 2 · ~22 MB`, estimación conservadora (muestrea PSS a
+  0,5/1,2 s; el ΔPSS externo de la ventana fue 41,1 MiB).
+- **Política `sleep_never`**: con `sleep_never=localhost` y `sleep_after_secs=2`, tras 10 s
+  seguían 2 páginas CDP vivas y no se creó `paging.bin`.
+- **Ajustes**: chip `localhost ×` y formulario «Añadir sitio»; añadir `example.com` y quitar
+  `localhost` guardó `sleep_never=example.com` en `config.txt` y al siguiente tick durmieron
+  formulario y nueva pestaña (`pages=1`, `paging.bin` de **277 B gzip**, sin carpeta `paging/`).
+- **Snapshot**: el registro del formulario en `paging.bin` incluyó `#snapshot:{"scrollY":900,...}`
+  con nombre `Ada Lovelace`, notas `hola mundo` y select; **no** incluyó la contraseña (`secreto`)
+  ni el input `hidden` (`no-debe-guardarse`). Al despertar con Ctrl+Tab se restauraron nombre,
+  notas, select (`verde`/`azul`), checkbox, radio y scroll (`900`/`750`); la contraseña quedó vacía.
+- **Archivo único**: `paging.bin` gzip con cabecera `JPG1` y registros `[id u32][len u32][texto]`;
+  se mantiene lectura de `paging/tab-<id>.page` antiguo (gzip o texto plano).
+- Captura: `docs/capturas/despues-memory-saver-v3.png` (Ajustes con chip y botón `◌ 2 · ~22 MB`).
+- **Pendiente Windows/MSVC**: validar compilación, estimación de RAM por variación de disponible
+  y indicador/atajos en Victus.

@@ -94,13 +94,18 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   de `ytInitialPlayerResponse`, `ytInitialData`, `JSON.parse` y `fetch` de `/youtubei/v1/*`, y
   oculta huecos de anuncios con CSS. Probado A/B: sin script salía anuncio de 60 s
   (`adPlacements=1`); con script `adPlacements=0` y el vídeo arranca directo.
-- **Memory Saver v2 configurable + paginación comprimida a disco** (`src/browser.rs`,
-  `src/memory.rs`, `src/config.rs`):
-  - Las pestañas inactivas se **duermen** pasado un tiempo configurable: se escribe su página
-    (título + URL + historial de navegación) en `<data_dir>/paging/tab-<id>.page` **comprimida
-    con gzip** (`flate2`; 66–67 bytes en las pruebas; sigue leyendo el formato de texto plano
-    antiguo), se quita su `BrowserView` y se destruye su proceso renderer; la RAM se libera. Al
-    hacer clic en la pestaña se lee la página de disco y se recrea el navegador ("despertar").
+- **Memory Saver v3 configurable + archivo único a disco** (`src/browser.rs`,
+  `src/memory.rs`, `src/config.rs`, `src/page_state.rs`):
+  - Las pestañas inactivas se **duermen** pasado un tiempo configurable: se pide antes a la
+    página un **snapshot de formularios y scroll**, se escribe su estado (título + URL +
+    historial de navegación + snapshot) en `<data_dir>/paging.bin`, un **archivo único gzip**
+    con un registro por pestaña (`flate2`; sigue leyendo los antiguos `paging/tab-<id>.page`
+    gzip o texto plano), se quita su `BrowserView` y se destruye su proceso renderer; la RAM se
+    libera. Al hacer clic se lee el registro, se recrea el navegador y al terminar la carga se
+    restauran scroll y controles (`JSON.parse` escapado; nunca contraseñas, `file` ni `hidden`).
+  - **Política por sitio (`sleep_never`)**: dominios (y subdominios) que nunca se duermen
+    automáticamente; se gestiona desde Ajustes → Memory Saver (chips + formulario) o en
+    `config.txt`. El botón luna (`Dormir`) y `★ Fijar` siguen mandando en manual.
   - **Audio-aware**: un script inyectado en cada página (`MEDIA_WATCH_SCRIPT` en `app.rs`) avisa
     por consola si hay un `<video>`/`<audio>` reproduciéndose; la pestaña se marca con `♪` y no
     se duerme mientras suena. Probado con vídeo en bucle: siguió despierta tras superar el
@@ -120,18 +125,21 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
     privada** (solo la activa).
   - Botones de estrella (Fijar / Fijada) y luna (Dormir): el usuario elige qué pestaña no se duerme
     nunca o duerme la activa al momento. Si se duerme la activa, pasa a otra despierta.
+  - **Indicador en la barra nativa**: botón `◌ N · ~X MB` con pestañas dormidas y RAM estimada
+    liberada en la sesión (PSS de los procesos al cerrar renderers en Linux; variación de RAM
+    disponible como respaldo); clic abre Ajustes y el tooltip detalla la estimación.
   - Configuración editable en `<data_dir>/config.txt` (o desde Ajustes, Ctrl+,):
-    `memory_saver=1`, `sleep_after_secs=300` (0 = nunca), `min_free_mb=512`, `show_bookmarks_bar=1`,
-    `search_engine=google|duckduckgo|bing`, `shields_enabled=1`,
+    `memory_saver=1`, `sleep_after_secs=300` (0 = nunca), `min_free_mb=512`,
+    `sleep_never=dominio1.com,dominio2.com` (dominios que nunca se duermen),
+    `show_bookmarks_bar=1`, `search_engine=google|duckduckgo|bing`, `shields_enabled=1`,
     `shields_allowlist=dominio1.com,dominio2.com`, `cosmetic_filters=1`, `scriptlets=1`,
     `cookie_notices=1`, `page_theme=aurora|black`. Se relee al arrancar.
   - `<data_dir>` es `%LOCALAPPDATA%\JupiterRust` en Windows y `$XDG_DATA_HOME/JupiterRust`
     (por defecto `~/.local/share/JupiterRust`) en Linux/Unix. Ahí viven `config.txt`,
-    `session.txt`, `history.txt`, `bookmarks.txt`, `lists-v2.txt` y `paging/`.
+    `session.txt`, `history.txt`, `bookmarks.txt`, `lists-v2.txt` y `paging.bin`.
   - Equivalente real a la "paginación de Windows": no se puede volcar a disco el heap vivo de un
-    renderer de Chromium, así que se guarda el estado mínimo de la pestaña y se mata el proceso
-    (hibernación, como Chrome Memory Saver). Pendiente: serializar formularios, archivo único de
-    paginación, indicador de RAM liberada y política por sitio.
+    renderer de Chromium, así que se guarda el estado de la pestaña (incluidos formularios/scroll
+    y en `paging.bin` comprimido) y se mata el proceso (hibernación, como Chrome Memory Saver).
   - Medido en Windows (release, working set): reposo 5 procesos / 293 MB; 3 pestañas despiertas
     7 / 419 MB → con las 2 de fondo dormidas 5 / 306 MB; páginas gzip de 66–67 bytes.
 - **Rendimiento** (`src/app.rs`, switches aplicados en `on_before_command_line_processing`):
@@ -182,8 +190,17 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   Linux con VA-API y ver qué parte es el sitio (YouTube JS) y qué parte es decodificación.
 - Para vídeo: `document.querySelector('video').getVideoPlaybackQuality()` (frames perdidos) y
   `movie_player.getStatsForNerds()` (códecs/resolución).
-- **Reducir más**: dormir pestañas de fondo (Memory Saver propio), y en Windows investigar por
+- **Reducir más**: dormir pestañas de fondo (Memory Saver v3: `paging.bin`, snapshot de
+  formularios/scroll, `sleep_never`, indicador de RAM liberada), y en Windows investigar por
   qué el renderer de YouTube usa tanto CPU (¿AV1 software? ¿compositing?) frente a VA-API en Linux.
+- **Memory Saver v3** (Linux/Xvfb aislado, release, 2026-12-19): 3 pestañas despiertas →
+  9 procesos / 503,7 MiB PSS / 338,9 privada; tras dormir 2 → 7 procesos / 462,6 MiB PSS /
+  316,3 privada (−41,1 MiB PSS, −22,6 privada) y 0,60 % CPU de un núcleo en reposo. Prueba en
+  vivo: `sleep_never=localhost` bloqueó el sueño; quitar el dominio durmió form + newtab al
+  siguiente tick; `paging.bin` gzip 277 B con 2 registros; el snapshot guardó nombre/notas/scroll
+  y **no** contraseña ni hidden; al despertar se restauraron controles y scroll (900 px).
+  Indicador nativo `◌ 2 · ~22 MB` (estimación conservadora frente a ΔPSS externo de 41 MiB).
+  Captura `docs/capturas/despues-memory-saver-v3.png`.
 
 ## Compatibilidad y motores
 
@@ -251,14 +268,15 @@ jupiter-rs/
 │  ├─ page_theme.rs        tokens y CSS base de las páginas internas (look OpenCode/ytm-rs)
 │  ├─ palette.rs           paleta de comandos Ctrl+K (pestañas, acciones, marcadores, historial)
 │  ├─ win_chrome.rs        DWM en Windows: título oscuro, esquinas Win11 y colores del marco
-│  ├─ memory.rs            RAM disponible del sistema y orden LRU para Memory Saver
+│  ├─ memory.rs            RAM del sistema, huella PSS e indicador para Memory Saver
+│  ├─ page_state.rs        snapshot/restauración de formularios y scroll al dormir/despertar
 │  ├─ settings.rs          página de ajustes Ctrl+, y acciones sobre config.txt
 │  ├─ history.rs           historial en disco y página interna Ctrl+H
 │  ├─ bookmarks.rs         marcadores en disco y página interna Ctrl+Mayús+O
 │  ├─ shields.rs           motor adblock-rust, allowlist, stats, cosméticos, scriptlets y cookies
 │  ├─ shields_page.rs      página interna de Escudos (sitio actual, stats, filtros, allowlist)
 │  ├─ youtube.rs           script de bloqueo de anuncios de YouTube
-│  ├─ config.rs            config.txt, sesión, historial, marcadores y páginas gzip a disco
+│  ├─ config.rs            config.txt, sesión, historial, marcadores y paging.bin gzip
 │  └─ state.rs             AppState, handles de la UI nativa, normalización de URLs
 ```
 
@@ -306,8 +324,9 @@ jupiter-rs/
 
 ## Qué falta (siguientes fases)
 
-- **Memory Saver v3**: política por sitio en config, archivo único de paginación, indicador de
-  RAM liberada y serializar formularios al dormir. Audio-aware, LRU y gzip ya están.
+- **Memory Saver v3** (rama `feat/memory-saver-v3-gabriel-linux`, pendiente validar Windows):
+  política por sitio (`sleep_never`), archivo único `paging.bin`, snapshot de formularios/scroll
+  e indicador de RAM liberada ya hechos; audio-aware, LRU y gzip siguen.
 - **Rediseño visual**: CEF Views pulido al look OpenCode/ytm-rs (barra nativa, páginas internas
   con `page_theme.rs` y DWM oscuro). Spike `egui + CEF OSR` descartado por CPU en 4K (ver
   [`docs/UI-EGUI.md`](docs/UI-EGUI.md) y `docs/capturas/`).
