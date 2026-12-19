@@ -75,7 +75,31 @@ Mapeo directo de los módulos actuales de Jupiter → destino en `jupiter-rs`:
 3d. ✅ **Fase 8a (entrega 2)**: inicio con widgets (`newtab.rs`: reloj, Pomodoro, sonidos locales, accesos, fondos), 5 acentos, 4 fondos y Mica experimental en Windows (`win_chrome.rs`); 61 tests. Pendiente validar audio real y Mica en Victus.
 4. 🟡 **Fase 8 restante**: clima opcional con permiso en el inicio, juegos offline, updater/instaladores y Memory Saver v3. (Extensiones Chrome: 🔒 no posibles en CEF 158.)
 
-## 6. Cómo contribuir (para amigos)
+## 6. Plan de trabajo: main CEF, WebView2 y laboratorio Servo
+
+El plan completo (ramas activas, orden de merge, hitos del laboratorio, puertas de medición
+y protocolo) vive en **[docs/PLAN-RAMAS.md](PLAN-RAMAS.md)**. Resumen:
+
+- **Main (`master`, CEF)**: features y reducción de recursos ya validables en Linux/Windows.
+  En curso: **Memory Saver v3** (política `sleep_never` por sitio, archivo único
+  `paging.bin`, snapshot de formularios/scroll, indicador `◌ N · ~X MB` de RAM liberada).
+  Después: ajustes de procesos CEF medidos y PoC **WebView2** en Windows (comparte runtime
+  de Edge; no es Rust puro y solo aplica a Windows).
+- **PRs abiertos pendientes de validación Windows**: #8 widgets/temas+Mica, #9 DevTools+CDP
+  opt-in, #10 juegos offline. Orden recomendado de merge: #8 → #9 → #10, rebasando después
+  las ramas siguientes y resolviendo conflictos de docs.
+- **Laboratorio (`experiments/servo-shell`, sin merge)**: experimento paralelo con Servo
+  (activo en dic-2026, releases mensuales v0.9.0; Verso archivado; ojo: SpiderMonkey es C++
+  y Servo tiene política upstream “No AI”). Hitos S0 shell mínimo/medición, S1 navegación,
+  S2 núcleo Rust compartido (`config`/sesión/historial/marcadores/Escudos/`page_state`),
+  S3 matriz de webs, S4 medios/GPU. Solo se promueve si pasa benchmark y matriz; como mucho
+  un “modo ligero” al principio.
+- **Núcleo agnóstico**: antes de crecer con Servo, separar una interfaz de motor con backend
+  CEF actual y futuro Servo, para no reescribir datos/lógica/UI.
+- **Regla**: toda feature se mide (procesos, PSS/WS, CPU, 4K si aplica) y se documenta en
+  `docs/BENCHMARK.md`; nada experimental entra directo a `master`.
+
+## 7. Cómo contribuir (para amigos)
 
 El contrato completo del equipo (dueños por área, flujo git, issues, PRs, definición de terminado,
 a quién preguntar según el fallo y convenciones técnicas) está en **[CONTRIBUTING.md](../CONTRIBUTING.md)**.

@@ -4,8 +4,22 @@
 > Lo estable está en `master`; lo que está a medias vive en una rama.
 
 ## Último punto estable
-- `master` = `1643179` (merge del PR de `feat/fase8a-paleta-ctrl-k`, Fase 8a entrega 1: paleta
-  `Ctrl+K`). Antes: `ddeb450` (arranque dormido + favicons).
+- `master` = `0523dd5` (merge del PR #11: plan de ramas/laboratorio Servo; antes `1643179`
+  paleta `Ctrl+K`). Antes: `ddeb450` (arranque dormido + favicons).
+- **Plan vigente**: [`docs/PLAN-RAMAS.md`](PLAN-RAMAS.md) (main CEF + WebView2 Windows +
+  laboratorio `experiments/servo-shell`, orden de PRs y puertas de medición).
+
+## En curso / ramas abiertas (2026-12-19)
+- **PR #8** `feat/fase8a-widgets-temas-gabriel-linux`: widgets de inicio, acentos/fondos y
+  Mica experimental; 61 tests; integrando en `master` (validación Windows pendiente).
+- **PR #9** `feat/devtools-gabriel-linux`: DevTools F12/Ctrl+Mayús+I/J, «Inspeccionar
+  elemento», CDP opt-in (`JUPITER_CDP_PORT`) y fix CEF Views #15; 55 tests.
+- **PR #10** `feat/juegos-offline-gabriel-linux`: página Juegos offline (2048 + Serpiente) y
+  acción en la paleta; 56 tests.
+- **PR #12** `feat/memory-saver-v3-gabriel-linux`: política `sleep_never` por sitio, archivo
+  único `paging.bin`, snapshot de formularios/scroll e indicador de RAM liberada; 60 tests.
+- **`experiments/servo-shell`**: rama de laboratorio creada con README/plan S0–S4; sin merge a
+  `master`; empezar por S0 (shell mínimo + medición) cuando toque.
 
 ## Bloque en rama (pendiente de PR/merge): Fase 8a entrega 2 — inicio con widgets + temas
 Rama `feat/fase8a-widgets-temas-gabriel-linux` (base `master` `1643179`). Compila release en
