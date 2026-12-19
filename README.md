@@ -58,8 +58,16 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   pausa/reanuda, reiniciar), accesible desde **Ctrl+K → Juegos**. HTML/CSS/JS autocontenido sin
   red ni recursos externos; el temporizador de Serpiente se para al pausar/terminar/cambiar de
   juego u ocultar la pestaña. Sin procesos extra (vive en el renderer de su pestaña).
+- **Descargas nativas** (`src/downloads.rs`, `src/client.rs`, `src/native_ui.rs`,
+  `src/palette.rs`): los enlaces con `Content-Disposition: attachment` se guardan automáticamente
+  en `~/Downloads` (`%USERPROFILE%\Downloads` en Windows) sin diálogo «Guardar como», con nombre
+  saneado (sin rutas, controles, caracteres inválidos ni reservados de Windows) y único
+  (` (1)`, ` (2)`…). Botón nativo **↓ N** en la barra (progreso `↓ N · P%`, tooltip con última
+  descarga y carpeta; clic abre la página) y página interna **Descargas** (`Ctrl+K → Descargas`)
+  con estado, URL, ruta y progreso. Acepta el permiso CEF `MULTIPLE_DOWNLOADS` para descargas
+  repetidas (ver fallos CEF #18 y #19).
 - **Páginas internas y tema común** (`src/history.rs`, `src/bookmarks.rs`, `src/settings.rs`,
-  `src/shields_page.rs`, `src/palette.rs`, `src/games.rs`, estilo común en `src/page_theme.rs`): HTML
+  `src/shields_page.rs`, `src/palette.rs`, `src/games.rs`, `src/downloads.rs`, estilo común en `src/page_theme.rs`): HTML
   autocontenido con el rediseño oscuro tipo OpenCode/ytm-rs, tarjetas redondeadas, pills,
   badges, búsqueda instantánea y estados vacíos cuidados. `page_theme.rs` inyecta los tokens de
   **acento y fondo** configurados en todas las páginas internas; el acento también colorea los
@@ -71,7 +79,7 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   preferencia se guarda en `config.txt`).
 - **Paleta de comandos (`Ctrl+K`)** (`src/palette.rs`): página interna HTML autocontenida con
   pestañas abiertas (incluidas las dormidas, que despiertan al elegirlas), acciones (nueva
-  pestaña, historial, marcadores, Escudos, ajustes, **Juegos**, alternar barra de marcadores,
+  pestaña, historial, marcadores, Escudos, ajustes, **Juegos**, **Descargas**, alternar barra de marcadores,
   cerrar),
   marcadores e historial reciente. Filtro instantáneo sin acentos, navegación con ↑/↓, Enter y
   Escape, y fila dinámica «Abrir URL» / «Buscar en el buscador configurado» (normaliza con
@@ -219,6 +227,12 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   503,7 MiB PSS / 338,9 privada → 2 dormidas 7 procs / **462,6 MiB / 316,3 privada** (−41,1 MiB)
   y 0,60 % CPU; `paging.bin` 277 B gzip con 2 registros, snapshot de formulario/scroll restaurado
   sin contraseña ni hidden; indicador `◌ 2 · ~22 MB`.
+- **Descargas nativas** (Linux/Xvfb, release, 2026-12-19): 3 descargas locales con nombre
+  duplicado (`informe final (1).txt`) y `filename="../../evil.txt"` saneado dentro de Descargas
+  (`_.._evil.txt`, sin salir de la carpeta); botón `↓ 3`, tooltip y página Descargas validados,
+  `Ctrl+K → Descargas` y clic en el botón nativo abren la página. Sin procesos extra: nueva
+  pestaña 7 procs / 465,8 MiB PSS / 319,0 privada / 3,4 % CPU → Descargas 7 procs / 466,2 MiB /
+  306,1 privada / 0,9 % CPU. Captura `docs/capturas/despues-descargas.png`.
 - Detalle de estas mediciones, capturas y matrices en [`docs/BENCHMARK.md`](docs/BENCHMARK.md).
 
 ### Cómo medir y comparar (para el equipo)
@@ -305,6 +319,7 @@ jupiter-rs/
 │  ├─ page_theme.rs        tokens, acentos y fondos de las páginas internas (look OpenCode/ytm-rs)
 │  ├─ newtab.rs            inicio con widgets (reloj, Pomodoro, sonidos, accesos, fondos)
 │  ├─ games.rs             juegos offline (2048 y Serpiente) en página interna
+│  ├─ downloads.rs         descargas nativas (carpeta Descargas, nombre único, página y botón ↓ N)
 │  ├─ palette.rs           paleta de comandos Ctrl+K (pestañas, acciones, marcadores, historial)
 │  ├─ win_chrome.rs        DWM en Windows: título oscuro, esquinas Win11, marco y Mica opcional
 │  ├─ memory.rs            RAM del sistema, huella PSS, indicador y orden LRU para Memory Saver
@@ -378,11 +393,21 @@ jupiter-rs/
     `DWMWA_MICA_EFFECT` (1029) best-effort, y `native_ui::window_background()` deja la ventana
     transparente cuando `mica=1`. Las vistas hijas de CEF Views pintan su propio fondo opaco, así
     que el efecto visual real está pendiente de validar en Windows/Victus (en Linux es no-op).
+18. **Descargas en cef-rs 158 (`DownloadHandler`)**: `ImplDownloadHandler::can_download` devuelve
+    `false` por defecto en el wrapper Rust (aunque el C++ base devuelve `true`); si solo se
+    implementa `on_before_download`, CEF cancela la descarga antes de llamarlo. Sobrescribir
+    `can_download` devolviendo `1`; en `on_before_download` llamar
+    `BeforeDownloadCallback::cont(path, 0)` (sin diálogo «Guardar como») y devolver `1`.
+19. **Descargas múltiples**: a partir de la segunda descarga del mismo sitio Chromium pide el
+    permiso `CEF_PERMISSION_TYPE_MULTIPLE_DOWNLOADS` (`OnShowPermissionPrompt`); sin manejador
+    CEF lo ignora (`CEF_PERMISSION_RESULT_IGNORE`) y el archivo no se guarda aunque el servidor
+    responda. `TabPermissionHandler` acepta ese permiso (`PermissionRequestResult::ACCEPT`) y
+    deja los demás permisos en el flujo por defecto.
 
 ## Qué falta (siguientes fases)
 
 - **Plan de ramas y laboratorio**: ver **[`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md)**. Main:
-  validación Windows de #8–#12, ajustes CEF medidos y WebView2 Windows; laboratorio paralelo:
+  validación Windows de #8–#13, ajustes CEF medidos y WebView2 Windows; laboratorio paralelo:
   `experiments/servo-shell` (Servo, sin merge hasta pasar benchmarks/matriz).
 - **Memory Saver v3**: hecho e integrado (política `sleep_never`, `paging.bin` único, snapshot
   de formularios/scroll e indicador de RAM liberada); pendiente validar Windows/MSVC.
@@ -394,10 +419,10 @@ jupiter-rs/
 - **Track experimental Servo** (`experiments/servo-shell`, rama sin merge; Verso quedó archivado):
   hitos S0–S4 y puertas de medición en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
 - **Completar funciones de usuario**: clima opcional con permiso en el inicio, perfil persistente,
-  descargas, actualizador e instaladores, Doom/descargas de juegos. Ya integrados: inicio con
-  widgets (reloj, Pomodoro, sonidos, accesos, fondos), acentos/fondos/Mica, DevTools/inspección,
-  juegos offline 2048/Serpiente y Memory Saver v3; Mica y las ramas #8–#12 quedan pendientes de
-  validación en Windows/Victus.
+  actualizador e instaladores y Doom offline. Ya integrados: inicio con widgets (reloj, Pomodoro,
+  sonidos, accesos, fondos), acentos/fondos/Mica, DevTools/inspección, juegos offline
+  2048/Serpiente, descargas nativas y Memory Saver v3; Mica, descargas y las ramas #8–#13 quedan
+  pendientes de validación en Windows/Victus.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

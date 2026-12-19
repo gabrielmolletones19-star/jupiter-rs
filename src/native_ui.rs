@@ -47,6 +47,7 @@ enum Action {
     CloseTab(u32),
     ActivateTab(u32),
     OpenSettings,
+    OpenDownloads,
     AcceptSuggestion(usize),
     FindPrev,
     FindNext,
@@ -480,6 +481,18 @@ pub fn build(window: &Window) {
         "Memory Saver: pestañas dormidas y RAM estimada liberada en esta sesión (clic para Ajustes)",
     )));
 
+    let downloads_btn = make_button(
+        Action::OpenDownloads,
+        "↓ 0",
+        84,
+        32,
+        TEXT_DIM,
+        BG_SHIELD,
+    );
+    downloads_btn.set_tooltip_text(Some(&CefString::from(
+        "Descargas: clic para abrir la página de Descargas",
+    )));
+
     let shields_btn = make_button(
         Action::OpenShields,
         "Escudos · 0",
@@ -513,6 +526,7 @@ pub fn build(window: &Window) {
         View::from(&keep_btn),
         View::from(&sleep_btn),
         View::from(&memory_btn),
+        View::from(&downloads_btn),
         View::from(&shields_btn),
         View::from(&settings_btn),
     ] {
@@ -632,6 +646,7 @@ pub fn build(window: &Window) {
             keep_btn,
             sleep_btn,
             memory_btn,
+            downloads_btn,
             shields_btn,
             plus_btn,
             settings_btn,
@@ -694,6 +709,7 @@ fn on_action(action: Action) {
         }
         Action::ActivateTab(id) => crate::browser::activate_tab(id),
         Action::OpenSettings => crate::browser::open_settings(),
+        Action::OpenDownloads => crate::browser::open_downloads(),
         Action::AcceptSuggestion(index) => crate::browser::accept_suggestion(index),
         Action::FindPrev => crate::browser::find_next(false),
         Action::FindNext => crate::browser::find_next(true),
@@ -1189,6 +1205,8 @@ pub fn refresh_chrome() {
     apply_icon(&ui.shields_btn, Icon::Shield, shields_rgb);
     ui.shields_btn.set_tooltip_text(Some(&CefString::from(shields_tip.as_str())));
     apply_memory_button(ui, st.sleeps, st.freed_mb);
+    let (total_dl, active_dl) = crate::downloads::summary();
+    apply_downloads_button(ui, total_dl, active_dl);
 }
 
 fn apply_memory_button(ui: &crate::state::NativeUi, sleeps: u32, freed_mb: u64) {
@@ -1207,6 +1225,34 @@ fn apply_memory_button(ui: &crate::state::NativeUi, sleeps: u32, freed_mb: u64) 
     ui.memory_btn.set_enabled_text_colors(color);
     ui.memory_btn
         .set_tooltip_text(Some(&CefString::from(tip.as_str())));
+}
+
+fn apply_downloads_button(
+    ui: &crate::state::NativeUi,
+    total: usize,
+    active_percent: Option<i32>,
+) {
+    let text = crate::downloads::indicator_text(total, active_percent);
+    let color = if total == 0 {
+        TEXT_DIM
+    } else if active_percent.is_some() {
+        TEXT_PLAY
+    } else {
+        TEXT_ACTIVE
+    };
+    ui.downloads_btn
+        .set_text(Some(&CefString::from(text.as_str())));
+    ui.downloads_btn.set_enabled_text_colors(color);
+    ui.downloads_btn
+        .set_tooltip_text(Some(&CefString::from(crate::downloads::tooltip_text().as_str())));
+}
+
+/// Actualiza solo el botón de Descargas (llamado desde los callbacks de CEF).
+pub fn refresh_downloads_indicator() {
+    let st = state().lock().unwrap();
+    let Some(ui) = st.ui.as_ref() else { return };
+    let (total, active) = crate::downloads::summary();
+    apply_downloads_button(ui, total, active);
 }
 
 /// Actualiza solo el indicador de RAM liberada (cuando termina la medición tras dormir).

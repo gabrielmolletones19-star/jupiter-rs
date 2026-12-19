@@ -331,3 +331,39 @@ Medición con 3 pestañas (form local + nueva pestaña + Ajustes activo), ventan
 - Captura: `docs/capturas/despues-memory-saver-v3.png` (Ajustes con chip y botón `◌ 2 · ~22 MB`).
 - **Pendiente Windows/MSVC**: validar compilación, estimación de RAM por variación de disponible
   y indicador/atajos en Victus.
+
+## Descargas nativas (Linux/Xvfb, 2026-12-19)
+
+Base `master` = `3439cfb` + rama `feat/descargas-gabriel-linux`. Xvfb aislado (1280×860,
+`HOME`/`XDG_*` temporales, release, servidor HTTP local en `127.0.0.1:8799`). 73 tests unitarios
+OK, build sin warnings.
+
+Medición en dos estados de la misma sesión (1 pestaña, ventana de 10 s en reposo):
+
+| Estado | Procesos | PSS | Privada | CPU (1 núcleo) |
+|---|---:|---:|---:|---:|
+| Nueva pestaña (antes de navegar) | 7 | 465,8 MiB | 319,0 MiB | 3,40 % |
+| Descargas tras 3 archivos (1 pestaña) | 7 | 466,2 MiB | 306,1 MiB | 0,90 % |
+
+- **Sin procesos extra**: la página `Descargas` reemplaza a la página de prueba en el mismo
+  renderer (7 procesos antes y después). ΔPSS +0,4 MiB, privada −12,9 MiB; el CPU baja porque la
+  nueva pestaña tiene el cursor parpadeando en el buscador y `Descargas` es estática.
+- **En vivo** (CDP con `userGesture=true` para clics de enlace, `xdotool` para botón/tooltip/teclado):
+  - `/file` y `/second` responden `Content-Disposition: attachment; filename="informe final.txt"`
+    → se guardan solos como `informe final.txt` (16 B) e `informe final (1).txt` (18 B), con su
+    contenido correcto y sin diálogo «Guardar como».
+  - `/evil` con `filename="../../evil.txt"` → CEF/Chromium entrega `_.._evil.txt`; queda dentro
+    de `Downloads` y no se crea nada en `../evil.txt`. `sanitize_filename` cubre además rutas
+    (`../../etc/passwd` → `passwd`), controles, caracteres inválidos y nombres reservados de
+    Windows (`CON.txt` → `_CON.txt`).
+  - Botón nativo `↓ 3` en la barra; tooltip con «3 en esta sesión · 0 en curso», última descarga
+    y carpeta; clic con `xdotool` abre la pestaña `Descargas`. `Ctrl+K` → «descargas» muestra la
+    acción y al pulsarla navega a la página; la página lista nombre, estado `COMPLETADA`, URL,
+    ruta y tamaño (y el estado vacío si no hay descargas).
+- **CEF 158**: `DownloadHandler::can_download` del wrapper Rust devuelve `false` por defecto
+  (fallo #18); sin sobrescribirlo a `1` la descarga se cancela antes de `on_before_download`.
+  La segunda descarga del mismo sitio dispara el permiso `MULTIPLE_DOWNLOADS`; sin
+  `PermissionHandler` CEF lo ignora (fallo #19) y `TabPermissionHandler` lo acepta.
+- Captura: `docs/capturas/despues-descargas.png` (barra con `↓ 3` y página `Descargas`).
+- **Pendiente Windows/MSVC**: compilar y validar `%USERPROFILE%\Downloads`, nombres inválidos
+  reservados, permisos de descargas múltiples y el indicador al redimensionar la ventana.

@@ -20,6 +20,7 @@ se pregunta primero al dueño del área; si no está disponible, se abre un issu
 | Interfaz nativa Rust (CEF Views), iconos y atajos | `src/native_ui.rs`, `src/icons.rs`, `src/shortcuts.rs`, `src/state.rs` | Gabriel | Gabriel |
 | Escudos / adblock / bloqueo YouTube | `src/shields.rs`, `src/youtube.rs`, `resources/filters.txt` | Gabriel | Gabriel |
 | Memory Saver / paginación a disco / config | `src/browser.rs`, `src/config.rs`, `src/state.rs`, `src/memory.rs`, `src/page_state.rs` | Gabriel | Gabriel |
+| Descargas nativas (carpeta, nombres, página, botón `↓ N`) | `src/downloads.rs`, `src/client.rs` (handlers de descarga/permiso), `src/native_ui.rs`, `src/palette.rs` | Gabriel | Gabriel |
 | Historial / marcadores / sesión persistente | `src/history.rs`, `src/bookmarks.rs`, `src/config.rs` (sesión), `src/browser.rs` (guardar/restaurar) | Gabriel | Gabriel |
 | Build Windows (MSVC + CMake + Ninja) | `scripts/build.cmd` | Gabriel | Gabriel |
 | Build Linux, VA-API, medición CPU/GPU en Linux | `scripts/build.sh`, flags Linux en `src/app.rs` | **Yeison** (usuario GitHub pendiente) | Yeison |
@@ -107,6 +108,12 @@ se pregunta primero al dueño del área; si no está disponible, se abre un issu
   el formato sin actualizar `history.rs` y sus pruebas.
 - Marcadores: `<data_dir>/bookmarks.txt` (`segundos_unix\turl\ttítulo`, máx. 1000, sin URLs
   duplicadas; solo http/https). No cambiar el formato sin actualizar `bookmarks.rs` y sus pruebas.
+- Descargas: se guardan automáticamente en `<Downloads del usuario>/<nombre saneado>` (sin rutas,
+  controles, caracteres inválidos ni reservados de Windows) con sufijo ` (1)`, ` (2)`… si el
+  nombre ya existe o está reservado en la sesión; nunca se abre diálogo «Guardar como». El estado
+  vive en memoria para la sesión y se muestra en la página interna `Descargas` y en el botón
+  nativo `↓ N` (tooltip/progreso). `TabDownloadHandler` (fallo CEF #18) y
+  `TabPermissionHandler` para `MULTIPLE_DOWNLOADS` (fallo CEF #19) no deben quitarse.
 
 ## 6. Cómo medir (resumen; detalle en README)
 
