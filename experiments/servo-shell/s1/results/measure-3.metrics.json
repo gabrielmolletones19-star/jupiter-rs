@@ -1,0 +1,26 @@
+{
+  "generated_at": "2026-12-20T01:49:36.907723+00:00",
+  "root_pid": 127591,
+  "interval_seconds": 4.016,
+  "process_count": 1,
+  "thread_count": 49,
+  "pss_mib": 243.63,
+  "rss_mib": 271.64,
+  "private_mib": 222.75,
+  "shared_clean_mib": 48.89,
+  "shared_dirty_mib": 0.0,
+  "cpu_delta_ticks": 3,
+  "cpu_pct_one_core": 0.75,
+  "processes": [
+    {
+      "pid": 127591,
+      "ppid": 127150,
+      "comm": "servo-s1-shell",
+      "threads": 49,
+      "pss_mib": 243.63,
+      "rss_mib": 271.64,
+      "private_mib": 222.75,
+      "cmdline": "/tmp/opencode/wt-servo/experiments/servo-shell/s0/target/release/servo-s1-shell --width 1024 --height 768 --tabs 3 --post-load-js (function(){var q=document.getElementById('q'),b=document.getElementById('btn');var qr=q?q.getBoundingClientRect():null,br=b?b.getBoundingClientRect():null;return JSON.stringify({title:document.title,url:location.href,page:window.__s1Page||'',scrollY:Math.round(window.scrollY),input:q?q.value:'',clicks:window.__s1Clicks||0,qCenter:qr?{x:Math.round(qr.x+qr.width/2),y:Math.round(qr.y+qr.height/2)}:null,btnCenter:br?{x:Math.round(br.x+br.width/2),y:Math.round(br.y+br.height/2)}:null});})() --exit-after-seconds 12 file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-a.html"
+    }
+  ]
+}

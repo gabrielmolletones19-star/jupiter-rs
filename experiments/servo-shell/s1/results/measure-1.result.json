@@ -1,0 +1,64 @@
+{
+  "scenario": "measure-1",
+  "mode": "measure",
+  "display": ":140",
+  "tabs_requested": 1,
+  "multiprocess": false,
+  "ok": true,
+  "command": [
+    "/tmp/opencode/wt-servo/experiments/servo-shell/s0/target/release/servo-s1-shell",
+    "--width",
+    "1024",
+    "--height",
+    "768",
+    "--tabs",
+    "1",
+    "--post-load-js",
+    "(function(){var q=document.getElementById('q'),b=document.getElementById('btn');var qr=q?q.getBoundingClientRect():null,br=b?b.getBoundingClientRect():null;return JSON.stringify({title:document.title,url:location.href,page:window.__s1Page||'',scrollY:Math.round(window.scrollY),input:q?q.value:'',clicks:window.__s1Clicks||0,qCenter:qr?{x:Math.round(qr.x+qr.width/2),y:Math.round(qr.y+qr.height/2)}:null,btnCenter:br?{x:Math.round(br.x+br.width/2),y:Math.round(br.y+br.height/2)}:null});})()",
+    "--exit-after-seconds",
+    "12",
+    "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-a.html"
+  ],
+  "url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-a.html",
+  "pid": 127523,
+  "started_wall": 1797731357.9346414,
+  "window_ready_seconds": 0.122,
+  "load_complete_seconds_by_tab": {
+    "1": 0.172
+  },
+  "load_complete_seconds": 0.172,
+  "metrics": {
+    "generated_at": "2026-12-20T01:49:24.260850+00:00",
+    "root_pid": 127523,
+    "interval_seconds": 4.014,
+    "process_count": 1,
+    "thread_count": 47,
+    "pss_mib": 236.78,
+    "rss_mib": 263.4,
+    "private_mib": 216.28,
+    "shared_clean_mib": 47.12,
+    "shared_dirty_mib": 0.0,
+    "cpu_delta_ticks": 6,
+    "cpu_pct_one_core": 1.49,
+    "processes": [
+      {
+        "pid": 127523,
+        "ppid": 127150,
+        "comm": "servo-s1-shell",
+        "threads": 47,
+        "pss_mib": 236.78,
+        "rss_mib": 263.4,
+        "private_mib": 216.28,
+        "cmdline": "/tmp/opencode/wt-servo/experiments/servo-shell/s0/target/release/servo-s1-shell --width 1024 --height 768 --tabs 1 --post-load-js (function(){var q=document.getElementById('q'),b=document.getElementById('btn');var qr=q?q.getBoundingClientRect():null,br=b?b.getBoundingClientRect():null;return JSON.stringify({title:document.title,url:location.href,page:window.__s1Page||'',scrollY:Math.round(window.scrollY),input:q?q.value:'',clicks:window.__s1Clicks||0,qCenter:qr?{x:Math.round(qr.x+qr.width/2),y:Math.round(qr.y+qr.height/2)}:null,btnCenter:br?{x:Math.round(br.x+br.width/2),y:Math.round(br.y+br.height/2)}:null});})() --exit-after-seconds 12 file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-a.html"
+      }
+    ],
+    "json_file": "/tmp/opencode/wt-servo/experiments/servo-shell/s1/results/measure-1.metrics.json"
+  },
+  "measure_seconds": 4.0,
+  "exit_code": 0,
+  "log_file": "/tmp/opencode/wt-servo/experiments/servo-shell/s1/results/measure-1.log",
+  "errors": [],
+  "panics": [],
+  "crashes": [],
+  "orphans": []
+}

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Página A · fixture S1</title>
+<style>
+  :root { color-scheme: light; }
+  body { font-family: sans-serif; margin: 0; padding: 16px; }
+  h1 { font-size: 24px; margin: 0 0 12px; }
+  #q { font-size: 18px; padding: 6px; width: 320px; }
+  #btn { font-size: 16px; padding: 8px 14px; }
+  #status { font-family: monospace; padding: 8px; background: #eee; }
+  .spacer { height: 2600px; border-top: 2px dashed #999; margin-top: 24px; padding-top: 8px; }
+</style>
+</head>
+<body>
+<h1>Página A · fixture Servo S1</h1>
+<p><input id="q" placeholder="escribe aquí"> <button id="btn">clic</button></p>
+<pre id="status">inicial</pre>
+<div class="spacer">Contenido largo para probar scroll (2600 px) · Página A</div>
+<script>
+(function () {
+  var q = document.getElementById('q');
+  var btn = document.getElementById('btn');
+  var status = document.getElementById('status');
+  window.__s1Page = 'A';
+  window.__s1Clicks = 0;
+  window.__s1Events = [];
+
+  function snapshot(extra) {
+    var state = {
+      page: window.__s1Page,
+      title: document.title,
+      scrollY: Math.round(window.scrollY),
+      input: q ? q.value : null,
+      clicks: window.__s1Clicks,
+      last: extra || ''
+    };
+    document.title = 'S1-A scroll=' + state.scrollY + ' input=' + state.input +
+      ' clicks=' + state.clicks + (extra ? ' ' + extra : '');
+    status.textContent = JSON.stringify(state);
+  }
+
+  function record(kind) {
+    window.__s1Events.push(kind);
+    if (window.__s1Events.length > 50) window.__s1Events.shift();
+    snapshot(kind);
+  }
+
+  q.addEventListener('input', function () { record('input'); });
+  q.addEventListener('keydown', function (e) { record('key:' + e.key); });
+  btn.addEventListener('click', function () {
+    window.__s1Clicks += 1;
+    record('click');
+  });
+  window.addEventListener('scroll', function () { record('scroll'); });
+  window.addEventListener('wheel', function () { record('wheel'); });
+  document.addEventListener('DOMContentLoaded', function () { record('load'); });
+  snapshot('init');
+})();
+</script>
+</body>
+</html>

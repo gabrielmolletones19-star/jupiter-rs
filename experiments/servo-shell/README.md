@@ -1,8 +1,9 @@
 # Laboratorio Servo (`experiments/servo-shell`)
 
 > Rama experimental, **no se mergea a `master`**. Plan general: [`docs/PLAN-RAMAS.md`](../../docs/PLAN-RAMAS.md).
-> Estado: **2026-12-19 — S0 completado con salvedades** (shell mínimo + medición real en
-> [`s0/REPORT.md`](s0/REPORT.md); sin integración con la UI de `master` todavía).
+> Estado: **2026-12-19/20 — S0 y S1 completados con salvedades** (shell mínimo en
+> [`s0/`](s0/REPORT.md) y navegación multitab en [`s1/`](s1/REPORT.md); mediciones reales en
+> Xvfb; sin integración con la UI de `master` todavía).
 
 ## Objetivo
 
@@ -79,6 +80,56 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
 - Detalle completo, comandos, errores literales y tablas: [`s0/REPORT.md`](s0/REPORT.md);
   resumen numérico en [`docs/BENCHMARK.md`](../../docs/BENCHMARK.md#servo-090-embebido--s0-linuxxvfb-2026-12-19-experimental).
 
+## Hallazgos S1 (2026-12-19/20)
+
+- **Multitab con la API 0.9.0:** varias `WebView` comparten el mismo
+  `WindowRenderingContext`; `servo-paint` deduplica el painter y compone como iframes de
+  pantalla completa todas las WebViews no ocultas. No hay chrome ni rectángulo/posición por
+  WebView en la API pública: la shell gestiona pestañas con `show()`/`hide()` +
+  `set_focused()` y solo la activa recibe entrada. Navegación por WebView: `load()`,
+  `reload()`, `can_go_back()/go_back(n)`, `can_go_forward()/go_forward(n)`,
+  `notify_history_changed`, `notify_url_changed`, `notify_page_title_changed`,
+  `notify_load_status_changed`; cerrar = soltar el último handle `WebView` (su `Drop` envía
+  `CloseWebView` y `remove_webview`); `notify_closed` (`window.close()`) y
+  `request_create_new` (`window.open`, constructor `CreateNewWebViewRequest::builder`) existen
+  (popup implementado pero sin fixture dedicado en el smoke S1).
+- **Barra de dirección decidida:** overlay visible interno `data:text/html` con `<input>`
+  real (Ctrl+L); Enter/Escape se comunican al embedder por `document.title`
+  (`S1_ADDR_SUBMIT`/`S1_ADDR_CANCEL`) y se procesan como `UserEvent` fuera del callback de
+  Servo. Acepta URLs con esquema (`http`, `https`, `file`, `data`, `about`, `jupiter`) y rutas
+  locales. Páginas internas con `data:` (nueva pestaña y overlay); `ProtocolRegistry` permite
+  esquema propio no reservado (`http/https/chrome/about` prohibidos), pendiente de implementar
+  `jupiter:` en S2.
+- **Smoke real en Xvfb aislado con `xdotool`** (`s1/scripts/smoke.py --scenario all`): 6
+  escenarios OK (`nav`, `nav-mp`, `measure-1`, `measure-3`, `measure-1-mp`, `measure-3-mp`),
+  31/31 comprobaciones en `nav` y `nav-mp`, salida 0 y 0 huérfanos. Verifica `file://`, HTTP
+  `127.0.0.1`, `data:` interna, Ctrl+L a HTTP y a ruta local, atrás/adelante (restauración de
+  historial), Ctrl+R, Escape en barra, tecleo/clic/rueda (`input=hola`, `clicks=1`,
+  `scrollY=760`), 3 pestañas vivas simultáneas (HTTP + `data:` + `file://`), Ctrl+T/W/Tab/
+  Shift+Tab/Ctrl+2 con foco en la activa tras cambiar, Ctrl+Q y cierre de la última pestaña.
+- **Mediciones 1 vs 3 pestañas (misma máquina/Xvfb/llvmpipe, protocolo S0; canónico):**
+  - 1 pestaña: 1 proceso / 47 hilos / **236,78 MiB PSS** / 216,28 privada / CPU 1,49 % /
+    load 0,172 s.
+  - 3 pestañas: 1 proceso / 49 hilos / **243,63 MiB PSS** (+6,85 MiB, +2,9 %) / 222,75
+    privada / CPU 0,75 % (rango repet. 0,75–2,24) / load 0,207 s.
+  - 1 pestaña `--multiprocess`: 2 procesos / 54 hilos / 241,93 MiB PSS / 205,19 privada /
+    0,198 s. 3 pestañas `--multiprocess`: **4 procesos** (raíz + 1 contenido de ~22–25 MiB PSS
+    por pestaña) / 84 hilos / **261,02 MiB PSS** / 194,21 privada / 210,86 compartida /
+    0,216 s. Salida 0 y 0 huérfanos en todos. CPU Xvfb ruidosa (rango 0–5,98 % en
+    repeticiones; `s1/results/repeats.json`).
+  - Frente a S0 1 pestaña el sobrecoste es ~+1 MiB PSS; frente a CEF Linux/Xvfb (3 pestañas
+    despiertas: 9 procesos, 503,7 MiB PSS, 338,9 privada) S1 da −51,6 % PSS en mono y −48,2 %
+    en multiproceso, **no comparable 1:1** (shell mínimo sin medios/WebGL/GPU real, fixtures
+    estáticas, CEF no re-medido en esta sesión).
+- **Build S1:** binario `servo-s1-shell` de **159 929 872 bytes (152,52 MiB)**, sha256
+  `a16cbfe1…e68735`, reutilizando la caché de `s0/target`; incidencia real: `CARGO_TARGET_DIR`
+  con `..` invalidó fingerprints de S0 y recompiló deps (2 timeouts de 300 s; build completo
+  posterior 11:19.47, 0 warnings; incremental de raíz ~10 s, no-op 0,59 s). Espacio de build
+  resumido en `s1/results/build.json`; pendiente build limpio único/mozjs desde fuente (mismos
+  bloqueos que S0).
+- Detalle completo, comandos y salidas reales: [`s1/REPORT.md`](s1/REPORT.md); resumen
+  numérico en [`docs/BENCHMARK.md`](../../docs/BENCHMARK.md#servo-090-embebido--s1-navegación-linuxxvfb-2026-12-1920-experimental).
+
 ## Hitos
 
 - [x] **S0 — Entorno y shell mínimo (Linux)** — *2026-12-19, completado con salvedades*
@@ -93,9 +144,19 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
   - Salida: `s0/Cargo.toml`, `s0/Cargo.lock`, `s0/src/main.rs`, `s0/pages/s0-fixture.html`,
     `s0/scripts/{check-env,build}.sh`, `s0/scripts/{measure,smoke}.py`, `s0/results/*.json`
     y `s0/REPORT.md`.
-- [ ] **S1 — Navegación**
-  - Varias pestañas/ventanas, atrás/adelante/recargar, barra de dirección, teclado/scroll,
-    páginas internas `data:` o locales; medir 1 y 3 pestañas.
+- [x] **S1 — Navegación** — *2026-12-19/20, completado con salvedades*
+  - Varias pestañas/WebViews vivas (3 verificadas en smoke y medición), crear/cerrar/cambiar,
+    atrás/adelante/recargar, barra de dirección mínima Ctrl+L (overlay `data:` con `<input>`
+    real y puente Enter/Escape por `document.title`), teclado/scroll/foco, `file://`, HTTP
+    `127.0.0.1` y páginas internas `data:`: hecho y verificado con `xdotool` real en Xvfb
+    aislado (`s1/scripts/smoke.py`, 6 escenarios OK, 31 checks por nav, código 0, 0 huérfanos,
+    también con `--multiprocess`).
+  - Medido 1 vs 3 pestañas (mono y `--multiprocess`): 1 pestaña 236,78 MiB PSS / 47 hilos /
+    1 proceso; 3 pestañas 243,63 MiB PSS / 49 hilos / 1 proceso; mp 1p 241,93 MiB/2 procs y
+    3p 261,02 MiB/4 procs. Detalle en `s1/REPORT.md`, `s1/results/*.json` y
+    `docs/BENCHMARK.md`.
+  - Salida: `s1/Cargo.toml`, `s1/Cargo.lock`, `s1/src/main.rs`, `s1/pages/s1-page-{a,b}.html`,
+    `s1/scripts/{build.sh,measure.py,smoke.py}`, `s1/results/*.json` y `s1/REPORT.md`.
 - [ ] **S2 — Núcleo Rust compartido**
   - Interfaz de motor (`EngineBackend`) fuera de CEF y backend Servo.
   - Reutilizar `config`, `session`, `history`, `bookmarks`, `shields` (`adblock-rust`),
@@ -124,10 +185,11 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
 - Extensiones Chrome siguen siendo imposibles (igual que en CEF 158).
 - Cambios de API mensuales de Servo → fijar versión y mantener el backend aislado.
 - En el ThinkPad X270 de laboratorio faltan `-dev` del sistema y `clang`/`libclang`: el build
-  depende de los workarounds de `s0/scripts/build.sh` y del `mozjs_sys` precompilado. Medir un
-  build limpio y `MOZJS_FROM_SOURCE=1` queda pendiente para una máquina/CI con toolchain C++
-  completa.
-- No se compila/probará en Windows hasta que Linux S0–S1 estén estables.
+  depende de los workarounds de `scripts/build.sh` de S0/S1 y del `mozjs_sys` precompilado.
+  Medir un build limpio y `MOZJS_FROM_SOURCE=1` queda pendiente para una máquina/CI con
+  toolchain C++ completa. En S1, `CARGO_TARGET_DIR` debe ser una ruta canónica (sin `..`)
+  para no invalidar la caché de S0.
+- No se compila/probará en Windows hasta que Linux S0–S3 estén estables.
 
 ## Bitácora
 
@@ -142,3 +204,18 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
   clic y scroll verificados; salida limpia sin procesos huérfanos. S0 marcado `[x]` con
   salvedades (sin compilar SpiderMonkey desde fuente ni build limpio único; siguientes pasos
   concretos en `s0/REPORT.md` §6). Siguiente hito: **S1 — Navegación**.
+- **2026-12-19/20 — S1 ejecutado:** shell `s1/` con 1–3 `WebView` por pestaña compartiendo
+  rendering context (`show`/`hide`/`set_focused`), `load`/`reload`/`go_back`/`go_forward` e
+  historial, barra de dirección Ctrl+L (overlay interno `data:` + `<input>`; Enter/Escape vía
+  `document.title`), atajos Ctrl+T/W/Tab/1-9/R/Q y Alt+Izq/Der, páginas internas `data:`,
+  `window.open` encolado y cierre limpio rompiendo ciclos en `exiting`. Smoke real en Xvfb
+  con `xdotool`: 6 escenarios OK, 3 pestañas vivas simultáneas (HTTP + `data:` + `file://`),
+  atrás/adelante/recarga/cancelación, foco/teclado/rueda y salida 0 sin huérfanos (también
+  `--multiprocess`). Medición: 1 pestaña 236,78 MiB PSS / 47 hilos / 1 proceso; 3 pestañas
+  243,63 MiB PSS / 49 hilos / 1 proceso (+6,85 MiB); multiproceso 1p 241,93 MiB / 2 procs y
+  3p 261,02 MiB / 4 procs (un contenido por pestaña). Build 152,52 MiB; incidencia de
+  `CARGO_TARGET_DIR` con `..` documentada y corregida canonicalizando la ruta. S1 marcado
+  `[x]` con salvedades (sin chrome persistente/pestañas clicables, `request_create_new` sin
+  fixture en smoke, sin `ProtocolHandler` `jupiter:`, sin animación/timers). Siguiente hito:
+  **S2 — Núcleo Rust compartido** (`EngineBackend`, config/sesión/historial/marcadores/
+  Escudos/páginas internas).

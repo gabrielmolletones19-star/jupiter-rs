@@ -55,6 +55,53 @@ privada): PSS −45…−51 %, privada −31…−35 % y 1 proceso (2 en multipr
 comparación 1:1** todavía: Servo aquí no incluye medios/GPU/WebGL, usa una sola vista y render
 software llvmpipe, y CEF no se re-midió en esta sesión. Sirve como base S0 reproducible.
 
+## Servo 0.9.0 embebido — S1 navegación (Linux/Xvfb, 2026-12-19/20, experimental)
+
+Rama `experiments/servo-shell` (sin merge ni promoción). Shell
+[`experiments/servo-shell/s1/`](../experiments/servo-shell/s1/) sobre `servo = "=0.9.0"`
+(winit 0.30.13, una ventana/rendering context, 1–3 `WebView` vivas: la activa visible con
+`show()` y las demás ocultas con `hide()`), fixtures locales/HTTP, barra de dirección Ctrl+L
+como overlay interno `data:` y atajos Ctrl+T/W/Tab/R/Q, Alt+Izq/Der. Xvfb 1280×800 aislado,
+Mesa llvmpipe, ventana 1024×768, release. Medición con el mismo protocolo que S0
+(`s1/scripts/measure.py`, 2 s de espera tras cargar todas las pestañas y ventana de 4 s;
+`--tabs N` con la misma fixture local en N pestañas vivas; salida natural). Detalle,
+comandos y salidas reales en
+[`experiments/servo-shell/s1/REPORT.md`](../experiments/servo-shell/s1/REPORT.md).
+
+| Escenario S1 | Procesos | Hilos | PSS | RSS sumado | Privada | CPU (% 1 núcleo) | Arranque (load Complete) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 pestaña | 1 | 47 | 236,78 MiB | 263,40 MiB | 216,28 MiB | 1,49 %* | 0,172 s |
+| 3 pestañas | 1 | 49 | 243,63 MiB | 271,64 MiB | 222,75 MiB | 0,75 %* | 0,207 s |
+| 1 pestaña `--multiprocess` | 2 | 54 | 241,93 MiB | 288,24 MiB | 205,19 MiB | 3,24 %* | 0,198 s |
+| 3 pestañas `--multiprocess` | 4 | 84 | 261,02 MiB | 405,07 MiB | 194,21 MiB | 0,0 %* | 0,216 s |
+
+\* CPU Xvfb ruidosa: en una repetición real (`s1/results/repeats.json`) el rango fue
+0,75–2,24 % con 3 pestañas en un proceso, 1,49–5,98 % con 1 pestaña, 2,74–3,24 % y
+0,0–2,98 % en multiproceso; PSS/privada variaron ±~2 MiB. En `--multiprocess` Servo creó
+un proceso de contenido por pestaña (~22–25 MiB PSS y 15 hilos cada uno; 3 pestañas = raíz
++ 3 contenidos), mientras que en un proceso las 3 WebViews añaden solo +6,85 MiB PSS /
++2 hilos sobre 1 pestaña. Frente a S0 (1 pestaña: 235,62 MiB PSS, 215,58 privada, 47
+hilos, 0,187 s) el sobrecoste de la shell multitab es ~+1 MiB PSS con una pestaña.
+
+Verificación funcional en Xvfb aislado con `xdotool` (`s1/scripts/smoke.py --scenario all`,
+6 escenarios OK, 31/31 comprobaciones en `nav` y `nav-mp`, salida 0 y 0 huérfanos): carga
+`file://`, HTTP `127.0.0.1` y páginas internas `data:`; barra de dirección Ctrl+L (overlay
+visible con `<input>` real; Enter/Escape por `document.title`) navega a HTTP y a ruta local;
+atrás/adelante (`Alt+Izq/Der`, con restauración de historial) y recarga (`Ctrl+R`);
+teclado/ratón/rueda (`input=hola`, `clicks=1`, `scrollY=760`); 3 pestañas vivas simultáneas
+(HTTP + `data:` + `file://`), cambio con Ctrl+Tab/Ctrl+Shift+Tab/Ctrl+2 con foco/teclado en
+la activa, cierre con Ctrl+W y salida limpia con Ctrl+Q o cerrando la última pestaña;
+`--multiprocess` también verificado con procesos `--content-process`.
+
+Frente a la línea base CEF Linux/Xvfb (6 procesos, ~430–480 MiB PSS / ~314–333 MiB privada
+en nueva pestaña; 9 procesos, 503,7 MiB PSS / 338,9 MiB privada con 3 pestañas despiertas
+en la medición de Memory Saver): S1 3 pestañas en un proceso da −51,6 % PSS / −34,3 %
+privada y 4 procesos (−48,2 % PSS / −42,7 % privada) en multiproceso. **No es una
+comparación 1:1**: shell mínimo sin medios/GStreamer/WebGL/GPU real (llvmpipe), fixtures
+estáticas simples, chrome propio mínimo y CEF no se re-midió en esta sesión. Binario
+release S1: 159 929 872 bytes (152,52 MiB), no stripped; build con workarounds de S0
+(ver incidencia de `CARGO_TARGET_DIR` canónico en `s1/REPORT.md`).
+
 ## ¿Decodifica por hardware?
 
 **No en este equipo, y no es sólo un flag:**

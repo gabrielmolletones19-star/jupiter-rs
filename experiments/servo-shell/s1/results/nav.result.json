@@ -1,0 +1,1281 @@
+{
+  "scenario": "nav",
+  "mode": "nav",
+  "display": ":120",
+  "multiprocess": false,
+  "ok": true,
+  "local_a_url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-a.html",
+  "local_b_url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-b.html",
+  "http_b_url": "http://127.0.0.1:46761/s1-page-b.html",
+  "local_b_path": "/tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-b.html",
+  "command": [
+    "/tmp/opencode/wt-servo/experiments/servo-shell/s0/target/release/servo-s1-shell",
+    "--width",
+    "1024",
+    "--height",
+    "768",
+    "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-a.html"
+  ],
+  "pid": 127155,
+  "started_wall": 1797731336.4831884,
+  "window_ready_seconds": 0.127,
+  "load_complete_seconds": 0.176,
+  "xdotool_window_id": "2097154",
+  "addr_open": true,
+  "address_overlay_ready": true,
+  "address_nav_seconds": 4.85,
+  "exit_code": 0,
+  "orphans": [],
+  "xdotool_calls": 54,
+  "xdotool_sample": [
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F10"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "mousemove",
+        "--window",
+        "2097154",
+        "183",
+        "84",
+        "click",
+        "1"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "type",
+        "--delay",
+        "50",
+        "hola"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "mousemove",
+        "--window",
+        "2097154",
+        "381",
+        "97",
+        "click",
+        "1"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "mousemove",
+        "--window",
+        "2097154",
+        "500",
+        "400"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "click",
+        "--repeat",
+        "5",
+        "--delay",
+        "60",
+        "5"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "probes": [
+    {
+      "label": "inicial",
+      "kind": "state",
+      "value": {
+        "address_active": false,
+        "active_id": 1,
+        "tab_count": 1,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": true,
+            "url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-a.html",
+            "title": "S1-A scroll=0 input= clicks=0 load",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false
+          }
+        ]
+      }
+    },
+    {
+      "label": "inicial",
+      "kind": "snapshot",
+      "value": {
+        "title": "S1-A scroll=0 input= clicks=0 load",
+        "url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-a.html",
+        "page": "A",
+        "scrollY": 0,
+        "input": "",
+        "clicks": 0,
+        "qCenter": {
+          "x": 183,
+          "y": 84
+        },
+        "btnCenter": {
+          "x": 381,
+          "y": 97
+        }
+      }
+    },
+    {
+      "label": "tras_entrada_scroll",
+      "kind": "snapshot",
+      "value": {
+        "title": "S1-A scroll=760 input=hola clicks=1 scroll",
+        "url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-a.html",
+        "page": "A",
+        "scrollY": 760,
+        "input": "hola",
+        "clicks": 1,
+        "qCenter": {
+          "x": 183,
+          "y": -676
+        },
+        "btnCenter": {
+          "x": 381,
+          "y": -663
+        }
+      }
+    },
+    {
+      "label": "pagina_b_http",
+      "kind": "snapshot",
+      "value": {
+        "title": "S1-B scroll=0 input= clicks=0 load",
+        "url": "http://127.0.0.1:46761/s1-page-b.html",
+        "page": "B",
+        "scrollY": 0,
+        "input": "",
+        "clicks": 0,
+        "qCenter": {
+          "x": 183,
+          "y": 84
+        },
+        "btnCenter": {
+          "x": 388,
+          "y": 97
+        }
+      }
+    },
+    {
+      "label": "pagina_b_http",
+      "kind": "state",
+      "value": {
+        "address_active": false,
+        "active_id": 1,
+        "tab_count": 1,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": true,
+            "url": "http://127.0.0.1:46761/s1-page-b.html",
+            "title": "S1-B scroll=0 input= clicks=0 load",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          }
+        ]
+      }
+    },
+    {
+      "label": "tras_atras",
+      "kind": "snapshot",
+      "value": {
+        "title": "S1-A scroll=760 input=hola clicks=1 scroll",
+        "url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-a.html",
+        "page": "A",
+        "scrollY": 760,
+        "input": "hola",
+        "clicks": 1,
+        "qCenter": {
+          "x": 183,
+          "y": -676
+        },
+        "btnCenter": {
+          "x": 381,
+          "y": -663
+        }
+      }
+    },
+    {
+      "label": "tras_atras",
+      "kind": "state",
+      "value": {
+        "address_active": false,
+        "active_id": 1,
+        "tab_count": 1,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": true,
+            "url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-a.html",
+            "title": "S1-A scroll=760 input=hola clicks=1 scroll",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": true
+          }
+        ]
+      }
+    },
+    {
+      "label": "tras_adelante",
+      "kind": "snapshot",
+      "value": {
+        "title": "S1-B scroll=0 input= clicks=0 load",
+        "url": "http://127.0.0.1:46761/s1-page-b.html",
+        "page": "B",
+        "scrollY": 0,
+        "input": "",
+        "clicks": 0,
+        "qCenter": {
+          "x": 183,
+          "y": 84
+        },
+        "btnCenter": {
+          "x": 388,
+          "y": 97
+        }
+      }
+    },
+    {
+      "label": "tras_adelante",
+      "kind": "state",
+      "value": {
+        "address_active": false,
+        "active_id": 1,
+        "tab_count": 1,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": true,
+            "url": "http://127.0.0.1:46761/s1-page-b.html",
+            "title": "S1-B scroll=0 input= clicks=0 load",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          }
+        ]
+      }
+    },
+    {
+      "label": "tras_recarga",
+      "kind": "snapshot",
+      "value": {
+        "title": "S1-B scroll=0 input= clicks=0 load",
+        "url": "http://127.0.0.1:46761/s1-page-b.html",
+        "page": "B",
+        "scrollY": 0,
+        "input": "",
+        "clicks": 0,
+        "qCenter": {
+          "x": 183,
+          "y": 84
+        },
+        "btnCenter": {
+          "x": 388,
+          "y": 97
+        }
+      }
+    },
+    {
+      "label": "tras_cancelar_direccion",
+      "kind": "state",
+      "value": {
+        "address_active": false,
+        "active_id": 1,
+        "tab_count": 1,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": true,
+            "url": "http://127.0.0.1:46761/s1-page-b.html",
+            "title": "S1-B scroll=0 input= clicks=0 load",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          }
+        ]
+      }
+    },
+    {
+      "label": "pestana2_data",
+      "kind": "snapshot",
+      "value": {
+        "title": "Nueva pestaña S1",
+        "url": "data:text/html;charset=utf-8,%3C%21doctype%20html%3E%0A%3Chtml%20lang%3D%22es%22%3E%0A%3Chead%3E%0A%3Cmeta%20charset%3D%22utf-8%22%3E%0A%3Ctitle%3ENueva%20pesta%C3%B1a%20S1%3C%2Ftitle%3E%0A%3Cstyle%3E%0A%20%20html%2C%20body%20%7B%20margin%3A%200%3B%20padding%3A%200%3B%20background%3A%20%23f4f5f7%3B%20color%3A%20%23202124%3B%0A%20%20%20%20font-family%3A%20sans-serif%3B%20%7D%0A%20%20main%20%7B%20max-width%3A%20760px%3B%20margin%3A%2064px%20auto%3B%20padding%3A%200%2024px%3B%20%7D%0A%20%20h1%20%7B%20font-size%3A%2028px%3B%20margin%3A%200%200%2012px%3B%20%7D%0A%20%20p%20%7B%20font-size%3A%2016px%3B%20line-height%3A%201.5%3B%20%7D%0A%20%20code%20%7B%20background%3A%20%23e7e8eb%3B%20padding%3A%202px%205px%3B%20border-radius%3A%203px%3B%20%7D%0A%20%20%23info%20%7B%20background%3A%20%23fff%3B%20border%3A%201px%20solid%20%23d5d7db%3B%20padding%3A%2012px%3B%0A%20%20%20%20font-family%3A%20monospace%3B%20white-space%3A%20pre-wrap%3B%20%7D%0A%3C%2Fstyle%3E%0A%3C%2Fhead%3E%0A%3Cbody%3E%0A%3Cmain%3E%0A%20%20%3Ch1%3ENueva%20pesta%C3%B1a%20%C2%B7%20Jupiter%20Servo%20S1%3C%2Fh1%3E%0A%20%20%3Cp%3EP%C3%A1gina%20interna%20%3Ccode%3Edata%3A%3C%2Fcode%3E%20del%20laboratorio.%20Pulsa%20%3Ccode%3ECtrl%2BL%3C%2Fcode%3E%0A%20%20%20%20%20para%20escribir%20una%20URL%20o%20ruta%20local%2C%20%3Ccode%3ECtrl%2BT%3C%2Fcode%3E%20para%20otra%20pesta%C3%B1a%2C%0A%20%20%20%20%20%3Ccode%3ECtrl%2BW%3C%2Fcode%3E%20para%20cerrarla%20y%20%3Ccode%3ECtrl%2BTab%3C%2Fcode%3E%20para%20cambiar.%3C%2Fp%3E%0A%20%20%3Cpre%20id%3D%22info%22%3EP%C3%A1gina%20interna%20data%3A%20cargada.%3C%2Fpre%3E%0A%3C%2Fmain%3E%0A%3Cscript%3E%0Awindow.__s1Page%20%3D%20%27newtab%27%3B%0Awindow.__s1Clicks%20%3D%200%3B%0Adocument.getElementById%28%27info%27%29.textContent%20%3D%0A%20%20%27url%3D%27%20%2B%20location.href.slice%280%2C%2064%29%20%2B%20%27%20page%3D%27%20%2B%20window.__s1Page%3B%0A%3C%2Fscript%3E%0A%3C%2Fbody%3E%0A%3C%2Fhtml%3E%0A",
+        "page": "newtab",
+        "scrollY": 0,
+        "input": "",
+        "clicks": 0,
+        "qCenter": null,
+        "btnCenter": null
+      }
+    },
+    {
+      "label": "pestana2_data",
+      "kind": "state",
+      "value": {
+        "address_active": false,
+        "active_id": 2,
+        "tab_count": 2,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": false,
+            "url": "http://127.0.0.1:46761/s1-page-b.html",
+            "title": "S1-B scroll=0 input= clicks=0 load",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          },
+          {
+            "id": 2,
+            "index": 1,
+            "active": true,
+            "url": "data:text/html;charset=utf-8,%3C%21doctype%20html%3E%0A%3Chtml%20lang%3D%22es%22%3E%0A%3Chead%3E%0A%3Cmeta%20charset%3D%...len=1906",
+            "title": "Nueva pestaña S1",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false
+          }
+        ]
+      }
+    },
+    {
+      "label": "pestana3_local_b",
+      "kind": "snapshot",
+      "value": {
+        "title": "S1-B scroll=0 input= clicks=0 load",
+        "url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-b.html",
+        "page": "B",
+        "scrollY": 0,
+        "input": "",
+        "clicks": 0,
+        "qCenter": {
+          "x": 183,
+          "y": 84
+        },
+        "btnCenter": {
+          "x": 388,
+          "y": 97
+        }
+      }
+    },
+    {
+      "label": "tres_pestanas",
+      "kind": "state",
+      "value": {
+        "address_active": false,
+        "active_id": 3,
+        "tab_count": 3,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": false,
+            "url": "http://127.0.0.1:46761/s1-page-b.html",
+            "title": "S1-B scroll=0 input= clicks=0 load",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          },
+          {
+            "id": 2,
+            "index": 1,
+            "active": false,
+            "url": "data:text/html;charset=utf-8,%3C%21doctype%20html%3E%0A%3Chtml%20lang%3D%22es%22%3E%0A%3Chead%3E%0A%3Cmeta%20charset%3D%...len=1906",
+            "title": "Nueva pestaña S1",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false
+          },
+          {
+            "id": 3,
+            "index": 2,
+            "active": true,
+            "url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-b.html",
+            "title": "S1-B scroll=0 input= clicks=0 load",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          }
+        ]
+      }
+    },
+    {
+      "label": "switch_3_a_1",
+      "kind": "state",
+      "value": {
+        "address_active": false,
+        "active_id": 1,
+        "tab_count": 3,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": true,
+            "url": "http://127.0.0.1:46761/s1-page-b.html",
+            "title": "S1-B scroll=0 input= clicks=0 load",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          },
+          {
+            "id": 2,
+            "index": 1,
+            "active": false,
+            "url": "data:text/html;charset=utf-8,%3C%21doctype%20html%3E%0A%3Chtml%20lang%3D%22es%22%3E%0A%3Chead%3E%0A%3Cmeta%20charset%3D%...len=1906",
+            "title": "Nueva pestaña S1",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false
+          },
+          {
+            "id": 3,
+            "index": 2,
+            "active": false,
+            "url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-b.html",
+            "title": "S1-B scroll=0 input= clicks=0 load",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          }
+        ]
+      }
+    },
+    {
+      "label": "switch_1_a_3",
+      "kind": "state",
+      "value": {
+        "address_active": false,
+        "active_id": 3,
+        "tab_count": 3,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": false,
+            "url": "http://127.0.0.1:46761/s1-page-b.html",
+            "title": "S1-B scroll=0 input= clicks=0 load",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          },
+          {
+            "id": 2,
+            "index": 1,
+            "active": false,
+            "url": "data:text/html;charset=utf-8,%3C%21doctype%20html%3E%0A%3Chtml%20lang%3D%22es%22%3E%0A%3Chead%3E%0A%3Cmeta%20charset%3D%...len=1906",
+            "title": "Nueva pestaña S1",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false
+          },
+          {
+            "id": 3,
+            "index": 2,
+            "active": true,
+            "url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-b.html",
+            "title": "S1-B scroll=0 input= clicks=0 load",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          }
+        ]
+      }
+    },
+    {
+      "label": "foco_tras_switch_tab3",
+      "kind": "snapshot",
+      "value": {
+        "title": "S1-B scroll=0 input=foco clicks=0 input",
+        "url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-b.html",
+        "page": "B",
+        "scrollY": 0,
+        "input": "foco",
+        "clicks": 0,
+        "qCenter": {
+          "x": 183,
+          "y": 84
+        },
+        "btnCenter": {
+          "x": 388,
+          "y": 97
+        }
+      }
+    },
+    {
+      "label": "switch_ctrl_2",
+      "kind": "state",
+      "value": {
+        "address_active": false,
+        "active_id": 2,
+        "tab_count": 3,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": false,
+            "url": "http://127.0.0.1:46761/s1-page-b.html",
+            "title": "S1-B scroll=0 input= clicks=0 load",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          },
+          {
+            "id": 2,
+            "index": 1,
+            "active": true,
+            "url": "data:text/html;charset=utf-8,%3C%21doctype%20html%3E%0A%3Chtml%20lang%3D%22es%22%3E%0A%3Chead%3E%0A%3Cmeta%20charset%3D%...len=1906",
+            "title": "Nueva pestaña S1",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false
+          },
+          {
+            "id": 3,
+            "index": 2,
+            "active": false,
+            "url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-b.html",
+            "title": "S1-B scroll=0 input=foco clicks=0 key:Control",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          }
+        ]
+      }
+    },
+    {
+      "label": "tras_cerrar_pestana_2",
+      "kind": "state",
+      "value": {
+        "address_active": false,
+        "active_id": 3,
+        "tab_count": 2,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": false,
+            "url": "http://127.0.0.1:46761/s1-page-b.html",
+            "title": "S1-B scroll=0 input= clicks=0 load",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          },
+          {
+            "id": 3,
+            "index": 1,
+            "active": true,
+            "url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-b.html",
+            "title": "S1-B scroll=0 input=foco clicks=0 key:Control",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          }
+        ]
+      }
+    },
+    {
+      "label": "queda_pestana_1",
+      "kind": "state",
+      "value": {
+        "address_active": false,
+        "active_id": 1,
+        "tab_count": 1,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": true,
+            "url": "http://127.0.0.1:46761/s1-page-b.html",
+            "title": "S1-B scroll=0 input= clicks=0 load",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          }
+        ]
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "inicial: pestaña activa id=1",
+      "ok": true,
+      "detail": {
+        "active_id": 1
+      }
+    },
+    {
+      "name": "inicial: 1 pestaña, URL file:// y load Complete",
+      "ok": true,
+      "detail": {
+        "id": 1,
+        "index": 0,
+        "active": true,
+        "url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-a.html",
+        "title": "S1-A scroll=0 input= clicks=0 load",
+        "load": "Complete",
+        "can_back": false,
+        "can_forward": false
+      }
+    },
+    {
+      "name": "inicial: snapshot página A sin scroll ni input",
+      "ok": true,
+      "detail": {
+        "title": "S1-A scroll=0 input= clicks=0 load",
+        "url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-a.html",
+        "page": "A",
+        "scrollY": 0,
+        "input": "",
+        "clicks": 0,
+        "qCenter": {
+          "x": 183,
+          "y": 84
+        },
+        "btnCenter": {
+          "x": 381,
+          "y": 97
+        }
+      }
+    },
+    {
+      "name": "entrada/ratón/rueda reales: input=hola, clicks=1 y scroll>0",
+      "ok": true,
+      "detail": {
+        "snapshot": {
+          "title": "S1-A scroll=760 input=hola clicks=1 scroll",
+          "url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-a.html",
+          "page": "A",
+          "scrollY": 760,
+          "input": "hola",
+          "clicks": 1,
+          "qCenter": {
+            "x": 183,
+            "y": -676
+          },
+          "btnCenter": {
+            "x": 381,
+            "y": -663
+          }
+        },
+        "wheel_title": "S1_EVENT title tab=1 S1-A scroll=152 input=hola clicks=1 scroll"
+      }
+    },
+    {
+      "name": "pagina_b_http: pestaña activa id=1",
+      "ok": true,
+      "detail": {
+        "active_id": 1
+      }
+    },
+    {
+      "name": "Ctrl+L navega a HTTP 127.0.0.1/página B",
+      "ok": true,
+      "detail": {
+        "snapshot": {
+          "title": "S1-B scroll=0 input= clicks=0 load",
+          "url": "http://127.0.0.1:46761/s1-page-b.html",
+          "page": "B",
+          "scrollY": 0,
+          "input": "",
+          "clicks": 0,
+          "qCenter": {
+            "x": 183,
+            "y": 84
+          },
+          "btnCenter": {
+            "x": 388,
+            "y": 97
+          }
+        },
+        "tab": {
+          "id": 1,
+          "index": 0,
+          "active": true,
+          "url": "http://127.0.0.1:46761/s1-page-b.html",
+          "title": "S1-B scroll=0 input= clicks=0 load",
+          "load": "Complete",
+          "can_back": true,
+          "can_forward": false
+        }
+      }
+    },
+    {
+      "name": "historial tras navegación: can_back=true, can_forward=false",
+      "ok": true,
+      "detail": {
+        "id": 1,
+        "index": 0,
+        "active": true,
+        "url": "http://127.0.0.1:46761/s1-page-b.html",
+        "title": "S1-B scroll=0 input= clicks=0 load",
+        "load": "Complete",
+        "can_back": true,
+        "can_forward": false
+      }
+    },
+    {
+      "name": "tras_atras: pestaña activa id=1",
+      "ok": true,
+      "detail": {
+        "active_id": 1
+      }
+    },
+    {
+      "name": "Alt+Izquierda vuelve a file:// página A",
+      "ok": true,
+      "detail": {
+        "snapshot": {
+          "title": "S1-A scroll=760 input=hola clicks=1 scroll",
+          "url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-a.html",
+          "page": "A",
+          "scrollY": 760,
+          "input": "hola",
+          "clicks": 1,
+          "qCenter": {
+            "x": 183,
+            "y": -676
+          },
+          "btnCenter": {
+            "x": 381,
+            "y": -663
+          }
+        },
+        "tab": {
+          "id": 1,
+          "index": 0,
+          "active": true,
+          "url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-a.html",
+          "title": "S1-A scroll=760 input=hola clicks=1 scroll",
+          "load": "Complete",
+          "can_back": false,
+          "can_forward": true
+        }
+      }
+    },
+    {
+      "name": "tras_adelante: pestaña activa id=1",
+      "ok": true,
+      "detail": {
+        "active_id": 1
+      }
+    },
+    {
+      "name": "Alt+Derecha avanza a HTTP página B",
+      "ok": true,
+      "detail": {
+        "snapshot": {
+          "title": "S1-B scroll=0 input= clicks=0 load",
+          "url": "http://127.0.0.1:46761/s1-page-b.html",
+          "page": "B",
+          "scrollY": 0,
+          "input": "",
+          "clicks": 0,
+          "qCenter": {
+            "x": 183,
+            "y": 84
+          },
+          "btnCenter": {
+            "x": 388,
+            "y": 97
+          }
+        },
+        "tab": {
+          "id": 1,
+          "index": 0,
+          "active": true,
+          "url": "http://127.0.0.1:46761/s1-page-b.html",
+          "title": "S1-B scroll=0 input= clicks=0 load",
+          "load": "Complete",
+          "can_back": true,
+          "can_forward": false
+        }
+      }
+    },
+    {
+      "name": "Ctrl+R recarga página B y resetea input/estado",
+      "ok": true,
+      "detail": {
+        "title": "S1-B scroll=0 input= clicks=0 load",
+        "url": "http://127.0.0.1:46761/s1-page-b.html",
+        "page": "B",
+        "scrollY": 0,
+        "input": "",
+        "clicks": 0,
+        "qCenter": {
+          "x": 183,
+          "y": 84
+        },
+        "btnCenter": {
+          "x": 388,
+          "y": 97
+        }
+      }
+    },
+    {
+      "name": "tras_cancelar_direccion: pestaña activa id=1",
+      "ok": true,
+      "detail": {
+        "active_id": 1
+      }
+    },
+    {
+      "name": "Escape cancela dirección y vuelve a página B",
+      "ok": true,
+      "detail": {
+        "address_active": false,
+        "active_id": 1,
+        "tab_count": 1,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": true,
+            "url": "http://127.0.0.1:46761/s1-page-b.html",
+            "title": "S1-B scroll=0 input= clicks=0 load",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "pestana2_data: pestaña activa id=2",
+      "ok": true,
+      "detail": {
+        "active_id": 2
+      }
+    },
+    {
+      "name": "Ctrl+T abre pestaña 2 interna data: (Nueva pestaña S1)",
+      "ok": true,
+      "detail": {
+        "snapshot": {
+          "title": "Nueva pestaña S1",
+          "url": "data:text/html;charset=utf-8,%3C%21doctype%20html%3E%0A%3Chtml%20lang%3D%22es%22%3E%0A%3Chead%3E%0A%3Cmeta%20charset%3D%22utf-8%22%3E%0A%3Ctitle%3ENueva%20pesta%C3%B1a%20S1%3C%2Ftitle%3E%0A%3Cstyle%3E%0A%20%20html%2C%20body%20%7B%20margin%3A%200%3B%20padding%3A%200%3B%20background%3A%20%23f4f5f7%3B%20color%3A%20%23202124%3B%0A%20%20%20%20font-family%3A%20sans-serif%3B%20%7D%0A%20%20main%20%7B%20max-width%3A%20760px%3B%20margin%3A%2064px%20auto%3B%20padding%3A%200%2024px%3B%20%7D%0A%20%20h1%20%7B%20font-size%3A%2028px%3B%20margin%3A%200%200%2012px%3B%20%7D%0A%20%20p%20%7B%20font-size%3A%2016px%3B%20line-height%3A%201.5%3B%20%7D%0A%20%20code%20%7B%20background%3A%20%23e7e8eb%3B%20padding%3A%202px%205px%3B%20border-radius%3A%203px%3B%20%7D%0A%20%20%23info%20%7B%20background%3A%20%23fff%3B%20border%3A%201px%20solid%20%23d5d7db%3B%20padding%3A%2012px%3B%0A%20%20%20%20font-family%3A%20monospace%3B%20white-space%3A%20pre-wrap%3B%20%7D%0A%3C%2Fstyle%3E%0A%3C%2Fhead%3E%0A%3Cbody%3E%0A%3Cmain%3E%0A%20%20%3Ch1%3ENueva%20pesta%C3%B1a%20%C2%B7%20Jupiter%20Servo%20S1%3C%2Fh1%3E%0A%20%20%3Cp%3EP%C3%A1gina%20interna%20%3Ccode%3Edata%3A%3C%2Fcode%3E%20del%20laboratorio.%20Pulsa%20%3Ccode%3ECtrl%2BL%3C%2Fcode%3E%0A%20%20%20%20%20para%20escribir%20una%20URL%20o%20ruta%20local%2C%20%3Ccode%3ECtrl%2BT%3C%2Fcode%3E%20para%20otra%20pesta%C3%B1a%2C%0A%20%20%20%20%20%3Ccode%3ECtrl%2BW%3C%2Fcode%3E%20para%20cerrarla%20y%20%3Ccode%3ECtrl%2BTab%3C%2Fcode%3E%20para%20cambiar.%3C%2Fp%3E%0A%20%20%3Cpre%20id%3D%22info%22%3EP%C3%A1gina%20interna%20data%3A%20cargada.%3C%2Fpre%3E%0A%3C%2Fmain%3E%0A%3Cscript%3E%0Awindow.__s1Page%20%3D%20%27newtab%27%3B%0Awindow.__s1Clicks%20%3D%200%3B%0Adocument.getElementById%28%27info%27%29.textContent%20%3D%0A%20%20%27url%3D%27%20%2B%20location.href.slice%280%2C%2064%29%20%2B%20%27%20page%3D%27%20%2B%20window.__s1Page%3B%0A%3C%2Fscript%3E%0A%3C%2Fbody%3E%0A%3C%2Fhtml%3E%0A",
+          "page": "newtab",
+          "scrollY": 0,
+          "input": "",
+          "clicks": 0,
+          "qCenter": null,
+          "btnCenter": null
+        },
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": false,
+            "url": "http://127.0.0.1:46761/s1-page-b.html",
+            "title": "S1-B scroll=0 input= clicks=0 load",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          },
+          {
+            "id": 2,
+            "index": 1,
+            "active": true,
+            "url": "data:text/html;charset=utf-8,%3C%21doctype%20html%3E%0A%3Chtml%20lang%3D%22es%22%3E%0A%3Chead%3E%0A%3Cmeta%20charset%3D%...len=1906",
+            "title": "Nueva pestaña S1",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "tres_pestanas: pestaña activa id=3",
+      "ok": true,
+      "detail": {
+        "active_id": 3
+      }
+    },
+    {
+      "name": "3 pestañas vivas simultáneas (HTTP B, data:, file:// B)",
+      "ok": true,
+      "detail": {
+        "state": {
+          "address_active": false,
+          "active_id": 3,
+          "tab_count": 3,
+          "tabs": [
+            {
+              "id": 1,
+              "index": 0,
+              "active": false,
+              "url": "http://127.0.0.1:46761/s1-page-b.html",
+              "title": "S1-B scroll=0 input= clicks=0 load",
+              "load": "Complete",
+              "can_back": true,
+              "can_forward": false
+            },
+            {
+              "id": 2,
+              "index": 1,
+              "active": false,
+              "url": "data:text/html;charset=utf-8,%3C%21doctype%20html%3E%0A%3Chtml%20lang%3D%22es%22%3E%0A%3Chead%3E%0A%3Cmeta%20charset%3D%...len=1906",
+              "title": "Nueva pestaña S1",
+              "load": "Complete",
+              "can_back": false,
+              "can_forward": false
+            },
+            {
+              "id": 3,
+              "index": 2,
+              "active": true,
+              "url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-b.html",
+              "title": "S1-B scroll=0 input= clicks=0 load",
+              "load": "Complete",
+              "can_back": true,
+              "can_forward": false
+            }
+          ]
+        },
+        "snapshot": {
+          "title": "S1-B scroll=0 input= clicks=0 load",
+          "url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-b.html",
+          "page": "B",
+          "scrollY": 0,
+          "input": "",
+          "clicks": 0,
+          "qCenter": {
+            "x": 183,
+            "y": 84
+          },
+          "btnCenter": {
+            "x": 388,
+            "y": 97
+          }
+        }
+      }
+    },
+    {
+      "name": "switch_3_a_1: pestaña activa id=1",
+      "ok": true,
+      "detail": {
+        "active_id": 1
+      }
+    },
+    {
+      "name": "Ctrl+Tab desde 3 vuelve a 1 (HTTP B)",
+      "ok": true,
+      "detail": {
+        "address_active": false,
+        "active_id": 1,
+        "tab_count": 3,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": true,
+            "url": "http://127.0.0.1:46761/s1-page-b.html",
+            "title": "S1-B scroll=0 input= clicks=0 load",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          },
+          {
+            "id": 2,
+            "index": 1,
+            "active": false,
+            "url": "data:text/html;charset=utf-8,%3C%21doctype%20html%3E%0A%3Chtml%20lang%3D%22es%22%3E%0A%3Chead%3E%0A%3Cmeta%20charset%3D%...len=1906",
+            "title": "Nueva pestaña S1",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false
+          },
+          {
+            "id": 3,
+            "index": 2,
+            "active": false,
+            "url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-b.html",
+            "title": "S1-B scroll=0 input= clicks=0 load",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "switch_1_a_3: pestaña activa id=3",
+      "ok": true,
+      "detail": {
+        "active_id": 3
+      }
+    },
+    {
+      "name": "Ctrl+Shift+Tab desde 1 vuelve a 3 (file:// B)",
+      "ok": true,
+      "detail": {
+        "address_active": false,
+        "active_id": 3,
+        "tab_count": 3,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": false,
+            "url": "http://127.0.0.1:46761/s1-page-b.html",
+            "title": "S1-B scroll=0 input= clicks=0 load",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          },
+          {
+            "id": 2,
+            "index": 1,
+            "active": false,
+            "url": "data:text/html;charset=utf-8,%3C%21doctype%20html%3E%0A%3Chtml%20lang%3D%22es%22%3E%0A%3Chead%3E%0A%3Cmeta%20charset%3D%...len=1906",
+            "title": "Nueva pestaña S1",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false
+          },
+          {
+            "id": 3,
+            "index": 2,
+            "active": true,
+            "url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-b.html",
+            "title": "S1-B scroll=0 input= clicks=0 load",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "foco/teclado llega a la pestaña activa tras cambiar (tab 3 input=foco)",
+      "ok": true,
+      "detail": {
+        "snapshot": {
+          "title": "S1-B scroll=0 input=foco clicks=0 input",
+          "url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-b.html",
+          "page": "B",
+          "scrollY": 0,
+          "input": "foco",
+          "clicks": 0,
+          "qCenter": {
+            "x": 183,
+            "y": 84
+          },
+          "btnCenter": {
+            "x": 388,
+            "y": 97
+          }
+        },
+        "tab1_lo_recibio": false
+      }
+    },
+    {
+      "name": "switch_ctrl_2: pestaña activa id=2",
+      "ok": true,
+      "detail": {
+        "active_id": 2
+      }
+    },
+    {
+      "name": "Ctrl+2 selecciona pestaña 2 (data:)",
+      "ok": true,
+      "detail": {
+        "address_active": false,
+        "active_id": 2,
+        "tab_count": 3,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": false,
+            "url": "http://127.0.0.1:46761/s1-page-b.html",
+            "title": "S1-B scroll=0 input= clicks=0 load",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          },
+          {
+            "id": 2,
+            "index": 1,
+            "active": true,
+            "url": "data:text/html;charset=utf-8,%3C%21doctype%20html%3E%0A%3Chtml%20lang%3D%22es%22%3E%0A%3Chead%3E%0A%3Cmeta%20charset%3D%...len=1906",
+            "title": "Nueva pestaña S1",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false
+          },
+          {
+            "id": 3,
+            "index": 2,
+            "active": false,
+            "url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-b.html",
+            "title": "S1-B scroll=0 input=foco clicks=0 key:Control",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "tras_cerrar_pestana_2: pestaña activa id=3",
+      "ok": true,
+      "detail": {
+        "active_id": 3
+      }
+    },
+    {
+      "name": "Ctrl+W cierra pestaña 2 y activa 3; quedan 2",
+      "ok": true,
+      "detail": {
+        "address_active": false,
+        "active_id": 3,
+        "tab_count": 2,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": false,
+            "url": "http://127.0.0.1:46761/s1-page-b.html",
+            "title": "S1-B scroll=0 input= clicks=0 load",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          },
+          {
+            "id": 3,
+            "index": 1,
+            "active": true,
+            "url": "file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-b.html",
+            "title": "S1-B scroll=0 input=foco clicks=0 key:Control",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "queda_pestana_1: pestaña activa id=1",
+      "ok": true,
+      "detail": {
+        "active_id": 1
+      }
+    },
+    {
+      "name": "segundo Ctrl+W deja solo pestaña 1 (HTTP B)",
+      "ok": true,
+      "detail": {
+        "address_active": false,
+        "active_id": 1,
+        "tab_count": 1,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": true,
+            "url": "http://127.0.0.1:46761/s1-page-b.html",
+            "title": "S1-B scroll=0 input= clicks=0 load",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "código de salida 0",
+      "ok": true,
+      "detail": {
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "sin procesos hijos/huérfanos de servo-s1-shell",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "addr_ready_line": "S1_EVENT addr_ready",
+  "log_file": "/tmp/opencode/wt-servo/experiments/servo-shell/s1/results/nav.log",
+  "events": {
+    "title_count": 63,
+    "load_count": 20,
+    "url_count": 11,
+    "history_count": 11,
+    "eval_count": 9,
+    "state_count": 12,
+    "console_count": 0,
+    "errors": [],
+    "panics": [],
+    "crashes": []
+  },
+  "elapsed_seconds": 10.664,
+  "failed_checks": []
+}

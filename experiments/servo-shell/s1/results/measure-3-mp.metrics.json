@@ -1,0 +1,56 @@
+{
+  "generated_at": "2026-12-20T01:50:02.087813+00:00",
+  "root_pid": 127730,
+  "interval_seconds": 4.021,
+  "process_count": 4,
+  "thread_count": 84,
+  "pss_mib": 261.02,
+  "rss_mib": 405.07,
+  "private_mib": 194.21,
+  "shared_clean_mib": 210.86,
+  "shared_dirty_mib": 0.0,
+  "cpu_delta_ticks": 0,
+  "cpu_pct_one_core": 0.0,
+  "processes": [
+    {
+      "pid": 127730,
+      "ppid": 127150,
+      "comm": "servo-s1-shell",
+      "threads": 39,
+      "pss_mib": 191.94,
+      "rss_mib": 230.37,
+      "private_mib": 167.87,
+      "cmdline": "/tmp/opencode/wt-servo/experiments/servo-shell/s0/target/release/servo-s1-shell --width 1024 --height 768 --tabs 3 --post-load-js (function(){var q=document.getElementById('q'),b=document.getElementById('btn');var qr=q?q.getBoundingClientRect():null,br=b?b.getBoundingClientRect():null;return JSON.stringify({title:document.title,url:location.href,page:window.__s1Page||'',scrollY:Math.round(window.scrollY),input:q?q.value:'',clicks:window.__s1Clicks||0,qCenter:qr?{x:Math.round(qr.x+qr.width/2),y:Math.round(qr.y+qr.height/2)}:null,btnCenter:br?{x:Math.round(br.x+br.width/2),y:Math.round(br.y+br.height/2)}:null});})() --exit-after-seconds 12 --multiprocess file:///tmp/opencode/wt-servo/experiments/servo-shell/s1/pages/s1-page-a.html"
+    },
+    {
+      "pid": 127772,
+      "ppid": 127730,
+      "comm": "servo-s1-shell",
+      "threads": 15,
+      "pss_mib": 24.73,
+      "rss_mib": 59.87,
+      "private_mib": 10.54,
+      "cmdline": "/tmp/opencode/wt-servo/experiments/servo-shell/s0/target/release/servo-s1-shell --content-process /tmp/.tmprKdzpX/socket"
+    },
+    {
+      "pid": 127774,
+      "ppid": 127730,
+      "comm": "servo-s1-shell",
+      "threads": 15,
+      "pss_mib": 22.15,
+      "rss_mib": 57.36,
+      "private_mib": 7.9,
+      "cmdline": "/tmp/opencode/wt-servo/experiments/servo-shell/s0/target/release/servo-s1-shell --content-process /tmp/.tmpv36uqC/socket"
+    },
+    {
+      "pid": 127788,
+      "ppid": 127730,
+      "comm": "servo-s1-shell",
+      "threads": 15,
+      "pss_mib": 22.19,
+      "rss_mib": 57.47,
+      "private_mib": 7.91,
+      "cmdline": "/tmp/opencode/wt-servo/experiments/servo-shell/s0/target/release/servo-s1-shell --content-process /tmp/.tmpObKwtT/socket"
+    }
+  ]
+}

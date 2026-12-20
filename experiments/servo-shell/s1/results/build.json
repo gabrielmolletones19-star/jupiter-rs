@@ -1,0 +1,71 @@
+{
+  "generated_at": "2026-12-20T01:50:28Z",
+  "package": "servo-s1-shell",
+  "servo_version": "=0.9.0",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "cargo": "cargo 1.100.1 (3acc79c0b 2026-11-05)",
+  "features": [
+    "aws-lc-rs",
+    "baked-in-resources",
+    "bundled",
+    "bundled_freetype",
+    "clipboard",
+    "default",
+    "default_tooling",
+    "devtools",
+    "harfrust",
+    "js_jit",
+    "multiprocess"
+  ],
+  "target_dir": "/tmp/opencode/wt-servo/experiments/servo-shell/s0/target",
+  "binary_path": "/tmp/opencode/wt-servo/experiments/servo-shell/s0/target/release/servo-s1-shell",
+  "binary_bytes": 159929872,
+  "binary_mib": 152.521,
+  "binary_sha256": "a16cbfe11d59aaff1a31c35db5f61d3be434a4ebd489f576dce8ecac07e68735",
+  "attempts": [
+    {
+      "name": "s1-build-first",
+      "seconds": 300.04,
+      "rc": 124,
+      "max_rss_kb": 736080,
+      "note": "timeout 300s; CARGO_TARGET_DIR con .. invalidó fingerprints de S0 y recompiló deps"
+    },
+    {
+      "name": "s1-build-second",
+      "seconds": 300.04,
+      "rc": 124,
+      "max_rss_kb": 736480,
+      "note": "timeout 300s; todavía recompilando deps/cascada"
+    },
+    {
+      "name": "s1-build-full",
+      "seconds": 679.47,
+      "rc": 0,
+      "max_rss_kb": 3706104,
+      "cpu_pct": 191,
+      "note": "build completo hasta binario S1 (incluye recompilación de deps por la incidencia de path)"
+    },
+    {
+      "name": "s1-build-root",
+      "seconds": 10.47,
+      "rc": 0,
+      "max_rss_kb": 994416,
+      "note": "incremental raíz tras editar src/main.rs"
+    },
+    {
+      "name": "s1-build-root2",
+      "seconds": 10.29,
+      "rc": 0,
+      "max_rss_kb": 993280,
+      "note": "incremental raíz tras editar src/main.rs"
+    },
+    {
+      "name": "s1-build-final-nop",
+      "seconds": 0.65,
+      "rc": 0,
+      "max_rss_kb": 132168,
+      "note": "no-op final (Fresh)"
+    }
+  ],
+  "warnings_in_full_build": 0
+}

@@ -1,0 +1,53 @@
+{
+  "note": "Segunda ejecución real de measure-* en /tmp/opencode/s1-repeat (out-dir temporal) para rango/varianza; no sustituye results/*.json canónicos.",
+  "scenarios": {
+    "measure-1-mp": {
+      "ok": true,
+      "exit_code": 0,
+      "window_ready_seconds": 0.126,
+      "load_complete_seconds": 0.193,
+      "process_count": 2,
+      "thread_count": 54,
+      "pss_mib": 243.08,
+      "rss_mib": 289.34,
+      "private_mib": 206.32,
+      "cpu_pct_one_core": 2.74
+    },
+    "measure-1": {
+      "ok": true,
+      "exit_code": 0,
+      "window_ready_seconds": 0.139,
+      "load_complete_seconds": 0.184,
+      "process_count": 1,
+      "thread_count": 47,
+      "pss_mib": 236.87,
+      "rss_mib": 263.49,
+      "private_mib": 216.34,
+      "cpu_pct_one_core": 5.98
+    },
+    "measure-3-mp": {
+      "ok": true,
+      "exit_code": 0,
+      "window_ready_seconds": 0.151,
+      "load_complete_seconds": 0.249,
+      "process_count": 4,
+      "thread_count": 84,
+      "pss_mib": 260.74,
+      "rss_mib": 404.7,
+      "private_mib": 192.09,
+      "cpu_pct_one_core": 2.98
+    },
+    "measure-3": {
+      "ok": true,
+      "exit_code": 0,
+      "window_ready_seconds": 0.121,
+      "load_complete_seconds": 0.191,
+      "process_count": 1,
+      "thread_count": 49,
+      "pss_mib": 244.89,
+      "rss_mib": 272.95,
+      "private_mib": 223.92,
+      "cpu_pct_one_core": 2.24
+    }
+  }
+}
