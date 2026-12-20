@@ -184,10 +184,12 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
   YouTube, DevTools/CDP limitado, accesibilidad/IME, sandbox multiproceso.
 - Extensiones Chrome siguen siendo imposibles (igual que en CEF 158).
 - Cambios de API mensuales de Servo → fijar versión y mantener el backend aislado.
-- En el ThinkPad X270 de laboratorio faltan `-dev` del sistema y `clang`/`libclang`: el build
-  depende de los workarounds de `scripts/build.sh` de S0/S1 y del `mozjs_sys` precompilado.
-  Medir un build limpio y `MOZJS_FROM_SOURCE=1` queda pendiente para una máquina/CI con
-  toolchain C++ completa. En S1, `CARGO_TARGET_DIR` debe ser una ruta canónica (sin `..`)
+- En el ThinkPad X270 de laboratorio faltaban `-dev` del sistema y `clang`/`libclang`: el build
+  de S0/S1 depende de los workarounds de `scripts/build.sh` y del `mozjs_sys` precompilado.
+  **Actualización 2026-12-19/20:** ya se instalaron con `apt` `clang` 18, `libclang-dev`,
+  `llvm-dev`, `cmake`, `ninja` y cabeceras `-dev` (fontconfig/freetype/X11/XCB/GL/EGL/XKB/
+  Wayland/SQLite/zlib); falta reejecutar en limpio S0/S1 y probar `MOZJS_FROM_SOURCE=1` para
+  retirar los workarounds. En S1, `CARGO_TARGET_DIR` debe ser una ruta canónica (sin `..`)
   para no invalidar la caché de S0.
 - No se compila/probará en Windows hasta que Linux S0–S3 estén estables.
 
@@ -219,3 +221,8 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
   fixture en smoke, sin `ProtocolHandler` `jupiter:`, sin animación/timers). Siguiente hito:
   **S2 — Núcleo Rust compartido** (`EngineBackend`, config/sesión/historial/marcadores/
   Escudos/páginas internas).
+- **2026-12-19/20 — toolchain C++ instalado:** `apt` instaló `clang` 18, `libclang-dev`,
+  `llvm-dev` y cabeceras `-dev`; ya no deberían hacer falta los workarounds de fontconfig/zlib
+  ni el `mozjs_sys` precompilado. Pendiente: build limpio único de S0/S1 y
+  `MOZJS_FROM_SOURCE=1` en una rama/copia de laboratorio (no invalidar las mediciones S0/S1
+  ya registradas).
