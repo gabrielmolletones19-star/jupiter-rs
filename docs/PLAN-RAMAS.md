@@ -38,7 +38,7 @@
 | `feat/memory-saver-v3-gabriel-linux` | feature | PR #12 mergeado | `sleep_never`, `paging.bin` único, snapshot formularios/scroll, indicador `◌ N · ~X MB`. |
 | `feat/descargas-gabriel-linux` | feature | PR #13 mergeado | Descargas nativas en `~/Downloads` sin diálogo, nombre saneado/único, botón `↓ N`, página `Descargas` (`Ctrl+K`), fallos CEF #18–#19. |
 | `feat/engine-backend-gabriel-linux` | feature | PR #15 mergeado | Primer slice de `EngineBackend` + `CefBackend` (`src/engine.rs`), navegación/foco/zoom/búsqueda/snapshot migrados; 75 tests. |
-| `experiments/servo-shell` | experimento | activa (sin merge) | README con línea base CEF, hitos S0–S4 y riesgos; **S0 en curso** en `/tmp/opencode/wt-servo` (shell mínimo Servo 0.9.x + medición). |
+| `experiments/servo-shell` | experimento | S0 ✅ (sin merge) | `34d5fd0` S0 + sync master `f22f6f4`: shell mínimo Servo 0.9.0 en `s0/`, REPORT/scripts/mediciones Xvfb y sección en `docs/BENCHMARK.md`; siguiente **S1 — Navegación**. |
 | `experiments/webview2-windows` | experimento | planificada | PoC WebView2 solo Windows; requiere Victus y `EngineBackend`. |
 | `experiments/egui-shell` | experimento | archivada/descartada | Spike egui + CEF OSR: peor RAM/CPU en 4K; referencia histórica. |
 
@@ -52,8 +52,9 @@
    DevTools/descargas/inyecciones), benchmark reproducible, ajustes de procesos medidos y
    PoC **WebView2 en Windows** (`experiments/webview2-windows`): no sustituye a CEF sin
    medición y matriz de webs.
-4. **En paralelo**: avanzar **`experiments/servo-shell`** por hitos S0–S4 con benchmark y matriz
-   de compatibilidad (S0 en curso); sin merge a `master` hasta pasar puertas. Plan detallado,
+4. **En paralelo**: **`experiments/servo-shell`** tiene S0 completado con salvedades
+   (`34d5fd0`, sync `f22f6f4`; shell mínimo + mediciones reales); siguiente **S1 — Navegación**,
+   S2–S4 con benchmark y matriz, sin merge a `master` hasta pasar puertas. Plan detallado,
    mediciones y checklist de recuperación en [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md).
 
 ## 3. Línea main (CEF): reducir recursos ya
@@ -121,11 +122,12 @@
 - **Medir siempre con el mismo protocolo** (ver §6).
 
 ### 4.3 Hitos y puertas
-- **S0 — Entorno y shell mínimo** (Linux primero):
-  - Compilar Servo 0.9.x como dependencia/embebido (SpiderMonkey requiere toolchain C++;
-    build pesado) y abrir una ventana con página local/HTTP (`http://127.0.0.1`).
-  - Medir: tiempo de build/arranque, procesos, PSS/RSS, CPU en reposo, tamaño binario.
-  - Criterio de salida: shell reproducible + números base documentados.
+- **S0 — Entorno y shell mínimo** (Linux primero): ✅ **completado con salvedades**
+  (`experiments/servo-shell` commit `34d5fd0`, sync master `f22f6f4`): `servo = "=0.9.0"` +
+  `mozjs_sys` precompilado, shell winit 0.30 con local/HTTP/entrada/scroll/multiproceso y
+  scripts reproducibles en `s0/`. Medido en Xvfb: 1 proceso / ~236 MiB PSS / ~216 privada /
+  3,2–4,7 % CPU, arranque ~0,19 s, binario ~152,5 MiB. Pendiente en máquina/CI con
+  clang/libclang: build limpio único y `MOZJS_FROM_SOURCE=1`.
 - **S1 — Navegación**: pestañas/ventanas, atrás/adelante/recarga, teclado/scroll, URL bar,
   páginas internas `data:` o locales. Medir 1 y 3 pestañas.
 - **S2 — Núcleo compartido**: reutilizar `config/session/history/bookmarks/page_state` y

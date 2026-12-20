@@ -63,30 +63,33 @@
   DevTools/descargas/inyecciones y backends WebView2/Servo.
 
 ## Ramas y laboratorio
-- **En curso (2026-12-19)**, detalle vivo en [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md):
+- Detalle vivo en [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md):
   - `feat/engine-backend-gabriel-linux`: ✅ integrado como PR #15 (`b0a6801`, 75 tests).
-  - `experiments/servo-shell` (`326314c`, **sin merge**): README con línea base CEF a batir,
-    hitos S0–S4 y riesgos; **S0 en curso** en worktree `/tmp/opencode/wt-servo`.
+  - `experiments/servo-shell` (`f22f6f4` en origin, **sin merge**): **S0 completado**
+    (`34d5fd0`, 2026-12-19) con salvedades; shell mínimo winit+Servo 0.9.0 en `s0/`,
+    página local/HTTP, teclado/ratón/rueda y medición Xvfb: 1 proceso / ~236 MiB PSS /
+    ~216 MiB privada / 3,2–4,7 % CPU de 1 núcleo, arranque ~0,19 s, binario ~152,5 MiB;
+    build con `mozjs_sys` precompilado y workarounds locales (falta build limpio único y
+    `MOZJS_FROM_SOURCE=1`). Siguiente hito: **S1 — Navegación**.
   - `experiments/webview2-windows`: ⬜ planificada (solo Windows, requiere Victus y más
     ciclo de vida en `EngineBackend`).
 - **Servo** sigue activo (v0.9.0 dic-2026); Verso archivado; SpiderMonkey C++; política
   upstream “No AI” (usar como dependencia, no enviar parches de IA).
 - `experiments/egui-shell` (antigua): spike OSR descartado por RAM/CPU en 4K.
-- Ramas `feat/...` de #8–#13 ya mergeadas; se pueden borrar en remoto cuando se quiera.
+- Ramas `feat/...` de #8–#15 ya mergeadas; se pueden borrar en remoto cuando se quiera.
 
 ## Siguiente bloque propuesto
-1. **Revisar e integrar** el resultado en curso de Servo S0 y actualizar
-   `docs/PLAN-EJECUCION.md` con commits/estado real.
+1. **Servo S1** en `experiments/servo-shell` (pestañas/ventanas, navegación/recarga, barra de
+   dirección, páginas internas; medir 1 y 3 pestañas) sin tocar `master`; si se consigue
+   toolchain C++ completa, cerrar antes el build limpio S0/`MOZJS_FROM_SOURCE=1`.
 2. **Validar en Windows/Victus** (`gabriel-windows`): `scripts\build.cmd test --release` sobre
    `master`, Mica en Win11, audio real, teclado DevTools/inspección, indicador de RAM de MSv3,
    descargas (`%USERPROFILE%\Downloads`, nombre único y permisos de descargas múltiples) y
    compilación de `EngineBackend`.
 3. **Main CEF**: completar la capa de motor agnóstica (ciclo de vida/eventos de pestaña,
-   DevTools/descargas/inyecciones), benchmark reproducible y ajustes de procesos/GPU medidos;
+   DevTools/descargas/inyecciones), benchmark reproducible, ajustes de procesos/GPU medidos;
    luego PoC **WebView2** en Windows con `EngineBackend`.
-4. **Laboratorio Servo**: S0 → S1–S4 en `experiments/servo-shell` sin tocar `master`; puerta de
-   promoción con la matriz de webs/mediciones.
-5. Fase 8 restante: clima opcional con permiso, perfil persistente, updater/instaladores, Doom
+4. Fase 8 restante: clima opcional con permiso, perfil persistente, updater/instaladores, Doom
    offline y decisión H.264/AAC.
 
 ## Bloques anteriores (ya en `master`)
