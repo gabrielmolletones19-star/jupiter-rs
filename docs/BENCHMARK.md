@@ -102,6 +102,29 @@ estáticas simples, chrome propio mínimo y CEF no se re-midió en esta sesión.
 release S1: 159 929 872 bytes (152,52 MiB), no stripped; build con workarounds de S0
 (ver incidencia de `CARGO_TARGET_DIR` canónico en `s1/REPORT.md`).
 
+## Servo — build limpio y SpiderMonkey desde fuente (Linux, 2026-12-20, experimental)
+
+Rama `experiments/servo-shell` (`clean-build/`, commits `ff4152f` y `7b82022`, sin merge).
+Con `clang` 18/libclang-dev/-dev instalados se validó el build limpio real de S0 en target
+vacío, bajo `env -i`, sin shim de fontconfig ni `CPATH` de libz-sys; único ajuste
+`PKG_CONFIG=/usr/bin/pkg-config`. Detalle y comandos en
+[`experiments/servo-shell/clean-build/REPORT.md`](../experiments/servo-shell/clean-build/REPORT.md).
+
+| Build limpio S0 | Tiempo pared | Target | Binario | Smoke |
+|---|---:|---:|---:|---|
+| Normal (`mozjs_sys` precompilado), clang 18.1.3 | **25:13,36** | 2,93 GiB | 159 773 272 B (152,37 MiB) | local OK (1 proc/47 hilos, 230,65 MiB PSS, 218,27 privada) |
+| `MOZJS_FROM_SOURCE=1`, clang 19.1.1 | **46:42,07** | 4,24 GiB | 158 760 032 B (151,41 MiB) | 3/3 OK (local 238,13 MiB PSS/219,10 privada/48 hilos; http 239,71/219,43/47 hilos; selftest OK) |
+
+- Clang 18 falla con `MOZJS_FROM_SOURCE=1`: SpiderMonkey 153 exige clang/llvm ≥19
+  (`ERROR: Only clang/llvm 19.0 or newer is supported (found version 18.1.3)`); con
+  `clang-19`/`clang++-19`/`libclang-19-dev`/`llvm-19-dev` compila SpiderMonkey real
+  (`libjs_static.a` ~488 MiB) sin errores y sin tarball precompilado. Smoke 3/3 (local/http/
+  selftest) en Xvfb aislado, código 0, 0 huérfanos.
+- Recomendación: build normal (~25 min) para iterar en S2; `MOZJS_FROM_SOURCE=1` (~47 min)
+  solo para CI/validación de toolchain. Los workarounds históricos de fontconfig/libz-sys ya
+  no son necesarios; `clean-build/scripts/build-clean.sh` acepta `CLEAN_CC`, `CLEAN_CXX`,
+  `CLEAN_LIBCLANG_PATH`, `CLEAN_PKG_CONFIG` y `CLEAN_MOZJS_FROM_SOURCE`.
+
 ## ¿Decodifica por hardware?
 
 **No en este equipo, y no es sólo un flag:**

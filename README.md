@@ -427,10 +427,11 @@ jupiter-rs/
 - **Investigación CPU/GPU en vídeo 4K**: comparativa formal contra Firefox/Chromium/Electron en
   la misma máquina (Linux ya medido; Windows/Victus confirmó AV1 por hardware en `BENCHMARK.md`).
 - **Track experimental Servo** (`experiments/servo-shell`, rama sin merge; Verso quedó archivado):
-  **S0 y S1 completados con salvedades** (`s0/` y `s1/`, rama `d3ff659`): shell mínimo y
-  navegación multitab + barra de dirección, con mediciones Xvfb (S1: 1 pestaña 236,78 MiB PSS;
-  3 pestañas 243,63 MiB en 1 proceso; multiproceso 261,02 MiB/4 procs; sin medios/WebGL/GPU
-  real, no comparable 1:1) y scripts reproducibles. Siguiente hito: **S2 núcleo compartido**;
+  **S0, S1 y build limpio validados** (`7b82022`): shell mínimo y navegación multitab + barra
+  de dirección, mediciones Xvfb (S1: 1 pestaña 236,78 MiB PSS; 3 pestañas 243,63 MiB en 1
+  proceso; multiproceso 261,02 MiB/4 procs; sin medios/WebGL/GPU real, no comparable 1:1) y
+  build limpio sin workarounds (clang 18 normal 25:13; `MOZJS_FROM_SOURCE=1` con clang-19
+  46:42, SpiderMonkey real y smoke 3/3 OK). Siguiente hito: **S2 núcleo compartido**;
   hitos S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
 - **Completar funciones de usuario**: clima opcional con permiso en el inicio, perfil persistente,
   actualizador e instaladores y Doom offline. Ya integrados: inicio con widgets (reloj, Pomodoro,

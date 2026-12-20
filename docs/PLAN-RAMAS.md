@@ -39,7 +39,7 @@
 | `feat/descargas-gabriel-linux` | feature | PR #13 mergeado | Descargas nativas en `~/Downloads` sin diálogo, nombre saneado/único, botón `↓ N`, página `Descargas` (`Ctrl+K`), fallos CEF #18–#19. |
 | `feat/engine-backend-gabriel-linux` | feature | PR #15 mergeado | Primer slice de `EngineBackend` + `CefBackend` (`src/engine.rs`), navegación/foco/zoom/búsqueda/snapshot migrados; 75 tests. |
 | `feat/engine-events-gabriel-linux` | feature | PR #16 mergeado | Eventos neutrales (`EngineEvent`/`EngineEventSink`/`CoreEventSink`), callbacks de `client.rs` migrados; 77 tests. |
-| `experiments/servo-shell` | experimento | S0 ✅ S1 ✅ (sin merge) | `d3ff659` en origin (sync master `1bc26aa`, S0 `34d5fd0`, S1 `c7d0f06`): shell mínimo + navegación multitab/barra dirección/atajos/mediciones 1 vs 3 pestañas; siguiente **S2 — Núcleo Rust compartido**. |
+| `experiments/servo-shell` | experimento | S0 ✅ S1 ✅ build limpio ✅ (sin merge) | `7b82022` en origin: shell mínimo + navegación multitab/barra dirección/atajos/mediciones + build limpio (`ff4152f`, `7b82022`: 25:13 normal, 46:42 `MOZJS_FROM_SOURCE=1` con clang-19); siguiente **S2 — Núcleo Rust compartido**. |
 | `experiments/webview2-windows` | experimento | planificada | PoC WebView2 solo Windows; requiere Victus y `EngineBackend`. |
 | `experiments/cef-flags-gabriel-linux` | experimento | medido, sin merge | `9cc7431`: benchmark flags CEF (SitePerProcess off / renderer limit=2 / combo) contra baseline; ninguno promocionado, `app.rs` intacto. |
 | `experiments/egui-shell` | experimento | archivada/descartada | Spike egui + CEF OSR: peor RAM/CPU en 4K; referencia histórica. |
@@ -54,11 +54,12 @@
    inyección/DevTools/descargas), benchmark reproducible, ajustes de procesos medidos y
    PoC **WebView2 en Windows** (`experiments/webview2-windows`): no sustituye a CEF sin
    medición y matriz de webs.
-4. **En paralelo**: **`experiments/servo-shell`** tiene S0 y S1 completados con salvedades
-   (`d3ff659`, sync master `1bc26aa`; shell mínimo y navegación multitab + mediciones reales
-   de 1/3 pestañas); siguiente **S2 — Núcleo Rust compartido**, S3–S4 con benchmark y matriz,
-   sin merge a `master` hasta pasar puertas. Plan detallado, mediciones y checklist de
-   recuperación en [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md).
+4. **En paralelo**: **`experiments/servo-shell`** tiene S0, S1 y build limpio validados
+   (`7b82022`; shell mínimo, navegación multitab + mediciones reales de 1/3 pestañas, build
+   normal 25:13 y `MOZJS_FROM_SOURCE=1` con clang-19 46:42); siguiente **S2 — Núcleo Rust
+   compartido**, S3–S4 con benchmark y matriz, sin merge a `master` hasta pasar puertas.
+   Plan detallado, mediciones y checklist de recuperación en
+   [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md).
 
 ## 3. Línea main (CEF): reducir recursos ya
 
@@ -130,8 +131,10 @@
   `servo = "=0.9.0"` + `mozjs_sys` precompilado, shell winit 0.30 con
   local/HTTP/entrada/scroll/multiproceso y scripts reproducibles en `s0/`. Medido en Xvfb:
   1 proceso / ~236 MiB PSS / ~216 privada / 3,2–4,7 % CPU, arranque ~0,19 s, binario
-  ~152,5 MiB. **Toolchain `clang` 18/libclang-dev/`-dev` ya instalado por apt**; pendiente
-  build limpio único y `MOZJS_FROM_SOURCE=1`.
+  ~152,5 MiB. **Build limpio validado** (`ff4152f`, `7b82022`): clang 18 normal en 25:13
+  (binario 152,37 MiB, smoke OK); `MOZJS_FROM_SOURCE=1` con clang-19 en 46:42 (binario
+  151,41 MiB, SpiderMonkey real, smoke 3/3 OK); workarounds de fontconfig/libz-sys retirados
+  (solo `PKG_CONFIG=/usr/bin/pkg-config`).
 - **S1 — Navegación** (Linux): ✅ **completado con salvedades** (`experiments/servo-shell`
   `s1/`, S1 `c7d0f06`, sync master `d3ff659`): 1–3 `WebView` por pestaña compartiendo
   rendering context (`show`/`hide`/`set_focused`), `load`/`reload`/`go_back`/`go_forward`,
