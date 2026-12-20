@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>S0 fixture cargada</title>
+<style>
+  :root { color-scheme: light; }
+  body { font-family: sans-serif; margin: 0; padding: 16px; }
+  #q { font-size: 18px; padding: 6px; width: 320px; }
+  #btn { font-size: 16px; padding: 8px 14px; }
+  #status { font-family: monospace; padding: 8px; background: #eee; }
+  .spacer { height: 2600px; border-top: 2px dashed #999; margin-top: 24px; padding-top: 8px; }
+</style>
+</head>
+<body>
+<h1>S0 · fixture Servo</h1>
+<p><input id="q" placeholder="escribe aquí"> <button id="btn">clic</button></p>
+<pre id="status">inicial</pre>
+<div class="spacer">Contenido largo para probar scroll (2600 px)</div>
+<script>
+(function () {
+  var q = document.getElementById('q');
+  var btn = document.getElementById('btn');
+  var status = document.getElementById('status');
+  window.__s0Clicks = 0;
+  window.__s0Events = [];
+
+  function snapshot(extra) {
+    var state = {
+      title: document.title,
+      scrollY: Math.round(window.scrollY),
+      input: q ? q.value : null,
+      clicks: window.__s0Clicks,
+      last: extra || ''
+    };
+    document.title = 'S0 scroll=' + state.scrollY + ' input=' + state.input +
+      ' clicks=' + state.clicks + (extra ? ' ' + extra : '');
+    status.textContent = JSON.stringify(state);
+  }
+
+  function record(kind) {
+    window.__s0Events.push(kind);
+    if (window.__s0Events.length > 50) window.__s0Events.shift();
+    snapshot(kind);
+  }
+
+  if (q) {
+    q.addEventListener('input', function () { record('input'); });
+    q.addEventListener('keydown', function (e) { record('key:' + e.key); });
+  }
+  if (btn) {
+    btn.addEventListener('click', function () {
+      window.__s0Clicks += 1;
+      record('click');
+    });
+  }
+  window.addEventListener('scroll', function () { record('scroll'); });
+  window.addEventListener('wheel', function () { record('wheel'); });
+  document.addEventListener('DOMContentLoaded', function () { record('load'); });
+  snapshot('init');
+})();
+</script>
+</body>
+</html>

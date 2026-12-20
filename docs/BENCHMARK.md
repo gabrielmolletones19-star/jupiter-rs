@@ -27,6 +27,34 @@ Métricas:
 Vídeo usado: Big Buck Bunny 60fps 4K (`https://www.youtube.com/watch?v=aqz-KE-bpKQ`).
 Navegación/calidades controladas por CDP (`JUPITER_CDP_PORT`), sin teclado sobre el escritorio.
 
+## Servo 0.9.0 embebido — S0 (Linux/Xvfb, 2026-12-19, experimental)
+
+Rama `experiments/servo-shell`, sin merge ni promoción. Shell mínimo propio
+`experiments/servo-shell/s0/` (winit 0.30.13 + crate `servo = "=0.9.0"`, features por
+defecto sin `media-gstreamer`, una `WebView`, fixture local/HTTP de 1024×768). Xvfb aislado
+1280×800 con Mesa llvmpipe (render software), release `cargo build --release`.
+Medición con `s0/scripts/measure.py` (4 s en reposo, `smaps_rollup` + ticks de
+`/proc/<pid>/stat`), detalle y comandos en
+[`experiments/servo-shell/s0/REPORT.md`](../experiments/servo-shell/s0/REPORT.md).
+
+| Escenario S0 | Procesos | Hilos | PSS | RSS sumado | Privada | CPU (% 1 núcleo) | Arranque (load Complete) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `file://` fixture (reposo) | 1 | 47 | 235,62 MiB | 262,93 MiB | 215,58 MiB | 4,73 % | 0,187 s |
+| `http://127.0.0.1` fixture (reposo) | 1 | 47 | 236,37 MiB | 263,67 MiB | 216,34 MiB | 3,24 % | 0,190 s |
+| Local `--multiprocess` (browser + content) | 2 | 54 | 241,60 MiB | 288,55 MiB | 205,62 MiB | 4,73 % | 0,197 s |
+
+Verificación funcional: título/URL/estado de carga; tecleo real con `xdotool` (`input=hola`),
+clic en botón (`clicks=1`), rueda (scroll hasta 760 px) y self-test por API (rueda -600 px →
+`scrollY=600`, `ImeEvent::Commit("motor")` → `input=motor`); salida 0 sin procesos huérfanos.
+Binario release: 159 934 864 bytes (~152,5 MiB), no stripped; build viable con workarounds
+locales (`mozjs_sys` precompilado, shim fontconfig, `CPATH` libz-sys); sin build limpio único
+ni SpiderMonkey desde fuente medidos aquí. CPU Xvfb varió 3,0–5,7 % en repeticiones.
+
+Frente a la línea base CEF Linux/Xvfb de arriba (6 procesos, ~430–480 MiB PSS / ~314–333 MiB
+privada): PSS −45…−51 %, privada −31…−35 % y 1 proceso (2 en multiproceso), pero **no es una
+comparación 1:1** todavía: Servo aquí no incluye medios/GPU/WebGL, usa una sola vista y render
+software llvmpipe, y CEF no se re-midió en esta sesión. Sirve como base S0 reproducible.
+
 ## ¿Decodifica por hardware?
 
 **No en este equipo, y no es sólo un flag:**

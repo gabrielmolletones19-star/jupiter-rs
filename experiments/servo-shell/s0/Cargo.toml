@@ -1,0 +1,20 @@
+[package]
+name = "servo-s0-shell"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88.0"
+description = "Shell mínimo de laboratorio para medir Servo 0.9.0 embebido (Jupiter Rust S0)"
+publish = false
+
+[workspace]
+
+[dependencies]
+# Versión fijada: servo 0.9.0 (release 2026-12-10).
+# Features por defecto: aws-lc-rs, bundled (recursos + freetype), clipboard,
+# default_tooling (devtools), js_jit, multiprocess, harfrust.
+servo = "=0.9.0"
+euclid = "0.22.14"
+winit = "0.30.13"
+url = "2.5.9"
+# El ejemplo oficial de Servo 0.9 usa rustls con aws-lc-rs como proveedor criptográfico.
+rustls = { version = "0.23.36", default-features = false, features = ["aws-lc-rs"] }

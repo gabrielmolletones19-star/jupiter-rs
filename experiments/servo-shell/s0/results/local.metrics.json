@@ -1,0 +1,26 @@
+{
+  "generated_at": "2026-12-20T01:02:47.286198+00:00",
+  "root_pid": 101388,
+  "interval_seconds": 4.015,
+  "process_count": 1,
+  "thread_count": 47,
+  "pss_mib": 235.62,
+  "rss_mib": 262.93,
+  "private_mib": 215.58,
+  "shared_clean_mib": 47.35,
+  "shared_dirty_mib": 0.0,
+  "cpu_delta_ticks": 19,
+  "cpu_pct_one_core": 4.73,
+  "processes": [
+    {
+      "pid": 101388,
+      "ppid": 101383,
+      "comm": "servo-s0-shell",
+      "threads": 47,
+      "pss_mib": 235.62,
+      "rss_mib": 262.93,
+      "private_mib": 215.58,
+      "cmdline": "/tmp/opencode/wt-servo/experiments/servo-shell/s0/target/release/servo-s0-shell --width 1024 --height 768 --post-load-js (function(){var q=document.getElementById('q'),b=document.getElementById('btn');var qr=q?q.getBoundingClientRect():null,br=b?b.getBoundingClientRect():null;return JSON.stringify({title:document.title,url:location.href,scrollY:Math.round(window.scrollY),input:q?q.value:'',clicks:window.__s0Clicks||0,qCenter:qr?{x:Math.round(qr.x+qr.width/2),y:Math.round(qr.y+qr.height/2)}:null,btnCenter:br?{x:Math.round(br.x+br.width/2),y:Math.round(br.y+br.height/2)}:null});})() --exit-after-seconds 16 file:///tmp/opencode/wt-servo/experiments/servo-shell/s0/pages/s0-fixture.html"
+    }
+  ]
+}
