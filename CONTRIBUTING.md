@@ -19,12 +19,13 @@ se pregunta primero al dueño del área; si no está disponible, se abre un issu
 | Núcleo: ventana, pestañas, navegación, cierre | `src/browser.rs`, `src/client.rs`, `src/main.rs`, `src/app.rs` | Gabriel (`@gabrielmolletones19-star`) | Gabriel |
 | Interfaz nativa Rust (CEF Views), iconos y atajos | `src/native_ui.rs`, `src/icons.rs`, `src/shortcuts.rs`, `src/state.rs` | Gabriel | Gabriel |
 | Escudos / adblock / bloqueo YouTube | `src/shields.rs`, `src/youtube.rs`, `resources/filters.txt` | Gabriel | Gabriel |
-| Memory Saver / paginación a disco / config | `src/browser.rs`, `src/config.rs`, `src/state.rs` | Gabriel | Gabriel |
+| Memory Saver / paginación a disco / config | `src/browser.rs`, `src/config.rs`, `src/state.rs`, `src/memory.rs`, `src/page_state.rs` | Gabriel | Gabriel |
+| Descargas nativas (carpeta, nombres, página, botón `↓ N`) | `src/downloads.rs`, `src/client.rs` (handlers de descarga/permiso), `src/native_ui.rs`, `src/palette.rs` | Gabriel | Gabriel |
 | Historial / marcadores / sesión persistente | `src/history.rs`, `src/bookmarks.rs`, `src/config.rs` (sesión), `src/browser.rs` (guardar/restaurar) | Gabriel | Gabriel |
 | Build Windows (MSVC + CMake + Ninja) | `scripts/build.cmd` | Gabriel | Gabriel |
 | Build Linux, VA-API, medición CPU/GPU en Linux | `scripts/build.sh`, flags Linux en `src/app.rs` | **Yeison** (usuario GitHub pendiente) | Yeison |
 | Funciones por asignar (extensiones, updater, historial/marcadores, ajustes…) | según fase en `docs/MAPA.md` | por definir | Gabriel por ahora |
-| Documentación y roadmap | `docs/MAPA.md`, `README.md`, `CONTRIBUTING.md` | Gabriel (todos proponen con PR) | Gabriel |
+| Documentación y roadmap | `docs/MAPA.md`, `docs/PLAN-EJECUCION.md`, `docs/PLAN-RAMAS.md`, `README.md`, `CONTRIBUTING.md` | Gabriel (todos proponen con PR) | Gabriel |
 
 - **Gabriel** (`@gabrielmolletones19-star`): mantiene `master`, integra PRs y decide prioridades. Trabaja en Windows y Linux con **dos identidades de commit/reporte**:
   - **`gabriel-linux`**: sesión de esta máquina Linux (build, pruebas y mediciones Linux).
@@ -61,9 +62,10 @@ se pregunta primero al dueño del área; si no está disponible, se abre un issu
 5. **Issues** para bugs, ideas y tareas pendientes: usa `docs/MAPA.md` para ver qué falta y abre un
    issue con etiqueta del área (`core`, `ui`, `escudos`, `memory-saver`, `linux`, `docs`, `benchmark`).
    Un bug debe traer: qué pasó, pasos para reproducir, SO, y si es de rendimiento los números.
-6. **Al terminar una tarea**, actualiza `docs/MAPA.md` (estado ✅/🟡/⬜ y mediciones) y el README si
-   cambia el comportamiento o la config. **Definición de terminado**: compila, probado, documentado,
-   medido (si aplica), sin warnings nuevos sin justificar.
+6. **Al terminar una tarea**, actualiza `docs/PLAN-EJECUCION.md` (avances, pendientes y bitácora),
+   `docs/MAPA.md` (estado ✅/🟡/⬜ y mediciones) y el README si cambia el comportamiento o la
+   config. **Definición de terminado**: compila, probado, documentado, medido (si aplica), sin
+   warnings nuevos sin justificar.
 
 ## 4. Si algo falla, ¿a quién le pregunto?
 
@@ -89,15 +91,30 @@ se pregunta primero al dueño del área; si no está disponible, se abre un issu
 - Datos de usuario (`<data_dir>`): `%LOCALAPPDATA%\JupiterRust` en Windows y
   `$XDG_DATA_HOME/JupiterRust` o `~/.local/share/JupiterRust` en Linux/Unix. No usar `/tmp` como
   carpeta principal en Linux.
-- Páginas de pestañas dormidas: `<data_dir>/paging/tab-<id>.page` (formato: título, URL, índice de
-  historial, URLs del historial). No cambiar el formato sin actualizar `config.rs` y avisar.
-- Config de usuario: `<data_dir>/config.txt` (`memory_saver`, `sleep_after_secs`, `show_bookmarks_bar`).
+- Páginas de pestañas dormidas: `<data_dir>/paging.bin` (gzip con registros por pestaña: título,
+  URL, índice del historial, URLs y última línea opcional `#snapshot:<json>` con formularios/scroll;
+  nunca contraseñas/file/hidden). Cabecera interna `JPG1` + `[id u32][len u32][texto]` por registro.
+  Se siguen leyendo los antiguos `paging/tab-<id>.page` (gzip o texto plano). No cambiar sin
+  actualizar `config.rs`/`page_state.rs` y sus pruebas.
+- Config de usuario: `<data_dir>/config.txt` (`memory_saver`, `sleep_after_secs`, `min_free_mb`,
+  `sleep_never`, `show_bookmarks_bar`, `search_engine`, `shields_enabled`, `shields_allowlist`,
+  `cosmetic_filters`, `scriptlets`, `cookie_notices`, `accent`, `page_theme`, `mica`; ver
+  `src/config.rs`).
+- Páginas internas: HTML autocontenido (`data:`) en una pestaña bajo demanda, sin servidor ni red;
+  los enlaces a `https://jupiter.invalid/...` se interceptan en `client.rs` y aplican cambios de
+  config/acciones. El tema común (acento/fondo) vive en `src/page_theme.rs` y `config.txt`.
 - Sesión: `<data_dir>/session.txt` (`active=N` + líneas `tab=<0|1>\t<url>`, 1 = fijada; solo
   `http(s)://` y `file://`). Se autoguarda cada 5 s y al cerrar; se restaura al arrancar.
 - Historial: `<data_dir>/history.txt` (`segundos_unix\turl\ttítulo`, máx. 500 visitas). No cambiar
   el formato sin actualizar `history.rs` y sus pruebas.
 - Marcadores: `<data_dir>/bookmarks.txt` (`segundos_unix\turl\ttítulo`, máx. 1000, sin URLs
   duplicadas; solo http/https). No cambiar el formato sin actualizar `bookmarks.rs` y sus pruebas.
+- Descargas: se guardan automáticamente en `<Downloads del usuario>/<nombre saneado>` (sin rutas,
+  controles, caracteres inválidos ni reservados de Windows) con sufijo ` (1)`, ` (2)`… si el
+  nombre ya existe o está reservado en la sesión; nunca se abre diálogo «Guardar como». El estado
+  vive en memoria para la sesión y se muestra en la página interna `Descargas` y en el botón
+  nativo `↓ N` (tooltip/progreso). `TabDownloadHandler` (fallo CEF #18) y
+  `TabPermissionHandler` para `MULTIPLE_DOWNLOADS` (fallo CEF #19) no deben quitarse.
 
 ## 6. Cómo medir (resumen; detalle en README)
 

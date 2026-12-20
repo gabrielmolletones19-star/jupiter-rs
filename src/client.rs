@@ -49,14 +49,242 @@ wrap_client! {
         fn find_handler(&self) -> Option<FindHandler> {
             Some(TabFindHandler::new(self.tab_id))
         }
+
+        fn download_handler(&self) -> Option<DownloadHandler> {
+            Some(TabDownloadHandler::new())
+        }
+
+        fn permission_handler(&self) -> Option<PermissionHandler> {
+            Some(TabPermissionHandler::new())
+        }
     }
 }
 
-// Menú contextual por defecto de CEF (atrás/adelante, recargar, copiar/pegar, impresión…).
-// Con el modelo por defecto y la visualización por defecto de CEF no hace falta crear vistas.
+// Descargas múltiples: CEF pide permiso al repetir descargas del mismo sitio; como Jupiter
+// guarda automáticamente en la carpeta Descargas, se acepta ese permiso y el resto sigue
+// el comportamiento por defecto.
+wrap_permission_handler! {
+    struct TabPermissionHandler {}
+    impl PermissionHandler {
+        fn on_show_permission_prompt(
+            &self,
+            _browser: Option<&mut Browser>,
+            _prompt_id: u64,
+            _requesting_origin: Option<&CefString>,
+            requested_permissions: u32,
+            callback: Option<&mut PermissionPromptCallback>,
+        ) -> i32 {
+            let multiple_downloads = PermissionRequestTypes::MULTIPLE_DOWNLOADS.get_raw();
+            if requested_permissions & multiple_downloads != 0 {
+                if let Some(callback) = callback {
+                    callback.cont(PermissionRequestResult::ACCEPT);
+                }
+                return 1;
+            }
+            0
+        }
+    }
+}
+
+// Cliente mínimo para la ventana propia de DevTools: CEF Views (estilo Chrome) falla al
+// crear el navegador de DevTools si `ShowDevTools` recibe un cliente nulo.
+wrap_client! {
+    pub struct DevToolsClient {}
+    impl Client {
+        fn life_span_handler(&self) -> Option<LifeSpanHandler> {
+            Some(DevToolsLifeSpanHandler::new())
+        }
+
+        fn keyboard_handler(&self) -> Option<KeyboardHandler> {
+            Some(DevToolsKeyboardHandler::new())
+        }
+    }
+}
+
+// Con el foco en la ventana de DevTools, F12 / Ctrl+Mayús+I la cierran en vez de abrir
+// DevTools sobre DevTools; Ctrl+Mayús+J se consume para no anidar otra ventana.
+wrap_keyboard_handler! {
+    struct DevToolsKeyboardHandler;
+    impl KeyboardHandler {
+        #[cfg(target_os = "windows")]
+        fn on_pre_key_event(
+            &self,
+            browser: Option<&mut Browser>,
+            event: Option<&KeyEvent>,
+            _os_event: Option<&mut cef::sys::MSG>,
+            _is_keyboard_shortcut: Option<&mut i32>,
+        ) -> i32 {
+            handle_devtools_key(browser, event)
+        }
+
+        #[cfg(target_os = "macos")]
+        fn on_pre_key_event(
+            &self,
+            browser: Option<&mut Browser>,
+            event: Option<&KeyEvent>,
+            _os_event: *mut u8,
+            _is_keyboard_shortcut: Option<&mut i32>,
+        ) -> i32 {
+            handle_devtools_key(browser, event)
+        }
+
+        #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+        fn on_pre_key_event(
+            &self,
+            browser: Option<&mut Browser>,
+            event: Option<&KeyEvent>,
+            _os_event: Option<&mut cef::sys::XEvent>,
+            _is_keyboard_shortcut: Option<&mut i32>,
+        ) -> i32 {
+            handle_devtools_key(browser, event)
+        }
+    }
+}
+
+fn handle_devtools_key(browser: Option<&mut Browser>, event: Option<&KeyEvent>) -> i32 {
+    let Some(ev) = event else { return 0 };
+    if ev.type_ == KeyEventType::KEYUP || ev.type_ == KeyEventType::CHAR {
+        return 0;
+    }
+    const MOD_SHIFT: u32 = 2;
+    const MOD_CTRL: u32 = 4;
+    const MOD_ALT: u32 = 8;
+    const VK_I: i32 = 0x49;
+    const VK_J: i32 = 0x4A;
+    const VK_F12: i32 = 0x7B;
+    let ctrl = ev.modifiers & MOD_CTRL != 0;
+    let shift = ev.modifiers & MOD_SHIFT != 0;
+    let alt = ev.modifiers & MOD_ALT != 0;
+    let close = (ev.windows_key_code == VK_F12 && !ctrl && !alt)
+        || (ev.windows_key_code == VK_I && ctrl && shift && !alt);
+    let console = ev.windows_key_code == VK_J && ctrl && shift && !alt;
+    if close {
+        if let Some(browser) = browser {
+            if let Some(host) = browser.host() {
+                host.close_browser(1);
+            }
+        }
+        return 1;
+    }
+    console as i32
+}
+
+wrap_life_span_handler! {
+    struct DevToolsLifeSpanHandler {}
+    impl LifeSpanHandler {
+        fn do_close(&self, _browser: Option<&mut Browser>) -> i32 {
+            1
+        }
+    }
+}
+
+// Descargas: se guardan automáticamente en la carpeta Descargas del usuario con nombre
+// saneado/único (sin diálogo "Guardar como"); el estado se muestra en la página Descargas
+// y en el botón nativo ↓ N.
+wrap_download_handler! {
+    struct TabDownloadHandler {}
+    impl DownloadHandler {
+        fn can_download(
+            &self,
+            _browser: Option<&mut Browser>,
+            _url: Option<&CefString>,
+            _request_method: Option<&CefString>,
+        ) -> i32 {
+            // El wrapper Rust de CEF devuelve false por defecto; sin esto se cancelan
+            // todas las descargas antes de llegar a on_before_download.
+            1
+        }
+
+        fn on_before_download(
+            &self,
+            _browser: Option<&mut Browser>,
+            download_item: Option<&mut DownloadItem>,
+            suggested_name: Option<&CefString>,
+            callback: Option<&mut BeforeDownloadCallback>,
+        ) -> i32 {
+            let (Some(item), Some(callback)) = (download_item, callback) else {
+                return 0;
+            };
+            let id = item.id();
+            let url = CefString::from(&item.url()).to_string();
+            let mut name = suggested_name
+                .map(CefString::to_string)
+                .unwrap_or_default();
+            if name.trim().is_empty() {
+                name = CefString::from(&item.suggested_file_name()).to_string();
+            }
+            let Some(path) = crate::downloads::begin_download(id, &url, &name) else {
+                return 0;
+            };
+            let path_str = path.to_string_lossy().into_owned();
+            let c = CefString::from(path_str.as_str());
+            callback.cont(Some(&c), 0);
+            crate::native_ui::refresh_downloads_indicator();
+            1
+        }
+
+        fn on_download_updated(
+            &self,
+            _browser: Option<&mut Browser>,
+            download_item: Option<&mut DownloadItem>,
+            _callback: Option<&mut DownloadItemCallback>,
+        ) {
+            let Some(item) = download_item else { return };
+            let id = item.id();
+            let url = CefString::from(&item.url()).to_string();
+            let name = CefString::from(&item.suggested_file_name()).to_string();
+            let received = item.received_bytes();
+            let total = item.total_bytes();
+            let percent = item.percent_complete();
+            let complete = item.is_complete() != 0;
+            let canceled = item.is_canceled() != 0;
+            let interrupted = item.is_interrupted() != 0;
+            crate::downloads::update_download(
+                id, &url, &name, received, total, percent, complete, canceled, interrupted,
+            );
+            crate::native_ui::refresh_downloads_indicator();
+        }
+    }
+}
+
+// Menú contextual estándar de CEF (atrás/adelante, recargar, copiar/pegar, impresión…) al
+// que se añade “Inspeccionar elemento” para abrir DevTools en el punto pulsado.
 wrap_context_menu_handler! {
     struct TabContextMenuHandler;
-    impl ContextMenuHandler {}
+    impl ContextMenuHandler {
+        fn on_before_context_menu(
+            &self,
+            _browser: Option<&mut Browser>,
+            _frame: Option<&mut Frame>,
+            _params: Option<&mut ContextMenuParams>,
+            model: Option<&mut MenuModel>,
+        ) {
+            let Some(model) = model else { return };
+            model.add_separator();
+            let label = CefString::from("Inspeccionar elemento");
+            model.add_item(crate::browser::INSPECT_ELEMENT_MENU_ID, Some(&label));
+        }
+
+        fn on_context_menu_command(
+            &self,
+            browser: Option<&mut Browser>,
+            _frame: Option<&mut Frame>,
+            params: Option<&mut ContextMenuParams>,
+            command_id: i32,
+            _event_flags: EventFlags,
+        ) -> i32 {
+            if command_id != crate::browser::INSPECT_ELEMENT_MENU_ID {
+                return 0;
+            }
+            let (x, y) = params
+                .map(|p| (p.xcoord(), p.ycoord()))
+                .unwrap_or((0, 0));
+            if let Some(browser) = browser {
+                crate::browser::show_dev_tools_for(browser, Some((x, y)));
+            }
+            1
+        }
+    }
 }
 
 // Atajos de teclado cuando el foco está dentro de la página (BrowserView).
@@ -187,6 +415,10 @@ wrap_display_handler! {
         ) -> i32 {
             let Some(msg) = message else { return 0 };
             let text = CefString::to_string(msg);
+            if let Some(rest) = text.strip_prefix(crate::page_state::SNAPSHOT_PREFIX) {
+                crate::browser::on_sleep_snapshot(self.tab_id, rest);
+                return 1;
+            }
             if let Some(rest) = text.strip_prefix("__JUPITER_MEDIA__:") {
                 let playing = rest.trim().starts_with('1');
                 crate::browser::update_tab_media(self.tab_id, playing);
@@ -234,8 +466,7 @@ wrap_find_handler! {
     }
 }
 
-fn inject_shields_page(shields: &Arc<Shields>, frame: Option<&mut Frame>) {
-    let Some(frame) = frame else { return };
+fn inject_shields_page(shields: &Arc<Shields>, frame: Option<&mut Frame>) {    let Some(frame) = frame else { return };
     if frame.is_main() == 0 {
         return;
     }
@@ -280,7 +511,17 @@ wrap_load_handler! {
             frame: Option<&mut Frame>,
             _http_status_code: i32,
         ) {
-            inject_shields_page(&self.shields, frame);
+            if let Some(frame) = frame {
+                if frame.is_main() != 0 {
+                    if let Some(snapshot) = crate::browser::take_restore_snapshot(self.tab_id) {
+                        let js = crate::page_state::restore_script(&snapshot);
+                        let code = CefString::from(js.as_str());
+                        let src = CefString::from("jupiter://memory/restore.js");
+                        frame.execute_java_script(Some(&code), Some(&src), 0);
+                    }
+                }
+                inject_shields_page(&self.shields, Some(frame));
+            }
         }
     }
 }
@@ -300,6 +541,23 @@ wrap_life_span_handler! {
             // Devolver 0 aquí haría que CEF avisara al CanClose de la ventana principal
             // para cerrar toda la app; con 1 el cierre sigue y el Browser se destruye.
             1
+        }
+
+        // DevTools en ventana propia: el navegador está envuelto en un CefBrowserView y
+        // CEF intentaría por defecto un popup Views-hosted sin BrowserView (crash en
+        // NotifyBrowserCreated). Con use_default_window=true usa su ventana estándar.
+        fn on_before_dev_tools_popup(
+            &self,
+            _browser: Option<&mut Browser>,
+            _window_info: Option<&mut WindowInfo>,
+            _client: Option<&mut Option<Client>>,
+            _settings: Option<&mut BrowserSettings>,
+            _extra_info: Option<&mut Option<DictionaryValue>>,
+            use_default_window: Option<&mut i32>,
+        ) {
+            if let Some(use_default) = use_default_window {
+                *use_default = 1;
+            }
         }
 
         fn on_before_close(&self, browser: Option<&mut Browser>) {
@@ -362,6 +620,14 @@ wrap_request_handler! {
                         .and_then(|st| st.browser_to_tab.get(&id).copied())
                 });
                 crate::browser::dispatch_palette_action(tab_id, action);
+                return 1;
+            }
+            if crate::newtab::handle_action(&url) {
+                if let Some(frame) = frame {
+                    let next = crate::newtab::page_url();
+                    let c = CefString::from(next.as_str());
+                    frame.load_url(Some(&c));
+                }
                 return 1;
             }
             if crate::settings::handle_action(&url) {

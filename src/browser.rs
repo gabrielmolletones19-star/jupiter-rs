@@ -19,7 +19,7 @@ pub fn init() {
     shields.set_page_filters(cfg.cosmetic_filters, cfg.scriptlets, cfg.cookie_notices);
     shields.start_lists_update();
     // Limpiar páginas de una sesión anterior (las pestañas no se restauran entre arranques).
-    let _ = std::fs::remove_dir_all(config::paging_dir());
+    config::clear_pages();
     crate::state::set_state(AppState::new(shields, cfg));
     start_sleep_ticker();
 
@@ -115,6 +115,9 @@ fn open_sleeping_tab(url: String, keep_awake: bool) -> u32 {
         title_btn: None,
         close_btn: None,
         sleeping: true,
+        sleep_pending: false,
+        sleep_snapshot: None,
+        restore_snapshot: None,
         keep_awake,
         media_playing: false,
         last_active: Instant::now(),
@@ -268,6 +271,9 @@ pub fn open_tab(url: String, activate: bool) -> u32 {
             title_btn: None,
             close_btn: None,
             sleeping: false,
+            sleep_pending: false,
+            sleep_snapshot: None,
+            restore_snapshot: None,
             keep_awake: false,
             media_playing: false,
             last_active: Instant::now(),
@@ -314,7 +320,7 @@ pub fn activate_tab(id: u32) {
         return;
     }
 
-    {
+    let should_focus = {
         let mut st = state().lock().unwrap();
         let Some(idx) = st.tab_index(id) else { return };
 
@@ -325,6 +331,11 @@ pub fn activate_tab(id: u32) {
                     st.tabs[pi].last_active = Instant::now();
                 }
             }
+        }
+        // Si el usuario cambia a una pestaña con sueño pendiente, se cancela (interacción).
+        if st.tabs[idx].sleep_pending {
+            st.tabs[idx].sleep_pending = false;
+            st.tabs[idx].sleep_snapshot = None;
         }
         for (i, tab) in st.tabs.iter().enumerate() {
             if let Some(view) = &tab.view {
@@ -340,32 +351,33 @@ pub fn activate_tab(id: u32) {
         if let Some(window) = &st.window {
             window.set_title(Some(&CefString::from(title.as_str())));
         }
-        if let Some(browser) = st.tabs[idx].browser.clone() {
-            if let Some(host) = browser.host() {
-                host.set_focus(1);
-            }
-        }
+        st.tabs[idx].browser.is_some()
+    };
+    if should_focus {
+        crate::engine::backend().focus(id);
     }
     native_ui::refresh_all();
 }
 
 /// Despierta una pestaña dormida leyendo su página de disco y recreando su navegador.
 fn wake_tab(id: u32) {
-    let (title, url, mut history, hist_idx) = match config::read_page(id) {
-        Some((t, u, h, i)) => (t, u, h, i),
-        None => {
-            let st = state().lock().unwrap();
-            match st.tab_index(id) {
-                Some(i) => (
-                    st.tabs[i].title.clone(),
-                    st.tabs[i].url.clone(),
-                    st.tabs[i].history.clone(),
-                    st.tabs[i].history_idx,
-                ),
-                None => return,
+    let (title, url, mut history, hist_idx, restore_snapshot) =
+        match config::read_page_with_state(id) {
+            Some((t, u, h, i, s)) => (t, u, h, i, s),
+            None => {
+                let st = state().lock().unwrap();
+                match st.tab_index(id) {
+                    Some(i) => (
+                        st.tabs[i].title.clone(),
+                        st.tabs[i].url.clone(),
+                        st.tabs[i].history.clone(),
+                        st.tabs[i].history_idx,
+                        None,
+                    ),
+                    None => return,
+                }
             }
-        }
-    };
+        };
     config::remove_page(id);
     let url = if url.is_empty() {
         "about:blank".to_string()
@@ -384,6 +396,9 @@ fn wake_tab(id: u32) {
         let mut st = state().lock().unwrap();
         if let Some(i) = st.tab_index(id) {
             st.tabs[i].sleeping = false;
+            st.tabs[i].sleep_pending = false;
+            st.tabs[i].sleep_snapshot = None;
+            st.tabs[i].restore_snapshot = restore_snapshot;
             st.tabs[i].url = url.clone();
             if !title.trim().is_empty() {
                 st.tabs[i].title = title;
@@ -400,14 +415,120 @@ fn wake_tab(id: u32) {
     }
 }
 
-/// Duerme una pestaña: escribe su página a disco, destruye su renderer y libera su RAM.
+/// Espera máxima por el snapshot de formularios/scroll antes de dormir igualmente.
+const SNAPSHOT_TIMEOUT_MS: u64 = 450;
+/// Esperas para medir la bajada de PSS tras cerrar el renderer (se queda la mayor).
+const FREED_MEASURE_DELAYS_MS: [u64; 2] = [500, 700];
+
+wrap_task! {
+    struct SleepTimeout {
+        tab_id: u32,
+    }
+    impl Task {
+        fn execute(&self) {
+            finish_pending_sleep(self.tab_id);
+        }
+    }
+}
+
+wrap_task! {
+    struct FreedMemory {
+        delta_mb: u64,
+    }
+    impl Task {
+        fn execute(&self) {
+            let updated = {
+                let mut st = state().lock().unwrap();
+                st.measuring_freed = false;
+                if self.delta_mb > 0 {
+                    st.freed_mb = st.freed_mb.saturating_add(self.delta_mb);
+                    true
+                } else {
+                    false
+                }
+            };
+            if updated {
+                native_ui::refresh_memory_indicator();
+            }
+        }
+    }
+}
+
+/// Duerme una pestaña: primero pide a la página un snapshot de formularios/scroll, escribe
+/// la página al archivo único, destruye su renderer y estima la RAM liberada.
 pub fn sleep_tab(id: u32) {
-    let (view, browser, next) = {
+    let start = {
         let mut st = state().lock().unwrap();
         let Some(idx) = st.tab_index(id) else { return };
-        if st.tabs[idx].view.is_none() {
-            return; // ya dormida
+        if st.tabs[idx].view.is_none() || st.tabs[idx].sleeping || st.tabs[idx].sleep_pending {
+            return; // ya dormida o esperando snapshot
         }
+        st.tabs[idx].sleep_pending = true;
+        st.tabs[idx].sleep_snapshot = None;
+        true
+    };
+    if !start {
+        return;
+    }
+    if request_snapshot(id) {
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(SNAPSHOT_TIMEOUT_MS));
+            let mut task = SleepTimeout::new(id);
+            post_task(ThreadId::UI, Some(&mut task));
+        });
+    } else {
+        finish_sleep(id);
+    }
+}
+
+fn request_snapshot(tab_id: u32) -> bool {
+    let code = crate::page_state::snapshot_script();
+    crate::engine::backend().execute_script(tab_id, &code, "jupiter://memory/snapshot.js")
+}
+
+/// Recibe por consola el snapshot de una pestaña que se está durmiendo y completa el sueño.
+pub fn on_sleep_snapshot(tab_id: u32, snapshot: &str) {
+    let Some(clean) = crate::page_state::sanitize_snapshot(snapshot) else {
+        return;
+    };
+    let pending = {
+        let mut st = state().lock().unwrap();
+        match st.tab_index(tab_id) {
+            Some(i) if st.tabs[i].sleep_pending => {
+                st.tabs[i].sleep_snapshot = Some(clean);
+                true
+            }
+            _ => false,
+        }
+    };
+    if pending {
+        finish_sleep(tab_id);
+    }
+}
+
+fn finish_pending_sleep(id: u32) {
+    let pending = {
+        let st = state().lock().unwrap();
+        st.tab_index(id)
+            .map(|i| st.tabs[i].sleep_pending && st.tabs[i].view.is_some())
+            .unwrap_or(false)
+    };
+    if pending {
+        finish_sleep(id);
+    }
+}
+
+fn finish_sleep(id: u32) {
+    let before_footprint = crate::memory::total_footprint_mb();
+    let before_avail = crate::memory::available_mb();
+    let (view, browser, next, measure) = {
+        let mut st = state().lock().unwrap();
+        let Some(idx) = st.tab_index(id) else { return };
+        if !st.tabs[idx].sleep_pending || st.tabs[idx].view.is_none() {
+            return;
+        }
+        st.tabs[idx].sleep_pending = false;
+        let snapshot = st.tabs[idx].sleep_snapshot.take();
         let page = {
             let tab = &st.tabs[idx];
             (
@@ -417,10 +538,22 @@ pub fn sleep_tab(id: u32) {
                 tab.history_idx,
             )
         };
-        let _ = config::write_page(id, &page.0, &page.1, &page.2, page.3);
+        let _ = config::write_page_with_state(
+            id,
+            &page.0,
+            &page.1,
+            &page.2,
+            page.3,
+            snapshot.as_deref(),
+        );
         st.tabs[idx].sleeping = true;
         st.tabs[idx].loading = false;
         st.tabs[idx].media_playing = false;
+        st.sleeps = st.sleeps.saturating_add(1);
+        let measure = !st.measuring_freed;
+        if measure {
+            st.measuring_freed = true;
+        }
         let was_active = st.active_id == Some(id);
         let mut next = None;
         if was_active {
@@ -435,7 +568,7 @@ pub fn sleep_tab(id: u32) {
             }
         }
         let tab = &mut st.tabs[idx];
-        (tab.view.take(), tab.browser.take(), next)
+        (tab.view.take(), tab.browser.take(), next, measure)
     };
 
     if let Some(view) = view {
@@ -453,6 +586,29 @@ pub fn sleep_tab(id: u32) {
             host.close_browser(1);
         }
         drop(browser);
+    }
+
+    if measure {
+        std::thread::spawn(move || {
+            let sample_delta = || {
+                if let Some(before) = before_footprint {
+                    crate::memory::total_footprint_mb()
+                        .map(|after| before.saturating_sub(after))
+                        .unwrap_or(0)
+                } else if let (Some(a0), Some(a1)) = (before_avail, crate::memory::available_mb()) {
+                    a1.saturating_sub(a0)
+                } else {
+                    0
+                }
+            };
+            let mut best_delta = 0;
+            for delay in FREED_MEASURE_DELAYS_MS {
+                std::thread::sleep(Duration::from_millis(delay));
+                best_delta = best_delta.max(sample_delta());
+            }
+            let mut task = FreedMemory::new(best_delta);
+            post_task(ThreadId::UI, Some(&mut task));
+        });
     }
 
     if let Some(next) = next {
@@ -477,12 +633,13 @@ pub fn sleep_tab(id: u32) {
 /// 2. Por presión de memoria (LRU): si la RAM libre del sistema baja de `min_free_mb`,
 ///    duerme la pestaña elegible menos usada; en el siguiente tick reevalúa si hace falta más.
 pub fn sleep_tick() {
-    let (enabled, timeout, min_free_mb) = {
+    let (enabled, timeout, min_free_mb, sleep_never) = {
         let st = state().lock().unwrap();
         (
             st.config.memory_saver,
             st.config.sleep_after_secs,
             st.config.min_free_mb,
+            st.config.sleep_never.clone(),
         )
     };
     if !enabled {
@@ -498,8 +655,10 @@ pub fn sleep_tick() {
                     t.view.is_some()
                         && !t.keep_awake
                         && !t.media_playing
+                        && !t.sleep_pending
                         && st.active_id != Some(t.id)
                         && t.last_active.elapsed().as_secs() >= timeout
+                        && !config::url_in_domains(&t.url, &sleep_never)
                 })
                 .map(|t| t.id)
                 .collect()
@@ -520,7 +679,9 @@ pub fn sleep_tick() {
                             t.view.is_some()
                                 && !t.keep_awake
                                 && !t.media_playing
+                                && !t.sleep_pending
                                 && st.active_id != Some(t.id)
+                                && !config::url_in_domains(&t.url, &sleep_never)
                         })
                         .map(|t| (t.id, t.last_active.elapsed().as_secs()))
                         .collect()
@@ -652,6 +813,11 @@ pub fn ensure_tab() {
     }
 }
 
+fn active_tab_id() -> Option<u32> {
+    state().lock().unwrap().active_id
+}
+
+/// `Browser` vivo de la pestaña activa (solo para operaciones CEF específicas como DevTools).
 fn active_browser() -> Option<Browser> {
     let st = state().lock().unwrap();
     let tab = st.active_tab()?;
@@ -661,11 +827,8 @@ fn active_browser() -> Option<Browser> {
 }
 
 pub fn navigate_active(url: &str) {
-    if let Some(browser) = active_browser() {
-        if let Some(frame) = browser.main_frame() {
-            let u = CefString::from(url);
-            frame.load_url(Some(&u));
-        }
+    if let Some(id) = active_tab_id() {
+        crate::engine::backend().navigate(id, url);
     }
 }
 
@@ -705,11 +868,11 @@ pub fn active_back() {
             None
         } else {
             tab.history_idx -= 1;
-            Some(tab.history[tab.history_idx].clone())
+            Some((id, tab.history[tab.history_idx].clone()))
         }
     };
-    if let Some(url) = target {
-        navigate_active(&url);
+    if let Some((id, url)) = target {
+        crate::engine::backend().navigate(id, &url);
     } else {
         native_ui::refresh_chrome();
     }
@@ -725,19 +888,19 @@ pub fn active_forward() {
             None
         } else {
             tab.history_idx += 1;
-            Some(tab.history[tab.history_idx].clone())
+            Some((id, tab.history[tab.history_idx].clone()))
         }
     };
-    if let Some(url) = target {
-        navigate_active(&url);
+    if let Some((id, url)) = target {
+        crate::engine::backend().navigate(id, &url);
     } else {
         native_ui::refresh_chrome();
     }
 }
 
 pub fn active_reload() {
-    if let Some(browser) = active_browser() {
-        browser.reload();
+    if let Some(id) = active_tab_id() {
+        crate::engine::backend().reload(id);
     }
 }
 
@@ -759,6 +922,11 @@ pub fn open_bookmarks() {
 /// Abre la página de ajustes en una pestaña nueva (Ctrl+, o engranaje de la barra).
 pub fn open_settings() {
     open_tab(crate::settings::page_url(), true);
+}
+
+/// Abre la página interna de Descargas en una pestaña nueva.
+pub fn open_downloads() {
+    open_tab(crate::downloads::page_url(), true);
 }
 
 /// Abre la paleta de comandos (`Ctrl+K`): página interna con pestañas, acciones, marcadores
@@ -816,6 +984,8 @@ fn run_palette_action(palette_tab: u32, action: crate::palette::Action) {
         Action::Bookmarks => navigate_tab(palette_tab, &crate::bookmarks::page_url()),
         Action::Settings => navigate_tab(palette_tab, &crate::settings::page_url()),
         Action::Shields => navigate_tab(palette_tab, &crate::shields_page::page_url("")),
+        Action::Games => navigate_tab(palette_tab, &crate::games::page_url()),
+        Action::Downloads => navigate_tab(palette_tab, &crate::downloads::page_url()),
         Action::ToggleBookmarksBar => {
             toggle_bookmarks_bar();
             close_palette_tab(palette_tab);
@@ -847,21 +1017,7 @@ fn close_palette_tab(tab_id: u32) {
 
 /// Navega una pestaña concreta por su id (la paleta pasa a ser la página elegida).
 fn navigate_tab(tab_id: u32, url: &str) {
-    let browser = {
-        let st = state().lock().unwrap();
-        st.tab_index(tab_id).and_then(|i| {
-            st.tabs[i]
-                .browser
-                .clone()
-                .or_else(|| st.tabs[i].view.as_ref().and_then(|v| v.browser()))
-        })
-    };
-    if let Some(browser) = browser {
-        if let Some(frame) = browser.main_frame() {
-            let c = CefString::from(url);
-            frame.load_url(Some(&c));
-        }
-    }
+    crate::engine::backend().navigate(tab_id, url);
 }
 
 /// Abre la página interna de Escudos para el sitio de la pestaña activa.
@@ -910,14 +1066,8 @@ pub fn toggle_bookmarks_bar() {
 
 /// Ajusta el zoom de la página activa: `Some(paso)` acerca/aleja, `None` restablece al 100 %.
 pub fn zoom_active(step: Option<f64>) {
-    if let Some(browser) = active_browser() {
-        if let Some(host) = browser.host() {
-            let level = match step {
-                Some(delta) => ((host.zoom_level() + delta).clamp(-3.0, 4.0) * 2.0).round() / 2.0,
-                None => 0.0,
-            };
-            host.set_zoom_level(level);
-        }
+    if let Some(id) = active_tab_id() {
+        crate::engine::backend().zoom(id, step);
     }
 }
 
@@ -953,13 +1103,48 @@ pub fn cycle_tab(forward: bool) {
     }
 }
 
+/// Toma el snapshot de formularios/scroll que debe restaurarse tras cargar la pestaña.
+pub fn take_restore_snapshot(tab_id: u32) -> Option<String> {
+    let mut st = state().lock().unwrap();
+    let i = st.tab_index(tab_id)?;
+    st.tabs[i].restore_snapshot.take()
+}
+
+/// Id propio para “Inspeccionar elemento” en el menú contextual (rango de usuario de CEF).
+pub const INSPECT_ELEMENT_MENU_ID: i32 = 26500;
+
+/// Abre DevTools para un navegador concreto (ventana propia de CEF; `window_info` se ignora
+/// en BrowserView). Si `inspect` trae coordenadas, inspecciona el elemento de ese punto.
+pub fn show_dev_tools_for(browser: &Browser, inspect: Option<(i32, i32)>) {
+    let Some(host) = browser.host() else { return };
+    let settings = BrowserSettings::default();
+    let point = inspect.map(|(x, y)| Point { x, y });
+    let mut client = crate::client::DevToolsClient::new();
+    host.show_dev_tools(None, Some(&mut client), Some(&settings), point.as_ref());
+}
+
+/// Alterna DevTools de la pestaña activa (F12 / Ctrl+Mayús+I).
+pub fn toggle_devtools() {
+    let Some(browser) = active_browser() else { return };
+    let Some(host) = browser.host() else { return };
+    if host.has_dev_tools() != 0 {
+        host.close_dev_tools();
+    } else {
+        show_dev_tools_for(&browser, None);
+    }
+}
+
+/// Abre (o enfoca) DevTools de la pestaña activa (Ctrl+Mayús+J; la consola está en su pestaña).
+pub fn open_devtools() {
+    let Some(browser) = active_browser() else { return };
+    show_dev_tools_for(&browser, None);
+}
+
 /// Devuelve el foco del teclado al contenido de la pestaña activa.
 pub fn focus_active_page() {
     native_ui::close_suggestions();
-    if let Some(browser) = active_browser() {
-        if let Some(host) = browser.host() {
-            host.set_focus(1);
-        }
+    if let Some(id) = active_tab_id() {
+        crate::engine::backend().focus(id);
     }
 }
 
@@ -977,10 +1162,8 @@ pub fn open_find() {
 pub fn find_update(query: &str) {
     let q = query.trim();
     if q.is_empty() {
-        if let Some(browser) = active_browser() {
-            if let Some(host) = browser.host() {
-                host.stop_finding(1);
-            }
+        if let Some(id) = active_tab_id() {
+            crate::engine::backend().stop_find(id);
         }
         {
             let mut st = state().lock().unwrap();
@@ -990,11 +1173,8 @@ pub fn find_update(query: &str) {
         native_ui::refresh_find_label();
         return;
     }
-    if let Some(browser) = active_browser() {
-        if let Some(host) = browser.host() {
-            let text = CefString::from(q);
-            host.find(Some(&text), 1, 0, 0);
-        }
+    if let Some(id) = active_tab_id() {
+        crate::engine::backend().find(id, q, true, false);
     }
 }
 
@@ -1005,11 +1185,8 @@ pub fn find_next(forward: bool) {
     if q.is_empty() {
         return;
     }
-    if let Some(browser) = active_browser() {
-        if let Some(host) = browser.host() {
-            let text = CefString::from(q);
-            host.find(Some(&text), if forward { 1 } else { 0 }, 0, 1);
-        }
+    if let Some(id) = active_tab_id() {
+        crate::engine::backend().find(id, q, forward, true);
     }
 }
 
@@ -1028,10 +1205,8 @@ pub fn on_find_result(tab_id: u32, count: i32, ordinal: i32) {
 
 /// Cierra la barra de búsqueda en página y limpia el resaltado.
 pub fn close_find() {
-    if let Some(browser) = active_browser() {
-        if let Some(host) = browser.host() {
-            host.stop_finding(1);
-        }
+    if let Some(id) = active_tab_id() {
+        crate::engine::backend().stop_find(id);
     }
     {
         let mut st = state().lock().unwrap();

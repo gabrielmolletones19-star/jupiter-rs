@@ -22,9 +22,7 @@ const BG_TAB_HOVER: u32 = 0xFF141822;
 const TEXT_BOOKMARK: u32 = 0xFFD5DAE3;
 const MAX_BAR_BOOKMARKS: usize = 12;
 const TEXT_ACTIVE: u32 = 0xFFF4F6FF;
-const TEXT_TAB_ACTIVE: u32 = 0xFFD6D0FF;
 const TEXT_DIM: u32 = 0xFF8E96AC;
-const TEXT_ON: u32 = 0xFFCFC8FF;
 const TEXT_OFF: u32 = 0xFF6F788C;
 const TEXT_KEEP: u32 = 0xFFFFD28A;
 const TEXT_PLAY: u32 = 0xFF7EE2A8;
@@ -32,7 +30,6 @@ const RGB_ICON: [u8; 3] = [0xD7, 0xDD, 0xEA];
 const RGB_DIM: [u8; 3] = [0x8E, 0x96, 0xAC];
 const RGB_OFF: [u8; 3] = [0x6F, 0x78, 0x8C];
 const RGB_KEEP: [u8; 3] = [0xFF, 0xD2, 0x8A];
-const RGB_ACCENT: [u8; 3] = [0xCF, 0xC8, 0xFF];
 const SUGGEST_ROW_HEIGHT: i32 = 34;
 
 #[derive(Clone, Copy)]
@@ -50,6 +47,7 @@ enum Action {
     CloseTab(u32),
     ActivateTab(u32),
     OpenSettings,
+    OpenDownloads,
     AcceptSuggestion(usize),
     FindPrev,
     FindNext,
@@ -471,12 +469,36 @@ pub fn build(window: &Window) {
         "Dormir ahora esta pestaña: se pagina a disco y libera su RAM (clic en la pestaña para despertarla)",
     )));
 
+    let memory_btn = make_button(
+        Action::OpenSettings,
+        "◌ 0",
+        122,
+        32,
+        TEXT_DIM,
+        BG_SHIELD,
+    );
+    memory_btn.set_tooltip_text(Some(&CefString::from(
+        "Memory Saver: pestañas dormidas y RAM estimada liberada en esta sesión (clic para Ajustes)",
+    )));
+
+    let downloads_btn = make_button(
+        Action::OpenDownloads,
+        "↓ 0",
+        84,
+        32,
+        TEXT_DIM,
+        BG_SHIELD,
+    );
+    downloads_btn.set_tooltip_text(Some(&CefString::from(
+        "Descargas: clic para abrir la página de Descargas",
+    )));
+
     let shields_btn = make_button(
         Action::OpenShields,
         "Escudos · 0",
         126,
         32,
-        TEXT_ON,
+        crate::page_theme::accent_by_id(crate::page_theme::DEFAULT_ACCENT).u32_text,
         BG_SHIELD,
     );
     apply_icon(&shields_btn, Icon::Shield, RGB_ICON);
@@ -503,6 +525,8 @@ pub fn build(window: &Window) {
         View::from(&bookmark_btn),
         View::from(&keep_btn),
         View::from(&sleep_btn),
+        View::from(&memory_btn),
+        View::from(&downloads_btn),
         View::from(&shields_btn),
         View::from(&settings_btn),
     ] {
@@ -621,6 +645,8 @@ pub fn build(window: &Window) {
             reload_btn,
             keep_btn,
             sleep_btn,
+            memory_btn,
+            downloads_btn,
             shields_btn,
             plus_btn,
             settings_btn,
@@ -640,9 +666,24 @@ pub fn build(window: &Window) {
     refresh_all();
 }
 
-/// Fondo de la ventana (se llama desde el delegado de ventana).
+/// Fondo de la ventana (se llama desde el delegado de ventana). Con Mica activado en
+/// Windows 11 se deja transparente para que DWM pinte el fondo del sistema.
 pub fn window_background() -> u32 {
-    BG_WINDOW
+    let mica = cfg!(target_os = "windows")
+        && crate::state::STATE
+            .get()
+            .and_then(|m| m.lock().ok().map(|st| st.config.mica))
+            .unwrap_or(false);
+    if mica { 0x00000000 } else { BG_WINDOW }
+}
+
+/// Reaplica el fondo de ventana y los atributos DWM tras cambiar tema/Mica en Ajustes.
+pub fn apply_window_theme() {
+    let window = state().lock().ok().and_then(|st| st.window.clone());
+    if let Some(window) = window {
+        window.set_background_color(window_background());
+        crate::win_chrome::apply(&window);
+    }
 }
 
 fn on_action(action: Action) {
@@ -668,6 +709,7 @@ fn on_action(action: Action) {
         }
         Action::ActivateTab(id) => crate::browser::activate_tab(id),
         Action::OpenSettings => crate::browser::open_settings(),
+        Action::OpenDownloads => crate::browser::open_downloads(),
         Action::AcceptSuggestion(index) => crate::browser::accept_suggestion(index),
         Action::FindPrev => crate::browser::find_next(false),
         Action::FindNext => crate::browser::find_next(true),
@@ -771,6 +813,7 @@ pub fn has_suggestions() -> bool {
 /// Mueve la selección del autocompletado (`+1` abajo, `-1` arriba) con la lista abierta.
 pub fn suggestion_move(delta: i32) -> bool {
     let mut st = state().lock().unwrap();
+    let accent = crate::page_theme::accent_by_id(&st.config.accent);
     let Some(ui) = st.ui.as_mut() else {
         return false;
     };
@@ -797,7 +840,7 @@ pub fn suggestion_move(delta: i32) -> bool {
     ui.suggestion_index = Some(next);
     for (i, btn) in ui.suggest_buttons.iter().enumerate() {
         let selected = i == next;
-        btn.set_enabled_text_colors(if selected { TEXT_ON } else { TEXT_BOOKMARK });
+        btn.set_enabled_text_colors(if selected { accent.u32_text } else { TEXT_BOOKMARK });
         let view = View::from(btn);
         view.set_background_color(if selected { BG_SELECTED } else { BG_FIELD });
     }
@@ -998,6 +1041,7 @@ pub fn refresh_tabs() {
         return;
     }
     let active_id = st.active_id;
+    let accent = crate::page_theme::accent_by_id(&st.config.accent);
     for tab in st.tabs.iter_mut() {
         let label = tab_label(tab);
         if tab.title_btn.is_none() {
@@ -1043,7 +1087,7 @@ pub fn refresh_tabs() {
             } else if tab.media_playing {
                 ("♪", TEXT_PLAY)
             } else if active {
-                ("●", TEXT_TAB_ACTIVE)
+                ("●", accent.u32_text)
             } else {
                 ("○", TEXT_DIM)
             };
@@ -1106,6 +1150,7 @@ pub fn refresh_tabs() {
 pub fn refresh_chrome() {
     let st = state().lock().unwrap();
     let Some(ui) = st.ui.as_ref() else { return };
+    let accent = crate::page_theme::accent_by_id(&st.config.accent);
     let active = st.active_tab();
     let url = active
         .map(|t| t.url.as_str())
@@ -1142,7 +1187,7 @@ pub fn refresh_chrome() {
     apply_icon(
         &ui.bookmark_btn,
         Icon::Star,
-        if bookmarked { RGB_ACCENT } else { RGB_ICON },
+        if bookmarked { accent.rgb } else { RGB_ICON },
     );
     ui.bookmark_btn
         .set_tooltip_text(Some(&CefString::from(if bookmarked {
@@ -1152,17 +1197,74 @@ pub fn refresh_chrome() {
         })));
 
     let (shields_text, shields_color, shields_rgb, shields_tip) =
-        shields_button_state(&st);
+        shields_button_state(&st, accent);
     ui.shields_btn.set_text(Some(&CefString::from(
         shields_text.as_str(),
     )));
     ui.shields_btn.set_enabled_text_colors(shields_color);
     apply_icon(&ui.shields_btn, Icon::Shield, shields_rgb);
     ui.shields_btn.set_tooltip_text(Some(&CefString::from(shields_tip.as_str())));
+    apply_memory_button(ui, st.sleeps, st.freed_mb);
+    let (total_dl, active_dl) = crate::downloads::summary();
+    apply_downloads_button(ui, total_dl, active_dl);
+}
+
+fn apply_memory_button(ui: &crate::state::NativeUi, sleeps: u32, freed_mb: u64) {
+    let text = crate::memory::indicator_text(sleeps, freed_mb);
+    let color = if sleeps == 0 { TEXT_DIM } else { TEXT_PLAY };
+    let tip = if sleeps == 0 {
+        "Memory Saver: ninguna pestaña dormida todavía en esta sesión (clic para Ajustes)"
+            .to_string()
+    } else {
+        format!(
+            "Memory Saver: {sleeps} pestaña(s) dormida(s) · ~{freed_mb} MB de RAM estimada liberada en esta sesión\n(estimación por PSS de los renderers cerrados; clic para Ajustes)"
+        )
+    };
+    ui.memory_btn
+        .set_text(Some(&CefString::from(text.as_str())));
+    ui.memory_btn.set_enabled_text_colors(color);
+    ui.memory_btn
+        .set_tooltip_text(Some(&CefString::from(tip.as_str())));
+}
+
+fn apply_downloads_button(
+    ui: &crate::state::NativeUi,
+    total: usize,
+    active_percent: Option<i32>,
+) {
+    let text = crate::downloads::indicator_text(total, active_percent);
+    let color = if total == 0 {
+        TEXT_DIM
+    } else if active_percent.is_some() {
+        TEXT_PLAY
+    } else {
+        TEXT_ACTIVE
+    };
+    ui.downloads_btn
+        .set_text(Some(&CefString::from(text.as_str())));
+    ui.downloads_btn.set_enabled_text_colors(color);
+    ui.downloads_btn
+        .set_tooltip_text(Some(&CefString::from(crate::downloads::tooltip_text().as_str())));
+}
+
+/// Actualiza solo el botón de Descargas (llamado desde los callbacks de CEF).
+pub fn refresh_downloads_indicator() {
+    let st = state().lock().unwrap();
+    let Some(ui) = st.ui.as_ref() else { return };
+    let (total, active) = crate::downloads::summary();
+    apply_downloads_button(ui, total, active);
+}
+
+/// Actualiza solo el indicador de RAM liberada (cuando termina la medición tras dormir).
+pub fn refresh_memory_indicator() {
+    let st = state().lock().unwrap();
+    let Some(ui) = st.ui.as_ref() else { return };
+    apply_memory_button(ui, st.sleeps, st.freed_mb);
 }
 
 fn shields_button_state(
     st: &crate::state::AppState,
+    accent: &crate::page_theme::AccentPalette,
 ) -> (String, u32, [u8; 3], String) {
     let enabled = st.shields.enabled();
     let site = st
@@ -1184,7 +1286,7 @@ fn shields_button_state(
     } else if site_allowed {
         (TEXT_KEEP, RGB_KEEP)
     } else {
-        (TEXT_ON, RGB_ICON)
+        (accent.u32_text, accent.rgb)
     };
     let tip = if site.is_empty() {
         format!(
@@ -1210,7 +1312,8 @@ fn shields_button_state(
 pub fn refresh_shields_button() {
     let st = state().lock().unwrap();
     let Some(ui) = st.ui.as_ref() else { return };
-    let (text, color, rgb, tip) = shields_button_state(&st);
+    let accent = crate::page_theme::accent_by_id(&st.config.accent);
+    let (text, color, rgb, tip) = shields_button_state(&st, accent);
     ui.shields_btn
         .set_text(Some(&CefString::from(text.as_str())));
     ui.shields_btn.set_enabled_text_colors(color);
