@@ -81,12 +81,20 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
   vida de pestaña, inyección/DevTools/descargas y backends WebView2/Servo.
 - **Mediciones Linux/Xvfb** y documentación en `docs/BENCHMARK.md`; capturas en
   `docs/capturas/`.
-- **Plan de ramas** en `docs/PLAN-RAMAS.md` y laboratorio Servo creado como rama
-  `experiments/servo-shell`; **S0 completado** (`34d5fd0`, `2026-12-19`, sin merge):
-  shell mínimo winit+Servo 0.9.0, página local/HTTP, teclado/ratón/rueda reales, scripts
-  reproducibles y medición en Xvfb (1 proceso, ~236 MiB PSS / ~216 privada / 3–5 % CPU de
-  1 núcleo; binario ~152,5 MiB; build con `mozjs_sys` precompilado y workarounds locales).
-  Rama sincronizada con `master` en `f22f6f4`; siguiente hito **S1 — Navegación**.
+- **Plan de ramas** en `docs/PLAN-RAMAS.md` y laboratorio Servo en `experiments/servo-shell`
+  (`d3ff659` en origin, sincronizado con `master`, sin merge):
+  - **S0 completado con salvedades** (`34d5fd0`): shell mínimo winit+Servo 0.9.0, página
+    local/HTTP, teclado/ratón/rueda reales, scripts y medición Xvfb (1 proc, ~236 MiB PSS /
+    ~216 privada / 3–5 % CPU de 1 núcleo; binario ~152,5 MiB).
+  - **S1 completado** (`c7d0f06`, `s1/`): 1–3 `WebView` por pestaña compartiendo rendering
+    context, `show/hide/set_focused`, `load/reload/go_back/go_forward`, barra de dirección
+    Ctrl+L (overlay interno `data:`), atajos Ctrl+T/W/Tab/R/Q y Alt+←/→, páginas `data:`,
+    `--multiprocess`; smoke Xvfb 6/6 escenarios y 31/31 checks. Medido: 1 pestaña 236,78 MiB
+    PSS / 47 hilos; 3 pestañas 243,63 MiB (+6,85 MiB) / 49 hilos en 1 proceso; multiproceso
+    3 pestañas 4 procesos / 261,02 MiB PSS. Siguiente hito: **S2 — Núcleo Rust compartido**.
+  - **Toolchain C++ instalado** (`apt`): `clang` 18, `libclang-dev`, `llvm-dev`, `cmake`,
+    `ninja` y cabeceras `-dev`; pendiente repetir build limpio S0/S1 y probar
+    `MOZJS_FROM_SOURCE=1` en copia para retirar workarounds.
 
 ### Pendiente crítico fuera de Linux
 
@@ -100,17 +108,19 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | `master` | estable, `54a274a` | CEF completo + #8–#16; 77 tests |
 | `feat/engine-backend-gabriel-linux` | ✅ PR #15 mergeado | `src/engine.rs` (`EngineBackend` + `CefBackend`), 2 tests nuevos + smoke Xvfb |
 | `feat/engine-events-gabriel-linux` | ✅ PR #16 mergeado | `EngineEvent`/`EngineEventSink`/`CoreEventSink`, callbacks de `client.rs` migrados; 77 tests |
-| `experiments/servo-shell` | S0 ✅ (sin merge) | `34d5fd0` S0 + merge `f22f6f4` con master; shell/mediciones en `s0/`; siguiente S1 |
+| `experiments/servo-shell` | S0 ✅ S1 ✅ (sin merge) | `d3ff659` en origin (sync master `1bc26aa`, S1 `c7d0f06`, S0 `34d5fd0`): navegación multitab + mediciones 1/3 pestañas; siguiente S2 |
 | `experiments/webview2-windows` | ⬜ planificada | PoC WebView2 solo Windows (requiere máquina Windows) |
 | `experiments/egui-shell` | archivada/descartada | spike egui + CEF OSR descartado |
 | `feat/...` #8–#15 | mergeadas | se pueden borrar en remoto cuando se quiera |
 
-> No hay subagentes en curso al cerrar S0 (2026-12-19). La rama `experiments/servo-shell`
-> está en origin en `f22f6f4`; el worktree `/tmp/opencode/wt-servo` conserva el `target/`
-> compilado (~3,7 GiB, útil para reanudar S1 sin reconstruir dependencias). Si `/tmp` se
-> limpia, recrear con `git worktree add` desde la rama remota. **S0 se hizo con salvedades**
-> (sin clang/libclang ni `-dev` del sistema: `mozjs_sys` precompilado y workarounds en
-> `s0/scripts/build.sh`; falta build limpio único y `MOZJS_FROM_SOURCE=1`).
+> No hay subagentes en curso al cerrar S1 (2026-12-19/20). La rama
+> `experiments/servo-shell` está en origin en `d3ff659`; el worktree
+> `/tmp/opencode/wt-servo` conserva los `target/` compilados de S0/S1 (~3,7 GiB, útil para
+> reanudar S2 sin reconstruir dependencias). Si `/tmp` se limpia, recrear con
+> `git worktree add` desde la rama remota. **S0 y S1 se hicieron con salvedades** (sin
+> clang/libclang ni `-dev` en el momento de medir: `mozjs_sys` precompilado/workarounds;
+> **ahora clang 18/libclang-dev/dev ya están instalados por apt**, falta repetir build
+> limpio y `MOZJS_FROM_SOURCE=1`).
 
 ## 4. Backlog por carriles
 
@@ -175,10 +185,10 @@ y aislar APIs de motor que cambian.
 
 ### Carril 2 — Laboratorio Servo (`experiments/servo-shell`, sin merge)
 
-**Estado**: rama `experiments/servo-shell` sincronizada con `master` en `f22f6f4`
-(commit S0 `34d5fd0`, subido, sin merge). README con línea base CEF/hallazgos, `s0/` con
-shell mínimo, scripts y resultados JSON, `s0/REPORT.md`; resumen en
-`docs/BENCHMARK.md` (sección Servo 0.9.0 — S0 experimental).
+**Estado**: rama `experiments/servo-shell` en origin `d3ff659` (sincronizada con `master`
+`1bc26aa`, sin merge). S0 `34d5fd0` y S1 `c7d0f06` completados con salvedades; README con
+línea base CEF/hallazgos, `s0/` y `s1/` con shell, scripts y resultados JSON/REPORT; resumen
+en `docs/BENCHMARK.md` (secciones Servo 0.9.0 — S0 y S1 experimentales).
 
 - [x] **S0 — Entorno y shell mínimo (Linux)** *(completado con salvedades, 2026-12-19)*:
       `servo = "=0.9.0"` con `mozjs_sys` precompilado (sin clang/libclang), shell winit 0.30
@@ -189,12 +199,23 @@ shell mínimo, scripts y resultados JSON, `s0/REPORT.md`; resumen en
       en `exiting` para que `ServoInner::drop` corra). Pendiente para un S0 “limpio” en
       máquina/CI con `clang`/`libclang` y `-dev`: build limpio único y `MOZJS_FROM_SOURCE=1`.
       Comandos y errores literales en `experiments/servo-shell/s0/REPORT.md`.
-- [ ] **S1 — Navegación**: varias pestañas/ventanas, atrás/adelante/recargar, barra de
-      dirección, teclado/scroll, foco; páginas internas `data:` o esquema propio; medir 1 y
-      3 pestañas.
+- [x] **S1 — Navegación** *(2026-12-19/20, completado con salvedades)*: `s1/` crate
+      `servo-s1-shell`; 1–3 `WebView` vivas compartiendo ventana/rendering context
+      (`show/hide/set_focused`), `load/reload/go_back/go_forward` + historial, barra de
+      dirección Ctrl+L (overlay interno `data:` + `<input>`, Enter/Escape por `document.title`),
+      atajos Ctrl+L/T/W/Tab/Shift+Tab/1-9/R/Q y Alt+←/→/F5, páginas `file://`/HTTP/`data:` y
+      `--multiprocess` (`request_create_new` encolado, sin fixture smoke; sin
+      `ProtocolHandler` `jupiter:` aún; sin chrome persistente/pestañas clicables). Smoke
+      Xvfb real: 6/6 escenarios, 31/31 checks, salida 0 sin huérfanos. Medido: 1 p 236,78
+      MiB PSS / 47 hilos; 3 p 243,63 MiB / 49 hilos (+6,85 MiB) en 1 proceso; mp 1 p 241,93
+      MiB / 2 procs y mp 3 p 261,02 MiB / 4 procs (un contenido por pestaña); binario S1
+      ~152,52 MiB. CPU Xvfb ruidosa (0,75–5,98 % de 1 núcleo). Detalle en
+      `experiments/servo-shell/s1/REPORT.md`.
 - [ ] **S2 — Núcleo Rust compartido**: reutilizar `config`, sesión, historial, marcadores,
       Escudos (`adblock-rust`), descargas y `page_state`/Memory Saver mediante
-      `EngineBackend`, sin copiar lógica de CEF.
+      `EngineBackend`, sin copiar lógica de CEF; `ProtocolHandler`/`jupiter:` con
+      `ProtocolRegistry` (páginas internas/paleta), cierre/popups persistentes, chrome mínimo
+      y animación/timers.
 - [ ] **S3 — Matriz de compatibilidad**: 10 webs reales representativas (noticias, docs,
       GitHub, Wikipedia, vídeo, login/formulario, comercio, redes, web app JS, página
       pesada local), formularios/login, cookies/sesión, teclado/scroll; registrar fallos.
@@ -306,9 +327,10 @@ SO/entornos distintos como si fueran el mismo benchmark.
   - [x] Terminar/revisar primer slice de `EngineBackend` y mergearlo a `master` (PR #15,
         `b0a6801`; 75 tests) y eventos neutrales (PR #16, `54a274a`; 77 tests).
   - [x] Terminar S0 de Servo (completado con salvedades, `34d5fd0` / rama `f22f6f4`:
-        shell mínimo + mediciones reales; pendiente build limpio/`MOZJS_FROM_SOURCE=1` en
-        máquina con clang/libclang).
-  - [ ] En cuanto haya Victus: validación Windows de #8–#13.
+        shell mínimo + mediciones reales; pendiente build limpio/`MOZJS_FROM_SOURCE=1`).
+  - [x] Terminar S1 de Servo (completado con salvedades, `c7d0f06` / rama `d3ff659`:
+        navegación multitab + barra de dirección + mediciones 1/3 pestañas; siguiente S2).
+  - [ ] En cuanto haya Victus: validación Windows de #8–#16.
 - **Fase B**:
   - [ ] Completar abstracción de ciclo de vida/eventos y núcleo compartido.
   - [ ] Crear benchmark reproducible en repo para matriz de motores.
@@ -343,7 +365,7 @@ SO/entornos distintos como si fueran el mismo benchmark.
     local/HTTP, entrada/scroll reales y `--multiprocess`; 1 proceso / ~236 MiB PSS / ~216
     privada / 3,2–4,7 % CPU en Xvfb; binario ~152,5 MiB; build con workarounds locales
     (fontconfig shim, `CPATH` libz-sys) y sin build limpio único. Detalle en `s0/REPORT.md`.
-    Siguiente hito: **S1 — Navegación**. No quedan subagentes en curso.
+    Siguiente hito: **S1 — Navegación** (ya hecho abajo).
 - Documentada la medición S0 en `docs/BENCHMARK.md` (sección experimental con salvedades:
   no comparable 1:1 con CEF; sin medios/WebGL, llvmpipe, una sola vista). Rama
   `experiments/servo-shell` subida a origin (`f22f6f4`), worktree `/tmp/opencode/wt-servo`
@@ -357,15 +379,31 @@ SO/entornos distintos como si fueran el mismo benchmark.
   `libclang-dev`, `llvm-dev`, `cmake`, `ninja` y cabeceras `-dev` de fontconfig, freetype,
   X11/XCB, GL/EGL, XKB, Wayland, SQLite y zlib. Pendiente probar build limpio S0 y
   `MOZJS_FROM_SOURCE=1` cuando no esté ocupado el target de S1.
-- Lanzado subagente **Servo S1 — Navegación** (`/tmp/opencode/wt-servo`, rama
-  `experiments/servo-shell`, modelo `opencode-go/deepseek-v4.1-flash#max`): pestañas/ventanas,
-  atrás/adelante/recargar, barra de dirección, páginas locales/HTTP/`data:`, smoke Xvfb y
-  medición 1 vs 3 pestañas. **Estado: en curso.**
+- **Servo S1 — Navegación** (`/tmp/opencode/wt-servo`, rama `experiments/servo-shell`,
+  modelo `opencode-go/deepseek-v4.1-flash#max`): ✅ terminado, revisado, sincronizado con
+  `master` y subido (`c7d0f06` → merge `1bc26aa` → docs `d3ff659`; worktree conservado con
+  targets compilados). `s1/` crate `servo-s1-shell`: 1–3 `WebView` vivas en un rendering
+  context, barra de dirección Ctrl+L (overlay `data:`), atajos de pestañas/navegación,
+  `file://`/HTTP/`data:`, `--multiprocess`; smoke Xvfb 6/6 escenarios y 31/31 checks, 0
+  huérfanos. Medido: 1 p 236,78 MiB PSS / 47 hilos; 3 p 243,63 MiB (+6,85 MiB) / 49 hilos;
+  mp 1 p 2 procs/241,93 MiB, mp 3 p 4 procs/261,02 MiB; binario ~152,52 MiB. Limitaciones:
+  sin chrome persistente/pestañas clicables nativas, `request_create_new` sin fixture smoke,
+  sin `ProtocolHandler`/`jupiter:`, sin animación/timers, sin medios/WebGL. Siguiente: **S2 —
+  Núcleo Rust compartido**.
+- **Toolchain C++ instalado** (`apt`): `clang` 18, `libclang-dev`, `llvm-dev`, `cmake`,
+  `ninja` y cabeceras `-dev` de fontconfig/freetype/X11/XCB/GL/EGL/XKB/Wayland/SQLite/zlib.
+  Pendiente probar build limpio S0/S1 y `MOZJS_FROM_SOURCE=1` en copia separada (no
+  invalidar las mediciones ya registradas).
+- **No hay subagentes en curso.** Próximo bloque: S2 de Servo + ciclo de vida/eventos de
+  pestaña en `EngineBackend`; validación Windows #8–#16 cuando haya Victus.
 
 ### Pendiente inmediato al retomar
 
-- **Servo S1** (rama experimental): esperar/revisar resultado; luego S2–S4.
-- **Siguiente slice `EngineBackend`**: ciclo de vida/eventos de pestaña y
+- **Servo S2** (rama experimental): `EngineBackend` fuera de CEF con backend Servo,
+  reutilizar `config`/sesión/historial/marcadores/Escudos/`page_state`/páginas internas,
+  `ProtocolHandler` `jupiter:`, cierre/popups persistentes, chrome mínimo y animación; más
+  build limpio S0/S1 y `MOZJS_FROM_SOURCE=1` con el toolchain ya instalado.
+- **Siguiente slice `EngineBackend`**: ciclo de vida de pestaña y
   DevTools/descargas/inyecciones (ver carril 1).
 - **Windows/Victus**: validación #8–#16 y luego PoC WebView2 detrás de `EngineBackend`.
 - Mantener este documento/`docs/ESTADO.md` actualizados al cerrar cada bloque.

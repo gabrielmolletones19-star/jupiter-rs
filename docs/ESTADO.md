@@ -76,26 +76,29 @@
 - Detalle vivo en [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md):
   - `feat/engine-backend-gabriel-linux`: ✅ PR #15 (`b0a6801`; 75 tests).
   - `feat/engine-events-gabriel-linux`: ✅ PR #16 (`54a274a`; 77 tests).
-  - `experiments/servo-shell` (`f22f6f4` en origin, **sin merge**): **S0 completado**
-    (`34d5fd0`, 2026-12-19) con salvedades; shell mínimo winit+Servo 0.9.0 en `s0/`,
-    página local/HTTP, teclado/ratón/rueda y medición Xvfb: 1 proceso / ~236 MiB PSS /
-    ~216 MiB privada / 3,2–4,7 % CPU de 1 núcleo, arranque ~0,19 s, binario ~152,5 MiB;
-    build con `mozjs_sys` precompilado y workarounds locales (falta build limpio único y
-    `MOZJS_FROM_SOURCE=1`). Siguiente hito: **S1 — Navegación**.
+  - `experiments/servo-shell` (`d3ff659` en origin, **sin merge**): **S0 y S1 completados
+    con salvedades**. S0 (`34d5fd0`): shell mínimo winit+Servo 0.9.0 y medición Xvfb
+    (1 proc / ~236 MiB PSS / 3,2–4,7 % CPU / ~0,19 s; binario ~152,5 MiB). S1 (`c7d0f06`,
+    `s1/`): 1–3 `WebView` por pestaña compartiendo rendering context, `show/hide`,
+    `load/reload/go_back/go_forward`, barra de dirección Ctrl+L (overlay `data:`), atajos
+    Ctrl+T/W/Tab/R/Q/Alt+←/→ y `--multiprocess`; smoke Xvfb 6/6 escenarios, 31/31 checks,
+    0 huérfanos. Medido: 1 p 236,78 MiB PSS / 47 hilos; 3 p 243,63 MiB (+6,85) / 49 hilos
+    en 1 proceso; mp 3 p = 4 procs / 261,02 MiB. Siguiente hito: **S2 — Núcleo compartido**.
   - `experiments/webview2-windows`: ⬜ planificada (solo Windows, requiere Victus y más
     ciclo de vida en `EngineBackend`).
 - **Servo** sigue activo (v0.9.0 dic-2026); Verso archivado; SpiderMonkey C++; política
   upstream “No AI” (usar como dependencia, no enviar parches de IA).
 - `experiments/egui-shell` (antigua): spike OSR descartado por RAM/CPU en 4K.
 - Ramas `feat/...` de #8–#16 ya mergeadas; se pueden borrar en remoto cuando se quiera.
-- **Toolchain Servo**: instalados vía apt `clang` 18, `libclang-dev`, `llvm-dev` y cabeceras
+- **Toolchain Servo**: `apt` instaló `clang` 18, `libclang-dev`, `llvm-dev` y cabeceras
   `-dev` (fontconfig/freetype/X11/XCB/GL/EGL/XKB/Wayland/SQLite/zlib); pendiente probar
-  build limpio S0 y `MOZJS_FROM_SOURCE=1`.
-- **En curso**: subagente Servo S1 — Navegación en `/tmp/opencode/wt-servo`.
+  build limpio S0/S1 y `MOZJS_FROM_SOURCE=1`.
 
 ## Siguiente bloque propuesto
-1. **Revisar Servo S1** cuando termine el subagente y actualizar la bitácora; después S2–S4
-   y, con `clang` ya instalado, probar build limpio de S0/`MOZJS_FROM_SOURCE=1`.
+1. **Servo S2** en `experiments/servo-shell` (núcleo compartido con `EngineBackend`/backend
+   Servo, `ProtocolHandler` `jupiter:`, sesión/historial/marcadores/Escudos, chrome mínimo y
+   animación) sin tocar `master`; antes, probar build limpio S0/S1 y `MOZJS_FROM_SOURCE=1`
+   con `clang` ya instalado.
 2. **Validar en Windows/Victus** (`gabriel-windows`): `scripts\build.cmd test --release` sobre
    `master`, Mica en Win11, audio real, teclado DevTools/inspección, indicador de RAM de MSv3,
    descargas (`%USERPROFILE%\Downloads`, nombre único y permisos de descargas múltiples) y
