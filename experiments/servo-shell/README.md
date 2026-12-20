@@ -1,9 +1,10 @@
 # Laboratorio Servo (`experiments/servo-shell`)
 
 > Rama experimental, **no se mergea a `master`**. Plan general: [`docs/PLAN-RAMAS.md`](../../docs/PLAN-RAMAS.md).
-> Estado: **2026-12-19/20 — S0 y S1 completados con salvedades** (shell mínimo en
-> [`s0/`](s0/REPORT.md) y navegación multitab en [`s1/`](s1/REPORT.md); mediciones reales en
-> Xvfb; sin integración con la UI de `master` todavía).
+> Estado: **2026-12-20 — S0 y S1 completados con salvedades; build limpio validado**
+> (shell mínimo en [`s0/`](s0/REPORT.md) y navegación multitab en [`s1/`](s1/REPORT.md);
+> mediciones reales en Xvfb; sin integración con la UI de `master` todavía; build limpio y
+> prueba `MOZJS_FROM_SOURCE=1` en [`clean-build/REPORT.md`](clean-build/REPORT.md)).
 
 ## Objetivo
 
@@ -67,7 +68,9 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
   release: **159 934 864 bytes (~152,5 MiB)**, no stripped; incremental ~10 s, no-op ~2 s.
   No se midió un build limpio único desde cero ni se compiló SpiderMonkey desde fuente
   (faltan `clang`/`libclang` y `sudo` sin contraseña); los tiempos reales de los intentos
-  están en `s0/REPORT.md`.
+  están en `s0/REPORT.md`. **Actualización 2026-12-20:** build limpio sí validado en
+  [`clean-build/REPORT.md`](clean-build/REPORT.md) (25:13.36 con clang 18 y sin workarounds;
+  `MOZJS_FROM_SOURCE=1` sigue bloqueado por exigir clang ≥ 19).
 - **Primera medición (Xvfb aislado 1280×800, llvmpipe, ventana 1024×768, fixture estática):**
   `file://` y `http://127.0.0.1` cargan en ~0,18–0,20 s (`Load Complete`), **1 proceso / 47
   hilos, ~236 MiB PSS, ~216 MiB privada** (RSS sumado ~264 MiB), CPU en reposo **3,2–4,7 % de
@@ -125,22 +128,45 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
   `a16cbfe1…e68735`, reutilizando la caché de `s0/target`; incidencia real: `CARGO_TARGET_DIR`
   con `..` invalidó fingerprints de S0 y recompiló deps (2 timeouts de 300 s; build completo
   posterior 11:19.47, 0 warnings; incremental de raíz ~10 s, no-op 0,59 s). Espacio de build
-  resumido en `s1/results/build.json`; pendiente build limpio único/mozjs desde fuente (mismos
-  bloqueos que S0).
+  resumido en `s1/results/build.json`; build limpio único/mozjs desde fuente pendientes en
+  ese momento: build limpio medido después en [`clean-build/REPORT.md`](clean-build/REPORT.md),
+  SpiderMonkey desde fuente bloqueado por clang 18 < 19.
 - Detalle completo, comandos y salidas reales: [`s1/REPORT.md`](s1/REPORT.md); resumen
   numérico en [`docs/BENCHMARK.md`](../../docs/BENCHMARK.md#servo-090-embebido--s1-navegación-linuxxvfb-2026-12-1920-experimental).
+
+## Hallazgos build limpio (2026-12-20)
+
+- **Build limpio normal de S0: viable y medido desde `target/` vacío** con el toolchain C++
+  del sistema (`CC=clang`/`CXX=clang++` 18.1.3, `LIBCLANG_PATH=/usr/lib/llvm-18/lib`,
+  `CARGO_BUILD_JOBS=2`, `cargo build --release --locked` directo, sin shim de fontconfig ni
+  `CPATH` de libz-sys ni `RUST_FONTCONFIG_DLOPEN`): **25:13.36** de pared, `target/` 2,93 GiB,
+  binario `servo-s0-shell` de **159 773 272 bytes (152,37 MiB)** sha256 `bd649d5e…077757`,
+  smoke `local` en Xvfb aislado OK (código 0, 0 huérfanos, `input=hola`/`clicks=1`/`scroll=760`,
+  1 proceso/47 hilos). Único ajuste: `PKG_CONFIG=/usr/bin/pkg-config`, porque el wrapper de
+  `pkg-config` de mamba en `PATH` no busca `/usr/lib/x86_64-linux-gnu/pkgconfig` y
+  `yeslogic-fontconfig-sys` no encuentra `fontconfig.pc`; no es un shim.
+- **`MOZJS_FROM_SOURCE=1`: bloqueado por versión de clang.** SpiderMonkey 153 exige
+  clang/llvm ≥ 19.0; con clang 18.1.3 falla en 4,18 s (`rc=101`) con
+  `ERROR: Only clang/llvm 19.0 or newer is supported (found version 18.1.3).` y el panic de
+  `mozjs_sys/build.rs:289`; no se compiló SpiderMonkey. En apt hay candidato `clang-19` /
+  `llvm-19-dev` / `libclang-19-dev` 19.1.1 sin instalar (`sudo` pide contraseña). Se sigue
+  usando el archivo estático precompilado oficial de `mozjs_sys` (19 042 151 bytes).
+- Scripts y evidencia: [`clean-build/scripts/build-clean.sh`](clean-build/scripts/build-clean.sh)
+  (cargo bajo `env -i`), [`clean-build/scripts/smoke.py`](clean-build/scripts/smoke.py) (reutiliza
+  `s0/scripts/smoke.py` sin tocarlo), [`clean-build/results/build.json`](clean-build/results/build.json),
+  [`clean-build/REPORT.md`](clean-build/REPORT.md).
 
 ## Hitos
 
 - [x] **S0 — Entorno y shell mínimo (Linux)** — *2026-12-19, completado con salvedades*
   - Compilar Servo 0.9.x embebido y documentar build/versión: hecho con `servo = "=0.9.0"` y
-    el archivo estático precompilado oficial de `mozjs_sys` (SpiderMonkey desde fuente no
-    ejercitado en este portátil sin clang/libclang).
+    el archivo estático precompilado oficial de `mozjs_sys` (SpiderMonkey desde fuente
+    bloqueado: clang 18 < 19 requerido por SpiderMonkey 153).
   - Abrir ventana con página local y HTTP (`127.0.0.1`), título/scroll/entrada básica: hecho
     y verificado con `xdotool` real en Xvfb aislado y con `--self-test` de la API.
-  - Medir tiempo de build (intentos reales; falta build limpio único), tamaño binario,
-    arranque, procesos, PSS/privada y CPU en reposo: hecho en `s0/REPORT.md` y
-    `docs/BENCHMARK.md`.
+  - Medir tiempo de build (intentos reales en `s0/REPORT.md`; build limpio posterior en
+    `clean-build/REPORT.md`), tamaño binario, arranque, procesos, PSS/privada y CPU en
+    reposo: hecho en `s0/REPORT.md` y `docs/BENCHMARK.md`.
   - Salida: `s0/Cargo.toml`, `s0/Cargo.lock`, `s0/src/main.rs`, `s0/pages/s0-fixture.html`,
     `s0/scripts/{check-env,build}.sh`, `s0/scripts/{measure,smoke}.py`, `s0/results/*.json`
     y `s0/REPORT.md`.
@@ -157,6 +183,15 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
     `docs/BENCHMARK.md`.
   - Salida: `s1/Cargo.toml`, `s1/Cargo.lock`, `s1/src/main.rs`, `s1/pages/s1-page-{a,b}.html`,
     `s1/scripts/{build.sh,measure.py,smoke.py}`, `s1/results/*.json` y `s1/REPORT.md`.
+- [x] **Validación de build limpio C++ (Linux)** — *2026-12-20*
+  - Sin workarounds de fontconfig/libz-sys: build limpio real desde target vacío 25:13.36,
+    2,93 GiB de `target/`, binario 152,37 MiB, smoke local OK sin huérfanos. Único ajuste:
+    `PKG_CONFIG=/usr/bin/pkg-config` (wrapper de mamba no ve los `.pc` del sistema).
+  - `MOZJS_FROM_SOURCE=1` falló en 4,18 s porque SpiderMonkey 153 exige clang ≥ 19 y hay
+    18.1.3; `clang-19`/`libclang-19-dev`/`llvm-19-dev` disponibles en apt pero sin instalar
+    (`sudo` pide contraseña).
+  - Salida: `clean-build/scripts/{build-clean.sh,smoke.py}`, `clean-build/results/*.json` y
+    `clean-build/REPORT.md`.
 - [ ] **S2 — Núcleo Rust compartido**
   - Interfaz de motor (`EngineBackend`) fuera de CEF y backend Servo.
   - Reutilizar `config`, `session`, `history`, `bookmarks`, `shields` (`adblock-rust`),
@@ -184,13 +219,15 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
   YouTube, DevTools/CDP limitado, accesibilidad/IME, sandbox multiproceso.
 - Extensiones Chrome siguen siendo imposibles (igual que en CEF 158).
 - Cambios de API mensuales de Servo → fijar versión y mantener el backend aislado.
-- En el ThinkPad X270 de laboratorio faltaban `-dev` del sistema y `clang`/`libclang`: el build
-  de S0/S1 depende de los workarounds de `scripts/build.sh` y del `mozjs_sys` precompilado.
-  **Actualización 2026-12-19/20:** ya se instalaron con `apt` `clang` 18, `libclang-dev`,
+- **Actualización 2026-12-19/20:** se instalaron con `apt` `clang` 18, `libclang-dev`,
   `llvm-dev`, `cmake`, `ninja` y cabeceras `-dev` (fontconfig/freetype/X11/XCB/GL/EGL/XKB/
-  Wayland/SQLite/zlib); falta reejecutar en limpio S0/S1 y probar `MOZJS_FROM_SOURCE=1` para
-  retirar los workarounds. En S1, `CARGO_TARGET_DIR` debe ser una ruta canónica (sin `..`)
-  para no invalidar la caché de S0.
+  Wayland/SQLite/zlib). **Actualización 2026-12-20:** con ello el build limpio de S0 ya no
+  necesita shim de fontconfig ni `CPATH` de libz-sys; solo hay que usar
+  `PKG_CONFIG=/usr/bin/pkg-config` (el `pkg-config` de mamba no ve el `.pc` del sistema).
+  `MOZJS_FROM_SOURCE=1` exige `clang` ≥ 19 y falla con el 18.1.3 instalado; `clang-19`/
+  `libclang-19-dev`/`llvm-19-dev` están en apt pero falta `sudo` para instalarlos. En S1 y
+  clean-build, `CARGO_TARGET_DIR` debe ser una ruta canónica (sin `..`) para no invalidar la
+  caché.
 - No se compila/probará en Windows hasta que Linux S0–S3 estén estables.
 
 ## Bitácora
@@ -226,3 +263,13 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
   ni el `mozjs_sys` precompilado. Pendiente: build limpio único de S0/S1 y
   `MOZJS_FROM_SOURCE=1` en una rama/copia de laboratorio (no invalidar las mediciones S0/S1
   ya registradas).
+- **2026-12-20 — build limpio validado:** en la rama
+  `experiments/servo-clean-build-gabriel-linux`, `clean-build/` compiló S0 desde `target/`
+  vacío con `env -i`, clang/clang++ 18.1.3 y `PKG_CONFIG=/usr/bin/pkg-config` (el wrapper de
+  pkg-config de mamba no ve `/usr/lib/x86_64-linux-gnu/pkgconfig`): **25:13.36** pared,
+  `target/` 2,93 GiB, binario 159 773 272 bytes (152,37 MiB), smoke local OK (código 0, 0
+  huérfanos). `MOZJS_FROM_SOURCE=1` falló en 4,18 s por exigir SpiderMonkey 153 clang ≥ 19
+  (`found version 18.1.3`); `clang-19`/`libclang-19-dev`/`llvm-19-dev` disponibles en apt
+  pero no instalados por falta de `sudo`. Detalle en
+  [`clean-build/REPORT.md`](clean-build/REPORT.md). Siguiente: S2 (`EngineBackend`/núcleo
+  compartido) o reintentar SpiderMonkey desde fuente tras instalar clang 19.

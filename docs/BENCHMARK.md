@@ -102,6 +102,33 @@ estáticas simples, chrome propio mínimo y CEF no se re-midió en esta sesión.
 release S1: 159 929 872 bytes (152,52 MiB), no stripped; build con workarounds de S0
 (ver incidencia de `CARGO_TARGET_DIR` canónico en `s1/REPORT.md`).
 
+## Servo 0.9.0 — build limpio C++ y SpiderMonkey (Linux, 2026-12-20, experimental)
+
+Rama `experiments/servo-clean-build-gabriel-linux`. Con el toolchain C++ del sistema ya
+instalado por `apt` (`clang`/`clang++` 18.1.3, `libclang-dev`, `llvm-dev`, `cmake`, `ninja`
+y cabeceras `-dev` de fontconfig/freetype/X11/XCB/GL/EGL/XKB/Wayland/SQLite/zlib) se
+recompiló S0 desde un `target/` vacío con `env -i`, `CC=clang`, `CXX=clang++`,
+`CARGO_BUILD_JOBS=2` y `cargo build --release --locked`, **sin** shim de fontconfig ni
+`CPATH` de libz-sys. Único ajuste: `PKG_CONFIG=/usr/bin/pkg-config` (el wrapper de
+`pkg-config` de mamba no ve `/usr/lib/x86_64-linux-gnu/pkgconfig`). Detalle, comandos,
+logs y sonda aislada en
+[`experiments/servo-shell/clean-build/REPORT.md`](../experiments/servo-shell/clean-build/REPORT.md).
+
+| Medición real | Resultado |
+|---|---:|
+| Build limpio S0 (target vacío, 2 jobs, clang 18.1.3) | **25:13.36** pared (user 2876,51 s, 198 % CPU, RSS máx 3 858 624 kB) |
+| `target/` tras el build | 3 144 355 836 bytes (2,93 GiB) |
+| Binario `servo-s0-shell` (no stripped) | **159 773 272 bytes (152,37 MiB)** sha256 `bd649d5e…077757` |
+| Smoke `local` en Xvfb aislado (binario limpio) | OK, salida 0, 0 huérfanos, `input=hola`/`clicks=1`/`scroll=760`, 1 proceso/47 hilos |
+| `MOZJS_FROM_SOURCE=1` | **bloqueado en 4,18 s**: SpiderMonkey 153 exige clang ≥ 19.0 (`found version 18.1.3`) |
+| `mozjs_sys` usado en el build limpio | archivo precompilado oficial (19 042 151 bytes) |
+
+`MOZJS_FROM_SOURCE=1` falla en `mozjs_sys/build.rs:289` tras el configure de SpiderMonkey:
+`ERROR: Only clang/llvm 19.0 or newer is supported (found version 18.1.3).` Hay candidato
+apt `clang-19`/`libclang-19-dev`/`llvm-19-dev` 19.1.1, pero no está instalado (`sudo` pide
+contraseña). El smoke del binario limpio mide 230,65 MiB PSS / 218,27 privada / 47 hilos en
+esa ejecución (1 proceso, Xvfb ruidoso; no sustituye las mediciones canónicas S0/S1).
+
 ## ¿Decodifica por hardware?
 
 **No en este equipo, y no es sólo un flag:**
