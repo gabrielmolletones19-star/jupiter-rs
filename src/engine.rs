@@ -1,14 +1,15 @@
-//! Capa de motor agnóstica (`EngineBackend`) y backend CEF actual.
+//! Capa de motor agnóstica (`EngineBackend`), eventos neutrales y backend CEF actual.
 //!
 //! La interfaz no expone tipos de CEF: las operaciones se identifican por el id de pestaña
-//! (`u32`) y datos Rust (`&str`, `bool`, `Option<f64>`). El núcleo conserva su propia
-//! lógica de pestañas, historial, Memory Saver, sesión y atajos; el backend solo ejecuta
-//! acciones sobre el renderer/navegador correspondiente a cada pestaña.
+//! (`u32`) y datos Rust (`&str`, `bool`, `Option<f64>`), y los callbacks del motor llegan
+//! como `EngineEvent` con datos Rust. El núcleo conserva su propia lógica de pestañas,
+//! historial, Memory Saver, sesión y atajos; el backend solo ejecuta acciones sobre el
+//! renderer/navegador correspondiente a cada pestaña.
 //!
-//! Regla para evitar deadlocks: nunca llamar a un método del backend con el Mutex de
-//! `state()` bloqueado, porque `CefBackend` vuelve a consultar `AppState` para localizar el
-//! `Browser` de la pestaña. Los call sites copian el id/datos bajo el Mutex, lo sueltan y
-//! después invocan al backend.
+//! Regla para evitar deadlocks: nunca llamar a un método del backend ni despachar un evento
+//! con el Mutex de `state()` bloqueado, porque `CefBackend` y el manejador de eventos
+//! vuelven a consultar `AppState`. Los call sites copian el id/datos bajo el Mutex, lo
+//! sueltan y después invocan al backend o a `dispatch_event`.
 
 use cef::*;
 
@@ -198,6 +199,167 @@ impl EngineBackend for CefBackend {
     }
 }
 
+// ---------------------------------------------------------------------------
+// Eventos neutrales del motor -> núcleo Rust
+// ---------------------------------------------------------------------------
+
+/// Callback neutral emitido por el motor web. Solo contiene ids y datos Rust (sin tipos CEF);
+/// el núcleo decide qué hacer con historial, Memory Saver, favicons, UI o búsqueda.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum EngineEvent {
+    /// Cambió el título del documento de la pestaña.
+    TitleChanged { tab_id: u32, title: String },
+    /// Cambió la URL de la pestaña; solo se aplica si procede del frame principal.
+    UrlChanged {
+        tab_id: u32,
+        url: String,
+        main_frame: bool,
+    },
+    /// Cambió el estado de carga de la pestaña.
+    LoadingChanged { tab_id: u32, loading: bool },
+    /// El motor propone nuevas URLs de favicon para la pestaña.
+    FaviconUrlsChanged { tab_id: u32, urls: Vec<String> },
+    /// Resultado actualizado de la búsqueda en página.
+    FindResult {
+        tab_id: u32,
+        count: i32,
+        ordinal: i32,
+    },
+    /// Snapshot de formularios/scroll capturado antes de dormir la pestaña (Memory Saver).
+    SleepSnapshot { tab_id: u32, snapshot: String },
+    /// La página empezó o dejó de reproducir audio/vídeo (evita dormirla).
+    MediaPlayingChanged { tab_id: u32, playing: bool },
+    /// Sondeo cosmético genérico de Escudos: clases/ids visibles y URL del frame principal.
+    CosmeticProbe {
+        tab_id: u32,
+        page_url: String,
+        classes: String,
+        ids: String,
+    },
+    /// El motor pidió abrir una URL en una pestaña nueva (p. ej. un popup).
+    NewTabRequested { url: String, activate: bool },
+}
+
+/// Destino de los eventos neutrales. En producción es el núcleo (`CoreEventSink`); en tests
+/// se inyecta un colector falso para comprobar el despacho sin inicializar CEF.
+pub trait EngineEventSink {
+    fn on_event(&self, event: EngineEvent);
+}
+
+/// Núcleo Rust que traduce cada `EngineEvent` a la lógica existente de `browser.rs`.
+struct CoreEventSink;
+
+static CORE_EVENT_SINK: CoreEventSink = CoreEventSink;
+
+impl EngineEventSink for CoreEventSink {
+    fn on_event(&self, event: EngineEvent) {
+        match event {
+            EngineEvent::TitleChanged { tab_id, title } => {
+                crate::browser::update_tab_title(tab_id, title);
+            }
+            EngineEvent::UrlChanged {
+                tab_id,
+                url,
+                main_frame,
+            } => {
+                if main_frame {
+                    crate::browser::update_tab_url(tab_id, url);
+                }
+            }
+            EngineEvent::LoadingChanged { tab_id, loading } => {
+                crate::browser::set_tab_loading(tab_id, loading);
+            }
+            EngineEvent::FaviconUrlsChanged { tab_id, urls } => {
+                crate::browser::request_tab_favicon(tab_id, urls);
+            }
+            EngineEvent::FindResult {
+                tab_id,
+                count,
+                ordinal,
+            } => {
+                crate::browser::on_find_result(tab_id, count, ordinal);
+            }
+            EngineEvent::SleepSnapshot { tab_id, snapshot } => {
+                crate::browser::on_sleep_snapshot(tab_id, &snapshot);
+            }
+            EngineEvent::MediaPlayingChanged { tab_id, playing } => {
+                crate::browser::update_tab_media(tab_id, playing);
+            }
+            EngineEvent::CosmeticProbe {
+                tab_id,
+                page_url,
+                classes,
+                ids,
+            } => apply_generic_cosmetic_probe(tab_id, &page_url, &classes, &ids),
+            EngineEvent::NewTabRequested { url, activate } => {
+                let u = url.trim();
+                if !u.is_empty() && u != "about:blank" {
+                    crate::browser::open_tab(crate::state::normalize_input(u), activate);
+                }
+            }
+        }
+    }
+}
+
+/// Envía un evento neutral al núcleo. No debe llamarse con el Mutex de `state()` bloqueado.
+pub fn dispatch_event(event: EngineEvent) {
+    dispatch_to(&CORE_EVENT_SINK, event);
+}
+
+fn dispatch_to<S: EngineEventSink + ?Sized>(sink: &S, event: EngineEvent) {
+    sink.on_event(event);
+}
+
+/// Aplica cosméticos genéricos de Escudos usando el disco de shields del estado y el backend
+/// activo, sin retener el Mutex de `state()` mientras se calcula CSS o se ejecuta JS.
+fn apply_generic_cosmetic_probe(tab_id: u32, page_url: &str, classes: &str, ids: &str) {
+    let shields = {
+        let Ok(st) = state().lock() else { return };
+        st.shields.clone()
+    };
+    let css = shields.generic_hide_css(page_url, classes, ids);
+    if css.is_empty() {
+        return;
+    }
+    let js = crate::shields::build_apply_css_js("jup-shields-generic", &css);
+    backend().execute_script(tab_id, &js, "jupiter://shields/generic.js");
+}
+
+/// Señal extraída de un mensaje de consola inyectado por los scripts de Jupiter.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ConsoleSignal {
+    /// Snapshot de formularios/scroll para Memory Saver (`SNAPSHOT_PREFIX`).
+    SleepSnapshot(String),
+    /// Estado de reproducción de audio/vídeo para Memory Saver.
+    MediaPlaying(bool),
+    /// Sondeo de clases/ids para cosméticos genéricos de Escudos.
+    CosmeticProbe { classes: String, ids: String },
+    /// Prefijo cosmético sin pares `clases|ids` válidos: se consume sin efecto.
+    CosmeticNoop,
+    /// Mensaje de consola normal (no pertenece al canal ligero de Jupiter).
+    Other,
+}
+
+/// Clasifica el texto de un mensaje de consola en una señal neutral; función pura y testeable.
+pub fn classify_console_message(text: &str) -> ConsoleSignal {
+    if let Some(rest) = text.strip_prefix(crate::page_state::SNAPSHOT_PREFIX) {
+        return ConsoleSignal::SleepSnapshot(rest.to_string());
+    }
+    if let Some(rest) = text.strip_prefix("__JUPITER_MEDIA__:") {
+        return ConsoleSignal::MediaPlaying(rest.trim().starts_with('1'));
+    }
+    if let Some(rest) = text.strip_prefix("__JUPITER_COSMETIC__:") {
+        return match rest.trim().split_once('|') {
+            Some((classes, ids)) => ConsoleSignal::CosmeticProbe {
+                classes: classes.to_string(),
+                ids: ids.to_string(),
+            },
+            None => ConsoleSignal::CosmeticNoop,
+        };
+    }
+    ConsoleSignal::Other
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -321,5 +483,104 @@ mod tests {
         assert_eq!(next_zoom_level(4.0, Some(0.5)), 4.0);
         assert_eq!(next_zoom_level(-3.0, Some(-0.5)), -3.0);
         assert_eq!(next_zoom_level(2.0, None), 0.0);
+    }
+
+    /// Colector falso de eventos neutrales, sin CEF ni estado global.
+    #[derive(Default)]
+    struct RecordingSink {
+        events: RefCell<Vec<EngineEvent>>,
+    }
+
+    impl EngineEventSink for RecordingSink {
+        fn on_event(&self, event: EngineEvent) {
+            self.events.borrow_mut().push(event);
+        }
+    }
+
+    #[test]
+    fn neutral_events_dispatch_to_sink_with_rust_data() {
+        let sink = RecordingSink::default();
+        let events = vec![
+            EngineEvent::TitleChanged {
+                tab_id: 3,
+                title: "Ejemplo".into(),
+            },
+            EngineEvent::UrlChanged {
+                tab_id: 3,
+                url: "https://example.com/".into(),
+                main_frame: true,
+            },
+            EngineEvent::UrlChanged {
+                tab_id: 3,
+                url: "https://frame.example/".into(),
+                main_frame: false,
+            },
+            EngineEvent::LoadingChanged {
+                tab_id: 3,
+                loading: true,
+            },
+            EngineEvent::FaviconUrlsChanged {
+                tab_id: 3,
+                urls: vec!["https://example.com/favicon.ico".into()],
+            },
+            EngineEvent::FindResult {
+                tab_id: 3,
+                count: 4,
+                ordinal: 2,
+            },
+            EngineEvent::SleepSnapshot {
+                tab_id: 3,
+                snapshot: "{\"scrollY\":10}".into(),
+            },
+            EngineEvent::MediaPlayingChanged {
+                tab_id: 3,
+                playing: true,
+            },
+            EngineEvent::CosmeticProbe {
+                tab_id: 3,
+                page_url: "https://example.com/".into(),
+                classes: "ad-1,ad-2".into(),
+                ids: "banner".into(),
+            },
+            EngineEvent::NewTabRequested {
+                url: "https://example.org/".into(),
+                activate: true,
+            },
+        ];
+        for event in events.clone() {
+            dispatch_to(&sink, event);
+        }
+        assert_eq!(sink.events.borrow().as_slice(), events.as_slice());
+    }
+
+    #[test]
+    fn console_messages_classify_into_neutral_signals() {
+        assert_eq!(
+            classify_console_message("__JUPITER_SLEEP_STATE__:{\"scrollY\":42}"),
+            ConsoleSignal::SleepSnapshot("{\"scrollY\":42}".into())
+        );
+        assert_eq!(
+            classify_console_message("__JUPITER_MEDIA__:1"),
+            ConsoleSignal::MediaPlaying(true)
+        );
+        assert_eq!(
+            classify_console_message("__JUPITER_MEDIA__: 0"),
+            ConsoleSignal::MediaPlaying(false)
+        );
+        assert_eq!(
+            classify_console_message("__JUPITER_COSMETIC__:ad-1,ad-2|banner,anuncio"),
+            ConsoleSignal::CosmeticProbe {
+                classes: "ad-1,ad-2".into(),
+                ids: "banner,anuncio".into(),
+            }
+        );
+        assert_eq!(
+            classify_console_message("__JUPITER_COSMETIC__:sin-separador"),
+            ConsoleSignal::CosmeticNoop
+        );
+        assert_eq!(
+            classify_console_message("hola desde la página"),
+            ConsoleSignal::Other
+        );
     }
 }

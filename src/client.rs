@@ -4,10 +4,8 @@
 use cef::*;
 use std::sync::Arc;
 
-use crate::browser::{
-    open_tab, set_tab_loading, tab_browser_closed, tab_browser_created, update_tab_title,
-    update_tab_url,
-};
+use crate::browser::{open_tab, tab_browser_closed, tab_browser_created};
+use crate::engine::{self, ConsoleSignal, EngineEvent};
 use crate::shields::Shields;
 use crate::shortcuts;
 use crate::state::{normalize_input, state};
@@ -23,7 +21,7 @@ wrap_client! {
     }
     impl Client {
         fn display_handler(&self) -> Option<DisplayHandler> {
-            Some(TabDisplayHandler::new(self.tab_id, self.shields.clone()))
+            Some(TabDisplayHandler::new(self.tab_id))
         }
 
         fn load_handler(&self) -> Option<LoadHandler> {
@@ -367,12 +365,14 @@ fn handle_key(event: Option<&KeyEvent>) -> i32 {
 wrap_display_handler! {
     struct TabDisplayHandler {
         tab_id: u32,
-        shields: Arc<Shields>,
     }
     impl DisplayHandler {
         fn on_title_change(&self, _browser: Option<&mut Browser>, title: Option<&CefString>) {
             let title = title.map(CefString::to_string).unwrap_or_default();
-            update_tab_title(self.tab_id, title);
+            engine::dispatch_event(EngineEvent::TitleChanged {
+                tab_id: self.tab_id,
+                title,
+            });
         }
 
         fn on_address_change(
@@ -381,13 +381,16 @@ wrap_display_handler! {
             frame: Option<&mut Frame>,
             url: Option<&CefString>,
         ) {
-            if let Some(f) = frame {
-                if f.is_main() == 0 {
-                    return;
-                }
-            }
+            let main_frame = match frame {
+                Some(f) => f.is_main() != 0,
+                None => true,
+            };
             if let Some(url) = url {
-                update_tab_url(self.tab_id, url.to_string());
+                engine::dispatch_event(EngineEvent::UrlChanged {
+                    tab_id: self.tab_id,
+                    url: url.to_string(),
+                    main_frame,
+                });
             }
         }
 
@@ -400,7 +403,10 @@ wrap_display_handler! {
                 Some(list) => list.clone().into_iter().collect(),
                 None => Vec::new(),
             };
-            crate::browser::request_tab_favicon(self.tab_id, urls);
+            engine::dispatch_event(EngineEvent::FaviconUrlsChanged {
+                tab_id: self.tab_id,
+                urls,
+            });
         }
 
         // Canal ligero JS -> Rust (sin Message Router): el script inyectado avisa por consola
@@ -415,34 +421,38 @@ wrap_display_handler! {
         ) -> i32 {
             let Some(msg) = message else { return 0 };
             let text = CefString::to_string(msg);
-            if let Some(rest) = text.strip_prefix(crate::page_state::SNAPSHOT_PREFIX) {
-                crate::browser::on_sleep_snapshot(self.tab_id, rest);
-                return 1;
-            }
-            if let Some(rest) = text.strip_prefix("__JUPITER_MEDIA__:") {
-                let playing = rest.trim().starts_with('1');
-                crate::browser::update_tab_media(self.tab_id, playing);
-                return 1;
-            }
-            if let Some(rest) = text.strip_prefix("__JUPITER_COSMETIC__:") {
-                if let (Some((classes, ids)), Some(browser)) = (rest.trim().split_once('|'), browser) {
-                    if let Some(frame) = browser.main_frame() {
-                        let url = CefString::from(&frame.url()).to_string();
-                        let css = self.shields.generic_hide_css(&url, classes, ids);
-                        if !css.is_empty() {
-                            let js = crate::shields::build_apply_css_js(
-                                "jup-shields-generic",
-                                &css,
-                            );
-                            let code = CefString::from(js.as_str());
-                            let src = CefString::from("jupiter://shields/generic.js");
-                            frame.execute_java_script(Some(&code), Some(&src), 0);
+            match engine::classify_console_message(&text) {
+                ConsoleSignal::SleepSnapshot(snapshot) => {
+                    engine::dispatch_event(EngineEvent::SleepSnapshot {
+                        tab_id: self.tab_id,
+                        snapshot,
+                    });
+                    1
+                }
+                ConsoleSignal::MediaPlaying(playing) => {
+                    engine::dispatch_event(EngineEvent::MediaPlayingChanged {
+                        tab_id: self.tab_id,
+                        playing,
+                    });
+                    1
+                }
+                ConsoleSignal::CosmeticProbe { classes, ids } => {
+                    if let Some(browser) = browser {
+                        if let Some(frame) = browser.main_frame() {
+                            let page_url = CefString::from(&frame.url()).to_string();
+                            engine::dispatch_event(EngineEvent::CosmeticProbe {
+                                tab_id: self.tab_id,
+                                page_url,
+                                classes,
+                                ids,
+                            });
                         }
                     }
+                    1
                 }
-                return 1;
+                ConsoleSignal::CosmeticNoop => 1,
+                ConsoleSignal::Other => 0,
             }
-            0
         }
     }
 }
@@ -461,7 +471,11 @@ wrap_find_handler! {
             active_match_ordinal: i32,
             _final_update: i32,
         ) {
-            crate::browser::on_find_result(self.tab_id, count, active_match_ordinal);
+            engine::dispatch_event(EngineEvent::FindResult {
+                tab_id: self.tab_id,
+                count,
+                ordinal: active_match_ordinal,
+            });
         }
     }
 }
@@ -491,7 +505,10 @@ wrap_load_handler! {
             _can_go_back: i32,
             _can_go_forward: i32,
         ) {
-            set_tab_loading(self.tab_id, is_loading != 0);
+            engine::dispatch_event(EngineEvent::LoadingChanged {
+                tab_id: self.tab_id,
+                loading: is_loading != 0,
+            });
         }
 
         // Inyección temprana (cosméticos + scriptlets + avisos de cookies) y refuerzo al
@@ -583,10 +600,10 @@ wrap_life_span_handler! {
         ) -> i32 {
             // Prototipo: en vez de ventanas emergentes, abrimos una pestaña nueva.
             if let Some(url) = target_url.map(CefString::to_string) {
-                let u = url.trim();
-                if !u.is_empty() && u != "about:blank" {
-                    open_tab(normalize_input(u), user_gesture != 0);
-                }
+                engine::dispatch_event(EngineEvent::NewTabRequested {
+                    url,
+                    activate: user_gesture != 0,
+                });
             }
             1
         }

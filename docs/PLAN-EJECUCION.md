@@ -9,10 +9,11 @@
 ## 1. Cómo retomar en 60 segundos
 
 - Repo principal: `/home/gabriel/Descargas/mi-navegador/jupiter-rs`.
-- `master` = `b0a6801` (merge del PR #15, **EngineBackend** primer slice) sobre `b2ed957`
-  (PR #14, plan de ejecución) y `6da3137` (PR #13, **Descargas nativas**), limpio y subido.
-  Incluye PRs #8–#15; **75 tests OK** en Linux; release sin warnings.
-  (Bases funcionales de motores previas: widgets/temas/Mica, DevTools, juegos, Memory Saver v3.)
+- `master` = `54a274a` (merge del PR #16, **eventos neutrales de `EngineBackend`**) sobre
+  `d3a2da2` (S0 de Servo documentado), `334ebf3`/`b0a6801` (PR #15, primer slice de
+  `EngineBackend`), el PR #14 (plan de ejecución) y el PR #13 (Descargas nativas); limpio y
+  subido. Incluye PRs #8–#16; **77 tests OK** en Linux; release sin warnings. (Bases
+  funcionales previas: widgets/temas/Mica, DevTools, juegos, Memory Saver v3.)
 - **No tocar** `mi-navegador/`, `Documentos/jupiter`, ventanas reales del escritorio ni
   OpenCode. Pruebas de UI solo en Xvfb aislado (`xdotool`/CDP) o contra Jupiter.
 - Toolchain:
@@ -72,15 +73,20 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 - **Descargas nativas** (PR #13): guardado automático en `~/Downloads`
   (`%USERPROFILE%\Downloads`), nombre saneado/único, botón `↓ N`, página `Descargas`,
   acción `Ctrl+K → Descargas`, handlers CEF de descarga/permiso, fallos CEF #18/#19.
-- **Capa `EngineBackend` (primer slice)** (PR #15): `src/engine.rs` con trait neutral sin
-  tipos CEF y `CefBackend`; migrados navegación, recarga, atrás/adelante, foco, zoom,
-  búsqueda en página y `execute_script` (snapshot de Memory Saver) sin cambiar
-  comportamiento; 75 tests (2 nuevos) y smoke test en Xvfb. Quedan ciclo de vida de
-  pestaña/eventos y backends WebView2/Servo.
+- **Capa `EngineBackend` (primer slice + eventos)** (PR #15 y PR #16): `src/engine.rs` con
+  trait neutral sin tipos CEF, `CefBackend`, `EngineEvent`/`EngineEventSink`/`CoreEventSink`
+  y clasificación pura de consola; migrados navegación, recarga, atrás/adelante, foco, zoom,
+  búsqueda, snapshot de Memory Saver y callbacks de título/URL/carga/favicon/consola/find/popup
+  sin cambiar comportamiento; **77 tests** (4 nuevos) y smoke tests en Xvfb. Quedan ciclo de
+  vida de pestaña, inyección/DevTools/descargas y backends WebView2/Servo.
 - **Mediciones Linux/Xvfb** y documentación en `docs/BENCHMARK.md`; capturas en
   `docs/capturas/`.
 - **Plan de ramas** en `docs/PLAN-RAMAS.md` y laboratorio Servo creado como rama
-  `experiments/servo-shell` (`326314c`) con README e hitos S0–S4; **S0 en curso**.
+  `experiments/servo-shell`; **S0 completado** (`34d5fd0`, `2026-12-19`, sin merge):
+  shell mínimo winit+Servo 0.9.0, página local/HTTP, teclado/ratón/rueda reales, scripts
+  reproducibles y medición en Xvfb (1 proceso, ~236 MiB PSS / ~216 privada / 3–5 % CPU de
+  1 núcleo; binario ~152,5 MiB; build con `mozjs_sys` precompilado y workarounds locales).
+  Rama sincronizada con `master` en `f22f6f4`; siguiente hito **S1 — Navegación**.
 
 ### Pendiente crítico fuera de Linux
 
@@ -91,24 +97,26 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 
 | Rama | Estado | Contenido |
 |---|---|---|
-| `master` | estable, `b0a6801` | CEF completo + #8–#15; 75 tests |
+| `master` | estable, `54a274a` | CEF completo + #8–#16; 77 tests |
 | `feat/engine-backend-gabriel-linux` | ✅ PR #15 mergeado | `src/engine.rs` (`EngineBackend` + `CefBackend`), 2 tests nuevos + smoke Xvfb |
-| `experiments/servo-shell` | **en curso (S0)** | README/hitos + scaffold S0 de Servo en worktree `/tmp/opencode/wt-servo` |
+| `feat/engine-events-gabriel-linux` | ✅ PR #16 mergeado | `EngineEvent`/`EngineEventSink`/`CoreEventSink`, callbacks de `client.rs` migrados; 77 tests |
+| `experiments/servo-shell` | S0 ✅ (sin merge) | `34d5fd0` S0 + merge `f22f6f4` con master; shell/mediciones en `s0/`; siguiente S1 |
 | `experiments/webview2-windows` | ⬜ planificada | PoC WebView2 solo Windows (requiere máquina Windows) |
 | `experiments/egui-shell` | archivada/descartada | spike egui + CEF OSR descartado |
-| `feat/...` #8–#13 | mergeadas | se pueden borrar en remoto cuando se quiera |
+| `feat/...` #8–#15 | mergeadas | se pueden borrar en remoto cuando se quiera |
 
-> En la sesión del 2026-12-19 hay un subagente trabajando en paralelo con el mismo modelo
-> (`opencode-go/deepseek-v4.1-flash#max`):
-> - **Servo S0**: worktree `/tmp/opencode/wt-servo`, rama `experiments/servo-shell`.
-> Los worktrees en `/tmp` son temporales; si desaparecen, mirar si la rama se subió a
-> origin o recuperar los cambios antes de borrar `/tmp/opencode`.
+> No hay subagentes en curso al cerrar S0 (2026-12-19). La rama `experiments/servo-shell`
+> está en origin en `f22f6f4`; el worktree `/tmp/opencode/wt-servo` conserva el `target/`
+> compilado (~3,7 GiB, útil para reanudar S1 sin reconstruir dependencias). Si `/tmp` se
+> limpia, recrear con `git worktree add` desde la rama remota. **S0 se hizo con salvedades**
+> (sin clang/libclang ni `-dev` del sistema: `mozjs_sys` precompilado y workarounds en
+> `s0/scripts/build.sh`; falta build limpio único y `MOZJS_FROM_SOURCE=1`).
 
 ## 4. Backlog por carriles
 
 ### Carril 0 — Validación Windows/Victus (prioridad inmediata)
 
-- [ ] `scripts\build.cmd test --release` sobre `master` (mínimo 75 tests).
+- [ ] `scripts\build.cmd test --release` sobre `master` (mínimo 77 tests).
 - [ ] Mica en Windows 11 (visual real; en Linux es no-op).
 - [ ] Sonidos Web Audio reales (lluvia/marrón/oleaje/viento) y volumen/detener.
 - [ ] Atajos F12 / Ctrl+Mayús+I / Ctrl+Mayús+J, cierre de DevTools, clic derecho →
@@ -125,7 +133,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 descargas, Memory Saver/páginas internas) entre CEF, WebView2 y Servo sin reescribir todo,
 y aislar APIs de motor que cambian.
 
-**Estado: primer slice integrado en `master` (PR #15, `b0a6801`)**:
+**Estado: dos slices integrados en `master` (PR #15 `b0a6801` + PR #16 `54a274a`)**:
 - `src/engine.rs` contiene `trait EngineBackend` sin tipos CEF (ids `u32` + datos Rust),
   `CefBackend`, backend global `backend()` y `next_zoom_level()` puro.
 - Operaciones del trait: `navigate`, `reload`, `go_back`, `go_forward`, `stop`, `focus`,
@@ -133,11 +141,20 @@ y aislar APIs de motor que cambian.
 - Migrados a la abstracción: navegación activa y de paleta, atrás/adelante con el historial
   propio, recarga, zoom, foco al activar pestaña/foco de página, búsqueda en página y
   snapshot de Memory Saver. `CefBackend` suelta el Mutex de `state()` antes de tocar CEF.
-- Tests: 2 nuevos en `engine.rs` con `FakeBackend` y zoom puro → **75 tests OK**; smoke
-  test en Xvfb (`navegar`, recarga, Ctrl+F, Escape, Alt+←/→, zoom) OK.
-- Quedan fuera de este slice: ciclo de vida de vista/pestaña (`attach_view`, `wake_tab`,
-  `finish_sleep`, `close_tab`/`close_all_browsers`), DevTools, cargas directas con `Frame`
-  en `client.rs`, eventos/callbacks neutrales y backends WebView2/Servo.
+- Tests: 4 nuevos en `engine.rs` (backend falso, zoom puro, colector de eventos y
+  clasificación de consola) → **77 tests OK**; smoke tests en Xvfb (navegación, recarga,
+  Ctrl+F, Alt+←/→, zoom; y dormir con snapshot/media-aware/sesión) OK.
+- **Eventos neutrales (PR #16)**: `EngineEvent` (`TitleChanged`, `UrlChanged`,
+  `LoadingChanged`, `FaviconUrlsChanged`, `FindResult`, `SleepSnapshot`,
+  `MediaPlayingChanged`, `CosmeticProbe`, `NewTabRequested`), `EngineEventSink`,
+  `CoreEventSink`, `dispatch_event`, `ConsoleSignal::classify_console_message`;
+  `client.rs` traduce callbacks CEF a eventos y ya no llama directo a la lógica de
+  `browser.rs` en título/URL/carga/favicon/consola/find/popup. `CosmeticProbe` suelta el
+  Mutex antes de calcular CSS/ejecutar JS.
+- Quedan fuera: ciclo de vida de vista/pestaña (`attach_view`, `wake_tab`, `finish_sleep`,
+  `close_tab`/`close_all_browsers`), DevTools/inspección, cargas directas con `Frame` en
+  `client.rs` (`on_load_start/end`, `on_before_browse`), descargas/permisos y el ciclo de
+  ventana/restauración; backends WebView2/Servo pendientes.
 
 **Siguientes pasos**:
 - [ ] Revisar el diseño del trait al añadir el segundo backend: mantener ids estables y
@@ -145,8 +162,8 @@ y aislar APIs de motor que cambian.
       testeables con backend falso.
 - [ ] Mover creación/adjuntado/cierre y suspensión de pestañas al backend (interfaz de
       ciclo de vida + handles opacos o registro interno del backend).
-- [ ] Añadir eventos/callbacks neutrales (creación/cierre/carga/título/URL/favicon/consola/
-      resultado de búsqueda) para que `client.rs` no dependa de handlers CEF.
+- [ ] Completar eventos/servicios: inyección de Escudos y restauración de snapshot en
+      load handlers, DevTools/inspección, descargas/permisos y ventana/sesión.
 - [ ] Exponer en la interfaz las operaciones de DevTools/inspección, descargas/permisos,
       inyección de Escudos/YouTube y restauración de snapshot; conservar historial propio
       y Memory Saver como lógica del núcleo.
@@ -158,17 +175,23 @@ y aislar APIs de motor que cambian.
 
 ### Carril 2 — Laboratorio Servo (`experiments/servo-shell`, sin merge)
 
-**Estado**: rama creada (`326314c`), README con línea base CEF e hitos S0–S4; **S0 en
-curso** en worktree `/tmp/opencode/wt-servo` (entorno, versión/API fijada, shell mínimo y
-primeras mediciones reales; no inventar cifras).
+**Estado**: rama `experiments/servo-shell` sincronizada con `master` en `f22f6f4`
+(commit S0 `34d5fd0`, subido, sin merge). README con línea base CEF/hallazgos, `s0/` con
+shell mínimo, scripts y resultados JSON, `s0/REPORT.md`; resumen en
+`docs/BENCHMARK.md` (sección Servo 0.9.0 — S0 experimental).
 
-- [ ] **S0 — Entorno y shell mínimo (Linux)**: compilar/embeber Servo 0.9.x con
-      SpiderMonkey/toolchain C++ documentado; ventana con página local y HTTP
-      (`127.0.0.1`), título/scroll/entrada básica; medir build, tamaño binario, arranque,
-      procesos, PSS/privada y CPU en reposo. Salida reproducible en
-      `experiments/servo-shell/s0/` y `REPORT.md`.
+- [x] **S0 — Entorno y shell mínimo (Linux)** *(completado con salvedades, 2026-12-19)*:
+      `servo = "=0.9.0"` con `mozjs_sys` precompilado (sin clang/libclang), shell winit 0.30
+      con página local/HTTP, título/scroll/teclado/ratón/rueda reales (`xdotool`) y self-test
+      API; mediciones en Xvfb aislado: **1 proceso / 47 hilos / ~236 MiB PSS / ~216 MiB
+      privada / 3,2–4,7 % CPU** (2 procesos / ~242 MiB PSS con `--multiprocess`), arranque
+      ~0,19 s, binario ~152,5 MiB; salida limpia (romper ciclo `AppState ↔ WebViewDelegate`
+      en `exiting` para que `ServoInner::drop` corra). Pendiente para un S0 “limpio” en
+      máquina/CI con `clang`/`libclang` y `-dev`: build limpio único y `MOZJS_FROM_SOURCE=1`.
+      Comandos y errores literales en `experiments/servo-shell/s0/REPORT.md`.
 - [ ] **S1 — Navegación**: varias pestañas/ventanas, atrás/adelante/recargar, barra de
-      dirección, teclado/scroll, foco; páginas internas `data:` o esquema propio.
+      dirección, teclado/scroll, foco; páginas internas `data:` o esquema propio; medir 1 y
+      3 pestañas.
 - [ ] **S2 — Núcleo Rust compartido**: reutilizar `config`, sesión, historial, marcadores,
       Escudos (`adblock-rust`), descargas y `page_state`/Memory Saver mediante
       `EngineBackend`, sin copiar lógica de CEF.
@@ -281,8 +304,10 @@ SO/entornos distintos como si fueran el mismo benchmark.
 - **Fase A (ahora, 2026-12-19)**:
   - [x] Documentar este plan y el estado operativo.
   - [x] Terminar/revisar primer slice de `EngineBackend` y mergearlo a `master` (PR #15,
-        `b0a6801`; 75 tests).
-  - [ ] Terminar S0 de Servo (o dejar bloqueo/entorno reproducible documentado).
+        `b0a6801`; 75 tests) y eventos neutrales (PR #16, `54a274a`; 77 tests).
+  - [x] Terminar S0 de Servo (completado con salvedades, `34d5fd0` / rama `f22f6f4`:
+        shell mínimo + mediciones reales; pendiente build limpio/`MOZJS_FROM_SOURCE=1` en
+        máquina con clang/libclang).
   - [ ] En cuanto haya Victus: validación Windows de #8–#13.
 - **Fase B**:
   - [ ] Completar abstracción de ciclo de vida/eventos y núcleo compartido.
@@ -311,12 +336,39 @@ SO/entornos distintos como si fueran el mismo benchmark.
   - **EngineBackend** (`/tmp/opencode/wt-engine`, rama
     `feat/engine-backend-gabriel-linux`): ✅ terminado, revisado e integrado en PR #15
     (`2d37d52` → rebase `ce2bfea` → merge `b0a6801`).
-  - **Servo S0** (`/tmp/opencode/wt-servo`, rama `experiments/servo-shell`): inspección
-    de entorno, versión/API fijada y scaffold/mediciones S0. **Estado: en curso /
-    pendiente revisar e integrar.**
-- Pendiente inmediato al recibir resultados: revisar commits/diffs de ambos worktrees,
-  ejecutar pruebas, actualizar este documento con commits/estado real y abrir/mergear PR
-  del slice de EngineBackend si procede (Servo no se mergea a `master`).
+  - **Servo S0** (`/tmp/opencode/wt-servo`, rama `experiments/servo-shell`): ✅ terminado,
+    revisado y subido. `34d5fd0 Completa hito S0 de Servo con shell mínimo y mediciones`;
+    sincronizado con `master` en `f22f6f4`; sin merge a `master` (experimental).
+    Resultados: `servo = "=0.9.0"` + `mozjs_sys` precompilado, shell winit 0.30 con
+    local/HTTP, entrada/scroll reales y `--multiprocess`; 1 proceso / ~236 MiB PSS / ~216
+    privada / 3,2–4,7 % CPU en Xvfb; binario ~152,5 MiB; build con workarounds locales
+    (fontconfig shim, `CPATH` libz-sys) y sin build limpio único. Detalle en `s0/REPORT.md`.
+    Siguiente hito: **S1 — Navegación**. No quedan subagentes en curso.
+- Documentada la medición S0 en `docs/BENCHMARK.md` (sección experimental con salvedades:
+  no comparable 1:1 con CEF; sin medios/WebGL, llvmpipe, una sola vista). Rama
+  `experiments/servo-shell` subida a origin (`f22f6f4`), worktree `/tmp/opencode/wt-servo`
+  conservado con target compilado para S1.
+
+- Mergeado PR #16 (`54a274a`): **eventos neutrales de `EngineBackend`** (`EngineEvent`,
+  `EngineEventSink`, `CoreEventSink`, `ConsoleSignal`; callbacks de `client.rs` migrados).
+  77 tests, build sin warnings, smoke Xvfb de título/URL/favicon/búsqueda y
+  Memory Saver/media-aware/sesión. Worktree `/tmp/opencode/wt-engine2` limpiado.
+- Instalado toolchain C++ que faltaba para S0/Servo (vía `sudo apt`): `clang` 18,
+  `libclang-dev`, `llvm-dev`, `cmake`, `ninja` y cabeceras `-dev` de fontconfig, freetype,
+  X11/XCB, GL/EGL, XKB, Wayland, SQLite y zlib. Pendiente probar build limpio S0 y
+  `MOZJS_FROM_SOURCE=1` cuando no esté ocupado el target de S1.
+- Lanzado subagente **Servo S1 — Navegación** (`/tmp/opencode/wt-servo`, rama
+  `experiments/servo-shell`, modelo `opencode-go/deepseek-v4.1-flash#max`): pestañas/ventanas,
+  atrás/adelante/recargar, barra de dirección, páginas locales/HTTP/`data:`, smoke Xvfb y
+  medición 1 vs 3 pestañas. **Estado: en curso.**
+
+### Pendiente inmediato al retomar
+
+- **Servo S1** (rama experimental): esperar/revisar resultado; luego S2–S4.
+- **Siguiente slice `EngineBackend`**: ciclo de vida/eventos de pestaña y
+  DevTools/descargas/inyecciones (ver carril 1).
+- **Windows/Victus**: validación #8–#16 y luego PoC WebView2 detrás de `EngineBackend`.
+- Mantener este documento/`docs/ESTADO.md` actualizados al cerrar cada bloque.
 
 ## 8. Checklist de recuperación de contexto
 
