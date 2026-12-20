@@ -41,6 +41,7 @@
 | `feat/engine-events-gabriel-linux` | feature | PR #16 mergeado | Eventos neutrales (`EngineEvent`/`EngineEventSink`/`CoreEventSink`), callbacks de `client.rs` migrados; 77 tests. |
 | `experiments/servo-shell` | experimento | S0 ✅ S1 ✅ (sin merge) | `d3ff659` en origin (sync master `1bc26aa`, S0 `34d5fd0`, S1 `c7d0f06`): shell mínimo + navegación multitab/barra dirección/atajos/mediciones 1 vs 3 pestañas; siguiente **S2 — Núcleo Rust compartido**. |
 | `experiments/webview2-windows` | experimento | planificada | PoC WebView2 solo Windows; requiere Victus y `EngineBackend`. |
+| `experiments/cef-flags-gabriel-linux` | experimento | medido, sin merge | `9cc7431`: benchmark flags CEF (SitePerProcess off / renderer limit=2 / combo) contra baseline; ninguno promocionado, `app.rs` intacto. |
 | `experiments/egui-shell` | experimento | archivada/descartada | Spike egui + CEF OSR: peor RAM/CPU en 4K; referencia histórica. |
 
 ### Orden de trabajo vigente

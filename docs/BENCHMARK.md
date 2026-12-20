@@ -442,3 +442,43 @@ Medición en dos estados de la misma sesión (1 pestaña, ventana de 10 s en rep
 - Captura: `docs/capturas/despues-descargas.png` (barra con `↓ 3` y página `Descargas`).
 - **Pendiente Windows/MSVC**: compilar y validar `%USERPROFILE%\Downloads`, nombres inválidos
   reservados, permisos de descargas múltiples y el indicador al redimensionar la ventana.
+
+## Flags CEF experimentales — carril 4 (Linux/Xvfb, 2026-12-19, rama experimental)
+
+Rama `experiments/cef-flags-gabriel-linux` (base `master` `4bdd448`, **sin merge ni
+promoción**). Benchmark reproducible en
+[`experiments/cef-flags/`](../experiments/cef-flags/REPORT.md) (fixture HTTP local con 3
+orígenes `127.0.0.1` / `localhost` / `127.0.0.2` y 6 iframes cross-site, 3 pestañas abiertas
+con `xdotool` Ctrl+L/Ctrl+T, Xvfb aislado 1440×940 para ventana 1280×860, `HOME`/`XDG_*`
+temporales, `JUPITER_CDP_PORT` opt-in al lanzar, `target/release/jupiter-rs`, CEF 158.1.1,
+build release; 3 repeticiones por candidato, 10 s de reposo tras cargar y ventana de 10 s;
+PSS/RSS/privada de `/proc/<pid>/smaps_rollup` y CPU en % de 1 núcleo por ticks de
+`/proc/<pid>/stat`; tipos de proceso vía CDP `SystemInfo.getProcessInfo` para no confundir
+renderers forkeados con zygotes). Cada repetición verifica 93 checks de DOM/JS/fetch/
+iframes/requests (33 peticiones locales) y la estabilidad de `timeOrigin`; la regresión
+mínima cubre F5, Ctrl+F, Ctrl+,/Ctrl+W y descarga simple (6/6 OK en todos). Detalle,
+sintaxis exacta y reproducción en
+[`experiments/cef-flags/REPORT.md`](../experiments/cef-flags/REPORT.md) y JSON en
+`experiments/cef-flags/results/`.
+
+| Candidato (media ± σ, 3 reps) | Procesos | Renderers | Hilos | PSS | RSS sumado | Privada | CPU (% 1 núcleo) | Ventana lista | Fixture listo* |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Baseline `master` | 12 ± 0 | 6 ± 0 | 155,67 ± 2,08 | 584,65 ± 2,43 MiB | 1500,01 ± 4,03 MiB | 385,28 ± 2,44 MiB | 0,50 ± 0,10 % | 0,88 ± 0,05 s | 6,95 ± 0,04 s |
+| A: `--disable-features=…,SitePerProcess` | **10 ± 0** | **4 ± 0** | **131,67 ± 0,58** | **564,95 ± 7,39 MiB** (−3,4 %) | 1277,07 ± 7,92 MiB | **366,49 ± 7,42 MiB** (−4,9 %) | 0,60 ± 0,10 % | 0,86 ± 0,02 s | 6,90 ± 0,05 s |
+| B: `--renderer-process-limit=2` | **10 ± 0** | **4 ± 0** | **131,33 ± 1,53** | 575,49 ± 3,17 MiB (−1,6 %) | 1289,68 ± 2,78 MiB | 377,08 ± 3,37 MiB (−2,1 %) | 0,56 ± 0,29 % | 0,87 ± 0,02 s | 6,84 ± 0,03 s |
+| C: A+B | **8 ± 0** | **2 ± 0** | **106,67 ± 2,08** | 571,70 ± 4,57 MiB (−2,2 %) | 1072,75 ± 4,36 MiB | 387,82 ± 4,75 MiB (+0,7 %) | 0,63 ± 0,06 % | 0,84 ± 0,01 s | 7,02 ± 0,06 s |
+
+\* Incluye la automatización `xdotool` de las 3 navegaciones; `cdp_ready` fue ~0,86–0,91 s
+en todos. El proceso GPU llvmpipe de Xvfb (~193–209 MiB PSS) domina ~35 % del total y no
+depende de estos flags; el RSS sumado sobreestima la memoria compartida. Los cuatro
+candidatos pasaron 3/3 repeticiones y la regresión 6/6 sin crashes ni huérfanos (solo avisos
+GPU `SharedImageManager::ProduceSkia` bajo llvmpipe).
+
+**Decisión**: no se promociona ningún flag a `master`; `src/app.rs` queda idéntico a master y
+los parches usados están en `experiments/cef-flags/patches/`. A es el mejor candidato
+individual (−19,7 MiB PSS, −18,8 MiB privada, −2 procesos/renderers, −24 hilos) pero la
+ganancia es modesta y desactiva `SitePerProcess` (menos aislamiento entre sitios/iframes);
+B aporta menos memoria que A; C reduce más procesos/hilos/RSS (−33 %/−31,5 %/−28,5 %) pero no
+mejora PSS frente a A, empeora la privada media y concentra 3 pestañas + 6 iframes en 2
+renderers. Si se busca un «modo ligero» opt-in habría que validar A en Windows y con webs
+pesadas antes de plantearlo; por ahora se queda como experimento documentado.

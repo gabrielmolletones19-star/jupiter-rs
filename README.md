@@ -233,6 +233,12 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   `Ctrl+K → Descargas` y clic en el botón nativo abren la página. Sin procesos extra: nueva
   pestaña 7 procs / 465,8 MiB PSS / 319,0 privada / 3,4 % CPU → Descargas 7 procs / 466,2 MiB /
   306,1 privada / 0,9 % CPU. Captura `docs/capturas/despues-descargas.png`.
+- **Flags CEF experimentales** (Linux/Xvfb, rama `experiments/cef-flags-gabriel-linux`, sin
+  merge, 2026-12-19): 3 pestañas + 6 iframes cross-site, 3 reps/candidato. Baseline 12 procs /
+  6 renderers / 584,65 MiB PSS; `SitePerProcess` off 10/4/564,95 (−3,4 %, −4,9 % privada);
+  `--renderer-process-limit=2` 10/4/575,49; combo A+B 8/2/571,70 (privada +0,7 %). Regresión
+  6/6 OK; **ninguno se promociona** (ganancia modesta y reduce aislamiento). Detalle/parches
+  en `experiments/cef-flags/`.
 - Detalle de estas mediciones, capturas y matrices en [`docs/BENCHMARK.md`](docs/BENCHMARK.md).
 
 ### Cómo medir y comparar (para el equipo)

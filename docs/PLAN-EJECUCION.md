@@ -110,6 +110,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | `feat/engine-events-gabriel-linux` | ✅ PR #16 mergeado | `EngineEvent`/`EngineEventSink`/`CoreEventSink`, callbacks de `client.rs` migrados; 77 tests |
 | `experiments/servo-shell` | S0 ✅ S1 ✅ (sin merge) | `d3ff659` en origin (sync master `1bc26aa`, S1 `c7d0f06`, S0 `34d5fd0`): navegación multitab + mediciones 1/3 pestañas; siguiente S2 |
 | `experiments/webview2-windows` | ⬜ planificada | PoC WebView2 solo Windows (requiere máquina Windows) |
+| `experiments/cef-flags-gabriel-linux` | ✅ medición (sin merge) | `9cc7431` en origin: benchmark flags CEF (A/B/C vs baseline, 3 reps); ninguno promocionado, `src/app.rs` intacto |
 | `experiments/egui-shell` | archivada/descartada | spike egui + CEF OSR descartado |
 | `feat/...` #8–#15 | mergeadas | se pueden borrar en remoto cuando se quiera |
 
@@ -249,11 +250,19 @@ Linux `AcceleratedVideoDecodeLinuxGL` + `VaapiIgnoreDriverChecks` + `ignore-gpu-
 fondo off (`disable-background-networking`, `disable-component-update`, `disable-sync`,
 `no-pings`).
 
-- [ ] Probar en ramas aisladas y con benchmark reproducible: `SitePerProcess` off (menos
-      renderers; medir coste de aislamiento), límites de renderers/spare renderer y
-      features de red/GPU adicionales.
-- [ ] No activar ningún flag sin medición antes/después en Linux/Xvfb y, cuando aplique,
-      Windows/Victus; documentar en `docs/BENCHMARK.md` y `docs/MAPA.md`.
+- [x] **Primera medición aislada (2026-12-19, rama `experiments/cef-flags-gabriel-linux`
+      `9cc7431`, sin merge)**: benchmark reproducible de 3 pestañas/6 iframes cross-site en
+      Xvfb; baseline 12 procs/6 renderers/155,7 hilos/584,65 MiB PSS/385,28 privada vs
+      A (`SitePerProcess` off) 10/4/131,7/564,95 (−3,4 % PSS, −4,9 % privada), B
+      (`--renderer-process-limit=2`) 10/4/131,3/575,49, C (A+B) 8/2/106,7/571,70. Todos
+      3/3 reps y regresión 6/6 sin fallos. **Decisión: no promocionar ninguno** (ganancia
+      modesta, A/C reducen aislamiento cross-site, C empeora privada; `src/app.rs` idéntico
+      a master). Detalle y parches en `experiments/cef-flags/` y `docs/BENCHMARK.md`.
+- [ ] Si se plantea **modo ligero opt-in**, validar A en Windows/Victus y con webs pesadas
+      (SPAs/vídeo/formularios) manteniendo el default aislado; no activar flags sin nueva
+      medición.
+- [ ] Probar en el futuro límites/candidatos distintos solo con benchmark reproducible
+      (misma fixture/ventana) y documentar en `docs/BENCHMARK.md` y `docs/MAPA.md`.
 - [ ] Mantener Memory Saver v3 como base y medir cualquier cambio de política/arquitectura
       contra esa línea base.
 
@@ -394,6 +403,12 @@ SO/entornos distintos como si fueran el mismo benchmark.
   `ninja` y cabeceras `-dev` de fontconfig/freetype/X11/XCB/GL/EGL/XKB/Wayland/SQLite/zlib.
   Pendiente probar build limpio S0/S1 y `MOZJS_FROM_SOURCE=1` en copia separada (no
   invalidar las mediciones ya registradas).
+- **Flags CEF — carril 4 medido** (`9cc7431`, rama experimental `experiments/cef-flags-gabriel-linux`):
+  3 pestañas + 6 iframes cross-site en Xvfb; baseline 12 procs/6 renderers/584,65 MiB PSS vs
+  A `SitePerProcess` off 10/4/564,95 (−3,4 % PSS), B `renderer-process-limit=2`
+  10/4/575,49, C A+B 8/2/571,70; regresión 6/6 OK. **Ninguno se promociona** (`src/app.rs`
+  idéntico a master; ganancia modesta y A/C reducen aislamiento). `docs/BENCHMARK.md`
+  actualizado y rama subida; worktree `/tmp/opencode/wt-cef-flags` se puede limpiar.
 - **No hay subagentes en curso.** Próximo bloque: S2 de Servo + ciclo de vida/eventos de
   pestaña en `EngineBackend`; validación Windows #8–#16 cuando haya Victus.
 

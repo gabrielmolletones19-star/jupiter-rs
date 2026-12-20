@@ -86,6 +86,8 @@
     en 1 proceso; mp 3 p = 4 procs / 261,02 MiB. Siguiente hito: **S2 — Núcleo compartido**.
   - `experiments/webview2-windows`: ⬜ planificada (solo Windows, requiere Victus y más
     ciclo de vida en `EngineBackend`).
+  - `experiments/cef-flags-gabriel-linux` (`9cc7431` en origin, sin merge): benchmark de
+    flags CEF A/B/C vs baseline; ninguno se promociona (`src/app.rs` intacto).
 - **Servo** sigue activo (v0.9.0 dic-2026); Verso archivado; SpiderMonkey C++; política
   upstream “No AI” (usar como dependencia, no enviar parches de IA).
 - `experiments/egui-shell` (antigua): spike OSR descartado por RAM/CPU en 4K.
