@@ -1,0 +1,1084 @@
+{
+  "candidate": "candidate-c",
+  "generated_at": "2026-12-20T02:33:58.278519+00:00",
+  "git": {
+    "commit": "4bdd448e1b13010395252227af574bdf1ca31436",
+    "branch": "experiments/cef-flags-gabriel-linux",
+    "app_rs_diff_sha256": "d93b93039d4481fbf5b8ab6fc3711a6c22d824572c049a5302a1d8236287f9f9",
+    "app_rs_modified": true
+  },
+  "host": {
+    "hostname": "gabriel-ThinkPad-X270-W10DG",
+    "kernel": "7.0.0-44-generic",
+    "cpus": 4,
+    "mem_total_mib": 7828.7,
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)"
+  },
+  "app_binary": "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs",
+  "app_binary_sha256": "471cad9fed36a8d33ebc69cfceff277d7452f1f3efcb153b633d290d05137619",
+  "app_binary_bytes": 12178304,
+  "protocol": {
+    "reps": 3,
+    "settle_seconds": 10.0,
+    "measure_seconds": 10.0,
+    "xvfb_resolution": "1440x940x24",
+    "app_window": "1280x860 (bounds 140,70)",
+    "cdp_enabled_via_env": true,
+    "tabs": 3,
+    "fixture": "A 127.0.0.1 / B localhost / C 127.0.0.2; 2 iframes cross-site por página",
+    "measure_method": "PSS/RSS/privada de smaps_rollup; CPU delta de ticks /proc/<pid>/stat en % de 1 núcleo"
+  },
+  "run_root": "/tmp/opencode/cef-flags-runs/bench-candidate-c-20261219-223358",
+  "runs": [
+    {
+      "rep": 1,
+      "cdp_port": 37855,
+      "run_dir": "/tmp/opencode/cef-flags-runs/bench-candidate-c-20261219-223358/rep-1",
+      "fixture_origins": {
+        "A": "http://127.0.0.1:37175",
+        "B": "http://localhost:40851",
+        "C": "http://127.0.0.2:41127"
+      },
+      "lists_cache": "/home/gabriel/.local/share/JupiterRust/lists-v2.txt",
+      "ok": true,
+      "root_pid": 148303,
+      "wid": "2097154",
+      "startup": {
+        "window_ready_seconds": 0.831,
+        "cdp_ready_seconds": 0.852,
+        "initial_cdp_pages": 1,
+        "fixture_ready_seconds": 7.088,
+        "navigation_seconds": {
+          "A": 1.426,
+          "B": 2.445,
+          "C": 2.095
+        }
+      },
+      "time_origins_at_load": {
+        "A": 1797734040829.6,
+        "B": 1797734043351.6,
+        "C": 1797734045513.5
+      },
+      "verification_at_load": {
+        "ok": true,
+        "page_ok": true,
+        "requests_ok": true,
+        "failed_checks": [],
+        "checks_total": 93,
+        "requests_summary": {
+          "total_requests": 33,
+          "fixture_js_requests": 9,
+          "page_doc_requests": 3,
+          "frame_doc_requests": 6,
+          "ping_requests": 12,
+          "http_errors": 0,
+          "paths": [
+            "/a.html",
+            "/api/ping",
+            "/b.html",
+            "/c.html",
+            "/favicon.ico",
+            "/fixture.js",
+            "/frame.html"
+          ]
+        }
+      },
+      "verification_before_measure": {
+        "ok": true,
+        "failed_checks": []
+      },
+      "measurement": {
+        "window_seconds_requested": 10.0,
+        "elapsed_seconds": 10.048,
+        "processes": 8,
+        "threads": 105,
+        "pss_mib": 567.91,
+        "rss_mib": 1069.02,
+        "private_mib": 383.84,
+        "shared_clean_mib": 581.89,
+        "shared_dirty_mib": 103.3,
+        "cpu_seconds": 0.07,
+        "cpu_pct_one_core": 0.697,
+        "process_types": {
+          "browser": 1,
+          "zygote": 2,
+          "gpu": 1,
+          "utility:network.mojom.NetworkService": 1,
+          "utility:storage.mojom.StorageService": 1,
+          "renderer": 2
+        },
+        "renderer_processes": 2,
+        "new_pids": [],
+        "exited_pids": [],
+        "per_process": [
+          {
+            "pid": 148303,
+            "ppid": 148278,
+            "type": "browser",
+            "cmdline_type": "browser",
+            "cdp_type": "browser",
+            "subtype": "",
+            "comm": "jupiter-rs",
+            "threads": 38,
+            "pss_mib": 179.76,
+            "rss_mib": 282.11,
+            "private_mib": 143.92,
+            "cpu_pct_one_core": 0.2,
+            "cmdline_prefix": "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs"
+          },
+          {
+            "pid": 148308,
+            "ppid": 148303,
+            "type": "zygote",
+            "cmdline_type": "zygote",
+            "cdp_type": null,
+            "subtype": "",
+            "comm": "jupiter-rs",
+            "threads": 1,
+            "pss_mib": 18.81,
+            "rss_mib": 72.24,
+            "private_mib": 0.75,
+            "cpu_pct_one_core": 0.0,
+            "cmdline_prefix": "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs --type=zygote --no-zygote-sandbox --no-sandbox --enable-crash-reporter=, --change-stack-guard-on-fork=enable --user-data-dir=/t"
+          },
+          {
+            "pid": 148309,
+            "ppid": 148303,
+            "type": "zygote",
+            "cmdline_type": "zygote",
+            "cdp_type": null,
+            "subtype": "",
+            "comm": "jupiter-rs",
+            "threads": 1,
+            "pss_mib": 14.98,
+            "rss_mib": 72.22,
+            "private_mib": 0.47,
+            "cpu_pct_one_core": 0.0,
+            "cmdline_prefix": "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs --type=zygote --no-sandbox --enable-crash-reporter=, --change-stack-guard-on-fork=enable --user-data-dir=/tmp/opencode/cef-flag"
+          },
+          {
+            "pid": 148346,
+            "ppid": 148308,
+            "type": "gpu",
+            "cmdline_type": "zygote",
+            "cdp_type": "GPU",
+            "subtype": "",
+            "comm": "jupiter-rs",
+            "threads": 20,
+            "pss_mib": 202.09,
+            "rss_mib": 270.67,
+            "private_mib": 163.47,
+            "cpu_pct_one_core": 0.3,
+            "cmdline_prefix": "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs --type=zygote --no-zygote-sandbox --no-sandbox --enable-crash-reporter=, --change-stack-guard-on-fork=enable --user-data-dir=/t"
+          },
+          {
+            "pid": 148350,
+            "ppid": 148303,
+            "type": "utility",
+            "cmdline_type": "utility",
+            "cdp_type": "network.mojom.NetworkService",
+            "subtype": "network.mojom.NetworkService",
+            "comm": "jupiter-rs",
+            "threads": 11,
+            "pss_mib": 39.18,
+            "rss_mib": 103.43,
+            "private_mib": 21.09,
+            "cpu_pct_one_core": 0.1,
+            "cmdline_prefix": "/proc/self/exe --type=utility --utility-sub-type=network.mojom.NetworkService --lang=es-419 --service-sandbox-type=none --no-sandbox --enable-crash-reporter=, --change-stack-guard-"
+          },
+          {
+            "pid": 148364,
+            "ppid": 148309,
+            "type": "utility",
+            "cmdline_type": "zygote",
+            "cdp_type": "storage.mojom.StorageService",
+            "subtype": "storage.mojom.StorageService",
+            "comm": "jupiter-rs",
+            "threads": 10,
+            "pss_mib": 9.01,
+            "rss_mib": 41.74,
+            "private_mib": 1.24,
+            "cpu_pct_one_core": 0.0,
+            "cmdline_prefix": "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs --type=zygote --no-sandbox --enable-crash-reporter=, --change-stack-guard-on-fork=enable --user-data-dir=/tmp/opencode/cef-flag"
+          },
+          {
+            "pid": 148396,
+            "ppid": 148309,
+            "type": "renderer",
+            "cmdline_type": "zygote",
+            "cdp_type": "renderer",
+            "subtype": "",
+            "comm": "jupiter-rs",
+            "threads": 12,
+            "pss_mib": 74.76,
+            "rss_mib": 142.14,
+            "private_mib": 44.99,
+            "cpu_pct_one_core": 0.1,
+            "cmdline_prefix": "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs --type=zygote --no-sandbox --enable-crash-reporter=, --change-stack-guard-on-fork=enable --user-data-dir=/tmp/opencode/cef-flag"
+          },
+          {
+            "pid": 148418,
+            "ppid": 148309,
+            "type": "renderer",
+            "cmdline_type": "zygote",
+            "cdp_type": "renderer",
+            "subtype": "",
+            "comm": "jupiter-rs",
+            "threads": 12,
+            "pss_mib": 29.31,
+            "rss_mib": 84.47,
+            "private_mib": 7.9,
+            "cpu_pct_one_core": 0.0,
+            "cmdline_prefix": "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs --type=zygote --no-sandbox --enable-crash-reporter=, --change-stack-guard-on-fork=enable --user-data-dir=/tmp/opencode/cef-flag"
+          }
+        ],
+        "browser_pid": 148303,
+        "browser_cmdline": "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs",
+        "browser_switches": {},
+        "browser_cmdline_parts": [
+          "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs"
+        ],
+        "effective_switches": {
+          "disable-features": [
+            "AudioServiceOutOfProcess",
+            "AutofillActorMode",
+            "GlicActorUi",
+            "KillOnInvalidNavigationHeaders",
+            "LensOverlay",
+            "SitePerProcess",
+            "SpareRendererForSitePerProcess"
+          ],
+          "enable-features": [
+            "AcceleratedVideoDecodeLinuxGL",
+            "VaapiIgnoreDriverChecks"
+          ]
+        },
+        "cdp_process_info": [
+          {
+            "type": "browser",
+            "id": 148303,
+            "cpuTime": 2.13
+          },
+          {
+            "type": "renderer",
+            "id": 148418,
+            "cpuTime": 0.05
+          },
+          {
+            "type": "renderer",
+            "id": 148396,
+            "cpuTime": 0.73
+          },
+          {
+            "type": "GPU",
+            "id": 148346,
+            "cpuTime": 6.98
+          },
+          {
+            "type": "network.mojom.NetworkService",
+            "id": 148350,
+            "cpuTime": 0.2
+          },
+          {
+            "type": "storage.mojom.StorageService",
+            "id": 148364,
+            "cpuTime": 0.01
+          }
+        ],
+        "snapshot_start_mem_mib": {
+          "pss_mib": 567.9,
+          "rss_mib": 1069.03,
+          "private_mib": 383.81,
+          "shared_clean_mib": 581.89,
+          "shared_dirty_mib": 103.33,
+          "threads": 105
+        }
+      },
+      "post_measure": {
+        "alive": true,
+        "pages_ok": true,
+        "requests_ok": true,
+        "failed_checks": [],
+        "cdp_page_count": 3,
+        "cdp_page_urls": [
+          "http://127.0.0.2:41127/c.html",
+          "http://localhost:40851/b.html",
+          "http://127.0.0.1:37175/a.html"
+        ],
+        "time_origins_at_after": {
+          "A": 1797734040829.6,
+          "B": 1797734043351.6,
+          "C": 1797734045513.5
+        },
+        "time_origins_stable": true
+      },
+      "app_exit_code_before_terminate": null,
+      "app_exit_code_after_terminate": -15,
+      "leftover_pids": [],
+      "app_log": {
+        "lines": 3,
+        "interesting_count": 0,
+        "interesting_sample": [],
+        "tail": [
+          "[1219/223358.702427:WARNING:cef/libcef/common/resource_util.cc:83] Please customize CefSettings.root_cache_path for your application. Use of the default value may lead to unintended process singleton behavior.",
+          "",
+          "DevTools listening on ws://127.0.0.1:37855/devtools/browser/e6667608-6eb7-409b-97f5-87b7c51475c4"
+        ]
+      }
+    },
+    {
+      "rep": 2,
+      "cdp_port": 46617,
+      "run_dir": "/tmp/opencode/cef-flags-runs/bench-candidate-c-20261219-223358/rep-2",
+      "fixture_origins": {
+        "A": "http://127.0.0.1:37175",
+        "B": "http://localhost:40851",
+        "C": "http://127.0.0.2:41127"
+      },
+      "lists_cache": "/home/gabriel/.local/share/JupiterRust/lists-v2.txt",
+      "ok": true,
+      "root_pid": 148492,
+      "wid": "2097154",
+      "startup": {
+        "window_ready_seconds": 0.842,
+        "cdp_ready_seconds": 0.869,
+        "initial_cdp_pages": 1,
+        "fixture_ready_seconds": 6.994,
+        "navigation_seconds": {
+          "A": 1.412,
+          "B": 2.435,
+          "C": 2.088
+        }
+      },
+      "time_origins_at_load": {
+        "A": 1797734068227.8,
+        "B": 1797734070727.1,
+        "C": 1797734072877.3
+      },
+      "verification_at_load": {
+        "ok": true,
+        "page_ok": true,
+        "requests_ok": true,
+        "failed_checks": [],
+        "checks_total": 93,
+        "requests_summary": {
+          "total_requests": 33,
+          "fixture_js_requests": 9,
+          "page_doc_requests": 3,
+          "frame_doc_requests": 6,
+          "ping_requests": 12,
+          "http_errors": 0,
+          "paths": [
+            "/a.html",
+            "/api/ping",
+            "/b.html",
+            "/c.html",
+            "/favicon.ico",
+            "/fixture.js",
+            "/frame.html"
+          ]
+        }
+      },
+      "verification_before_measure": {
+        "ok": true,
+        "failed_checks": []
+      },
+      "measurement": {
+        "window_seconds_requested": 10.0,
+        "elapsed_seconds": 10.048,
+        "processes": 8,
+        "threads": 109,
+        "pss_mib": 570.41,
+        "rss_mib": 1071.69,
+        "private_mib": 386.54,
+        "shared_clean_mib": 591.05,
+        "shared_dirty_mib": 94.1,
+        "cpu_seconds": 0.06,
+        "cpu_pct_one_core": 0.597,
+        "process_types": {
+          "browser": 1,
+          "zygote": 2,
+          "gpu": 1,
+          "utility:network.mojom.NetworkService": 1,
+          "utility:storage.mojom.StorageService": 1,
+          "renderer": 2
+        },
+        "renderer_processes": 2,
+        "new_pids": [],
+        "exited_pids": [],
+        "per_process": [
+          {
+            "pid": 148492,
+            "ppid": 148278,
+            "type": "browser",
+            "cmdline_type": "browser",
+            "cdp_type": "browser",
+            "subtype": "",
+            "comm": "jupiter-rs",
+            "threads": 42,
+            "pss_mib": 179.72,
+            "rss_mib": 282.18,
+            "private_mib": 143.98,
+            "cpu_pct_one_core": 0.1,
+            "cmdline_prefix": "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs"
+          },
+          {
+            "pid": 148497,
+            "ppid": 148492,
+            "type": "zygote",
+            "cmdline_type": "zygote",
+            "cdp_type": null,
+            "subtype": "",
+            "comm": "jupiter-rs",
+            "threads": 1,
+            "pss_mib": 18.78,
+            "rss_mib": 72.25,
+            "private_mib": 0.73,
+            "cpu_pct_one_core": 0.0,
+            "cmdline_prefix": "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs --type=zygote --no-zygote-sandbox --no-sandbox --enable-crash-reporter=, --change-stack-guard-on-fork=enable --user-data-dir=/t"
+          },
+          {
+            "pid": 148498,
+            "ppid": 148492,
+            "type": "zygote",
+            "cmdline_type": "zygote",
+            "cdp_type": null,
+            "subtype": "",
+            "comm": "jupiter-rs",
+            "threads": 1,
+            "pss_mib": 14.98,
+            "rss_mib": 72.25,
+            "private_mib": 0.45,
+            "cpu_pct_one_core": 0.0,
+            "cmdline_prefix": "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs --type=zygote --no-sandbox --enable-crash-reporter=, --change-stack-guard-on-fork=enable --user-data-dir=/tmp/opencode/cef-flag"
+          },
+          {
+            "pid": 148535,
+            "ppid": 148497,
+            "type": "gpu",
+            "cmdline_type": "zygote",
+            "cdp_type": "GPU",
+            "subtype": "",
+            "comm": "jupiter-rs",
+            "threads": 20,
+            "pss_mib": 204.51,
+            "rss_mib": 273.12,
+            "private_mib": 165.86,
+            "cpu_pct_one_core": 0.4,
+            "cmdline_prefix": "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs --type=zygote --no-zygote-sandbox --no-sandbox --enable-crash-reporter=, --change-stack-guard-on-fork=enable --user-data-dir=/t"
+          },
+          {
+            "pid": 148540,
+            "ppid": 148492,
+            "type": "utility",
+            "cmdline_type": "utility",
+            "cdp_type": "network.mojom.NetworkService",
+            "subtype": "network.mojom.NetworkService",
+            "comm": "jupiter-rs",
+            "threads": 11,
+            "pss_mib": 39.21,
+            "rss_mib": 103.52,
+            "private_mib": 21.15,
+            "cpu_pct_one_core": 0.0,
+            "cmdline_prefix": "/proc/self/exe --type=utility --utility-sub-type=network.mojom.NetworkService --lang=es-419 --service-sandbox-type=none --no-sandbox --enable-crash-reporter=, --change-stack-guard-"
+          },
+          {
+            "pid": 148550,
+            "ppid": 148498,
+            "type": "utility",
+            "cmdline_type": "zygote",
+            "cdp_type": "storage.mojom.StorageService",
+            "subtype": "storage.mojom.StorageService",
+            "comm": "jupiter-rs",
+            "threads": 10,
+            "pss_mib": 9.02,
+            "rss_mib": 41.73,
+            "private_mib": 1.26,
+            "cpu_pct_one_core": 0.0,
+            "cmdline_prefix": "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs --type=zygote --no-sandbox --enable-crash-reporter=, --change-stack-guard-on-fork=enable --user-data-dir=/tmp/opencode/cef-flag"
+          },
+          {
+            "pid": 148590,
+            "ppid": 148498,
+            "type": "renderer",
+            "cmdline_type": "zygote",
+            "cdp_type": "renderer",
+            "subtype": "",
+            "comm": "jupiter-rs",
+            "threads": 12,
+            "pss_mib": 74.96,
+            "rss_mib": 142.33,
+            "private_mib": 45.21,
+            "cpu_pct_one_core": 0.1,
+            "cmdline_prefix": "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs --type=zygote --no-sandbox --enable-crash-reporter=, --change-stack-guard-on-fork=enable --user-data-dir=/tmp/opencode/cef-flag"
+          },
+          {
+            "pid": 148613,
+            "ppid": 148498,
+            "type": "renderer",
+            "cmdline_type": "zygote",
+            "cdp_type": "renderer",
+            "subtype": "",
+            "comm": "jupiter-rs",
+            "threads": 12,
+            "pss_mib": 29.23,
+            "rss_mib": 84.32,
+            "private_mib": 7.89,
+            "cpu_pct_one_core": 0.0,
+            "cmdline_prefix": "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs --type=zygote --no-sandbox --enable-crash-reporter=, --change-stack-guard-on-fork=enable --user-data-dir=/tmp/opencode/cef-flag"
+          }
+        ],
+        "browser_pid": 148492,
+        "browser_cmdline": "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs",
+        "browser_switches": {},
+        "browser_cmdline_parts": [
+          "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs"
+        ],
+        "effective_switches": {
+          "disable-features": [
+            "AudioServiceOutOfProcess",
+            "AutofillActorMode",
+            "GlicActorUi",
+            "KillOnInvalidNavigationHeaders",
+            "LensOverlay",
+            "SitePerProcess",
+            "SpareRendererForSitePerProcess"
+          ],
+          "enable-features": [
+            "AcceleratedVideoDecodeLinuxGL",
+            "VaapiIgnoreDriverChecks"
+          ]
+        },
+        "cdp_process_info": [
+          {
+            "type": "browser",
+            "id": 148492,
+            "cpuTime": 2.14
+          },
+          {
+            "type": "renderer",
+            "id": 148613,
+            "cpuTime": 0.05
+          },
+          {
+            "type": "renderer",
+            "id": 148590,
+            "cpuTime": 0.72
+          },
+          {
+            "type": "GPU",
+            "id": 148535,
+            "cpuTime": 6.73
+          },
+          {
+            "type": "network.mojom.NetworkService",
+            "id": 148540,
+            "cpuTime": 0.2
+          },
+          {
+            "type": "storage.mojom.StorageService",
+            "id": 148550,
+            "cpuTime": 0.02
+          }
+        ],
+        "snapshot_start_mem_mib": {
+          "pss_mib": 571.63,
+          "rss_mib": 1072.91,
+          "private_mib": 387.75,
+          "shared_clean_mib": 591.05,
+          "shared_dirty_mib": 94.11,
+          "threads": 109
+        }
+      },
+      "post_measure": {
+        "alive": true,
+        "pages_ok": true,
+        "requests_ok": true,
+        "failed_checks": [],
+        "cdp_page_count": 3,
+        "cdp_page_urls": [
+          "http://127.0.0.2:41127/c.html",
+          "http://localhost:40851/b.html",
+          "http://127.0.0.1:37175/a.html"
+        ],
+        "time_origins_at_after": {
+          "A": 1797734068227.8,
+          "B": 1797734070727.1,
+          "C": 1797734072877.3
+        },
+        "time_origins_stable": true
+      },
+      "app_exit_code_before_terminate": null,
+      "app_exit_code_after_terminate": -15,
+      "leftover_pids": [],
+      "app_log": {
+        "lines": 3,
+        "interesting_count": 0,
+        "interesting_sample": [],
+        "tail": [
+          "[1219/223426.109102:WARNING:cef/libcef/common/resource_util.cc:83] Please customize CefSettings.root_cache_path for your application. Use of the default value may lead to unintended process singleton behavior.",
+          "",
+          "DevTools listening on ws://127.0.0.1:46617/devtools/browser/3213cd1c-a240-4522-acc4-cf1259144830"
+        ]
+      }
+    },
+    {
+      "rep": 3,
+      "cdp_port": 42573,
+      "run_dir": "/tmp/opencode/cef-flags-runs/bench-candidate-c-20261219-223358/rep-3",
+      "fixture_origins": {
+        "A": "http://127.0.0.1:37175",
+        "B": "http://localhost:40851",
+        "C": "http://127.0.0.2:41127"
+      },
+      "lists_cache": "/home/gabriel/.local/share/JupiterRust/lists-v2.txt",
+      "ok": true,
+      "root_pid": 148725,
+      "wid": "2097154",
+      "startup": {
+        "window_ready_seconds": 0.834,
+        "cdp_ready_seconds": 0.856,
+        "initial_cdp_pages": 1,
+        "fixture_ready_seconds": 6.98,
+        "navigation_seconds": {
+          "A": 1.419,
+          "B": 2.419,
+          "C": 2.078
+        }
+      },
+      "time_origins_at_load": {
+        "A": 1797734095520.7,
+        "B": 1797734098007.4,
+        "C": 1797734100164.4
+      },
+      "verification_at_load": {
+        "ok": true,
+        "page_ok": true,
+        "requests_ok": true,
+        "failed_checks": [],
+        "checks_total": 93,
+        "requests_summary": {
+          "total_requests": 33,
+          "fixture_js_requests": 9,
+          "page_doc_requests": 3,
+          "frame_doc_requests": 6,
+          "ping_requests": 12,
+          "http_errors": 0,
+          "paths": [
+            "/a.html",
+            "/api/ping",
+            "/b.html",
+            "/c.html",
+            "/favicon.ico",
+            "/fixture.js",
+            "/frame.html"
+          ]
+        }
+      },
+      "verification_before_measure": {
+        "ok": true,
+        "failed_checks": []
+      },
+      "measurement": {
+        "window_seconds_requested": 10.0,
+        "elapsed_seconds": 10.047,
+        "processes": 8,
+        "threads": 106,
+        "pss_mib": 576.78,
+        "rss_mib": 1077.55,
+        "private_mib": 393.07,
+        "shared_clean_mib": 590.3,
+        "shared_dirty_mib": 94.18,
+        "cpu_seconds": 0.06,
+        "cpu_pct_one_core": 0.597,
+        "process_types": {
+          "browser": 1,
+          "zygote": 2,
+          "gpu": 1,
+          "utility:network.mojom.NetworkService": 1,
+          "utility:storage.mojom.StorageService": 1,
+          "renderer": 2
+        },
+        "renderer_processes": 2,
+        "new_pids": [],
+        "exited_pids": [],
+        "per_process": [
+          {
+            "pid": 148725,
+            "ppid": 148278,
+            "type": "browser",
+            "cmdline_type": "browser",
+            "cdp_type": "browser",
+            "subtype": "",
+            "comm": "jupiter-rs",
+            "threads": 38,
+            "pss_mib": 180.14,
+            "rss_mib": 282.3,
+            "private_mib": 144.45,
+            "cpu_pct_one_core": 0.1,
+            "cmdline_prefix": "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs"
+          },
+          {
+            "pid": 148730,
+            "ppid": 148725,
+            "type": "zygote",
+            "cmdline_type": "zygote",
+            "cdp_type": null,
+            "subtype": "",
+            "comm": "jupiter-rs",
+            "threads": 1,
+            "pss_mib": 18.76,
+            "rss_mib": 72.19,
+            "private_mib": 0.72,
+            "cpu_pct_one_core": 0.0,
+            "cmdline_prefix": "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs --type=zygote --no-zygote-sandbox --no-sandbox --enable-crash-reporter=, --change-stack-guard-on-fork=enable --user-data-dir=/t"
+          },
+          {
+            "pid": 148732,
+            "ppid": 148725,
+            "type": "zygote",
+            "cmdline_type": "zygote",
+            "cdp_type": null,
+            "subtype": "",
+            "comm": "jupiter-rs",
+            "threads": 1,
+            "pss_mib": 14.94,
+            "rss_mib": 72.08,
+            "private_mib": 0.47,
+            "cpu_pct_one_core": 0.0,
+            "cmdline_prefix": "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs --type=zygote --no-sandbox --enable-crash-reporter=, --change-stack-guard-on-fork=enable --user-data-dir=/tmp/opencode/cef-flag"
+          },
+          {
+            "pid": 148768,
+            "ppid": 148730,
+            "type": "gpu",
+            "cmdline_type": "zygote",
+            "cdp_type": "GPU",
+            "subtype": "",
+            "comm": "jupiter-rs",
+            "threads": 21,
+            "pss_mib": 210.61,
+            "rss_mib": 279.3,
+            "private_mib": 171.93,
+            "cpu_pct_one_core": 0.4,
+            "cmdline_prefix": "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs --type=zygote --no-zygote-sandbox --no-sandbox --enable-crash-reporter=, --change-stack-guard-on-fork=enable --user-data-dir=/t"
+          },
+          {
+            "pid": 148773,
+            "ppid": 148725,
+            "type": "utility",
+            "cmdline_type": "utility",
+            "cdp_type": "network.mojom.NetworkService",
+            "subtype": "network.mojom.NetworkService",
+            "comm": "jupiter-rs",
+            "threads": 11,
+            "pss_mib": 39.09,
+            "rss_mib": 103.37,
+            "private_mib": 21.08,
+            "cpu_pct_one_core": 0.0,
+            "cmdline_prefix": "/proc/self/exe --type=utility --utility-sub-type=network.mojom.NetworkService --lang=es-419 --service-sandbox-type=none --no-sandbox --enable-crash-reporter=, --change-stack-guard-"
+          },
+          {
+            "pid": 148777,
+            "ppid": 148732,
+            "type": "utility",
+            "cmdline_type": "zygote",
+            "cdp_type": "storage.mojom.StorageService",
+            "subtype": "storage.mojom.StorageService",
+            "comm": "jupiter-rs",
+            "threads": 10,
+            "pss_mib": 9.0,
+            "rss_mib": 41.73,
+            "private_mib": 1.25,
+            "cpu_pct_one_core": 0.0,
+            "cmdline_prefix": "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs --type=zygote --no-sandbox --enable-crash-reporter=, --change-stack-guard-on-fork=enable --user-data-dir=/tmp/opencode/cef-flag"
+          },
+          {
+            "pid": 148818,
+            "ppid": 148732,
+            "type": "renderer",
+            "cmdline_type": "zygote",
+            "cdp_type": "renderer",
+            "subtype": "",
+            "comm": "jupiter-rs",
+            "threads": 12,
+            "pss_mib": 75.04,
+            "rss_mib": 142.39,
+            "private_mib": 45.27,
+            "cpu_pct_one_core": 0.1,
+            "cmdline_prefix": "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs --type=zygote --no-sandbox --enable-crash-reporter=, --change-stack-guard-on-fork=enable --user-data-dir=/tmp/opencode/cef-flag"
+          },
+          {
+            "pid": 148840,
+            "ppid": 148732,
+            "type": "renderer",
+            "cmdline_type": "zygote",
+            "cdp_type": "renderer",
+            "subtype": "",
+            "comm": "jupiter-rs",
+            "threads": 12,
+            "pss_mib": 29.2,
+            "rss_mib": 84.19,
+            "private_mib": 7.9,
+            "cpu_pct_one_core": 0.0,
+            "cmdline_prefix": "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs --type=zygote --no-sandbox --enable-crash-reporter=, --change-stack-guard-on-fork=enable --user-data-dir=/tmp/opencode/cef-flag"
+          }
+        ],
+        "browser_pid": 148725,
+        "browser_cmdline": "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs",
+        "browser_switches": {},
+        "browser_cmdline_parts": [
+          "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs"
+        ],
+        "effective_switches": {
+          "disable-features": [
+            "AudioServiceOutOfProcess",
+            "AutofillActorMode",
+            "GlicActorUi",
+            "KillOnInvalidNavigationHeaders",
+            "LensOverlay",
+            "SitePerProcess",
+            "SpareRendererForSitePerProcess"
+          ],
+          "enable-features": [
+            "AcceleratedVideoDecodeLinuxGL",
+            "VaapiIgnoreDriverChecks"
+          ]
+        },
+        "cdp_process_info": [
+          {
+            "type": "browser",
+            "id": 148725,
+            "cpuTime": 2.15
+          },
+          {
+            "type": "renderer",
+            "id": 148840,
+            "cpuTime": 0.05
+          },
+          {
+            "type": "renderer",
+            "id": 148818,
+            "cpuTime": 0.75
+          },
+          {
+            "type": "GPU",
+            "id": 148768,
+            "cpuTime": 7.4
+          },
+          {
+            "type": "network.mojom.NetworkService",
+            "id": 148773,
+            "cpuTime": 0.2
+          },
+          {
+            "type": "storage.mojom.StorageService",
+            "id": 148777,
+            "cpuTime": 0.02
+          }
+        ],
+        "snapshot_start_mem_mib": {
+          "pss_mib": 577.99,
+          "rss_mib": 1078.77,
+          "private_mib": 394.28,
+          "shared_clean_mib": 590.3,
+          "shared_dirty_mib": 94.19,
+          "threads": 106
+        }
+      },
+      "post_measure": {
+        "alive": true,
+        "pages_ok": true,
+        "requests_ok": true,
+        "failed_checks": [],
+        "cdp_page_count": 3,
+        "cdp_page_urls": [
+          "http://127.0.0.2:41127/c.html",
+          "http://localhost:40851/b.html",
+          "http://127.0.0.1:37175/a.html"
+        ],
+        "time_origins_at_after": {
+          "A": 1797734095520.7,
+          "B": 1797734098007.4,
+          "C": 1797734100164.4
+        },
+        "time_origins_stable": true
+      },
+      "app_exit_code_before_terminate": null,
+      "app_exit_code_after_terminate": -15,
+      "leftover_pids": [],
+      "app_log": {
+        "lines": 3,
+        "interesting_count": 0,
+        "interesting_sample": [],
+        "tail": [
+          "[1219/223453.400116:WARNING:cef/libcef/common/resource_util.cc:83] Please customize CefSettings.root_cache_path for your application. Use of the default value may lead to unintended process singleton behavior.",
+          "",
+          "DevTools listening on ws://127.0.0.1:42573/devtools/browser/4c7e83bb-d6b6-40b1-b151-68c4a28fe400"
+        ]
+      }
+    }
+  ],
+  "display": ":120",
+  "fixture": {
+    "ports": {
+      "A": 37175,
+      "B": 40851,
+      "C": 41127
+    },
+    "origins": {
+      "A": "http://127.0.0.1:37175",
+      "B": "http://localhost:40851",
+      "C": "http://127.0.0.2:41127"
+    },
+    "server_script": "/tmp/opencode/wt-cef-flags/experiments/cef-flags/fixture/server.py",
+    "log_path": "/tmp/opencode/cef-flags-runs/bench-candidate-c-20261219-223358/server_requests.jsonl"
+  },
+  "summary": {
+    "processes": {
+      "n": 3,
+      "mean": 8.0,
+      "std": 0.0,
+      "variance": 0.0,
+      "min": 8.0,
+      "max": 8.0,
+      "values": [
+        8.0,
+        8.0,
+        8.0
+      ]
+    },
+    "threads": {
+      "n": 3,
+      "mean": 106.667,
+      "std": 2.082,
+      "variance": 4.3333,
+      "min": 105.0,
+      "max": 109.0,
+      "values": [
+        105.0,
+        109.0,
+        106.0
+      ]
+    },
+    "renderer_processes": {
+      "n": 3,
+      "mean": 2.0,
+      "std": 0.0,
+      "variance": 0.0,
+      "min": 2.0,
+      "max": 2.0,
+      "values": [
+        2.0,
+        2.0,
+        2.0
+      ]
+    },
+    "pss_mib": {
+      "n": 3,
+      "mean": 571.7,
+      "std": 4.574,
+      "variance": 20.9173,
+      "min": 567.91,
+      "max": 576.78,
+      "values": [
+        567.91,
+        570.41,
+        576.78
+      ]
+    },
+    "rss_mib": {
+      "n": 3,
+      "mean": 1072.753,
+      "std": 4.363,
+      "variance": 19.0382,
+      "min": 1069.02,
+      "max": 1077.55,
+      "values": [
+        1069.02,
+        1071.69,
+        1077.55
+      ]
+    },
+    "private_mib": {
+      "n": 3,
+      "mean": 387.817,
+      "std": 4.746,
+      "variance": 22.5206,
+      "min": 383.84,
+      "max": 393.07,
+      "values": [
+        383.84,
+        386.54,
+        393.07
+      ]
+    },
+    "cpu_pct_one_core": {
+      "n": 3,
+      "mean": 0.63,
+      "std": 0.058,
+      "variance": 0.0033,
+      "min": 0.597,
+      "max": 0.697,
+      "values": [
+        0.697,
+        0.597,
+        0.597
+      ]
+    },
+    "cpu_seconds": {
+      "n": 3,
+      "mean": 0.063,
+      "std": 0.006,
+      "variance": 0.0,
+      "min": 0.06,
+      "max": 0.07,
+      "values": [
+        0.07,
+        0.06,
+        0.06
+      ]
+    },
+    "window_ready_seconds": {
+      "n": 3,
+      "mean": 0.836,
+      "std": 0.006,
+      "variance": 0.0,
+      "min": 0.831,
+      "max": 0.842,
+      "values": [
+        0.831,
+        0.842,
+        0.834
+      ]
+    },
+    "cdp_ready_seconds": {
+      "n": 3,
+      "mean": 0.859,
+      "std": 0.009,
+      "variance": 0.0001,
+      "min": 0.852,
+      "max": 0.869,
+      "values": [
+        0.852,
+        0.869,
+        0.856
+      ]
+    },
+    "fixture_ready_seconds": {
+      "n": 3,
+      "mean": 7.021,
+      "std": 0.059,
+      "variance": 0.0034,
+      "min": 6.98,
+      "max": 7.088,
+      "values": [
+        7.088,
+        6.994,
+        6.98
+      ]
+    }
+  },
+  "all_ok": true
+}

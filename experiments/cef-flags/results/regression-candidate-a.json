@@ -1,0 +1,102 @@
+{
+  "candidate": "candidate-a",
+  "generated_at": "2026-12-20T02:31:56.825388+00:00",
+  "git": {
+    "commit": "4bdd448e1b13010395252227af574bdf1ca31436",
+    "branch": "experiments/cef-flags-gabriel-linux",
+    "app_rs_diff_sha256": "56f07a2c8d4acac198304b3d6b46c95ece99719a9e83c9efd757343bd0d32f19",
+    "app_rs_modified": true
+  },
+  "host": {
+    "hostname": "gabriel-ThinkPad-X270-W10DG",
+    "kernel": "7.0.0-44-generic",
+    "cpus": 4,
+    "mem_total_mib": 7828.7,
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)"
+  },
+  "app_binary": "/tmp/opencode/wt-cef-flags/target/release/jupiter-rs",
+  "app_binary_sha256": "b1c525ec3fa6f8c785f004e105cc8b423e66ab9eb4716f90fc2433a66caee71a",
+  "run_dir": "/tmp/opencode/cef-flags-runs/regression-candidate-a-20261219-223156",
+  "steps": {
+    "navigation_tabs_iframes": {
+      "ok": true,
+      "failed_checks": [],
+      "checks_total": 93,
+      "requests_summary": {
+        "total_requests": 33,
+        "fixture_js_requests": 9,
+        "page_doc_requests": 3,
+        "frame_doc_requests": 6,
+        "ping_requests": 12,
+        "http_errors": 0,
+        "paths": [
+          "/a.html",
+          "/api/ping",
+          "/b.html",
+          "/c.html",
+          "/favicon.ico",
+          "/fixture.js",
+          "/frame.html"
+        ]
+      }
+    },
+    "reload_f5": {
+      "ok": true,
+      "error": "",
+      "last_state": {
+        "marker": "undefined",
+        "title": "JUPITER_FIXTURE_PAGE_C",
+        "ready": true
+      }
+    },
+    "ctrl_f": {
+      "ok": true,
+      "note": "se abre/escribe/cierra Ctrl+F con xdotool; contador nativo no legible por CDP",
+      "alive": true,
+      "pages_ok": true
+    },
+    "settings_ctrl_comma_ctrl_w": {
+      "ok": true,
+      "settings_opened": true,
+      "settings_error": null,
+      "closed_back_to_3_tabs": true,
+      "close_error": null,
+      "pages_ok_after_close": true
+    },
+    "download": {
+      "ok": true,
+      "path": "/tmp/opencode/cef-flags-runs/regression-candidate-a-20261219-223156/home/Downloads/cef-flags-regression.txt",
+      "bytes": 38,
+      "error": null
+    },
+    "final_state": {
+      "ok": true,
+      "alive": true,
+      "pages_ok": true,
+      "cdp_pages": 3
+    }
+  },
+  "checks": [],
+  "display": ":120",
+  "fixture": {
+    "ports": {
+      "A": 36533,
+      "B": 44173,
+      "C": 35653
+    },
+    "origins": {
+      "A": "http://127.0.0.1:36533",
+      "B": "http://localhost:44173",
+      "C": "http://127.0.0.2:35653"
+    }
+  },
+  "cdp_port": 36571,
+  "lists_cache": "/home/gabriel/.local/share/JupiterRust/lists-v2.txt",
+  "root_pid": 146798,
+  "window_ready_seconds": 0.842,
+  "wid": "2097154",
+  "all_ok": true,
+  "app_exit_code": -15,
+  "leftover_pids": []
+}

@@ -1,0 +1,34 @@
+diff --git a/src/app.rs b/src/app.rs
+index a99ee33..55fde79 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -119,10 +119,14 @@ wrap_app! {
+ 
+             // Menos procesos y menos trabajo de fondo:
+             // - sin renderer "spare" ocioso,
++            // - sin aislamiento de sitio (SitePerProcess) para iframes cross-site,
+             // - servicio de audio dentro del proceso browser,
+             // - sin servicios de fondo de Google (componentes, sync, pings).
++            add_disabled_feature(cmd, "SitePerProcess");
+             add_disabled_feature(cmd, "SpareRendererForSitePerProcess");
+             add_disabled_feature(cmd, "AudioServiceOutOfProcess");
++            // Límite de renderers: comparte proceso de renderizado si hay más pestañas/iframes.
++            append_switch_value_if_missing(cmd, "renderer-process-limit", "2");
+             append_switch_if_missing(cmd, "disable-background-networking");
+             append_switch_if_missing(cmd, "disable-component-update");
+             append_switch_if_missing(cmd, "disable-sync");
+@@ -146,6 +150,14 @@ fn append_switch_if_missing(cmd: &CommandLine, name: &str) {
+     }
+ }
+ 
++fn append_switch_value_if_missing(cmd: &CommandLine, name: &str, value: &str) {
++    let cname = CefString::from(name);
++    if cmd.has_switch(Some(&cname)) == 0 {
++        let cvalue = CefString::from(value);
++        cmd.append_switch_with_value(Some(&cname), Some(&cvalue));
++    }
++}
++
+ /// Añade una feature a `--disable-features` conservando las que ya trae CEF/Chromium.
+ fn add_disabled_feature(cmd: &CommandLine, feature: &str) {
+     add_feature(cmd, "disable-features", feature);

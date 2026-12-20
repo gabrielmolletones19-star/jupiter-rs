@@ -1,0 +1,15 @@
+diff --git a/src/app.rs b/src/app.rs
+index a99ee33..22f8e54 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -119,8 +119,10 @@ wrap_app! {
+ 
+             // Menos procesos y menos trabajo de fondo:
+             // - sin renderer "spare" ocioso,
++            // - sin aislamiento de sitio (SitePerProcess) para iframes cross-site,
+             // - servicio de audio dentro del proceso browser,
+             // - sin servicios de fondo de Google (componentes, sync, pings).
++            add_disabled_feature(cmd, "SitePerProcess");
+             add_disabled_feature(cmd, "SpareRendererForSitePerProcess");
+             add_disabled_feature(cmd, "AudioServiceOutOfProcess");
+             append_switch_if_missing(cmd, "disable-background-networking");
