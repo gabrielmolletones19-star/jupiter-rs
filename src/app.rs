@@ -7,7 +7,7 @@ use crate::youtube::YT_ADBLOCK_SCRIPT;
 
 /// Script mínimo inyectado en cada página (marco principal) para saber si reproduce
 /// audio/vídeo. No hay Message Router: avisa por `console.log` con un prefijo que
-/// `TabDisplayHandler::on_console_message` convierte en `browser::update_tab_media`.
+/// `TabDisplayHandler::on_console_message` convierte en un `EngineEvent` neutral.
 const MEDIA_WATCH_SCRIPT: &str = r#"(function(){
 if (window.__jupMediaWatch) return; window.__jupMediaWatch = 1;
 var last = null;
