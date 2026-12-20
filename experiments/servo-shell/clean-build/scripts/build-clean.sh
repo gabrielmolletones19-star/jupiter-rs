@@ -15,6 +15,9 @@
 #   CLEAN_MOZJS_FROM_SOURCE (1 = exporta MOZJS_FROM_SOURCE=1)
 #   CLEAN_PKG_CONFIG        (p. ej. /usr/bin/pkg-config; si se omite, usa el
 #                            pkg-config que aparezca en PATH)
+#   CLEAN_CC                (defecto: clang; p. ej. clang-19)
+#   CLEAN_CXX               (defecto: clang++; p. ej. clang++-19)
+#   CLEAN_LIBCLANG_PATH     (defecto: /usr/lib/llvm-18/lib; p. ej. /usr/lib/llvm-19/lib)
 #   CLEAN_PROJECT_DIR       (defecto: ../s0)
 #
 # Nota: el script arranca cargo con `env -i` (solo HOME, PATH, LANG, CC, CXX,
@@ -37,6 +40,9 @@ CLEAN_TARGET_DIR="$(cd -- "${CLEAN_TARGET_DIR}" && pwd)"
 
 TIMEOUT_SECS="${CLEAN_TIMEOUT_SECS:-1800}"
 JOBS="${CLEAN_JOBS:-2}"
+CC_BIN="${CLEAN_CC:-clang}"
+CXX_BIN="${CLEAN_CXX:-clang++}"
+LIBCLANG_DIR="${CLEAN_LIBCLANG_PATH:-/usr/lib/llvm-18/lib}"
 LOG_FILE="${CLEAN_LOG_FILE:-${CLEAN_DIR}/results/build-clean.log}"
 mkdir -p "$(dirname -- "${LOG_FILE}")"
 
@@ -46,9 +52,9 @@ ENV_ARGS=(
     "HOME=${HOME}"
     "PATH=${PATH_CLEAN}"
     "LANG=C.UTF-8"
-    "CC=clang"
-    "CXX=clang++"
-    "LIBCLANG_PATH=/usr/lib/llvm-18/lib"
+    "CC=${CC_BIN}"
+    "CXX=${CXX_BIN}"
+    "LIBCLANG_PATH=${LIBCLANG_DIR}"
     "CARGO_BUILD_JOBS=${JOBS}"
     "CARGO_TARGET_DIR=${CLEAN_TARGET_DIR}"
     "CARGO_NET_RETRY=3"
@@ -68,7 +74,8 @@ echo "timeout:  ${TIMEOUT_SECS}s"
 echo "jobs:     ${JOBS}"
 echo "mozjs_from_source: ${CLEAN_MOZJS_FROM_SOURCE:-0}"
 echo "PKG_CONFIG: ${CLEAN_PKG_CONFIG:-(PATH)}"
-env -i "${ENV_ARGS[@]}" bash -c 'rustc --version; cargo --version; clang --version | head -1; clang++ --version | head -1; cmake --version | head -1; command -v pkg-config'
+echo "CC: ${CC_BIN} · CXX: ${CXX_BIN} · LIBCLANG_PATH: ${LIBCLANG_DIR}"
+env -i "${ENV_ARGS[@]}" bash -c 'rustc --version; cargo --version; "$1" --version | head -1; "$2" --version | head -1; cmake --version | head -1; command -v pkg-config' _ "${CC_BIN}" "${CXX_BIN}"
 
 set +e
 (

@@ -1,0 +1,128 @@
+{
+  "scenario": "local",
+  "mode": "local",
+  "display": ":90",
+  "multiprocess": false,
+  "ok": true,
+  "url": "file:///tmp/opencode/wt-servo-clean/experiments/servo-shell/s0/pages/s0-fixture.html",
+  "command": [
+    "/tmp/opencode/wt-servo-clean/experiments/servo-shell/clean-build/target-mozjs-src/release/servo-s0-shell",
+    "--width",
+    "1024",
+    "--height",
+    "768",
+    "--post-load-js",
+    "(function(){var q=document.getElementById('q'),b=document.getElementById('btn');var qr=q?q.getBoundingClientRect():null,br=b?b.getBoundingClientRect():null;return JSON.stringify({title:document.title,url:location.href,scrollY:Math.round(window.scrollY),input:q?q.value:'',clicks:window.__s0Clicks||0,qCenter:qr?{x:Math.round(qr.x+qr.width/2),y:Math.round(qr.y+qr.height/2)}:null,btnCenter:br?{x:Math.round(br.x+br.width/2),y:Math.round(br.y+br.height/2)}:null});})()",
+    "--exit-after-seconds",
+    "16",
+    "file:///tmp/opencode/wt-servo-clean/experiments/servo-shell/s0/pages/s0-fixture.html"
+  ],
+  "pid": 192315,
+  "window_ready_seconds": 0.707,
+  "load_complete_seconds": 0.783,
+  "metrics": {
+    "generated_at": "2026-12-20T04:11:04.561476+00:00",
+    "root_pid": 192315,
+    "interval_seconds": 4.014,
+    "process_count": 1,
+    "thread_count": 48,
+    "pss_mib": 238.13,
+    "rss_mib": 262.73,
+    "private_mib": 219.1,
+    "shared_clean_mib": 43.62,
+    "shared_dirty_mib": 0.0,
+    "cpu_delta_ticks": 32,
+    "cpu_pct_one_core": 7.97,
+    "processes": [
+      {
+        "pid": 192315,
+        "ppid": 192300,
+        "comm": "servo-s0-shell",
+        "threads": 48,
+        "pss_mib": 238.13,
+        "rss_mib": 262.73,
+        "private_mib": 219.1,
+        "cmdline": "/tmp/opencode/wt-servo-clean/experiments/servo-shell/clean-build/target-mozjs-src/release/servo-s0-shell --width 1024 --height 768 --post-load-js (function(){var q=document.getElementById('q'),b=document.getElementById('btn');var qr=q?q.getBoundingClientRect():null,br=b?b.getBoundingClientRect():null;return JSON.stringify({title:document.title,url:location.href,scrollY:Math.round(window.scrollY),input:q?q.value:'',clicks:window.__s0Clicks||0,qCenter:qr?{x:Math.round(qr.x+qr.width/2),y:Math.round(qr.y+qr.height/2)}:null,btnCenter:br?{x:Math.round(br.x+br.width/2),y:Math.round(br.y+br.height/2)}:null});})() --exit-after-seconds 16 file:///tmp/opencode/wt-servo-clean/experiments/servo-shell/s0/pages/s0-fixture.html"
+      }
+    ],
+    "json_file": "/tmp/opencode/wt-servo-clean/experiments/servo-shell/clean-build/results/mozjs-src/local.metrics.json"
+  },
+  "xdotool_window_id": "2097154",
+  "initial_snapshot": {
+    "title": "S0 scroll=0 input= clicks=0 load",
+    "url": "file:///tmp/opencode/wt-servo-clean/experiments/servo-shell/s0/pages/s0-fixture.html",
+    "scrollY": 0,
+    "input": "",
+    "clicks": 0,
+    "qCenter": {
+      "x": 183,
+      "y": 122
+    },
+    "btnCenter": {
+      "x": 381,
+      "y": 135
+    }
+  },
+  "xdotool_q_center": {
+    "x": 183,
+    "y": 122
+  },
+  "xdotool_btn_center": {
+    "x": 381,
+    "y": 135
+  },
+  "xdotool_focus_click_rc": 0,
+  "xdotool_type_rc": 0,
+  "xdotool_type_stderr": "",
+  "xdotool_button_click_rc": 0,
+  "xdotool_mousemove_rc": 0,
+  "xdotool_wheel_rc": 0,
+  "xdotool_wheel_stderr": "",
+  "exit_code": 0,
+  "events": {
+    "titles": [
+      "S0_EVENT title ",
+      "S0_EVENT title S0 fixture cargada",
+      "S0_EVENT title S0 scroll=0 input= clicks=0 init",
+      "S0_EVENT title S0 scroll=0 input= clicks=0 load",
+      "S0_EVENT title S0 scroll=0 input= clicks=0 key:h",
+      "S0_EVENT title S0 scroll=0 input=h clicks=0 input",
+      "S0_EVENT title S0 scroll=0 input=h clicks=0 key:o",
+      "S0_EVENT title S0 scroll=0 input=ho clicks=0 key:l",
+      "S0_EVENT title S0 scroll=0 input=hol clicks=0 input",
+      "S0_EVENT title S0 scroll=0 input=hol clicks=0 key:a",
+      "S0_EVENT title S0 scroll=0 input=hola clicks=0 input",
+      "S0_EVENT title S0 scroll=0 input=hola clicks=1 click",
+      "S0_EVENT title S0 scroll=0 input=hola clicks=1 wheel",
+      "S0_EVENT title S0 scroll=152 input=hola clicks=1 scroll",
+      "S0_EVENT title S0 scroll=152 input=hola clicks=1 wheel",
+      "S0_EVENT title S0 scroll=228 input=hola clicks=1 wheel",
+      "S0_EVENT title S0 scroll=228 input=hola clicks=1 scroll",
+      "S0_EVENT title S0 scroll=304 input=hola clicks=1 scroll",
+      "S0_EVENT title S0 scroll=304 input=hola clicks=1 wheel",
+      "S0_EVENT title S0 scroll=456 input=hola clicks=1 scroll",
+      "S0_EVENT title S0 scroll=456 input=hola clicks=1 wheel",
+      "S0_EVENT title S0 scroll=608 input=hola clicks=1 scroll",
+      "S0_EVENT title S0 scroll=608 input=hola clicks=1 wheel",
+      "S0_EVENT title S0 scroll=684 input=hola clicks=1 wheel",
+      "S0_EVENT title S0 scroll=684 input=hola clicks=1 scroll",
+      "S0_EVENT title S0 scroll=760 input=hola clicks=1 scroll"
+    ],
+    "loads": [
+      "S0_EVENT load HeadParsed",
+      "S0_EVENT load Complete"
+    ],
+    "evals": [
+      "S0_EVAL {\"title\":\"S0 scroll=0 input= clicks=0 load\",\"url\":\"file:///tmp/opencode/wt-servo-clean/experiments/servo-shell/s0/pages/s0-fixture.html\",\"scrollY\":0,\"input\":\"\",\"clicks\":0,\"qCenter\":{\"x\":183,\"y\":122},\"btnCenter\":{\"x\":381,\"y\":135}}"
+    ],
+    "consoles": [],
+    "errors": [],
+    "panics": []
+  },
+  "input_observed": true,
+  "scroll_observed": true,
+  "click_observed": true,
+  "log_file": "/tmp/opencode/wt-servo-clean/experiments/servo-shell/clean-build/results/mozjs-src/local.log",
+  "elapsed_seconds": 16.994,
+  "started_wall": 1797739857.667993
+}

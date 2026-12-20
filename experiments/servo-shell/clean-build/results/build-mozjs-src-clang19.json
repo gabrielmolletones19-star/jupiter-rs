@@ -1,0 +1,125 @@
+{
+  "generated_at_utc": "2026-12-20T04:11:00Z",
+  "machine": "ThinkPad X270 (Linux Mint 22.2 / Ubuntu 24.04, x86_64, 4 hilos, 7.6 GiB RAM)",
+  "project": "experiments/servo-shell/s0",
+  "crate": "servo-s0-shell (servo =0.9.0, mozjs 0.28.0 / mozjs_sys 153.8.0-0)",
+  "env": {
+    "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+    "cargo": "1.100.1 (3acc79c0c 2026-11-05)",
+    "cc": "clang-19 19.1.1 (Ubuntu clang version 19.1.1 (1ubuntu1~24.04.2))",
+    "cxx": "clang++-19 19.1.1 (Ubuntu clang version 19.1.1 (1ubuntu1~24.04.2))",
+    "clang_default": "18.1.3",
+    "libclang": "/usr/lib/llvm-19/lib/libclang.so (libclang-19.so.19)",
+    "pkg_config": "/usr/bin/pkg-config (pkgconf 1.8.1)"
+  },
+  "clean_build_mozjs_from_source": {
+    "target_dir": "experiments/servo-shell/clean-build/target-mozjs-src",
+    "target_was_empty": true,
+    "jobs": 2,
+    "timeout_seconds": 3600,
+    "workarounds_used": false,
+    "minimal_env_fix": "PKG_CONFIG=/usr/bin/pkg-config",
+    "command": "CLEAN_TARGET_DIR=.../clean-build/target-mozjs-src CLEAN_MOZJS_FROM_SOURCE=1 CLEAN_JOBS=2 CLEAN_TIMEOUT_SECS=3600 CLEAN_PKG_CONFIG=/usr/bin/pkg-config CLEAN_CC=clang-19 CLEAN_CXX=clang++-19 CLEAN_LIBCLANG_PATH=/usr/lib/llvm-19/lib CLEAN_LOG_FILE=.../results/build-mozjs-src-clang19.log ./experiments/servo-shell/clean-build/scripts/build-clean.sh",
+    "cargo_command": "env -i HOME PATH LANG=C.UTF-8 CC=clang-19 CXX=clang++-19 LIBCLANG_PATH=/usr/lib/llvm-19/lib MOZJS_FROM_SOURCE=1 PKG_CONFIG=/usr/bin/pkg-config CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=.../target-mozjs-src cargo build --release --locked",
+    "exit_code": 0,
+    "elapsed_wall_seconds": 2802.07,
+    "elapsed_wall_human": "46:42.07",
+    "cargo_finished": "46m 41s",
+    "user_seconds": 5359.76,
+    "system_seconds": 227.21,
+    "cpu_percent": 199,
+    "max_rss_kb": 3845328,
+    "target_bytes": 4554918035,
+    "target_gib": 4.24,
+    "binary_bytes": 158760032,
+    "binary_mib": 151.41,
+    "binary_sha256": "72ca92e69664c91e271106e6bde4db227710caaf4ef031efd8c40072f4623b86",
+    "binary_not_stripped": true,
+    "mozjs_prebuilt_archive_present": false,
+    "mozjs_source_artifacts": [
+      "target-mozjs-src/release/build/mozjs_sys/34c95a6e90a1aea3/out/build/js/src/build/libjs_static.a (~488 MiB)",
+      "target-mozjs-src/release/build/mozjs_sys/34c95a6e90a1aea3/out/build/libjsapi.a",
+      "target-mozjs-src/release/build/mozjs_sys/34c95a6e90a1aea3/out/build/libjsglue.a"
+    ],
+    "warnings": 0
+  },
+  "smoke_all": {
+    "command": "CLEAN_BUILD_BIN=.../target-mozjs-src/release/servo-s0-shell ./experiments/servo-shell/clean-build/scripts/smoke.py --scenario all --out-dir .../results/mozjs-src",
+    "binary": "target-mozjs-src/release/servo-s0-shell",
+    "all_ok": true,
+    "orphans": [],
+    "scenarios": {
+      "local": {
+        "ok": true,
+        "exit_code": 0,
+        "window_ready_seconds": 0.707,
+        "load_complete_seconds": 0.783,
+        "process_count": 1,
+        "thread_count": 48,
+        "pss_mib": 238.13,
+        "rss_mib": 262.73,
+        "private_mib": 219.1,
+        "shared_clean_mib": 43.62,
+        "cpu_pct_one_core": 7.97,
+        "input_observed": true,
+        "click_observed": true,
+        "scroll_observed": true,
+        "elapsed_seconds": 16.994,
+        "results": [
+          "results/mozjs-src/local.result.json",
+          "results/mozjs-src/local.metrics.json"
+        ]
+      },
+      "http": {
+        "ok": true,
+        "exit_code": 0,
+        "window_ready_seconds": 0.127,
+        "load_complete_seconds": 0.197,
+        "process_count": 1,
+        "thread_count": 47,
+        "pss_mib": 239.71,
+        "rss_mib": 265.48,
+        "private_mib": 219.43,
+        "shared_clean_mib": 46.06,
+        "cpu_pct_one_core": 4.48,
+        "input_observed": true,
+        "click_observed": true,
+        "scroll_observed": true,
+        "elapsed_seconds": 16.378,
+        "results": [
+          "results/mozjs-src/http.result.json",
+          "results/mozjs-src/http.metrics.json"
+        ]
+      },
+      "selftest": {
+        "ok": true,
+        "exit_code": 0,
+        "window_ready_seconds": 0.133,
+        "load_complete_seconds": 0.18,
+        "selftest_seconds": 2.635,
+        "scrollY": 600,
+        "input": "motor",
+        "elapsed_seconds": 2.874,
+        "results": [
+          "results/mozjs-src/selftest.result.json"
+        ]
+      }
+    },
+    "summary": "results/mozjs-src/_summary.json"
+  },
+  "previous_clang18_attempt": {
+    "normal_clean_build": {
+      "exit_code": 0,
+      "elapsed_wall_seconds": 1513.36,
+      "binary_bytes": 159773272,
+      "binary_sha256": "bd649d5e6eb1a3d9fe9b1bb8537f8d578fadc40400a1d39267d20a8d95077757",
+      "results": "results/build.json"
+    },
+    "mozjs_from_source": {
+      "exit_code": 101,
+      "elapsed_wall_seconds": 4.18,
+      "error": "ERROR: Only clang/llvm 19.0 or newer is supported (found version 18.1.3).",
+      "results": "results/build.json"
+    }
+  }
+}

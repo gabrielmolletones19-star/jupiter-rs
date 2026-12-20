@@ -109,25 +109,35 @@ instalado por `apt` (`clang`/`clang++` 18.1.3, `libclang-dev`, `llvm-dev`, `cmak
 y cabeceras `-dev` de fontconfig/freetype/X11/XCB/GL/EGL/XKB/Wayland/SQLite/zlib) se
 recompiló S0 desde un `target/` vacío con `env -i`, `CC=clang`, `CXX=clang++`,
 `CARGO_BUILD_JOBS=2` y `cargo build --release --locked`, **sin** shim de fontconfig ni
-`CPATH` de libz-sys. Único ajuste: `PKG_CONFIG=/usr/bin/pkg-config` (el wrapper de
+`CPATH` de libz-sys. Después se instalaron `clang-19`/`clang++-19` 19.1.1 y
+`libclang-19-dev` para compilar SpiderMonkey desde fuente. Único ajuste de entorno:
+`PKG_CONFIG=/usr/bin/pkg-config` (el wrapper de
 `pkg-config` de mamba no ve `/usr/lib/x86_64-linux-gnu/pkgconfig`). Detalle, comandos,
 logs y sonda aislada en
 [`experiments/servo-shell/clean-build/REPORT.md`](../experiments/servo-shell/clean-build/REPORT.md).
 
 | Medición real | Resultado |
 |---|---:|
-| Build limpio S0 (target vacío, 2 jobs, clang 18.1.3) | **25:13.36** pared (user 2876,51 s, 198 % CPU, RSS máx 3 858 624 kB) |
-| `target/` tras el build | 3 144 355 836 bytes (2,93 GiB) |
-| Binario `servo-s0-shell` (no stripped) | **159 773 272 bytes (152,37 MiB)** sha256 `bd649d5e…077757` |
-| Smoke `local` en Xvfb aislado (binario limpio) | OK, salida 0, 0 huérfanos, `input=hola`/`clicks=1`/`scroll=760`, 1 proceso/47 hilos |
-| `MOZJS_FROM_SOURCE=1` | **bloqueado en 4,18 s**: SpiderMonkey 153 exige clang ≥ 19.0 (`found version 18.1.3`) |
-| `mozjs_sys` usado en el build limpio | archivo precompilado oficial (19 042 151 bytes) |
+| Build limpio S0 precompilado (target vacío, 2 jobs, clang 18.1.3) | **25:13.36** pared (user 2876,51 s, 198 % CPU, RSS máx 3 858 624 kB) |
+| `target/` tras el build precompilado | 3 144 355 836 bytes (2,93 GiB) |
+| Binario precompilado `servo-s0-shell` | **159 773 272 bytes (152,37 MiB)** sha256 `bd649d5e…077757` |
+| Smoke `local` del binario precompilado | OK, salida 0, 0 huérfanos, `input=hola`/`clicks=1`/`scroll=760`, 1 proceso/47 hilos |
+| `MOZJS_FROM_SOURCE=1` con clang 18.1.3 (intento previo) | **bloqueado en 4,18 s**: SpiderMonkey 153 exige clang ≥ 19.0 (`found version 18.1.3`) |
+| **Build limpio S0 `MOZJS_FROM_SOURCE=1` con clang/clang++ 19.1.1 y libclang 19** (`target-mozjs-src/` vacío, 2 jobs) | **46:42.07** pared (user 5359,76 s, 199 % CPU, RSS máx 3 845 328 kB) |
+| `target-mozjs-src/` tras compilar desde fuente | 4 554 918 035 bytes (**4,24 GiB**) |
+| **Binario con SpiderMonkey desde fuente** | **158 760 032 bytes (151,41 MiB)** sha256 `72ca92e6…4623b86` |
+| Smoke `all` del binario fuente (local/http/self-test) | **3/3 OK**, salida 0, 0 huérfanos; `local` 238,13 MiB PSS / 219,10 privada / 48 hilos, `http` 239,71 / 219,43 / 47 hilos (1 proceso, Xvfb ruidoso) |
 
-`MOZJS_FROM_SOURCE=1` falla en `mozjs_sys/build.rs:289` tras el configure de SpiderMonkey:
-`ERROR: Only clang/llvm 19.0 or newer is supported (found version 18.1.3).` Hay candidato
-apt `clang-19`/`libclang-19-dev`/`llvm-19-dev` 19.1.1, pero no está instalado (`sudo` pide
-contraseña). El smoke del binario limpio mide 230,65 MiB PSS / 218,27 privada / 47 hilos en
-esa ejecución (1 proceso, Xvfb ruidoso; no sustituye las mediciones canónicas S0/S1).
+`MOZJS_FROM_SOURCE=1` con clang 18 falla en `mozjs_sys/build.rs:289` tras el configure de
+SpiderMonkey: `ERROR: Only clang/llvm 19.0 or newer is supported (found version 18.1.3).`
+Con `clang-19`/`clang++-19` 19.1.1, `LIBCLANG_PATH=/usr/lib/llvm-19/lib`,
+`PKG_CONFIG=/usr/bin/pkg-config` y `CLEAN_JOBS=2`, el build limpio desde cero completa en
+46:42.07 y compila SpiderMonkey 153 de verdad (`libjs_static.a` ~488 MiB; sin tarball
+precompilado). El smoke `all` en Xvfb aislado pasa `local` (`input=hola`, `clicks=1`,
+`scroll=760`), `http` (`127.0.0.1`) y `self-test` (`scrollY=600`, `input=motor`) con código 0
+y 0 huérfanos. Clang 18.1.3 basta para el build normal con `mozjs_sys` precompilado;
+`clang` ≥ 19 es requisito solo si se compila SpiderMonkey desde fuente. Detalle y comando
+en [`experiments/servo-shell/clean-build/REPORT.md`](../experiments/servo-shell/clean-build/REPORT.md).
 
 ## ¿Decodifica por hardware?
 

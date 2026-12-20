@@ -1,0 +1,60 @@
+{
+  "scenario": "selftest",
+  "mode": "selftest",
+  "display": ":100",
+  "multiprocess": false,
+  "ok": true,
+  "url": "file:///tmp/opencode/wt-servo-clean/experiments/servo-shell/s0/pages/s0-fixture.html",
+  "command": [
+    "/tmp/opencode/wt-servo-clean/experiments/servo-shell/clean-build/target-mozjs-src/release/servo-s0-shell",
+    "--width",
+    "1024",
+    "--height",
+    "768",
+    "--post-load-js",
+    "(function(){var q=document.getElementById('q'),b=document.getElementById('btn');var qr=q?q.getBoundingClientRect():null,br=b?b.getBoundingClientRect():null;return JSON.stringify({title:document.title,url:location.href,scrollY:Math.round(window.scrollY),input:q?q.value:'',clicks:window.__s0Clicks||0,qCenter:qr?{x:Math.round(qr.x+qr.width/2),y:Math.round(qr.y+qr.height/2)}:null,btnCenter:br?{x:Math.round(br.x+br.width/2),y:Math.round(br.y+br.height/2)}:null});})()",
+    "--self-test",
+    "file:///tmp/opencode/wt-servo-clean/experiments/servo-shell/s0/pages/s0-fixture.html"
+  ],
+  "pid": 192481,
+  "window_ready_seconds": 0.133,
+  "load_complete_seconds": 0.18,
+  "selftest_seconds": 2.635,
+  "selftest_line": "S0_SELFTEST {\"title\":\"S0 scroll=600 input=motor clicks=0 scroll\",\"url\":\"file:///tmp/opencode/wt-servo-clean/experiments/servo-shell/s0/pages/s0-fixture.html\",\"scrollY\":600,\"input\":\"motor\",\"clicks\":0}",
+  "selftest_json": {
+    "title": "S0 scroll=600 input=motor clicks=0 scroll",
+    "url": "file:///tmp/opencode/wt-servo-clean/experiments/servo-shell/s0/pages/s0-fixture.html",
+    "scrollY": 600,
+    "input": "motor",
+    "clicks": 0
+  },
+  "exit_code": 0,
+  "events": {
+    "titles": [
+      "S0_EVENT title ",
+      "S0_EVENT title S0 fixture cargada",
+      "S0_EVENT title S0 scroll=0 input= clicks=0 init",
+      "S0_EVENT title S0 scroll=0 input= clicks=0 load",
+      "S0_EVENT title S0 scroll=0 input= clicks=0 wheel",
+      "S0_EVENT title S0 scroll=0 input=motor clicks=0 input",
+      "S0_EVENT title S0 scroll=600 input=motor clicks=0 scroll"
+    ],
+    "loads": [
+      "S0_EVENT load HeadParsed",
+      "S0_EVENT load Complete"
+    ],
+    "evals": [
+      "S0_EVAL {\"title\":\"S0 scroll=0 input= clicks=0 load\",\"url\":\"file:///tmp/opencode/wt-servo-clean/experiments/servo-shell/s0/pages/s0-fixture.html\",\"scrollY\":0,\"input\":\"\",\"clicks\":0,\"qCenter\":{\"x\":183,\"y\":122},\"btnCenter\":{\"x\":381,\"y\":135}}",
+      "S0_EVAL focus focused"
+    ],
+    "consoles": [],
+    "errors": [],
+    "panics": []
+  },
+  "input_observed": false,
+  "scroll_observed": true,
+  "click_observed": false,
+  "log_file": "/tmp/opencode/wt-servo-clean/experiments/servo-shell/clean-build/results/mozjs-src/selftest.log",
+  "elapsed_seconds": 2.874,
+  "started_wall": 1797739891.512487
+}
