@@ -410,7 +410,7 @@ jupiter-rs/
 - **Plan de ramas y laboratorio**: ver **[`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md)** y el mapa
   operativo completo (avances, pendientes, ramas/worktrees, protocolo de medición y recuperación
   de contexto) en **[`docs/PLAN-EJECUCION.md`](docs/PLAN-EJECUCION.md)**. Main:
-  validación Windows de #8–#15, completar `EngineBackend`, ajustes CEF medidos y WebView2
+  validación Windows de #8–#16, completar `EngineBackend`, ajustes CEF medidos y WebView2
   Windows; laboratorio paralelo: `experiments/servo-shell` (Servo, sin merge hasta pasar
   benchmarks/matriz; **S0 completado con salvedades**, siguiente S1).
 - **Memory Saver v3**: hecho e integrado (política `sleep_never`, `paging.bin` único, snapshot
@@ -428,7 +428,7 @@ jupiter-rs/
 - **Completar funciones de usuario**: clima opcional con permiso en el inicio, perfil persistente,
   actualizador e instaladores y Doom offline. Ya integrados: inicio con widgets (reloj, Pomodoro,
   sonidos, accesos, fondos), acentos/fondos/Mica, DevTools/inspección, juegos offline
-  2048/Serpiente, descargas nativas y Memory Saver v3; Mica, descargas y las ramas #8–#15 quedan
+  2048/Serpiente, descargas nativas y Memory Saver v3; Mica, descargas y las ramas #8–#16 quedan
   pendientes de validación en Windows/Victus.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).

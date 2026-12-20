@@ -5,12 +5,12 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
-- `master` = PR #15 (primer slice de `EngineBackend`, `b0a6801`) sobre el PR #14 (plan de
-  ejecución, `f09f6aa`), el PR #13 (**Descargas nativas**, `6da3137`) y el PR #12
-  (**Memory Saver v3**); incluye los PRs #8–#15 (base anterior: PR #7 `Ctrl+K`).
-  **75 pruebas unitarias OK** y release Linux sin warnings. **No se ha compilado/probado
-  todavía en Windows/MSVC** (Mica, audio real, atajos DevTools, descargas, estimación de
-  RAM y `EngineBackend` en Windows quedan pendientes de Victus).
+- `master` = PR #16 (eventos neutrales de `EngineBackend`, `54a274a`) sobre el PR #15 (primer
+  slice de `EngineBackend`, `b0a6801`), el PR #14 (plan de ejecución, `f09f6aa`), el PR #13
+  (**Descargas nativas**) y el PR #12 (**Memory Saver v3**); incluye los PRs #8–#16 (base
+  anterior: PR #7 `Ctrl+K`). **77 pruebas unitarias OK** y release Linux sin warnings. **No
+  se ha compilado/probado todavía en Windows/MSVC** (Mica, audio real, atajos DevTools,
+  descargas, estimación de RAM y `EngineBackend` en Windows quedan pendientes de Victus).
 - **Plan vigente**: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md) (mapa completo de avances,
   pendientes, ramas/worktrees, protocolo de medición y recuperación de contexto) y
   [`docs/PLAN-RAMAS.md`](PLAN-RAMAS.md) (reglas, main CEF + WebView2 Windows + laboratorio
@@ -62,9 +62,20 @@
   (navegación, recarga, Ctrl+F, Alt+←/→, zoom). Quedan ciclo de vida/eventos de pestaña,
   DevTools/descargas/inyecciones y backends WebView2/Servo.
 
+- **#16 — Eventos neutrales de `EngineBackend`** (`engine.rs`, `client.rs`, `app.rs`):
+  `EngineEvent` sin tipos CEF (`TitleChanged`, `UrlChanged`, `LoadingChanged`,
+  `FaviconUrlsChanged`, `FindResult`, `SleepSnapshot`, `MediaPlayingChanged`,
+  `CosmeticProbe`, `NewTabRequested`), `EngineEventSink`, `CoreEventSink`,
+  `dispatch_event` y `ConsoleSignal::classify_console_message`; callbacks CEF de
+  título/URL/carga/favicon/consola/find/popup despachan eventos al núcleo. 77 tests (2
+  nuevos), release sin warnings, smoke Xvfb de título/URL/favicon/búsqueda y
+  snapshot/media-aware/sesión. Quedan ciclo de vida de pestaña, inyección/DevTools/descargas
+  y backends WebView2/Servo.
+
 ## Ramas y laboratorio
 - Detalle vivo en [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md):
-  - `feat/engine-backend-gabriel-linux`: ✅ integrado como PR #15 (`b0a6801`, 75 tests).
+  - `feat/engine-backend-gabriel-linux`: ✅ PR #15 (`b0a6801`; 75 tests).
+  - `feat/engine-events-gabriel-linux`: ✅ PR #16 (`54a274a`; 77 tests).
   - `experiments/servo-shell` (`f22f6f4` en origin, **sin merge**): **S0 completado**
     (`34d5fd0`, 2026-12-19) con salvedades; shell mínimo winit+Servo 0.9.0 en `s0/`,
     página local/HTTP, teclado/ratón/rueda y medición Xvfb: 1 proceso / ~236 MiB PSS /
@@ -76,18 +87,21 @@
 - **Servo** sigue activo (v0.9.0 dic-2026); Verso archivado; SpiderMonkey C++; política
   upstream “No AI” (usar como dependencia, no enviar parches de IA).
 - `experiments/egui-shell` (antigua): spike OSR descartado por RAM/CPU en 4K.
-- Ramas `feat/...` de #8–#15 ya mergeadas; se pueden borrar en remoto cuando se quiera.
+- Ramas `feat/...` de #8–#16 ya mergeadas; se pueden borrar en remoto cuando se quiera.
+- **Toolchain Servo**: instalados vía apt `clang` 18, `libclang-dev`, `llvm-dev` y cabeceras
+  `-dev` (fontconfig/freetype/X11/XCB/GL/EGL/XKB/Wayland/SQLite/zlib); pendiente probar
+  build limpio S0 y `MOZJS_FROM_SOURCE=1`.
+- **En curso**: subagente Servo S1 — Navegación en `/tmp/opencode/wt-servo`.
 
 ## Siguiente bloque propuesto
-1. **Servo S1** en `experiments/servo-shell` (pestañas/ventanas, navegación/recarga, barra de
-   dirección, páginas internas; medir 1 y 3 pestañas) sin tocar `master`; si se consigue
-   toolchain C++ completa, cerrar antes el build limpio S0/`MOZJS_FROM_SOURCE=1`.
+1. **Revisar Servo S1** cuando termine el subagente y actualizar la bitácora; después S2–S4
+   y, con `clang` ya instalado, probar build limpio de S0/`MOZJS_FROM_SOURCE=1`.
 2. **Validar en Windows/Victus** (`gabriel-windows`): `scripts\build.cmd test --release` sobre
    `master`, Mica en Win11, audio real, teclado DevTools/inspección, indicador de RAM de MSv3,
    descargas (`%USERPROFILE%\Downloads`, nombre único y permisos de descargas múltiples) y
    compilación de `EngineBackend`.
-3. **Main CEF**: completar la capa de motor agnóstica (ciclo de vida/eventos de pestaña,
-   DevTools/descargas/inyecciones), benchmark reproducible, ajustes de procesos/GPU medidos;
+3. **Main CEF**: completar la capa de motor agnóstica (ciclo de vida de pestaña,
+   inyección/DevTools/descargas), benchmark reproducible y ajustes de procesos/GPU medidos;
    luego PoC **WebView2** en Windows con `EngineBackend`.
 4. Fase 8 restante: clima opcional con permiso, perfil persistente, updater/instaladores, Doom
    offline y decisión H.264/AAC.

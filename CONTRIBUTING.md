@@ -16,7 +16,7 @@ se pregunta primero al dueño del área; si no está disponible, se abre un issu
 
 | Área | Archivos principales | Dueño | A quién preguntar |
 |---|---|---|---|
-| Núcleo: ventana, pestañas, navegación, cierre | `src/browser.rs`, `src/client.rs`, `src/main.rs`, `src/app.rs` | Gabriel (`@gabrielmolletones19-star`) | Gabriel |
+| Núcleo: ventana, pestañas, navegación, cierre, capa de motor | `src/browser.rs`, `src/client.rs`, `src/engine.rs`, `src/main.rs`, `src/app.rs` | Gabriel (`@gabrielmolletones19-star`) | Gabriel |
 | Interfaz nativa Rust (CEF Views), iconos y atajos | `src/native_ui.rs`, `src/icons.rs`, `src/shortcuts.rs`, `src/state.rs` | Gabriel | Gabriel |
 | Escudos / adblock / bloqueo YouTube | `src/shields.rs`, `src/youtube.rs`, `resources/filters.txt` | Gabriel | Gabriel |
 | Memory Saver / paginación a disco / config | `src/browser.rs`, `src/config.rs`, `src/state.rs`, `src/memory.rs`, `src/page_state.rs` | Gabriel | Gabriel |
