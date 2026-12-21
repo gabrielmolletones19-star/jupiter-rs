@@ -1052,16 +1052,23 @@ SO/entornos distintos como si fueran el mismo benchmark.
     pestaña; taskbar/alt-tab conservan icono y `ProductName` del exe). **98 tests OK** (sin
     cambio de conteo), release sin warnings, `git diff --check` limpio; verificado
     `GetWindowText` vacío y captura `docs/capturas/despues-barra-sin-titulo-windows.png`.
+  - **Mapa de migración a Rust y optimización de lo no-Rust (docs, 2026-12-21)**:
+    `docs/MAPA.md` actualiza la cobertura de módulos de `mi-navegador` (6 ✅, 4 🟡, 1 ⬜,
+    1 🔒; ~83 % con equivalente Rust), concreta pendientes (updater/instalador, Doom, socket
+    Unix, decisión H.264/AAC, presets/i18n/CI) y añade la tabla de palancas para lo que no está
+    en Rust (Chromium/CEF, CEF Views, códecs, extensiones, Gecko, contenido web, drivers):
+    qué controla el shell, qué está aplicado y próximos pasos medibles. Docs only.
   - **Conclusión**: #8-#18 validados en Windows/MSVC, PoC WebView2 medida (no promovida) y
     extracciones a `jupiter-core` al día (p. ej. #44 y #50), con barra nativa renovada,
     ciclo de vida de vistas, ventana/sesión y cargas internas en `EngineBackend`, primera
     optimización medida de nueva pestaña/`data:`, clima opcional en el inicio, icono/manifest
     SegmentHeap y logo visible en Windows, perfil aislado/portable, instancia única/URLs,
     ventana redimensionable/minimizable, tema personalizado `theme.conf`, acciones de botones
-    diferidas y barra de título solo con logo/botones; siguientes bloques: reabrir pestaña
-    cerrada (Ctrl+Mayús+T), presets de tema JSON/i18n/CI (ytm-rs), reutilizar núcleo en Servo
-    S2b, backends WebView2/Servo, más rendimiento real y producto restante
-    (updater/instaladores/Doom/H.264-AAC; ideas de ytm-rs en `docs/REFERENCIA-YTM-RS.md`).
+    diferidas, barra de título solo con logo/botones y mapa de migración/optimización al día;
+    siguientes bloques: reabrir pestaña cerrada (Ctrl+Mayús+T), presets de tema JSON/i18n/CI
+    (ytm-rs), reutilizar núcleo en Servo S2b, backends WebView2/Servo, más rendimiento real y
+    producto restante (updater/instaladores/Doom/H.264-AAC; ideas de ytm-rs en
+    `docs/REFERENCIA-YTM-RS.md`).
 
 ### Pendiente inmediato al retomar
 
