@@ -636,11 +636,16 @@ wrap_request_handler! {
                 crate::browser::dispatch_palette_action(tab_id, action);
                 return 1;
             }
-            // Marcadores: el botón «Importar HTML» abre el diálogo nativo de archivo; al elegir
-            // un HTML Netscape/Chromium se importan y se recarga la página con el resultado.
-            if crate::bookmarks::is_import_action(&url) {
+            // Marcadores y contraseñas: los botones «Importar HTML» / «Importar CSV» abren el
+            // diálogo nativo de archivo; al elegir el archivo se importa y se recarga la página
+            // con el aviso de resultado.
+            if crate::bookmarks::is_import_action(&url) || crate::passwords::is_import(&url) {
                 if let (Some(b), Some(id)) = (browser, tab_id) {
-                    crate::bookmarks::prompt_import(b, id);
+                    if crate::bookmarks::is_import_action(&url) {
+                        crate::bookmarks::prompt_import(b, id);
+                    } else {
+                        crate::passwords::prompt_import(b, id);
+                    }
                 }
                 return 1;
             }
@@ -650,6 +655,8 @@ wrap_request_handler! {
                 Some(crate::settings::page_url())
             } else if crate::update::handle_action(&url) {
                 Some(crate::update::page_url())
+            } else if let Some(next) = crate::passwords::handle_action(&url) {
+                Some(next)
             } else {
                 crate::shields_page::handle_action(&url)
                     .map(|site| crate::shields_page::page_url(&site))

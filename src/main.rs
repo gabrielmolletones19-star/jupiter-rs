@@ -25,6 +25,7 @@ mod native_ui;
 mod newtab;
 mod page_theme;
 mod palette;
+mod passwords;
 mod settings;
 mod shields_page;
 mod shortcuts;
