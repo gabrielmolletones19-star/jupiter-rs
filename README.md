@@ -162,10 +162,23 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   entidades HTML y numéricas, solo `http`/`https`, sin duplicados) y se fusiona con los actuales
   (`merge_imported`, tope 1000); al terminar se recarga la página con un aviso de cuántos se
   importaron y omitieron (`page_url_with_notice`).
+- **Contraseñas: bóveda local cifrada** (`crates/jupiter-core/src/passwords.rs`, fachada CEF
+  `src/passwords.rs`): página interna (**Ctrl+K → Contraseñas** o enlace en el pie de Ajustes).
+  La bóveda vive en `<datos>/vault.bin` (`JUPV1` + iteraciones + salt 16 B + nonce 12 B +
+  AES-256-GCM con `ring`); la clave de 32 B se deriva de la contraseña maestra con
+  PBKDF2-HMAC-SHA256 (210 000 iteraciones), no se guarda en disco y solo vive en memoria
+  mientras está desbloqueada (se borra al bloquear o cerrar Jupiter). Permite crear la bóveda,
+  desbloquear/bloquear, añadir o actualizar entradas (sitio normalizado a host, usuario,
+  contraseña y nota), mostrarlas/ocultarlas, copiarlas al portapapeles, eliminarlas e
+  **importar un CSV** de Chrome/Edge (`name,url,username,password,note`) o Firefox
+  (`url,username,password,...`) con parser RFC 4180 (comillas, comas y saltos), límite 8 MB,
+  sin duplicados por sitio+usuario y tope 2000 entradas; el CSV se elige con el diálogo nativo
+  de CEF. La página no usa la red. Pendiente: autollenado/guardar al iniciar sesión en webs
+  (requiere inyección/IPC por dominio) y perfiles múltiples.
 - **Paleta de comandos (`Ctrl+K`)** (`crates/jupiter-core/src/palette.rs`, fachada CEF en `src/palette.rs`): página interna HTML autocontenida con
   pestañas abiertas (incluidas las dormidas, que despiertan al elegirlas), acciones (nueva
   pestaña, historial, marcadores, Escudos, ajustes, **Juegos**, **Descargas**, **Actualizaciones**,
-  alternar barra de marcadores, cerrar),
+  **Contraseñas**, alternar barra de marcadores, cerrar),
   marcadores e historial reciente. Filtro instantáneo sin acentos, navegación con ↑/↓, Enter y
   Escape, y fila dinámica «Abrir URL» / «Buscar en el buscador configurado» (normaliza con
   `state::normalize_input`). Las acciones (`https://jupiter.invalid/palette?...`) se interceptan
@@ -643,14 +656,15 @@ en cuanto se publique la primera release con los assets del paquete aparecerá s
   integrados: perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,
   fondos, clima opcional con Open-Meteo), acentos/fondos/Mica, DevTools/inspección, juegos offline
   2048/Serpiente, descargas nativas, página **Actualizaciones** (consulta GitHub Releases y enlaza
-  los paquetes) y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **107 tests de `master`** (13 bin + 94 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  los paquetes), **importar marcadores HTML**, **bóveda local de contraseñas cifrada + importar CSV**
+  y Memory Saver v3. En Windows/Victus ya compilan y pasan los
+  **115 tests de `master`** (13 bin + 102 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
   vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend`, PR #56 caché de
-  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones y PR #71 importar marcadores HTML mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
+  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML y PR #72 bóveda local de contraseñas mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -853,6 +867,21 @@ en cuanto se publique la primera release con los assets del paquete aparecerá s
   recargar. **107 tests** (13 bin + 94 core; +4), release sin warnings, `git diff --check` limpio;
   smoke CDP: botón presente y diálogo nativo abierto con el título correcto, cancelado con
   `WM_CLOSE` sin tumbar la app; captura `docs/capturas/despues-marcadores-importar-windows.png`.
+  PR #72 (rama `feat/gestor-contrasenas-local-gabriel-windows`, 2026-12-21): **bóveda local de
+  contraseñas** (`crates/jupiter-core/src/passwords.rs` + fachada `src/passwords.rs`). `ring`
+  pasa a dependencia directa de `jupiter-core` (ya estaba en el árbol por `rustls`; `Cargo.lock`
+  con una línea nueva): `vault.bin` con `JUPV1` + iteraciones + salt + nonce y AES-256-GCM,
+  clave por PBKDF2-HMAC-SHA256 (210 000 iteraciones) solo en memoria; crear/desbloquear/bloquear,
+  añadir/actualizar/eliminar entradas, mostrar/copiar, importar CSV RFC 4180 de Chrome/Edge/Firefox
+  con diálogo nativo CEF (`PasswordImportDialog`), 8 tests nuevos (cripto, fidelidad, sitios, CSV,
+  fusión, query, render por estados, acción de importar); `Action::Passwords` en la paleta con
+  icono/comando propios, enlace **Contraseñas** en el pie de Ajustes e intercepción en
+  `on_before_browse` (acción y diálogo). **115 tests** (13 bin + 102 core; +8), release sin
+  warnings, `git diff --check` limpio; smoke CDP real con perfil temporal: crear bóveda, añadir
+  `https://www.Example.com/login` → `example.com` con contraseña `s3cr3t!<&`, bloquear, master
+  incorrecta → error, desbloquear y persistencia tras reiniciar; `vault.bin` de 125 B sin texto
+  plano (`JUPV1`); diálogo CSV abierto/cerrado con `WM_CLOSE`; captura
+  `docs/capturas/despues-contrasenas-windows.png`.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

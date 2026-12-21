@@ -1351,6 +1351,39 @@ de marcadores + diálogo nativo (`BrowserHost::run_file_dialog`) y parser/fusió
 - Captura `docs/capturas/despues-marcadores-importar-windows.png` (PrintWindow PerMonitorV2).
 - Nota: falta importar contraseñas CSV + gestor local cifrado y perfiles con UI (siguientes
   PRs del bloque B de §2.3).
+
+## Bóveda local de contraseñas cifrada + importar CSV (Windows/Victus, 2026-12-21)
+
+PR #72 (`feat/gestor-contrasenas-local-gabriel-windows`): `crates/jupiter-core/src/passwords.rs`
++ fachada `src/passwords.rs`; `ring` pasa a dependencia directa de `jupiter-core` (ya estaba en
+el árbol por `rustls`, `Cargo.lock` +1 línea). Sin procesos/RAM/CPU extra en reposo (una página
+interna más si se abre).
+
+- `scripts\build.cmd test --release --locked`: **115 tests OK** (13 bin + 102 `jupiter-core`; +8),
+  `build --release --locked` sin warnings y `git diff --check` limpio.
+- Cripto/CSV/tests: roundtrip PBKDF2-HMAC-SHA256 (10 000 iteraciones en test) + AES-256-GCM,
+  master incorrecta, ciphertext manipulado, cabecera corta, iteraciones bajas rechazadas;
+  serialización con acentos/controles; `normalize_site`; CSV Chrome con BOM/CRLF/comillas
+  dobladas/comas y saltos dentro de comillas + Firefox; fusión sin duplicados y tope; query
+  actions; render por estados con escapado y `is_import_action`.
+- Smoke CDP real con perfil temporal (`passwords-localappdata`, `LOCALAPPDATA` aislado):
+  1) página inicial → formulario «Crear bóveda»; 2) crear con master `MaestraSegura123` →
+     «Bóveda creada y desbloqueada»; 3) añadir `https://www.Example.com/login`, `ana@example.com`,
+     `s3cr3t!<&`, nota → guardada como `example.com` y listada con la contraseña exacta;
+  4) **Bloquear** → estado bloqueado; 5) desbloquear con `MalaMaster123` → «No se pudo
+     desbloquear: contraseña maestra incorrecta o bóveda dañada»; 6) desbloquear con la master
+     correcta → entrada persistida; 7) reiniciar el proceso → arranca bloqueada y al desbloquear
+     la entrada sigue ahí; 8) `vault.bin` de **125 bytes** empieza por `JUPV1` y no contiene
+     `example`, `ana@`, `s3cr3t` ni `Maestra` en claro; 9) botón «Importar CSV» abre el diálogo
+     nativo «Importar contraseñas CSV (Chrome, Edge, Firefox)» y `WM_CLOSE` lo cierra dejando la
+     app viva.
+- Captura `docs/capturas/despues-contrasenas-windows.png` (página desbloqueada con una entrada).
+- Límites conocidos: la contraseña maestra y las contraseñas viajan por la query interna
+  `https://jupiter.invalid/passwords?...` (no sale a la red y la URL se intercepta antes de
+  navegar, pero queda como limitación de las páginas `data:` sin IPC); el importado CSV deja el
+  archivo original en disco (la página avisa de borrarlo); no hay autollenado en webs ni perfiles
+  todavía; la automatización de selección de archivo en el diálogo moderno de Windows no se pudo
+  hacer por mensajes al HWND (la lógica CSV está cubierta por tests puros).
   (PrintWindow sin robar foco). Nota de medición: `PrintWindow` desde PowerShell DPI-unaware
   recorta la ventana al 125 %; el script fija PerMonitorV2 antes de leer el rect (el manifest
   del exe ya declara `PerMonitorV2`, `SegmentHeap` y la ventana física real es 1600×1075 px al

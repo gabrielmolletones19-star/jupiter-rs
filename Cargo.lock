@@ -775,6 +775,7 @@ dependencies = [
  "base64",
  "flate2",
  "image",
+ "ring",
  "ureq",
 ]
 
