@@ -78,7 +78,7 @@
   sin warnings. Sin smoke en vivo (refactor sin cambio de comportamiento). Quedan en el carril
   `EngineBackend`: ciclo de vida de vista/pestaña, inyección/descargas/permisos, ventana/sesión
   y backends WebView2/Servo.
-- **Memoria en `jupiter-core` (2026-12-21, PR #32 abierto, código `c0490bf`)**: `src/memory.rs`
+- **Memoria en `jupiter-core` (2026-12-21, PR #32 mergeado, `0e3d54f`, código `c0490bf`)**: `src/memory.rs`
   se mueve a `crates/jupiter-core/src/memory.rs` (`pub mod memory;`, entre `html` y
   `page_state`); `src/main.rs` quita `mod memory;` y reexporta `memory` desde `jupiter_core`
   (`config, memory, page_state, shields`), así los call sites `crate::memory::*` de
@@ -197,7 +197,7 @@
     descargas/ventana en `EngineBackend`, Servo S2b, WebView2, clima/perfil/updater/Doom,
     H.264/AAC).
   - **Núcleo compartido**: `src/memory.rs` movido a `crates/jupiter-core/src/memory.rs`
-    (PR #32 abierto, `c0490bf`; 84 tests = 41 bin + 43 core, sin warnings); `shields_page`
+    (PR #32 mergeado, `0e3d54f`, `c0490bf`; 84 tests = 41 bin + 43 core, sin warnings); `shields_page`
     sigue en el binario por su dependencia de UI/estado CEF.
 
 ## Ramas y laboratorio
@@ -213,8 +213,8 @@
     `jupiter-core`, 84 tests = 44 bin + 40 core).
   - `feat/engine-devtools-gabriel-windows`: ✅ PR #30 mergeado (`c9032bf`, 2026-12-21; DevTools/
     inspección en `EngineBackend`, 84 tests = 44 bin + 40 core).
-  - `feat/core-memory-gabriel-windows`: abierto PR #32 (`c0490bf`, 2026-12-21; Memoria en
-    `jupiter-core`, 84 tests = 41 bin + 43 core; sin merge).
+  - `feat/core-memory-gabriel-windows`: ✅ PR #32 mergeado (`0e3d54f`, `c0490bf`, 2026-12-21;
+    Memoria en `jupiter-core`, 84 tests = 41 bin + 43 core).
   - `feat/core-compartido-gabriel-linux`: ✅ PR #17 (`9da5f15`).
   - `feat/engine-backend-gabriel-linux`: ✅ PR #15 (`b0a6801`; 75 tests).
   - `feat/engine-events-gabriel-linux`: ✅ PR #16 (`54a274a`; 77 tests).
@@ -290,7 +290,7 @@
 > `git log -5`. El carril 0 de validación Windows de `master` (#8–#18) quedó cerrado el
 > 2026-12-21 y la PoC WebView2 está medida en `experiments/webview2-windows` (`c8e0f45`, sin
 > merge, no promovida); el núcleo compartido ya incluye tema, historial, marcadores, Escudos,
-> juegos, paleta y Memoria (PR #22/#24/#26/#28 y #32 abierto, 84 tests = 41 bin + 43 core).
+> juegos, paleta y Memoria (PR #22/#24/#26/#28/#32, 84 tests = 41 bin + 43 core).
 > Sigue con la capa de motor agnóstica, `EngineBackend` (ciclo de vida/inyección/descargas/
 > ventana), el hito S2b de `experiments/servo-shell` o producto pendiente, y actualiza
 > `docs/PLAN-EJECUCION.md` al cerrar cada bloque.

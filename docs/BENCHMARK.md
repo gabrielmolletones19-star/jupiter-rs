@@ -801,7 +801,7 @@ despacho de `FakeBackend` ampliado con `ShowDevTools` `Some((12, 34))`/`None` y 
 
 ## Núcleo compartido — Memoria (2026-12-21, sin cambio de rendimiento)
 
-PR #32 (abierto, `c0490bf`): `memory.rs` (RAM disponible con `GlobalMemoryStatusEx` en Windows
+PR #32 (mergeado, `0e3d54f`, `c0490bf`): `memory.rs` (RAM disponible con `GlobalMemoryStatusEx` en Windows
 y `/proc/meminfo` en Linux, huella PSS en Linux, `indicator_text`, `lru_order` y
 `under_pressure`) pasa de `src/memory.rs` a `crates/jupiter-core/src/memory.rs`
 (`pub mod memory;`) y se reexporta desde `src/main.rs` (`config, memory, page_state, shields`),
