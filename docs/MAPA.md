@@ -102,8 +102,8 @@ checklist de recuperación están en **[docs/PLAN-EJECUCION.md](PLAN-EJECUCION.m
   **descargas nativas** (`~/Downloads`, botón `↓ N`, página `Descargas`), **`EngineBackend`**
   (operaciones + eventos neutrales en `engine.rs` con backend CEF) y **`jupiter-core`**
   (`crates/jupiter-core`: `config`/`page_state` + `page_theme`/`history`/`bookmarks`/`html`/
-  `shields`/`games`/`palette`, tema, marca, Escudos, juegos y paleta parametrizables, generador `data:`
-  compartido; **84 tests**; PR #28 abierto).
+  `shields`/`games`/`palette`, tema, marca, Escudos, juegos y paleta parametrizables, generador
+  `data:` compartido; **84 tests**).
   Windows/Victus (2026-12-21):
   **carril 0 cerrado**: workspace/build/tests OK y en vivo inicio con widgets/audio/Mica,
   atajos, DevTools, Memory Saver v3, descargas y smoke de `EngineBackend`. Siguiente:

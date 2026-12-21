@@ -123,7 +123,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 
 | Rama | Estado | Contenido |
 |---|---|---|
-| `master` | estable, `837285f` | CEF completo + #8–#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos); 83 tests; PR #28 (Paleta) abierto |
+| `master` | estable, `61a208e` | CEF completo + #8–#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta); 84 tests |
 | `feat/engine-backend-gabriel-linux` | ✅ PR #15 mergeado | `src/engine.rs` (`EngineBackend` + `CefBackend`), 2 tests nuevos + smoke Xvfb |
 | `feat/engine-events-gabriel-linux` | ✅ PR #16 mergeado | `EngineEvent`/`EngineEventSink`/`CoreEventSink`, callbacks de `client.rs` migrados; 77 tests |
 | `feat/core-compartido-gabriel-linux` | ✅ PR #17 mergeado | `crates/jupiter-core` (`config`, `page_state`), workspace; 77 tests (66+11) |
@@ -132,7 +132,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | `feat/core-paginas-compartidas-gabriel-windows` | ✅ PR #22 mergeado | `jupiter-core`: `page_theme`, `history`, `bookmarks`, `html`; tema/marca parametrizables y fachadas CEF en `src/`; 82 tests (53+29) |
 | `feat/core-shields-gabriel-windows` | ✅ PR #24 mergeado | `jupiter-core`: `shields` + `resources/filters.txt`; reexport `crate::shields`; `adblock`/`base64`/`ureq` en core; 82 tests (49+33) |
 | `feat/core-games-gabriel-windows` | ✅ PR #26 mergeado | `jupiter-core`: `games` (2048/Serpiente) extraído; `render_page`/`page_url` con `Config` + `brand_tag`; fachada `src/games.rs`; 83 tests (47+36) |
-| `feat/core-palette-gabriel-windows` | 🟡 PR #28 abierto (2026-12-21) | `jupiter-core`: `palette` (Ctrl+K) extraído (`d6e7e73`); `render_page`/`page_url` con `Config` y pestañas; fachada `src/palette.rs`; 84 tests (44+40) |
+| `feat/core-palette-gabriel-windows` | ✅ PR #28 mergeado (2026-12-21) | `jupiter-core`: `palette` (Ctrl+K) extraído (`d6e7e73`); `render_page`/`page_url` con `Config` y pestañas; fachada `src/palette.rs`; 84 tests (44+40) |
 | `experiments/webview2-windows` | ✅ PoC medida (sin merge ni promoción) | `c8e0f45` en origin: `jupiter-webview2-poc` 409 KB, Edge WebView2 159, `webview2-com 0.39.1` + `windows 0.62.2`; 7 procs/327 MiB WS/159 priv vs CEF 5/307/198; 4K60 AV1 8/1103/844/0,42 núcleo vs CEF 7/1289/1147/0,24; H.264/AAC + AV1/VP9 HW; arranque 608 vs 1663 ms; no cumple puerta |
 | `experiments/cef-flags-gabriel-linux` | ✅ medición (sin merge) | `9cc7431` en origin: benchmark flags CEF (A/B/C vs baseline, 3 reps); ninguno promocionado, `src/app.rs` intacto |
 | `experiments/egui-shell` | archivada/descartada | spike egui + CEF OSR descartado |

@@ -48,8 +48,8 @@
   `html::data_url` sin CEF ni estado global. `src/games.rs` queda como fachada CEF fina que
   inyecta `current_config()` y `BRAND_TAG`; `browser.rs` no cambia. Se conservan `TITLE`,
   HTML/CSS/JS y los 2 tests existentes, más 1 test puro de tema/marca. **83 tests OK**
-  (47 bin + 36 core), release sin warnings. Siguiente: paleta (PR #28) y reutilizar
-  `page_state` en Servo S2b.
+  (47 bin + 36 core), release sin warnings. Siguiente: reutilizar el núcleo completo en Servo
+  S2b (Paleta ya extraída en PR #28).
 - **Paleta en `jupiter-core` (PR #28 `d6e7e73`, 2026-12-21)**: `src/palette.rs` se mueve a
   `crates/jupiter-core/src/palette.rs` (`pub mod palette;`); `render_page(tabs, bookmarks,
   history, search_name, cfg)` usa `page_theme::page_start_config` y conserva la cabecera
@@ -182,7 +182,7 @@
     `jupiter-core`, 49 bin + 33 core).
   - `feat/core-games-gabriel-windows`: ✅ PR #26 mergeado (`54725c1`; Juegos en
     `jupiter-core`, 83 tests = 47 bin + 36 core).
-  - `feat/core-palette-gabriel-windows`: 🟡 PR #28 abierto (`d6e7e73`, 2026-12-21; Paleta en
+  - `feat/core-palette-gabriel-windows`: ✅ PR #28 mergeado (`61a208e`, 2026-12-21; Paleta en
     `jupiter-core`, 84 tests = 44 bin + 40 core).
   - `feat/core-compartido-gabriel-linux`: ✅ PR #17 (`9da5f15`).
   - `feat/engine-backend-gabriel-linux`: ✅ PR #15 (`b0a6801`; 75 tests).
