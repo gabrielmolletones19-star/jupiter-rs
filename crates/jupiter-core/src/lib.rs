@@ -3,6 +3,7 @@
 //! Contiene módulos puros reutilizables por el navegador CEF, el laboratorio
 //! Servo y la futura capa WebView2.
 
+pub mod autocomplete;
 pub mod bookmarks;
 pub mod config;
 pub mod downloads;

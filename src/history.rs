@@ -3,7 +3,7 @@
 //! La persistencia, consulta y render viven en `jupiter_core::history`; aquí solo se
 //! inyectan la configuración activa y la marca CEF en la URL `data:`.
 
-pub use jupiter_core::history::{HistoryEntry, recent, record, update_title};
+pub use jupiter_core::history::{recent, record, update_title};
 
 /// URL `data:` de la página interna del historial con el tema y la marca CEF activos.
 pub fn page_url() -> String {

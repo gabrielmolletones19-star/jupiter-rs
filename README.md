@@ -25,7 +25,7 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   en la página, Ctrl+, ajustes, Ctrl+= / Ctrl+- / Ctrl+0 zoom, F11 pantalla completa y
   F12 / Ctrl+Mayús+I (DevTools) / Ctrl+Mayús+J (abrir/enfocar DevTools). Se capturan antes del
   renderer (`on_pre_key_event`) para que funcionen aunque el foco esté en un campo de texto.
-- **Autocompletado de la barra** (`src/autocomplete.rs` + panel nativo): sugiere marcadores (★,
+- **Autocompletado de la barra** (`crates/jupiter-core/src/autocomplete.rs`, reexportado como `crate::autocomplete`, + panel nativo en `src/native_ui.rs`): sugiere marcadores (★,
   con prioridad) e historial mientras escribes; flechas arriba/abajo para elegir, Enter o clic
   acepta y Escape cierra. También navega directamente si escribes una URL o buscas con el
   buscador configurado (Google, DuckDuckGo o Bing).
@@ -371,7 +371,7 @@ Para llevar el ejecutable a otra PC hay que copiar `jupiter-rs.exe` junto con el
 ```
 jupiter-rs/
 ├─ Cargo.toml             workspace + binario jupiter-rs (depende de jupiter-core)
-├─ crates/jupiter-core/   núcleo Rust compartido sin CEF/UI (config, page_state, tema, historial, marcadores, Ajustes, Escudos, juegos, paleta, memoria, descargas, nueva pestaña)
+├─ crates/jupiter-core/   núcleo Rust compartido sin CEF/UI (autocompletado, config, page_state, tema, historial, marcadores, Ajustes, Escudos, juegos, paleta, memoria, descargas, nueva pestaña)
 │  └─ resources/filters.txt lista básica de respaldo para los escudos
 ├─ scripts/build.cmd       compilación en Windows (MSVC + CMake + Ninja + Rust)
 ├─ scripts/build.sh        compilación en Linux/macOS
@@ -384,7 +384,6 @@ jupiter-rs/
 │  ├─ browser.rs           ventana, pestañas, navegación, callbacks, sesión
 │  ├─ client.rs            handlers/delegados CEF: pestaña, adblock, teclado, menú, ventana
 │  ├─ shortcuts.rs         atajos de teclado (mapeo puro + pruebas unitarias)
-│  ├─ autocomplete.rs      lógica de sugerencias de la barra (historial + marcadores)
 │  ├─ page_theme.rs        fachada CEF del tema común (`crates/jupiter-core`: tokens, acentos, fondos, marca)
 │  ├─ newtab.rs            fachada CEF del inicio con widgets (`crates/jupiter-core`: reloj, Pomodoro, sonidos, accesos, fondos; marca `RUST · CEF VIEWS` y acción sobre `STATE`)
 │  ├─ games.rs             fachada CEF de juegos (`crates/jupiter-core`: 2048 y Serpiente en página interna)
@@ -398,6 +397,7 @@ jupiter-rs/
 │  ├─ youtube.rs           script de bloqueo de anuncios de YouTube
 │  └─ state.rs             AppState, handles de la UI nativa, normalización de URLs y `data:`
 ├─ crates/jupiter-core/src/
+│  ├─ autocomplete.rs     sugerencias de la barra (historial + marcadores; puro, reexportado en `src/main.rs`)
 │  ├─ config.rs           config.txt, sesión y paging.bin gzip (sin CEF)
 │  ├─ page_state.rs       snapshot/restauración de formularios y scroll al dormir/despertar
 │  ├─ memory.rs           RAM del sistema, huella PSS, indicador y orden LRU para Memory Saver
@@ -502,8 +502,8 @@ jupiter-rs/
   ya en `EngineBackend` con PR #30 mergeado; Memoria extraída a `jupiter-core` con PR #32
   mergeado; Descargas extraídas a `jupiter-core` con PR #34 mergeado; Nueva pestaña extraída
   a `jupiter-core` con PR #36 mergeado, `c1f5ad0`, `4b2b040`; Ajustes extraídos a `jupiter-core`
-  con PR #38 mergeado, `126b993`, `d67c2e5`; PoC WebView2 medida y
-  no promocionada); laboratorio
+  con PR #38 mergeado, `126b993`, `d67c2e5`; PR #40 abierto, `13e4907`, Autocompletado extraído
+  a `jupiter-core`; PoC WebView2 medida y no promocionada); laboratorio
   paralelo: `experiments/servo-shell` (Servo, sin merge hasta pasar benchmarks/matriz;
   **S0/S1, build limpio y S2a validados**, siguiente S2b).
 - **Memory Saver v3**: hecho e integrado (política `sleep_never`, `paging.bin` único, snapshot
@@ -520,10 +520,10 @@ jupiter-rs/
   1 proceso; multiproceso 261,02 MiB/4 procs), build limpio normal 25:13 / `MOZJS_FROM_SOURCE=1`
   clang-19 46:42, y **S2a**: `jupiter-core` compartido + `jupiter://newtab`/`settings`
   (config persistida) + sesión/`--restore-session` (27/27 checks, newtab 241,02 MiB PSS).
-  Siguiente hito: **S2b** (tema, historial, marcadores, Escudos, juegos, paleta, Memoria,
-  Descargas, Nueva pestaña, Ajustes y `page_state` ya están extraídos en `jupiter-core` —PR
-  #22/#24/#26/#28, #32, #34, #36 y #38—, pendientes de reutilizar en Servo; faltan además
-  chrome persistente/popups y animación/timers); hitos S0–S4 y puertas en
+  Siguiente hito: **S2b** (tema, historial, marcadores, autocompletado, Escudos, juegos, paleta,
+  Memoria, Descargas, Nueva pestaña, Ajustes y `page_state` ya están extraídos en `jupiter-core`
+  —PR #22/#24/#26/#28, #32, #34, #36, #38 y #40 abierto—, pendientes de reutilizar en Servo;
+  faltan además chrome persistente/popups y animación/timers); hitos S0–S4 y puertas en
   [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
 - **Completar funciones de usuario**: clima opcional con permiso en el inicio, perfil persistente,
   actualizador e instaladores y Doom offline. Ya integrados: inicio con widgets (reloj, Pomodoro,
@@ -546,6 +546,13 @@ jupiter-rs/
   rama `feat/core-settings-gabriel-windows`): `settings.rs` movido a
   `crates/jupiter-core/src/settings.rs` con `render_page(&Config, brand_tag)`/`page_url(&Config, brand_tag)`,
   `apply_query_to` puro y fachada CEF en `src/settings.rs`; **87 tests** (30 bin + 57 core).
+  PR #40 (abierto, rama `feat/core-autocomplete-gabriel-windows`, código `13e4907`,
+  2026-12-21): `autocomplete.rs` movido a `crates/jupiter-core/src/autocomplete.rs`
+  (`pub mod autocomplete;`, antes de `bookmarks`) y reexportado en `src/main.rs`
+  (`pub use jupiter_core::{autocomplete, config, memory, page_state, shields}`); sin CEF/UI ni
+  dependencias nuevas; retirados `Bookmark`/`HistoryEntry` sin uso de las fachadas CEF
+  `src/bookmarks.rs`/`src/history.rs`; **87 tests** (25 bin + 62 core), build release sin
+  warnings; pendiente de merge.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

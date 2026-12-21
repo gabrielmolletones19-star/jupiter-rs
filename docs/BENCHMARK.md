@@ -866,3 +866,18 @@ comportamiento: no hay medición nueva de RAM/CPU/PSS. Validación Windows/MSVC:
 `scripts\build.cmd test --release --locked` **87 tests OK** (30 bin + 57 `jupiter-core`; los 4
 tests puros de Ajustes movidos al core más 1 puro de marca parametrizable; antes 86 = 34 bin + 52
 core), `build --release --locked` sin warnings y `git diff --check` limpio.
+
+## Núcleo compartido — Autocompletado (2026-12-21, sin cambio de rendimiento)
+
+PR #40 (abierto, rama `feat/core-autocomplete-gabriel-windows`, código `13e4907`, 2026-12-21):
+`autocomplete.rs` (sugerencias de la barra: historial + marcadores, ★, dedupe y límite) pasa de
+`src/autocomplete.rs` a `crates/jupiter-core/src/autocomplete.rs` (`pub mod autocomplete;`, antes
+de `bookmarks`) y se reexporta en `src/main.rs` (`autocomplete, config, memory, page_state,
+shields`); `native_ui.rs` y `state.rs` no cambian. Los `use crate::bookmarks::Bookmark` y
+`crate::history::HistoryEntry` resuelven dentro del core; sin CEF/UI/estado ni dependencias
+nuevas. Se conservan intactos `Suggestion`, `MAX_SUGGESTIONS`, `suggestions`, helpers y sus 5
+tests; se retiran los reexports `Bookmark`/`HistoryEntry` sin uso de `src/bookmarks.rs` y
+`src/history.rs` para quedar sin warnings. Sin cambios de comportamiento: no hay medición nueva
+de RAM/CPU/PSS. Validación Windows/MSVC: `scripts\build.cmd test --release --locked`
+**87 tests OK** (25 bin + 62 `jupiter-core`; antes 87 = 30 bin + 57 core), `build --release
+--locked` sin warnings y `git diff --check` limpio.
