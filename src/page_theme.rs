@@ -6,7 +6,7 @@
 
 use crate::config::Config;
 
-pub use jupiter_core::page_theme::{AccentPalette, DEFAULT_ACCENT, accent_by_id};
+pub use jupiter_core::page_theme::{DEFAULT_ACCENT, accent_by_id, ui_accent};
 
 /// Etiqueta de motor que muestra la marca de las páginas internas de este binario CEF.
 pub const BRAND_TAG: &str = "Rust · CEF";

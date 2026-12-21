@@ -574,12 +574,19 @@ pub fn build(window: &Window) {
         "Descargas: clic para abrir la página de Descargas",
     )));
 
+    let shield_color = state()
+        .lock()
+        .ok()
+        .map(|st| crate::page_theme::ui_accent(&st.config).1)
+        .unwrap_or_else(|| {
+            crate::page_theme::accent_by_id(crate::page_theme::DEFAULT_ACCENT).u32_text
+        });
     let shields_btn = make_button(
         Action::OpenShields,
         "Escudos · 0",
         132,
         34,
-        crate::page_theme::accent_by_id(crate::page_theme::DEFAULT_ACCENT).u32_text,
+        shield_color,
         BG_CHIP,
     );
     apply_icon(&shields_btn, Icon::Shield, RGB_ICON);
@@ -894,7 +901,7 @@ pub fn has_suggestions() -> bool {
 /// Mueve la selección del autocompletado (`+1` abajo, `-1` arriba) con la lista abierta.
 pub fn suggestion_move(delta: i32) -> bool {
     let mut st = state().lock().unwrap();
-    let accent = crate::page_theme::accent_by_id(&st.config.accent);
+    let (accent_rgb, accent_text) = crate::page_theme::ui_accent(&st.config);
     let Some(ui) = st.ui.as_mut() else {
         return false;
     };
@@ -919,10 +926,10 @@ pub fn suggestion_move(delta: i32) -> bool {
         }
     };
     ui.suggestion_index = Some(next);
-    let selected_bg = mix_color(BG_FIELD, accent.rgb, 0.30);
+    let selected_bg = mix_color(BG_FIELD, accent_rgb, 0.30);
     for (i, btn) in ui.suggest_buttons.iter().enumerate() {
         let selected = i == next;
-        btn.set_enabled_text_colors(if selected { accent.u32_text } else { TEXT_BOOKMARK });
+        btn.set_enabled_text_colors(if selected { accent_text } else { TEXT_BOOKMARK });
         let view = View::from(btn);
         view.set_background_color(if selected { selected_bg } else { BG_FIELD });
     }
@@ -1123,8 +1130,8 @@ pub fn refresh_tabs() {
         return;
     }
     let active_id = st.active_id;
-    let accent = crate::page_theme::accent_by_id(&st.config.accent);
-    let active_bg = mix_color(0xFF121627, accent.rgb, 0.30);
+    let (accent_rgb, accent_text) = crate::page_theme::ui_accent(&st.config);
+    let active_bg = mix_color(0xFF121627, accent_rgb, 0.30);
     let active_hover = mix_color(active_bg, [0xFF, 0xFF, 0xFF], 0.08);
     let active_press = mix_color(active_bg, [0xFF, 0xFF, 0xFF], 0.16);
     let mut removed: Vec<View> = Vec::new();
@@ -1189,7 +1196,7 @@ pub fn refresh_tabs() {
             } else if tab.media_playing {
                 ("♪", TEXT_PLAY)
             } else if active {
-                ("●", accent.u32_text)
+                ("●", accent_text)
             } else {
                 ("○", TEXT_DIM)
             };
@@ -1255,7 +1262,7 @@ pub fn refresh_tabs() {
 pub fn refresh_chrome() {
     let st = state().lock().unwrap();
     let Some(ui) = st.ui.as_ref() else { return };
-    let accent = crate::page_theme::accent_by_id(&st.config.accent);
+    let (accent_rgb, accent_text) = crate::page_theme::ui_accent(&st.config);
     let active = st.active_tab();
     let url = active
         .map(|t| t.url.as_str())
@@ -1292,7 +1299,7 @@ pub fn refresh_chrome() {
     apply_icon(
         &ui.bookmark_btn,
         Icon::Star,
-        if bookmarked { accent.rgb } else { RGB_ICON },
+        if bookmarked { accent_rgb } else { RGB_ICON },
     );
     ui.bookmark_btn
         .set_tooltip_text(Some(&CefString::from(if bookmarked {
@@ -1302,7 +1309,7 @@ pub fn refresh_chrome() {
         })));
 
     let (shields_text, shields_color, shields_rgb, shields_tip) =
-        shields_button_state(&st, accent);
+        shields_button_state(&st, accent_rgb, accent_text);
     ui.shields_btn.set_text(Some(&CefString::from(
         shields_text.as_str(),
     )));
@@ -1369,7 +1376,8 @@ pub fn refresh_memory_indicator() {
 
 fn shields_button_state(
     st: &crate::state::AppState,
-    accent: &crate::page_theme::AccentPalette,
+    accent_rgb: [u8; 3],
+    accent_text: u32,
 ) -> (String, u32, [u8; 3], String) {
     let enabled = st.shields.enabled();
     let site = st
@@ -1391,7 +1399,7 @@ fn shields_button_state(
     } else if site_allowed {
         (TEXT_KEEP, RGB_KEEP)
     } else {
-        (accent.u32_text, accent.rgb)
+        (accent_text, accent_rgb)
     };
     let tip = if site.is_empty() {
         format!(
@@ -1417,8 +1425,8 @@ fn shields_button_state(
 pub fn refresh_shields_button() {
     let st = state().lock().unwrap();
     let Some(ui) = st.ui.as_ref() else { return };
-    let accent = crate::page_theme::accent_by_id(&st.config.accent);
-    let (text, color, rgb, tip) = shields_button_state(&st, accent);
+    let (accent_rgb, accent_text) = crate::page_theme::ui_accent(&st.config);
+    let (text, color, rgb, tip) = shields_button_state(&st, accent_rgb, accent_text);
     ui.shields_btn
         .set_text(Some(&CefString::from(text.as_str())));
     ui.shields_btn.set_enabled_text_colors(color);
