@@ -846,3 +846,23 @@ nueva de RAM/CPU/PSS. Validación Windows/MSVC: `scripts\build.cmd test --releas
 **86 tests OK** (34 bin + 52 `jupiter-core`; los 4 tests puros de `newtab` movidos al core más
 1 puro de marca parametrizable/escapada; antes 85 = 38 bin + 47 core), `build --release --locked`
 sin warnings y `git diff --check` limpio.
+
+## Núcleo compartido — Ajustes (2026-12-21, sin cambio de rendimiento)
+
+PR #38 (abierto, rama `feat/core-settings-gabriel-windows`, código `d67c2e5`, 2026-12-21):
+`settings.rs` (página interna Ajustes `Ctrl+,`: Memory Saver con `sleep_never`, buscador, barra
+de marcadores, Apariencia con acentos/fondos/Mica, Escudos y reset) pasa de `src/settings.rs` a
+`crates/jupiter-core/src/settings.rs` (`pub mod settings;`, entre `page_theme` y `shields`), sin
+CEF ni estado global. `render_page(cfg, brand_tag)` usa `page_theme::page_start_config("Ajustes",
+PAGE_STYLE, cfg)` y `page_theme::brand(brand_tag)` (mismo HTML/CSS/JS byte a byte con
+`"Rust · CEF"`), `page_url(cfg, brand_tag)` usa `html::data_url` y `apply_query_to` queda puro e
+intacto (reset, memory_saver, sleep_after_secs, min_free_mb, sleep_never_add/remove,
+search_engine, shields_enabled, show_bookmarks_bar, page_theme, accent y mica). `src/settings.rs`
+es fachada CEF fina con `page_url()` (`page_theme::current_config()` + `BRAND_TAG`) y
+`handle_action(url)` sobre `state::STATE`, `shields`, `config::save` y `native_ui`;
+`client.rs`/`browser.rs`/`state.rs` no cambian. Se retiran de `src/page_theme.rs` los reexports
+`ACCENTS`/`BACKGROUNDS` que quedaron sin uso. Sin dependencias nuevas ni cambios de
+comportamiento: no hay medición nueva de RAM/CPU/PSS. Validación Windows/MSVC:
+`scripts\build.cmd test --release --locked` **87 tests OK** (30 bin + 57 `jupiter-core`; los 4
+tests puros de Ajustes movidos al core más 1 puro de marca parametrizable; antes 86 = 34 bin + 52
+core), `build --release --locked` sin warnings y `git diff --check` limpio.
