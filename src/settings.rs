@@ -356,7 +356,7 @@ pub fn render_page(cfg: &Config) -> String {
     ));
     look.push_str(&row(
         "Mica en el marco (Windows 11)",
-        "Fondo translúcido del sistema (experimental, solo Windows; requiere validar en Victus)",
+        "Fondo translúcido del sistema (experimental, solo Windows 11; DWM lo acepta, CEF Views lo tapa)",
         &format!(
             "{}{}",
             opt("Activado", cfg.mica, "mica=1"),

@@ -371,9 +371,9 @@ el estado estable son **6 procesos**.
   Ajustes cambia acento azul (`--accent:#3f8cff`), fondo negro OLED
   (`--bg:#050608`, glows transparentes), atardecer (`--bg:#17100e`) y `mica=1`; «Restablecer»
   vuelve a `accent=violet`, `page_theme=aurora`, `mica=0` y la nueva pestaña lo refleja.
-- **Pendiente de validar**: salida de audio real (Xvfb no tiene dispositivo; el grafo Web Audio se
-  crea sin errores) y Mica en Windows/Victus (código DWM `cfg(windows)` compilado en esta rama
-  Linux no se ejecuta aquí).
+- **Validado después en Windows/Victus (2026-12-21)**: audio real con `AudioContext` en
+  `running` y Mica/DWM medidos en la sección Windows al final; en Xvfb no hay dispositivo de
+  salida (el grafo Web Audio se crea sin errores y queda `suspended`).
 - Capturas: `docs/capturas/despues-inicio-widgets.png` (inicio con widgets),
   `docs/capturas/despues-inicio-acento.png` (fondo atardecer + acento azul) y
   `docs/capturas/despues-ajustes-apariencia.png` (tarjeta Apariencia de Ajustes).
@@ -531,3 +531,61 @@ B aporta menos memoria que A; C reduce más procesos/hilos/RSS (−33 %/−31,5 
 mejora PSS frente a A, empeora la privada media y concentra 3 pestañas + 6 iframes en 2
 renderers. Si se busca un «modo ligero» opt-in habría que validar A en Windows y con webs
 pesadas antes de plantearlo; por ahora se queda como experimento documentado.
+
+## Inicio con widgets, acentos/fondos/Mica y base Windows (#8–#18, Windows/Victus, 2026-12-21)
+
+Rama `feat/fase8a-inicio-widgets` (rebasa `master` `0fec0e4`). Build release MSVC con
+`scripts\build.cmd test --release --locked`: **77 pruebas OK** (66 bin + 11 `jupiter-core`),
+release y tests sin warnings (se retiró el helper muerto `parse_page_text` de `jupiter-core`).
+Se corrigió un error de compilación Windows en `TabPermissionHandler`:
+`PermissionRequestTypes::get_raw()` devuelve `i32` en los bindings Windows y `u32` en Linux;
+se normaliza con `as u32` (README fallo #20).
+
+Medición en reposo (ventana real 1280×860 a 125 %, release, `LOCALAPPDATA` temporal aislado,
+CDP apagado, ventana de 15 s tras 20 s de arranque; perfil/CEF limpio):
+
+| Estado | Procesos | WS | Privada | CPU (% total, 12 hilos) | De un núcleo |
+|---|---:|---:|---:|---:|---:|
+| Inicio con widgets/aurora/violeta (2026-12-21) | 5 | 307 MiB | 198 MiB | 0,14 % | 0,02 |
+| Referencia #7 paleta Ctrl+K (2026-12-18) | 5 | 320 MiB | 217 MiB | 0,16 % | 0,02 |
+
+Mismos 5 procesos: browser 125 MiB WS, GPU 79, renderer 59, utilities 28 y 16 (inicio de
+ventana 309 MiB). Sin regresión medible frente a la línea base Windows (variación habitual
+±15 MiB entre corridas); CPU 0,25 s en 15 s (browser 0,17 s + GPU 0,08 s). El coste de los
+widgets/tema vive en el renderer existente, sin procesos extra.
+
+Validación en vivo (CDP con `userGesture=true`, ventana real, teclado real con
+`AppActivate`/`keybd_event`):
+- **Reloj**: `07:53` → clic → `07:53:31` (con `title` de segundos) → clic → `07:53`; fecha
+  `Lunes, 21 de diciembre de 2026`.
+- **Pomodoro**: 25:00 → modo Descanso 5 (`05:00`) → Iniciar (`04:59`, `remaining=299`, barra
+  0,6 %, botón Pausar) → Pausar («En pausa»/Reanudar) → fin forzado de Descanso
+  («¡Descanso completado!» y vuelta a Enfoque) → fin forzado de Enfoque (sesiones 1, pasa a
+  Descanso y suena la campana) → Reiniciar («Listo»).
+- **Sonidos Web Audio**: en Windows el `AudioContext` está en **`state: running`** (en Xvfb
+  queda `suspended` por falta de salida); Lluvia, Ruido marrón, Oleaje y Viento alternan con
+  etiqueta y `aria-pressed`, volumen 55→80 % actualiza ganancia y etiqueta, Detener y segundo
+  clic apagan (`current: null`, «Silencio»). Al abrir otra pestaña con `Ctrl+T` real, la
+  pestaña oculta recibe `visibilitychange`, detiene el sonido y limpia la UI. La campana del
+  Pomodoro movió el mismo grafo a `running`.
+- **Accesos y fondos**: los 6 accesos renderizan; clic real en GitHub carga
+  `https://github.com/`; océano/atardecer/negro OLED/aurora aplican tokens (`#06111a`,
+  `#17100e`, `#050608` con glows transparentes) y persisten `page_theme` en `config.txt`;
+  el enlace «Ajustes» del inicio abre la página.
+- **Ajustes/Apariencia**: acento azul (`--accent:#3f8cff`), esmeralda (`#23b58a`), fondo
+  océano y Mica guardados en `config.txt`; «Restablecer» vuelve a `accent=violet`,
+  `page_theme=aurora`, `mica=0`; `Ctrl+,` real abre Ajustes en pestaña nueva y `Ctrl+W` la
+  cierra; `Ctrl+T` abre inicio y los sonidos se paran al ocultar la anterior.
+- **Mica (Windows 11 26H2, build 26300)**: `DwmGetWindowAttribute` confirma
+  `DWMWA_USE_IMMERSIVE_DARK_MODE` (20)=1, `DWMWA_WINDOW_CORNER_PREFERENCE` (33)=2 y
+  `DWMWA_SYSTEMBACKDROP_TYPE` (38) que alterna 2 con `mica=1` ↔ 1 con `mica=0` (llamada
+  aceptada). En esta build los atributos 34–36 (borde/caption/texto) y 1029 devuelven
+  `0x80070057` (se ignoran). Capturas de ventana con Mica on/off sobre la misma página:
+  **0 píxeles de diferencia** porque las vistas hijas de CEF Views pintan fondo opaco; se
+  mantiene opt-in (`mica=0`) y sin promocionar como efecto visual.
+- Capturas Windows: `docs/capturas/despues-inicio-widgets-windows.png`,
+  `despues-inicio-acento-windows.png` (fondo océano, acento azul y lluvia activa) y
+  `despues-ajustes-apariencia-windows.png`.
+- **Pendiente en vivo en Windows**: DevTools/inspección, Memory Saver v3 (indicador y
+  snapshot), descargas nativas y smoke de `EngineBackend`; el workspace `jupiter-core` y los
+  77 tests ya compilan/pasan en MSVC.

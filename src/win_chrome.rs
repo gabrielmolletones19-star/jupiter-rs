@@ -45,9 +45,11 @@ pub fn apply(window: &Window) {
         let text: u32 = 0x00F5_EBE8;
         set(36, &text as *const u32 as *const c_void, 4);
 
-        // Fondo Mica (opt-in en Ajustes; experimental en CEF Views porque la vista
-        // pinta su propio fondo opaco). DWMWA_SYSTEMBACKDROP_TYPE = 38 en Win11 22H2+:
+        // Fondo Mica (opt-in en Ajustes; experimental en CEF Views porque las vistas
+        // pintan su propio fondo opaco). DWMWA_SYSTEMBACKDROP_TYPE = 38 en Win11 22H2+:
         // 2 = Mica, 1 = None. En builds 21H2 se intenta DWMWA_MICA_EFFECT = 1029.
+        // Medido en Victus (Win11 26H2, build 26300): DWM acepta 38 (2↔1) y 20/33, pero
+        // capturas on/off son idénticas porque CEF Views tapa el Mica; opt-in sin promocionar.
         let mica = crate::state::STATE
             .get()
             .and_then(|m| m.lock().ok().map(|st| st.config.mica))

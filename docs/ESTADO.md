@@ -10,9 +10,10 @@
   `54a274a`), el PR #15 (primer slice de `EngineBackend`, `b0a6801`), el PR #14 (plan de
   ejecución), el PR #13 (**Descargas nativas**) y el PR #12 (**Memory Saver v3**); incluye
   los PRs #8–#18 (base anterior: PR #7 `Ctrl+K`). **77 pruebas unitarias OK** (66 bin + 11
-  `jupiter-core`) y release Linux sin warnings. **No se ha compilado/probado todavía en
-  Windows/MSVC** (Mica, audio real, atajos DevTools, descargas, estimación de RAM,
-  `EngineBackend` y workspace `jupiter-core` en Windows quedan pendientes de Victus).
+  `jupiter-core`) y release Linux sin warnings. **Windows/MSVC validado parcialmente en Victus
+  el 2026-12-21**: `scripts\build.cmd test --release --locked` 77 OK (workspace incluido) e
+  inicio con widgets/audio/Mica/fondos/acentos/atajos básicos en vivo; quedan pendientes en
+  vivo DevTools, Memory Saver v3 (indicador/snapshot), descargas y `EngineBackend`.
 - **Plan vigente**: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md) (mapa completo de avances,
   pendientes, ramas/worktrees, protocolo de medición y recuperación de contexto) y
   [`docs/PLAN-RAMAS.md`](PLAN-RAMAS.md) (reglas, main CEF + WebView2 Windows + laboratorio
@@ -23,8 +24,8 @@
   `config.rs`, `settings.rs`, `native_ui.rs`, `win_chrome.rs`): reloj (minutos; clic = segundos),
   Pomodoro, 4 sonidos Web Audio locales, 6 accesos, fondos aurora/OLED/océano/atardecer,
   5 acentos, tarjeta Apariencia y Mica best-effort Windows (`mica=1`). 61 tests; Linux/Xvfb
-  457 MiB PSS / 3,0 % CPU; pendiente audio real/Mica en Victus. Capturas
-  `despues-inicio-widgets.png`, `despues-inicio-acento.png`, `despues-ajustes-apariencia.png`.
+  457 MiB PSS / 3,0 % CPU; audio real y Mica validados en Windows el 2026-12-21 (ver sección).
+  Capturas `despues-inicio-widgets.png`, `despues-inicio-acento.png`, `despues-ajustes-apariencia.png`.
 - **#9 — DevTools integrado + CDP opt-in** (`shortcuts.rs`, `browser.rs`, `client.rs`,
   `main.rs`): F12 / Ctrl+Mayús+I alternan DevTools; Ctrl+Mayús+J abre/enfoca; clic derecho →
   «Inspeccionar elemento» (`panel=elements`); `DevToolsClient` y fix `use_default_window` en
@@ -82,6 +83,29 @@
   por path. **77 tests OK** (66 bin + 11 core), `--locked` OK, release sin warnings nuevos;
   `cargo run` sigue eligiendo el binario raíz. Habilita S2 de Servo y la capa WebView2.
 
+## Validación Windows/Victus (2026-12-21, rama `feat/fase8a-inicio-widgets` sobre `0fec0e4`)
+- **Build/tests MSVC**: `scripts\build.cmd test --release --locked` → **77 tests OK** (66 bin +
+  11 `jupiter-core`); `build --release --locked` y tests sin warnings (retirado
+  `parse_page_text` sin usar de `jupiter-core`). Corregido error de compilación Windows en
+  `TabPermissionHandler`: `PermissionRequestTypes::get_raw()` es `i32` en Windows y `u32` en
+  Linux; se normaliza con `as u32` (README fallo #20).
+- **Medición en reposo** (ventana real 1280×860 @125 %, release, `LOCALAPPDATA` temporal
+  aislado, CDP apagado, 15 s tras 20 s de arranque): **5 procesos / 307 MiB WS / 198 MiB
+  privada / 0,14 % total (0,02 de un núcleo)**; sin regresión frente a 320/217 de #7 (mismos
+  5 procesos, widgets en el renderer existente).
+- **En vivo**: reloj (clic → segundos), Pomodoro (modos, iniciar/pausar/reanudar, fin forzado
+  de Descanso/Enfoque con sesiones y campana), sonidos Web Audio (`AudioContext` en `running`,
+  4 sonidos, volumen 55→80 %, detener y parada al ocultar pestaña con `Ctrl+T`), accesos (clic
+  GitHub carga la web), fondos océano/atardecer/OLED/aurora persistidos, Ajustes/Apariencia
+  con acento azul/esmeralda/fondo/Mica/reset, y teclado real `Ctrl+,`/`Ctrl+T`/`Ctrl+W`.
+- **Mica**: DWM acepta attr 38 (2 con Mica ↔ 1 sin Mica), 20=1 y 33=2; 34–36/1029 devuelven
+  `0x80070057` en Win11 26H2 build 26300 y se ignoran; capturas de ventana on/off idénticas
+  (0 píxeles de diff) porque CEF Views pinta fondo opaco → se queda experimental, apagado por
+  defecto y sin promocionar. Capturas `despues-inicio-widgets-windows.png`,
+  `despues-inicio-acento-windows.png` y `despues-ajustes-apariencia-windows.png`.
+- **Pendiente en vivo en Windows**: DevTools/inspección, Memory Saver v3 (indicador/snapshot),
+  descargas nativas y smoke de `EngineBackend`.
+
 ## Ramas y laboratorio
 - Detalle vivo en [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md):
   - `feat/core-normalize-engine-gabriel-linux`: ✅ PR #18 (`e02722b`).
@@ -121,10 +145,10 @@
 1. **Servo S2b** en `experiments/servo-shell` (`0aab5f1`; worktree `/tmp/opencode/wt-servo2`
    con target): extraer `page_theme` a `jupiter-core`, reutilizar historial/marcadores/
    Escudos/paleta/juegos/`page_state`, chrome persistente y popups, sin tocar `master`.
-2. **Validar en Windows/Victus** (`gabriel-windows`): `scripts\build.cmd test --release` sobre
-   `master` (workspace `jupiter-core` + 77 tests), Mica en Win11, audio real, teclado
-   DevTools/inspección, indicador de RAM de MSv3, descargas (`%USERPROFILE%\Downloads`,
-   nombre único y permisos de descargas múltiples) y compilación de `EngineBackend`.
+2. **Validar en Windows/Victus** (`gabriel-windows`): ✅ build/tests 77, workspace
+   `jupiter-core`, inicio con widgets/audio/Mica/fondos/acentos y `Ctrl+,`/`T`/`W` (2026-12-21);
+   quedan en vivo teclado DevTools/inspección, indicador/snapshot de MSv3, descargas
+   (`%USERPROFILE%\Downloads`, nombre único y `MULTIPLE_DOWNLOADS`) y smoke de `EngineBackend`.
 3. **Main CEF**: completar la capa de motor agnóstica (ciclo de vida de pestaña,
    inyección/DevTools/descargas), benchmark reproducible y ajustes de procesos/GPU medidos;
    luego PoC **WebView2** en Windows con `EngineBackend`.

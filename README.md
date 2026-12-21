@@ -196,6 +196,7 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
 | Arranque, 4 pestañas **todas despiertas** (antes) | 8 | 477 MB | privada 249 MB; 4 renderers |
 | Arranque, 4 pestañas **1 activa + 3 dormidas** | **5** | **278 MB** | privada 149 MB; 1 renderer |
 | Reposo, nueva pestaña — paleta Ctrl+K (Fase 8a) | 5 | 320 MB | privada 217 MB; CPU 0,16 % total (0,02 de un núcleo); GPU 97 MB |
+| Reposo, inicio con widgets/aurora/violeta (Fase 8a-2, 2026-12-21) | 5 | 307 MB | privada 198 MB; CPU 0,14 % total (0,02 de un núcleo); perfil temporal aislado |
 | YouTube 4K60 AV1 forzado por CDP | 7 | 1295 MB | 0,23–0,25 de un núcleo; AV1 `powerEfficient=true` (HW) |
 
 - YouTube (calidad 4K AV1 + Opus puesta a mano): ~0 frames perdidos de 711, ~0,78 de un núcleo
@@ -213,8 +214,15 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   vivo: reloj, Pomodoro, sonidos, cambio de fondo, Ajustes con acento/fondo/Mica y reset.
   Detalle y metodología en [`docs/BENCHMARK.md`](docs/BENCHMARK.md); capturas
   `docs/capturas/despues-inicio-widgets.png`, `despues-ajustes-apariencia.png` y
-  `despues-inicio-acento.png`. **Mica** solo se compiló la rama Windows (`win_chrome.rs`);
-  falta validarlo visualmente en Victus.
+  `despues-inicio-acento.png`. **Validación Windows/Victus (2026-12-21)**: build release MSVC
+  y 77 tests OK (66 bin + 11 `jupiter-core`); en reposo **5 procs / 307 MiB WS / 198 privada /
+  0,14 % total (0,02 de un núcleo)**; reloj, Pomodoro, Web Audio real (`state: running`, los 4
+  sonidos, volumen, detener, parada al ocultar pestaña), accesos, fondos/acento/reset y atajos
+  reales `Ctrl+,`/`Ctrl+T`/`Ctrl+W` validados en vivo. **Mica**: DWM acepta
+  `DWMWA_SYSTEMBACKDROP_TYPE` (38: 2↔1) y marco oscuro/esquinas Win11, pero las capturas
+  on/off son idénticas porque CEF Views pinta fondo opaco; se queda experimental y apagado por
+  defecto. Capturas `despues-inicio-widgets-windows.png`, `despues-inicio-acento-windows.png`
+  y `despues-ajustes-apariencia-windows.png`.
 
 - **DevTools integrado** (Linux/Xvfb, release, 2026-12-19): cerrado **6 procs / 439,5 MiB PSS /
   314,1 privada / 4,0 % de un núcleo**; abierto **7 procs / 625,4 MiB PSS / 456,4 privada**;
@@ -399,8 +407,12 @@ jupiter-rs/
     detienen al ocultar la pestaña para no pelear con Memory Saver.
 17. **Mica en Windows con CEF Views**: `win_chrome.rs` aplica `DWMWA_SYSTEMBACKDROP_TYPE` (38) y
     `DWMWA_MICA_EFFECT` (1029) best-effort, y `native_ui::window_background()` deja la ventana
-    transparente cuando `mica=1`. Las vistas hijas de CEF Views pintan su propio fondo opaco, así
-    que el efecto visual real está pendiente de validar en Windows/Victus (en Linux es no-op).
+    transparente cuando `mica=1`. **Validado en Victus (Win11 26H2 build 26300, 2026-12-21)**:
+    DWM acepta 20 (oscuro), 33 (esquinas) y 38 (2 con Mica ↔ 1 sin Mica), pero las capturas de
+    ventana on/off sobre la misma página son idénticas (0 píxeles de diferencia) porque las
+    vistas hijas de CEF Views pintan su propio fondo opaco; los atributos 34–36 y 1029 devuelven
+    `0x80070057` en esa build (se ignoran). Se mantiene opt-in (`mica=0` por defecto) y sin
+    promocionar como efecto visual; en Linux es no-op.
 18. **Descargas en cef-rs 158 (`DownloadHandler`)**: `ImplDownloadHandler::can_download` devuelve
     `false` por defecto en el wrapper Rust (aunque el C++ base devuelve `true`); si solo se
     implementa `on_before_download`, CEF cancela la descarga antes de llamarlo. Sobrescribir
@@ -411,14 +423,20 @@ jupiter-rs/
     CEF lo ignora (`CEF_PERMISSION_RESULT_IGNORE`) y el archivo no se guarda aunque el servidor
     responda. `TabPermissionHandler` acepta ese permiso (`PermissionRequestResult::ACCEPT`) y
     deja los demás permisos en el flujo por defecto.
+20. **`PermissionRequestTypes::get_raw()` depende del SO en cef-rs 158**: en los bindings de
+    Windows devuelve `i32` y en Linux `u32`, mientras `on_show_permission_prompt` recibe
+    `requested_permissions: u32`. Sin normalizar (`get_raw() as u32`) el bit a bit no compila en
+    Windows/MSVC (detectado al validar #13 el 2026-12-21).
 
 ## Qué falta (siguientes fases)
 
 - **Plan de ramas y laboratorio**: ver **[`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md)** y el mapa
   operativo completo (avances, pendientes, ramas/worktrees, protocolo de medición y recuperación
   de contexto) en **[`docs/PLAN-EJECUCION.md`](docs/PLAN-EJECUCION.md)**. Main:
-  validación Windows de #8–#18 (incluye workspace `jupiter-core`), completar
-  `EngineBackend`/núcleo compartido, ajustes CEF medidos y WebView2 Windows; laboratorio
+  resto de validación Windows en vivo de #8–#18 (DevTools, Memory Saver v3, descargas y
+  `EngineBackend`; build/tests, workspace `jupiter-core` e inicio con widgets/audio/Mica ya
+  validados el 2026-12-21), completar `EngineBackend`/núcleo compartido, ajustes CEF medidos y
+  WebView2 Windows; laboratorio
   paralelo: `experiments/servo-shell` (Servo, sin merge hasta pasar benchmarks/matriz;
   **S0/S1, build limpio y S2a validados**, siguiente S2b).
 - **Memory Saver v3**: hecho e integrado (política `sleep_never`, `paging.bin` único, snapshot
@@ -439,8 +457,10 @@ jupiter-rs/
 - **Completar funciones de usuario**: clima opcional con permiso en el inicio, perfil persistente,
   actualizador e instaladores y Doom offline. Ya integrados: inicio con widgets (reloj, Pomodoro,
   sonidos, accesos, fondos), acentos/fondos/Mica, DevTools/inspección, juegos offline
-  2048/Serpiente, descargas nativas y Memory Saver v3; Mica, descargas y las ramas #8–#18 quedan
-  pendientes de validación en Windows/Victus.
+  2048/Serpiente, descargas nativas y Memory Saver v3. En Windows/Victus ya compilan y pasan los
+  77 tests del workspace, y están validados en vivo el inicio con widgets/audio/Mica, fondos,
+  acentos y atajos básicos; faltan las pruebas en vivo de DevTools, Memory Saver v3, descargas y
+  `EngineBackend`.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la
