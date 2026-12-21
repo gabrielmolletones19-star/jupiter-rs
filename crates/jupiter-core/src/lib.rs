@@ -20,4 +20,5 @@ pub mod settings;
 pub mod shields;
 pub mod shields_page;
 pub mod shortcuts;
+pub mod update;
 pub mod youtube;

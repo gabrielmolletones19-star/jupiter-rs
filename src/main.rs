@@ -30,6 +30,7 @@ mod shields_page;
 mod shortcuts;
 mod single_instance;
 mod state;
+mod update;
 mod win_chrome;
 
 pub use jupiter_core::{autocomplete, config, favicon, memory, page_state, shields, youtube};

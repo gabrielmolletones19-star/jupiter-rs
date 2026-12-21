@@ -640,6 +640,8 @@ wrap_request_handler! {
                 Some(crate::state::new_tab_url())
             } else if crate::settings::handle_action(&url) {
                 Some(crate::settings::page_url())
+            } else if crate::update::handle_action(&url) {
+                Some(crate::update::page_url())
             } else {
                 crate::shields_page::handle_action(&url)
                     .map(|site| crate::shields_page::page_url(&site))

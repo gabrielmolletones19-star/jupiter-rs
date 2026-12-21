@@ -15,6 +15,9 @@ fn main() {
     }
 }
 
+/// DPI awareness por monitor (PerMonitorV2) declarada en el manifest desde el arranque
+/// (práctica recomendada por CEF; CEF también la activa al iniciar). Las capturas
+/// PrintWindow desde un proceso DPI-unaware (p. ej. PowerShell) salen recortadas a 125 %.
 /// SegmentHeap: Windows devuelve antes a la RAM liberada tras picos (imágenes/JSON).
 /// El manifest también aplica a los procesos hijo de CEF (mismo ejecutable).
 #[cfg(target_os = "windows")]
@@ -22,6 +25,8 @@ const MANIFEST: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
   <application xmlns="urn:schemas-microsoft-com:asm.v3">
     <windowsSettings>
+      <dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">true/pm</dpiAware>
+      <dpiAwareness xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">PerMonitorV2, PerMonitor</dpiAwareness>
       <heapType xmlns="http://schemas.microsoft.com/SMI/2020/WindowsSettings">SegmentHeap</heapType>
     </windowsSettings>
   </application>
