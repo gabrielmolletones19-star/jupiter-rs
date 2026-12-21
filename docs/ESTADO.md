@@ -42,6 +42,14 @@
   `Cargo.toml`/`Cargo.lock` mueven `adblock`, `base64` y `ureq` al core (el binario conserva
   `base64`/`ureq` para favicons). Sin cambios de API ni comportamiento; `Shields` sigue siendo
   `Send + Sync` y el motor/allowlist/stats/cosméticos/scriptlets/cookies funcionan igual.
+- **Juegos en `jupiter-core` (PR #26 `f10a937`, 2026-12-21)**: `src/games.rs` se mueve a
+  `crates/jupiter-core/src/games.rs` (`pub mod games;`); `render_page(&Config, brand_tag)` y
+  `page_url(&Config, brand_tag)` usan `page_theme::page_start_config`/`brand` y
+  `html::data_url` sin CEF ni estado global. `src/games.rs` queda como fachada CEF fina que
+  inyecta `current_config()` y `BRAND_TAG`; `browser.rs` no cambia. Se conservan `TITLE`,
+  HTML/CSS/JS y los 2 tests existentes, más 1 test puro de tema/marca. **83 tests OK**
+  (47 bin + 36 core), release sin warnings. Siguiente: paleta/reutilizar `page_state` en
+  Servo S2b.
 - **Plan vigente**: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md) (mapa completo de avances,
   pendientes, ramas/worktrees, protocolo de medición y recuperación de contexto) y
   [`docs/PLAN-RAMAS.md`](PLAN-RAMAS.md) (reglas, main CEF + WebView2 Windows + laboratorio
@@ -161,6 +169,8 @@
     historial/marcadores/html en `jupiter-core`).
   - `feat/core-shields-gabriel-windows`: ✅ PR #24 (`94e59cf`; Escudos + filtros en
     `jupiter-core`, 49 bin + 33 core).
+  - `feat/core-games-gabriel-windows`: 🟡 PR #26 abierto (`f10a937`; Juegos en
+    `jupiter-core`, 83 tests = 47 bin + 36 core).
   - `feat/core-compartido-gabriel-linux`: ✅ PR #17 (`9da5f15`).
   - `feat/engine-backend-gabriel-linux`: ✅ PR #15 (`b0a6801`; 75 tests).
   - `feat/engine-events-gabriel-linux`: ✅ PR #16 (`54a274a`; 77 tests).
@@ -176,8 +186,8 @@
     (`ProtocolRegistry`/`ProtocolHandler`, config persistida), sesión `session.txt` +
     `--restore-session`; build limpio 24:39 (152,51 MiB), smoke 27/27 checks mono y
     multiprocess, 0 huérfanos; newtab 241,02 MiB PSS/227,59 privada. Siguiente hito:
-    **S2b** (`page_theme`, historial, marcadores, Escudos, paleta/juegos, `page_state`,
-    chrome persistente/popups).
+    **S2b** (`page_theme`, historial, marcadores, Escudos y juegos ya compartidos; faltan
+    paleta, reutilizar `page_state`, chrome persistente/popups).
   - `experiments/webview2-windows`: ✅ **PoC medida** (`c8e0f45`, sin merge): 409 KB + runtime
     Edge 159; nueva pestaña 7/327 WS vs CEF 5/307; 4K60 AV1 8/1103/844/0,42 núcleo vs CEF
     7/1289/1147/0,24; H.264/AAC + AV1/VP9 HW; **no promocionada** (falla puerta). Próximo si
@@ -197,9 +207,9 @@
 
 ## Siguiente bloque propuesto
 1. **Servo S2b** en `experiments/servo-shell` (`0aab5f1`; worktree `/tmp/opencode/wt-servo2`
-   con target): reutilizar de `jupiter-core` tema, historial, marcadores, generador `data:` y
-   Escudos (PR #22/#24); faltan paleta/juegos/`page_state`, chrome persistente y popups, sin
-   tocar `master`.
+   con target): reutilizar de `jupiter-core` tema, historial, marcadores, generador `data:`,
+   Escudos y juegos (PR #22/#24/#26); faltan paleta, reutilizar `page_state`, chrome
+   persistente y popups, sin tocar `master`.
 2. **Validar en Windows/Victus** (`gabriel-windows`): ✅ **carril 0 cerrado** el 2026-12-21
    (build/tests 77, workspace `jupiter-core`, widgets/audio/Mica, DevTools, MSv3, descargas,
    Juegos y `EngineBackend`); ✅ **PoC WebView2 medida** (`experiments/webview2-windows`
@@ -232,7 +242,7 @@
 > `CONTRIBUTING.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`, `git status`, `git worktree list` y
 > `git log -5`. El carril 0 de validación Windows de `master` (#8–#18) quedó cerrado el
 > 2026-12-21 y la PoC WebView2 está medida en `experiments/webview2-windows` (`c8e0f45`, sin
-> merge, no promovida); el núcleo compartido ya incluye tema, historial, marcadores y Escudos
-> (PR #22/#24, 82 tests). Sigue con la capa de motor agnóstica, `EngineBackend` (ciclo de vida)
+> merge, no promovida); el núcleo compartido ya incluye tema, historial, marcadores, Escudos y
+> juegos (PR #22/#24/#26, 83 tests). Sigue con la capa de motor agnóstica, `EngineBackend` (ciclo de vida)
 > o el hito S2b de `experiments/servo-shell`, y actualiza `docs/PLAN-EJECUCION.md` al cerrar
 > cada bloque.

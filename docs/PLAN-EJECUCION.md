@@ -131,6 +131,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | `feat/core-normalize-engine-gabriel-linux` | ✅ PR #18 mergeado | helper `normalize_search_engine` público en `jupiter-core` (+ asserts); 77 tests |
 | `feat/core-paginas-compartidas-gabriel-windows` | ✅ PR #22 mergeado | `jupiter-core`: `page_theme`, `history`, `bookmarks`, `html`; tema/marca parametrizables y fachadas CEF en `src/`; 82 tests (53+29) |
 | `feat/core-shields-gabriel-windows` | ✅ PR #24 mergeado | `jupiter-core`: `shields` + `resources/filters.txt`; reexport `crate::shields`; `adblock`/`base64`/`ureq` en core; 82 tests (49+33) |
+| `feat/core-games-gabriel-windows` | 🟡 PR #26 abierto | `jupiter-core`: `games` (2048/Serpiente) extraído; `render_page`/`page_url` con `Config` + `brand_tag`; fachada `src/games.rs`; 83 tests (47+36) |
 | `experiments/webview2-windows` | ✅ PoC medida (sin merge ni promoción) | `c8e0f45` en origin: `jupiter-webview2-poc` 409 KB, Edge WebView2 159, `webview2-com 0.39.1` + `windows 0.62.2`; 7 procs/327 MiB WS/159 priv vs CEF 5/307/198; 4K60 AV1 8/1103/844/0,42 núcleo vs CEF 7/1289/1147/0,24; H.264/AAC + AV1/VP9 HW; arranque 608 vs 1663 ms; no cumple puerta |
 | `experiments/cef-flags-gabriel-linux` | ✅ medición (sin merge) | `9cc7431` en origin: benchmark flags CEF (A/B/C vs baseline, 3 reps); ninguno promocionado, `src/app.rs` intacto |
 | `experiments/egui-shell` | archivada/descartada | spike egui + CEF OSR descartado |
@@ -266,10 +267,10 @@ WORKTREE `/tmp/opencode/wt-servo2` conservado con target compilado (~3,1 GiB) pa
       checks en mono y multiprocess, 0 huérfanos; newtab 241,02 MiB PSS/227,59 privada (mp
       244,99/215,18). **Hallazgo**: submit GET nativo a `jupiter://` no disparaba el handler;
       se resolvió con `location.href` desde JS al endpoint GET. Detalle en `s2/REPORT.md`.
-- [ ] **S2b — completar núcleo compartido**: extraer `page_theme` a `jupiter-core`
-      (parametrizar marca/estado), reutilizar `history`, `bookmarks`, `shields`, paleta,
-      juegos y `page_state`/Memory Saver; `ProtocolHandler` `jupiter://` ampliado, cierre/
-      popups persistentes, chrome mínimo persistente y animación/timers.
+- [ ] **S2b — completar núcleo compartido**: `page_theme`, `history`, `bookmarks`,
+      `shields` y `games` ya están en `jupiter-core` (PR #22/#24/#26); reutilizarlos en
+      Servo junto con paleta y `page_state`/Memory Saver; `ProtocolHandler` `jupiter://`
+      ampliado, cierre/popups persistentes, chrome mínimo persistente y animación/timers.
 - [ ] **S3 — Matriz de compatibilidad**: 10 webs reales representativas (noticias, docs,
       GitHub, Wikipedia, vídeo, login/formulario, comercio, redes, web app JS, página
       pesada local), formularios/login, cookies/sesión, teclado/scroll; registrar fallos.
@@ -335,7 +336,7 @@ fondo off (`disable-background-networking`, `disable-component-update`, `disable
       sorpresa ni red no pedida).
 - [ ] Perfil persistente (separar/configurar datos de usuario si hace falta).
 - [ ] Actualizador e instaladores.
-- [ ] Doom offline (los juegos 2048 y Serpiente ya están en `games.rs`).
+- [ ] Doom offline (los juegos 2048 y Serpiente ya están en `crates/jupiter-core/src/games.rs`, fachada `src/games.rs`).
 - [ ] Decisión **H.264/AAC** (CEF oficial no los trae; build propio/comunidad, WebView2
       Windows o asumir limitación).
 - 🔒 Extensiones Chrome: no posibles en CEF 158 (no reabrir sin cambio de motor/API).
@@ -393,7 +394,7 @@ fondo off (`disable-background-networking`, `disable-component-update`, `disable
 | 10 webs reales | carga OK/fallos, procesos, RAM, CPU, tiempo de carga percibido |
 | YouTube 1080p | frames perdidos, CPU, GPU/códec, RAM |
 | Formularios/login | campos, envío, cookies/sesión, contraseñas no persistidas |
-| Páginas internas | inicio, ajustes, historial, marcadores, Escudos, Descargas, paleta |
+| Páginas internas | inicio, ajustes, historial, marcadores, Escudos, Descargas, paleta, juegos |
 | Distribución | tamaño binario, runtime/dependencias, tiempo de build |
 
 Registrar cada corrida con fecha, commit, SO, comando y resultado; no comparar números de
@@ -420,7 +421,7 @@ SO/entornos distintos como si fueran el mismo benchmark.
       sin merge ni promoción; falta opcionalmente integrarla en `EngineBackend`, medir flags
       y validar matriz amplia); ver carril 3 y `docs/BENCHMARK.md`.
   - [x] Servo S2a (`jupiter-core` + `jupiter://` + sesión, `0aab5f1`, 27/27 checks).
-  - [ ] Servo S2b (page_theme/history/bookmarks/shields/page_state) y matriz S3.
+  - [ ] Servo S2b (page_theme/history/bookmarks/shields/games ya en `jupiter-core`; faltan paleta y reutilizar `page_state`) y matriz S3.
 - **Fase D**:
   - [ ] Servo S4 medios/GPU y decisión “modo ligero” vs laboratorio.
   - [ ] Funciones de producto restantes (clima/perfil/updater/Doom/H.264) según prioridad.
@@ -590,6 +591,13 @@ SO/entornos distintos como si fueran el mismo benchmark.
     motor/allowlist/stats/cosméticos/scriptlets/cookies siguen igual y `Shields` es `Send+Sync`.
     **82 tests OK** (49 bin + 33 core; los 4 de Escudos se mueven al core), release sin
     warnings. `src/shields_page.rs` se queda en el binario por su dependencia de UI/estado.
+  - **Juegos en `jupiter-core` (PR #26, `f10a937`, 2026-12-21)**: `src/games.rs` se mueve a
+    `crates/jupiter-core/src/games.rs` (`pub mod games;`); `render_page(cfg: &Config,
+    brand_tag: &str)` y `page_url(cfg, brand_tag)` usan `page_theme::page_start_config`/`brand`
+    y `html::data_url`, sin CEF ni estado global. `src/games.rs` queda como fachada CEF fina
+    que inyecta `current_config()` y `BRAND_TAG`; `browser.rs` no cambia. Se conservan
+    `TITLE`, HTML/CSS/JS y los 2 tests existentes, y se añade 1 test puro de tema/marca.
+    **83 tests OK** (47 bin + 36 core; antes 82 = 49+33), release sin warnings.
   - **Conclusión**: #8–#18 validados en Windows/MSVC y PoC WebView2 medida (no promovida);
     siguientes bloques: reutilizar núcleo en Servo S2b, ciclo de vida e inyecciones de
     `EngineBackend` y producto restante.
@@ -597,13 +605,13 @@ SO/entornos distintos como si fueran el mismo benchmark.
 ### Pendiente inmediato al retomar
 
 - **Servo S2b** (rama experimental, `0aab5f1`): ya puede reutilizar de `jupiter-core` el tema,
-  historial, marcadores, generador `data:` y Escudos (PR #22/#24); faltan paleta/juegos/
-  `page_state`, ampliar `jupiter://`, cierre/popups persistentes, chrome mínimo persistente y
-  animación/timers.
+  historial, marcadores, generador `data:`, Escudos y juegos (PR #22/#24/#26); faltan paleta,
+  reutilizar `page_state`, ampliar `jupiter://`, cierre/popups persistentes, chrome mínimo
+  persistente y animación/timers.
 - **Núcleo compartido**: `config`/`page_state` (PR #17), `page_theme`/`history`/`bookmarks`/`html`
-  (PR #22) y `shields` (PR #24) ya viven en `jupiter-core`; **82 tests** (49 bin + 33 core).
-  Próximo candidato a extraer si Servo/WebView2 lo piden: `memory`/paleta/juegos; `shields_page`
-  sigue en el binario mientras dependa de la UI/estado CEF.
+  (PR #22), `shields` (PR #24) y `games` (PR #26) ya viven en `jupiter-core`; **83 tests**
+  (47 bin + 36 core). Próximo candidato a extraer si Servo/WebView2 lo piden: `memory`/paleta;
+  `shields_page` sigue en el binario mientras dependa de la UI/estado CEF.
 - **Siguiente slice `EngineBackend`**: ciclo de vida de pestaña y
   DevTools/descargas/inyecciones (ver carril 1).
 - **Windows/Victus**: ✅ carril 0 completo (2026-12-21) y ✅ PoC WebView2 medida en

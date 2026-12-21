@@ -46,11 +46,12 @@
 | `feat/core-normalize-engine-gabriel-linux` | feature | PR #18 mergeado | `normalize_search_engine` público en `jupiter-core` (+ asserts); 77 tests. |
 | `feat/core-paginas-compartidas-gabriel-windows` | feature | PR #22 mergeado | `jupiter-core`: `page_theme`, `history`, `bookmarks` y `html` (`data_url`); `page_start`/`brand(tag)` parametrizables, render con `Config` + etiqueta de motor y fachadas CEF en `src/`; **82 tests** (53+29). |
 | `feat/core-shields-gabriel-windows` | feature | PR #24 mergeado | `jupiter-core`: `shields` + `resources/filters.txt`; reexport `crate::shields`; `adblock`/`base64`/`ureq` en core; sin cambios de API; **82 tests** (49 bin + 33 core). |
+| `feat/core-games-gabriel-windows` | feature | PR #26 abierto | `jupiter-core`: `games` (2048/Serpiente); `render_page`/`page_url` con `Config` + `brand_tag`; fachada CEF en `src/games.rs`; **83 tests** (47 bin + 36 core). |
 | `experiments/egui-shell` | experimento | archivada/descartada | Spike egui + CEF OSR: peor RAM/CPU en 4K; referencia histórica. |
 
 ### Orden de trabajo vigente
 
-1. **Hecho**: PRs #8–#18 y #22 mergeados en `master` (orden #8 → #9 → #10 → #11 → #12 → #13 → #14 → #15 → #16 → #17 → #18; #22: tema/historial/marcadores/html en `jupiter-core`), con docs consolidadas y **82 tests OK** (49 bin + 33 core).
+1. **Hecho**: PRs #8–#18, #22 y #24 mergeados en `master` (orden #8 → #9 → #10 → #11 → #12 → #13 → #14 → #15 → #16 → #17 → #18; #22: tema/historial/marcadores/html en `jupiter-core`; #24: Escudos), con docs consolidadas y **82 tests OK** (49 bin + 33 core); PR #26 abierto (Juegos en `jupiter-core`, **83 tests** = 47 bin + 36 core).
 2. **Siguiente inmediato**: validar en Windows/Victus (`scripts\build.cmd test --release` con
    workspace `jupiter-core` y pruebas manuales de Mica, audio real, DevTools/inspección,
    juegos, indicador MSv3, descargas en `%USERPROFILE%\Downloads` con nombres
@@ -166,10 +167,10 @@
   `jupiter://newtab` y `jupiter://settings` (acento/fondo/buscador con `config::save`),
   `session.txt` + `--restore-session`; build normal 24:39 (152,51 MiB), smoke 27/27 checks
   mono/mp, newtab 241,02 MiB PSS/47 hilos. S2 sigue abierto para S2b.
-- **S2b — Núcleo compartido restante**: `page_theme`, `history`, `bookmarks`, `html` (PR #22) y
-  `shields` (PR #24, `94e59cf`) ya están en `jupiter-core` (**82 tests** = 49 bin + 33 core);
-  faltan `paleta`/juegos/`page_state` por reutilizar en Servo y chrome persistente,
-  popups/cierre y animación/timers.
+- **S2b — Núcleo compartido restante**: `page_theme`, `history`, `bookmarks`, `html` (PR #22),
+  `shields` (PR #24, `94e59cf`) y `games` (PR #26, `f10a937`) ya están en `jupiter-core`
+  (**83 tests** = 47 bin + 36 core); faltan paleta, reutilizar `page_state` en Servo, chrome
+  persistente, popups/cierre y animación/timers.
 - **S3 — Matriz de compatibilidad**: local/Wikipedia/GitHub/Hacker News/Google Docs/YouTube
   1080p/formularios/login; registrar fallos y trabajo necesario. Sin esta matriz no hay
   promoción.
