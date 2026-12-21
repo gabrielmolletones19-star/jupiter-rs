@@ -2,8 +2,11 @@
 //! Evita fuentes de iconos y recursos externos: se generan píxeles y se pasan a CEF Image.
 
 pub const ICON: usize = 18;
-/// Tamaño del orbe de marca (Jupiter) en la barra de pestañas.
-pub const ORB: usize = 26;
+/// Logo de Jupiter (planeta 3D) en RGBA recto, generado por `scripts/make-icon.ps1`.
+pub const LOGO_32: &[u8] = include_bytes!("../assets/icon-32.rgba");
+pub const LOGO_64: &[u8] = include_bytes!("../assets/icon-64.rgba");
+pub const LOGO_32_SIZE: usize = 32;
+pub const LOGO_64_SIZE: usize = 64;
 
 #[derive(Clone, Copy)]
 pub enum Icon {
@@ -19,38 +22,17 @@ pub enum Icon {
     Gear,
 }
 
-/// Orbe de Jupiter con gradiente radial cálido y borde suave (RGBA premultiplicado).
-pub fn orb_pixels() -> Vec<u8> {
-    let mut buf = vec![0u8; ORB * ORB * 4];
-    let c = (ORB as f32 - 1.0) / 2.0;
-    let r = c - 0.6;
-    for y in 0..ORB {
-        for x in 0..ORB {
-            let dx = x as f32 - c;
-            let dy = y as f32 - c;
-            let d = (dx * dx + dy * dy).sqrt();
-            if d > r + 0.8 {
-                continue;
-            }
-            let alpha = ((r + 0.8 - d).clamp(0.0, 1.0) * 255.0) as u32;
-            // Luz superior-izquierda y cuerpo naranja-dorado con sombra inferior.
-            let light = ((dx + dy) / (r * 2.0) + 0.5).clamp(0.0, 1.0);
-            let highlight = (1.0 - ((dx + r * 0.35).powi(2) + (dy + r * 0.35).powi(2)).sqrt() / (r * 0.9)).clamp(0.0, 1.0);
-            let mix = |a: f32, b: f32| -> u8 {
-                let v = (a * (1.0 - highlight) + b * highlight).clamp(0.0, 255.0);
-                ((v * alpha as f32 / 255.0).round()) as u8
-            };
-            let rr = mix(143.0 + light * 74.0, 255.0);
-            let gg = mix(74.0 + light * 50.0, 232.0);
-            let bb = mix(37.0 + light * 28.0, 184.0);
-            let i = (y * ORB + x) * 4;
-            buf[i] = rr;
-            buf[i + 1] = gg;
-            buf[i + 2] = bb;
-            buf[i + 3] = alpha as u8;
-        }
+/// Convierte RGBA recto a RGBA premultiplicado (lo que espera `AlphaType::PREMULTIPLIED` de CEF).
+pub fn premultiply_rgba(src: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(src.len());
+    for px in src.chunks_exact(4) {
+        let a = px[3] as u32;
+        out.push(((px[0] as u32 * a + 127) / 255) as u8);
+        out.push(((px[1] as u32 * a + 127) / 255) as u8);
+        out.push(((px[2] as u32 * a + 127) / 255) as u8);
+        out.push(px[3]);
     }
-    buf
+    out
 }
 
 fn set(buf: &mut [u8], x: i32, y: i32, c: [u8; 3]) {
@@ -222,13 +204,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn orb_has_gradient_center_and_transparent_corners() {
-        let pix = orb_pixels();
-        assert_eq!(pix.len(), ORB * ORB * 4);
-        let center = ((ORB / 2) * ORB + ORB / 2) * 4;
+    fn logo_bitmap_has_rgba_and_transparent_corners() {
+        let pix = premultiply_rgba(LOGO_32);
+        assert_eq!(pix.len(), LOGO_32_SIZE * LOGO_32_SIZE * 4);
+        let center = ((LOGO_32_SIZE / 2) * LOGO_32_SIZE + LOGO_32_SIZE / 2) * 4;
         assert_eq!(pix[center + 3], 255);
-        assert!(pix[center] > 100);
+        assert!(pix[center] > 0);
         assert_eq!(pix[3], 0);
         assert_eq!(pix[pix.len() - 1], 0);
+        assert_eq!(premultiply_rgba(&[200, 100, 50, 128])[..4], [100, 50, 25, 128]);
+        assert_eq!(LOGO_64.len(), LOGO_64_SIZE * LOGO_64_SIZE * 4);
     }
 }

@@ -384,12 +384,12 @@ fn make_icon_button_custom(
 }
 
 fn apply_orb(btn: &LabelButton) {
-    let pix = icons::orb_pixels();
+    let pix = icons::premultiply_rgba(icons::LOGO_32);
     if let Some(mut img) = image_create() {
         img.add_bitmap(
             1.0,
-            icons::ORB as i32,
-            icons::ORB as i32,
+            icons::LOGO_32_SIZE as i32,
+            icons::LOGO_32_SIZE as i32,
             ColorType::RGBA_8888,
             AlphaType::PREMULTIPLIED,
             Some(&pix),
@@ -400,8 +400,35 @@ fn apply_orb(btn: &LabelButton) {
     }
 }
 
+/// Pone el logo de Jupiter como icono de la ventana (titlebar/alt-tab en CEF Views).
+fn apply_window_icon(window: &Window) {
+    use cef::ImplWindow;
+    if let Some(mut img) = image_create() {
+        let p32 = icons::premultiply_rgba(icons::LOGO_32);
+        img.add_bitmap(
+            1.0,
+            icons::LOGO_32_SIZE as i32,
+            icons::LOGO_32_SIZE as i32,
+            ColorType::RGBA_8888,
+            AlphaType::PREMULTIPLIED,
+            Some(&p32),
+        );
+        let p64 = icons::premultiply_rgba(icons::LOGO_64);
+        img.add_bitmap(
+            2.0,
+            icons::LOGO_64_SIZE as i32,
+            icons::LOGO_64_SIZE as i32,
+            ColorType::RGBA_8888,
+            AlphaType::PREMULTIPLIED,
+            Some(&p64),
+        );
+        window.set_window_icon(Some(&mut img));
+    }
+}
+
 /// Construye la interfaz nativa dentro de la ventana (llamado desde `on_window_created`).
 pub fn build(window: &Window) {
+    apply_window_icon(window);
     // ---- Barra de pestañas (44 px) ----
     let mut tabs_delegate = BarDelegate::new(44, BG_TABSTRIP);
     let tabstrip = panel_create(Some(&mut tabs_delegate)).expect("panel de pestañas");

@@ -20,12 +20,49 @@ pub fn apply(window: &Window) {
             size: u32,
         ) -> i32;
     }
+    #[link(name = "shell32")]
+    unsafe extern "system" {
+        fn ExtractIconExW(
+            file: *const u16,
+            index: i32,
+            large: *mut *mut c_void,
+            small: *mut *mut c_void,
+            icons: u32,
+        ) -> u32;
+    }
+    #[link(name = "user32")]
+    unsafe extern "system" {
+        fn SendMessageW(hwnd: *mut c_void, msg: u32, wparam: usize, lparam: isize) -> isize;
+    }
 
     let hwnd = window.window_handle().0;
     if hwnd.is_null() {
         return;
     }
     unsafe {
+        // Icono de la ventana (titlebar/alt-tab/taskbar): CEF Views deja el genérico azul;
+        // se toma el primer grupo de iconos del propio exe (incrustado por build.rs).
+        if let Ok(exe) = std::env::current_exe() {
+            use std::os::windows::ffi::OsStrExt;
+            let wide: Vec<u16> = exe
+                .as_os_str()
+                .encode_wide()
+                .chain(std::iter::once(0))
+                .collect();
+            let mut big: *mut c_void = std::ptr::null_mut();
+            let mut small: *mut c_void = std::ptr::null_mut();
+            if ExtractIconExW(wide.as_ptr(), 0, &mut big, &mut small, 1) > 0 {
+                const WM_SETICON: u32 = 0x0080;
+                const ICON_SMALL: usize = 0;
+                const ICON_BIG: usize = 1;
+                if !big.is_null() {
+                    SendMessageW(hwnd.cast(), WM_SETICON, ICON_BIG, big as isize);
+                }
+                if !small.is_null() {
+                    SendMessageW(hwnd.cast(), WM_SETICON, ICON_SMALL, small as isize);
+                }
+            }
+        }
         let set = |attr: u32, ptr: *const c_void, size: u32| {
             let _ = DwmSetWindowAttribute(hwnd.cast(), attr, ptr, size);
         };
