@@ -4,14 +4,15 @@
 > **Si retomas en una sesión nueva, lee primero este archivo, `docs/ESTADO.md` y
 > `docs/PLAN-RAMAS.md`**, y después `README.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`,
 > `CONTRIBUTING.md`, `git status`, `git branch -a` y `git worktree list`.
-> Última actualización: **2026-12-21** (Autollenado y guardado de contraseñas en webs, PR #74 en `feat/autollenado-contrasenas-gabriel-windows`; antes perfiles múltiples con UI PR #73, bóveda local de contraseñas cifrada + importar CSV PR #72, importar marcadores HTML PR #71, docs cobertura usuario promedio PR #70, página de Actualizaciones PR #69, empaquetado portable e instalador PR #68, reabrir pestaña cerrada PR #67 `aeaa61f`, mapa de migración/optimización PR #66 `69904a4`, barra de título sin texto PR #65, botones diferidos/título fijo PR #64 `08809cb`, tema `theme.conf` PR #63 `7465a42`, ventana redimensionable/minimizable PR #62 `0af8d90`, instancia única/URLs PR #61 `b0565a9`, perfil/portable PR #60 `4de0b9c`, logo visible PR #59 `2791349`, icono/SegmentHeap/GUI PR #58 `3776a31`, clima opcional PR #57 `dd3731f`, rendimiento de nueva pestaña/`data:` PR #56 `b08c29c`, cargas internas PR #55 `b931ecc`, ventana/sesión PR #54 `03b434d`, ciclo de vida de vista/pestaña PR #53 `45b622c`, barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
+> Última actualización: **2026-12-21** (Aplicador nativo de actualizaciones + script de release, PR #75 en `feat/aplicador-actualizaciones-gabriel-windows`; antes autollenado y guardado de contraseñas en webs PR #74, perfiles múltiples con UI PR #73, bóveda local de contraseñas cifrada + importar CSV PR #72, importar marcadores HTML PR #71, docs cobertura usuario promedio PR #70, página de Actualizaciones PR #69, empaquetado portable e instalador PR #68, reabrir pestaña cerrada PR #67 `aeaa61f`, mapa de migración/optimización PR #66 `69904a4`, barra de título sin texto PR #65, botones diferidos/título fijo PR #64 `08809cb`, tema `theme.conf` PR #63 `7465a42`, ventana redimensionable/minimizable PR #62 `0af8d90`, instancia única/URLs PR #61 `b0565a9`, perfil/portable PR #60 `4de0b9c`, logo visible PR #59 `2791349`, icono/SegmentHeap/GUI PR #58 `3776a31`, clima opcional PR #57 `dd3731f`, rendimiento de nueva pestaña/`data:` PR #56 `b08c29c`, cargas internas PR #55 `b931ecc`, ventana/sesión PR #54 `03b434d`, ciclo de vida de vista/pestaña PR #53 `45b622c`, barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
 
 ## 1. Cómo retomar en 60 segundos
 
 - Repo principal: `/home/gabriel/Descargas/mi-navegador/jupiter-rs`.
-- `master` = PR #74 (autollenado y guardado de contraseñas en webs) sobre PR #73 (perfiles
-  múltiples con UI), PR #72 (bóveda local de contraseñas cifrada + importar CSV), PR #71
-  (importar marcadores HTML), PR #70 (docs cobertura usuario promedio),
+- `master` = PR #75 (aplicador nativo de actualizaciones + script de release) sobre PR #74
+  (autollenado y guardado de contraseñas en webs), PR #73 (perfiles múltiples con UI), PR #72
+  (bóveda local de contraseñas cifrada + importar CSV), PR #71 (importar marcadores HTML),
+  PR #70 (docs cobertura usuario promedio),
   PR #69 (página de Actualizaciones, GitHub Releases), PR #68 (empaquetado
   portable e instalador Windows), PR #67 (reabrir pestaña cerrada Ctrl+Mayús+T), PR #66 (mapa
   de migración/optimización), PR #65 (barra de título sin
@@ -22,8 +23,8 @@
   internas), PR #54 (ventana/sesión), PR #53 (ciclo de vida de vista/pestaña), PR #52 (barra
   nativa más ostentosa) y `15b951c` (PR #50, YouTube y atajos puros); incluye PRs #8–#18,
   #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42, #44, #46, #48, #50, #52, #53, #54,
-  #55, #56, #57, #58, #59, #60, #61, #62, #63, #64, #65, #66, #67, #68, #69, #70, #71, #72, #73
-  y #74; limpio y subido. **123 tests OK** (13 bin + 110 core), release sin warnings en
+  #55, #56, #57, #58, #59, #60, #61, #62, #63, #64, #65, #66, #67, #68, #69, #70, #71, #72, #73,
+  #74 y #75; limpio y subido. **128 tests OK** (13 bin + 115 core), release sin warnings en
   Windows/MSVC.
 - **No tocar** `mi-navegador/`, `Documentos/jupiter`, ventanas reales del escritorio ni
   OpenCode. Pruebas de UI solo en Xvfb aislado (`xdotool`/CDP) o contra Jupiter.
@@ -140,7 +141,8 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 
 | Rama | Estado | Contenido |
 |---|---|---|
-| `master` | estable, PR #74 | CEF completo + #8-#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas/Nueva pestaña/Ajustes/Autocompletado/Página de Escudos/Favicons/YouTube/atajos puros/Actualizaciones/importar marcadores HTML/contraseñas/perfiles/autollenado + `EngineBackend` (DevTools/inspección, inyección de Escudos, snapshot, descargas y permisos, ciclo de vida de vista/pestaña, ventana/sesión y cargas internas) + barra nativa renovada + `new_tab_url` cacheada/`data_url` rápida + clima opcional + icono/SegmentHeap/GUI/logo visible + perfil aislado/portable + instancia única/URLs + ventana redimensionable/minimizable + tema `theme.conf` + botones diferidos/título sin texto + reabrir pestaña cerrada + empaquetado portable/instalador + página de Actualizaciones; 103 tests (13+90) |
+| `master` | estable, PR #75 | CEF completo + #8-#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas/Nueva pestaña/Ajustes/Autocompletado/Página de Escudos/Favicons/YouTube/atajos puros/Actualizaciones + aplicador nativo/importar marcadores HTML/contraseñas/perfiles/autollenado + `EngineBackend` (DevTools/inspección, inyección de Escudos, snapshot, descargas y permisos, ciclo de vida de vista/pestaña, ventana/sesión y cargas internas) + barra nativa renovada + `new_tab_url` cacheada/`data_url` rápida + clima opcional + icono/SegmentHeap/GUI/logo visible + perfil aislado/portable + instancia única/URLs + ventana redimensionable/minimizable + tema `theme.conf` + botones diferidos/título sin texto + reabrir pestaña cerrada + empaquetado portable/instalador + página de Actualizaciones; 103 tests (13+90) |
+| `feat/aplicador-actualizaciones-gabriel-windows` | 🔄 PR #75 mergeado (2026-12-21) | Aplicador nativo de actualizaciones (`update.rs`: `parse_release` con `serde_json`, semver, selección de asset con URLs GitHub, descarga streaming + SHA-256 con `ring` y verificación de `digest`, `--apply-update`/`--after` en `main.rs` antes de CEF, páginas de progreso/resultado, botón «Instalar automáticamente») + `scripts/release-windows.ps1`; **128 tests** (13 bin + 115 core; +5); release sin warnings; smoke local con `JUPITER_UPDATE_API` (caso bueno con helper ejecutando `.cmd` y caso digest malo) |
 | `feat/autollenado-contrasenas-gabriel-windows` | 🔄 PR #74 mergeado (2026-12-21) | Autollenado y guardado de contraseñas en webs: `passwords::build_login_helper_script`/`login_helper_script`/`site_matches`/`save_from_login`; `EngineBackend::inject_password_helper` en `on_load_end`; canal consola `__JUPITER_PW_SAVE__` → `ConsoleSignal::PasswordSave` → `EngineEvent::PasswordSave`; +2 tests; **123 tests** (13 bin + 110 core); smoke real con servidor local 127.0.0.1:8123 y CDP (rellena usuario+contraseña, actualiza sin duplicar al enviar). |
 | `feat/perfiles-multiples-gabriel-windows` | 🔄 PR #73 mergeado (2026-12-21) | Perfiles múltiples (`jupiter-core/src/profiles.rs` + `src/profiles.rs`): `profiles.txt`, Principal en base y resto en `<base>/profiles/<id>`, `config::base_data_dir()`/`data_dir()` por perfil activo, crear/renombrar/eliminar/cambiar (guarda `active` + relanza + cierra ventana con `CloseWindowTask`), página `Perfiles`, `Action::Profiles` en paleta y enlace en Ajustes, `html::percent_decode`/`parse_query` compartidos, `scripts/shot-window.ps1` elige la ventana visible más grande; **121 tests** (13 bin + 108 core; +6); release sin warnings; smoke CDP real con perfil temporal (crear/cambiar/volver/renombrar/eliminar) y captura `despues-perfiles-windows.png`. |
 | `feat/gestor-contrasenas-local-gabriel-windows` | 🔄 PR #72 mergeado (2026-12-21) | Bóveda local cifrada (`jupiter-core/src/passwords.rs` + `src/passwords.rs`): `vault.bin` AES-256-GCM + PBKDF2-HMAC-SHA256 210 000 (ring), crear/desbloquear/bloquear, añadir/eliminar/ver/copiar, importar CSV Chrome/Edge/Firefox por diálogo nativo, `Action::Passwords` en paleta y enlace en Ajustes; **115 tests** (13 bin + 102 core; +8); release sin warnings; smoke CDP completo con perfil temporal (crear, añadir, bloquear, master mala, desbloquear, persistir) y `vault.bin` sin texto plano; captura `despues-contrasenas-windows.png` |
@@ -465,16 +467,15 @@ fondo off (`disable-background-networking`, `disable-component-update`, `disable
       no añade HTML ni peticiones).
 - [x] Perfil persistente (PR #60, `4de0b9c`: perfil CEF aislado en `<datos>/cef` con cookies
       de sesión persistentes; `portable.txt` junto al exe manda todo a `<exe>/data`).
-- 🟡 Actualizador e instaladores (ideas probadas en ytm-rs: Inno Setup por usuario + portable,
-      updater GitHub Releases con SHA-256 y helper `--apply-update`/`--after=<pid>`, canales
-      stable/nightly; ver `docs/REFERENCIA-YTM-RS.md`). **Hecho (PR #68)**: script
-      `scripts/package-windows.ps1` + `installer/jupiter-rs.iss` (portable `.zip` validado
-      188,2 MB / 428,5 MB; instalador listo para compilar con Inno Setup 6, no instalado en
-      esta PC). **Hecho (PR #69)**: página interna **Actualizaciones** que consulta GitHub
-      Releases al abrirse, compara versión, muestra notas/tamaño/SHA-256 y enlaza el asset
-      (instalador o portable) para descargarlo con el gestor nativo. **Falta el aplicador
-      nativo** (descarga + verificación SHA-256 en Rust + helper `--apply-update`/`--after`, y
-      compilar/probar el instalador con ISCC).
+- 🟡 Actualizador e instaladores: **hecho** el empaquetado (`scripts/package-windows.ps1` +
+      `installer/jupiter-rs.iss`, PR #68; portable `.zip` validado 188,2 MB / 428,5 MB), la página
+      **Actualizaciones** (PR #69), el **aplicador nativo** (PR #75: descarga con Rust, verificación
+      SHA-256 contra el digest de GitHub, helper `--apply-update`/`--after`, páginas de progreso y
+      resultado, botón «Instalar automáticamente»; smoke local con servidor `JUPITER_UPDATE_API`) y
+      `scripts/release-windows.ps1` (`gh release create`, probado `-DryRun`). **Faltan**:
+      compilar/probar el instalador con Inno Setup 6 (no instalado en esta PC), firmar el código
+      (SmartScreen) y publicar la primera release real con assets (cuando exista, el botón nativo
+      descargará e instalará de verdad).
 - [x] Icono propio, metadatos, manifest `SegmentHeap` y modo GUI sin consola en Windows
       (PR #58, `3776a31`).
 - [x] Instancia única y URL por línea de comandos (PR #61, `b0565a9`: pipe por perfil en
@@ -1163,6 +1164,16 @@ SO/entornos distintos como si fueran el mismo benchmark.
     sin warnings, `git diff --check` limpio; smoke real con servidor HTTP local (`127.0.0.1:8123`)
     y CDP: autollenado de usuario y contraseña, envío con contraseña nueva y actualización sin
     duplicar en la bóveda. Siguiente del bloque 6: importar historial/sync.
+  - **Aplicador nativo de actualizaciones + script de release (PR #75, rama
+    `feat/aplicador-actualizaciones-gabriel-windows`, 2026-12-21)**: `update.rs` (parseo release
+    con `serde_json`, semver, selección de asset, descarga streaming + SHA-256 con `ring` y
+    verificación de digest, args `--apply-update`/`--after`, páginas progreso/resultado, botón
+    «Instalar automáticamente»; 5 tests) + `src/update.rs` (hilo + tarea UI + `apply_update_helper`)
+    + `main.rs` (helper antes de CEF) + `client.rs` (intercepción) + `scripts/release-windows.ps1`.
+    **128 tests OK** (13 bin + 115 core; +5), release sin warnings, `git diff --check` limpio;
+    smoke con servidor local (`JUPITER_UPDATE_API`): descarga+SHA-256+helper ejecutando `.cmd`
+    tras cerrar la app, y error controlado con digest incorrecto. Siguiente: ISCC/instalador y
+    publicar la primera release.
   - **Conclusión**: #8-#18 validados en Windows/MSVC, PoC WebView2 medida (no promovida) y
     extracciones a `jupiter-core` al día (p. ej. #44 y #50), con barra nativa renovada,
     ciclo de vida de vistas, ventana/sesión y cargas internas en `EngineBackend`, primera
