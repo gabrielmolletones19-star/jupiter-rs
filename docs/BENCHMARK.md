@@ -1249,3 +1249,14 @@ Validación: `scripts\build.cmd test --release --locked` **98 tests OK** (12 bin
 del escritorio): título `Jupiter Rust` estable y proceso vivo tras clics en títulos y × de
 pestañas (con 2 pestañas y con la última); en el build anterior, el mismo pulso en la zona de
 pestañas terminaba el proceso. Sin impacto en procesos, RAM ni CPU.
+
+## Barra de título sin texto (Windows/Victus, 2026-12-21, sin cambio de rendimiento)
+
+PR #65 (`fix/barra-titulo-sin-texto-gabriel-windows`): `client.rs::on_window_created` fija
+`set_window_title("")`. La barra de título nativa de Windows queda solo con el logo a la
+izquierda y — □ ✕ a la derecha; ni «Jupiter Rust» ni el título de la pestaña se repiten arriba
+(el título vive en la pestaña y la taskbar/alt-tab usan icono y `ProductName` del exe).
+Validación: `scripts\build.cmd test --release --locked` **98 tests OK** (12 bin + 86
+`jupiter-core`; sin cambio de conteo), `build --release --locked` sin warnings, `git diff
+--check` limpio; `GetWindowText` del HWND devuelve cadena vacía y captura
+`docs/capturas/despues-barra-sin-titulo-windows.png`. Sin impacto en procesos, RAM ni CPU.
