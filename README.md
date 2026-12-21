@@ -155,7 +155,13 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   El historial persiste en `history.txt` (últimas 500 visitas) y los marcadores en `bookmarks.txt`.
   La estrella de la barra (o Ctrl+D) añade/quita el marcador de la pestaña activa; los marcadores
   aparecen como chips clicables en la **barra de marcadores nativa** (Ctrl+Mayús+B la alterna y la
-  preferencia se guarda en `config.txt`).
+  preferencia se guarda en `config.txt`). **Importar marcadores**: el botón «Importar HTML» de la
+  página de marcadores abre el diálogo nativo de archivo (`BrowserHost::run_file_dialog` con
+  `BookmarkImportDialog`); el HTML Netscape/Chromium exportado por Chrome, Edge o Firefox se
+  parsea en Rust (`parse_netscape_html`: atributos con comillas simples/dobles/sin comillas,
+  entidades HTML y numéricas, solo `http`/`https`, sin duplicados) y se fusiona con los actuales
+  (`merge_imported`, tope 1000); al terminar se recarga la página con un aviso de cuántos se
+  importaron y omitieron (`page_url_with_notice`).
 - **Paleta de comandos (`Ctrl+K`)** (`crates/jupiter-core/src/palette.rs`, fachada CEF en `src/palette.rs`): página interna HTML autocontenida con
   pestañas abiertas (incluidas las dormidas, que despiertan al elegirlas), acciones (nueva
   pestaña, historial, marcadores, Escudos, ajustes, **Juegos**, **Descargas**, **Actualizaciones**,
@@ -442,6 +448,7 @@ jupiter-rs/
 ├─ scripts/make-icon.ps1   regenera icon.ico/icon.png (desde icon-source.png o el orbe 2D)
 ├─ scripts/render-icon-sculta.mjs  renderiza icon.sculta a icon-source.png (Sculta WASM, opcional)
 ├─ scripts/shot-window.ps1         captura una ventana con PrintWindow (PerMonitorV2; sin robar foco)
+├─ docs/MAPA.md                    mapa de avances, migración a Rust y cobertura «usuario promedio» (§2.3)
 ├─ scripts/package-windows.ps1     empaqueta portable (.zip) y prepara/compila el instalador Inno Setup
 ├─ installer/jupiter-rs.iss        instalador Inno Setup 6 (por usuario, LZMA2, accesos directos)
 ├─ src/
@@ -637,13 +644,13 @@ en cuanto se publique la primera release con los assets del paquete aparecerá s
   fondos, clima opcional con Open-Meteo), acentos/fondos/Mica, DevTools/inspección, juegos offline
   2048/Serpiente, descargas nativas, página **Actualizaciones** (consulta GitHub Releases y enlaza
   los paquetes) y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **103 tests de `master`** (13 bin + 90 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  **107 tests de `master`** (13 bin + 94 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
   vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend`, PR #56 caché de
-  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador y PR #69 página de Actualizaciones mergeadas) y quedó validado en vivo el carril 0
+  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones y PR #71 importar marcadores HTML mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -834,6 +841,18 @@ en cuanto se publique la primera release con los assets del paquete aparecerá s
   SHA-256) y captura `docs/capturas/despues-actualizaciones-windows.png`; añadido
   `scripts/shot-window.ps1` (PrintWindow con PerMonitorV2 para que la captura no se recorte al
   125 %).
+  PR #70 (docs, `docs/cobertura-usuario-promedio-gabriel-windows`): `docs/MAPA.md` §2.3 con la
+  medición honesta de «navegador para usuario promedio» (**~65 %**, rango 62–68 %) y pasos A–E.
+  PR #71 (rama `feat/importar-marcadores-html-gabriel-windows`, 2026-12-21): importar marcadores
+  desde HTML Netscape/Chromium (Chrome, Edge, Firefox): `IMPORT_URL`/`is_import_action`,
+  `parse_netscape_html`, `merge_imported`, `import_html`/`import_file` y
+  `render_page_with_notice`/`page_url_with_notice` en `crates/jupiter-core/src/bookmarks.rs`
+  (+4 tests); botón «Importar HTML» en la página de marcadores; fachada `src/bookmarks.rs` con
+  `BookmarkImportDialog` (`wrap_run_file_dialog_callback!`) y `prompt_import` usando
+  `BrowserHost::run_file_dialog` (filtros `.html/.htm`); intercepción en `client.rs` y aviso al
+  recargar. **107 tests** (13 bin + 94 core; +4), release sin warnings, `git diff --check` limpio;
+  smoke CDP: botón presente y diálogo nativo abierto con el título correcto, cancelado con
+  `WM_CLOSE` sin tumbar la app; captura `docs/capturas/despues-marcadores-importar-windows.png`.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

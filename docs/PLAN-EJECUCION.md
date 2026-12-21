@@ -4,12 +4,13 @@
 > **Si retomas en una sesión nueva, lee primero este archivo, `docs/ESTADO.md` y
 > `docs/PLAN-RAMAS.md`**, y después `README.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`,
 > `CONTRIBUTING.md`, `git status`, `git branch -a` y `git worktree list`.
-> Última actualización: **2026-12-21** (Página de Actualizaciones, PR #69 en `feat/actualizaciones-github-gabriel-windows`; antes empaquetado portable e instalador PR #68, reabrir pestaña cerrada PR #67 `aeaa61f`, mapa de migración/optimización PR #66 `69904a4`, barra de título sin texto PR #65, botones diferidos/título fijo PR #64 `08809cb`, tema `theme.conf` PR #63 `7465a42`, ventana redimensionable/minimizable PR #62 `0af8d90`, instancia única/URLs PR #61 `b0565a9`, perfil/portable PR #60 `4de0b9c`, logo visible PR #59 `2791349`, icono/SegmentHeap/GUI PR #58 `3776a31`, clima opcional PR #57 `dd3731f`, rendimiento de nueva pestaña/`data:` PR #56 `b08c29c`, cargas internas PR #55 `b931ecc`, ventana/sesión PR #54 `03b434d`, ciclo de vida de vista/pestaña PR #53 `45b622c`, barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
+> Última actualización: **2026-12-21** (Importar marcadores HTML, PR #71 en `feat/importar-marcadores-html-gabriel-windows`; antes docs cobertura usuario promedio PR #70, página de Actualizaciones PR #69, empaquetado portable e instalador PR #68, reabrir pestaña cerrada PR #67 `aeaa61f`, mapa de migración/optimización PR #66 `69904a4`, barra de título sin texto PR #65, botones diferidos/título fijo PR #64 `08809cb`, tema `theme.conf` PR #63 `7465a42`, ventana redimensionable/minimizable PR #62 `0af8d90`, instancia única/URLs PR #61 `b0565a9`, perfil/portable PR #60 `4de0b9c`, logo visible PR #59 `2791349`, icono/SegmentHeap/GUI PR #58 `3776a31`, clima opcional PR #57 `dd3731f`, rendimiento de nueva pestaña/`data:` PR #56 `b08c29c`, cargas internas PR #55 `b931ecc`, ventana/sesión PR #54 `03b434d`, ciclo de vida de vista/pestaña PR #53 `45b622c`, barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
 
 ## 1. Cómo retomar en 60 segundos
 
 - Repo principal: `/home/gabriel/Descargas/mi-navegador/jupiter-rs`.
-- `master` = PR #69 (página de Actualizaciones, GitHub Releases) sobre PR #68 (empaquetado
+- `master` = PR #71 (importar marcadores HTML) sobre PR #70 (docs cobertura usuario promedio),
+  PR #69 (página de Actualizaciones, GitHub Releases), PR #68 (empaquetado
   portable e instalador Windows), PR #67 (reabrir pestaña cerrada Ctrl+Mayús+T), PR #66 (mapa
   de migración/optimización), PR #65 (barra de título sin
   texto), PR #64 (botones diferidos y título fijo), PR #63 (tema `theme.conf`), PR #62
@@ -19,8 +20,8 @@
   internas), PR #54 (ventana/sesión), PR #53 (ciclo de vida de vista/pestaña), PR #52 (barra
   nativa más ostentosa) y `15b951c` (PR #50, YouTube y atajos puros); incluye PRs #8–#18,
   #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42, #44, #46, #48, #50, #52, #53, #54,
-  #55, #56, #57, #58, #59, #60, #61, #62, #63, #64, #65, #66, #67, #68 y #69; limpio y subido.
-  **103 tests OK** (13 bin + 90 core), release sin warnings en Windows/MSVC.
+  #55, #56, #57, #58, #59, #60, #61, #62, #63, #64, #65, #66, #67, #68, #69, #70 y #71; limpio y
+  subido. **107 tests OK** (13 bin + 94 core), release sin warnings en Windows/MSVC.
 - **No tocar** `mi-navegador/`, `Documentos/jupiter`, ventanas reales del escritorio ni
   OpenCode. Pruebas de UI solo en Xvfb aislado (`xdotool`/CDP) o contra Jupiter.
 - Toolchain:
@@ -136,7 +137,9 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 
 | Rama | Estado | Contenido |
 |---|---|---|
-| `master` | estable, PR #69 | CEF completo + #8-#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas/Nueva pestaña/Ajustes/Autocompletado/Página de Escudos/Favicons/YouTube/atajos puros/Actualizaciones) + `EngineBackend` (DevTools/inspección, inyección de Escudos, snapshot, descargas y permisos, ciclo de vida de vista/pestaña, ventana/sesión y cargas internas) + barra nativa renovada + `new_tab_url` cacheada/`data_url` rápida + clima opcional + icono/SegmentHeap/GUI/logo visible + perfil aislado/portable + instancia única/URLs + ventana redimensionable/minimizable + tema `theme.conf` + botones diferidos/título sin texto + reabrir pestaña cerrada + empaquetado portable/instalador + página de Actualizaciones; 103 tests (13+90) |
+| `master` | estable, PR #71 | CEF completo + #8-#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas/Nueva pestaña/Ajustes/Autocompletado/Página de Escudos/Favicons/YouTube/atajos puros/Actualizaciones/importar marcadores HTML) + `EngineBackend` (DevTools/inspección, inyección de Escudos, snapshot, descargas y permisos, ciclo de vida de vista/pestaña, ventana/sesión y cargas internas) + barra nativa renovada + `new_tab_url` cacheada/`data_url` rápida + clima opcional + icono/SegmentHeap/GUI/logo visible + perfil aislado/portable + instancia única/URLs + ventana redimensionable/minimizable + tema `theme.conf` + botones diferidos/título sin texto + reabrir pestaña cerrada + empaquetado portable/instalador + página de Actualizaciones; 103 tests (13+90) |
+| `feat/importar-marcadores-html-gabriel-windows` | 🔄 PR #71 mergeado (2026-12-21) | `jupiter-core/src/bookmarks.rs`: `IMPORT_URL`, `is_import_action`, `parse_netscape_html` (Chrome/Edge/Firefox; comillas, entidades, http/https, dedupe, tope 1000), `merge_imported`, `import_html`/`import_file` (8 MB), render con botón «Importar HTML» y aviso (`render_page_with_notice`); fachada `src/bookmarks.rs` con `BookmarkImportDialog` + `BrowserHost::run_file_dialog` e intercepción en `client.rs`; **107 tests** (13 bin + 94 core; +4); release sin warnings; smoke CDP del botón y diálogo nativo; captura `despues-marcadores-importar-windows.png` |
+| `docs/cobertura-usuario-promedio-gabriel-windows` | ✅ PR #70 mergeado (2026-12-21) | Docs: `docs/MAPA.md` §2.3 con la medición honesta de «usuario promedio» (~65 %) y pasos A–E; sin cambios de código |
 | `feat/actualizaciones-github-gabriel-windows` | 🔄 PR #69 mergeado (2026-12-21) | Página de Actualizaciones (`jupiter-core/src/update.rs` + fachada `src/update.rs`, acción `updates` en paleta, enlace en pie de Ajustes, `https://jupiter.invalid/update` en `on_before_browse`): consulta GitHub Releases al abrirse/pulsar, semver con pre-releases, notas/tamaño/SHA-256/enlace al instalador o portable, solo URLs GitHub https; manifest `PerMonitorV2`; **103 tests** (13 bin + 90 core; +3); release sin warnings; smoke CDP real (404 → sin releases) y mock v0.2.0; captura `despues-actualizaciones-windows.png` |
 | `feat/empaquetado-portable-instalador-gabriel-windows` | 🔄 PR #68 mergeado (2026-12-21) | `scripts/package-windows.ps1` + `installer/jupiter-rs.iss` (Inno Setup 6): runtime CEF con lista blanca, `dist\payload`, portable `.zip` (188,2 MB / 428,5 MB) validado desde el zip extraído, `/dist` en `.gitignore`; `-Installer` busca ISCC (no instalado aquí: aviso); **100 tests** (sin cambio); release sin warnings; docs actualizadas |
 | `feat/reabrir-pestana-cerrada-gabriel-windows` | 🔄 PR #67 mergeado (2026-12-21) | Ctrl+Mayús+T (`Command::ReopenClosedTab`); pila `closed_tabs` de 16 (`ClosedTab { url, keep_awake }`, `push_closed_tab`); `close_tab` apila y `reopen_closed_tab` reabre activa con `keep_awake`; tests de atajo y pila; **100 tests** (13 bin + 87 core; +2); release sin warnings; `aeaa61f`; smoke de arranque |
@@ -471,6 +474,10 @@ fondo off (`disable-background-networking`, `disable-component-update`, `disable
 - [x] Instancia única y URL por línea de comandos (PR #61, `b0565a9`: pipe por perfil en
       Windows; 2.ª instancia reenvía URLs, abre pestañas y trae la ventana al frente; falta
       socket Unix si se quiere paridad en Linux).
+- 🟡 Migración de datos del usuario (bloque 6 de MAPA §2.3): **hecho (PR #71)** importar
+      marcadores desde HTML de Chrome/Edge/Firefox con diálogo nativo y aviso de resultado;
+      **faltan** importar contraseñas (CSV) + gestor de contraseñas local cifrado y perfiles
+      múltiples con UI.
 - [ ] Doom offline (los juegos 2048 y Serpiente ya están en `crates/jupiter-core/src/games.rs`, fachada `src/games.rs`).
 - [ ] Decisión **H.264/AAC** (CEF oficial no los trae; build propio/comunidad, WebView2
       Windows o asumir limitación).
@@ -1111,6 +1118,14 @@ SO/entornos distintos como si fueran el mismo benchmark.
     PDF), migración de datos/contraseñas/perfiles y distribución/actualización (instalador, release,
     updater aplicador, firma); tabla de pasos A–E hasta ~90 % y prioridad A (distribución) →
     B (importar datos + contraseñas + perfiles) → C/D (códecs/DRM) → E (pulido).
+  - **Importar marcadores HTML (PR #71, rama `feat/importar-marcadores-html-gabriel-windows`,
+    2026-12-21)**: `jupiter-core/src/bookmarks.rs` (parser Netscape/Chromium con entidades,
+    fusión sin duplicados y tope, `import_file` máximo 8 MB, botón y aviso en la página) +
+    fachada `src/bookmarks.rs` con diálogo nativo CEF (`run_file_dialog`); **107 tests OK**
+    (13 bin + 94 core; +4), release sin warnings, `git diff --check` limpio; smoke CDP del
+    botón y del diálogo (abre con título correcto y cierra sin tumbar la app); captura
+    `despues-marcadores-importar-windows.png`. Siguiente dentro del bloque B: contraseñas
+    locales cifradas + importar CSV y perfiles con UI.
   - **Conclusión**: #8-#18 validados en Windows/MSVC, PoC WebView2 medida (no promovida) y
     extracciones a `jupiter-core` al día (p. ej. #44 y #50), con barra nativa renovada,
     ciclo de vida de vistas, ventana/sesión y cargas internas en `EngineBackend`, primera
