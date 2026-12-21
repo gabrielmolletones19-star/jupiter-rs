@@ -541,6 +541,12 @@ jupiter-rs/
     Windows devuelve `i32` y en Linux `u32`, mientras `on_show_permission_prompt` recibe
     `requested_permissions: u32`. Sin normalizar (`get_raw() as u32`) el bit a bit no compila en
     Windows/MSVC (detectado al validar #13 el 2026-12-21).
+21. **Ventana no redimensionable ni minimizable (cef-rs 158)**: `ImplWindowDelegate` trae
+    `can_resize`, `can_maximize` y `can_minimize` con `Default::default()` = 0; si
+    `MainWindowDelegate` no los sobrescribe devolviendo 1, la ventana nace con
+    `WS_CAPTION|WS_SYSMENU` pero sin `WS_THICKFRAME`/`WS_MINIMIZEBOX`/`WS_MAXIMIZEBOX`, y el
+    marco solo muestra cerrar (no se arrastran bordes ni minimiza). Implementados en
+    `client.rs` (PR #62).
 
 ## Qué falta (siguientes fases)
 
@@ -588,7 +594,7 @@ jupiter-rs/
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
   vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend`, PR #56 caché de
-  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable y PR #61 instancia única/URLs mergeadas) y quedó validado en vivo el carril 0
+  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs y PR #62 ventana redimensionable/minimizable mergeadas) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -719,6 +725,13 @@ jupiter-rs/
   (12 bin + 84 core; +1), release sin warnings; smoke real: 1.ª instancia 6 procs/1 ventana,
   2.ª con URL sale y abre `Escudos - Jupiter Rust` en la 1.ª, 3.ª solo trae al frente y sale,
   cierre 0 procesos.
+  PR #62 (rama `fix/ventana-redimensionable-gabriel-windows`, 2026-12-21): `MainWindowDelegate`
+  implementa `can_resize`, `can_maximize` y `can_minimize` devolviendo 1; cef-rs devuelve 0
+  por defecto en esos callbacks y la ventana nacía sin `WS_THICKFRAME`/`WS_MINIMIZEBOX`/
+  `WS_MAXIMIZEBOX` (no se podía redimensionar ni minimizar). Verificado en vivo: estilo
+  `0x16CF0000` con los tres bits activos, minimizar/maximizar/restaurar OK y botones visibles
+  en la barra de título (`docs/capturas/despues-ventana-botones-windows.png`); **96 tests**
+  (sin cambio de conteo), release sin warnings; fallo CEF/cef-rs #21 documentado en README.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la
