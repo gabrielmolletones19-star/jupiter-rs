@@ -5,11 +5,12 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
-- `master` = PR #16 (eventos neutrales de `EngineBackend`, `54a274a`) sobre el PR #15 (primer
-  slice de `EngineBackend`, `b0a6801`), el PR #14 (plan de ejecución, `f09f6aa`), el PR #13
-  (**Descargas nativas**) y el PR #12 (**Memory Saver v3**); incluye los PRs #8–#16 (base
-  anterior: PR #7 `Ctrl+K`). **77 pruebas unitarias OK** y release Linux sin warnings. **No
-  se ha compilado/probado todavía en Windows/MSVC** (Mica, audio real, atajos DevTools,
+- `master` = PR #17 (**crate compartido `jupiter-core`**, `9da5f15`) sobre el PR #16 (eventos
+  neutrales de `EngineBackend`, `54a274a`), el PR #15 (primer slice de `EngineBackend`,
+  `b0a6801`), el PR #14 (plan de ejecución, `f09f6aa`), el PR #13 (**Descargas nativas**) y
+  el PR #12 (**Memory Saver v3**); incluye los PRs #8–#17 (base anterior: PR #7 `Ctrl+K`).
+  **77 pruebas unitarias OK** (66 bin + 11 `jupiter-core`) y release Linux sin warnings.
+  **No se ha compilado/probado todavía en Windows/MSVC** (Mica, audio real, atajos DevTools,
   descargas, estimación de RAM y `EngineBackend` en Windows quedan pendientes de Victus).
 - **Plan vigente**: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md) (mapa completo de avances,
   pendientes, ramas/worktrees, protocolo de medición y recuperación de contexto) y
@@ -72,8 +73,15 @@
   snapshot/media-aware/sesión. Quedan ciclo de vida de pestaña, inyección/DevTools/descargas
   y backends WebView2/Servo.
 
+- **#17 — Crate compartido `jupiter-core`** (`crates/jupiter-core/src/{lib,config,page_state}.rs`,
+  `Cargo.toml`, `Cargo.lock`, `src/main.rs`): workspace con `jupiter-core` (`std`+`flate2`,
+  sin CEF/UI), `config` y `page_state` movidos íntegros y re-exportados; `jupiter-rs` depende
+  por path. **77 tests OK** (66 bin + 11 core), `--locked` OK, release sin warnings nuevos;
+  `cargo run` sigue eligiendo el binario raíz. Habilita S2 de Servo y la capa WebView2.
+
 ## Ramas y laboratorio
 - Detalle vivo en [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md):
+  - `feat/core-compartido-gabriel-linux`: ✅ PR #17 (`9da5f15`).
   - `feat/engine-backend-gabriel-linux`: ✅ PR #15 (`b0a6801`; 75 tests).
   - `feat/engine-events-gabriel-linux`: ✅ PR #16 (`54a274a`; 77 tests).
   - `experiments/servo-shell` (`7b82022` en origin, **sin merge**): **S0 y S1 completados** +
@@ -92,7 +100,7 @@
 - **Servo** sigue activo (v0.9.0 dic-2026); Verso archivado; SpiderMonkey C++; política
   upstream “No AI” (usar como dependencia, no enviar parches de IA).
 - `experiments/egui-shell` (antigua): spike OSR descartado por RAM/CPU en 4K.
-- Ramas `feat/...` de #8–#16 ya mergeadas; se pueden borrar en remoto cuando se quiera.
+- Ramas `feat/...` de #8–#17 ya mergeadas; se pueden borrar en remoto cuando se quiera.
 - **Toolchain y build limpio Servo**: instalados `clang` 18 + `clang-19`, `libclang-dev`,
   `libclang-19-dev`, `llvm-19-dev` y cabeceras `-dev`. Validado en `clean-build/`
   (`ff4152f`, `7b82022`): normal clang 18 **25:13** pared, binario 152,37 MiB, smoke local
@@ -102,9 +110,12 @@
 
 ## Siguiente bloque propuesto
 1. **Servo S2** en `experiments/servo-shell` (núcleo compartido con `EngineBackend`/backend
-   Servo, `ProtocolHandler` `jupiter:`, sesión/historial/marcadores/Escudos, chrome mínimo y
-   animación) sin tocar `master`; usar el build limpio normal (`clean-build/scripts/build-clean.sh`,
-   ~25 min) y reservar `MOZJS_FROM_SOURCE=1` (~47 min, clang-19) para CI/validación.
+   Servo usando ya `jupiter-core`, `ProtocolHandler` `jupiter:`, sesión/historial/marcadores/
+   Escudos, chrome mínimo y animación) sin tocar `master`; usar el build limpio normal
+   (`clean-build/scripts/build-clean.sh`, ~25 min) y reservar `MOZJS_FROM_SOURCE=1` (~47 min,
+   clang-19) para CI/validación.
+   1b. **Núcleo compartido**: siguiente extracción recomendada `page_theme` (parametrizar marca
+   CEF/estado), luego `history`/`bookmarks`/`shields`.
 2. **Validar en Windows/Victus** (`gabriel-windows`): `scripts\build.cmd test --release` sobre
    `master`, Mica en Win11, audio real, teclado DevTools/inspección, indicador de RAM de MSv3,
    descargas (`%USERPROFILE%\Downloads`, nombre único y permisos de descargas múltiples) y

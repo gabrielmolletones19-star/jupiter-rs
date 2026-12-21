@@ -19,7 +19,8 @@ se pregunta primero al dueño del área; si no está disponible, se abre un issu
 | Núcleo: ventana, pestañas, navegación, cierre, capa de motor | `src/browser.rs`, `src/client.rs`, `src/engine.rs`, `src/main.rs`, `src/app.rs` | Gabriel (`@gabrielmolletones19-star`) | Gabriel |
 | Interfaz nativa Rust (CEF Views), iconos y atajos | `src/native_ui.rs`, `src/icons.rs`, `src/shortcuts.rs`, `src/state.rs` | Gabriel | Gabriel |
 | Escudos / adblock / bloqueo YouTube | `src/shields.rs`, `src/youtube.rs`, `resources/filters.txt` | Gabriel | Gabriel |
-| Memory Saver / paginación a disco / config | `src/browser.rs`, `src/config.rs`, `src/state.rs`, `src/memory.rs`, `src/page_state.rs` | Gabriel | Gabriel |
+| Núcleo compartido sin CEF (`jupiter-core`) | `crates/jupiter-core/` (`config`, `page_state`; futuros `page_theme`, historial, marcadores, Escudos) | Gabriel | Gabriel |
+| Memory Saver / paginación a disco / config | `src/browser.rs`, `src/config.rs` (re-export), `crates/jupiter-core/src/config.rs`, `src/state.rs`, `src/memory.rs`, `src/page_state.rs` (re-export) | Gabriel | Gabriel |
 | Descargas nativas (carpeta, nombres, página, botón `↓ N`) | `src/downloads.rs`, `src/client.rs` (handlers de descarga/permiso), `src/native_ui.rs`, `src/palette.rs` | Gabriel | Gabriel |
 | Historial / marcadores / sesión persistente | `src/history.rs`, `src/bookmarks.rs`, `src/config.rs` (sesión), `src/browser.rs` (guardar/restaurar) | Gabriel | Gabriel |
 | Build Windows (MSVC + CMake + Ninja) | `scripts/build.cmd` | Gabriel | Gabriel |

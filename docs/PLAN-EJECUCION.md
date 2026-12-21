@@ -9,11 +9,13 @@
 ## 1. Cómo retomar en 60 segundos
 
 - Repo principal: `/home/gabriel/Descargas/mi-navegador/jupiter-rs`.
-- `master` = `54a274a` (merge del PR #16, **eventos neutrales de `EngineBackend`**) sobre
-  `d3a2da2` (S0 de Servo documentado), `334ebf3`/`b0a6801` (PR #15, primer slice de
-  `EngineBackend`), el PR #14 (plan de ejecución) y el PR #13 (Descargas nativas); limpio y
-  subido. Incluye PRs #8–#16; **77 tests OK** en Linux; release sin warnings. (Bases
-  funcionales previas: widgets/temas/Mica, DevTools, juegos, Memory Saver v3.)
+- `master` = `9da5f15` (merge del PR #17, **crate compartido `jupiter-core`**) sobre
+  `cd41d49` (Lumen en seguimiento), `3cc71a5` (docs build limpio Servo), `3f9fb5b`
+  (carril 4 flags CEF), `4bdd448` (docs S1), `54a274a` (PR #16 eventos), `b0a6801`/`334ebf3`
+  (PR #15 EngineBackend), el PR #14 (plan de ejecución) y el PR #13 (Descargas nativas);
+  limpio y subido. Incluye PRs #8–#17; **77 tests OK** en Linux (66 bin + 11 core); release
+  sin warnings. (Bases funcionales previas: widgets/temas/Mica, DevTools, juegos, Memory
+  Saver v3.)
 - **No tocar** `mi-navegador/`, `Documentos/jupiter`, ventanas reales del escritorio ni
   OpenCode. Pruebas de UI solo en Xvfb aislado (`xdotool`/CDP) o contra Jupiter.
 - Toolchain:
@@ -79,6 +81,10 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
   búsqueda, snapshot de Memory Saver y callbacks de título/URL/carga/favicon/consola/find/popup
   sin cambiar comportamiento; **77 tests** (4 nuevos) y smoke tests en Xvfb. Quedan ciclo de
   vida de pestaña, inyección/DevTools/descargas y backends WebView2/Servo.
+- **Crate compartido `jupiter-core`** (PR #17, `9da5f15`): workspace con
+  `crates/jupiter-core` (`config` y `page_state` movidos íntegros, solo `std`+`flate2`, sin
+  CEF/UI); `jupiter-rs` depende de él y conserva call sites. **77 tests OK** (`--locked`),
+  `cargo build`/`cargo run` OK. Siguiente: `page_theme`, `history`, `bookmarks`, `shields`.
 - **Mediciones Linux/Xvfb** y documentación en `docs/BENCHMARK.md`; capturas en
   `docs/capturas/`.
 - **Plan de ramas** en `docs/PLAN-RAMAS.md` y laboratorio Servo en `experiments/servo-shell`
@@ -113,6 +119,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | `master` | estable, `54a274a` | CEF completo + #8–#16; 77 tests |
 | `feat/engine-backend-gabriel-linux` | ✅ PR #15 mergeado | `src/engine.rs` (`EngineBackend` + `CefBackend`), 2 tests nuevos + smoke Xvfb |
 | `feat/engine-events-gabriel-linux` | ✅ PR #16 mergeado | `EngineEvent`/`EngineEventSink`/`CoreEventSink`, callbacks de `client.rs` migrados; 77 tests |
+| `feat/core-compartido-gabriel-linux` | ✅ PR #17 mergeado | `crates/jupiter-core` (`config`, `page_state`), workspace; 77 tests (66+11) |
 | `experiments/servo-shell` | S0 ✅ S1 ✅ build limpio ✅ (sin merge) | `7b82022` en origin: S0/S1 + clean-build (`ff4152f`, `7b82022`, MOZJS_FROM_SOURCE clang-19 OK); siguiente S2 |
 | `experiments/webview2-windows` | ⬜ planificada | PoC WebView2 solo Windows (requiere máquina Windows) |
 | `experiments/cef-flags-gabriel-linux` | ✅ medición (sin merge) | `9cc7431` en origin: benchmark flags CEF (A/B/C vs baseline, 3 reps); ninguno promocionado, `src/app.rs` intacto |
@@ -421,6 +428,14 @@ SO/entornos distintos como si fueran el mismo benchmark.
 
 ### 2026-12-20
 
+- **Crate `jupiter-core` integrado (PR #17, `9da5f15`)**: workspace con
+  `crates/jupiter-core` (`config` + `page_state` íntegros R100, solo `std`/`flate2`, sin
+  CEF/UI), `jupiter-rs` depende por path y conserva `crate::config`/`crate::page_state` vía
+  re-export; `Cargo.lock` actualizado. `cargo test --release --locked`: **77 OK** (66 bin +
+  11 core); `cargo build --release --locked` y `cargo run` OK sin warnings nuevos; worktree
+  `wt-core` eliminado. Recomendación: seguir con `page_theme` (parametrizar `page_start`/
+  `brand` CEF) y luego `history`/`bookmarks`/`shields`; S2 de Servo podrá depender de
+  `jupiter-core`.
 - **Build limpio Servo validado** (`experiments/servo-clean-build-gabriel-linux`, commits
   `ff4152f` y `7b82022`, fusionado en `experiments/servo-shell` `7b82022` y subido):
   - Build normal limpio con `clang` 18 (mozjs precompilado): **25:13** pared, `target/`
@@ -442,6 +457,9 @@ SO/entornos distintos como si fueran el mismo benchmark.
 - **Servo S2** (rama experimental): `EngineBackend` fuera de CEF con backend Servo,
   reutilizar `config`/sesión/historial/marcadores/Escudos/`page_state`/páginas internas,
   `ProtocolHandler` `jupiter:`, cierre/popups persistentes, chrome mínimo y animación.
+- **Siguiente slice de núcleo compartido**: extraer `page_theme` (parametrizar marca/estado),
+  luego `history`/`bookmarks` (necesitan generador de `data:` URLs) y `shields`; después
+  conectar S2 de Servo con `jupiter-core` por path.
 - **Siguiente slice `EngineBackend`**: ciclo de vida de pestaña y
   DevTools/descargas/inyecciones (ver carril 1).
 - **Windows/Victus**: validación #8–#16 y luego PoC WebView2 detrás de `EngineBackend`.

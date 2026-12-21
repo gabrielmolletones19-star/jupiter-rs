@@ -309,7 +309,8 @@ Para llevar el ejecutable a otra PC hay que copiar `jupiter-rs.exe` junto con el
 
 ```
 jupiter-rs/
-├─ Cargo.toml
+├─ Cargo.toml             workspace + binario jupiter-rs (depende de jupiter-core)
+├─ crates/jupiter-core/   núcleo Rust compartido sin CEF/UI (config, page_state; crecerá)
 ├─ resources/filters.txt   lista básica de respaldo para los escudos
 ├─ scripts/build.cmd       compilación en Windows (MSVC + CMake + Ninja + Rust)
 ├─ scripts/build.sh        compilación en Linux/macOS
@@ -416,9 +417,9 @@ jupiter-rs/
 - **Plan de ramas y laboratorio**: ver **[`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md)** y el mapa
   operativo completo (avances, pendientes, ramas/worktrees, protocolo de medición y recuperación
   de contexto) en **[`docs/PLAN-EJECUCION.md`](docs/PLAN-EJECUCION.md)**. Main:
-  validación Windows de #8–#16, completar `EngineBackend`, ajustes CEF medidos y WebView2
-  Windows; laboratorio paralelo: `experiments/servo-shell` (Servo, sin merge hasta pasar
-  benchmarks/matriz; **S0 completado con salvedades**, siguiente S1).
+  validación Windows de #8–#17, completar `EngineBackend`/núcleo compartido, ajustes CEF
+  medidos y WebView2 Windows; laboratorio paralelo: `experiments/servo-shell` (Servo, sin merge
+  hasta pasar benchmarks/matriz; **S0/S1 y build limpio validados**, siguiente S2).
 - **Memory Saver v3**: hecho e integrado (política `sleep_never`, `paging.bin` único, snapshot
   de formularios/scroll e indicador de RAM liberada); pendiente validar Windows/MSVC.
 - **Rediseño visual**: CEF Views pulido al look OpenCode/ytm-rs (barra nativa, páginas internas
@@ -436,7 +437,7 @@ jupiter-rs/
 - **Completar funciones de usuario**: clima opcional con permiso en el inicio, perfil persistente,
   actualizador e instaladores y Doom offline. Ya integrados: inicio con widgets (reloj, Pomodoro,
   sonidos, accesos, fondos), acentos/fondos/Mica, DevTools/inspección, juegos offline
-  2048/Serpiente, descargas nativas y Memory Saver v3; Mica, descargas y las ramas #8–#16 quedan
+  2048/Serpiente, descargas nativas y Memory Saver v3; Mica, descargas y las ramas #8–#17 quedan
   pendientes de validación en Windows/Victus.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).

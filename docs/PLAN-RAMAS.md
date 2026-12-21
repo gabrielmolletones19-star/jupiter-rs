@@ -30,7 +30,7 @@
 
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
-| `master` | estable | merge de #8–#16 + docs | CEF + UI Rust con widgets/temas/Mica, DevTools, juegos offline, descargas nativas, Memory Saver v3 y `EngineBackend` (operaciones + eventos neutrales); **77 tests**. Pendiente validación Windows/MSVC. |
+| `master` | estable | merge de #8–#17 + docs | CEF + UI Rust con widgets/temas/Mica, DevTools, juegos offline, descargas nativas, Memory Saver v3, `EngineBackend` (operaciones + eventos) y `jupiter-core` compartido; **77 tests**. Pendiente validación Windows/MSVC. |
 | `feat/fase8a-widgets-temas-gabriel-linux` | feature | PR #8 mergeado | Inicio con widgets, 5 acentos, 4 fondos y Mica experimental. |
 | `feat/devtools-gabriel-linux` | feature | PR #9 mergeado | F12 / Ctrl+Mayús+I/J, «Inspeccionar elemento», `DevToolsClient`, fix CEF Views #15, CDP opt-in (`JUPITER_CDP_PORT`). |
 | `feat/juegos-offline-gabriel-linux` | feature | PR #10 mergeado | 2048 y Serpiente offline en `games.rs`; acción Juegos en `Ctrl+K`. |
@@ -39,6 +39,7 @@
 | `feat/descargas-gabriel-linux` | feature | PR #13 mergeado | Descargas nativas en `~/Downloads` sin diálogo, nombre saneado/único, botón `↓ N`, página `Descargas` (`Ctrl+K`), fallos CEF #18–#19. |
 | `feat/engine-backend-gabriel-linux` | feature | PR #15 mergeado | Primer slice de `EngineBackend` + `CefBackend` (`src/engine.rs`), navegación/foco/zoom/búsqueda/snapshot migrados; 75 tests. |
 | `feat/engine-events-gabriel-linux` | feature | PR #16 mergeado | Eventos neutrales (`EngineEvent`/`EngineEventSink`/`CoreEventSink`), callbacks de `client.rs` migrados; 77 tests. |
+| `feat/core-compartido-gabriel-linux` | feature | PR #17 mergeado | Crate `crates/jupiter-core` (workspace, `config`+`page_state` puros sin CEF); `jupiter-rs` depende por path; 77 tests (66+11). |
 | `experiments/servo-shell` | experimento | S0 ✅ S1 ✅ build limpio ✅ (sin merge) | `7b82022` en origin: shell mínimo + navegación multitab/barra dirección/atajos/mediciones + build limpio (`ff4152f`, `7b82022`: 25:13 normal, 46:42 `MOZJS_FROM_SOURCE=1` con clang-19); siguiente **S2 — Núcleo Rust compartido**. |
 | `experiments/webview2-windows` | experimento | planificada | PoC WebView2 solo Windows; requiere Victus y `EngineBackend`. |
 | `experiments/cef-flags-gabriel-linux` | experimento | medido, sin merge | `9cc7431`: benchmark flags CEF (SitePerProcess off / renderer limit=2 / combo) contra baseline; ninguno promocionado, `app.rs` intacto. |
@@ -46,7 +47,7 @@
 
 ### Orden de trabajo vigente
 
-1. **Hecho**: PRs #8–#16 mergeados en `master` (orden #8 → #9 → #10 → #11 → #12 → #13 → #14 → #15 → #16), con docs consolidadas y 77 tests OK en Linux.
+1. **Hecho**: PRs #8–#17 mergeados en `master` (orden #8 → #9 → #10 → #11 → #12 → #13 → #14 → #15 → #16 → #17), con docs consolidadas y 77 tests OK en Linux.
 2. **Siguiente inmediato**: validar en Windows/Victus (`scripts\build.cmd test --release` y
    pruebas manuales de Mica, audio real, DevTools/inspección, juegos, indicador MSv3, descargas
    en `%USERPROFILE%\Downloads` con nombres repetidos/peligrosos y `EngineBackend`).
@@ -120,8 +121,10 @@
   - Definir una interfaz `EngineBackend` (crear pestaña, navegar, atrás/adelante, recargar,
     título/URL/load/favicon, ejecutar JS y canal de consola, find/zoom, contexto/DevTools,
     descargas) con implementación **CEF** actual y luego **Servo**. **Hecho (PR #15 y
-    #16):** `engine.rs` con operaciones de pestaña, `CefBackend` y eventos neutrales
-    (`EngineEvent`/`EngineEventSink`); quedan ciclo de vida y ampliar la interfaz.
+    #16) y el crate compartido `jupiter-core` con `config`/`page_state` (PR #17):**
+    `engine.rs` con operaciones de pestaña, `CefBackend` y eventos neutrales
+    (`EngineEvent`/`EngineEventSink`); quedan ciclo de vida y ampliar la interfaz. El
+    laboratorio Servo podrá depender de `crates/jupiter-core`.
   - No reescribir UI nativa todavía: primero aislar lógica; la UI del lab puede ser
     winit + egui/Slint/GTK o el shell mínimo de Servo.
 - **Medir siempre con el mismo protocolo** (ver §6).
