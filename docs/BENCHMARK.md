@@ -1164,3 +1164,30 @@ Validación Windows/Victus: `scripts\build.cmd test --release --locked` **95 tes
   deja procesos extra sin ventana nueva (CEF usa singleton lock por `root_cache_path`); se
   resolverá con el bloque de instancia única/deep links. No se midió cambio de RAM/CPU en
   reposo (el perfil solo cambia de ubicación).
+
+## Instancia única y URLs por línea de comandos (Windows/Victus, 2026-12-21)
+
+PR #61 (`feat/instancia-unica-urls-gabriel-windows`, commit de código `b0565a9`):
+`src/single_instance.rs` deriva un named pipe por perfil (`fnv1a` de `config::data_dir()`
+normalizado), de modo que portable e instalado conviven. `main` recoge URLs de `argv` (ignora
+flags `-...`), si hay instancia viva le envía las líneas + `__SHOW__` y sale antes de
+inicializar CEF. La instancia viva escucha en un hilo con
+`CreateNamedPipeW`/`ConnectNamedPipe`/`ReadFile` (trata `ERROR_PIPE_CONNECTED`), encola en
+`PENDING` y postea `FlushPending` al hilo UI; `flush_pending` (también en `on_window_created`)
+abre las URLs con `normalize_input`/`open_tab` y llama a `focus_window()` (`show`+`activate`).
+En no-Windows el forwarding es no-op y las URLs de `argv` se abren igual (pendiente socket
+Unix).
+
+Validación Windows/Victus: `scripts\build.cmd test --release --locked` **96 tests OK** (12 bin
++ 84 `jupiter-core`; +1 test de helpers `single_instance_helpers_are_stable`),
+`build --release --locked` sin warnings, `git diff --check` limpio. Smoke real con copia
+portable y `LOCALAPPDATA` temporal:
+- 1.ª instancia (`jupiter-rs.exe`): 6 procesos, 1 ventana `Nueva pestaña - Jupiter Rust`.
+- 2.ª instancia (`jupiter-rs.exe https://jupiter.invalid/shields?site=example.com`): el
+  proceso sale solo; no aparecen procesos extra (7 en total por el renderer de la pestaña
+  nueva, 1 ventana) y la 1.ª abre la pestaña activa `Escudos - Jupiter Rust`.
+- 3.ª instancia sin argumentos: sale y deja la ventana de la 1.ª al frente.
+- Cierre de la 1.ª con `CloseMainWindow`: 0 procesos restantes.
+Antes de este PR, una 2.ª instancia con el mismo perfil dejaba 8 procesos con 1 ventana
+(CEF singleton lock) sin abrir la URL; ahora se resuelve con el pipe. Sin procesos
+persistentes nuevos: el hilo servidor vive dentro del proceso browser y muere con él.
