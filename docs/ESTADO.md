@@ -164,7 +164,7 @@
   cambio de rendimiento. Mergeado en PR #42. Pendientes reales: reutilizar `shields_page` y
   el resto del núcleo en Servo S2b, `EngineBackend` (ciclo de vida/inyección/permisos/
   ventana) y producto; quedaban en el binario `favicon` (movido en PR #44) y utilidades CEF.
-- **Descargas y permisos en `EngineBackend` (2026-12-21, PR #48, rama
+- **Descargas y permisos en `EngineBackend` (2026-12-21, PR #48 mergeado, rama
   `feat/engine-downloads-gabriel-windows`, código `4abd391`)**: el trait neutral suma
   `begin_download(tab_id, id, url, suggested) -> Option<String>`,
   `update_download(tab_id, id, url, suggested, received, total, percent, complete, canceled,
@@ -369,7 +369,7 @@
   - `feat/engine-load-hooks-gabriel-windows`: 🔄 PR #46 mergeado (`2cb67c2`, `8d76fd8`, 2026-12-21;
     `inject_shields`/`restore_snapshot` en `EngineBackend` y `TabLoadHandler` migrado, 88 tests =
     18 bin + 70 core; sin merge).
-  - `feat/engine-downloads-gabriel-windows`: 🔄 PR #48 abierto (`4abd391`, 2026-12-21;
+  - `feat/engine-downloads-gabriel-windows`: 🔄 PR #48 mergeado (`6c9c3d0`, `4abd391`, 2026-12-21;
     `begin_download`/`update_download`/`allow_permission` en `EngineBackend`, handlers de
     descargas y permisos migrados, 88 tests = 18 bin + 70 core; sin merge).
   - `feat/core-compartido-gabriel-linux`: ✅ PR #17 (`9da5f15`).
@@ -422,7 +422,7 @@
    `EngineBackend`/Servo S2b.
 3. **Main CEF**: completar la capa de motor agnóstica (ciclo de vida de pestaña y
    ventana/sesión; DevTools/inspección en PR #30, inyección de Escudos/snapshot en PR #46
-   y descargas/permisos en PR #48 abierto, `4abd391`),
+   y descargas/permisos en PR #48 mergeado, `6c9c3d0`, `4abd391`),
    benchmark reproducible y ajustes de procesos/GPU medidos.
    **WebView2** ya tiene PoC medida (`experiments/webview2-windows`, no promovida; opcional:
    integrarla en `EngineBackend`, tuning de flags y matriz amplia).
@@ -451,6 +451,6 @@
 > 2026-12-21 y la PoC WebView2 está medida en `experiments/webview2-windows` (`c8e0f45`, sin
 > merge, no promovida); el núcleo compartido incluye tema, historial, marcadores, Escudos,
 > juegos, paleta, Memoria, Descargas, Nueva pestaña, Ajustes, Autocompletado, página de
-> Escudos, Favicons, inyección/snapshot y descargas/permisos en `EngineBackend` y DevTools (PR #22/#24/#26/#28/#30/#32/#34/#36/#38/#40/#42/#44/#46 mergeados y #48 abierto; **88 tests = 18 bin + 70 core** en `master`, `2cb67c2`). Sigue con la capa de motor
+> Escudos, Favicons, inyección/snapshot y descargas/permisos en `EngineBackend` y DevTools (PR #22/#24/#26/#28/#30/#32/#34/#36/#38/#40/#42/#44/#46/#48 mergeados; **88 tests = 18 bin + 70 core** en `master`, `6c9c3d0`). Sigue con la capa de motor
 > agnóstica, `EngineBackend` (ciclo de vida/ventana) y backends WebView2/Servo, el hito S2b de `experiments/servo-shell` o producto pendiente, y actualiza
 > `docs/PLAN-EJECUCION.md` al cerrar cada bloque.
