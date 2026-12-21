@@ -93,6 +93,48 @@ Mapeo directo módulo a módulo:
 4. **Decisión H.264/AAC** (sección 3).
 5. Opcional: presets de tema JSON embebidos con miniaturas, i18n Fluent, CI con clippy `-D warnings` (ideas en `docs/REFERENCIA-YTM-RS.md`).
 
+### 2.3 Navegador para «usuario promedio»: medición honesta (2026-12-21)
+
+Definición: una persona **no técnica** que viene de Chrome/Edge y espera (1) abrir cualquier web y que
+funcione, incluidos videos y streaming; (2) traer sus marcadores, historial y contraseñas; (3) instalar
+con doble clic y que se actualice solo; (4) pestañas, atajos, descargas y adblock sin tocar la terminal.
+Peso y nota por bloque (0–100 % dentro del bloque; el % final es la suma ponderada):
+
+| Bloque | Peso | Qué hay hoy | Qué falta para el promedio | Nota | Aporte |
+|---|---|---|---|---|---|
+| 1. Navegación diaria y pestañas | 20 % | Pestañas múltiples, dirección con autocompletado y buscador, atrás/adelante/recargar, zoom, buscar en página, historial, marcadores + barra, sesión persistente, pestañas fijadas, reabrir cerrada (Ctrl+Mayús+T), pantalla completa, ventana normal, instancia única, descargas | Arrastrar/reordenar pestañas, menú de navegador completo, búsqueda entre pestañas | 95 % | 19,0 |
+| 2. Compatibilidad web y multimedia | 20 % | Chromium 158 moderno (HTML/CSS/JS/WebGL), AV1/VP9/VP8 con decodificación HW (YouTube 4K AV1 OK), YouTube sin anuncios | **H.264/AAC** (CEF oficial no los trae: rompen videos incrustados, algunas videollamadas y webs con `<video>` H.264), **DRM/Widevine** (Netflix, Disney+, Prime Video, Spotify web), visor PDF integrado (CEF no trae el de Chrome: el PDF se descarga); passkeys/WebAuthn sin verificar | 60 % | 12,0 |
+| 3. Privacidad y Escudos | 10 % | Escudos con EasyList/EasyPrivacy/uBO + YouTube, allowlist, cosméticos, scriptlets, avisos de cookies, contadores; perfil CEF aislado y cookies persistentes | Modo incógnito, borrar datos de navegación desde la UI, HTTPS-only/bloqueo de huella/proxy | 82 % | 8,2 |
+| 4. Ajustes y apariencia | 8 % | Memory Saver configurable/`sleep_never`, buscador, barra de marcadores, 5 acentos, 4 fondos, `theme.conf`, clima opt-in, Mica experimental, reset | Más idiomas (hoy solo español), exportar/importar ajustes | 88 % | 7,0 |
+| 5. Descargas | 5 % | Guardado automático en Descargas, nombre saneado/único, botón nativo con progreso, página interna, múltiples descargas | Pausar/reanudar (hoy solo cancelar), abrir carpeta/archivo desde la página | 85 % | 4,3 |
+| 6. Datos personales y migración | 15 % | La sesión de cada web persiste (cookies/`localStorage` del perfil aislado) | **Importar marcadores/historial/contraseñas** de Chrome/Edge/Firefox, **gestor de contraseñas/autollenado**, perfiles múltiples con UI, sincronización | 20 % | 3,0 |
+| 7. Distribución y actualización | 10 % | Portable `.zip` validado (188 MB), página Actualizaciones que consulta GitHub Releases y enlaza instalador/portable con SHA-256, `.iss` de Inno Setup listo | Compilar/probar el instalador (falta ISCC), publicar la primera release con assets, aplicador nativo (descarga + verifica + instala), firma de código (SmartScreen), CI/release automático | 50 % | 5,0 |
+| 8. Extensiones y ecosistema | 5 % | Funciones nativas que cubren casos típicos: Escudos, clima, juegos offline, tema | Extensiones de Chrome (🔒 imposibles en CEF 158), temas de Chrome | 15 % | 0,8 |
+| 9. UX, atajos y accesibilidad | 7 % | Atajos completos, paleta `Ctrl+K`, barra nativa pulida, acciones de botones estables | Reordenar/arrastrar pestañas, menú completo, accesibilidad (lector de pantalla/foco en widgets nativos) sin auditar | 70 % | 4,9 |
+
+**Resultado: ~65 % (rango honesto 62–68 %).** Hoy Jupiter Rust es un **navegador diario para un usuario
+técnico/aventurero** (si acepta no tener streaming con DRM ni videos H.264 y escribir sus contraseñas a
+mano), pero **todavía no se puede presentar sin peros como el navegador de un usuario promedio**. El
+~35 % que falta no está repartido: se concentra en tres agujeros — compatibilidad multimedia/DRM
+(bloque 2), traer datos y contraseñas (bloque 6) y distribución/actualización (bloque 7).
+
+**Cuánto sube cada bloque (estimación con los pesos de arriba):**
+
+| Paso | Bloques | Nota objetivo | Total acumulado |
+|---|---|---|---|
+| Estado actual (2026-12-21) | — | — | **~65 %** |
+| A. Instalador compilado/probado + primera release con assets + aplicador nativo + firma | 7 al ~90 % | +4 pts | ~69 % |
+| B. Importar marcadores (HTML) e historial + contraseñas locales cifradas + perfiles con UI | 6 al ~80 % | +9 pts | ~78 % |
+| C. H.264/AAC (build de CEF con códecs, rama experimental) | 2 al ~85 % | +5 pts | ~83 % |
+| D. DRM/Widevine (realista solo con WebView2/Edge; en CEF no se redistribuye fácil) | 2 al ~95 % | +2 pts | ~85 % |
+| E. Incógnito + borrar datos + reordenar pestañas + PDF externo + mínimo de accesibilidad | 3/4/9 | +4–5 pts | **~90 %** |
+
+**Lectura y prioridad recomendada:** A y B son baratos y son los que más frenan a alguien que se
+cambia de Chrome; C/D son la decisión de producto pendiente (códecs propietarios en un build propio o
+WebView2 como canal Windows) y marcan el techo de compatibilidad; E es pulido. Para poder decir
+«navegador para usuario promedio» con honestidad hace falta llegar a **≥ 85–90 %**, es decir, cerrar A y
+B y decidir C/D.
+
 ## 3. Lo que NO está en Rust: límites y qué sí podemos optimizar (2026-12-21)
 
 Estas piezas no se pueden reescribir en Rust en el corto plazo (son C++, del SO o de terceros), pero el shell Rust sí decide flags, ciclo de vida, red, inyección y empaquetado. Tabla de palancas reales:
