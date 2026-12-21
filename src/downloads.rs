@@ -331,7 +331,7 @@ pub fn render_page(records: &[DownloadRecord], dir: &str) -> String {
     let mut html = String::with_capacity(4096);
     html.push_str(&crate::page_theme::page_start(TITLE, PAGE_CSS));
     html.push_str("<body><main class=\"shell\">");
-    html.push_str(crate::page_theme::brand());
+    html.push_str(&crate::page_theme::brand());
     html.push_str("<header class=\"page-head\"><div><p class=\"eyebrow\">Archivos</p><h1>Descargas</h1><p class=\"subtitle\">Se guardan automáticamente en <strong>");
     html.push_str(&escape_html(dir));
     html.push_str("</strong> con nombre único.</p></div></header>");
