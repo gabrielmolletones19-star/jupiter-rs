@@ -533,9 +533,9 @@ jupiter-rs/
   actualizador e instaladores y Doom offline. Ya integrados: inicio con widgets (reloj, Pomodoro,
   sonidos, accesos, fondos), acentos/fondos/Mica, DevTools/inspección, juegos offline
   2048/Serpiente, descargas nativas y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **88 tests de `master`** (22 bin + 66 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  **88 tests de `master`** (18 bin + 70 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #32 Memoria, PR #34 Descargas,
-  PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado y PR #42 Página de Escudos mergeadas) y quedó validado en vivo el carril 0
+  PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado, PR #42 Página de Escudos y PR #44 Favicons mergeadas) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -563,14 +563,13 @@ jupiter-rs/
   3 tests movidos + 1 puro de marca/`parse_action`; retirados `page_start_config`/`brand` sin
   uso de `src/page_theme.rs` y `html_data_url` sin uso de `src/state.rs`; **88 tests**
   (22 bin + 66 core), build release sin warnings.
-  PR #44 (rama `feat/core-favicon-gabriel-windows`, código `549ddee`, 2026-12-21, pendiente de
-  merge): `favicon.rs` movido a `crates/jupiter-core/src/favicon.rs` (`pub mod favicon;`, entre
+  PR #44 (mergeado, `9901b1c`, `549ddee`, 2026-12-21): `favicon.rs` movido a `crates/jupiter-core/src/favicon.rs` (`pub mod favicon;`, entre
   `downloads` y `games`) y reexportado en `src/main.rs` (`pub use jupiter_core::{autocomplete,
   config, favicon, memory, page_state, shields}`); `browser.rs`/`native_ui.rs`/`state.rs` siguen
   usando `crate::favicon::...` sin cambios; `image` pasa al core y el binario queda solo con
   `cef` + `jupiter-core`; `FaviconData`, límites, `candidates`, `decode_icon`, `premultiply`,
   `fetch`, caché y los 4 tests intactos (solo comentario de cabecera actualizado); **88 tests**
-  (18 bin + 70 core) en la rama, build release sin warnings.
+  (18 bin + 70 core), build release sin warnings.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

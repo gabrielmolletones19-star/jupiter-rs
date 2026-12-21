@@ -906,7 +906,7 @@ al core más 1 puro de marca/`parse_action`; antes 87 = 25 bin + 62 core), `buil
 
 ## Núcleo compartido — Favicons (2026-12-21, sin cambio de rendimiento)
 
-PR #44 (abierto, rama `feat/core-favicon-gabriel-windows`, código `549ddee`, 2026-12-21):
+PR #44 (mergeado, `9901b1c`, `549ddee`, 2026-12-21):
 `favicon.rs` (candidatos, descarga con `ureq`, caché por URL y decodificación con `image` a
 16 y 32 px RGBA premultiplicado) pasa de `src/favicon.rs` a
 `crates/jupiter-core/src/favicon.rs` (`pub mod favicon;`, entre `downloads` y `games`) y se
