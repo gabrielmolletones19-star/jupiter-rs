@@ -776,3 +776,13 @@ PR #26 (`f10a937`): `games.rs` (2048 y Serpiente) pasa a `crates/jupiter-core/sr
 medición nueva de RAM/CPU/PSS. Validación Windows/Victus: `scripts\build.cmd test --release`
 **83 tests OK** (47 bin + 36 `jupiter-core`, los 2 de Juegos movidos al core + 1 puro de
 tema/marca), `build --release --locked` sin warnings.
+
+## Núcleo compartido — Paleta (2026-12-21, sin cambio de rendimiento)
+
+PR #28 (`d6e7e73`): `palette.rs` (paleta de comandos Ctrl+K) pasa a
+`crates/jupiter-core/src/palette.rs` con `render_page(tabs, bookmarks, history, search_name,
+&Config)`/`page_url(tabs, search_engine, &Config)` y fachada CEF en `src/palette.rs`;
+`TITLE`, `ACTION_PREFIX`, HTML/CSS/JS y el formato de la URL `data:` no cambian, así que no
+hay medición nueva de RAM/CPU/PSS. Validación Windows/Victus: `scripts\build.cmd test
+--release --locked` **84 tests OK** (44 bin + 40 `jupiter-core`, los 3 de Paleta movidos al
+core + 1 puro de tema/cabecera), `build --release --locked` sin warnings.
