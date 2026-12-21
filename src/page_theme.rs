@@ -22,12 +22,6 @@ pub(crate) fn current_config() -> Config {
         .unwrap_or_default()
 }
 
-/// Abre el documento usando el acento y fondo de la configuración activa.
-pub fn page_start(title: &str, extra_css: &str) -> String {
-    let cfg = current_config();
-    page_start_config(title, extra_css, &cfg)
-}
-
 /// Marca pequeña de la esquina superior en páginas internas de CEF.
 pub fn brand() -> String {
     jupiter_core::page_theme::brand(BRAND_TAG)

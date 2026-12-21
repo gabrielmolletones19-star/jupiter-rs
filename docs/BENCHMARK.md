@@ -811,3 +811,19 @@ de RAM/CPU/PSS porque no cambia el binario ni el comportamiento. Validación Win
 `scripts\build.cmd test --release --locked` **84 tests OK** (41 bin + 43 `jupiter-core`, los 3
 de Memoria movidos al core; antes 84 = 44 bin + 40 core), `build --release --locked` sin
 warnings, `git diff --check` limpio.
+
+## Núcleo compartido — Descargas (2026-12-21, sin cambio de rendimiento)
+
+PR #34 (abierto, `a71a01e`): `downloads.rs` (guardado en `~/Downloads`/`%USERPROFILE%\Downloads`
+con nombre saneado y único, estado en memoria, página `Descargas`, indicador `↓ N` y tooltip)
+pasa de `src/downloads.rs` a `crates/jupiter-core/src/downloads.rs` (`pub mod downloads;`, entre
+`config` y `games`) con `render_page(records, dir, &Config, brand_tag)` y
+`page_url(&Config, brand_tag)` usando `page_theme::page_start_config`/`brand` y `html::data_url`;
+`src/downloads.rs` queda como fachada CEF fina que inyecta `current_config()` y `BRAND_TAG` y
+reexporta `begin_download`, `update_download`, `summary`, `indicator_text` y `tooltip_text`.
+`browser.rs`/`client.rs`/`native_ui.rs` no cambian; se retira `page_theme::page_start` (sin uso
+en el binario). Sin dependencias nuevas, CEF/UI ni medición nueva de RAM/CPU/PSS porque no cambia
+el binario ni el comportamiento. Validación Windows/Victus: `scripts\build.cmd test --release
+--locked` **85 tests OK** (38 bin + 47 `jupiter-core`; los 3 tests de Descargas movidos al core
+más 1 puro de tema/marca; antes 84 = 41 bin + 43 core), `build --release --locked` sin warnings,
+`git diff --check` limpio.
