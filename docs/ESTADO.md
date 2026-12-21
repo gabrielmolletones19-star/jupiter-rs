@@ -135,7 +135,7 @@
   `git diff --check` limpio; sin cambio de rendimiento. Mergeado en PR #38. Pendientes reales:
   reutilizar `settings` y el resto del núcleo en Servo S2b, `EngineBackend`
   (ciclo de vida/inyección/permisos/ventana) y producto.
-- **Autocompletado en `jupiter-core` (2026-12-21, PR #40 abierto, `13e4907`, rama
+- **Autocompletado en `jupiter-core` (2026-12-21, PR #40 mergeado, `2e191ea`, `13e4907`, rama
   `feat/core-autocomplete-gabriel-windows`)**: `src/autocomplete.rs` se mueve a
   `crates/jupiter-core/src/autocomplete.rs` (`pub mod autocomplete;`, antes de `bookmarks`),
   sin CEF/UI/estado ni dependencias nuevas; los `use crate::bookmarks::Bookmark` y
@@ -144,10 +144,10 @@
   page_state, shields}`; `native_ui.rs` y `state.rs` siguen usando `crate::autocomplete::...`
   sin cambios. Se retiran los reexports `Bookmark`/`HistoryEntry` sin uso de las fachadas CEF
   `src/bookmarks.rs`/`src/history.rs`. `Suggestion`, `MAX_SUGGESTIONS`, `suggestions`, helpers
-  y sus 5 tests quedan intactos: **87 tests OK** (25 bin + 62 core; antes en `master` 87 = 30
-  bin + 57 core), release sin warnings, `git diff --check` limpio; sin cambio de rendimiento.
-  Pendiente de merge. Pendientes reales: reutilizar `autocomplete` y el resto del núcleo en
-  Servo S2b, `EngineBackend` (ciclo de vida/inyección/permisos/ventana) y producto.
+  y sus 5 tests quedan intactos: **87 tests OK** (25 bin + 62 core), release sin warnings,
+  `git diff --check` limpio; sin cambio de rendimiento. Mergeado en PR #40. Pendientes reales:
+  reutilizar `autocomplete` y el resto del núcleo en Servo S2b, `EngineBackend`
+  (ciclo de vida/inyección/permisos/ventana) y producto.
 
 ## Integrado en `master` (PRs #8–#13, 2026-12-19)
 - **#8 — Inicio con widgets, acentos/fondos y Mica** (`newtab.rs`, `page_theme.rs`,
@@ -263,7 +263,7 @@
     mergeado, `c1f5ad0`, `4b2b040`; 86 tests = 34 bin + 52 core, sin warnings); `settings.rs`
     movido a `crates/jupiter-core/src/settings.rs` (PR #38 mergeado, `126b993`, `d67c2e5`; 87 tests = 30 bin +
     57 core, sin warnings); `autocomplete.rs` movido a `crates/jupiter-core/src/autocomplete.rs`
-    (PR #40 abierto, `13e4907`, 2026-12-21; 87 tests = 25 bin + 62 core, sin warnings);
+    (PR #40 mergeado, `2e191ea`, `13e4907`, 2026-12-21; 87 tests = 25 bin + 62 core, sin warnings);
     `shields_page` sigue en el binario por su dependencia de UI/estado CEF.
 
 ## Ramas y laboratorio
@@ -287,8 +287,8 @@
     en `jupiter-core`, 86 tests = 34 bin + 52 core).
   - `feat/core-settings-gabriel-windows`: 🔄 PR #38 mergeado (`126b993`, `d67c2e5`, 2026-12-21; Ajustes
     en `jupiter-core`, 87 tests = 30 bin + 57 core).
-  - `feat/core-autocomplete-gabriel-windows`: 🔄 PR #40 abierto (`13e4907`, 2026-12-21; Autocompletado
-    en `jupiter-core`, 87 tests = 25 bin + 62 core; sin merge).
+  - `feat/core-autocomplete-gabriel-windows`: ✅ PR #40 mergeado (`2e191ea`, `13e4907`, 2026-12-21; Autocompletado
+    en `jupiter-core`, 87 tests = 25 bin + 62 core).
   - `feat/core-compartido-gabriel-linux`: ✅ PR #17 (`9da5f15`).
   - `feat/engine-backend-gabriel-linux`: ✅ PR #15 (`b0a6801`; 75 tests).
   - `feat/engine-events-gabriel-linux`: ✅ PR #16 (`54a274a`; 77 tests).
@@ -304,7 +304,7 @@
     (`ProtocolRegistry`/`ProtocolHandler`, config persistida), sesión `session.txt` +
     `--restore-session`; build limpio 24:39 (152,51 MiB), smoke 27/27 checks mono y
     multiprocess, 0 huérfanos; newtab 241,02 MiB PSS/227,59 privada. Siguiente hito:
-    **S2b** (`page_theme`, historial, marcadores, autocompletado —PR #40 abierto—, Escudos,
+    **S2b** (`page_theme`, historial, marcadores, autocompletado —PR #40 mergeado—, Escudos,
     juegos, paleta, Memoria, Descargas, Nueva pestaña —PR #36 mergeado—, Ajustes —PR #38
     mergeado— y `page_state` ya extraídos en `jupiter-core`; faltan reutilizarlos en Servo y
     resolver chrome persistente/popups).
@@ -328,7 +328,7 @@
 ## Siguiente bloque propuesto
 1. **Servo S2b** en `experiments/servo-shell` (`0aab5f1`; worktree `/tmp/opencode/wt-servo2`
    con target): reutilizar de `jupiter-core` tema, historial, marcadores, generador `data:`,
-   autocompletado (PR #40 abierto), Escudos, juegos, paleta, Memoria, Descargas, Nueva pestaña
+   autocompletado (PR #40 mergeado), Escudos, juegos, paleta, Memoria, Descargas, Nueva pestaña
    y Ajustes (PR #22/#24/#26/#28/#32/#34, #36 y #38; extracción hecha, uso en Servo pendiente);
    faltan reutilizar `page_state`, chrome persistente y popups, sin tocar `master`.
 2. **Validar en Windows/Victus** (`gabriel-windows`): ✅ **carril 0 cerrado** el 2026-12-21
@@ -366,10 +366,8 @@
 > `git log -5`. El carril 0 de validación Windows de `master` (#8–#18) quedó cerrado el
 > 2026-12-21 y la PoC WebView2 está medida en `experiments/webview2-windows` (`c8e0f45`, sin
 > merge, no promovida); el núcleo compartido incluye tema, historial, marcadores, Escudos,
-> juegos, paleta, Memoria, Descargas y Nueva pestaña (PR #22/#24/#26/#28/#32, #34 y #36
-> mergeados; 87 tests = 30 bin + 57 core en `master`, incluida la extracción de Ajustes en PR #38
-> (`126b993`, `d67c2e5`), y PR #40 abierto (`13e4907`) con Autocompletado en `jupiter-core`
-> (87 tests = 25 bin + 62 core en la rama).
-> Sigue con la capa de motor agnóstica, `EngineBackend` (ciclo de vida/inyección/permisos/
+> juegos, paleta, Memoria, Descargas, Nueva pestaña, Ajustes y Autocompletado (PR
+> #22/#24/#26/#28/#32/#34/#36/#38/#40 mergeados; **87 tests = 25 bin + 62 core** en `master`,
+> `2e191ea`). Sigue con la capa de motor agnóstica, `EngineBackend` (ciclo de vida/inyección/permisos/
 > ventana), el hito S2b de `experiments/servo-shell` o producto pendiente, y actualiza
 > `docs/PLAN-EJECUCION.md` al cerrar cada bloque.
