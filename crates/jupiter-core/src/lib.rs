@@ -17,3 +17,4 @@ pub mod palette;
 pub mod page_theme;
 pub mod settings;
 pub mod shields;
+pub mod shields_page;
