@@ -12,9 +12,13 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
 
 - **Interfaz 100 % Rust** (`src/native_ui.rs`): barra de pestañas, botones atrás/adelante/recargar,
   campo de direcciones nativo (Enter navega o busca con el buscador configurado), Escudos,
-  Memory Saver y ajustes. Paleta oscura con acento violeta, botones con hover, más aire entre
-  controles y título oscuro/esquinas Win11 vía DWM (`src/win_chrome.rs`). Cada clic llama directo
-  a las funciones de `browser.rs`; no hay renderer para la UI.
+  Memory Saver y ajustes. Barra **más ostentosa** (PR #52): orbe de Jupiter con gradiente en la
+  barra de pestañas, pestaña activa tipo pill tintada con el acento configurado, botones de
+  navegación en chips oscuros, campo de dirección más ancho, chips de Escudos/Memory/Descargas
+  con acentos, iconos más claros, hover cuidado y caption/borde Win11 alineados con la nueva
+  paleta (`src/win_chrome.rs`). Captura:
+  `docs/capturas/despues-barra-ostentosa-windows.png`. Cada clic llama directo a las funciones
+  de `browser.rs`; no hay renderer para la UI.
 - **Pestañas**: crear (+), cambiar y cerrar (×); cada pestaña es un `BrowserView` (proceso renderer
   propio). Popups y `target="_blank"` abren pestaña nueva; cerrar la última abre una nueva.
 - **Atajos de teclado** (`src/shortcuts.rs`, fachada CEF; `Command` y `command_for` puros en `crates/jupiter-core/src/shortcuts.rs`): Ctrl+T nueva pestaña, Ctrl+W cerrar, Ctrl+L foco en la
@@ -119,8 +123,8 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
 - **Menú contextual** estándar de CEF en el contenido web (atrás/adelante, recargar, copiar/pegar,
   imprimir…) más **Inspeccionar elemento** para abrir DevTools en el punto pulsado.
 - **Iconos vectoriales** (`src/icons.rs`): 18×18 RGBA dibujados en Rust (atrás, adelante, recargar,
-  +, cerrar, estrella de marcador, chincheta de pestaña fijada, luna, escudo), sin fuentes de iconos
-  ni emojis.
+  +, cerrar, estrella de marcador, chincheta de pestaña fijada, luna, escudo) más el orbe de
+  marca de 26×26 con gradiente radial cálido, sin fuentes de iconos ni emojis.
 - **Favicons de pestañas** (`crates/jupiter-core/src/favicon.rs`, reexportado como
   `crate::favicon`; CEF avisa por `on_favicon_urlchange`): se descarga el icono en un hilo
   aparte con `ureq` (timeout 6 s, máx. 512 KB; URLs del propio sitio o `data:` y respaldo

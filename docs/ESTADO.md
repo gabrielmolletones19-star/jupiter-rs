@@ -61,6 +61,7 @@
   HTML/CSS/JS y los 3 tests existentes, más 1 test puro de tema/cabecera. **84 tests OK**
   (44 bin + 40 core; antes 83 = 47+36), release sin warnings. Siguiente: reutilizar el
   núcleo en Servo S2b.
+- **Barra nativa más ostentosa (2026-12-21, PR #52, `bf...`/en curso, rama `feat/chrome-ostentoso-gabriel-windows`)**: `src/icons.rs` añade `orb_pixels` 26×26 con gradiente radial; `src/native_ui.rs` pinta orbe de marca en la barra de pestañas, pestaña activa tipo pill con tinte dinámico del acento (se reconstruye solo al cambiar activo/acento), barra de pestañas 44 px, toolbar 56 px con botones en chips oscuros, campo de dirección más ancho, chips de Escudos/Memory/Descargas en azul profundo, sugerencias con selección tintada, paleta más azulada y caption/borde DWM alineados en `src/win_chrome.rs`. Añadidos `Tab.title_active`/`tab.title_bg` y 2 tests puros (`orb_pixels`, `mix_color`). **90 tests OK** (10 bin + 80 core), release sin warnings, `git diff --check` limpio; captura `docs/capturas/despues-barra-ostentosa-windows.png` y smoke visual en Windows/Victus (ventana real, 5 procesos).
 - **Plan vigente**: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md) (mapa completo de avances,
   pendientes, ramas/worktrees, protocolo de medición y recuperación de contexto) y
   [`docs/PLAN-RAMAS.md`](PLAN-RAMAS.md) (reglas, main CEF + WebView2 Windows + laboratorio

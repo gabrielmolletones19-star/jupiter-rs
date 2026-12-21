@@ -837,8 +837,17 @@ SO/entornos distintos como si fueran el mismo benchmark.
     lógica pura de `shortcuts`) en Servo S2b, completar `EngineBackend` (ciclo de vida de
     vista/pestaña y ventana/sesión; inyección/snapshot/descargas/permisos/DevTools ya hechos) y
     producto.
-  - **Conclusión**: #8–#18 validados en Windows/MSVC, PoC WebView2 medida (no promovida) y
-    extracciones a `jupiter-core` al día (p. ej. #44 y #50);
+  - **Barra nativa más ostentosa (PR #52, `feat/chrome-ostentoso-gabriel-windows`, código
+    `9bfae4c`, 2026-12-21)**: rediseño visual de `native_ui.rs`/`icons.rs`/`win_chrome.rs`/`state.rs`/
+    `browser.rs`: orbe de Jupiter 26×26 con gradiente, pestaña activa tipo pill tintada con el
+    acento, barras 44/56 px, botones en chips oscuros, address bar más ancho, chips de
+    Escudos/Memory/Descargas con azul profundo, sugerencias tintadas y DWM alineado; 2 tests
+    nuevos (`orb_pixels`, `mix_color`). **90 tests OK** (10 bin + 80 core), build release sin
+    warnings, `git diff --check` limpio; smoke visual en Windows/Victus (5 procesos, perfil
+    temporal) con captura `docs/capturas/despues-barra-ostentosa-windows.png`. Sin cambio de
+    rendimiento medido.
+  - **Conclusión**: #8-#18 validados en Windows/MSVC, PoC WebView2 medida (no promovida) y
+    extracciones a `jupiter-core` al día (p. ej. #44 y #50), con barra nativa renovada;
     siguientes bloques: reutilizar núcleo en Servo S2b, ciclo de vida/ventana/sesión de
     `EngineBackend` y producto restante (clima/perfil/updater/Doom/H.264-AAC).
 
