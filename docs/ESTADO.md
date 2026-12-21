@@ -65,6 +65,19 @@
   pendientes, ramas/worktrees, protocolo de medición y recuperación de contexto) y
   [`docs/PLAN-RAMAS.md`](PLAN-RAMAS.md) (reglas, main CEF + WebView2 Windows + laboratorio
   `experiments/servo-shell`).
+- **DevTools e inspección en `EngineBackend` (2026-12-21, PR #30 abierto, `38a0a0a`)**: el
+  trait neutral suma `show_dev_tools(tab_id, inspect: Option<(i32, i32)>)` y
+  `toggle_dev_tools(tab_id)`; `CefBackend` resuelve el `Browser` con `browser_for(tab_id)`
+  (soltando el Mutex antes de tocar CEF) y factoriza `open_dev_tools` con
+  `BrowserSettings`/`DevToolsClient`/`Point`; `browser.rs` añade `tab_id_for_browser(&Browser)`
+  sobre `st.browser_to_tab` y `toggle_devtools`/`open_devtools` delegan en el backend;
+  `TabContextMenuHandler::on_context_menu_command` resuelve el `tab_id` y llama
+  `show_dev_tools(tab_id, Some((x, y)))` (si no hay pestaña asociada no hace nada); se retiran
+  `show_dev_tools_for` y `active_browser`. `FakeBackend`/`Call` cubren `ShowDevTools` con
+  `Some((12, 34))` y `None` y `ToggleDevTools`; **84 tests OK** (44 bin + 40 core), release
+  sin warnings. Sin smoke en vivo (refactor sin cambio de comportamiento). Quedan en el carril
+  `EngineBackend`: ciclo de vida de vista/pestaña, inyección/descargas/permisos, ventana/sesión
+  y backends WebView2/Servo.
 
 ## Integrado en `master` (PRs #8–#13, 2026-12-19)
 - **#8 — Inicio con widgets, acentos/fondos y Mica** (`newtab.rs`, `page_theme.rs`,
@@ -170,8 +183,8 @@
     propio, `Ctrl++`/`Ctrl+0` zoom (dpr 1,25→1,369→1,25), `Ctrl+F` find `1 / 1` + Esc,
     `execute_script` vía snapshot MSv3, `window.open` → `NewTabRequested` pestaña nueva. Sin
     cambios de código ni procesos extra.
-  - **Pendiente de código abierto**: resto de carriles (ciclo de vida de pestaña/inyecciones en
-    `EngineBackend`, Servo S2b, WebView2, clima/perfil/updater/Doom, H.264/AAC).
+  - **Pendiente de código abierto**: resto de carriles (ciclo de vida de pestaña/inyecciones/
+    descargas en `EngineBackend`, Servo S2b, WebView2, clima/perfil/updater/Doom, H.264/AAC).
 
 ## Ramas y laboratorio
 - Detalle vivo en [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md):
@@ -184,6 +197,8 @@
     `jupiter-core`, 83 tests = 47 bin + 36 core).
   - `feat/core-palette-gabriel-windows`: ✅ PR #28 mergeado (`61a208e`, 2026-12-21; Paleta en
     `jupiter-core`, 84 tests = 44 bin + 40 core).
+  - `feat/engine-devtools-gabriel-windows`: 🟡 PR #30 abierto (`38a0a0a`, 2026-12-21; DevTools/
+    inspección en `EngineBackend`, 84 tests = 44 bin + 40 core; sin merge).
   - `feat/core-compartido-gabriel-linux`: ✅ PR #17 (`9da5f15`).
   - `feat/engine-backend-gabriel-linux`: ✅ PR #15 (`b0a6801`; 75 tests).
   - `feat/engine-events-gabriel-linux`: ✅ PR #16 (`54a274a`; 77 tests).
@@ -229,7 +244,8 @@
    `c8e0f45`, no promocionada). Próximo si se retoma: integrar/tunear WebView2 o Port
    `EngineBackend`/Servo S2b.
 3. **Main CEF**: completar la capa de motor agnóstica (ciclo de vida de pestaña,
-   inyección/DevTools/descargas), benchmark reproducible y ajustes de procesos/GPU medidos.
+   inyección/descargas/permisos y ventana/sesión; DevTools/inspección ya en PR #30),
+   benchmark reproducible y ajustes de procesos/GPU medidos.
    **WebView2** ya tiene PoC medida (`experiments/webview2-windows`, no promovida; opcional:
    integrarla en `EngineBackend`, tuning de flags y matriz amplia).
 4. Fase 8 restante: clima opcional con permiso, perfil persistente, updater/instaladores, Doom
