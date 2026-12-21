@@ -14,4 +14,5 @@ pub mod newtab;
 pub mod page_state;
 pub mod palette;
 pub mod page_theme;
+pub mod settings;
 pub mod shields;
