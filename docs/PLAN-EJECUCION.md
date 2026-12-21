@@ -4,20 +4,20 @@
 > **Si retomas en una sesión nueva, lee primero este archivo, `docs/ESTADO.md` y
 > `docs/PLAN-RAMAS.md`**, y después `README.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`,
 > `CONTRIBUTING.md`, `git status`, `git branch -a` y `git worktree list`.
-> Última actualización: **2026-12-21** (Tema personalizado `theme.conf`, PR #63 en `feat/theme-conf-gabriel-windows`, `7465a42`; antes ventana redimensionable/minimizable PR #62 `0af8d90`, instancia única/URLs PR #61 `b0565a9`, perfil/portable PR #60 `4de0b9c`, logo visible PR #59 `2791349`, icono/SegmentHeap/GUI PR #58 `3776a31`, clima opcional PR #57 `dd3731f`, rendimiento de nueva pestaña/`data:` PR #56 `b08c29c`, cargas internas PR #55 `b931ecc`, ventana/sesión PR #54 `03b434d`, ciclo de vida de vista/pestaña PR #53 `45b622c`, barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
+> Última actualización: **2026-12-21** (Botones diferidos y título de ventana fijo, PR #64 en `fix/click-pestana-cierra-navegador-gabriel-windows`, `08809cb`; antes tema `theme.conf` PR #63 `7465a42`, ventana redimensionable/minimizable PR #62 `0af8d90`, instancia única/URLs PR #61 `b0565a9`, perfil/portable PR #60 `4de0b9c`, logo visible PR #59 `2791349`, icono/SegmentHeap/GUI PR #58 `3776a31`, clima opcional PR #57 `dd3731f`, rendimiento de nueva pestaña/`data:` PR #56 `b08c29c`, cargas internas PR #55 `b931ecc`, ventana/sesión PR #54 `03b434d`, ciclo de vida de vista/pestaña PR #53 `45b622c`, barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
 
 ## 1. Cómo retomar en 60 segundos
 
 - Repo principal: `/home/gabriel/Descargas/mi-navegador/jupiter-rs`.
-- `master` = PR #63 (tema personalizado `theme.conf`, código `7465a42`) sobre PR #62 (ventana
-  redimensionable/minimizable), PR #61 (instancia única y URLs), PR #60 (perfil aislado y modo
-  portable), PR #59 (logo visible), PR #58 (icono, manifest SegmentHeap y modo GUI Windows),
-  PR #57 (clima opcional), PR #56 (caché y `data_url` rápida), PR #55 (cargas internas),
-  PR #54 (ventana/sesión), PR #53 (ciclo de vida de vista/pestaña), PR #52 (barra nativa más
-  ostentosa) y `15b951c` (PR #50, YouTube y atajos puros); incluye PRs #8–#18, #22, #24, #26,
-  #28, #30, #32, #34, #36, #38, #40, #42, #44, #46, #48, #50, #52, #53, #54, #55, #56, #57,
-  #58, #59, #60, #61, #62 y #63; limpio y subido. **98 tests OK** (12 bin + 86 core), release
-  sin warnings en Windows/MSVC.
+- `master` = PR #64 (botones diferidos y título de ventana fijo, código `08809cb`) sobre PR #63
+  (tema `theme.conf`), PR #62 (ventana redimensionable/minimizable), PR #61 (instancia única y
+  URLs), PR #60 (perfil aislado y modo portable), PR #59 (logo visible), PR #58 (icono,
+  manifest SegmentHeap y modo GUI Windows), PR #57 (clima opcional), PR #56 (caché y `data_url`
+  rápida), PR #55 (cargas internas), PR #54 (ventana/sesión), PR #53 (ciclo de vida de
+  vista/pestaña), PR #52 (barra nativa más ostentosa) y `15b951c` (PR #50, YouTube y atajos
+  puros); incluye PRs #8–#18, #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42, #44, #46,
+  #48, #50, #52, #53, #54, #55, #56, #57, #58, #59, #60, #61, #62, #63 y #64; limpio y subido.
+  **98 tests OK** (12 bin + 86 core), release sin warnings en Windows/MSVC.
 - **No tocar** `mi-navegador/`, `Documentos/jupiter`, ventanas reales del escritorio ni
   OpenCode. Pruebas de UI solo en Xvfb aislado (`xdotool`/CDP) o contra Jupiter.
 - Toolchain:
@@ -133,7 +133,8 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 
 | Rama | Estado | Contenido |
 |---|---|---|
-| `master` | estable, PR #63 | CEF completo + #8-#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas/Nueva pestaña/Ajustes/Autocompletado/Página de Escudos/Favicons/YouTube/atajos puros) + `EngineBackend` (DevTools/inspección, inyección de Escudos, snapshot, descargas y permisos, ciclo de vida de vista/pestaña, ventana/sesión y cargas internas) + barra nativa renovada + `new_tab_url` cacheada/`data_url` rápida + clima opcional + icono/SegmentHeap/GUI/logo visible + perfil aislado/portable + instancia única/URLs + ventana redimensionable/minimizable + tema `theme.conf`; 98 tests (12+86) |
+| `master` | estable, PR #64 | CEF completo + #8-#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas/Nueva pestaña/Ajustes/Autocompletado/Página de Escudos/Favicons/YouTube/atajos puros) + `EngineBackend` (DevTools/inspección, inyección de Escudos, snapshot, descargas y permisos, ciclo de vida de vista/pestaña, ventana/sesión y cargas internas) + barra nativa renovada + `new_tab_url` cacheada/`data_url` rápida + clima opcional + icono/SegmentHeap/GUI/logo visible + perfil aislado/portable + instancia única/URLs + ventana redimensionable/minimizable + tema `theme.conf` + botones diferidos/título fijo; 98 tests (12+86) |
+| `fix/click-pestana-cierra-navegador-gabriel-windows` | 🔄 PR #64 mergeado (2026-12-21) | `ActionButton::on_button_pressed` encola `DeferredAction` con `post_task(ThreadId::UI)` (evita destruir el botón pulsado durante su evento de clic: fallo CEF Views #22); título de ventana fijo `Jupiter Rust` sin repetir el de la pestaña; **98 tests** (sin cambio); release sin warnings; `08809cb`; smoke con pulsos directos al HWND (título estable, proceso vivo) |
 | `feat/theme-conf-gabriel-windows` | 🔄 PR #63 mergeado (2026-12-21) | `theme.conf` opcional en la carpeta de datos (`accent`, `accent_2`, `accent_text`, `bg` `#RRGGBB`); `ThemeOverride`/`parse_theme_override`/`theme_css_for`/`ui_accent` en `page_theme` con derivación de tonos; `config::load` lee el archivo; `native_ui` usa `ui_accent`; nota en Ajustes; **98 tests** (12 bin + 86 core; +2); release sin warnings; `7465a42`; smoke visual naranja cálido (#ff7a1a / #140d0a) |
 | `fix/ventana-redimensionable-gabriel-windows` | 🔄 PR #62 mergeado (2026-12-21) | `MainWindowDelegate` implementa `can_resize`/`can_maximize`/`can_minimize` → 1 (cef-rs por defecto 0); sin `WS_THICKFRAME`/`WS_MINIMIZEBOX`/`WS_MAXIMIZEBOX`; verificado estilo `0x16CF0000`, minimizar/maximizar/restaurar y botones en titlebar; fallo cef-rs #21 en README; **96 tests**; release sin warnings; `0af8d90`; captura `despues-ventana-botones-windows.png` |
 | `feat/instancia-unica-urls-gabriel-windows` | 🔄 PR #61 mergeado (2026-12-21) | `src/single_instance.rs`: pipe por perfil (`\\.\pipe\jupiter-rs-<fnv1a>`), `forward_to_running` en `main` antes de CEF, servidor Windows (`CreateNamedPipeW`/`ConnectNamedPipe`/`ReadFile`), `PENDING` + tarea `FlushPending`, `focus_window()`; URLs de `argv` y de 2.ª instancia; no-op de forwarding en no-Windows; **96 tests** (12 bin + 84 core; +1); release sin warnings; `b0565a9`; smoke real 2.ª/3.ª instancia y cierre 0 procesos |
@@ -1030,15 +1031,28 @@ SO/entornos distintos como si fueran el mismo benchmark.
     Tests nuevos de parseo/aplicación y nota. **98 tests OK** (12 bin + 86 core; +2), release
     sin warnings, `git diff --check` limpio; smoke visual Windows/Victus con
     `accent=#ff7a1a`, `bg=#140d0a`: barra e inicio con acento naranja cálido y fondo cálido.
+  - **Click en pestaña/× y título de ventana (PR #64, rama
+    `fix/click-pestana-cierra-navegador-gabriel-windows`, código `08809cb`, 2026-12-21)**:
+    `ActionButton::on_button_pressed` encola `DeferredAction` con
+    `post_task(ThreadId::UI, ...)` en vez de llamar a `on_action` dentro del callback: activar o
+    cerrar pestaña reconstruye/elimina los botones de la barra (incluido el pulsado) y destruir
+    un `LabelButton` de CEF Views en su evento de clic tumbaba el proceso (fallo CEF Views #22
+    en README). El título de la ventana pasa a ser fijo `Jupiter Rust` (se elimina
+    `window_title_for`; `on_window_created` lo fija; `update_tab_title` ya no toca la ventana),
+    evitando repetir el título de la pestaña arriba y en la pestaña. **98 tests OK** (sin cambio
+    de conteo), release sin warnings, `git diff --check` limpio; smoke con pulsos directos al
+    HWND (sin tocar ratón/teclado del escritorio): título `Jupiter Rust` estable y el proceso
+    sobrevive a clics en títulos y × de pestañas; en el build previo el mismo pulso tumbaba el
+    proceso (crashpad).
   - **Conclusión**: #8-#18 validados en Windows/MSVC, PoC WebView2 medida (no promovida) y
     extracciones a `jupiter-core` al día (p. ej. #44 y #50), con barra nativa renovada,
     ciclo de vida de vistas, ventana/sesión y cargas internas en `EngineBackend`, primera
     optimización medida de nueva pestaña/`data:`, clima opcional en el inicio, icono/manifest
     SegmentHeap y logo visible en Windows, perfil aislado/portable, instancia única/URLs,
-    ventana redimensionable/minimizable y tema personalizado `theme.conf`; siguientes bloques:
-    presets de tema JSON/i18n/CI (ytm-rs), reutilizar núcleo en Servo S2b, backends
-    WebView2/Servo, más rendimiento real y producto restante (updater/instaladores/Doom/
-    H.264-AAC; ideas de ytm-rs en `docs/REFERENCIA-YTM-RS.md`).
+    ventana redimensionable/minimizable, tema personalizado `theme.conf` y acciones de botones
+    diferidas; siguientes bloques: presets de tema JSON/i18n/CI (ytm-rs), reutilizar núcleo en
+    Servo S2b, backends WebView2/Servo, más rendimiento real y producto restante
+    (updater/instaladores/Doom/H.264-AAC; ideas de ytm-rs en `docs/REFERENCIA-YTM-RS.md`).
 
 ### Pendiente inmediato al retomar
 
