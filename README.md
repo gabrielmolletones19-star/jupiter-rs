@@ -69,10 +69,11 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   y `on_before_dev_tools_popup` → `use_default_window = true` (ver fallo CEF #15).
   La apertura/cierre e inspección pasan por `EngineBackend` (`show_dev_tools`/`toggle_dev_tools`,
   operaciones neutrales sin tipos CEF en `src/engine.rs`); `browser.rs`/`client.rs` resuelven el
-  `tab_id` y delegan en el backend. La inyección de Escudos (`inject_shields`) y la restauración
-  de snapshot de Memory Saver (`restore_snapshot`) también pasan por `EngineBackend`:
+  `tab_id` y delegan en el backend. La inyección de Escudos (`inject_shields`), el ayudante de
+  login para contraseñas (`inject_password_helper`, solo con la bóveda desbloqueada) y la
+  restauración de snapshot de Memory Saver (`restore_snapshot`) también pasan por `EngineBackend`:
   `TabLoadHandler` solo filtra el frame principal y delega en el backend (`on_load_start`:
-  Escudos; `on_load_end`: snapshot y después Escudos). El ciclo de vida de la vista también
+  Escudos; `on_load_end`: snapshot, después Escudos y después el ayudante de contraseñas). El ciclo de vida de la vista también
   está en el trait neutral: `attach_view` (crear/adjuntar oculta), `show_view` (mostrar una y
   ocultar el resto), `detach_view` (soltar vista y cerrar navegador al dormir o cerrar) y
   `close_all_views` (cierre al salir). El ciclo de ventana también: `create_main_window`
@@ -175,8 +176,19 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   **importar un CSV** de Chrome/Edge (`name,url,username,password,note`) o Firefox
   (`url,username,password,...`) con parser RFC 4180 (comillas, comas y saltos), límite 8 MB,
   sin duplicados por sitio+usuario y tope 2000 entradas; el CSV se elige con el diálogo nativo
-  de CEF. La página no usa la red. Pendiente: autollenado/guardar al iniciar sesión en webs
-  (requiere inyección/IPC por dominio) y perfiles múltiples.
+  de CEF. La página no usa la red. **Autollenado y guardado en webs**: con la bóveda desbloqueada,
+  al terminar de cargar una página web (`on_load_end` → `EngineBackend::inject_password_helper`)
+  se inyecta un ayudante (`login_helper_script`) que solo lleva las credenciales de ese host o
+  subdominio (`site_matches`: `example.com` aplica a `login.example.com`, nunca a
+  `evil-example.com`): rellena usuario y contraseña si encuentra un formulario con
+  `input[type=password]` vacío (dispara `input`/`change`, busca el usuario antes del campo o en
+  hidden para formularios por pasos) y escucha el envío (`submit`, fase de captura). Al enviar
+  avisa por consola con el canal ligero de Jupiter (`__JUPITER_PW_SAVE__<usuario>|<contraseña>`
+  urlencoded → `classify_console_message` → `EngineEvent::PasswordSave` →
+  `passwords::save_from_login`), que añade la credencial o actualiza la existente de ese
+  (sitio, usuario) sin duplicar. Si la bóveda está bloqueada no se inyecta nada y no se guarda
+  nada. El script nunca recibe credenciales de otros sitios (el filtrado se hace en Rust antes de
+  inyectar). Pendiente: importar historial/sync.
 - **Perfiles múltiples** (`crates/jupiter-core/src/profiles.rs`, fachada CEF `src/profiles.rs`):
   página interna (**Ctrl+K → Perfiles** o enlace en el pie de Ajustes) para crear, renombrar,
   eliminar y cambiar de perfil. `profiles.txt` (en la carpeta de datos base) guarda el activo y
@@ -670,15 +682,15 @@ en cuanto se publique la primera release con los assets del paquete aparecerá s
   integrados: perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,
   fondos, clima opcional con Open-Meteo), acentos/fondos/Mica, DevTools/inspección, juegos offline
   2048/Serpiente, descargas nativas, página **Actualizaciones** (consulta GitHub Releases y enlaza
-  los paquetes), **importar marcadores HTML**, **bóveda local de contraseñas cifrada + importar CSV**,
-  **perfiles múltiples** y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **121 tests de `master`** (13 bin + 108 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  los paquetes), **importar marcadores HTML**, **bóveda local de contraseñas cifrada + importar CSV
+  + autollenado y guardado en webs**, **perfiles múltiples** y Memory Saver v3. En Windows/Victus ya compilan y pasan los
+  **123 tests de `master`** (13 bin + 110 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
   vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend`, PR #56 caché de
-  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML, PR #72 bóveda local de contraseñas y PR #73 perfiles múltiples mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
+  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML, PR #72 bóveda local de contraseñas, PR #73 perfiles múltiples y PR #74 autollenado de contraseñas mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -913,6 +925,20 @@ en cuanto se publique la primera release con los assets del paquete aparecerá s
   propios y la carpeta base intacta; volver a Principal, renombrar «Trabajo 2026» y eliminar
   (carpeta borrada, `profiles.txt` con solo Principal); captura
   `docs/capturas/despues-perfiles-windows.png`.
+  PR #74 (rama `feat/autollenado-contrasenas-gabriel-windows`, 2026-12-21): **autollenado y
+  guardado de contraseñas en webs**: `passwords.rs` añade `PASSWORD_SAVE_PREFIX`, `site_matches`,
+  `filter_credentials_for_url`, `credentials_for_url`, `save_from_login` (actualiza la credencial
+  existente del host/subdominio o crea una nueva; solo con bóveda desbloqueada),
+  `build_login_helper_script` (escapado JS seguro de credenciales) y `login_helper_script` (None
+  si bloqueada o URL no web); 2 tests nuevos (filtrado por host/subdominio y escape/opt-in del
+  script). `EngineBackend::inject_password_helper` (+ `FakeBackend`) inyecta el ayudante en
+  `on_load_end` (frame principal) y `ConsoleSignal::PasswordSave` + `EngineEvent::PasswordSave`
+  llevan el login enviado por consola a `save_from_login` (+test de clasificación). **123 tests**
+  (13 bin + 110 core; +2), release sin warnings, `git diff --check` limpio; smoke real con
+  servidor HTTP local (`127.0.0.1:8123`) y CDP: bóveda desbloqueada con `127.0.0.1` /
+  `ana@example.com` / `claveVieja` → abrir `/login` y ver los dos campos autollenados → cambiar
+  la contraseña a `claveNueva&<` y enviar → volver a Contraseñas y ver 1 sola entrada actualizada
+  (sin duplicar).
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la
