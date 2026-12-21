@@ -903,3 +903,22 @@ no hay medición nueva de RAM/CPU/PSS. Validación Windows/MSVC: `scripts\build.
 --release --locked` **88 tests OK** (22 bin + 66 `jupiter-core`; los 3 tests de Escudos movidos
 al core más 1 puro de marca/`parse_action`; antes 87 = 25 bin + 62 core), `build --release
 --locked` sin warnings y `git diff --check` limpio.
+
+## Núcleo compartido — Favicons (2026-12-21, sin cambio de rendimiento)
+
+PR #44 (abierto, rama `feat/core-favicon-gabriel-windows`, código `549ddee`, 2026-12-21):
+`favicon.rs` (candidatos, descarga con `ureq`, caché por URL y decodificación con `image` a
+16 y 32 px RGBA premultiplicado) pasa de `src/favicon.rs` a
+`crates/jupiter-core/src/favicon.rs` (`pub mod favicon;`, entre `downloads` y `games`) y se
+reexporta en `src/main.rs` (`autocomplete, config, favicon, memory, page_state, shields`);
+`browser.rs`, `native_ui.rs` y `state.rs` siguen usando `crate::favicon::...` sin cambios.
+Se conservan intactos `FaviconData`, `MAX_BYTES`/`MAX_CANDIDATES`/`FETCH_TIMEOUT`, `origin_of`,
+`candidates`, `data_url_bytes`, `fetch_bytes`, `decode_icon`, `premultiply`, `fetch`, caché,
+`User-Agent`, límites y los 4 tests; solo se ajusta el comentario de cabecera para no
+presentarlo como exclusivo de CEF (`CefImage`, WebView2, Servo). `image` pasa a
+`crates/jupiter-core/Cargo.toml` y el binario queda solo con `cef` + `jupiter-core` (se
+retiran `image`, `base64` y `ureq`, ya sin uso en el binario); `Cargo.lock` actualizado. Sin
+cambios de comportamiento: no hay medición nueva de RAM/CPU/PSS. Validación Windows/MSVC:
+`scripts\build.cmd test --release --locked` **88 tests OK** (18 bin + 70 `jupiter-core`; los 4
+tests de favicon pasan al core; antes 22 bin + 66 core), `build --release --locked` sin
+warnings y `git diff --check` limpio.

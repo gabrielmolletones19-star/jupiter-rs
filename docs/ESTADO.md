@@ -163,7 +163,25 @@
   core), release sin warnings, `git diff --check` limpio; sin
   cambio de rendimiento. Mergeado en PR #42. Pendientes reales: reutilizar `shields_page` y
   el resto del núcleo en Servo S2b, `EngineBackend` (ciclo de vida/inyección/permisos/
-  ventana) y producto; quedan en el binario `favicon` y utilidades CEF.
+  ventana) y producto; quedaban en el binario `favicon` (movido en PR #44) y utilidades CEF.
+- **Favicons en `jupiter-core` (2026-12-21, PR #44, `549ddee`, rama
+  `feat/core-favicon-gabriel-windows`, pendiente de merge)**: `src/favicon.rs` se mueve a
+  `crates/jupiter-core/src/favicon.rs` (`pub mod favicon;`, entre `downloads` y `games`) y se
+  reexporta en `src/main.rs` (`pub use jupiter_core::{autocomplete, config, favicon, memory,
+  page_state, shields}`); `browser.rs`, `native_ui.rs` y `state.rs` siguen usando
+  `crate::favicon::...` sin cambios. Sin CEF/UI/estado ni dependencias nuevas fuera de las que
+  ya usaba: `image = { version = "0.25", default-features = false, features = ["ico", "png",
+  "jpeg", "gif", "webp"] }` pasa a `crates/jupiter-core/Cargo.toml` y el binario queda solo con
+  `cef` + `jupiter-core` (se retiran `image`, `base64` y `ureq`); `Cargo.lock` actualizado.
+  Quedan intactos `FaviconData`, `MAX_BYTES`/`MAX_CANDIDATES`/`FETCH_TIMEOUT`, `origin_of`,
+  `candidates`, `data_url_bytes`, `fetch_bytes`, `decode_icon`, `premultiply`, `fetch`, caché,
+  `User-Agent`, límites y los 4 tests existentes; solo se ajusta el comentario de cabecera para
+  no presentarlo como exclusivo de CEF (`CefImage`, WebView2, Servo). **88 tests OK** (18 bin +
+  70 core; antes 22 bin + 66 core), release sin warnings, `git diff --check` limpio; sin
+  cambio de rendimiento. Pendientes reales: reutilizar todo el núcleo (incluido `favicon`) en
+  Servo S2b, `EngineBackend` (ciclo de vida/inyección/permisos/ventana) y producto; en el
+  binario quedan utilidades CEF (`browser.rs`, `client.rs`, `native_ui.rs`, `engine.rs`,
+  `state.rs`, etc.) y ya no quedan módulos puros extraíbles evidentes.
 
 ## Integrado en `master` (PRs #8–#13, 2026-12-19)
 - **#8 — Inicio con widgets, acentos/fondos y Mica** (`newtab.rs`, `page_theme.rs`,
@@ -282,7 +300,9 @@
     (PR #40 mergeado, `2e191ea`, `13e4907`, 2026-12-21; 87 tests = 25 bin + 62 core, sin warnings);
     `shields_page.rs` movido a `crates/jupiter-core/src/shields_page.rs` (PR #42 mergeado, rama
     `feat/core-shields-page-gabriel-windows`, `1437dc0`, `a22eb35`; 88 tests = 22 bin + 66 core,
-    sin warnings).
+    sin warnings); `favicon.rs` movido a `crates/jupiter-core/src/favicon.rs` (PR #44, rama
+    `feat/core-favicon-gabriel-windows`, `549ddee`, 2026-12-21; 88 tests = 18 bin + 70 core, sin
+    warnings; `image` en core y binario solo con `cef` + `jupiter-core`; pendiente de merge).
 
 ## Ramas y laboratorio
 - Detalle vivo en [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md):
@@ -309,6 +329,8 @@
     en `jupiter-core`, 87 tests = 25 bin + 62 core).
   - `feat/core-shields-page-gabriel-windows`: ✅ PR #42 mergeado (`1437dc0`, `a22eb35`, 2026-12-21; Página de Escudos
     en `jupiter-core`, 88 tests = 22 bin + 66 core).
+  - `feat/core-favicon-gabriel-windows`: 🔄 PR #44 abierto (`549ddee`, 2026-12-21; Favicons
+    en `jupiter-core`, 88 tests = 18 bin + 70 core).
   - `feat/core-compartido-gabriel-linux`: ✅ PR #17 (`9da5f15`).
   - `feat/engine-backend-gabriel-linux`: ✅ PR #15 (`b0a6801`; 75 tests).
   - `feat/engine-events-gabriel-linux`: ✅ PR #16 (`54a274a`; 77 tests).
@@ -387,9 +409,10 @@
 > `git log -5`. El carril 0 de validación Windows de `master` (#8–#18) quedó cerrado el
 > 2026-12-21 y la PoC WebView2 está medida en `experiments/webview2-windows` (`c8e0f45`, sin
 > merge, no promovida); el núcleo compartido incluye tema, historial, marcadores, Escudos,
-> juegos, paleta, Memoria, Descargas, Nueva pestaña, Ajustes, Autocompletado y página de
-> Escudos (PR #22/#24/#26/#28/#32/#34/#36/#38/#40/#42 mergeados; **88 tests = 22 bin + 66 core**
-> en `master`, `1437dc0`). Sigue con la capa de motor
+> juegos, paleta, Memoria, Descargas, Nueva pestaña, Ajustes, Autocompletado, página de
+> Escudos y Favicons (PR #22/#24/#26/#28/#32/#34/#36/#38/#40/#42 mergeados; PR #44 abierto en
+> `feat/core-favicon-gabriel-windows` `549ddee`; **88 tests = 18 bin + 70 core** en la rama;
+> `master` 88 = 22 bin + 66 core en `1437dc0`). Sigue con la capa de motor
 > agnóstica, `EngineBackend` (ciclo de vida/inyección/permisos/
 > ventana), el hito S2b de `experiments/servo-shell` o producto pendiente, y actualiza
 > `docs/PLAN-EJECUCION.md` al cerrar cada bloque.

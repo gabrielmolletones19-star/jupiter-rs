@@ -774,6 +774,7 @@ dependencies = [
  "adblock",
  "base64",
  "flate2",
+ "image",
  "ureq",
 ]
 
@@ -781,11 +782,8 @@ dependencies = [
 name = "jupiter-rs"
 version = "0.1.0"
 dependencies = [
- "base64",
  "cef",
- "image",
  "jupiter-core",
- "ureq",
 ]
 
 [[package]]

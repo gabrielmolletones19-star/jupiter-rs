@@ -7,6 +7,7 @@ pub mod autocomplete;
 pub mod bookmarks;
 pub mod config;
 pub mod downloads;
+pub mod favicon;
 pub mod games;
 pub mod history;
 pub mod html;

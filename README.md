@@ -115,12 +115,13 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
 - **Iconos vectoriales** (`src/icons.rs`): 18×18 RGBA dibujados en Rust (atrás, adelante, recargar,
   +, cerrar, estrella de marcador, chincheta de pestaña fijada, luna, escudo), sin fuentes de iconos
   ni emojis.
-- **Favicons de pestañas** (`src/favicon.rs`): CEF avisa por `on_favicon_urlchange`; se descarga el
-  icono en un hilo aparte con `ureq` (timeout 6 s, máx. 512 KB; URLs del propio sitio o `data:` y
-  respaldo `/favicon.ico`, sin servicios de terceros), se decodifica con `image`
-  (ICO/PNG/JPEG/GIF/WebP) a 16×16 y 32×32 RGBA premultiplicado y se pinta en el botón de la
-  pestaña (`CefImage` a 1.0/2.0). Caché en memoria por URL; las dormidas muestran el icono al
-  despertar.
+- **Favicons de pestañas** (`crates/jupiter-core/src/favicon.rs`, reexportado como
+  `crate::favicon`; CEF avisa por `on_favicon_urlchange`): se descarga el icono en un hilo
+  aparte con `ureq` (timeout 6 s, máx. 512 KB; URLs del propio sitio o `data:` y respaldo
+  `/favicon.ico`, sin servicios de terceros), se decodifica con `image`
+  (ICO/PNG/JPEG/GIF/WebP) a 16×16 y 32×32 RGBA premultiplicado, listo para la UI
+  (`CefImage` a 1.0/2.0, WebView2 o Servo), y se pinta en el botón de la pestaña. Caché en
+  memoria por URL; las dormidas muestran el icono al despertar.
 - **Escudos** (`adblock-rust`, motor compartido en `crates/jupiter-core/src/shields.rs`,
   reexportado como `crate::shields`): EasyList + EasyPrivacy + filtros de uBlock Origin + quick-fixes
   (descarga en segundo plano, caché 7 días en `<data_dir>/lists-v2.txt`; lista básica integrada de
@@ -372,15 +373,14 @@ Para llevar el ejecutable a otra PC hay que copiar `jupiter-rs.exe` junto con el
 
 ```
 jupiter-rs/
-├─ Cargo.toml             workspace + binario jupiter-rs (depende de jupiter-core)
-├─ crates/jupiter-core/   núcleo Rust compartido sin CEF/UI (autocompletado, config, page_state, tema, historial, marcadores, Ajustes, Escudos, juegos, paleta, memoria, descargas, nueva pestaña)
+├─ Cargo.toml             workspace + binario jupiter-rs (depende solo de cef + jupiter-core)
+├─ crates/jupiter-core/   núcleo Rust compartido sin CEF/UI (autocompletado, config, page_state, tema, historial, marcadores, Ajustes, Escudos, juegos, paleta, memoria, descargas, nueva pestaña, favicons)
 │  └─ resources/filters.txt lista básica de respaldo para los escudos
 ├─ scripts/build.cmd       compilación en Windows (MSVC + CMake + Ninja + Rust)
 ├─ scripts/build.sh        compilación en Linux/macOS
 ├─ src/
 │  ├─ main.rs              arranque: api_hash, execute_process, CefInitialize, run_message_loop
 │  ├─ app.rs               CefApp, switches de rendimiento/GPU, inyección YouTube en renderer
-│  ├─ favicon.rs           descarga/decodificación de favicons (16/32 px) para las pestañas
 │  ├─ engine.rs            capa de motor agnóstica (EngineBackend) + backend CEF actual
 │  ├─ native_ui.rs         interfaz nativa (CEF Views): pestañas, barra, botones, Escudos
 │  ├─ browser.rs           ventana, pestañas, navegación, callbacks, sesión
@@ -401,6 +401,7 @@ jupiter-rs/
 ├─ crates/jupiter-core/src/
 │  ├─ autocomplete.rs     sugerencias de la barra (historial + marcadores; puro, reexportado en `src/main.rs`)
 │  ├─ config.rs           config.txt, sesión y paging.bin gzip (sin CEF)
+│  ├─ favicon.rs          favicons: candidatos, descarga (`ureq`), decodificación (`image`) y 16/32 px RGBA premultiplicado (reexportado en `src/main.rs`)
 │  ├─ page_state.rs       snapshot/restauración de formularios y scroll al dormir/despertar
 │  ├─ memory.rs           RAM del sistema, huella PSS, indicador y orden LRU para Memory Saver
 │  ├─ newtab.rs           página de inicio con widgets (reloj, Pomodoro, sonidos, accesos, fondos) y render puro con marca parametrizable
@@ -562,6 +563,14 @@ jupiter-rs/
   3 tests movidos + 1 puro de marca/`parse_action`; retirados `page_start_config`/`brand` sin
   uso de `src/page_theme.rs` y `html_data_url` sin uso de `src/state.rs`; **88 tests**
   (22 bin + 66 core), build release sin warnings.
+  PR #44 (rama `feat/core-favicon-gabriel-windows`, código `549ddee`, 2026-12-21, pendiente de
+  merge): `favicon.rs` movido a `crates/jupiter-core/src/favicon.rs` (`pub mod favicon;`, entre
+  `downloads` y `games`) y reexportado en `src/main.rs` (`pub use jupiter_core::{autocomplete,
+  config, favicon, memory, page_state, shields}`); `browser.rs`/`native_ui.rs`/`state.rs` siguen
+  usando `crate::favicon::...` sin cambios; `image` pasa al core y el binario queda solo con
+  `cef` + `jupiter-core`; `FaviconData`, límites, `candidates`, `decode_icon`, `premultiply`,
+  `fetch`, caché y los 4 tests intactos (solo comentario de cabecera actualizado); **88 tests**
+  (18 bin + 70 core) en la rama, build release sin warnings.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

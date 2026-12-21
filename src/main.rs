@@ -16,7 +16,6 @@ mod browser;
 mod client;
 mod downloads;
 mod engine;
-mod favicon;
 mod games;
 mod history;
 mod icons;
@@ -31,7 +30,7 @@ mod state;
 mod win_chrome;
 mod youtube;
 
-pub use jupiter_core::{autocomplete, config, memory, page_state, shields};
+pub use jupiter_core::{autocomplete, config, favicon, memory, page_state, shields};
 
 use cef::*;
 
