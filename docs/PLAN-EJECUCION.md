@@ -112,10 +112,12 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 
 ### Pendiente crítico fuera de Linux
 
-- **Validación Windows/MSVC de #8–#18** en Victus (`gabriel-windows`): ✅ build/tests 77 OK,
-  workspace `jupiter-core`, inicio con widgets/audio/Mica/fondos/acentos y atajos básicos
-  (2026-12-21; ver bitácora). Quedan en vivo DevTools/inspección, indicador/snapshot de
-  Memory Saver v3, descargas nativas y `EngineBackend`.
+- **Validación Windows/MSVC de #8–#18** en Victus (`gabriel-windows`): ✅ **carril 0 cerrado**
+  (2026-12-21; ver bitácora): build/tests 77 OK, workspace `jupiter-core`, inicio con
+  widgets/audio/Mica/fondos/acentos/atajos, DevTools/inspección, Memory Saver v3
+  (indicador/snapshot/sueño/despertar), descargas nativas (carpeta, duplicados, reservados,
+  `MULTIPLE_DOWNLOADS`, progreso, tooltip, layout, página y `Ctrl+K`) y smoke de
+  `EngineBackend` (navegación/recarga/atrás-adelante/zoom/find/eventos).
 
 ### Mapa de ramas/worktrees
 
@@ -155,12 +157,26 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 - [x] Mica en Windows 11 (2026-12-21): DWM acepta attr 38 (2↔1), 20=1 y 33=2; capturas
       on/off idénticas porque CEF Views pinta fondo opaco → se queda opt-in apagado sin
       promocionar (34–36/1029 devuelven `0x80070057` en Win11 26H2).
-- [ ] Atajos F12 / Ctrl+Mayús+I / Ctrl+Mayús+J, cierre de DevTools, clic derecho →
-      Inspeccionar elemento (`panel=elements`).
-- [ ] Indicador `◌ N · ~X MB` de Memory Saver v3 y sueño/despertar con snapshot en Windows.
-- [ ] Descargas: `%USERPROFILE%\Downloads`, duplicados ` (1)`, nombres inválidos/reservados
-      Windows, `MULTIPLE_DOWNLOADS`, tooltip y layout del botón `↓ N`.
-- [ ] Smoke de `EngineBackend` en Windows (navegación/recarga/búsqueda/zoom/eventos).
+- [x] Atajos F12 / Ctrl+Mayús+I / Ctrl+Mayús+J, cierre de DevTools, clic derecho →
+      Inspeccionar elemento (`panel=elements`): validado en vivo (ventana DevTools propia,
+      `panel=elements` en URL, 5/319 WS → 6/589 abierto → 5/389 tras cerrar; captura
+      `despues-devtools-windows.png`).
+- [x] Indicador `◌ N · ~X MB` de Memory Saver v3 y sueño/despertar con snapshot en Windows:
+      3 despiertas 7 procs/411 MiB WS/225 priv → 2 dormidas 5/324/209 (−87 WS, −16 priv),
+      `paging.bin` 262 B/2 registros, `sleep_never=localhost` respetado, formulario+scroll
+      restaurados sin password/hidden, indicador `◌ 2 · ~33 MB`
+      (`despues-memory-saver-v3-windows.png`).
+- [x] Descargas: `%USERPROFILE%\Downloads` temporal, duplicado `informe final (1).txt`,
+      `MULTIPLE_DOWNLOADS`, `_.._evil.txt` y `_CON.txt` saneados, `lento.bin`/`lento (1).bin`
+      320 KB con `↓ 6 · 40%`, tooltip y layout 125 % OK, clic abre `Descargas` (6 registros) y
+      `Ctrl+K → Descargas` OK (`despues-descargas-windows.png`,
+      `despues-descargas-pagina-windows.png`).
+- [x] Smoke de Juegos offline (#10) en Windows: `palette?action=games` → página `Juegos` con
+      pestañas 2048/Serpiente y canvas renderizado, sin red ni procesos extra.
+- [x] Smoke de `EngineBackend` en Windows: `Ctrl+L` navegación + título/URL, `F5` reload,
+      `Alt+←/→`, zoom `Ctrl++`/`Ctrl+0` (dpr 1,25→1,369→1,25), `Ctrl+F` `1/1` + Esc,
+      `execute_script` vía snapshot MSv3 y `window.open` → `NewTabRequested`; sin procesos
+      extra ni cambios de código.
 - [x] Reportar resultados y actualizar `docs/ESTADO.md`/`docs/BENCHMARK.md`/`docs/MAPA.md`
       (identidad `gabriel-windows`, sin mezclar mediciones de SO).
 
@@ -511,7 +527,30 @@ SO/entornos distintos como si fueran el mismo benchmark.
     on/off con 0 píxeles de diferencia (vistas CEF Views opacas) → opt-in apagado, sin
     promocionar. Capturas `despues-inicio-widgets-windows.png`,
     `despues-inicio-acento-windows.png`, `despues-ajustes-apariencia-windows.png`.
-  - Siguen pendientes en vivo en Windows: DevTools, Memory Saver v3, descargas y `EngineBackend`.
+  - (En ese momento seguían pendientes en vivo: DevTools, Memory Saver v3, descargas y
+    `EngineBackend`; cerrados en la entrada siguiente.)
+
+- **Carril 0 cerrado en Windows/Victus (rama `feat/validacion-windows-gabriel-windows` sobre
+  `master` `1ce3301`, 2026-12-21)**: sin cambios de código; solo documentación y capturas.
+  - **DevTools**: F12 / Ctrl+Mayús+I / Ctrl+Mayús+J y cierre desde ventana DevTools; clic
+    derecho → `End`+`Enter` abre con `panel=elements`; 5/319 WS → 6/589 abierto → 5/389 tras
+    cerrar; `despues-devtools-windows.png`.
+  - **Memory Saver v3**: `sleep_never=localhost`, 3 pestañas 7/411/225 → 2 dormidas 5/324/209
+    (−87 WS, −16 priv, 0 CPU), `paging.bin` 262 B/2 registros, snapshot+restauración
+    (scroll 900, Ada Lovelace, hola mundo, azul, checkbox/radio, sin password/hidden),
+    indicador `◌ 2 · ~33 MB`; `despues-memory-saver-v3-windows.png`.
+  - **Descargas**: `informe final.txt` + `(1)` (20 B, `MULTIPLE_DOWNLOADS`), `_.._evil.txt`
+    (4 B) y `_CON.txt` (9 B) saneados dentro de Downloads temporal, `lento.bin` y `(1)` 320 KB
+    con progreso `↓ 6 · 40%`, tooltip y layout 125 %, clic abre `Descargas` (6 registros) y
+    `Ctrl+K → Descargas`; capturas `despues-descargas-windows.png` y
+    `despues-descargas-pagina-windows.png`.
+  - **EngineBackend**: navegación por barra, reload F5, historial Alt+←/→, zoom dpr
+    1,25→1,369→1,25, find 1/1+Esc, `execute_script` (snapshot MSv3), popup → `NewTabRequested`;
+    sin procesos extra.
+  - **Juegos #10 (smoke Windows)**: `jupiter.invalid/palette?action=games` abre la página
+    `Juegos` con pestañas 2048/Serpiente y canvas renderizado, sin red ni procesos extra.
+  - **Conclusión**: #8–#18 validados en Windows/MSVC; próximos bloques quedan en Linux/experimentos
+    (Servo S2b, WebView2, ciclo de vida/inyecciones de `EngineBackend`, producto restante).
 
 ### Pendiente inmediato al retomar
 
@@ -523,9 +562,9 @@ SO/entornos distintos como si fueran el mismo benchmark.
   generador `data:` URLs) y `shields`.
 - **Siguiente slice `EngineBackend`**: ciclo de vida de pestaña y
   DevTools/descargas/inyecciones (ver carril 1).
-- **Windows/Victus**: ✅ build/tests #8–#18 (workspace `jupiter-core`), inicio con
-  widgets/audio/Mica/fondos/acentos y atajos básicos validados (2026-12-21); faltan en vivo
-  DevTools, Memory Saver v3, descargas, `EngineBackend` y luego PoC WebView2.
+- **Windows/Victus**: ✅ carril 0 completo (2026-12-21): build/tests #8–#18, workspace
+  `jupiter-core`, inicio con widgets/audio/Mica/fondos/acentos/atajos, DevTools, Memory Saver
+  v3, descargas y smoke de `EngineBackend`; siguiente allí: PoC WebView2 cuando se aborde.
 - Mantener este documento/`docs/ESTADO.md` actualizados al cerrar cada bloque.
 
 ## 8. Checklist de recuperación de contexto
