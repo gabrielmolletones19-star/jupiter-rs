@@ -4,7 +4,7 @@
 > **Si retomas en una sesión nueva, lee primero este archivo, `docs/ESTADO.md` y
 > `docs/PLAN-RAMAS.md`**, y después `README.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`,
 > `CONTRIBUTING.md`, `git status`, `git branch -a` y `git worktree list`.
-> Última actualización: **2026-12-21** (DevTools e inspección en `EngineBackend`, PR #30 abierto `38a0a0a`; antes Paleta en `jupiter-core`, PR #28).
+> Última actualización: **2026-12-21** (DevTools e inspección en `EngineBackend`, PR #30 mergeado `c9032bf`; antes Paleta en `jupiter-core`, PR #28).
 
 ## 1. Cómo retomar en 60 segundos
 
@@ -82,7 +82,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
   y clasificación pura de consola; migrados navegación, recarga, atrás/adelante, foco, zoom,
   búsqueda, snapshot de Memory Saver y callbacks de título/URL/carga/favicon/consola/find/popup
   sin cambiar comportamiento; **77 tests** (4 nuevos) y smoke tests en Xvfb. **DevTools e
-  inspección** añadidos en PR #30 (abierto, `38a0a0a`): `show_dev_tools`/`toggle_dev_tools`
+  inspección** añadidos en PR #30 (mergeado, `c9032bf`): `show_dev_tools`/`toggle_dev_tools`
   en el trait, `tab_id_for_browser` y call sites de `browser.rs`/`client.rs` migrados; **84
   tests OK** (44 bin + 40 core), release sin warnings. Quedan ciclo de
   vida de vista/pestaña, inyección/descargas/permisos, ventana/sesión y backends
@@ -127,7 +127,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 
 | Rama | Estado | Contenido |
 |---|---|---|
-| `master` | estable, `61a208e` | CEF completo + #8–#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta); 84 tests |
+| `master` | estable, `c9032bf` | CEF completo + #8–#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta) + DevTools/inspección en `EngineBackend`; 84 tests |
 | `feat/engine-backend-gabriel-linux` | ✅ PR #15 mergeado | `src/engine.rs` (`EngineBackend` + `CefBackend`), 2 tests nuevos + smoke Xvfb |
 | `feat/engine-events-gabriel-linux` | ✅ PR #16 mergeado | `EngineEvent`/`EngineEventSink`/`CoreEventSink`, callbacks de `client.rs` migrados; 77 tests |
 | `feat/core-compartido-gabriel-linux` | ✅ PR #17 mergeado | `crates/jupiter-core` (`config`, `page_state`), workspace; 77 tests (66+11) |
@@ -137,7 +137,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | `feat/core-shields-gabriel-windows` | ✅ PR #24 mergeado | `jupiter-core`: `shields` + `resources/filters.txt`; reexport `crate::shields`; `adblock`/`base64`/`ureq` en core; 82 tests (49+33) |
 | `feat/core-games-gabriel-windows` | ✅ PR #26 mergeado | `jupiter-core`: `games` (2048/Serpiente) extraído; `render_page`/`page_url` con `Config` + `brand_tag`; fachada `src/games.rs`; 83 tests (47+36) |
 | `feat/core-palette-gabriel-windows` | ✅ PR #28 mergeado (2026-12-21) | `jupiter-core`: `palette` (Ctrl+K) extraído (`d6e7e73`); `render_page`/`page_url` con `Config` y pestañas; fachada `src/palette.rs`; 84 tests (44+40) |
-| `feat/engine-devtools-gabriel-windows` | 🟡 PR #30 abierto (2026-12-21, sin merge) | `EngineBackend`: `show_dev_tools`/`toggle_dev_tools` (`38a0a0a`), `tab_id_for_browser`, `browser.rs`/`client.rs` migrados; 84 tests (44+40) |
+| `feat/engine-devtools-gabriel-windows` | ✅ PR #30 mergeado (2026-12-21) | `EngineBackend`: `show_dev_tools`/`toggle_dev_tools` (`38a0a0a`), `tab_id_for_browser`, `browser.rs`/`client.rs` migrados; 84 tests (44+40) |
 | `experiments/webview2-windows` | ✅ PoC medida (sin merge ni promoción) | `c8e0f45` en origin: `jupiter-webview2-poc` 409 KB, Edge WebView2 159, `webview2-com 0.39.1` + `windows 0.62.2`; 7 procs/327 MiB WS/159 priv vs CEF 5/307/198; 4K60 AV1 8/1103/844/0,42 núcleo vs CEF 7/1289/1147/0,24; H.264/AAC + AV1/VP9 HW; arranque 608 vs 1663 ms; no cumple puerta |
 | `experiments/cef-flags-gabriel-linux` | ✅ medición (sin merge) | `9cc7431` en origin: benchmark flags CEF (A/B/C vs baseline, 3 reps); ninguno promocionado, `src/app.rs` intacto |
 | `experiments/egui-shell` | archivada/descartada | spike egui + CEF OSR descartado |
@@ -196,7 +196,7 @@ descargas, Memory Saver/páginas internas) entre CEF, WebView2 y Servo sin reesc
 y aislar APIs de motor que cambian.
 
 **Estado: slices integrados en `master` (PR #15 `b0a6801` + PR #16 `54a274a`) y DevTools/
-inspección en PR #30 abierto (`38a0a0a`, sin merge)**:
+inspección en PR #30 mergeado (`c9032bf`)**:
 - `src/engine.rs` contiene `trait EngineBackend` sin tipos CEF (ids `u32` + datos Rust),
   `CefBackend`, backend global `backend()` y `next_zoom_level()` puro.
 - Operaciones del trait: `navigate`, `reload`, `go_back`, `go_forward`, `stop`, `focus`,
@@ -214,7 +214,7 @@ inspección en PR #30 abierto (`38a0a0a`, sin merge)**:
   `client.rs` traduce callbacks CEF a eventos y ya no llama directo a la lógica de
   `browser.rs` en título/URL/carga/favicon/consola/find/popup. `CosmeticProbe` suelta el
   Mutex antes de calcular CSS/ejecutar JS.
-- **DevTools e inspección (PR #30 abierto, `38a0a0a`)**: `show_dev_tools(tab_id,
+- **DevTools e inspección (PR #30 mergeado, `c9032bf`, `38a0a0a`)**: `show_dev_tools(tab_id,
   Option<(i32, i32)>)` y `toggle_dev_tools(tab_id)` en el trait; `CefBackend` resuelve
   `browser_for(tab_id)` y suelta el Mutex antes de tocar CEF, con helper `open_dev_tools`
   (`BrowserSettings`/`DevToolsClient`/`Point`); `tab_id_for_browser(&Browser)` en `browser.rs`
@@ -626,7 +626,7 @@ SO/entornos distintos como si fueran el mismo benchmark.
     `TITLE`, `ACTION_PREFIX`, `Action`, `TabItem`, `parse_action`, HTML/CSS/JS y los 3 tests
     existentes, más 1 test puro de tema/cabecera. **84 tests OK** (44 bin + 40 core; antes 83
     = 47+36), release sin warnings.
-  - **DevTools e inspección en `EngineBackend` (PR #30 abierto, `38a0a0a`, 2026-12-21)**:
+  - **DevTools e inspección en `EngineBackend` (PR #30 mergeado, `c9032bf`, `38a0a0a`, 2026-12-21)**:
     `src/engine.rs` añade al trait neutral `show_dev_tools(tab_id, Option<(i32, i32)>)` y
     `toggle_dev_tools(tab_id)`; `CefBackend` resuelve `browser_for(tab_id)` (Mutex suelto antes
     de CEF) y factoriza `open_dev_tools` con `BrowserSettings`/`DevToolsClient`/`Point`;
@@ -657,7 +657,7 @@ SO/entornos distintos como si fueran el mismo benchmark.
   **84 tests** (44 bin + 40 core). Próximo candidato a extraer si Servo/WebView2 lo piden:
   `memory`; `shields_page` sigue en el binario mientras dependa de la UI/estado CEF.
 - **Siguiente slice `EngineBackend`**: ciclo de vida de vista/pestaña,
-  inyección/descargas/permisos y ventana/sesión (DevTools/inspección ya en PR #30 abierto; ver
+  inyección/descargas/permisos y ventana/sesión (DevTools/inspección ya en PR #30; ver
   carril 1).
 - **Windows/Victus**: ✅ carril 0 completo (2026-12-21) y ✅ PoC WebView2 medida en
   `experiments/webview2-windows` (`c8e0f45`, sin merge, no promovida por RAM/procesos/CPU 4K);

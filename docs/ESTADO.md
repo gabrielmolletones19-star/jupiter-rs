@@ -65,7 +65,7 @@
   pendientes, ramas/worktrees, protocolo de medición y recuperación de contexto) y
   [`docs/PLAN-RAMAS.md`](PLAN-RAMAS.md) (reglas, main CEF + WebView2 Windows + laboratorio
   `experiments/servo-shell`).
-- **DevTools e inspección en `EngineBackend` (2026-12-21, PR #30 abierto, `38a0a0a`)**: el
+- **DevTools e inspección en `EngineBackend` (2026-12-21, PR #30 mergeado, `c9032bf`, `38a0a0a`)**: el
   trait neutral suma `show_dev_tools(tab_id, inspect: Option<(i32, i32)>)` y
   `toggle_dev_tools(tab_id)`; `CefBackend` resuelve el `Browser` con `browser_for(tab_id)`
   (soltando el Mutex antes de tocar CEF) y factoriza `open_dev_tools` con
@@ -197,8 +197,8 @@
     `jupiter-core`, 83 tests = 47 bin + 36 core).
   - `feat/core-palette-gabriel-windows`: ✅ PR #28 mergeado (`61a208e`, 2026-12-21; Paleta en
     `jupiter-core`, 84 tests = 44 bin + 40 core).
-  - `feat/engine-devtools-gabriel-windows`: 🟡 PR #30 abierto (`38a0a0a`, 2026-12-21; DevTools/
-    inspección en `EngineBackend`, 84 tests = 44 bin + 40 core; sin merge).
+  - `feat/engine-devtools-gabriel-windows`: ✅ PR #30 mergeado (`c9032bf`, 2026-12-21; DevTools/
+    inspección en `EngineBackend`, 84 tests = 44 bin + 40 core).
   - `feat/core-compartido-gabriel-linux`: ✅ PR #17 (`9da5f15`).
   - `feat/engine-backend-gabriel-linux`: ✅ PR #15 (`b0a6801`; 75 tests).
   - `feat/engine-events-gabriel-linux`: ✅ PR #16 (`54a274a`; 77 tests).
