@@ -767,3 +767,12 @@ PR #24 (`94e59cf`): `shields.rs` y `filters.txt` pasan íntegros a `crates/jupit
 medición nueva de RAM/CPU/PSS. Validación Windows/Victus: `scripts\build.cmd test --release`
 **82 tests OK** (49 bin + 33 `jupiter-core`, los 4 de Escudos movidos al core),
 `build --release --locked` sin warnings.
+
+## Núcleo compartido — Juegos (2026-12-21, sin cambio de rendimiento)
+
+PR #26 (`f10a937`): `games.rs` (2048 y Serpiente) pasa a `crates/jupiter-core/src/games.rs` con
+`render_page(&Config, brand_tag)`/`page_url(&Config, brand_tag)` y fachada CEF en
+`src/games.rs`; `TITLE`, HTML/CSS/JS y el formato de la URL `data:` no cambian, así que no hay
+medición nueva de RAM/CPU/PSS. Validación Windows/Victus: `scripts\build.cmd test --release`
+**83 tests OK** (47 bin + 36 `jupiter-core`, los 2 de Juegos movidos al core + 1 puro de
+tema/marca), `build --release --locked` sin warnings.
