@@ -1124,3 +1124,18 @@ CPU en el mismo orden. Salvedad: el contenido exacto servido por las webs varía
 repeticiones y coincide con el comportamiento esperado de `SegmentHeap` al devolver memoria
 tras picos de imágenes/JSON. No se midió regresión en reposo (el manifest no añade procesos ni
 trabajo en segundo plano).
+
+## Logo visible en ventana y barra (Windows/Victus, 2026-12-21, sin cambio de rendimiento)
+
+PR #59 (`feat/logo-visible-gabriel-windows`, código `2791349`): el logo 3D de Júpiter se pinta
+dentro de la app además de en el exe. `scripts/make-icon.ps1` escribe `assets/icon-32.rgba` y
+`assets/icon-64.rgba`; `icons.rs` los incrusta y añade `premultiply_rgba` puro (test
+`logo_bitmap_has_rgba_and_transparent_corners`; sustituye al orbe 2D procedural);
+`native_ui.rs` usa el logo en el botón de nueva pestaña (32×32) y en
+`Window::set_window_icon` (32/64 px); `win_chrome.rs` llama a `WM_SETICON` con
+`ExtractIconExW` sobre el propio exe para titlebar/alt-tab/taskbar (CEF Views ponía el icono
+azul genérico). Validación: `scripts\build.cmd test --release --locked` **94 tests OK** (11 bin
++ 83 `jupiter-core`), `build --release --locked` sin warnings, `git diff --check` limpio;
+captura real en Windows/Victus (`docs/capturas/despues-logo-visible-windows.png`) confirmando
+el logo en la barra de título, el botón de nueva pestaña y la barra de tareas. Sin cambios en
+procesos, RAM ni CPU (solo bitmaps pequeños embebidos).
