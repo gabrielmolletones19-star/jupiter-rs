@@ -81,10 +81,11 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   `src/shields_page.rs`, `src/palette.rs`, `src/games.rs`, `src/downloads.rs`, `src/newtab.rs`):
   HTML autocontenido con el rediseño oscuro tipo OpenCode/ytm-rs, tarjetas redondeadas, pills,
   badges, búsqueda instantánea y estados vacíos cuidados. El tema, el historial, los marcadores,
-  los juegos, la paleta, las descargas, Ajustes, el inicio con widgets y el generador `data:` viven en
-  `crates/jupiter-core/src/{page_theme,history,bookmarks,settings,games,palette,downloads,newtab,html}.rs`
+  los juegos, la paleta, las descargas, Ajustes, el inicio con widgets, la página de Escudos y el
+  generador `data:` viven en
+  `crates/jupiter-core/src/{page_theme,history,bookmarks,settings,games,palette,downloads,newtab,shields_page,html}.rs`
   (sin CEF/UI; `page_start_config`/`brand(tag)` parametrizables y render con `Config` + etiqueta
-  de motor); `src/{page_theme,history,bookmarks,settings,games,downloads,newtab}.rs` son fachadas CEF que
+  de motor); `src/{page_theme,history,bookmarks,settings,games,downloads,newtab,shields_page}.rs` son fachadas CEF que
   inyectan la configuración activa y su marca (`Rust · CEF` general y `RUST · CEF VIEWS` en el
   inicio), y `src/palette.rs` inyecta la configuración y las pestañas del estado CEF
   conservando su cabecera propia `Paleta · Ctrl+K`. El tema inyecta los tokens de **acento y
@@ -127,7 +128,8 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   allowlist persistente (`shields_allowlist`),
   contador real global y por dominio desglosado por tipo (scripts, imágenes, XHR, subframes,
   estilos, media, fuentes, otros). El botón **Escudos · N** de la barra abre la página interna
-  del sitio actual (`src/shields_page.rs`) con estado, stats, botón para eximir/activar el
+  del sitio actual (`crates/jupiter-core/src/shields_page.rs`, fachada CEF en `src/shields_page.rs`)
+  con estado, stats, botón para eximir/activar el
   dominio, gestión de la allowlist, interruptores de **filtros cosméticos**, **scriptlets** y
   **avisos de cookies**, y reinicio de contadores. Corregido además el origen de la petición en
   `ResourceRequestHandler` usando `first_party_for_cookies`/`referrer` para que el bloqueo y las
@@ -393,7 +395,7 @@ jupiter-rs/
 │  ├─ settings.rs          fachada CEF de Ajustes Ctrl+, (`crates/jupiter-core`: render, opciones y `apply_query_to`)
 │  ├─ history.rs           fachada CEF del historial (`crates/jupiter-core`: disco y página Ctrl+H)
 │  ├─ bookmarks.rs         fachada CEF de marcadores (`crates/jupiter-core`: disco y página Ctrl+Mayús+O)
-│  ├─ shields_page.rs      página interna de Escudos (sitio actual, stats, filtros, allowlist)
+│  ├─ shields_page.rs      fachada CEF de la página de Escudos (`crates/jupiter-core`: render, `parse_action` y `apply_action_to`)
 │  ├─ youtube.rs           script de bloqueo de anuncios de YouTube
 │  └─ state.rs             AppState, handles de la UI nativa, normalización de URLs y `data:`
 ├─ crates/jupiter-core/src/
@@ -408,6 +410,7 @@ jupiter-rs/
 │  ├─ history.rs          historial en disco y página interna Ctrl+H
 │  ├─ bookmarks.rs        marcadores en disco y página interna Ctrl+Mayús+O
 │  ├─ shields.rs         motor adblock-rust, allowlist, stats, cosméticos, scriptlets y cookies
+│  ├─ shields_page.rs    página interna de Escudos (sitio actual, stats, filtros, allowlist) con render, `parse_action` y `apply_action_to` puros y marca parametrizable
 │  ├─ games.rs           juegos offline (2048 y Serpiente) en página interna
 │  ├─ downloads.rs       descargas nativas (carpeta Descargas, nombre único, página `Descargas` y estado/indicador)
 │  └─ html.rs             generador de URLs `data:` autocontenidas
@@ -520,11 +523,11 @@ jupiter-rs/
   1 proceso; multiproceso 261,02 MiB/4 procs), build limpio normal 25:13 / `MOZJS_FROM_SOURCE=1`
   clang-19 46:42, y **S2a**: `jupiter-core` compartido + `jupiter://newtab`/`settings`
   (config persistida) + sesión/`--restore-session` (27/27 checks, newtab 241,02 MiB PSS).
-  Siguiente hito: **S2b** (tema, historial, marcadores, autocompletado, Escudos, juegos, paleta,
-  Memoria, Descargas, Nueva pestaña, Ajustes y `page_state` ya están extraídos en `jupiter-core`
-  —PR #22/#24/#26/#28, #32, #34, #36, #38 y #40—, pendientes de reutilizar en Servo;
-  faltan además chrome persistente/popups y animación/timers); hitos S0–S4 y puertas en
-  [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
+  Siguiente hito: **S2b** (tema, historial, marcadores, autocompletado, Escudos y página de
+  Escudos, juegos, paleta, Memoria, Descargas, Nueva pestaña, Ajustes y `page_state` ya están
+  extraídos en `jupiter-core` —PR #22/#24/#26/#28, #32, #34, #36, #38, #40 y #42—, pendientes
+  de reutilizar en Servo; faltan además chrome persistente/popups y animación/timers); hitos
+  S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
 - **Completar funciones de usuario**: clima opcional con permiso en el inicio, perfil persistente,
   actualizador e instaladores y Doom offline. Ya integrados: inicio con widgets (reloj, Pomodoro,
   sonidos, accesos, fondos), acentos/fondos/Mica, DevTools/inspección, juegos offline
@@ -553,6 +556,13 @@ jupiter-rs/
   dependencias nuevas; retirados `Bookmark`/`HistoryEntry` sin uso de las fachadas CEF
   `src/bookmarks.rs`/`src/history.rs`; **87 tests** (25 bin + 62 core), build release sin
   warnings; pendiente de merge.
+  PR #42 (abierto, rama `feat/core-shields-page-gabriel-windows`, código `a22eb35`,
+  2026-12-21): `shields_page.rs` movido a `crates/jupiter-core/src/shields_page.rs`
+  (`pub mod shields_page;`, después de `shields`) con `parse_action`, `render_page`, `page_url`
+  y `apply_action_to` puros y marca parametrizable; fachada CEF en `src/shields_page.rs`;
+  3 tests movidos + 1 puro de marca/`parse_action`; retirados `page_start_config`/`brand` sin
+  uso de `src/page_theme.rs` y `html_data_url` sin uso de `src/state.rs`; **88 tests**
+  (22 bin + 66 core), build release sin warnings; pendiente de merge.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

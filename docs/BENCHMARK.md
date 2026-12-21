@@ -881,3 +881,26 @@ tests; se retiran los reexports `Bookmark`/`HistoryEntry` sin uso de `src/bookma
 de RAM/CPU/PSS. Validación Windows/MSVC: `scripts\build.cmd test --release --locked`
 **87 tests OK** (25 bin + 62 `jupiter-core`; antes 87 = 30 bin + 57 core), `build --release
 --locked` sin warnings y `git diff --check` limpio.
+
+## Núcleo compartido — Página de Escudos (2026-12-21, sin cambio de rendimiento)
+
+PR #42 (abierto, rama `feat/core-shields-page-gabriel-windows`, código `a22eb35`, 2026-12-21;
+pendiente de merge): `shields_page.rs` (página interna de Escudos: sitio actual, stats, filtros
+de página, allowlist y reset de contadores) pasa de `src/shields_page.rs` a
+`crates/jupiter-core/src/shields_page.rs` (`pub mod shields_page;`, después de `shields`), sin
+CEF ni estado global; usa `config::{self, Config}`, `shields::BlockStats` y `html::data_url`.
+`parse_action(url)` reconoce `https://jupiter.invalid/shields?...` y normaliza el sitio;
+`render_page(site_norm, cfg, total, site_stats, allowlist, engine_kind, site_allowed, brand_tag)`
+y `page_url(...)` usan `page_theme::page_start_config("Escudos", PAGE_CSS, cfg)` y
+`page_theme::brand(brand_tag)` (HTML/CSS/JS byte a byte igual con `"Rust · CEF"`);
+`apply_action_to` conserva su comportamiento exacto. `src/shields_page.rs` queda como fachada
+CEF fina: `page_url(site)` copia config/Shields bajo `state()`, suelta el Mutex antes de
+renderizar y usa `BRAND_TAG` + `jupiter_core::html::data_url`; `handle_action(url)` aplica
+`apply_action_to` sobre `STATE`/`shields`, guarda `config.txt` si cambia, resetea stats si toca
+y llama a `native_ui::refresh_all()` tras soltar el lock; `browser.rs`/`client.rs`/`native_ui.rs`
+no cambian. Se retiran `page_start_config`/`brand` sin uso de `src/page_theme.rs` y
+`html_data_url` sin uso de `src/state.rs`. Sin dependencias nuevas ni cambios de comportamiento:
+no hay medición nueva de RAM/CPU/PSS. Validación Windows/MSVC: `scripts\build.cmd test
+--release --locked` **88 tests OK** (22 bin + 66 `jupiter-core`; los 3 tests de Escudos movidos
+al core más 1 puro de marca/`parse_action`; antes 87 = 25 bin + 62 core), `build --release
+--locked` sin warnings y `git diff --check` limpio.
