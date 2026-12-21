@@ -16,10 +16,6 @@ path = "src/main.rs"
 [dependencies]
 base64 = "0.23"
 cef = { version = "158.1.1", default-features = false }
-adblock = { version = "0.13", default-features = false, features = [
-    "embedded-domain-resolver",
-    "full-regex-handling",
-] }
 ureq = { version = "3", default-features = false, features = ["rustls", "gzip"] }
 image = { version = "0.25", default-features = false, features = ["ico", "png", "jpeg", "gif", "webp"] }
 jupiter-core = { path = "crates/jupiter-core" }

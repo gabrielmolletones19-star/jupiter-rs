@@ -27,14 +27,13 @@ mod newtab;
 mod page_theme;
 mod palette;
 mod settings;
-mod shields;
 mod shields_page;
 mod shortcuts;
 mod state;
 mod win_chrome;
 mod youtube;
 
-pub use jupiter_core::{config, page_state};
+pub use jupiter_core::{config, page_state, shields};
 
 use cef::*;
 
