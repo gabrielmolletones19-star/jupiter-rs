@@ -63,9 +63,21 @@ fn main() -> Result<(), &'static str> {
         .and_then(|v| v.trim().parse::<i32>().ok())
         .filter(|p| *p > 0)
         .unwrap_or(0);
+    // Perfil CEF aislado dentro de la carpeta de datos de Jupiter (o `<exe>/data` en modo
+    // portable con `portable.txt`): separa cookies/caché/almacenamiento del usuario del
+    // `CEF\User Data` global y persiste cookies de sesión entre reinicios.
+    let data_dir = config::data_dir();
+    let cef_dir = data_dir.join("cef");
+    let cache_dir = cef_dir.join("cache");
+    let _ = std::fs::create_dir_all(&cache_dir);
+    let cache_path = cache_dir.to_string_lossy().into_owned();
+    let root_cache_path = cef_dir.to_string_lossy().into_owned();
     let settings = Settings {
         no_sandbox: 1,
         remote_debugging_port: debug_port,
+        cache_path: CefString::from(cache_path.as_str()),
+        root_cache_path: CefString::from(root_cache_path.as_str()),
+        persist_session_cookies: 1,
         ..Default::default()
     };
 
