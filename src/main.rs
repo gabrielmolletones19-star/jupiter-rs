@@ -26,6 +26,7 @@ mod newtab;
 mod page_theme;
 mod palette;
 mod passwords;
+mod profiles;
 mod settings;
 mod shields_page;
 mod shortcuts;

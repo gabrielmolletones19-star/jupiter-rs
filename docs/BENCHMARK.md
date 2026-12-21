@@ -1384,6 +1384,40 @@ interna más si se abre).
   archivo original en disco (la página avisa de borrarlo); no hay autollenado en webs ni perfiles
   todavía; la automatización de selección de archivo en el diálogo moderno de Windows no se pudo
   hacer por mensajes al HWND (la lógica CSV está cubierta por tests puros).
+
+## Perfiles múltiples (Windows/Victus, 2026-12-21)
+
+PR #73 (`feat/perfiles-multiples-gabriel-windows`): `profiles.rs` + fachada CEF, página
+`Perfiles`, `profiles.txt` en la carpeta base, cambio de perfil con relanzamiento. Sin procesos
+extra en reposo (una página interna más si se abre); cada perfil abierto suma su propio árbol CEF.
+
+- `scripts\build.cmd test --release --locked`: **121 tests OK** (13 bin + 108 `jupiter-core`; +6),
+  `build --release --locked` sin warnings y `git diff --check` limpio.
+- Tests nuevos: parseo/formato de `profiles.txt` y valores por defecto; `slugify`/`valid_id`/CRUD
+  de perfiles y restricciones (no Principal, no activo, nombres duplicados); `apply_query`;
+  `profile_dir`/`data_dir_for` seguros; render con escapado y botones; `html::percent_decode`/
+  `parse_query`.
+- Smoke CDP real con perfil temporal (`profiles-localappdata`, `LOCALAPPDATA` aislado):
+  - inicial: 1 perfil (Principal activo, sin Usar ni Eliminar);
+  - crear «Trabajo» → `profiles.txt` con `active=default` y `trabajo\tTrabajo`, aviso y botones
+    Usar/Renombrar/Eliminar;
+  - `?switch=trabajo` → se guarda `active=trabajo`, se lanza un proceso nuevo y se cierra la
+    ventana anterior (pid distinto): aparece `JupiterRust\profiles\trabajo\` con `config.txt`,
+    `session.txt`, `lists-v2.txt` y `cef\` propios; la carpeta base conserva los suyos;
+  - relanzando con CDP sobre el perfil activo: la página muestra «Trabajo» activo y «Principal»
+    sin Eliminar; `?switch=default` vuelve a Principal con otro proceso y `profiles/trabajo`
+    conserva sus datos; renombrar a «Trabajo 2026» mantiene el id `trabajo`; eliminar borra
+    `profiles/trabajo` y deja `profiles.txt` con solo Principal;
+  - nota: el proceso relanzado hereda `JUPITER_CDP_PORT` y puede no reabrir CDP si el puerto aún
+    estaba ocupado por el proceso saliente; no afecta al uso normal.
+- `scripts/shot-window.ps1` mejora: elige la ventana visible más grande del proceso con
+  `EnumWindows` (el `MainWindowHandle` de .NET devolvía a veces una ventana auxiliar de 199×34).
+- Captura `docs/capturas/despues-perfiles-windows.png`.
+  `https://jupiter.invalid/passwords?...` (no sale a la red y la URL se intercepta antes de
+  navegar, pero queda como limitación de las páginas `data:` sin IPC); el importado CSV deja el
+  archivo original en disco (la página avisa de borrarlo); no hay autollenado en webs ni perfiles
+  todavía; la automatización de selección de archivo en el diálogo moderno de Windows no se pudo
+  hacer por mensajes al HWND (la lógica CSV está cubierta por tests puros).
   (PrintWindow sin robar foco). Nota de medición: `PrintWindow` desde PowerShell DPI-unaware
   recorta la ventana al 125 %; el script fija PerMonitorV2 antes de leer el rect (el manifest
   del exe ya declara `PerMonitorV2`, `SegmentHeap` y la ventana física real es 1600×1075 px al

@@ -34,6 +34,8 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   (`cache_path`/`root_cache_path`, `persist_session_cookies=1`), separado del `CEF\User Data`
   global; si hay un `portable.txt` junto al ejecutable, todos los datos (config, sesión,
   paginación, historial, marcadores, Escudos y perfil CEF) van a `<carpeta del exe>\data`.
+  Con **perfiles** (`profiles.txt`), la carpeta de datos pasa a ser la del perfil activo:
+  `Principal` usa la carpeta base y los demás `<base>/profiles/<id>` (ver el apartado de perfiles).
 - **Instancia única y URLs por línea de comandos** (`src/single_instance.rs`): si ya hay un
   Jupiter abierto con el mismo perfil, un segundo `jupiter-rs [url...]` le pasa las URLs por
   named pipe (Windows), las abre en pestañas nuevas y trae la ventana al frente; el segundo
@@ -85,8 +87,8 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   **Apariencia** (acento de la interfaz entre violeta, azul, esmeralda, ámbar y rosa; fondo de
   páginas internas aurora, negro OLED, océano o atardecer; y Mica experimental en Windows 11),
   Escudos, **Clima opcional** (activar el widget del inicio y guardar la ciudad; usa
-  Open-Meteo solo si está activado), restablecer valores y un enlace **Actualizaciones** en el
-  pie. Los enlaces internos (`https://jupiter.invalid/set?...`) se
+  Open-Meteo solo si está activado), restablecer valores y enlaces **Contraseñas**, **Perfiles** y
+  **Actualizaciones** en el pie. Los enlaces internos (`https://jupiter.invalid/set?...`) se
   interceptan en Rust, guardan `config.txt` y recargan la página al instante. El render es puro
   en el núcleo (`render_page(&Config, brand_tag)`/`page_url(&Config, brand_tag)`); la fachada CEF
   inyecta la configuración activa y la marca `Rust · CEF`, y `handle_action` aplica `apply_query_to`
@@ -175,10 +177,22 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   sin duplicados por sitio+usuario y tope 2000 entradas; el CSV se elige con el diálogo nativo
   de CEF. La página no usa la red. Pendiente: autollenado/guardar al iniciar sesión en webs
   (requiere inyección/IPC por dominio) y perfiles múltiples.
+- **Perfiles múltiples** (`crates/jupiter-core/src/profiles.rs`, fachada CEF `src/profiles.rs`):
+  página interna (**Ctrl+K → Perfiles** o enlace en el pie de Ajustes) para crear, renombrar,
+  eliminar y cambiar de perfil. `profiles.txt` (en la carpeta de datos base) guarda el activo y
+  la lista; el perfil **Principal** (`default`) sigue usando la carpeta base tal cual
+  (compatibilidad con los datos existentes) y el resto vive en `<base>/profiles/<id>`, cada uno
+  con su propio `config.txt`, sesión, historial, marcadores, contraseñas y perfil CEF (cookies y
+  caché). `config::data_dir()` resuelve la carpeta del perfil activo al arrancar. Crear usa un
+  id seguro derivado del nombre (`slugify`, sin rutas); renombrar no cambia la carpeta; eliminar
+  no permite el Principal ni el activo y borra la carpeta del perfil. **Usar** guarda `active`,
+  relanza Jupiter con el nuevo perfil y cierra la ventana actual (si ese perfil ya estaba abierto,
+  la nueva instancia le reenvía la apertura y trae su ventana al frente). Como la instancia única
+  va por `data_dir`, dos perfiles distintos pueden convivir abiertos.
 - **Paleta de comandos (`Ctrl+K`)** (`crates/jupiter-core/src/palette.rs`, fachada CEF en `src/palette.rs`): página interna HTML autocontenida con
   pestañas abiertas (incluidas las dormidas, que despiertan al elegirlas), acciones (nueva
   pestaña, historial, marcadores, Escudos, ajustes, **Juegos**, **Descargas**, **Actualizaciones**,
-  **Contraseñas**, alternar barra de marcadores, cerrar),
+  **Contraseñas**, **Perfiles**, alternar barra de marcadores, cerrar),
   marcadores e historial reciente. Filtro instantáneo sin acentos, navegación con ↑/↓, Enter y
   Escape, y fila dinámica «Abrir URL» / «Buscar en el buscador configurado» (normaliza con
   `state::normalize_input`). Las acciones (`https://jupiter.invalid/palette?...`) se interceptan
@@ -656,15 +670,15 @@ en cuanto se publique la primera release con los assets del paquete aparecerá s
   integrados: perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,
   fondos, clima opcional con Open-Meteo), acentos/fondos/Mica, DevTools/inspección, juegos offline
   2048/Serpiente, descargas nativas, página **Actualizaciones** (consulta GitHub Releases y enlaza
-  los paquetes), **importar marcadores HTML**, **bóveda local de contraseñas cifrada + importar CSV**
-  y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **115 tests de `master`** (13 bin + 102 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  los paquetes), **importar marcadores HTML**, **bóveda local de contraseñas cifrada + importar CSV**,
+  **perfiles múltiples** y Memory Saver v3. En Windows/Victus ya compilan y pasan los
+  **121 tests de `master`** (13 bin + 108 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
   vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend`, PR #56 caché de
-  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML y PR #72 bóveda local de contraseñas mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
+  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML, PR #72 bóveda local de contraseñas y PR #73 perfiles múltiples mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -882,6 +896,23 @@ en cuanto se publique la primera release con los assets del paquete aparecerá s
   incorrecta → error, desbloquear y persistencia tras reiniciar; `vault.bin` de 125 B sin texto
   plano (`JUPV1`); diálogo CSV abierto/cerrado con `WM_CLOSE`; captura
   `docs/capturas/despues-contrasenas-windows.png`.
+  PR #73 (rama `feat/perfiles-multiples-gabriel-windows`, 2026-12-21): **perfiles múltiples**
+  (`crates/jupiter-core/src/profiles.rs` + fachada `src/profiles.rs`): `profiles.txt` en la carpeta
+  base (`active=<id>` + `id<TAB>nombre`), `default` = Principal sobre la carpeta base y el resto en
+  `<base>/profiles/<id>`; `config::base_data_dir()` nuevo y `data_dir()` resuelve el perfil activo;
+  crear (slug seguro sin rutas, sin nombres duplicados, máximo 20), renombrar, eliminar (no
+  Principal ni activo, borra la carpeta) y cambiar (guarda `active`, lanza una instancia nueva y
+  cierra la ventana actual con `CloseWindowTask` en el hilo UI); página `Perfiles` con formularios
+  y confirmaciones JS sin datos dinámicos; `Action::Profiles` en la paleta con icono/comando
+  propios, enlace **Perfiles** en el pie de Ajustes e intercepción en `on_before_browse`;
+  `html::percent_decode`/`parse_query` compartidos con contraseñas (+test); `scripts/shot-window.ps1`
+  elige ahora la ventana visible más grande del proceso (el `MainWindowHandle` de .NET a veces
+  apunta a una ventana auxiliar). **121 tests** (13 bin + 108 core; +6), release sin warnings,
+  `git diff --check` limpio; smoke CDP real con perfil temporal: crear «Trabajo» → `profiles.txt`,
+  cambiar → proceso nuevo con `profiles\trabajo\config.txt`, `session.txt`, `lists-v2.txt` y `cef\`
+  propios y la carpeta base intacta; volver a Principal, renombrar «Trabajo 2026» y eliminar
+  (carpeta borrada, `profiles.txt` con solo Principal); captura
+  `docs/capturas/despues-perfiles-windows.png`.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

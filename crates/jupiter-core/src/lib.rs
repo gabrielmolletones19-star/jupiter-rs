@@ -17,6 +17,7 @@ pub mod page_state;
 pub mod palette;
 pub mod page_theme;
 pub mod passwords;
+pub mod profiles;
 pub mod settings;
 pub mod shields;
 pub mod shields_page;

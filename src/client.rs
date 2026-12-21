@@ -657,6 +657,8 @@ wrap_request_handler! {
                 Some(crate::update::page_url())
             } else if let Some(next) = crate::passwords::handle_action(&url) {
                 Some(next)
+            } else if let Some(next) = crate::profiles::handle_action(&url) {
+                Some(next)
             } else {
                 crate::shields_page::handle_action(&url)
                     .map(|site| crate::shields_page::page_url(&site))

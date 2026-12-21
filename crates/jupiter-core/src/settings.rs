@@ -398,6 +398,8 @@ pub fn render_page(cfg: &Config, brand_tag: &str) -> String {
     html.push_str("<div class=\"footer\"><p class=\"hint\"><kbd>Ctrl</kbd> + <kbd>,</kbd> abre esta página desde cualquier pestaña. Los cambios se guardan en <kbd>config.txt</kbd>.</p><span class=\"foot-actions\"><a class=\"upd\" href=\"");
     html.push_str(crate::passwords::ACTION_BASE);
     html.push_str("\">Contraseñas</a><a class=\"upd\" href=\"");
+    html.push_str(crate::profiles::ACTION_BASE);
+    html.push_str("\">Perfiles</a><a class=\"upd\" href=\"");
     html.push_str(crate::update::OPEN_URL);
     html.push_str("\">Actualizaciones</a><a class=\"reset\" href=\"");
     html.push_str(ACTION_PREFIX);
@@ -484,6 +486,7 @@ mod tests {
         assert!(html.contains("reset=1"));
         assert!(html.contains("href=\"https://jupiter.invalid/update\">Actualizaciones</a>"));
         assert!(html.contains("href=\"https://jupiter.invalid/passwords\">Contraseñas</a>"));
+        assert!(html.contains("href=\"https://jupiter.invalid/profiles\">Perfiles</a>"));
         assert!(html.contains("Memory Saver"));
         assert!(html.contains("Sitios que nunca se duermen"));
         assert!(html.contains("name=\"sleep_never_add\""));
