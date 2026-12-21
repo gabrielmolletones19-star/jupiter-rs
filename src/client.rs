@@ -858,6 +858,20 @@ wrap_window_delegate! {
             ShowState::NORMAL
         }
 
+        // cef-rs devuelve 0 por defecto en estos tres callbacks: sin ellos la ventana nace
+        // sin WS_THICKFRAME/WS_MINIMIZEBOX/WS_MAXIMIZEBOX (no se redimensiona ni minimiza).
+        fn can_resize(&self, _window: Option<&mut Window>) -> i32 {
+            1
+        }
+
+        fn can_maximize(&self, _window: Option<&mut Window>) -> i32 {
+            1
+        }
+
+        fn can_minimize(&self, _window: Option<&mut Window>) -> i32 {
+            1
+        }
+
         fn can_close(&self, _window: Option<&mut Window>) -> i32 {
             // Cerrar primero todas las pestañas; si no, CEF destruye la ventana
             // pero deja procesos/browsers huérfanos y la app no termina de salir.

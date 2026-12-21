@@ -1191,3 +1191,17 @@ portable y `LOCALAPPDATA` temporal:
 Antes de este PR, una 2.ª instancia con el mismo perfil dejaba 8 procesos con 1 ventana
 (CEF singleton lock) sin abrir la URL; ahora se resuelve con el pipe. Sin procesos
 persistentes nuevos: el hilo servidor vive dentro del proceso browser y muere con él.
+
+## Ventana redimensionable y minimizable (Windows/Victus, 2026-12-21, sin cambio de rendimiento)
+
+PR #62 (`fix/ventana-redimensionable-gabriel-windows`, commit de código `0af8d90`):
+`MainWindowDelegate` implementa `can_resize`, `can_maximize` y `can_minimize` devolviendo 1.
+En cef-rs 158 esos callbacks de `ImplWindowDelegate` tienen `Default::default()` = 0, así que
+la ventana nacía con `style=0x16C80000` (`WS_CAPTION|WS_SYSMENU`, sin `WS_THICKFRAME`,
+`WS_MINIMIZEBOX` ni `WS_MAXIMIZEBOX`) y el marco solo mostraba cerrar. Validación
+Windows/Victus: `scripts\build.cmd test --release --locked` **96 tests OK** (12 bin + 84
+`jupiter-core`; sin cambio de conteo), `build --release --locked` sin warnings, `git diff
+--check` limpio; en vivo `GetWindowLong` devuelve `0x16CF0000` con los tres bits activos,
+`ShowWindow` minimizar/maximizar/restaurar funciona (`IsIconic`/`IsZoomed` true/false) y la
+barra de título muestra — □ ✕ (captura `docs/capturas/despues-ventana-botones-windows.png`).
+Fallo cef-rs #21 añadido al README. Sin impacto en procesos, RAM ni CPU.

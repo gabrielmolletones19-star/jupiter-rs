@@ -4,19 +4,19 @@
 > **Si retomas en una sesión nueva, lee primero este archivo, `docs/ESTADO.md` y
 > `docs/PLAN-RAMAS.md`**, y después `README.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`,
 > `CONTRIBUTING.md`, `git status`, `git branch -a` y `git worktree list`.
-> Última actualización: **2026-12-21** (Instancia única y URLs por línea de comandos, PR #61 en `feat/instancia-unica-urls-gabriel-windows`, `b0565a9`; antes perfil/portable PR #60 `4de0b9c`, logo visible PR #59 `2791349`, icono/SegmentHeap/GUI PR #58 `3776a31`, clima opcional PR #57 `dd3731f`, rendimiento de nueva pestaña/`data:` PR #56 `b08c29c`, cargas internas PR #55 `b931ecc`, ventana/sesión PR #54 `03b434d`, ciclo de vida de vista/pestaña PR #53 `45b622c`, barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
+> Última actualización: **2026-12-21** (Ventana redimensionable/minimizable, PR #62 en `fix/ventana-redimensionable-gabriel-windows`, `0af8d90`; antes instancia única/URLs PR #61 `b0565a9`, perfil/portable PR #60 `4de0b9c`, logo visible PR #59 `2791349`, icono/SegmentHeap/GUI PR #58 `3776a31`, clima opcional PR #57 `dd3731f`, rendimiento de nueva pestaña/`data:` PR #56 `b08c29c`, cargas internas PR #55 `b931ecc`, ventana/sesión PR #54 `03b434d`, ciclo de vida de vista/pestaña PR #53 `45b622c`, barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
 
 ## 1. Cómo retomar en 60 segundos
 
 - Repo principal: `/home/gabriel/Descargas/mi-navegador/jupiter-rs`.
-- `master` = PR #61 (instancia única y URLs por línea de comandos, código `b0565a9`) sobre
-  PR #60 (perfil aislado y modo portable), PR #59 (logo visible), PR #58 (icono, manifest
-  SegmentHeap y modo GUI Windows), PR #57 (clima opcional), PR #56 (caché y `data_url` rápida),
-  PR #55 (cargas internas), PR #54 (ventana/sesión), PR #53 (ciclo de vida de vista/pestaña),
-  PR #52 (barra nativa más ostentosa) y `15b951c` (PR #50, YouTube y atajos puros); incluye
-  PRs #8–#18, #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42, #44, #46, #48, #50, #52,
-  #53, #54, #55, #56, #57, #58, #59, #60 y #61; limpio y subido. **96 tests OK** (12 bin + 84
-  core), release sin warnings en Windows/MSVC.
+- `master` = PR #62 (ventana redimensionable/minimizable, código `0af8d90`) sobre PR #61
+  (instancia única y URLs), PR #60 (perfil aislado y modo portable), PR #59 (logo visible),
+  PR #58 (icono, manifest SegmentHeap y modo GUI Windows), PR #57 (clima opcional), PR #56
+  (caché y `data_url` rápida), PR #55 (cargas internas), PR #54 (ventana/sesión), PR #53
+  (ciclo de vida de vista/pestaña), PR #52 (barra nativa más ostentosa) y `15b951c` (PR #50,
+  YouTube y atajos puros); incluye PRs #8–#18, #22, #24, #26, #28, #30, #32, #34, #36, #38,
+  #40, #42, #44, #46, #48, #50, #52, #53, #54, #55, #56, #57, #58, #59, #60, #61 y #62; limpio
+  y subido. **96 tests OK** (12 bin + 84 core), release sin warnings en Windows/MSVC.
 - **No tocar** `mi-navegador/`, `Documentos/jupiter`, ventanas reales del escritorio ni
   OpenCode. Pruebas de UI solo en Xvfb aislado (`xdotool`/CDP) o contra Jupiter.
 - Toolchain:
@@ -132,7 +132,8 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 
 | Rama | Estado | Contenido |
 |---|---|---|
-| `master` | estable, PR #61 | CEF completo + #8-#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas/Nueva pestaña/Ajustes/Autocompletado/Página de Escudos/Favicons/YouTube/atajos puros) + `EngineBackend` (DevTools/inspección, inyección de Escudos, snapshot, descargas y permisos, ciclo de vida de vista/pestaña, ventana/sesión y cargas internas) + barra nativa renovada + `new_tab_url` cacheada/`data_url` rápida + clima opcional + icono/SegmentHeap/GUI/logo visible + perfil aislado/portable + instancia única/URLs; 96 tests (12+84) |
+| `master` | estable, PR #62 | CEF completo + #8-#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas/Nueva pestaña/Ajustes/Autocompletado/Página de Escudos/Favicons/YouTube/atajos puros) + `EngineBackend` (DevTools/inspección, inyección de Escudos, snapshot, descargas y permisos, ciclo de vida de vista/pestaña, ventana/sesión y cargas internas) + barra nativa renovada + `new_tab_url` cacheada/`data_url` rápida + clima opcional + icono/SegmentHeap/GUI/logo visible + perfil aislado/portable + instancia única/URLs + ventana redimensionable/minimizable; 96 tests (12+84) |
+| `fix/ventana-redimensionable-gabriel-windows` | 🔄 PR #62 mergeado (2026-12-21) | `MainWindowDelegate` implementa `can_resize`/`can_maximize`/`can_minimize` → 1 (cef-rs por defecto 0); sin `WS_THICKFRAME`/`WS_MINIMIZEBOX`/`WS_MAXIMIZEBOX`; verificado estilo `0x16CF0000`, minimizar/maximizar/restaurar y botones en titlebar; fallo cef-rs #21 en README; **96 tests**; release sin warnings; `0af8d90`; captura `despues-ventana-botones-windows.png` |
 | `feat/instancia-unica-urls-gabriel-windows` | 🔄 PR #61 mergeado (2026-12-21) | `src/single_instance.rs`: pipe por perfil (`\\.\pipe\jupiter-rs-<fnv1a>`), `forward_to_running` en `main` antes de CEF, servidor Windows (`CreateNamedPipeW`/`ConnectNamedPipe`/`ReadFile`), `PENDING` + tarea `FlushPending`, `focus_window()`; URLs de `argv` y de 2.ª instancia; no-op de forwarding en no-Windows; **96 tests** (12 bin + 84 core; +1); release sin warnings; `b0565a9`; smoke real 2.ª/3.ª instancia y cierre 0 procesos |
 | `feat/perfil-portable-gabriel-windows` | 🔄 PR #60 mergeado (2026-12-21) | `config::data_dir()` con `portable.txt` → `<exe>/data` (`resolve_data_dir` puro + OnceLock), perfil CEF en `<datos>/cef` (`cache_path`/`root_cache_path`, `persist_session_cookies=1`); **95 tests** (11 bin + 84 core; +1); release sin warnings; `4de0b9c`; smoke normal/portable y cierre 0 procesos; docs actualizadas |
 | `feat/logo-visible-gabriel-windows` | 🔄 PR #59 mergeado (2026-12-21) | `assets/icon-32.rgba`/`icon-64.rgba` (generados por `scripts/make-icon.ps1`) embebidos como logo 3D: botón de nueva pestaña 32×32, `Window::set_window_icon` (32/64) y `WM_SETICON` con `ExtractIconExW` del exe en Windows (`win_chrome.rs`); `premultiply_rgba` puro con test; **94 tests** (sin cambio de conteo); release sin warnings; `2791349`; smoke visual en Windows/Victus (logo en titlebar, barra y taskbar) |
@@ -1008,12 +1009,22 @@ SO/entornos distintos como si fueran el mismo benchmark.
     Windows/Victus con copia portable: 1.ª instancia 6 procs/1 ventana; 2.ª con URL sale y la
     1.ª abre `Escudos - Jupiter Rust`; 3.ª sin args sale y trae la ventana al frente; cierre 0
     procesos.
+  - **Ventana redimensionable, maximizable y minimizable (PR #62, rama
+    `fix/ventana-redimensionable-gabriel-windows`, código `0af8d90`, 2026-12-21)**:
+    `MainWindowDelegate` implementa `can_resize`, `can_maximize` y `can_minimize` devolviendo
+    1; cef-rs dejaba esos callbacks en `Default::default()` (0) y la ventana nacía solo con
+    `WS_CAPTION|WS_SYSMENU` (sin `WS_THICKFRAME`/`WS_MINIMIZEBOX`/`WS_MAXIMIZEBOX`).
+    Verificado en vivo: estilo `0x16CF0000`, minimizar/maximizar/restaurar con `ShowWindow` OK
+    y botones — □ ✕ visibles en la barra de título; captura
+    `docs/capturas/despues-ventana-botones-windows.png`. Fallo cef-rs #21 añadido al README.
+    **96 tests OK** (sin cambio de conteo), release sin warnings, `git diff --check` limpio.
   - **Conclusión**: #8-#18 validados en Windows/MSVC, PoC WebView2 medida (no promovida) y
     extracciones a `jupiter-core` al día (p. ej. #44 y #50), con barra nativa renovada,
     ciclo de vida de vistas, ventana/sesión y cargas internas en `EngineBackend`, primera
     optimización medida de nueva pestaña/`data:`, clima opcional en el inicio, icono/manifest
-    SegmentHeap y logo visible en Windows, perfil aislado/portable e instancia única/URLs;
-    siguientes bloques: reutilizar núcleo en Servo S2b, backends WebView2/Servo, más
+    SegmentHeap y logo visible en Windows, perfil aislado/portable, instancia única/URLs y
+    ventana redimensionable/minimizable; siguientes bloques: temas personalizables
+    (`theme.conf`, ytm-rs), reutilizar núcleo en Servo S2b, backends WebView2/Servo, más
     rendimiento real y producto restante (updater/instaladores/Doom/H.264-AAC; ideas de
     ytm-rs en `docs/REFERENCIA-YTM-RS.md`).
 
