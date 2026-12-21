@@ -18,6 +18,17 @@
   `MULTIPLE_DOWNLOADS`, progreso, tooltip y layout), smoke de Juegos (#10: página 2048/
   Serpiente y canvas renderizado) y smoke de `EngineBackend`. PR #19 mergeado (`1ce3301`);
   detalle y capturas `*-windows.png` en `docs/BENCHMARK.md`.
+- **PoC WebView2 Windows medida (2026-12-21, rama `experiments/webview2-windows` `c8e0f45`,
+  sin merge ni promoción)**: `jupiter-webview2-poc` (409 KB, `webview2-com 0.39.1` +
+  `windows 0.62.2`, runtime Edge WebView2 159.0.4402.72) con nueva pestaña interna,
+  `WebResourceRequested` (403 local sin red), cosméticos por script de inicio, atajos
+  F5/Alt+←/→/F12 y CDP opt-in. Nueva pestaña **7 procs / 327 MiB WS / 159 priv / 0,02
+  núcleo** vs CEF **5 / 307 / 198 / 0,02**; YouTube 1080p60 AV1 8/979/686/0,21; **4K60 AV1
+  8/1103/844/0,42** (1 frame perdido/15 s) vs CEF 7/1289/1147/0,24–0,25; arranque 608 ms vs
+  1663 ms; H.264/AAC y AV1/VP9 4K con `powerEfficient=true` (CEF oficial no trae H.264/AAC).
+  **Decisión: no promocionar** (falla la puerta de ≥30 % menos RAM/procesos y sube CPU 4K
+  ~75 %); queda como laboratorio Windows / posible modo ligero. Detalle en
+  `docs/BENCHMARK.md` y `experiments/webview2-windows/REPORT.md` en su rama.
 - **Plan vigente**: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md) (mapa completo de avances,
   pendientes, ramas/worktrees, protocolo de medición y recuperación de contexto) y
   [`docs/PLAN-RAMAS.md`](PLAN-RAMAS.md) (reglas, main CEF + WebView2 Windows + laboratorio
@@ -150,8 +161,10 @@
     multiprocess, 0 huérfanos; newtab 241,02 MiB PSS/227,59 privada. Siguiente hito:
     **S2b** (`page_theme`, historial, marcadores, Escudos, paleta/juegos, `page_state`,
     chrome persistente/popups).
-  - `experiments/webview2-windows`: ⬜ planificada (solo Windows, requiere Victus y más
-    ciclo de vida en `EngineBackend`).
+  - `experiments/webview2-windows`: ✅ **PoC medida** (`c8e0f45`, sin merge): 409 KB + runtime
+    Edge 159; nueva pestaña 7/327 WS vs CEF 5/307; 4K60 AV1 8/1103/844/0,42 núcleo vs CEF
+    7/1289/1147/0,24; H.264/AAC + AV1/VP9 HW; **no promocionada** (falla puerta). Próximo si
+    se decide: `EngineBackend`/flags/matriz o modo ligero Windows.
   - `experiments/cef-flags-gabriel-linux` (`9cc7431` en origin, sin merge): benchmark de
     flags CEF A/B/C vs baseline; ninguno se promociona (`src/app.rs` intacto).
 - **Servo** sigue activo (v0.9.0 dic-2026); Verso archivado; SpiderMonkey C++; política
@@ -169,13 +182,15 @@
 1. **Servo S2b** en `experiments/servo-shell` (`0aab5f1`; worktree `/tmp/opencode/wt-servo2`
    con target): extraer `page_theme` a `jupiter-core`, reutilizar historial/marcadores/
    Escudos/paleta/juegos/`page_state`, chrome persistente y popups, sin tocar `master`.
-2. **Validar en Windows/Victus** (`gabriel-windows`): ✅ build/tests 77, workspace
-   `jupiter-core`, inicio con widgets/audio/Mica/fondos/acentos y `Ctrl+,`/`T`/`W` (2026-12-21);
-   quedan en vivo teclado DevTools/inspección, indicador/snapshot de MSv3, descargas
-   (`%USERPROFILE%\Downloads`, nombre único y `MULTIPLE_DOWNLOADS`) y smoke de `EngineBackend`.
+2. **Validar en Windows/Victus** (`gabriel-windows`): ✅ **carril 0 cerrado** el 2026-12-21
+   (build/tests 77, workspace `jupiter-core`, widgets/audio/Mica, DevTools, MSv3, descargas,
+   Juegos y `EngineBackend`); ✅ **PoC WebView2 medida** (`experiments/webview2-windows`
+   `c8e0f45`, no promocionada). Próximo si se retoma: integrar/tunear WebView2 o Port
+   `EngineBackend`/Servo S2b.
 3. **Main CEF**: completar la capa de motor agnóstica (ciclo de vida de pestaña,
-   inyección/DevTools/descargas), benchmark reproducible y ajustes de procesos/GPU medidos;
-   luego PoC **WebView2** en Windows con `EngineBackend`.
+   inyección/DevTools/descargas), benchmark reproducible y ajustes de procesos/GPU medidos.
+   **WebView2** ya tiene PoC medida (`experiments/webview2-windows`, no promovida; opcional:
+   integrarla en `EngineBackend`, tuning de flags y matriz amplia).
 4. Fase 8 restante: clima opcional con permiso, perfil persistente, updater/instaladores, Doom
    offline y decisión H.264/AAC.
 
@@ -198,6 +213,7 @@
 > SAM Horas). Lee `docs/PLAN-EJECUCION.md`, `docs/ESTADO.md`, `docs/PLAN-RAMAS.md`,
 > `CONTRIBUTING.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`, `git status`, `git worktree list` y
 > `git log -5`. El carril 0 de validación Windows de `master` (#8–#18) quedó cerrado el
-> 2026-12-21; sigue con la capa de motor agnóstica/WebView2, `EngineBackend` (ciclo de vida) o
-> el hito S2b de `experiments/servo-shell`, y actualiza `docs/PLAN-EJECUCION.md` al cerrar cada
-> bloque.
+> 2026-12-21 y la PoC WebView2 está medida en `experiments/webview2-windows` (`c8e0f45`, sin
+> merge, no promovida); sigue con la capa de motor agnóstica, `EngineBackend` (ciclo de vida)
+> o el hito S2b de `experiments/servo-shell`, y actualiza `docs/PLAN-EJECUCION.md` al cerrar
+> cada bloque.

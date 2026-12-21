@@ -129,7 +129,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | `feat/core-compartido-gabriel-linux` | ✅ PR #17 mergeado | `crates/jupiter-core` (`config`, `page_state`), workspace; 77 tests (66+11) |
 | `experiments/servo-shell` | S0 ✅ S1 ✅ build limpio ✅ S2a ✅ (sin merge) | `0aab5f1` en origin: S0/S1 + clean-build + `s2/` (`jupiter-core`, `jupiter://newtab/settings`, sesión/restore); siguiente S2b |
 | `feat/core-normalize-engine-gabriel-linux` | ✅ PR #18 mergeado | helper `normalize_search_engine` público en `jupiter-core` (+ asserts); 77 tests |
-| `experiments/webview2-windows` | ⬜ planificada | PoC WebView2 solo Windows (requiere máquina Windows) |
+| `experiments/webview2-windows` | ✅ PoC medida (sin merge ni promoción) | `c8e0f45` en origin: `jupiter-webview2-poc` 409 KB, Edge WebView2 159, `webview2-com 0.39.1` + `windows 0.62.2`; 7 procs/327 MiB WS/159 priv vs CEF 5/307/198; 4K60 AV1 8/1103/844/0,42 núcleo vs CEF 7/1289/1147/0,24; H.264/AAC + AV1/VP9 HW; arranque 608 vs 1663 ms; no cumple puerta |
 | `experiments/cef-flags-gabriel-linux` | ✅ medición (sin merge) | `9cc7431` en origin: benchmark flags CEF (A/B/C vs baseline, 3 reps); ninguno promocionado, `src/app.rs` intacto |
 | `experiments/egui-shell` | archivada/descartada | spike egui + CEF OSR descartado |
 | `feat/...` #8–#18 | mergeadas | se pueden borrar en remoto cuando se quiera |
@@ -281,17 +281,27 @@ y medir cada salto; no perseguir commits diarios.
 
 ### Carril 3 — WebView2 en Windows (PoC separada)
 
-**Estado**: planificado, no iniciado. Requiere máquina Windows/Victus (no compilar a
-ciegas en Linux) y la interfaz `EngineBackend`.
+**Estado (2026-12-21)**: **PoC medida en `experiments/webview2-windows` (`c8e0f45`, sin merge
+ni promoción)**. Runtime Edge WebView2 159.0.4402.72, Rust 1.100.1, `webview2-com = "=0.39.1"`,
+`windows = "0.62.2"`; exe 409 KB (runtime del sistema compartido 1143 MB/921 archivos).
 
-- [ ] Crear rama `experiments/webview2-windows` con README/objetivo y versión fijada de
-      crates (`webview2-com`/`windows` u opción equivalente) + runtime Edge.
-- [ ] Implementar backend WebView2 detrás de `EngineBackend` con ventana mínima, pestañas
-      o una vista, navegación, inyección de Escudos/YouTube y páginas internas.
-- [ ] Medir con el mismo benchmark: procesos, RAM/WS, arranque, tamaño de distribución,
-      CPU en reposo/1080p, compatibilidad de webs/login y diferencias de runtime Edge.
-- [ ] Comparar contra CEF Windows; solo ofrecer como backend Windows si gana con datos y
-      no compromete control/privacidad. No es Rust puro ni aplica a Linux.
+- [x] Crear rama `experiments/webview2-windows` con README/objetivo, versiones fijadas
+      (`webview2-com`/`windows`), runtime Edge y captura
+      `despues-webview2-poc-windows.png`.
+- [x] PoC mínima: ventana Win32 + una vista, nueva pestaña `data:`, navegación/popups en la
+      misma vista, `F5`/`Alt+←/→`/`F12`, script de inicio (cosméticos), bloqueo por
+      `WebResourceRequested` (403 local sin red), formularios/`localStorage`, CDP opt-in
+      (`JUPITER_WV2_CDP_PORT`). **No** está aún detrás de `EngineBackend` ni tiene pestañas/
+      chrome nativa/Memory Saver/`adblock-rust` (siguientes pasos si se retoma).
+- [x] Medir: reposo nueva pestaña 7 procs / 327 MiB WS / 159 priv / 0,02 núcleo vs CEF
+      5 / 307 / 198 / 0,02; `example.com` 7/338/160/0; YouTube 1080p60 AV1 8/979/686/0,21;
+      4K60 AV1 8/1103/844/0,42 con 1 frame perdido/15 s; arranque 608 ms vs 1663 ms;
+      compatibilidad `example.com`/Wikipedia/GitHub/HN/YouTube; H.264 1080p, AV1 4K y VP9 4K
+      con `powerEfficient=true`.
+- [x] Comparar y decidir: **no promocionar** (no cumple ≥30 % menos RAM y procesos: +2
+      procesos/+20 MiB WS en reposo; 4K +75 % CPU aunque −15 % WS/−26 % privada). Queda como
+      laboratorio Windows / posible modo ligero; ver `REPORT.md` en la rama y
+      `docs/BENCHMARK.md`.
 
 ### Carril 4 — Reducir recursos en CEF (medido, sin fe)
 
@@ -404,7 +414,9 @@ SO/entornos distintos como si fueran el mismo benchmark.
   - [x] Medir flags CEF candidatos en ramas aisladas (carril 4: A/B/C medidos, ninguno
         promocionado; ver bitácora).
 - **Fase C**:
-  - [ ] PoC WebView2 en Windows con `EngineBackend` y benchmark.
+  - [x] PoC WebView2 en Windows con benchmark (`c8e0f45`, rama `experiments/webview2-windows`,
+      sin merge ni promoción; falta opcionalmente integrarla en `EngineBackend`, medir flags
+      y validar matriz amplia); ver carril 3 y `docs/BENCHMARK.md`.
   - [x] Servo S2a (`jupiter-core` + `jupiter://` + sesión, `0aab5f1`, 27/27 checks).
   - [ ] Servo S2b (page_theme/history/bookmarks/shields/page_state) y matriz S3.
 - **Fase D**:
@@ -549,8 +561,18 @@ SO/entornos distintos como si fueran el mismo benchmark.
     sin procesos extra.
   - **Juegos #10 (smoke Windows)**: `jupiter.invalid/palette?action=games` abre la página
     `Juegos` con pestañas 2048/Serpiente y canvas renderizado, sin red ni procesos extra.
-  - **Conclusión**: #8–#18 validados en Windows/MSVC; próximos bloques quedan en Linux/experimentos
-    (Servo S2b, WebView2, ciclo de vida/inyecciones de `EngineBackend`, producto restante).
+  - **PoC WebView2 159 Windows (rama `experiments/webview2-windows`, `c8e0f45`, sin merge)**:
+    `jupiter-webview2-poc` 409 KB con `webview2-com 0.39.1` + `windows 0.62.2` + runtime Edge
+    159; nueva pestaña 7 procs / 327 MiB WS / 159 priv / 0,02 núcleo vs CEF 5/307/198/0,02;
+    `example.com` 7/338/160/0; YouTube 1080p60 AV1 8/979/686/0,21; 4K60 AV1 8/1103/844/0,42
+    (1 frame perdido/15 s); arranque 608 ms vs 1663 ms; H.264/AAC y AV1/VP9 HW
+    `powerEfficient=true`; bloqueo local por `WebResourceRequested` 403 sin red, cosméticos
+    por script de inicio, formulario/`localStorage`, atajos F5/Alt+←/→/F12. **Decisión: no
+    promocionar** (falla puerta de RAM/procesos y +75 % CPU en 4K); queda como laboratorio
+    Windows / posible modo ligero, sin tocar `master`.
+  - **Conclusión**: #8–#18 validados en Windows/MSVC y PoC WebView2 medida (no promovida);
+    próximos bloques: Servo S2b, ciclo de vida/inyecciones de `EngineBackend`, producto
+    restante.
 
 ### Pendiente inmediato al retomar
 
@@ -562,9 +584,10 @@ SO/entornos distintos como si fueran el mismo benchmark.
   generador `data:` URLs) y `shields`.
 - **Siguiente slice `EngineBackend`**: ciclo de vida de pestaña y
   DevTools/descargas/inyecciones (ver carril 1).
-- **Windows/Victus**: ✅ carril 0 completo (2026-12-21): build/tests #8–#18, workspace
-  `jupiter-core`, inicio con widgets/audio/Mica/fondos/acentos/atajos, DevTools, Memory Saver
-  v3, descargas y smoke de `EngineBackend`; siguiente allí: PoC WebView2 cuando se aborde.
+- **Windows/Victus**: ✅ carril 0 completo (2026-12-21) y ✅ PoC WebView2 medida en
+  `experiments/webview2-windows` (`c8e0f45`, sin merge, no promovida por RAM/procesos/CPU 4K);
+  siguiente allí si se decide: integrarla en `EngineBackend`/probar flags o priorizar H.264/
+  WebView2 como canal opcional, nunca sustituyendo a CEF en Linux.
 - Mantener este documento/`docs/ESTADO.md` actualizados al cerrar cada bloque.
 
 ## 8. Checklist de recuperación de contexto
