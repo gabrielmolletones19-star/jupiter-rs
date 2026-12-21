@@ -113,6 +113,16 @@ pub trait EngineBackend {
     /// Cierra las vistas/navegadores vivos de todas las pestañas y devuelve el conteo de
     /// navegadores que había antes de cerrarlos (para decidir si salir del bucle de mensajes).
     fn close_all_views(&self) -> usize;
+
+    /// Crea la ventana principal del navegador; el delegado del motor construye la UI nativa
+    /// y restaura o abre la primera pestaña.
+    fn create_main_window(&self) -> bool;
+
+    /// Actualiza el título de la ventana principal.
+    fn set_window_title(&self, title: &str) -> bool;
+
+    /// Sale del bucle de mensajes del motor (cierre de la aplicación).
+    fn quit(&self);
 }
 
 /// Nivel de zoom resultante tras un paso relativo (`Some(delta)`) o un reinicio (`None`).
@@ -463,6 +473,31 @@ impl EngineBackend for CefBackend {
         }
         count
     }
+
+    fn create_main_window(&self) -> bool {
+        let mut window_delegate = crate::client::MainWindowDelegate::new();
+        window_create_top_level(Some(&mut window_delegate));
+        true
+    }
+
+    fn set_window_title(&self, title: &str) -> bool {
+        let window = {
+            let Ok(st) = state().lock() else {
+                return false;
+            };
+            st.window.clone()
+        };
+        let Some(window) = window else {
+            return false;
+        };
+        let text = CefString::from(title);
+        window.set_title(Some(&text));
+        true
+    }
+
+    fn quit(&self) {
+        quit_message_loop();
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -654,6 +689,9 @@ mod tests {
         ShowView(u32),
         DetachView(u32),
         CloseAllViews,
+        CreateMainWindow,
+        SetWindowTitle(String),
+        Quit,
     }
 
     /// Backend falso que registra las operaciones sin depender de CEF ni del estado global.
@@ -796,6 +834,18 @@ mod tests {
             self.calls.borrow_mut().push(Call::CloseAllViews);
             2
         }
+
+        fn create_main_window(&self) -> bool {
+            self.record(Call::CreateMainWindow)
+        }
+
+        fn set_window_title(&self, title: &str) -> bool {
+            self.record(Call::SetWindowTitle(title.to_string()))
+        }
+
+        fn quit(&self) {
+            self.calls.borrow_mut().push(Call::Quit);
+        }
     }
 
     #[test]
@@ -841,6 +891,9 @@ mod tests {
         assert!(engine.show_view(7));
         assert!(engine.detach_view(7));
         assert_eq!(engine.close_all_views(), 2);
+        assert!(engine.create_main_window());
+        assert!(engine.set_window_title("Ejemplo — Jupiter Rust"));
+        engine.quit();
 
         assert_eq!(
             fake.calls.borrow().as_slice(),
@@ -885,6 +938,9 @@ mod tests {
                 Call::ShowView(7),
                 Call::DetachView(7),
                 Call::CloseAllViews,
+                Call::CreateMainWindow,
+                Call::SetWindowTitle("Ejemplo — Jupiter Rust".into()),
+                Call::Quit,
             ]
         );
     }

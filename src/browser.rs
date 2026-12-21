@@ -5,7 +5,6 @@ use cef::*;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
-use crate::client::MainWindowDelegate;
 use crate::config;
 use crate::native_ui;
 use crate::shields::Shields;
@@ -23,9 +22,8 @@ pub fn init() {
     crate::state::set_state(AppState::new(shields, cfg));
     start_sleep_ticker();
 
-    // La ventana se construye con widgets nativos en MainWindowDelegate::on_window_created.
-    let mut window_delegate = MainWindowDelegate::new();
-    window_create_top_level(Some(&mut window_delegate));
+    // La ventana y su UI nativa las crea el backend (MainWindowDelegate::on_window_created).
+    crate::engine::backend().create_main_window();
 }
 
 /// Ticker de 5 s en el hilo UI: duerme pestañas inactivas y autoguarda la sesión.
@@ -284,7 +282,7 @@ pub fn activate_tab(id: u32) {
         return;
     }
 
-    {
+    let title = {
         let mut st = state().lock().unwrap();
         let Some(idx) = st.tab_index(id) else { return };
 
@@ -305,11 +303,9 @@ pub fn activate_tab(id: u32) {
         st.tabs[idx].sleeping = false;
         st.tabs[idx].last_active = Instant::now();
 
-        let title = window_title_for(&st.tabs[idx]);
-        if let Some(window) = &st.window {
-            window.set_title(Some(&CefString::from(title.as_str())));
-        }
-    }
+        window_title_for(&st.tabs[idx])
+    };
+    crate::engine::backend().set_window_title(&title);
     if crate::engine::backend().show_view(id) {
         crate::engine::backend().focus(id);
     }
@@ -556,13 +552,12 @@ fn finish_sleep(id: u32) {
     if let Some(next) = next {
         activate_tab(next);
     } else {
-        {
+        let reset_title = {
             let st = state().lock().unwrap();
-            if st.active_id.is_none() {
-                if let Some(window) = &st.window {
-                    window.set_title(Some(&CefString::from("Jupiter Rust")));
-                }
-            }
+            st.active_id.is_none()
+        };
+        if reset_title {
+            crate::engine::backend().set_window_title("Jupiter Rust");
         }
         native_ui::refresh_all();
     }
@@ -728,7 +723,7 @@ pub fn close_all_browsers() {
     save_session();
     let count = crate::engine::backend().close_all_views();
     if count == 0 {
-        quit_message_loop();
+        crate::engine::backend().quit();
     }
 }
 
@@ -1142,20 +1137,22 @@ fn window_title_for(tab: &Tab) -> String {
 }
 
 pub fn update_tab_title(tab_id: u32, title: String) {
-    let tab_url = {
+    let (tab_url, window_title) = {
         let mut st = state().lock().unwrap();
         let Some(idx) = st.tab_index(tab_id) else {
             return;
         };
         st.tabs[idx].title = title.clone();
-        if st.active_id == Some(tab_id) {
-            if let Some(window) = &st.window {
-                let full = window_title_for(&st.tabs[idx]);
-                window.set_title(Some(&CefString::from(full.as_str())));
-            }
-        }
-        st.tabs[idx].url.clone()
+        let full = if st.active_id == Some(tab_id) {
+            Some(window_title_for(&st.tabs[idx]))
+        } else {
+            None
+        };
+        (st.tabs[idx].url.clone(), full)
     };
+    if let Some(full) = window_title {
+        crate::engine::backend().set_window_title(&full);
+    }
     if !tab_url.is_empty() && !crate::state::is_internal_url(&tab_url) {
         crate::history::update_title(&tab_url, &title);
         crate::bookmarks::update_title(&tab_url, &title);
