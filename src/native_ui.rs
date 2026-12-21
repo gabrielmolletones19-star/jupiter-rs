@@ -9,28 +9,40 @@ use std::sync::atomic::{AtomicI32, Ordering};
 use crate::icons::{self, Icon};
 use crate::state::{NativeUi, Tab, state};
 
-const BG_WINDOW: u32 = 0xFF0B0D12;
-const BG_TABSTRIP: u32 = 0xFF0B0D12;
-const BG_TOOLBAR: u32 = 0xFF11131B;
-const BG_BOOKMARKS: u32 = 0xFF0E1018;
-const BG_FIELD: u32 = 0xFF191D28;
-const BG_HOVER: u32 = 0xFF1F2433;
-const BG_PRESSED: u32 = 0xFF252B3D;
-const BG_SELECTED: u32 = 0xFF25213A;
-const BG_SHIELD: u32 = 0xFF171B26;
-const BG_TAB_HOVER: u32 = 0xFF141822;
-const TEXT_BOOKMARK: u32 = 0xFFD5DAE3;
+const BG_WINDOW: u32 = 0xFF080A10;
+const BG_TABSTRIP: u32 = 0xFF090B13;
+const BG_TOOLBAR: u32 = 0xFF101423;
+const BG_BOOKMARKS: u32 = 0xFF0C0F1A;
+const BG_FIELD: u32 = 0xFF171D30;
+const BG_NAV: u32 = 0xFF151A2C;
+const BG_CHIP: u32 = 0xFF1B2037;
+const BG_HOVER: u32 = 0xFF252D4A;
+const BG_PRESSED: u32 = 0xFF2F3A60;
+const BG_TAB_HOVER: u32 = 0xFF151A2B;
+const TEXT_BOOKMARK: u32 = 0xFFD9E1F2;
 const MAX_BAR_BOOKMARKS: usize = 12;
-const TEXT_ACTIVE: u32 = 0xFFF4F6FF;
-const TEXT_DIM: u32 = 0xFF8E96AC;
-const TEXT_OFF: u32 = 0xFF6F788C;
+const TEXT_ACTIVE: u32 = 0xFFF7F9FF;
+const TEXT_DIM: u32 = 0xFF9AA5C2;
+const TEXT_OFF: u32 = 0xFF727D9B;
 const TEXT_KEEP: u32 = 0xFFFFD28A;
 const TEXT_PLAY: u32 = 0xFF7EE2A8;
-const RGB_ICON: [u8; 3] = [0xD7, 0xDD, 0xEA];
-const RGB_DIM: [u8; 3] = [0x8E, 0x96, 0xAC];
-const RGB_OFF: [u8; 3] = [0x6F, 0x78, 0x8C];
+const RGB_ICON: [u8; 3] = [0xE0, 0xE7, 0xFA];
+const RGB_DIM: [u8; 3] = [0x93, 0x9F, 0xBD];
+const RGB_OFF: [u8; 3] = [0x72, 0x7D, 0x9B];
 const RGB_KEEP: [u8; 3] = [0xFF, 0xD2, 0x8A];
-const SUGGEST_ROW_HEIGHT: i32 = 34;
+const SUGGEST_ROW_HEIGHT: i32 = 36;
+
+/// Mezcla un color ARGB oscuro con un RGB de acento (para tintes de pestaña/chips).
+fn mix_color(base: u32, rgb: [u8; 3], amount: f32) -> u32 {
+    let br = ((base >> 16) & 0xFF) as f32;
+    let bg = ((base >> 8) & 0xFF) as f32;
+    let bb = (base & 0xFF) as f32;
+    let t = amount.clamp(0.0, 1.0);
+    let r = (br * (1.0 - t) + rgb[0] as f32 * t).round() as u32;
+    let g = (bg * (1.0 - t) + rgb[1] as f32 * t).round() as u32;
+    let b = (bb * (1.0 - t) + rgb[2] as f32 * t).round() as u32;
+    0xFF00_0000 | (r << 16) | (g << 8) | b
+}
 
 #[derive(Clone, Copy)]
 enum Action {
@@ -329,7 +341,24 @@ fn make_icon_button(
     height: i32,
     bg: u32,
 ) -> LabelButton {
-    let mut delegate = ActionButton::new(action, bg, BG_HOVER, BG_PRESSED);
+    make_icon_button_custom(
+        action, icon, rgb, dim, width, height, bg, BG_HOVER, BG_PRESSED,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn make_icon_button_custom(
+    action: Action,
+    icon: Icon,
+    rgb: [u8; 3],
+    dim: Option<[u8; 3]>,
+    width: i32,
+    height: i32,
+    bg: u32,
+    hover: u32,
+    press: u32,
+) -> LabelButton {
+    let mut delegate = ActionButton::new(action, bg, hover, press);
     let btn = label_button_create(Some(&mut delegate), Some(&CefString::from("")))
         .expect("label_button_create");
     btn.set_minimum_size(Some(&Size { width, height }));
@@ -354,28 +383,53 @@ fn make_icon_button(
     btn
 }
 
+fn apply_orb(btn: &LabelButton) {
+    let pix = icons::orb_pixels();
+    if let Some(mut img) = image_create() {
+        img.add_bitmap(
+            1.0,
+            icons::ORB as i32,
+            icons::ORB as i32,
+            ColorType::RGBA_8888,
+            AlphaType::PREMULTIPLIED,
+            Some(&pix),
+        );
+        btn.set_image(ButtonState::NORMAL, Some(&mut img));
+        btn.set_image(ButtonState::HOVERED, Some(&mut img));
+        btn.set_image(ButtonState::PRESSED, Some(&mut img));
+    }
+}
+
 /// Construye la interfaz nativa dentro de la ventana (llamado desde `on_window_created`).
 pub fn build(window: &Window) {
-    // ---- Barra de pestañas (42 px) ----
-    let mut tabs_delegate = BarDelegate::new(42, BG_TABSTRIP);
+    // ---- Barra de pestañas (44 px) ----
+    let mut tabs_delegate = BarDelegate::new(44, BG_TABSTRIP);
     let tabstrip = panel_create(Some(&mut tabs_delegate)).expect("panel de pestañas");
     View::from(&tabstrip).set_background_color(BG_TABSTRIP);
     let _ = tabstrip.set_to_box_layout(Some(&BoxLayoutSettings {
         horizontal: 1,
         cross_axis_alignment: AxisAlignment::CENTER,
-        between_child_spacing: 2,
-        inside_border_horizontal_spacing: 6,
+        between_child_spacing: 4,
+        inside_border_horizontal_spacing: 8,
         ..Default::default()
     }));
+
+    let orb_btn = make_button(Action::NewTab, "", 32, 32, TEXT_ACTIVE, BG_TABSTRIP);
+    apply_orb(&orb_btn);
+    orb_btn.set_tooltip_text(Some(&CefString::from("Jupiter · Nueva pestaña (Ctrl+T)")));
+    {
+        let mut v = View::from(&orb_btn);
+        tabstrip.add_child_view(Some(&mut v));
+    }
 
     let plus_btn = make_icon_button(
         Action::NewTab,
         Icon::Plus,
         RGB_ICON,
         None,
-        28,
-        28,
-        BG_TABSTRIP,
+        30,
+        30,
+        BG_CHIP,
     );
     plus_btn.set_tooltip_text(Some(&CefString::from("Nueva pestaña (Ctrl+T)")));
     {
@@ -383,14 +437,14 @@ pub fn build(window: &Window) {
         tabstrip.add_child_view(Some(&mut v));
     }
 
-    // ---- Barra de herramientas (54 px) ----
-    let mut bar_delegate = BarDelegate::new(54, BG_TOOLBAR);
+    // ---- Barra de herramientas (56 px) ----
+    let mut bar_delegate = BarDelegate::new(56, BG_TOOLBAR);
     let toolbar = panel_create(Some(&mut bar_delegate)).expect("panel de barra");
     View::from(&toolbar).set_background_color(BG_TOOLBAR);
     let toolbar_layout = toolbar.set_to_box_layout(Some(&BoxLayoutSettings {
         horizontal: 1,
         cross_axis_alignment: AxisAlignment::CENTER,
-        between_child_spacing: 6,
+        between_child_spacing: 7,
         inside_border_horizontal_spacing: 10,
         ..Default::default()
     }));
@@ -400,9 +454,9 @@ pub fn build(window: &Window) {
         Icon::Back,
         RGB_ICON,
         Some(RGB_OFF),
-        32,
-        32,
-        BG_TOOLBAR,
+        34,
+        34,
+        BG_NAV,
     );
     back_btn.set_tooltip_text(Some(&CefString::from("Atrás (Alt+←)")));
     let forward_btn = make_icon_button(
@@ -410,9 +464,9 @@ pub fn build(window: &Window) {
         Icon::Forward,
         RGB_ICON,
         Some(RGB_OFF),
-        32,
-        32,
-        BG_TOOLBAR,
+        34,
+        34,
+        BG_NAV,
     );
     forward_btn.set_tooltip_text(Some(&CefString::from("Adelante (Alt+→)")));
     let reload_btn = make_icon_button(
@@ -420,9 +474,9 @@ pub fn build(window: &Window) {
         Icon::Reload,
         RGB_ICON,
         None,
-        32,
-        32,
-        BG_TOOLBAR,
+        34,
+        34,
+        BG_NAV,
     );
     reload_btn.set_tooltip_text(Some(&CefString::from("Recargar (F5 / Ctrl+R)")));
 
@@ -438,9 +492,9 @@ pub fn build(window: &Window) {
         Icon::Star,
         RGB_ICON,
         Some(RGB_OFF),
-        32,
-        32,
-        BG_TOOLBAR,
+        34,
+        34,
+        BG_NAV,
     );
     bookmark_btn.set_tooltip_text(Some(&CefString::from("Añadir a marcadores (Ctrl+D)")));
 
@@ -449,9 +503,9 @@ pub fn build(window: &Window) {
         Icon::Pin,
         RGB_ICON,
         None,
-        32,
-        32,
-        BG_TOOLBAR,
+        34,
+        34,
+        BG_NAV,
     );
     keep_btn.set_tooltip_text(Some(&CefString::from(
         "Mantener despierta esta pestaña (Memory Saver no la duerme)",
@@ -461,9 +515,9 @@ pub fn build(window: &Window) {
         Icon::Moon,
         RGB_ICON,
         None,
-        32,
-        32,
-        BG_TOOLBAR,
+        34,
+        34,
+        BG_NAV,
     );
     sleep_btn.set_tooltip_text(Some(&CefString::from(
         "Dormir ahora esta pestaña: se pagina a disco y libera su RAM (clic en la pestaña para despertarla)",
@@ -471,11 +525,11 @@ pub fn build(window: &Window) {
 
     let memory_btn = make_button(
         Action::OpenSettings,
-        "◌ 0",
-        122,
-        32,
+        "◌ 0 · ~0 MB",
+        132,
+        34,
         TEXT_DIM,
-        BG_SHIELD,
+        BG_CHIP,
     );
     memory_btn.set_tooltip_text(Some(&CefString::from(
         "Memory Saver: pestañas dormidas y RAM estimada liberada en esta sesión (clic para Ajustes)",
@@ -484,10 +538,10 @@ pub fn build(window: &Window) {
     let downloads_btn = make_button(
         Action::OpenDownloads,
         "↓ 0",
-        84,
-        32,
+        86,
+        34,
         TEXT_DIM,
-        BG_SHIELD,
+        BG_CHIP,
     );
     downloads_btn.set_tooltip_text(Some(&CefString::from(
         "Descargas: clic para abrir la página de Descargas",
@@ -496,10 +550,10 @@ pub fn build(window: &Window) {
     let shields_btn = make_button(
         Action::OpenShields,
         "Escudos · 0",
-        126,
-        32,
+        132,
+        34,
         crate::page_theme::accent_by_id(crate::page_theme::DEFAULT_ACCENT).u32_text,
-        BG_SHIELD,
+        BG_CHIP,
     );
     apply_icon(&shields_btn, Icon::Shield, RGB_ICON);
     shields_btn.set_tooltip_text(Some(&CefString::from(
@@ -511,9 +565,9 @@ pub fn build(window: &Window) {
         Icon::Gear,
         RGB_ICON,
         None,
-        32,
-        32,
-        BG_TOOLBAR,
+        34,
+        34,
+        BG_NAV,
     );
     settings_btn.set_tooltip_text(Some(&CefString::from("Ajustes (Ctrl+,)")));
 
@@ -536,8 +590,8 @@ pub fn build(window: &Window) {
         layout.set_flex_for_view(Some(&mut View::from(&address)), 1);
     }
 
-    // ---- Barra de búsqueda en página (38 px, oculta hasta Ctrl+F) ----
-    let mut find_bar_delegate = BarDelegate::new(38, BG_TOOLBAR);
+    // ---- Barra de búsqueda en página (40 px, oculta hasta Ctrl+F) ----
+    let mut find_bar_delegate = BarDelegate::new(40, BG_TOOLBAR);
     let find_bar = panel_create(Some(&mut find_bar_delegate)).expect("panel buscar");
     View::from(&find_bar).set_background_color(BG_TOOLBAR);
     let find_layout = find_bar.set_to_box_layout(Some(&BoxLayoutSettings {
@@ -555,10 +609,10 @@ pub fn build(window: &Window) {
     find_input.set_accessible_name(Some(&CefString::from("Buscar en la página")));
     View::from(&find_input).set_background_color(BG_FIELD);
     find_input.apply_text_color(TEXT_ACTIVE, None);
-    let find_label = make_button(Action::Noop, "", 76, 28, TEXT_DIM, BG_TOOLBAR);
-    let find_prev_btn = make_button(Action::FindPrev, "‹", 30, 28, TEXT_ACTIVE, BG_TOOLBAR);
+    let find_label = make_button(Action::Noop, "", 76, 28, TEXT_DIM, BG_NAV);
+    let find_prev_btn = make_button(Action::FindPrev, "‹", 30, 28, TEXT_ACTIVE, BG_NAV);
     find_prev_btn.set_tooltip_text(Some(&CefString::from("Coincidencia anterior")));
-    let find_next_btn = make_button(Action::FindNext, "›", 30, 28, TEXT_ACTIVE, BG_TOOLBAR);
+    let find_next_btn = make_button(Action::FindNext, "›", 30, 28, TEXT_ACTIVE, BG_NAV);
     find_next_btn.set_tooltip_text(Some(&CefString::from("Siguiente coincidencia")));
     let find_close_btn = make_icon_button(
         Action::CloseFind,
@@ -838,11 +892,12 @@ pub fn suggestion_move(delta: i32) -> bool {
         }
     };
     ui.suggestion_index = Some(next);
+    let selected_bg = mix_color(BG_FIELD, accent.rgb, 0.30);
     for (i, btn) in ui.suggest_buttons.iter().enumerate() {
         let selected = i == next;
         btn.set_enabled_text_colors(if selected { accent.u32_text } else { TEXT_BOOKMARK });
         let view = View::from(btn);
-        view.set_background_color(if selected { BG_SELECTED } else { BG_FIELD });
+        view.set_background_color(if selected { selected_bg } else { BG_FIELD });
     }
     true
 }
@@ -1042,41 +1097,61 @@ pub fn refresh_tabs() {
     }
     let active_id = st.active_id;
     let accent = crate::page_theme::accent_by_id(&st.config.accent);
+    let active_bg = mix_color(0xFF121627, accent.rgb, 0.30);
+    let active_hover = mix_color(active_bg, [0xFF, 0xFF, 0xFF], 0.08);
+    let active_press = mix_color(active_bg, [0xFF, 0xFF, 0xFF], 0.16);
+    let mut removed: Vec<View> = Vec::new();
     for tab in st.tabs.iter_mut() {
+        let active = active_id == Some(tab.id);
+        let tab_bg = if active { active_bg } else { BG_TABSTRIP };
+        let tab_hover = if active { active_hover } else { BG_TAB_HOVER };
+        let tab_press = if active { active_press } else { BG_PRESSED };
         let label = tab_label(tab);
-        if tab.title_btn.is_none() {
-            let mut d = ActionButton::new(Action::ActivateTab(tab.id), BG_TABSTRIP, BG_TAB_HOVER, BG_PRESSED);
+        let rebuild = tab.title_btn.is_none()
+            || tab.close_btn.is_none()
+            || tab.title_active != active
+            || tab.title_bg != tab_bg;
+        if rebuild {
+            if let Some(old) = tab.title_btn.take() {
+                removed.push(View::from(&old));
+            }
+            if let Some(old) = tab.close_btn.take() {
+                removed.push(View::from(&old));
+            }
+            let mut d = ActionButton::new(Action::ActivateTab(tab.id), tab_bg, tab_hover, tab_press);
             if let Some(btn) =
                 label_button_create(Some(&mut d), Some(&CefString::from(label.as_str())))
             {
                 btn.set_minimum_size(Some(&Size {
-                    width: 136,
-                    height: 30,
+                    width: 142,
+                    height: 32,
                 }));
                 btn.set_maximum_size(Some(&Size {
-                    width: 224,
-                    height: 30,
+                    width: 232,
+                    height: 32,
                 }));
                 btn.set_ink_drop_enabled(0);
-                View::from(&btn).set_background_color(BG_TABSTRIP);
+                View::from(&btn).set_background_color(tab_bg);
                 tab.title_btn = Some(btn);
             }
-        }
-        if tab.close_btn.is_none() {
-            let btn = make_icon_button(
+            let close = make_icon_button_custom(
                 Action::CloseTab(tab.id),
                 Icon::Close,
-                RGB_DIM,
+                if active { RGB_ICON } else { RGB_DIM },
                 None,
-                22,
-                28,
-                BG_TABSTRIP,
+                24,
+                32,
+                tab_bg,
+                tab_hover,
+                tab_press,
             );
-            btn.set_tooltip_text(Some(&CefString::from("Cerrar pestaña (Ctrl+W)")));
-            tab.close_btn = Some(btn);
+            close.set_tooltip_text(Some(&CefString::from("Cerrar pestaña (Ctrl+W)")));
+            tab.close_btn = Some(close);
+            tab.title_active = active;
+            tab.title_bg = tab_bg;
+            tab.favicon_applied = 0;
         }
         if let Some(btn) = &tab.title_btn {
-            let active = active_id == Some(tab.id);
             // ● activa · ○ despierta · ◌ dormida (paginada a disco) · ★ fijada · ♪ reproduciendo
             let (mark, color) = if tab.sleeping {
                 ("◌", TEXT_OFF)
@@ -1118,6 +1193,9 @@ pub fn refresh_tabs() {
     }
 
     if let Some(ui) = st.ui.as_ref() {
+        for mut v in removed {
+            ui.tabstrip.remove_child_view(Some(&mut v));
+        }
         let mut old: Vec<View> = Vec::new();
         for tab in &st.tabs {
             if let Some(b) = &tab.title_btn {
@@ -1320,4 +1398,16 @@ pub fn refresh_shields_button() {
     apply_icon(&ui.shields_btn, Icon::Shield, rgb);
     ui.shields_btn
         .set_tooltip_text(Some(&CefString::from(tip.as_str())));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mix_color_blends_accent_and_keeps_alpha() {
+        assert_eq!(mix_color(0xFF00_0000, [0xFF, 0x80, 0x00], 0.5), 0xFF80_4000);
+        assert_eq!(mix_color(0xFF11_2233, [0x11, 0x22, 0x33], 0.0), 0xFF11_2233);
+        assert_eq!(mix_color(0xFF11_2233, [0x11, 0x22, 0x33], 1.0), 0xFF11_2233);
+    }
 }

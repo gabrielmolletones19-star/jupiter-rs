@@ -41,6 +41,9 @@ pub struct Tab {
     pub loading: bool,
     pub title_btn: Option<LabelButton>,
     pub close_btn: Option<LabelButton>,
+    /// Estado visual del botón de pestaña para recrearlo solo cuando cambia (activo/acento).
+    pub title_active: bool,
+    pub title_bg: u32,
     /// Dormida = su vista/navegador se destruyó y su página está en disco.
     pub sleeping: bool,
     /// Hay una petición de snapshot en curso antes de destruir el renderer.
