@@ -696,3 +696,55 @@ respondieron en Windows.
   validaron con Memory Saver v3 y la campaña de widgets.
 - **CDP opt-in**: se mantuvo `JUPITER_CDP_PORT` solo para automatización; la medición de
   DevTools se hizo con CDP apagado. Sin procesos extra por el smoke.
+
+## PoC WebView2 159 en Windows — `experiments/webview2-windows` (experimental, sin merge, 2026-12-21)
+
+Rama `experiments/webview2-windows` (`c8e0f45`), crate `jupiter-webview2-poc` con
+`webview2-com = "=0.39.1"` y `windows = "0.62.2"` (`WebView2LoaderStatic`), Rust 1.100.1,
+runtime del sistema **Microsoft Edge WebView2 Runtime 159.0.4402.72** (921 archivos / 1143 MB
+compartidos, no empaquetado), ventana Win32 mínima con una vista y viewport 1582×942 físicos
+(1266×754 CSS @125 %, igual que CEF). Informe completo:
+`experiments/webview2-windows/REPORT.md` en la rama; captura
+`docs/capturas/despues-webview2-poc-windows.png`. Ejecutable propio: **409 088 B** frente a
+~435 MB / 243 archivos del runtime CEF (solo `libcef.dll` 288,5 MB).
+
+| Escenario (Windows/Victus, release, 15 s en reposo salvo indicación) | Procesos | WS | Privada | CPU (% total 12 hilos) | De un núcleo |
+|---|---:|---:|---:|---:|---:|
+| CEF · nueva pestaña (referencia `cdaa65b`) | 5 | 307 MiB | 198 MiB | 0,14 % | 0,02 |
+| WebView2 159 · nueva pestaña interna | 7 | 327 MiB | **159 MiB** | 0,19 % | 0,02 |
+| WebView2 159 · `example.com` limpio | 7 | 338 MiB | 160 MiB | 0,03 % | 0,00 |
+| CEF · YouTube 4K60 AV1 (referencia Windows) | 7 | 1289 MiB | 1147 MiB | 1,89–2,09 % | 0,23–0,25 |
+| WebView2 159 · YouTube 1080p60 AV1 | 8 | 979 MiB | 686 MiB | 1,74 % | 0,21 |
+| WebView2 159 · YouTube 4K60 AV1 (2ª ventana) | 8 | **1103 MiB** | **844 MiB** | 3,53 % | **0,42** |
+
+- **Arranque**: WebView2 nueva pestaña `NAV_DONE` interno 439 ms / externo desde
+  `Start-Process` **608 ms**; con `example.com` 806/886 ms. CEF externo hasta título
+  `Nueva pestaña - Jupiter Rust` con perfil temporal nuevo: 1663 ms (señales de listo
+  distintas: título nativo vs `NavigationCompleted`; misma máquina/perfil nuevo, comparación
+  aproximada).
+- **Capacidades y compatibilidad en vivo** (CDP opt-in con `JUPITER_WV2_CDP_PORT=9222`):
+  `example.com` 0,7 s; `es.wikipedia.org/wiki/Wikipedia:Portada` 1,2 s / 368 enlaces;
+  `github.com` 2,5 s; `news.ycombinator.com` 0,8 s; YouTube 4K60 AV1 real
+  (`av01.0.13M.08 (401) / opus (251)`, 3840×2160@60, **1 frame perdido/15 s** tras asentar
+  calidad) y 1080p60 (`av01.0.09M.08 (399) / opus (251)`, 0 perdidos en la comprobación).
+  `mediaCapabilities.decodingInfo` da `powerEfficient=true` para **H.264 1080p60**, **AV1
+  4K60** y **VP9 4K60** (`MediaSource.isTypeSupported` H.264/AV1/VP9 true; UA
+  `Chrome/159.0.0.0 Edg/159.0.0.0`), frente al build oficial de CEF sin H.264/AAC y con VP9
+  4K `powerEfficient=false`.
+- **Inyección y bloqueo**: `AddScriptToExecuteOnDocumentCreated` dejó
+  `window.__JUPITER_WV2_INIT__=1` y ocultó `#cookie-banner`/`#AC_ad` (`display:none`);
+  `WebResourceRequested` respondió 403 a `http://127.0.0.1:8799/ad.png` **antes de red** (el
+  servidor local no recibió la petición) mientras `/ok.svg` cargó; formulario y `localStorage`
+  funcionan; atajos propios `F5`, `Alt+←/→`, `F12` y `window.open` → misma vista tras
+  `WM_SETFOCUS`/`MoveFocus`. Cierre limpio: 0 procesos `jupiter-webview2-poc` y 0
+  `msedgewebview2.exe` de la PoC.
+- **Memoria retenida tras vídeo**: navegar de YouTube a `example.com` en la misma vista dejó
+  9 procesos / 908 MiB WS (el renderer conservó ~300 MB privados del vídeo); en proceso nuevo
+  `example.com` queda en 7 / 338 MiB. La PoC no tiene aún Memory Saver/paginación.
+- **Decisión**: **no promocionar** como backend principal ni mergear a `master`. La puerta pide
+  ≥30 % menos RAM/PSS y procesos que CEF: en reposo son 7 vs 5 procesos y +20 MiB WS, y en
+  4K60 gasta 0,42 vs 0,24 de un núcleo (+~75 % CPU) aunque use menos WS/privada (−15 % / −26 %)
+  y AV1 por hardware. Gana en distribución (409 KB vs 435 MB), arranque (~1 s menos) y
+  códecs/H.264-AAC/VP9-AV1 hardware. Se queda como laboratorio Windows / posible modo ligero
+  si se acepta el runtime de Edge; integración futura en `EngineBackend` y tuning de flags
+  quedan como siguientes pasos en `experiments/webview2-windows/README.md`.

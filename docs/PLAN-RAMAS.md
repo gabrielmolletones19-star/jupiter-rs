@@ -1,6 +1,6 @@
 # Plan de ramas y laboratorio — Jupiter Rust
 
-> Documento vivo de organización. Actualizado: 2026-12-19.
+> Documento vivo de organización. Actualizado: 2026-12-21.
 > Objetivo: **bajar RAM/CPU/GPU sin perder compatibilidad para usuario promedio**, con
 > experimentos aislados que puedan crecer sin frenar ni romper la línea principal.
 > **Plan de ejecución, bitácora y checklist de recuperación: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
@@ -41,7 +41,7 @@
 | `feat/engine-events-gabriel-linux` | feature | PR #16 mergeado | Eventos neutrales (`EngineEvent`/`EngineEventSink`/`CoreEventSink`), callbacks de `client.rs` migrados; 77 tests. |
 | `feat/core-compartido-gabriel-linux` | feature | PR #17 mergeado | Crate `crates/jupiter-core` (workspace, `config`+`page_state` puros sin CEF); `jupiter-rs` depende por path; 77 tests (66+11). |
 | `experiments/servo-shell` | experimento | S0 ✅ S1 ✅ build limpio ✅ S2a ✅ (sin merge) | `0aab5f1` en origin: S0/S1 + clean-build + `s2/` (`jupiter-core`, `jupiter://newtab/settings`, sesión/restore, 27/27 checks); siguiente **S2b**. |
-| `experiments/webview2-windows` | experimento | planificada | PoC WebView2 solo Windows; requiere Victus y `EngineBackend`. |
+| `experiments/webview2-windows` | experimento | ✅ medida, sin merge ni promoción (`c8e0f45`) | PoC `jupiter-webview2-poc` (409 KB, `webview2-com 0.39.1` + `windows 0.62.2`, runtime Edge 159): nueva pestaña 7 procs/327 MiB WS/159 priv vs CEF 5/307/198; 4K60 AV1 8/1103/844/0,42 núcleo vs CEF 7/1289/1147/0,24; H.264/AAC y AV1/VP9 HW; arranque 608 vs 1663 ms; falla la puerta de RAM/procesos → laboratorio Windows / modo ligero opcional. |
 | `experiments/cef-flags-gabriel-linux` | experimento | medido, sin merge | `9cc7431`: benchmark flags CEF (SitePerProcess off / renderer limit=2 / combo) contra baseline; ninguno promocionado, `app.rs` intacto. |
 | `feat/core-normalize-engine-gabriel-linux` | feature | PR #18 mergeado | `normalize_search_engine` público en `jupiter-core` (+ asserts); 77 tests. |
 | `experiments/egui-shell` | experimento | archivada/descartada | Spike egui + CEF OSR: peor RAM/CPU en 4K; referencia histórica. |
@@ -54,9 +54,10 @@
    juegos, indicador MSv3, descargas en `%USERPROFILE%\Downloads` con nombres
    repetidos/peligrosos y `EngineBackend`).
 3. **Main CEF**: completar la capa de motor agnóstica (ciclo de vida de pestaña,
-   inyección/DevTools/descargas), benchmark reproducible, ajustes de procesos medidos y
-   PoC **WebView2 en Windows** (`experiments/webview2-windows`): no sustituye a CEF sin
-   medición y matriz de webs.
+   inyección/DevTools/descargas), benchmark reproducible y ajustes de procesos medidos.
+   **WebView2 en Windows** (`experiments/webview2-windows`, `c8e0f45`) ya está medido como PoC:
+   gana distribución/arranque/códecs (H.264/AAC + AV1/VP9 HW), pero no cumple RAM/procesos
+   ni CPU 4K → no se promociona; sigue como laboratorio / posible modo ligero Windows.
 4. **En paralelo**: **`experiments/servo-shell`** tiene S0, S1, build limpio y **S2a**
    validados (`0aab5f1`: shell mínimo, navegación multitab + mediciones reales de 1/3
    pestañas, build normal 25:13 / `MOZJS_FROM_SOURCE=1` clang-19 46:42, `jupiter-core` con
@@ -83,7 +84,7 @@
   formulario/scroll restaurados sin contraseña/hidden. Detalle en `docs/BENCHMARK.md`.
 - **Pendiente Windows**: medir indicador (fallback por RAM disponible) y validar compilación MSVC.
 
-### 3.2 WebView2 en Windows (siguiente PoC)
+### 3.2 WebView2 en Windows (PoC medida 2026-12-21, no promocionada)
 - **Por qué**: en Windows comparte el runtime de Edge (sin copiar los ~435 MB de CEF), `.exe`
   diminuto, compatibilidad Blink/V8 alta. En Linux no aplica (WebKitGTK/WKWebView son otros
   motores).
@@ -93,6 +94,13 @@
   complica el mantenimiento, se queda como laboratorio Windows.
 - **No** es Rust puro: sigue siendo Chromium/Blink/V8; ahorra runtime/empaquetado y puede
   compartir procesos del sistema.
+- **Resultado de la PoC (`experiments/webview2-windows`, `c8e0f45`)**: 409 KB de exe + Edge
+  WebView2 159 del sistema; nueva pestaña 7 procs/327 MiB WS/159 priv vs CEF 5/307/198;
+  YouTube 4K60 AV1 8 procs/1103/844/0,42 núcleo (1 frame perdido/15 s) vs CEF 7/1289/1147/
+  0,24–0,25; arranque 608 ms vs 1663 ms; H.264/AAC + AV1/VP9 4K con `powerEfficient=true`;
+  bloqueo local/cosméticos/atajos/formulario OK. **Falla la puerta** (más procesos y WS en
+  reposo, +75 % CPU en 4K): se queda como laboratorio o posible modo ligero Windows, no como
+  backend principal.
 
 ### 3.3 Ajustes de procesos/GPU en CEF (medidos, sin fe)
 - Probar `SitePerProcess` off, límites de renderers/spare renderer y features de red/GPU
@@ -181,7 +189,8 @@
 - **Blitz**: render HTML/CSS Rust muy ligero para lector/docs o páginas internas; no es un
   navegador completo.
 - **Nova**: motor JS Rust experimental; seguimiento, sin integración todavía.
-- **WebView2 Windows**: prioritario como PoC de recursos en Windows después de main.
+- **WebView2 Windows**: PoC de recursos ya medida (`experiments/webview2-windows`, `c8e0f45`):
+  no promocionada; solo como laboratorio/modo ligero opcional.
 - **Ladybird**: seguimiento; no Rust puro y no embebible como CEF.
 - **egui + CEF OSR**: descartado por medición (334 MiB vs 293 en reposo; 0,84 vs 0,24 núcleo
   en YouTube 4K). No repetir sin cambio de enfoque.

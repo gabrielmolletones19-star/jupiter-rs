@@ -264,6 +264,19 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   `--renderer-process-limit=2` 10/4/575,49; combo A+B 8/2/571,70 (privada +0,7 %). Regresión
   6/6 OK; **ninguno se promociona** (ganancia modesta y reduce aislamiento). Detalle/parches
   en `experiments/cef-flags/`.
+- **PoC WebView2 159** (Windows/Victus, rama `experiments/webview2-windows` `c8e0f45`, sin merge
+  ni promoción, 2026-12-21): `jupiter-webview2-poc` de **409 KB** + runtime Edge WebView2
+  159.0.4402.72 del sistema (1143 MB/921 archivos compartidos), sin runtime CEF empaquetado.
+  Nueva pestaña **7 procs / 327 MiB WS / 159 MiB privada / 0,02 núcleo** vs CEF **5 / 307 / 198
+  / 0,02**; `example.com` 7/338/160/0; YouTube 1080p60 AV1 8/979/686/0,21; **4K60 AV1
+  8/1103/844/0,42** (1 frame perdido/15 s) vs CEF 7/1289/1147/0,24–0,25; arranque 608 ms vs
+  1663 ms. Bloqueo local por `WebResourceRequested` (403 sin red), cosméticos por script de
+  inicio, `F5`/`Alt+←/→`/`F12`, formulario/`localStorage` y `example.com`/Wikipedia/GitHub/HN/
+  YouTube OK; `mediaCapabilities` H.264 1080p, AV1 4K y VP9 4K `powerEfficient=true` (H.264/AAC
+  que el CEF oficial no trae). **Decisión: no promocionar** (falla la puerta de ≥30 % menos
+  RAM/procesos y +75 % CPU en 4K); queda como laboratorio Windows / posible modo ligero.
+  Captura `despues-webview2-poc-windows.png`; detalle en `docs/BENCHMARK.md` y `REPORT.md` en
+  la rama.
 - Detalle de estas mediciones, capturas y matrices en [`docs/BENCHMARK.md`](docs/BENCHMARK.md).
 
 ### Cómo medir y comparar (para el equipo)
@@ -450,8 +463,8 @@ jupiter-rs/
 - **Plan de ramas y laboratorio**: ver **[`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md)** y el mapa
   operativo completo (avances, pendientes, ramas/worktrees, protocolo de medición y recuperación
   de contexto) en **[`docs/PLAN-EJECUCION.md`](docs/PLAN-EJECUCION.md)**. Main:
-  completar `EngineBackend`/núcleo compartido, ajustes CEF medidos y WebView2 Windows (carril 0
-  de validación Windows #8–#18 cerrado el 2026-12-21); laboratorio
+  completar `EngineBackend`/núcleo compartido y ajustes CEF medidos (carril 0 de validación
+  Windows #8–#18 cerrado el 2026-12-21; PoC WebView2 medida y no promocionada); laboratorio
   paralelo: `experiments/servo-shell` (Servo, sin merge hasta pasar benchmarks/matriz;
   **S0/S1, build limpio y S2a validados**, siguiente S2b).
 - **Memory Saver v3**: hecho e integrado (política `sleep_never`, `paging.bin` único, snapshot
@@ -480,4 +493,6 @@ jupiter-rs/
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la
-  compatibilidad que la portabilidad.
+  compatibilidad que la portabilidad: la PoC medida en `experiments/webview2-windows` aporta
+  H.264/AAC y AV1/VP9 hardware con arranque/empaquetado mucho menores, pero de momento usa más
+  procesos/RAM en reposo y ~75 % más CPU en 4K que CEF; no se promociona.
