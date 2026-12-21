@@ -34,6 +34,11 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   (`cache_path`/`root_cache_path`, `persist_session_cookies=1`), separado del `CEF\User Data`
   global; si hay un `portable.txt` junto al ejecutable, todos los datos (config, sesión,
   paginación, historial, marcadores, Escudos y perfil CEF) van a `<carpeta del exe>\data`.
+- **Instancia única y URLs por línea de comandos** (`src/single_instance.rs`): si ya hay un
+  Jupiter abierto con el mismo perfil, un segundo `jupiter-rs [url...]` le pasa las URLs por
+  named pipe (Windows), las abre en pestañas nuevas y trae la ventana al frente; el segundo
+  proceso sale. El nombre del pipe depende de `data_dir()`, así que el portable y el instalado
+  pueden convivir; en el primer arranque también se abren las URLs de `argv`.
 - **Atajos de teclado** (`src/shortcuts.rs`, fachada CEF; `Command` y `command_for` puros en `crates/jupiter-core/src/shortcuts.rs`): Ctrl+T nueva pestaña, Ctrl+W cerrar, Ctrl+L foco en la
   barra de direcciones (Escape restaura la URL y Enter devuelve el foco a la página), Ctrl+R / F5
   recargar, Ctrl+Tab / Ctrl+Mayús+Tab (y Ctrl+Pág.Arriba/Abajo) cambiar de pestaña, Alt+←/→
@@ -577,13 +582,13 @@ jupiter-rs/
   integrados: perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,
   fondos, clima opcional con Open-Meteo), acentos/fondos/Mica, DevTools/inspección, juegos offline
   2048/Serpiente, descargas nativas y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **95 tests de `master`** (11 bin + 84 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  **96 tests de `master`** (12 bin + 84 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
   vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend`, PR #56 caché de
-  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible y PR #60 perfil/portable mergeadas) y quedó validado en vivo el carril 0
+  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable y PR #61 instancia única/URLs mergeadas) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -704,6 +709,16 @@ jupiter-rs/
   `CEF\User Data` global; **95 tests** (11 bin + 84 core; +1), release sin warnings; smoke real:
   perfil normal en `JupiterRust\cef` temporal (`--user-data-dir` verificado) y portable con
   `data\config.txt` + `data\cef` sin tocar `LOCALAPPDATA`; cierre con 0 procesos.
+  PR #61 (rama `feat/instancia-unica-urls-gabriel-windows`, código `b0565a9`, 2026-12-21):
+  módulo `src/single_instance.rs`: named pipe por perfil (`\\.\pipe\jupiter-rs-<fnv1a>`),
+  `forward_to_running` antes de inicializar CEF, servidor en hilo (`CreateNamedPipeW`/
+  `ConnectNamedPipe`/`ReadFile`), cola `PENDING` + tarea CEF `FlushPending` para abrir URLs
+  recibidas con `normalize_input`/`open_tab` y `focus_window()` (`show`+`activate`); en
+  `main` se encolan las URLs de `argv` y en `on_window_created` se vuelcan; en no-Windows
+  `forward_to_running` es no-op (las URLs de `argv` sí se abren); test de helpers; **96 tests**
+  (12 bin + 84 core; +1), release sin warnings; smoke real: 1.ª instancia 6 procs/1 ventana,
+  2.ª con URL sale y abre `Escudos - Jupiter Rust` en la 1.ª, 3.ª solo trae al frente y sale,
+  cierre 0 procesos.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la
