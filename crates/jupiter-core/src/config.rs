@@ -428,12 +428,6 @@ fn parse_page_with_state(
     (title, url, history, history_idx, snapshot)
 }
 
-#[cfg(test)]
-fn parse_page_text(text: &str) -> (String, String, Vec<String>, usize) {
-    let (title, url, history, history_idx, _) = parse_page_with_state(text);
-    (title, url, history, history_idx)
-}
-
 /// Codifica una página (sin snapshot) con gzip.
 #[cfg(test)]
 pub fn encode_page(title: &str, url: &str, history: &[String], history_idx: usize) -> Vec<u8> {
