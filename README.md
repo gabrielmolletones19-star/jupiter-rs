@@ -44,7 +44,7 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   `accent=#RRGGBB`, `accent_2`, `accent_text` y `bg`; sobrescribe los colores de las páginas
   internas y de la barra nativa (si solo se define `accent`, los tonos secundario y de texto
   se derivan de él). Ajustes muestra una nota cuando `theme.conf` está activo.
-- **Atajos de teclado** (`src/shortcuts.rs`, fachada CEF; `Command` y `command_for` puros en `crates/jupiter-core/src/shortcuts.rs`): Ctrl+T nueva pestaña, Ctrl+W cerrar, Ctrl+L foco en la
+- **Atajos de teclado** (`src/shortcuts.rs`, fachada CEF; `Command` y `command_for` puros en `crates/jupiter-core/src/shortcuts.rs`): Ctrl+T nueva pestaña, Ctrl+Mayús+T reabrir la última pestaña web cerrada (pila de hasta 16 en memoria; las páginas internas no se apilan), Ctrl+W cerrar, Ctrl+L foco en la
   barra de direcciones (Escape restaura la URL y Enter devuelve el foco a la página), Ctrl+R / F5
   recargar, Ctrl+Tab / Ctrl+Mayús+Tab (y Ctrl+Pág.Arriba/Abajo) cambiar de pestaña, Alt+←/→
   atrás/adelante, Ctrl+H historial, Ctrl+D marcador, Ctrl+Mayús+O página de marcadores,
@@ -599,13 +599,13 @@ jupiter-rs/
   integrados: perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,
   fondos, clima opcional con Open-Meteo), acentos/fondos/Mica, DevTools/inspección, juegos offline
   2048/Serpiente, descargas nativas y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **98 tests de `master`** (12 bin + 86 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  **100 tests de `master`** (13 bin + 87 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
   vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend`, PR #56 caché de
-  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana y PR #65 barra de título sin texto mergeadas) y quedó validado en vivo el carril 0
+  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización y PR #67 reabrir pestaña cerrada mergeadas) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -768,6 +768,12 @@ jupiter-rs/
   izquierda y botones — □ ✕ a la derecha; el título de la página vive únicamente en su pestaña
   y la app conserva `ProductName`/icono para taskbar y alt-tab; **98 tests** (sin cambio de
   conteo), release sin warnings.
+  PR #67 (rama `feat/reabrir-pestana-cerrada-gabriel-windows`, 2026-12-21): `Command::ReopenClosedTab`
+  para Ctrl+Mayús+T en `jupiter-core/src/shortcuts.rs`; `AppState::closed_tabs` (pila de hasta
+  16 `ClosedTab { url, keep_awake }`, helper `push_closed_tab` que ignora vacías/`about:blank`);
+  `close_tab` apila la pestaña web cerrada y `browser::reopen_closed_tab` la reabre activa con
+  su `keep_awake`; tests nuevos de atajo y pila; **100 tests** (13 bin + 87 core; +2), release
+  sin warnings; smoke de arranque con el binario final.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la
