@@ -502,7 +502,7 @@ jupiter-rs/
   ya en `EngineBackend` con PR #30 mergeado; Memoria extraída a `jupiter-core` con PR #32
   mergeado; Descargas extraídas a `jupiter-core` con PR #34 mergeado; Nueva pestaña extraída
   a `jupiter-core` con PR #36 mergeado, `c1f5ad0`, `4b2b040`; Ajustes extraídos a `jupiter-core`
-  con PR #38 mergeado, `126b993`, `d67c2e5`; PR #40 abierto, `13e4907`, Autocompletado extraído
+  con PR #38 mergeado, `126b993`, `d67c2e5`; PR #40 mergeado, `2e191ea`, `13e4907`, Autocompletado extraído
   a `jupiter-core`; PoC WebView2 medida y no promocionada); laboratorio
   paralelo: `experiments/servo-shell` (Servo, sin merge hasta pasar benchmarks/matriz;
   **S0/S1, build limpio y S2a validados**, siguiente S2b).
@@ -522,16 +522,16 @@ jupiter-rs/
   (config persistida) + sesión/`--restore-session` (27/27 checks, newtab 241,02 MiB PSS).
   Siguiente hito: **S2b** (tema, historial, marcadores, autocompletado, Escudos, juegos, paleta,
   Memoria, Descargas, Nueva pestaña, Ajustes y `page_state` ya están extraídos en `jupiter-core`
-  —PR #22/#24/#26/#28, #32, #34, #36, #38 y #40 abierto—, pendientes de reutilizar en Servo;
+  —PR #22/#24/#26/#28, #32, #34, #36, #38 y #40—, pendientes de reutilizar en Servo;
   faltan además chrome persistente/popups y animación/timers); hitos S0–S4 y puertas en
   [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
 - **Completar funciones de usuario**: clima opcional con permiso en el inicio, perfil persistente,
   actualizador e instaladores y Doom offline. Ya integrados: inicio con widgets (reloj, Pomodoro,
   sonidos, accesos, fondos), acentos/fondos/Mica, DevTools/inspección, juegos offline
   2048/Serpiente, descargas nativas y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **87 tests de `master`** (30 bin + 57 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  **87 tests de `master`** (25 bin + 62 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #32 Memoria, PR #34 Descargas,
-  PR #36 Nueva pestaña y PR #38 Ajustes mergeadas) y quedó validado en vivo el carril 0
+  PR #36 Nueva pestaña, PR #38 Ajustes y PR #40 Autocompletado mergeadas) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -546,7 +546,7 @@ jupiter-rs/
   rama `feat/core-settings-gabriel-windows`): `settings.rs` movido a
   `crates/jupiter-core/src/settings.rs` con `render_page(&Config, brand_tag)`/`page_url(&Config, brand_tag)`,
   `apply_query_to` puro y fachada CEF en `src/settings.rs`; **87 tests** (30 bin + 57 core).
-  PR #40 (abierto, rama `feat/core-autocomplete-gabriel-windows`, código `13e4907`,
+  PR #40 (mergeado, `2e191ea`, `13e4907`,
   2026-12-21): `autocomplete.rs` movido a `crates/jupiter-core/src/autocomplete.rs`
   (`pub mod autocomplete;`, antes de `bookmarks`) y reexportado en `src/main.rs`
   (`pub use jupiter_core::{autocomplete, config, memory, page_state, shields}`); sin CEF/UI ni

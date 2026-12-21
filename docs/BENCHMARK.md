@@ -869,7 +869,7 @@ core), `build --release --locked` sin warnings y `git diff --check` limpio.
 
 ## Núcleo compartido — Autocompletado (2026-12-21, sin cambio de rendimiento)
 
-PR #40 (abierto, rama `feat/core-autocomplete-gabriel-windows`, código `13e4907`, 2026-12-21):
+PR #40 (mergeado, `2e191ea`, `13e4907`, 2026-12-21):
 `autocomplete.rs` (sugerencias de la barra: historial + marcadores, ★, dedupe y límite) pasa de
 `src/autocomplete.rs` a `crates/jupiter-core/src/autocomplete.rs` (`pub mod autocomplete;`, antes
 de `bookmarks`) y se reexporta en `src/main.rs` (`autocomplete, config, memory, page_state,
