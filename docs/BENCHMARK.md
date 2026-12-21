@@ -1026,3 +1026,17 @@ de vistas del backend. `FakeBackend`/`Call` ampliados con `CreateMainWindow`/`Se
 `Ctrl+T` y `Alt+F4` con **0 procesos restantes** del árbol `jupiter-rs` (cierre limpio del
 bucle). Refactor sin cambio de arquitectura ni de procesos persistentes; no hay medición nueva
 de RAM/CPU/PSS.
+
+## Cargas internas por `EngineBackend` (Windows/Victus, 2026-12-21, sin cambio de rendimiento)
+
+PR #55 (`feat/engine-frame-nav-gabriel-windows`, commit de código `b931ecc`):
+`client.rs::on_before_browse` resuelve el `tab_id` una sola vez con `tab_id_for_browser`
+(consultando `browser_to_tab` bajo Mutex) y las acciones internas de paleta, nueva pestaña,
+Ajustes y Escudos navegan con `engine::backend().navigate(id, &next)` en lugar de
+`frame.load_url` directo; paleta mantiene `dispatch_palette_action(tab_id, action)`. Sin
+cambios en la lógica de las páginas ni en el trait (reutiliza `navigate`). Validación
+Windows/Victus: `scripts\build.cmd test --release --locked` **90 tests OK** (10 bin + 80
+`jupiter-core`), `build --release --locked` sin warnings, `git diff --check` limpio; smoke en
+vivo con ventana real y perfil temporal: abrir `https://jupiter.invalid/shields?site=example.com`
+desde la barra carga `Escudos - Jupiter Rust` y `Alt+F4` deja 0 procesos restantes. Refactor sin
+cambio de arquitectura ni de procesos persistentes; no hay medición nueva de RAM/CPU/PSS.

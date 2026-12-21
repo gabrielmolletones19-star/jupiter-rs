@@ -620,45 +620,33 @@ wrap_request_handler! {
         fn on_before_browse(
             &self,
             browser: Option<&mut Browser>,
-            frame: Option<&mut Frame>,
+            _frame: Option<&mut Frame>,
             request: Option<&mut Request>,
             _user_gesture: i32,
             _is_redirect: i32,
         ) -> i32 {
             let Some(req) = request else { return 0 };
             let url = CefString::from(&req.url()).to_string();
+            let tab_id = browser
+                .as_ref()
+                .and_then(|b| crate::browser::tab_id_for_browser(b));
+            // Paleta, Ajustes, Escudos y nueva pestaña navegan por el backend neutral
+            // (`navigate` sobre el frame principal), sin cargas directas con `Frame` aquí.
             if let Some(action) = crate::palette::parse_action(&url) {
-                let browser_id = browser.map(|b| b.identifier());
-                let tab_id = browser_id.and_then(|id| {
-                    crate::state::state()
-                        .lock()
-                        .ok()
-                        .and_then(|st| st.browser_to_tab.get(&id).copied())
-                });
                 crate::browser::dispatch_palette_action(tab_id, action);
                 return 1;
             }
-            if crate::newtab::handle_action(&url) {
-                if let Some(frame) = frame {
-                    let next = crate::newtab::page_url();
-                    let c = CefString::from(next.as_str());
-                    frame.load_url(Some(&c));
-                }
-                return 1;
-            }
-            if crate::settings::handle_action(&url) {
-                if let Some(frame) = frame {
-                    let next = crate::settings::page_url();
-                    let c = CefString::from(next.as_str());
-                    frame.load_url(Some(&c));
-                }
-                return 1;
-            }
-            if let Some(site) = crate::shields_page::handle_action(&url) {
-                if let Some(frame) = frame {
-                    let next = crate::shields_page::page_url(&site);
-                    let c = CefString::from(next.as_str());
-                    frame.load_url(Some(&c));
+            let internal = if crate::newtab::handle_action(&url) {
+                Some(crate::newtab::page_url())
+            } else if crate::settings::handle_action(&url) {
+                Some(crate::settings::page_url())
+            } else {
+                crate::shields_page::handle_action(&url)
+                    .map(|site| crate::shields_page::page_url(&site))
+            };
+            if let Some(next) = internal {
+                if let Some(id) = tab_id {
+                    engine::backend().navigate(id, &next);
                 }
                 return 1;
             }
