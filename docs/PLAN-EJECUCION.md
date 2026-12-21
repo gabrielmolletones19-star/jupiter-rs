@@ -4,18 +4,15 @@
 > **Si retomas en una sesión nueva, lee primero este archivo, `docs/ESTADO.md` y
 > `docs/PLAN-RAMAS.md`**, y después `README.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`,
 > `CONTRIBUTING.md`, `git status`, `git branch -a` y `git worktree list`.
-> Última actualización: **2026-12-21** (Nueva pestaña en `jupiter-core`, PR #36 abierto `4b2b040`; antes Descargas en `jupiter-core`, PR #34 mergeado `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
+> Última actualización: **2026-12-21** (Nueva pestaña en `jupiter-core`, PR #36 mergeado `c1f5ad0`, `4b2b040`; antes Descargas en `jupiter-core`, PR #34 mergeado `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
 
 ## 1. Cómo retomar en 60 segundos
 
 - Repo principal: `/home/gabriel/Descargas/mi-navegador/jupiter-rs`.
-- `master` = `c53c3f4` (merge PR #34, Descargas en `jupiter-core`) sobre `0e3d54f` (PR #32,
-  Memoria) y `cf1058d` (docs PR #31); incluye PRs #8–#18, #22, #24, #26, #28, #30, #32 y #34;
-  limpio y subido. **85 tests OK** (38 bin + 47 core), release sin warnings en Windows/MSVC.
-- Rama abierta `feat/core-newtab-gabriel-windows` (**PR #36 abierto**, `4b2b040`, 2026-12-21):
-  `newtab.rs` movido a `crates/jupiter-core/src/newtab.rs` con `render_page(&Config, brand_tag)`/
-  `page_url(&Config, brand_tag)`, `apply_action_to` puro y fachada CEF en `src/newtab.rs`;
-  **86 tests OK** (34 bin + 52 core), release sin warnings y `git diff --check` limpio; sin merge.
+- `master` = `c1f5ad0` (merge PR #36, Nueva pestaña en `jupiter-core`) sobre `c53c3f4` (PR #34,
+  Descargas) y `0e3d54f` (PR #32, Memoria); incluye PRs #8–#18, #22, #24, #26, #28, #30, #32,
+  #34 y #36; limpio y subido. **86 tests OK** (34 bin + 52 core), release sin warnings en
+  Windows/MSVC.
 - **No tocar** `mi-navegador/`, `Documentos/jupiter`, ventanas reales del escritorio ni
   OpenCode. Pruebas de UI solo en Xvfb aislado (`xdotool`/CDP) o contra Jupiter.
 - Toolchain:
@@ -131,7 +128,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 
 | Rama | Estado | Contenido |
 |---|---|---|
-| `master` | estable, `c53c3f4` | CEF completo + #8–#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas) + DevTools/inspección en `EngineBackend`; 85 tests (38+47); `newtab` en PR #36 abierto (`4b2b040`; 86 tests = 34+52) |
+| `master` | estable, `c1f5ad0` | CEF completo + #8–#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas/Nueva pestaña) + DevTools/inspección en `EngineBackend`; 86 tests (34+52) |
 | `feat/engine-backend-gabriel-linux` | ✅ PR #15 mergeado | `src/engine.rs` (`EngineBackend` + `CefBackend`), 2 tests nuevos + smoke Xvfb |
 | `feat/engine-events-gabriel-linux` | ✅ PR #16 mergeado | `EngineEvent`/`EngineEventSink`/`CoreEventSink`, callbacks de `client.rs` migrados; 77 tests |
 | `feat/core-compartido-gabriel-linux` | ✅ PR #17 mergeado | `crates/jupiter-core` (`config`, `page_state`), workspace; 77 tests (66+11) |
@@ -144,7 +141,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | `feat/engine-devtools-gabriel-windows` | ✅ PR #30 mergeado (2026-12-21) | `EngineBackend`: `show_dev_tools`/`toggle_dev_tools` (`38a0a0a`), `tab_id_for_browser`, `browser.rs`/`client.rs` migrados; 84 tests (44+40) |
 | `feat/core-memory-gabriel-windows` | ✅ PR #32 mergeado (2026-12-21) | `jupiter-core`: `memory` movido a `crates/jupiter-core/src/memory.rs` y reexportado en `src/main.rs` (`c0490bf`); FFI/lógica/tests intactos; **84 tests** (41 bin + 43 core); docs actualizadas |
 | `feat/core-downloads-gabriel-windows` | ✅ PR #34 mergeado (2026-12-21) | `jupiter-core`: `downloads` movido a `crates/jupiter-core/src/downloads.rs` (`pub mod downloads;`) con `render_page(records, dir, &Config, brand_tag)`/`page_url(&Config, brand_tag)` y fachada CEF `src/downloads.rs`; 3 tests movidos + 1 de tema/marca; retirado `page_start` sin uso de la fachada CEF; **85 tests** (38 bin + 47 core); `a71a01e`; docs actualizadas |
-| `feat/core-newtab-gabriel-windows` | 🔄 PR #36 abierto (2026-12-21) | `jupiter-core`: `newtab` (inicio con widgets, reloj, Pomodoro, sonidos, accesos, fondos, buscador) movido a `crates/jupiter-core/src/newtab.rs` con `render_page(&Config, brand_tag)`/`page_url(&Config, brand_tag)` y fachada CEF `src/newtab.rs`; 4 tests puros movidos + 1 de marca parametrizable; se retira `search_icon` sin uso de `src/page_theme.rs`; **86 tests** (34 bin + 52 core); `4b2b040`; docs actualizadas; sin merge |
+| `feat/core-newtab-gabriel-windows` | 🔄 PR #36 mergeado (2026-12-21) | `jupiter-core`: `newtab` (inicio con widgets, reloj, Pomodoro, sonidos, accesos, fondos, buscador) movido a `crates/jupiter-core/src/newtab.rs` con `render_page(&Config, brand_tag)`/`page_url(&Config, brand_tag)` y fachada CEF `src/newtab.rs`; 4 tests puros movidos + 1 de marca parametrizable; se retira `search_icon` sin uso de `src/page_theme.rs`; **86 tests** (34 bin + 52 core); `4b2b040`; docs actualizadas; sin merge |
 | `experiments/webview2-windows` | ✅ PoC medida (sin merge ni promoción) | `c8e0f45` en origin: `jupiter-webview2-poc` 409 KB, Edge WebView2 159, `webview2-com 0.39.1` + `windows 0.62.2`; 7 procs/327 MiB WS/159 priv vs CEF 5/307/198; 4K60 AV1 8/1103/844/0,42 núcleo vs CEF 7/1289/1147/0,24; H.264/AAC + AV1/VP9 HW; arranque 608 vs 1663 ms; no cumple puerta |
 | `experiments/cef-flags-gabriel-linux` | ✅ medición (sin merge) | `9cc7431` en origin: benchmark flags CEF (A/B/C vs baseline, 3 reps); ninguno promocionado, `src/app.rs` intacto |
 | `experiments/egui-shell` | archivada/descartada | spike egui + CEF OSR descartado |
@@ -291,8 +288,8 @@ WORKTREE `/tmp/opencode/wt-servo2` conservado con target compilado (~3,1 GiB) pa
       244,99/215,18). **Hallazgo**: submit GET nativo a `jupiter://` no disparaba el handler;
       se resolvió con `location.href` desde JS al endpoint GET. Detalle en `s2/REPORT.md`.
 - [ ] **S2b — completar núcleo compartido**: `page_theme`, `history`, `bookmarks`,
-      `shields`, `games`, `palette`, `memory`, `downloads` y `newtab` (PR #36 abierto) ya están
-      extraídos en `jupiter-core` (PR #22/#24/#26/#28/#32, #34 mergeado y #36 abierto); faltan
+      `shields`, `games`, `palette`, `memory`, `downloads` y `newtab` (PR #36 mergeado) ya están
+      extraídos en `jupiter-core` (PR #22/#24/#26/#28/#32, #34 mergeado y #36); faltan
       por reutilizar en Servo junto con `page_state`; `ProtocolHandler` `jupiter://` ampliado,
       cierre/popups persistentes, chrome mínimo persistente y animación/timers.
 - [ ] **S3 — Matriz de compatibilidad**: 10 webs reales representativas (noticias, docs,
@@ -671,7 +668,7 @@ SO/entornos distintos como si fueran el mismo benchmark.
     43 core), release sin warnings, `git diff --check` limpio; sin smoke en vivo (refactor sin
     cambio de comportamiento). Pendientes reales: reutilizar el núcleo en Servo S2b,
     `EngineBackend` (ciclo de vida/inyección/permisos/ventana) y producto.
-  - **Nueva pestaña en `jupiter-core` (PR #36 abierto, `4b2b040`, 2026-12-21)**: `src/newtab.rs` se
+  - **Nueva pestaña en `jupiter-core` (PR #36 mergeado, `c1f5ad0`, `4b2b040`, 2026-12-21)**: `src/newtab.rs` se
     mueve a `crates/jupiter-core/src/newtab.rs` (`pub mod newtab;`, entre `memory` y
     `page_state`), sin CEF ni estado global; `render_page(cfg, brand_tag)` usa
     `page_theme::page_start_config`/`search_icon`/`BACKGROUNDS` y solo parametriza la etiqueta
@@ -694,12 +691,12 @@ SO/entornos distintos como si fueran el mismo benchmark.
 
 - **Servo S2b** (rama experimental, `0aab5f1`): ya puede reutilizar de `jupiter-core` el tema,
   historial, marcadores, generador `data:`, Escudos, juegos, paleta, Memoria, Descargas y Nueva
-  pestaña (PR #22/#24/#26/#28/#32/#34 y #36 abierto; extracción hecha, uso en Servo pendiente);
+  pestaña (PR #22/#24/#26/#28/#32/#34 y #36; extracción hecha, uso en Servo pendiente);
   faltan reutilizar `page_state`, ampliar `jupiter://`, cierre/popups persistentes, chrome mínimo
   persistente y animación/timers.
 - **Núcleo compartido**: `config`/`page_state` (PR #17), `page_theme`/`history`/`bookmarks`/`html`
   (PR #22), `shields` (PR #24), `games` (PR #26), `palette` (PR #28), `memory` (PR #32),
-  `downloads` (PR #34 mergeado, `c53c3f4`, `a71a01e`) y `newtab` (PR #36 abierto, `4b2b040`) ya
+  `downloads` (PR #34 mergeado, `c53c3f4`, `a71a01e`) y `newtab` (PR #36 mergeado, `c1f5ad0`, `4b2b040`) ya
   viven en `jupiter-core`; **86 tests** (34 bin + 52 core). `shields_page` sigue en el binario
   mientras dependa de la UI/estado CEF; no queda otro candidato inmediato de extracción
   (pendiente reutilizar el núcleo en Servo S2b).
