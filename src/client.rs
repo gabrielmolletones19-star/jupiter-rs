@@ -462,6 +462,20 @@ wrap_display_handler! {
                     }
                     1
                 }
+                ConsoleSignal::PasswordSave { username, password } => {
+                    if let Some(browser) = browser {
+                        if let Some(frame) = browser.main_frame() {
+                            let page_url = CefString::from(&frame.url()).to_string();
+                            engine::dispatch_event(EngineEvent::PasswordSave {
+                                tab_id: self.tab_id,
+                                page_url,
+                                username,
+                                password,
+                            });
+                        }
+                    }
+                    1
+                }
                 ConsoleSignal::CosmeticNoop => 1,
                 ConsoleSignal::Other => 0,
             }
@@ -538,6 +552,7 @@ wrap_load_handler! {
             }
             crate::engine::backend().restore_snapshot(self.tab_id);
             crate::engine::backend().inject_shields(self.tab_id);
+            crate::engine::backend().inject_password_helper(self.tab_id);
         }
     }
 }

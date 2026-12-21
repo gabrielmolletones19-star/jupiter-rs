@@ -28,6 +28,9 @@ pub const ACTION_BASE: &str = "https://jupiter.invalid/passwords";
 pub const ACTION_PREFIX: &str = "https://jupiter.invalid/passwords?";
 /// URL interna que abre el diálogo nativo para importar un CSV de contraseñas.
 pub const IMPORT_URL: &str = "https://jupiter.invalid/passwords/import";
+/// Prefijo del mensaje de consola con el que el script inyectado avisa de un login enviado
+/// (`__JUPITER_PW_SAVE__<usuario urlencoded>|<contraseña urlencoded>`).
+pub const PASSWORD_SAVE_PREFIX: &str = "__JUPITER_PW_SAVE__";
 
 const MAX_ENTRIES: usize = 2000;
 const MAX_IMPORT_BYTES: u64 = 8 * 1024 * 1024;
@@ -601,6 +604,228 @@ pub fn import_csv_file(path: &std::path::Path) -> Result<(usize, usize), String>
 }
 
 // ---------------------------------------------------------------------------
+// Autollenado y guardado en formularios de login (script inyectado en la página)
+// ---------------------------------------------------------------------------
+
+/// ¿La credencial guardada para `site` aplica al host `host`? Mismo host o subdominio de
+/// `site` (`login.example.com` recibe la credencial de `example.com`).
+pub fn site_matches(site: &str, host: &str) -> bool {
+    if site.is_empty() || host.is_empty() {
+        return false;
+    }
+    host == site || host.ends_with(&format!(".{site}"))
+}
+
+/// Filtra las credenciales que aplican a una URL (función pura para pruebas).
+pub fn filter_credentials_for_url(all: &[Credential], url: &str) -> Vec<Credential> {
+    let Some(host) = normalize_site(url) else {
+        return Vec::new();
+    };
+    all.iter()
+        .filter(|c| site_matches(&c.site, &host))
+        .cloned()
+        .collect()
+}
+
+/// Credenciales que aplican a la URL actual (vacío si la bóveda está bloqueada).
+pub fn credentials_for_url(url: &str) -> Vec<Credential> {
+    filter_credentials_for_url(&entries(), url)
+}
+
+/// Guarda o actualiza la credencial enviada desde un formulario de login. Solo actúa si la
+/// bóveda está desbloqueada y la URL es un sitio web. Devuelve `true` si cambió algo.
+pub fn save_from_login(page_url: &str, username: &str, password: &str) -> bool {
+    if password.is_empty() {
+        return false;
+    }
+    let Some(host) = normalize_site(page_url) else {
+        return false;
+    };
+    let username = username.trim();
+    let Ok(mut st) = vault_lock().lock() else {
+        return false;
+    };
+    if !st.unlocked {
+        return false;
+    }
+    // Si ya hay una credencial que aplica a este host (p. ej. `example.com` en
+    // `login.example.com`) con el mismo usuario, se actualiza esa; si no, se crea con el host.
+    let existing_site = st
+        .entries
+        .iter()
+        .find(|c| c.username == username && site_matches(&c.site, &host))
+        .map(|c| c.site.clone());
+    let site = existing_site.unwrap_or(host);
+    if let Some(existing) = st
+        .entries
+        .iter_mut()
+        .find(|c| c.site == site && c.username == username)
+    {
+        if existing.password == password {
+            return false;
+        }
+        existing.password = password.to_string();
+    } else {
+        if st.entries.len() >= MAX_ENTRIES {
+            return false;
+        }
+        st.entries.push(Credential {
+            site,
+            username: username.to_string(),
+            password: password.to_string(),
+            note: String::new(),
+        });
+    }
+    save_state(&st).is_ok()
+}
+
+/// Literal de cadena JS seguro (ASCII; escapa comillas, controles y `<`/`>`/`&`/`'`).
+fn js_string(value: &str) -> String {
+    let mut out = String::from("\"");
+    for unit in value.encode_utf16() {
+        match unit {
+            0x22 => out.push_str("\\\""),
+            0x27 => out.push_str("\\u0027"),
+            0x5C => out.push_str("\\\\"),
+            0x0A => out.push_str("\\n"),
+            0x0D => out.push_str("\\r"),
+            0x09 => out.push_str("\\t"),
+            0x3C => out.push_str("\\u003c"),
+            0x3E => out.push_str("\\u003e"),
+            0x26 => out.push_str("\\u0026"),
+            0x20..=0x7E => out.push(unit as u8 as char),
+            other => out.push_str(&format!("\\u{other:04x}")),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// Genera el script que se inyecta en una página: rellena el login con las credenciales dadas
+/// (solo las de ese sitio) y avisa por consola si el usuario envía un formulario con contraseña
+/// para que Rust lo guarde en la bóveda. Pura para pruebas.
+pub fn build_login_helper_script(creds: &[Credential]) -> String {
+    let mut creds_json = String::from("[");
+    for (index, cred) in creds.iter().enumerate() {
+        if index > 0 {
+            creds_json.push(',');
+        }
+        creds_json.push_str("{\"u\":");
+        creds_json.push_str(&js_string(&cred.username));
+        creds_json.push_str(",\"p\":");
+        creds_json.push_str(&js_string(&cred.password));
+        creds_json.push('}');
+    }
+    creds_json.push(']');
+    LOGIN_HELPER_TEMPLATE
+        .replace("__CREDS__", &creds_json)
+        .replace("__SAVE_PREFIX__", &js_string(PASSWORD_SAVE_PREFIX))
+}
+
+/// Script de autollenado + captura de envío si la bóveda está desbloqueada y la URL es web.
+/// `None` si está bloqueada o la URL no es un sitio web (páginas internas, `file:`, etc.).
+pub fn login_helper_script(page_url: &str) -> Option<String> {
+    if !matches!(status(), VaultStatus::Unlocked(_)) {
+        return None;
+    }
+    let host = normalize_site(page_url)?;
+    let creds: Vec<Credential> = filter_credentials_for_url(&entries(), &format!("https://{host}/"));
+    Some(build_login_helper_script(&creds))
+}
+
+const LOGIN_HELPER_TEMPLATE: &str = r#"
+(function () {
+  var creds = __CREDS__;
+  var SAVE_PREFIX = __SAVE_PREFIX__;
+  var filled = false;
+
+  function isVisible(el) {
+    try { return !!(el && (el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length)); } catch (e) { return false; }
+  }
+  function hintOf(el) {
+    return ((el.autocomplete || '') + ' ' + (el.name || '') + ' ' + (el.id || '') + ' ' + (el.placeholder || '')).toLowerCase();
+  }
+  function findUser(form, pw) {
+    var scope = form || document;
+    var inputs = [];
+    try { inputs = Array.prototype.slice.call(scope.querySelectorAll('input')); } catch (e) { return null; }
+    var before = [];
+    for (var i = 0; i < inputs.length; i++) {
+      var el = inputs[i];
+      var t = (el.type || 'text').toLowerCase();
+      if (t === 'password' || t === 'hidden' || t === 'submit' || t === 'button' || t === 'checkbox' || t === 'radio' || t === 'file' || t === 'image' || t === 'reset') continue;
+      if (!isVisible(el)) continue;
+      if (pw && (el.compareDocumentPosition(pw) & 4)) before.push(el);
+    }
+    if (before.length) {
+      for (var j = before.length - 1; j >= 0; j--) {
+        if (/user|email|correo|login|identifier|account|tel|phone/.test(hintOf(before[j]))) return before[j];
+      }
+      return before[before.length - 1];
+    }
+    // Formularios por pasos (p. ej. Google): el usuario puede viajar en un campo oculto.
+    for (var k = 0; k < inputs.length; k++) {
+      var hid = inputs[k];
+      if ((hid.type || '').toLowerCase() !== 'hidden' || !hid.value) continue;
+      if (/user|email|login|identifier|account/.test(hintOf(hid))) return hid;
+    }
+    return null;
+  }
+  function setVal(el, value) {
+    try {
+      if (el.focus) el.focus();
+      el.value = value;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    } catch (e) { try { el.value = value; } catch (e2) {} }
+  }
+  function tryFill() {
+    if (filled || !creds.length) return filled;
+    var pws = [];
+    try { pws = Array.prototype.slice.call(document.querySelectorAll('input[type="password"]')); } catch (e) { return false; }
+    for (var i = 0; i < pws.length; i++) {
+      var pw = pws[i];
+      if (!isVisible(pw) || pw.value) continue;
+      var form = pw.form || (pw.closest ? pw.closest('form') : null);
+      var user = findUser(form, pw);
+      var cred = creds[0];
+      if (user && user.value) {
+        var typed = user.value.trim().toLowerCase();
+        for (var c = 0; c < creds.length; c++) {
+          if (creds[c].u && creds[c].u.trim().toLowerCase() === typed) { cred = creds[c]; break; }
+        }
+      }
+      if (user && cred.u && !user.value) setVal(user, cred.u);
+      setVal(pw, cred.p);
+      filled = true;
+      return true;
+    }
+    return false;
+  }
+  tryFill();
+  if (!filled) {
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries++;
+      if (tryFill() || tries > 12) clearInterval(timer);
+    }, 500);
+    if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', tryFill);
+  }
+  document.addEventListener('submit', function (ev) {
+    try {
+      var form = ev.target;
+      if (!form || !form.querySelector) return;
+      var pw = form.querySelector('input[type="password"]');
+      if (!pw || !pw.value) return;
+      var user = findUser(form, pw);
+      var u = user ? user.value : '';
+      console.log(SAVE_PREFIX + encodeURIComponent(u || '') + '|' + encodeURIComponent(pw.value));
+    } catch (e) {}
+  }, true);
+})();
+"#;
+
+// ---------------------------------------------------------------------------
 // Acciones de la página (`https://jupiter.invalid/passwords?...`)
 // ---------------------------------------------------------------------------
 
@@ -1088,6 +1313,69 @@ mod tests {
         assert!(!empty.contains("id=\"entries\""));
         let two = render_page(&VaultStatus::Unlocked(2), &entries, None, &cfg, "CEF");
         assert!(two.contains("2 entradas guardadas"));
+    }
+
+    #[test]
+    fn credentials_match_host_and_subdomains_safely() {
+        let all = vec![
+            Credential {
+                site: "example.com".to_string(),
+                username: "ana".to_string(),
+                password: "uno".to_string(),
+                note: String::new(),
+            },
+            Credential {
+                site: "accounts.google.com".to_string(),
+                username: "g".to_string(),
+                password: "dos".to_string(),
+                note: String::new(),
+            },
+            Credential {
+                site: "otro.org".to_string(),
+                username: "o".to_string(),
+                password: "tres".to_string(),
+                note: String::new(),
+            },
+        ];
+        let exact = filter_credentials_for_url(&all, "https://www.Example.com/login?x=1");
+        assert_eq!(exact.len(), 1);
+        assert_eq!(exact[0].username, "ana");
+        let sub = filter_credentials_for_url(&all, "https://login.example.com/");
+        assert_eq!(sub.len(), 1);
+        assert_eq!(
+            filter_credentials_for_url(&all, "https://accounts.google.com/signin").len(),
+            1
+        );
+        assert!(filter_credentials_for_url(&all, "https://google.com/").is_empty());
+        assert!(filter_credentials_for_url(&all, "https://evil-example.com/").is_empty());
+        assert!(filter_credentials_for_url(&all, "https://example.com.evil.org/").is_empty());
+        assert!(filter_credentials_for_url(&all, "data:text/html,hola").is_empty());
+        assert!(site_matches("example.com", "example.com"));
+        assert!(!site_matches("example.com", "example.com.evil.org"));
+    }
+
+    #[test]
+    fn login_helper_script_escapes_creds_and_is_opt_in_when_unlocked() {
+        let creds = vec![Credential {
+            site: "example.com".to_string(),
+            username: "ana</script>'\"&".to_string(),
+            password: "p<&>\"'\n\\".to_string(),
+            note: String::new(),
+        }];
+        let js = build_login_helper_script(&creds);
+        assert!(js.contains("\"__JUPITER_PW_SAVE__\""));
+        assert!(js.contains("SAVE_PREFIX"));
+        assert!(!js.contains("</script>"));
+        assert!(js.contains("\\u003c/script\\u003e"));
+        assert!(js.contains("\\u0026"));
+        assert!(js.contains("p\\u003c\\u0026\\u003e"));
+        assert!(js.contains("addEventListener('submit'"));
+        let empty = build_login_helper_script(&[]);
+        assert!(empty.contains("var creds = [];"));
+        assert!(empty.contains("addEventListener('submit'"));
+        // En tests la bóveda está bloqueada: no se inyecta nada; páginas internas tampoco.
+        assert!(login_helper_script("https://example.com/login").is_none());
+        assert!(login_helper_script("data:text/html,hola").is_none());
     }
 
     #[test]
