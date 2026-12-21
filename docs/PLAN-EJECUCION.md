@@ -1105,6 +1105,12 @@ SO/entornos distintos como si fueran el mismo benchmark.
     final (fetch real 404 → «Todavía no hay releases publicadas»; mock v0.2.0 → descarga de
     `JupiterRust-setup-0.2.0.exe (187,9 MB)` + SHA-256) y captura
     `docs/capturas/despues-actualizaciones-windows.png`.
+  - **Cobertura «usuario promedio» (docs, 2026-12-21)**: nueva sección `docs/MAPA.md` §2.3 con
+    ponderación honesta por bloques (definición de usuario promedio que viene de Chrome/Edge):
+    **~65 % (rango 62–68 %)**, con los huecos concentrados en multimedia (H.264/AAC, DRM/Widevine,
+    PDF), migración de datos/contraseñas/perfiles y distribución/actualización (instalador, release,
+    updater aplicador, firma); tabla de pasos A–E hasta ~90 % y prioridad A (distribución) →
+    B (importar datos + contraseñas + perfiles) → C/D (códecs/DRM) → E (pulido).
   - **Conclusión**: #8-#18 validados en Windows/MSVC, PoC WebView2 medida (no promovida) y
     extracciones a `jupiter-core` al día (p. ej. #44 y #50), con barra nativa renovada,
     ciclo de vida de vistas, ventana/sesión y cargas internas en `EngineBackend`, primera
