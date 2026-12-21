@@ -94,13 +94,18 @@ fn parse_bool(v: &str) -> bool {
     )
 }
 
-fn valid_engine(v: &str) -> Option<String> {
+/// Normaliza el identificador del buscador (`google`, `duckduckgo`/`ddg`, `bing`).
+pub fn normalize_search_engine(v: &str) -> Option<String> {
     match v.trim().to_ascii_lowercase().as_str() {
         "google" => Some("google".to_string()),
         "duckduckgo" | "ddg" => Some("duckduckgo".to_string()),
         "bing" => Some("bing".to_string()),
         _ => None,
     }
+}
+
+fn valid_engine(v: &str) -> Option<String> {
+    normalize_search_engine(v)
 }
 
 /// Normaliza una URL o host a dominio en minúsculas, sin esquema, ruta, puerto ni `www.`.
@@ -799,6 +804,9 @@ mod tests {
         assert_eq!(normalize_page_theme("Océano"), Some("ocean".to_string()));
         assert_eq!(normalize_accent("Ámbar"), Some("amber".to_string()));
         assert_eq!(normalize_accent("blue"), Some("blue".to_string()));
+        assert_eq!(normalize_search_engine(" DDG "), Some("duckduckgo".to_string()));
+        assert_eq!(normalize_search_engine("Bing"), Some("bing".to_string()));
+        assert_eq!(normalize_search_engine("yahoo"), None);
 
         let allow = parse_config(
             "shields_allowlist=https://www.Ejemplo.com/ruta, mal dominio, ejemplo.com, sub.banco.es\n",
