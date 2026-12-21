@@ -50,15 +50,17 @@
 | `feat/core-palette-gabriel-windows` | feature | PR #28 mergeado (2026-12-21) | `jupiter-core`: `palette` (Ctrl+K, `d6e7e73`); `render_page`/`page_url` con `Config` y pestañas; fachada CEF en `src/palette.rs`; **84 tests** (44 bin + 40 core). |
 | `feat/engine-devtools-gabriel-windows` | feature | PR #30 mergeado (`c9032bf`, 2026-12-21) | `EngineBackend`: `show_dev_tools`/`toggle_dev_tools` (`38a0a0a`), helper `tab_id_for_browser`, `browser.rs`/`client.rs` migrados, `FakeBackend` con `ShowDevTools`/`ToggleDevTools`; **84 tests** (44 bin + 40 core); sin smoke en vivo. |
 | `feat/core-memory-gabriel-windows` | feature | PR #32 mergeado (`0e3d54f`, 2026-12-21) | `jupiter-core`: `memory` (RAM disponible, PSS, indicador, LRU) movido a `crates/jupiter-core/src/memory.rs` (`c0490bf`) y reexportado en `src/main.rs`; sin CEF/UI ni dependencias nuevas; **84 tests** (41 bin + 43 core); docs actualizadas. |
+| `feat/core-downloads-gabriel-windows` | feature | PR #34 abierto (`a71a01e`, 2026-12-21) | `jupiter-core`: `downloads` (descargas nativas, carpeta Descargas, nombre saneado/único, página `Descargas`, estado/indicador/tooltip) movido a `crates/jupiter-core/src/downloads.rs` con `render_page(records, dir, &Config, brand_tag)`/`page_url(&Config, brand_tag)` y fachada CEF en `src/downloads.rs`; 3 tests movidos + 1 puro de tema/marca; retirado `page_start` sin uso de la fachada CEF; **85 tests** (38 bin + 47 core); docs actualizadas. |
 | `experiments/egui-shell` | experimento | archivada/descartada | Spike egui + CEF OSR: peor RAM/CPU en 4K; referencia histórica. |
 
 ### Orden de trabajo vigente
 
 1. **Hecho**: PRs #8-#18, #22, #24, #26, #28, #30 y #32 mergeados en `master` (orden #8 → #9 → #10 → #11 → #12 → #13 → #14 → #15 → #16 → #17 → #18; #22: tema/historial/marcadores/html en `jupiter-core`; #24: Escudos; #26: Juegos; #28: Paleta; #30: DevTools/inspección en `EngineBackend`; #32: Memoria), con docs consolidadas y **84 tests OK** (41 bin + 43 core).
 2. **Siguiente inmediato**: completar la capa de motor agnóstica (`EngineBackend`): ciclo de
-   vida de vista/pestaña, inyección/descargas/permisos y ventana/sesión; y **Servo S2b**
+   vida de vista/pestaña, inyección/permisos y ventana/sesión (las descargas ya viven en
+   `jupiter-core` con PR #34 abierto, su integración en el backend sigue pendiente); y **Servo S2b**
    reutilizando el núcleo ya extraído (`page_theme`, `history`, `bookmarks`, `html`,
-   `shields`, `games`, `palette`, `memory`, `page_state`).
+   `shields`, `games`, `palette`, `memory`, `downloads`, `page_state`).
 3. **Main CEF**: benchmark reproducible y ajustes de procesos/GPU medidos; producto restante
    (clima opcional, perfil persistente, updater/instaladores, Doom offline y decisión H.264/AAC).
    **WebView2 en Windows** (`experiments/webview2-windows`, `c8e0f45`) ya está medido como PoC:
@@ -134,9 +136,10 @@
 ### 4.2 Arquitectura objetivo
 - **Núcleo agnóstico de motor** (prioridad antes de escribir mucho Servo):
   - `config`, sesión, `history`, `bookmarks`, `shields` (`adblock-rust`), `memory`,
-    `page_state`, `page_theme`/páginas internas, paleta y juegos ya son Rust (tema, historial,
-    marcadores, Escudos, juegos, paleta y Memoria compartidos en `jupiter-core`; `memory` en
-    PR #32 mergeado, `0e3d54f`).
+    `downloads`, `page_state`, `page_theme`/páginas internas, paleta y juegos ya son Rust
+    (tema, historial, marcadores, Escudos, juegos, paleta, Memoria y Descargas compartidos en
+    `jupiter-core`; `memory` en PR #32 mergeado `0e3d54f`; `downloads` en PR #34 abierto
+    `a71a01e`).
   - Definir una interfaz `EngineBackend` (crear pestaña, navegar, atrás/adelante, recargar,
     título/URL/load/favicon, ejecutar JS y canal de consola, find/zoom, contexto/DevTools,
     descargas) con implementación **CEF** actual y luego **Servo**. **Hecho (PR #15 y
@@ -173,10 +176,10 @@
   `session.txt` + `--restore-session`; build normal 24:39 (152,51 MiB), smoke 27/27 checks
   mono/mp, newtab 241,02 MiB PSS/47 hilos. S2 sigue abierto para S2b.
 - **S2b — Núcleo compartido restante**: `page_theme`, `history`, `bookmarks`, `html` (PR #22),
-  `shields` (PR #24, `94e59cf`), `games` (PR #26, `f10a937`), `palette` (PR #28, `d6e7e73`) y
-  `memory` (PR #32, `0e3d54f`, `c0490bf`) ya están extraídos en `jupiter-core` (**84 tests** =
-  41 bin + 43 core); faltan reutilizarlos en Servo junto con
-  `page_state`, chrome persistente, popups/cierre y animación/timers.
+  `shields` (PR #24, `94e59cf`), `games` (PR #26, `f10a937`), `palette` (PR #28, `d6e7e73`),
+  `memory` (PR #32, `0e3d54f`, `c0490bf`) y `downloads` (PR #34 abierto, `a71a01e`) ya están
+  extraídos en `jupiter-core` (**85 tests** = 38 bin + 47 core); faltan reutilizarlos en Servo
+  junto con `page_state`, chrome persistente, popups/cierre y animación/timers.
 - **S3 — Matriz de compatibilidad**: local/Wikipedia/GitHub/Hacker News/Google Docs/YouTube
   1080p/formularios/login; registrar fallos y trabajo necesario. Sin esta matriz no hay
   promoción.

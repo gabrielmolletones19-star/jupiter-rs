@@ -4,7 +4,7 @@
 > **Si retomas en una sesión nueva, lee primero este archivo, `docs/ESTADO.md` y
 > `docs/PLAN-RAMAS.md`**, y después `README.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`,
 > `CONTRIBUTING.md`, `git status`, `git branch -a` y `git worktree list`.
-> Última actualización: **2026-12-21** (Memoria en `jupiter-core`, PR #32 mergeado `0e3d54f`; antes DevTools e inspección en `EngineBackend`, PR #30 mergeado `c9032bf`, y Paleta en `jupiter-core`, PR #28).
+> Última actualización: **2026-12-21** (Descargas en `jupiter-core`, PR #34 abierto `a71a01e`; antes Memoria en `jupiter-core`, PR #32 mergeado `0e3d54f`; DevTools e inspección en `EngineBackend`, PR #30 mergeado `c9032bf`, y Paleta en `jupiter-core`, PR #28).
 
 ## 1. Cómo retomar en 60 segundos
 
@@ -12,6 +12,10 @@
 - `master` = `0e3d54f` (merge PR #32, Memoria en `jupiter-core`) sobre `cf1058d` (docs PR #31),
   `c9032bf` (PR #30) y `d52dbf2`; incluye PRs #8–#18, #22, #24, #26, #28, #30 y #32; limpio y
   subido. **84 tests OK** (41 bin + 43 core), release sin warnings en Windows/MSVC.
+- **PR #34 abierto** (rama `feat/core-downloads-gabriel-windows`, código `a71a01e`,
+  2026-12-21): `downloads` movido a `crates/jupiter-core/src/downloads.rs` con fachada CEF en
+  `src/downloads.rs`; **85 tests OK** (38 bin + 47 core), release sin warnings, `git diff --check`
+  limpio; a la espera de revisión/merge (no se hace merge desde la sesión).
 - **No tocar** `mi-navegador/`, `Documentos/jupiter`, ventanas reales del escritorio ni
   OpenCode. Pruebas de UI solo en Xvfb aislado (`xdotool`/CDP) o contra Jupiter.
 - Toolchain:
@@ -71,9 +75,12 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 - **DevTools integrado** + CDP opt-in (PR #9), **Juegos offline** 2048/Serpiente (PR #10).
 - **Memory Saver v3** (PR #12): `sleep_never`, `paging.bin` gzip único, snapshot de
   formularios/scroll, indicador nativo `◌ N · ~X MB`.
-- **Descargas nativas** (PR #13): guardado automático en `~/Downloads`
+- **Descargas nativas** (PR #13; página y lógica movidas a `jupiter-core` en PR #34 abierto): guardado automático en `~/Downloads`
   (`%USERPROFILE%\Downloads`), nombre saneado/único, botón `↓ N`, página `Descargas`,
-  acción `Ctrl+K → Descargas`, handlers CEF de descarga/permiso, fallos CEF #18/#19.
+  acción `Ctrl+K → Descargas`, handlers CEF de descarga/permiso, fallos CEF #18/#19. La
+  lógica (`begin_download`/`update_download`/`page_url`/`render_page`) vive ya en
+  `crates/jupiter-core/src/downloads.rs` con fachada CEF en `src/downloads.rs`; su
+  integración en `EngineBackend` sigue pendiente.
 - **Capa `EngineBackend` (primer slice + eventos)** (PR #15 y PR #16): `src/engine.rs` con
   trait neutral sin tipos CEF, `CefBackend`, `EngineEvent`/`EngineEventSink`/`CoreEventSink`
   y clasificación pura de consola; migrados navegación, recarga, atrás/adelante, foco, zoom,
@@ -124,7 +131,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 
 | Rama | Estado | Contenido |
 |---|---|---|
-| `master` | estable, `0e3d54f` | CEF completo + #8–#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria) + DevTools/inspección en `EngineBackend`; 84 tests (41+43) |
+| `master` | estable, `0e3d54f` | CEF completo + #8–#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas) + DevTools/inspección en `EngineBackend`; 85 tests en la rama de Descargas (38+47; master 84 = 41+43) |
 | `feat/engine-backend-gabriel-linux` | ✅ PR #15 mergeado | `src/engine.rs` (`EngineBackend` + `CefBackend`), 2 tests nuevos + smoke Xvfb |
 | `feat/engine-events-gabriel-linux` | ✅ PR #16 mergeado | `EngineEvent`/`EngineEventSink`/`CoreEventSink`, callbacks de `client.rs` migrados; 77 tests |
 | `feat/core-compartido-gabriel-linux` | ✅ PR #17 mergeado | `crates/jupiter-core` (`config`, `page_state`), workspace; 77 tests (66+11) |
@@ -136,6 +143,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | `feat/core-palette-gabriel-windows` | ✅ PR #28 mergeado (2026-12-21) | `jupiter-core`: `palette` (Ctrl+K) extraído (`d6e7e73`); `render_page`/`page_url` con `Config` y pestañas; fachada `src/palette.rs`; 84 tests (44+40) |
 | `feat/engine-devtools-gabriel-windows` | ✅ PR #30 mergeado (2026-12-21) | `EngineBackend`: `show_dev_tools`/`toggle_dev_tools` (`38a0a0a`), `tab_id_for_browser`, `browser.rs`/`client.rs` migrados; 84 tests (44+40) |
 | `feat/core-memory-gabriel-windows` | ✅ PR #32 mergeado (2026-12-21) | `jupiter-core`: `memory` movido a `crates/jupiter-core/src/memory.rs` y reexportado en `src/main.rs` (`c0490bf`); FFI/lógica/tests intactos; **84 tests** (41 bin + 43 core); docs actualizadas |
+| `feat/core-downloads-gabriel-windows` | 🔄 PR #34 abierto (2026-12-21) | `jupiter-core`: `downloads` movido a `crates/jupiter-core/src/downloads.rs` (`pub mod downloads;`) con `render_page(records, dir, &Config, brand_tag)`/`page_url(&Config, brand_tag)` y fachada CEF `src/downloads.rs`; 3 tests movidos + 1 de tema/marca; retirado `page_start` sin uso de la fachada CEF; **85 tests** (38 bin + 47 core); `a71a01e`; docs actualizadas |
 | `experiments/webview2-windows` | ✅ PoC medida (sin merge ni promoción) | `c8e0f45` en origin: `jupiter-webview2-poc` 409 KB, Edge WebView2 159, `webview2-com 0.39.1` + `windows 0.62.2`; 7 procs/327 MiB WS/159 priv vs CEF 5/307/198; 4K60 AV1 8/1103/844/0,42 núcleo vs CEF 7/1289/1147/0,24; H.264/AAC + AV1/VP9 HW; arranque 608 vs 1663 ms; no cumple puerta |
 | `experiments/cef-flags-gabriel-linux` | ✅ medición (sin merge) | `9cc7431` en origin: benchmark flags CEF (A/B/C vs baseline, 3 reps); ninguno promocionado, `src/app.rs` intacto |
 | `experiments/egui-shell` | archivada/descartada | spike egui + CEF OSR descartado |
@@ -282,8 +290,8 @@ WORKTREE `/tmp/opencode/wt-servo2` conservado con target compilado (~3,1 GiB) pa
       244,99/215,18). **Hallazgo**: submit GET nativo a `jupiter://` no disparaba el handler;
       se resolvió con `location.href` desde JS al endpoint GET. Detalle en `s2/REPORT.md`.
 - [ ] **S2b — completar núcleo compartido**: `page_theme`, `history`, `bookmarks`,
-      `shields`, `games`, `palette` y `memory` ya están extraídos en `jupiter-core`
-      (PR #22/#24/#26/#28/#32); faltan por reutilizar en Servo junto con
+      `shields`, `games`, `palette`, `memory` y `downloads` ya están extraídos en `jupiter-core`
+      (PR #22/#24/#26/#28/#32 y PR #34 abierto); faltan por reutilizar en Servo junto con
       `page_state`; `ProtocolHandler` `jupiter://` ampliado, cierre/popups persistentes,
       chrome mínimo persistente y animación/timers.
 - [ ] **S3 — Matriz de compatibilidad**: 10 webs reales representativas (noticias, docs,
@@ -436,7 +444,7 @@ SO/entornos distintos como si fueran el mismo benchmark.
       sin merge ni promoción; falta opcionalmente integrarla en `EngineBackend`, medir flags
       y validar matriz amplia); ver carril 3 y `docs/BENCHMARK.md`.
   - [x] Servo S2a (`jupiter-core` + `jupiter://` + sesión, `0aab5f1`, 27/27 checks).
-  - [ ] Servo S2b (page_theme/history/bookmarks/shields/games/palette ya extraídos en `jupiter-core`; faltan reutilizarlos en Servo y `page_state`) y matriz S3.
+  - [ ] Servo S2b (page_theme/history/bookmarks/shields/games/palette/memory/downloads ya extraídos en `jupiter-core`; faltan reutilizarlos en Servo y `page_state`) y matriz S3.
 - **Fase D**:
   - [ ] Servo S4 medios/GPU y decisión “modo ligero” vs laboratorio.
   - [ ] Funciones de producto restantes (clima/perfil/updater/Doom/H.264) según prioridad.
@@ -649,22 +657,38 @@ SO/entornos distintos como si fueran el mismo benchmark.
     y los 3 tests existentes. **84 tests OK** (41 bin + 43 core; antes 84 = 44 bin + 40 core),
     release sin warnings, `git diff --check` limpio; sin cambio de rendimiento. Mergeado en
     PR #32.
+  - **Descargas en `jupiter-core` (PR #34 abierto, `a71a01e`, 2026-12-21)**: `src/downloads.rs` se
+    mueve a `crates/jupiter-core/src/downloads.rs` (`pub mod downloads;`, entre `config` y
+    `games`), sin CEF ni estado global de CEF; `render_page(records, dir, cfg, brand_tag)` usa
+    `page_theme::page_start_config`/`brand` y `page_url(cfg, brand_tag)` usa `html::data_url`.
+    `src/downloads.rs` queda como fachada CEF fina que reexporta `begin_download`,
+    `update_download`, `summary`, `indicator_text` y `tooltip_text`, e inyecta
+    `page_theme::current_config()` + `BRAND_TAG`; `browser.rs`/`client.rs`/`native_ui.rs` no
+    cambian. Se conservan `DownloadState`/`DownloadRecord`, textos, lógica y los 3 tests
+    existentes, más 1 test puro de tema/marca; se retira `page_theme::page_start` de la fachada
+    CEF por quedar sin uso (sin warnings). **85 tests OK** (38 bin + 47 core; antes 84 = 41 bin +
+    43 core), release sin warnings, `git diff --check` limpio; sin smoke en vivo (refactor sin
+    cambio de comportamiento). Pendientes reales: reutilizar el núcleo en Servo S2b,
+    `EngineBackend` (ciclo de vida/inyección/permisos/ventana) y producto.
   - **Conclusión**: #8–#18 validados en Windows/MSVC y PoC WebView2 medida (no promovida);
-    siguientes bloques: reutilizar núcleo en Servo S2b, ciclo de vida/inyección/descargas/
+    siguientes bloques: reutilizar núcleo en Servo S2b, ciclo de vida/inyección/permisos/
     ventana de `EngineBackend` y producto restante (clima/perfil/updater/Doom/H.264-AAC).
 
 ### Pendiente inmediato al retomar
 
 - **Servo S2b** (rama experimental, `0aab5f1`): ya puede reutilizar de `jupiter-core` el tema,
-  historial, marcadores, generador `data:`, Escudos, juegos, paleta y Memoria (PR #22/#24/#26/#28/#32;
-  extracción hecha, uso en Servo pendiente); faltan reutilizar `page_state`,
-  ampliar `jupiter://`, cierre/popups persistentes, chrome mínimo persistente y animación/timers.
+  historial, marcadores, generador `data:`, Escudos, juegos, paleta, Memoria y Descargas
+  (PR #22/#24/#26/#28/#32 y PR #34 abierto; extracción hecha, uso en Servo pendiente); faltan
+  reutilizar `page_state`, ampliar `jupiter://`, cierre/popups persistentes, chrome mínimo
+  persistente y animación/timers.
 - **Núcleo compartido**: `config`/`page_state` (PR #17), `page_theme`/`history`/`bookmarks`/`html`
-  (PR #22), `shields` (PR #24), `games` (PR #26), `palette` (PR #28) y `memory` (PR #32)
-  ya viven en `jupiter-core`; **84 tests** (41 bin + 43 core). `shields_page` sigue en el binario mientras dependa de la
-  UI/estado CEF; no queda otro candidato inmediato de extracción.
+  (PR #22), `shields` (PR #24), `games` (PR #26), `palette` (PR #28), `memory` (PR #32) y
+  `downloads` (PR #34 abierto, `a71a01e`) ya viven en `jupiter-core`; **85 tests** (38 bin + 47 core).
+  `shields_page` sigue en el binario mientras dependa de la UI/estado CEF; no queda otro
+  candidato inmediato de extracción (pendiente reutilizar el núcleo en Servo S2b).
 - **Siguiente slice `EngineBackend`**: ciclo de vida de vista/pestaña,
-  inyección/descargas/permisos y ventana/sesión (DevTools/inspección ya en PR #30; ver
+  inyección/permisos/ventana/sesión y descargas/permisos (DevTools/inspección ya en PR #30;
+  `downloads` ya en `jupiter-core` con PR #34 abierto, falta su integración en el backend; ver
   carril 1).
 - **Windows/Victus**: ✅ carril 0 completo (2026-12-21) y ✅ PoC WebView2 medida en
   `experiments/webview2-windows` (`c8e0f45`, sin merge, no promovida por RAM/procesos/CPU 4K);
