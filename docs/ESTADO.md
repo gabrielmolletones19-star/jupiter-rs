@@ -88,7 +88,7 @@
   sin warnings, `git diff --check` limpio; sin cambio de rendimiento. Siguiente: reutilizar
   `memory` (ya extraído) en Servo S2b y seguir con `EngineBackend` (ciclo de vida/
   inyección/descargas/ventana) y producto.
-- **Descargas en `jupiter-core` (2026-12-21, PR #34 abierto, `a71a01e`)**: `src/downloads.rs` se mueve a
+- **Descargas en `jupiter-core` (2026-12-21, PR #34 mergeado, `c53c3f4`, `a71a01e`)**: `src/downloads.rs` se mueve a
   `crates/jupiter-core/src/downloads.rs` (`pub mod downloads;`, entre `config` y `games`),
   sin CEF ni estado global de CEF; `render_page(records, dir, cfg, brand_tag)` usa
   `page_theme::page_start_config`/`brand` y `page_url(cfg, brand_tag)` usa `html::data_url`.
@@ -213,7 +213,7 @@
     H.264/AAC).
   - **Núcleo compartido**: `src/memory.rs` movido a `crates/jupiter-core/src/memory.rs`
     (PR #32 mergeado, `0e3d54f`, `c0490bf`; 84 tests = 41 bin + 43 core, sin warnings); `downloads.rs`
-    movido a `crates/jupiter-core/src/downloads.rs` (PR #34 abierto, `a71a01e`; 85 tests = 38 bin +
+    movido a `crates/jupiter-core/src/downloads.rs` (PR #34 mergeado, `c53c3f4`, `a71a01e`; 85 tests = 38 bin +
     47 core, sin warnings); `shields_page` sigue en el binario por su dependencia de UI/estado CEF.
 
 ## Ramas y laboratorio
@@ -231,7 +231,7 @@
     inspección en `EngineBackend`, 84 tests = 44 bin + 40 core).
   - `feat/core-memory-gabriel-windows`: ✅ PR #32 mergeado (`0e3d54f`, `c0490bf`, 2026-12-21;
     Memoria en `jupiter-core`, 84 tests = 41 bin + 43 core).
-  - `feat/core-downloads-gabriel-windows`: 🔄 PR #34 abierto (`a71a01e`, 2026-12-21; Descargas
+  - `feat/core-downloads-gabriel-windows`: 🔄 PR #34 mergeado (`c53c3f4`, `a71a01e`, 2026-12-21; Descargas
     en `jupiter-core`, 85 tests = 38 bin + 47 core).
   - `feat/core-compartido-gabriel-linux`: ✅ PR #17 (`9da5f15`).
   - `feat/engine-backend-gabriel-linux`: ✅ PR #15 (`b0a6801`; 75 tests).
@@ -271,7 +271,7 @@
 ## Siguiente bloque propuesto
 1. **Servo S2b** en `experiments/servo-shell` (`0aab5f1`; worktree `/tmp/opencode/wt-servo2`
    con target): reutilizar de `jupiter-core` tema, historial, marcadores, generador `data:`,
-   Escudos, juegos, paleta, Memoria y Descargas (PR #22/#24/#26/#28, #32 y #34 abierto;
+   Escudos, juegos, paleta, Memoria y Descargas (PR #22/#24/#26/#28/#32/#34;
    extracción hecha, uso en Servo pendiente); faltan reutilizar `page_state`, chrome
    persistente y popups, sin tocar `master`.
 2. **Validar en Windows/Victus** (`gabriel-windows`): ✅ **carril 0 cerrado** el 2026-12-21
@@ -281,7 +281,7 @@
    `EngineBackend`/Servo S2b.
 3. **Main CEF**: completar la capa de motor agnóstica (ciclo de vida de pestaña,
    inyección/permisos y ventana/sesión; DevTools/inspección ya en PR #30; Descargas ya
-   extraída en PR #34 abierto, su integración en `EngineBackend` sigue pendiente),
+   extraída en PR #34 mergeado, su integración en `EngineBackend` sigue pendiente),
    benchmark reproducible y ajustes de procesos/GPU medidos.
    **WebView2** ya tiene PoC medida (`experiments/webview2-windows`, no promovida; opcional:
    integrarla en `EngineBackend`, tuning de flags y matriz amplia).
@@ -309,7 +309,7 @@
 > `git log -5`. El carril 0 de validación Windows de `master` (#8–#18) quedó cerrado el
 > 2026-12-21 y la PoC WebView2 está medida en `experiments/webview2-windows` (`c8e0f45`, sin
 > merge, no promovida); el núcleo compartido ya incluye tema, historial, marcadores, Escudos,
-> juegos, paleta, Memoria y Descargas (PR #22/#24/#26/#28/#32 y PR #34 abierto; 85 tests =
+> juegos, paleta, Memoria y Descargas (PR #22/#24/#26/#28/#32 y PR #34 mergeado; 85 tests =
 > 38 bin + 47 core).
 > Sigue con la capa de motor agnóstica, `EngineBackend` (ciclo de vida/inyección/permisos/
 > ventana), el hito S2b de `experiments/servo-shell` o producto pendiente, y actualiza

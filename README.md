@@ -488,7 +488,7 @@ jupiter-rs/
   ventana/sesión), reutilizar el núcleo en Servo S2b, producto pendiente y ajustes CEF
   medidos (carril 0 de validación Windows #8–#18 cerrado el 2026-12-21; DevTools/inspección
   ya en `EngineBackend` con PR #30 mergeado; Memoria extraída a `jupiter-core` con PR #32
-  mergeado; Descargas extraídas a `jupiter-core` con PR #34 abierto; PoC WebView2 medida y
+  mergeado; Descargas extraídas a `jupiter-core` con PR #34 mergeado; PoC WebView2 medida y
   no promocionada); laboratorio
   paralelo: `experiments/servo-shell` (Servo, sin merge hasta pasar benchmarks/matriz;
   **S0/S1, build limpio y S2a validados**, siguiente S2b).
@@ -516,14 +516,14 @@ jupiter-rs/
   sonidos, accesos, fondos), acentos/fondos/Mica, DevTools/inspección, juegos offline
   2048/Serpiente, descargas nativas y Memory Saver v3. En Windows/Victus ya compilan y pasan los
   85 tests del workspace (38 bin + 47 `jupiter-core`; PR #22 tema/historial/marcadores/html,
-  PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #32 Memoria mergeada y PR #34 Descargas
-  abierto) y quedó validado en vivo el carril 0 de #8–#18 (inicio con
+  PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #32 Memoria y PR #34 Descargas
+  mergeadas) y quedó validado en vivo el carril 0 de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
   `EngineBackend` (`show_dev_tools`/`toggle_dev_tools`) y call sites migrados; PR #32 (mergeado,
   `0e3d54f`): `memory.rs` movido a `crates/jupiter-core/src/memory.rs` y reexportado en
-  `src/main.rs`; siguen 84 tests (41 bin + 43 core). PR #34 (abierto, `a71a01e`):
-  `downloads.rs` movido a `crates/jupiter-core/src/downloads.rs` con `render_page(&[DownloadRecord], dir, &Config, brand_tag)`/`page_url(&Config, brand_tag)` y fachada CEF en `src/downloads.rs`;
+  `src/main.rs`; siguen 84 tests (41 bin + 43 core). PR #34 (mergeado, `c53c3f4`, `a71a01e`):
+  `downloads.rs` movido a `crates/jupiter-core/src/downloads.rs` con `render_page(records, dir, &Config, brand_tag)`/`page_url(&Config, brand_tag)` y fachada CEF en `src/downloads.rs`;
   **85 tests** (38 bin + 47 core).
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
