@@ -1274,3 +1274,27 @@ no se apilan porque no tienen URL propia. Validación: `scripts\build.cmd test -
 --locked` **100 tests OK** (13 bin + 87 `jupiter-core`; +2), `build --release --locked` sin
 warnings, `git diff --check` limpio; smoke de arranque con el binario final. Sin procesos,
 RAM ni CPU añadidos (solo una pila en memoria acotada a 16 entradas).
+
+## Empaquetado portable e instalador Windows (Windows/Victus, 2026-12-21)
+
+PR #68 (`feat/empaquetado-portable-instalador-gabriel-windows`, commit de código `6624def`):
+`scripts/package-windows.ps1` arma el paquete con el runtime CEF (lista blanca: `jupiter-rs.exe`,
+`libcef.dll`, `chrome_elf.dll`, paks, `d3dcompiler_47.dll`, `dxcompiler.dll`, `icudtl.dat`,
+`v8_context_snapshot.bin`, swiftshader/vulkan, `locales/` y `CREDITS.html`) + `README.md` +
+`icon.ico`:
+
+- `dist\JupiterRust-0.1.0-portable.zip`: **188,2 MB comprimido / 428,5 MB descomprimido**
+  (`libcef.dll` son 288,5 MB en disco). Incluye `portable.txt` para que los datos (`config.txt`,
+  sesión, `cef/`, etc.) queden en `data\` junto al ejecutable.
+- `dist\payload\` + `installer\jupiter-rs.iss`: instalador Inno Setup 6 por usuario (sin UAC por
+  defecto), LZMA2/ultra, accesos directos y desinstalador. `scripts\package-windows.ps1
+  -Installer` detecta `ISCC.exe` y compila `dist\JupiterRust-setup-0.1.0.exe`; en esta PC no
+  está Inno Setup (aviso claro y se genera solo el portable).
+- `/dist` añadido a `.gitignore`.
+
+Validación Windows/Victus: `scripts\build.cmd test --release --locked` **100 tests OK** (13 bin
++ 87 `jupiter-core`; sin cambios de Rust), `build --release --locked` sin warnings y `git diff
+--check` limpio. Portable validado extrayendo el zip en una carpeta temporal con
+`LOCALAPPDATA` aislado: arranca con ventana viva y título vacío, crea `data\config.txt` y
+`data\cef\` junto al exe, no crea `JupiterRust` en `LOCALAPPDATA` y cierra con 0 procesos.
+Sin cambios de procesos/RAM/CPU en ejecución; el zip pesa ~188 MB por el runtime CEF oficial.
