@@ -758,3 +758,12 @@ porque no cambia el HTML/CSS ni el formato en disco ni el flujo del binario; sir
 reutilizar estas páginas desde Servo/WebView2. Validación Windows/Victus: `scripts\build.cmd
 test --release --locked` **82 tests OK** (53 bin + 29 `jupiter-core`; antes 77 = 66+11),
 `build --release --locked` sin warnings; `cargo fmt` no disponible en el toolchain.
+
+## Núcleo compartido — Escudos (2026-12-21, sin cambio de rendimiento)
+
+PR #24 (`94e59cf`): `shields.rs` y `filters.txt` pasan íntegros a `crates/jupiter-core/`
+(`src/main.rs` reexporta `shields`; `adblock`/`base64`/`ureq` en core, `jupiter-rs` conserva
+`base64`/`ureq` para favicons). Sin cambios de API, filtros, caché ni comportamiento; no hay
+medición nueva de RAM/CPU/PSS. Validación Windows/Victus: `scripts\build.cmd test --release`
+**82 tests OK** (49 bin + 33 `jupiter-core`, los 4 de Escudos movidos al core),
+`build --release --locked` sin warnings.

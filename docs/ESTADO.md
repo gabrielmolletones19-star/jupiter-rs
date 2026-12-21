@@ -34,8 +34,14 @@
   `page_start` y `brand(tag)` son parametrizables (tema y marca con escape), y el render de
   historial/marcadores recibe `Config` + etiqueta de motor. `src/{page_theme,history,bookmarks}.rs`
   son fachadas CEF que inyectan la config activa y `Rust · CEF`; `src/state.rs` delega el
-  generador `data:`. **82 tests OK** (53 bin + 29 core; antes 77 = 66+11), release sin warnings.
-  Siguiente: `shields` en core y reutilización en Servo S2b.
+  generador `data:`. **82 tests OK** (49 bin + 33 core; antes 77 = 66+11; los 4 de Escudos
+  pasan al core), release sin warnings. Siguiente: reutilización en Servo S2b / `EngineBackend`.
+- **Escudos en `jupiter-core` (PR #24 `94e59cf`, 2026-12-21)**: `src/shields.rs` y
+  `resources/filters.txt` pasan a `crates/jupiter-core/src/shields.rs` y
+  `crates/jupiter-core/resources/filters.txt`; `src/main.rs` reexporta `shields` y
+  `Cargo.toml`/`Cargo.lock` mueven `adblock`, `base64` y `ureq` al core (el binario conserva
+  `base64`/`ureq` para favicons). Sin cambios de API ni comportamiento; `Shields` sigue siendo
+  `Send + Sync` y el motor/allowlist/stats/cosméticos/scriptlets/cookies funcionan igual.
 - **Plan vigente**: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md) (mapa completo de avances,
   pendientes, ramas/worktrees, protocolo de medición y recuperación de contexto) y
   [`docs/PLAN-RAMAS.md`](PLAN-RAMAS.md) (reglas, main CEF + WebView2 Windows + laboratorio
@@ -153,6 +159,8 @@
   - `feat/core-normalize-engine-gabriel-linux`: ✅ PR #18 (`e02722b`).
   - `feat/core-paginas-compartidas-gabriel-windows`: ✅ PR #22 (`bf3dc00`; 82 tests, tema/
     historial/marcadores/html en `jupiter-core`).
+  - `feat/core-shields-gabriel-windows`: ✅ PR #24 (`94e59cf`; Escudos + filtros en
+    `jupiter-core`, 49 bin + 33 core).
   - `feat/core-compartido-gabriel-linux`: ✅ PR #17 (`9da5f15`).
   - `feat/engine-backend-gabriel-linux`: ✅ PR #15 (`b0a6801`; 75 tests).
   - `feat/engine-events-gabriel-linux`: ✅ PR #16 (`54a274a`; 77 tests).
@@ -189,9 +197,9 @@
 
 ## Siguiente bloque propuesto
 1. **Servo S2b** en `experiments/servo-shell` (`0aab5f1`; worktree `/tmp/opencode/wt-servo2`
-   con target): reutilizar de `jupiter-core` tema, historial, marcadores y generador `data:`
-   (PR #22); faltan Escudos/paleta/juegos/`page_state`, chrome persistente y popups, sin tocar
-   `master`.
+   con target): reutilizar de `jupiter-core` tema, historial, marcadores, generador `data:` y
+   Escudos (PR #22/#24); faltan paleta/juegos/`page_state`, chrome persistente y popups, sin
+   tocar `master`.
 2. **Validar en Windows/Victus** (`gabriel-windows`): ✅ **carril 0 cerrado** el 2026-12-21
    (build/tests 77, workspace `jupiter-core`, widgets/audio/Mica, DevTools, MSv3, descargas,
    Juegos y `EngineBackend`); ✅ **PoC WebView2 medida** (`experiments/webview2-windows`
@@ -224,7 +232,7 @@
 > `CONTRIBUTING.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`, `git status`, `git worktree list` y
 > `git log -5`. El carril 0 de validación Windows de `master` (#8–#18) quedó cerrado el
 > 2026-12-21 y la PoC WebView2 está medida en `experiments/webview2-windows` (`c8e0f45`, sin
-> merge, no promovida); el núcleo compartido ya incluye tema, historial y marcadores
-> (PR #22, 82 tests). Sigue con la capa de motor agnóstica, `EngineBackend` (ciclo de vida)
+> merge, no promovida); el núcleo compartido ya incluye tema, historial, marcadores y Escudos
+> (PR #22/#24, 82 tests). Sigue con la capa de motor agnóstica, `EngineBackend` (ciclo de vida)
 > o el hito S2b de `experiments/servo-shell`, y actualiza `docs/PLAN-EJECUCION.md` al cerrar
 > cada bloque.
