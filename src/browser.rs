@@ -283,7 +283,7 @@ pub fn activate_tab(id: u32) {
         return;
     }
 
-    let title = {
+    {
         let mut st = state().lock().unwrap();
         let Some(idx) = st.tab_index(id) else { return };
 
@@ -303,10 +303,7 @@ pub fn activate_tab(id: u32) {
         st.active_id = Some(id);
         st.tabs[idx].sleeping = false;
         st.tabs[idx].last_active = Instant::now();
-
-        window_title_for(&st.tabs[idx])
-    };
-    crate::engine::backend().set_window_title(&title);
+    }
     if crate::engine::backend().show_view(id) {
         crate::engine::backend().focus(id);
     }
@@ -553,13 +550,6 @@ fn finish_sleep(id: u32) {
     if let Some(next) = next {
         activate_tab(next);
     } else {
-        let reset_title = {
-            let st = state().lock().unwrap();
-            st.active_id.is_none()
-        };
-        if reset_title {
-            crate::engine::backend().set_window_title("Jupiter Rust");
-        }
         native_ui::refresh_all();
     }
 }
@@ -1137,32 +1127,15 @@ pub fn close_find() {
 // Callbacks desde los handlers de CEF
 // ---------------------------------------------------------------------------
 
-fn window_title_for(tab: &Tab) -> String {
-    let title = tab.title.trim();
-    if title.is_empty() || title == "about:blank" || tab.sleeping {
-        "Jupiter Rust".to_string()
-    } else {
-        format!("{title} — Jupiter Rust")
-    }
-}
-
 pub fn update_tab_title(tab_id: u32, title: String) {
-    let (tab_url, window_title) = {
+    let tab_url = {
         let mut st = state().lock().unwrap();
         let Some(idx) = st.tab_index(tab_id) else {
             return;
         };
         st.tabs[idx].title = title.clone();
-        let full = if st.active_id == Some(tab_id) {
-            Some(window_title_for(&st.tabs[idx]))
-        } else {
-            None
-        };
-        (st.tabs[idx].url.clone(), full)
+        st.tabs[idx].url.clone()
     };
-    if let Some(full) = window_title {
-        crate::engine::backend().set_window_title(&full);
-    }
     if !tab_url.is_empty() && !crate::state::is_internal_url(&tab_url) {
         crate::history::update_title(&tab_url, &title);
         crate::bookmarks::update_title(&tab_url, &title);

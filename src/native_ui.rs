@@ -67,6 +67,21 @@ enum Action {
     Noop,
 }
 
+// Ejecuta la acción de un botón en el siguiente ciclo del hilo UI. Es imprescindible no hacerlo
+// dentro de `on_button_pressed`: acciones como activar o cerrar pestaña reconstruyen o eliminan
+// los botones de la barra (incluido el que se acaba de pulsar) y destruir un view de CEF Views
+// en medio de su evento de clic tumba el proceso.
+wrap_task! {
+    struct DeferredAction {
+        action: Action,
+    }
+    impl Task {
+        fn execute(&self) {
+            on_action(self.action);
+        }
+    }
+}
+
 wrap_button_delegate! {
     struct ActionButton {
         action: Action,
@@ -83,7 +98,8 @@ wrap_button_delegate! {
     }
     impl ButtonDelegate {
         fn on_button_pressed(&self, _button: Option<&mut Button>) {
-            on_action(self.action);
+            let mut task = DeferredAction::new(self.action);
+            post_task(ThreadId::UI, Some(&mut task));
         }
 
         fn on_button_state_changed(&self, button: Option<&mut Button>) {

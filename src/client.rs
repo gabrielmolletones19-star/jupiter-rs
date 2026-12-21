@@ -819,6 +819,9 @@ wrap_window_delegate! {
 
             crate::native_ui::build(window);
             window.show();
+            // Título fijo de la app: el de la pestaña activa ya se ve en su pestaña y repetirlo
+            // en la barra de título de Windows mareaba ("Nueva pestaña" dos veces).
+            crate::engine::backend().set_window_title("Jupiter Rust");
             crate::win_chrome::apply(window);
             // Si había pestañas guardadas de la sesión anterior, se reabren; si no, nueva pestaña.
             if !crate::browser::restore_session() {
