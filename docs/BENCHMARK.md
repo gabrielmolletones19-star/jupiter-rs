@@ -1227,3 +1227,25 @@ Smoke visual con perfil temporal y `theme.conf` (`accent=#ff7a1a`, `bg=#140d0a`)
 (pestaña activa, chip RUST · CEF VIEWS, Escudos) y el inicio muestran el acento naranja
 cálido y el fondo cálido en lugar del violeta/aurora por defecto. Sin cambios en procesos, RAM
 ni CPU (solo cálculo de tokens al renderizar las páginas internas y la barra).
+
+## Clic en pestaña/× sin crash y título de ventana fijo (Windows/Victus, 2026-12-21, sin cambio de rendimiento)
+
+PR #64 (`fix/click-pestana-cierra-navegador-gabriel-windows`, commit de código `08809cb`):
+- **Crash al pulsar pestaña o ×**: `ActionButton::on_button_pressed` ejecutaba `on_action`
+  dentro del propio callback del botón. Activar o cerrar pestaña reconstruye/elimina los botones
+  de la barra (incluido el pulsado) y destruir un `LabelButton` de CEF Views a mitad de su
+  evento de clic tumbaba el proceso (en la reproducción con pulsos directos al HWND el build
+  previo cerraba el proceso browser con `crashpad not connected`). Ahora la acción se encola
+  con `post_task(ThreadId::UI, DeferredAction)` y se ejecuta en el siguiente ciclo del hilo UI.
+  Documentado como fallo CEF Views #22 en el README.
+- **Título duplicado**: el título de la ventana mostraba `«título de la pestaña — Jupiter Rust»`
+  y la pestaña justo debajo repetía el mismo título («Nueva pestaña» dos veces). Ahora la
+  ventana usa siempre `Jupiter Rust` (`window_title_for` retirado; lo fija `on_window_created`;
+  `update_tab_title` ya no toca la ventana).
+
+Validación: `scripts\build.cmd test --release --locked` **98 tests OK** (12 bin + 86
+`jupiter-core`; sin cambio de conteo), `build --release --locked` sin warnings, `git diff
+--check` limpio. Smoke con pulsos `SendMessage` directos al HWND (sin mover ratón ni teclado
+del escritorio): título `Jupiter Rust` estable y proceso vivo tras clics en títulos y × de
+pestañas (con 2 pestañas y con la última); en el build anterior, el mismo pulso en la zona de
+pestañas terminaba el proceso. Sin impacto en procesos, RAM ni CPU.

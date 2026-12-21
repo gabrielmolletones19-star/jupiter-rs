@@ -552,6 +552,12 @@ jupiter-rs/
     `WS_CAPTION|WS_SYSMENU` pero sin `WS_THICKFRAME`/`WS_MINIMIZEBOX`/`WS_MAXIMIZEBOX`, y el
     marco solo muestra cerrar (no se arrastran bordes ni minimiza). Implementados en
     `client.rs` (PR #62).
+22. **Clicar una pestaña o su × cerraba el navegador (CEF Views)**: `on_button_pressed` se
+    ejecutaba en el mismo callback del botón; activar/cerrar pestaña reconstruye o elimina los
+    botones de la barra (incluido el pulsado) y destruir un `LabelButton` de CEF Views a mitad de
+    su evento de clic tumbaba el proceso. Las acciones de `ActionButton` se despachan ahora con
+    `post_task(ThreadId::UI, DeferredAction)` para ejecutarse en el siguiente ciclo del hilo UI
+    (PR #64).
 
 ## Qué falta (siguientes fases)
 
@@ -599,7 +605,7 @@ jupiter-rs/
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
   vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend`, PR #56 caché de
-  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable y PR #63 tema personalizado `theme.conf` mergeadas) y quedó validado en vivo el carril 0
+  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf` y PR #64 clic en pestañas/título de ventana mergeadas) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -747,6 +753,16 @@ jupiter-rs/
   de parseo/aplicación y nota; **98 tests** (12 bin + 86 core; +2), release sin warnings;
   smoke visual Windows/Victus con `theme.conf` (`accent=#ff7a1a`, `bg=#140d0a`) en barra e
   inicio.
+  PR #64 (rama `fix/click-pestana-cierra-navegador-gabriel-windows`, 2026-12-21):
+  `native_ui::ActionButton::on_button_pressed` despacha la acción con
+  `post_task(ThreadId::UI, DeferredAction)` en vez de ejecutarla dentro del callback (activar o
+  cerrar pestaña reconstruye/elimina los botones de la barra y destruir el pulsado en pleno
+  evento de clic tumbaba el proceso; fallo CEF Views #22); además el título de la ventana queda
+  fijo en `Jupiter Rust` (se quita el título de la pestaña repetido en la barra de título:
+  `window_title_for` eliminado, `on_window_created` fija el título, `update_tab_title` ya no
+  toca la ventana); **98 tests** (sin cambio de conteo), release sin warnings; smoke con
+  pulsos directos al HWND: antes el clic en la zona de pestañas tumbaba el proceso (crashpad),
+  ahora sobrevive a clics en títulos/X de pestaña y el título de ventana es `Jupiter Rust`.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la
