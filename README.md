@@ -26,7 +26,9 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   `FileDescription` = `Jupiter Rust`, manifest con **`SegmentHeap`** (Windows devuelve antes la
   RAM tras picos; también aplica a los procesos hijo de CEF) y modo GUI sin consola
   (`windows_subsystem = "windows"`). Medición y notas de diseño/empaquetado en
-  `docs/REFERENCIA-YTM-RS.md` y `docs/BENCHMARK.md`.
+  `docs/REFERENCIA-YTM-RS.md` y `docs/BENCHMARK.md`. El logo 3D se pinta además en la barra
+  de pestañas (botón de nueva pestaña, bitmap 32×32 embebido) y como icono de la ventana
+  (`Window::set_window_icon` con 32/64 px y `WM_SETICON` con el icono del exe en Windows).
 - **Atajos de teclado** (`src/shortcuts.rs`, fachada CEF; `Command` y `command_for` puros en `crates/jupiter-core/src/shortcuts.rs`): Ctrl+T nueva pestaña, Ctrl+W cerrar, Ctrl+L foco en la
   barra de direcciones (Escape restaura la URL y Enter devuelve el foco a la página), Ctrl+R / F5
   recargar, Ctrl+Tab / Ctrl+Mayús+Tab (y Ctrl+Pág.Arriba/Abajo) cambiar de pestaña, Alt+←/→
@@ -576,7 +578,7 @@ jupiter-rs/
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
   vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend`, PR #56 caché de
-  nueva pestaña, PR #57 clima opcional y PR #58 icono/SegmentHeap mergeadas) y quedó validado en vivo el carril 0
+  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap y PR #59 logo visible mergeadas) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -681,6 +683,14 @@ jupiter-rs/
   **415/416 MiB** (8 procesos igual, CPU similar); PE subsystem=2 (GUI) verificado; **94 tests**
   (sin cambio de conteo), release sin warnings; análisis de ytm-rs/Sculta en
   `docs/REFERENCIA-YTM-RS.md`.
+  PR #59 (rama `feat/logo-visible-gabriel-windows`, código `2791349`, 2026-12-21): el logo
+  de Júpiter se ve dentro de la app: `assets/icon-32.rgba`/`icon-64.rgba` (generados por
+  `scripts/make-icon.ps1`) se usan en el botón de nueva pestaña (32×32) y en
+  `Window::set_window_icon` (32/64 px), y en Windows `win_chrome::apply` aplica `WM_SETICON`
+  con `ExtractIconExW` del propio exe (titlebar/alt-tab/taskbar) en vez del icono genérico de
+  CEF; `premultiply_rgba` puro con test; **94 tests** (sin cambio de conteo), release sin
+  warnings; smoke visual con captura en Windows/Victus (logo en titlebar, barra de pestañas
+  y taskbar).
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

@@ -121,9 +121,13 @@ public static class JupiterIcon {
     static void WriteSizes(string icoPath, string pngPath, Func<int, byte[]> rgbaForSize) {
         int[] sizes = { 16, 24, 32, 48, 64, 128, 256 };
         var entries = new List<Tuple<int, byte[]>>();
+        string rawDir = Path.GetDirectoryName(icoPath);
         byte[] png256 = null;
         foreach (var s in sizes) {
             var rgba = rgbaForSize(s);
+            if (s == 32 || s == 64) {
+                File.WriteAllBytes(Path.Combine(rawDir, "icon-" + s + ".rgba"), rgba);
+            }
             if (s == 256) {
                 png256 = PngFromRgba(rgba, s);
                 entries.Add(Tuple.Create(s, png256));
