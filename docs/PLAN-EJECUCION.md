@@ -4,18 +4,15 @@
 > **Si retomas en una sesión nueva, lee primero este archivo, `docs/ESTADO.md` y
 > `docs/PLAN-RAMAS.md`**, y después `README.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`,
 > `CONTRIBUTING.md`, `git status`, `git branch -a` y `git worktree list`.
-> Última actualización: **2026-12-21** (Página de Escudos en `jupiter-core`, PR #42 abierto `a22eb35`; antes Autocompletado en `jupiter-core`, PR #40 mergeado `2e191ea`, `13e4907`; Ajustes PR #38 mergeado `126b993`, `d67c2e5`; Nueva pestaña PR #36 mergeado `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
+> Última actualización: **2026-12-21** (Página de Escudos en `jupiter-core`, PR #42 mergeado `1437dc0`, `a22eb35`; antes Autocompletado en `jupiter-core`, PR #40 mergeado `2e191ea`, `13e4907`; Ajustes PR #38 mergeado `126b993`, `d67c2e5`; Nueva pestaña PR #36 mergeado `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
 
 ## 1. Cómo retomar en 60 segundos
 
 - Repo principal: `/home/gabriel/Descargas/mi-navegador/jupiter-rs`.
-- `master` = `0c03f93` (merge PR #41, docs de Autocompletado) sobre `2e191ea` (PR #40,
-  Autocompletado), `26683f6` (PR #39, docs de Ajustes), `126b993` (PR #38, Ajustes en
-  `jupiter-core`), `684b012` (docs PR #37), `c1f5ad0` (PR #36, Nueva pestaña), `c53c3f4` (PR #34,
-  Descargas) y `0e3d54f` (PR #32, Memoria); incluye PRs #8–#18, #22, #24, #26, #28, #30, #32,
-  #34, #36, #38 y #40; limpio y subido. **87 tests OK** (25 bin + 62 core), release sin warnings
-  en Windows/MSVC. PR #42 abierto (`feat/core-shields-page-gabriel-windows`, código `a22eb35`):
-  página de Escudos en `jupiter-core`, **88 tests OK** (22 bin + 66 core), pendiente de merge.
+- `master` = `1437dc0` (merge PR #42, página de Escudos en `jupiter-core`) sobre `0c03f93`
+  (PR #41 docs), `2e191ea` (PR #40, Autocompletado) y `26683f6` (PR #39 docs); incluye PRs
+  #8–#18, #22, #24, #26, #28, #30, #32, #34, #36, #38, #40 y #42; limpio y subido.
+  **88 tests OK** (22 bin + 66 core), release sin warnings en Windows/MSVC.
 - **No tocar** `mi-navegador/`, `Documentos/jupiter`, ventanas reales del escritorio ni
   OpenCode. Pruebas de UI solo en Xvfb aislado (`xdotool`/CDP) o contra Jupiter.
 - Toolchain:
@@ -131,7 +128,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 
 | Rama | Estado | Contenido |
 |---|---|---|
-| `master` | estable, `0c03f93` | CEF completo + #8–#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas/Nueva pestaña/Ajustes/Autocompletado) + DevTools/inspección en `EngineBackend`; 87 tests (25+62) |
+| `master` | estable, `1437dc0` | CEF completo + #8–#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas/Nueva pestaña/Ajustes/Autocompletado/Página de Escudos) + DevTools/inspección en `EngineBackend`; 88 tests (22+66) |
 | `feat/engine-backend-gabriel-linux` | ✅ PR #15 mergeado | `src/engine.rs` (`EngineBackend` + `CefBackend`), 2 tests nuevos + smoke Xvfb |
 | `feat/engine-events-gabriel-linux` | ✅ PR #16 mergeado | `EngineEvent`/`EngineEventSink`/`CoreEventSink`, callbacks de `client.rs` migrados; 77 tests |
 | `feat/core-compartido-gabriel-linux` | ✅ PR #17 mergeado | `crates/jupiter-core` (`config`, `page_state`), workspace; 77 tests (66+11) |
@@ -147,7 +144,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | `feat/core-newtab-gabriel-windows` | 🔄 PR #36 mergeado (2026-12-21) | `jupiter-core`: `newtab` (inicio con widgets, reloj, Pomodoro, sonidos, accesos, fondos, buscador) movido a `crates/jupiter-core/src/newtab.rs` con `render_page(&Config, brand_tag)`/`page_url(&Config, brand_tag)` y fachada CEF `src/newtab.rs`; 4 tests puros movidos + 1 de marca parametrizable; se retira `search_icon` sin uso de `src/page_theme.rs`; **86 tests** (34 bin + 52 core); `4b2b040`; docs actualizadas; sin merge |
 | `feat/core-settings-gabriel-windows` | 🔄 PR #38 mergeado (2026-12-21) | `jupiter-core`: `settings` (página Ajustes `Ctrl+,`: Memory Saver/`sleep_never`, buscador, barra de marcadores, Apariencia con acentos/fondos/Mica, Escudos y reset) movido a `crates/jupiter-core/src/settings.rs` (`pub mod settings;`, entre `page_theme` y `shields`) con `render_page(&Config, brand_tag)`/`page_url(&Config, brand_tag)`, `apply_query_to` puro y fachada CEF `src/settings.rs`; 4 tests puros movidos + 1 de marca parametrizable; retirados `ACCENTS`/`BACKGROUNDS` sin uso de `src/page_theme.rs`; **87 tests** (30 bin + 57 core; master 86 = 34 bin + 52 core); `d67c2e5`; docs actualizadas; sin merge |
 | `feat/core-autocomplete-gabriel-windows` | 🔄 PR #40 mergeado (2026-12-21) | `jupiter-core`: `autocomplete` (sugerencias de la barra: historial + marcadores, ★, dedupe y límite) movido a `crates/jupiter-core/src/autocomplete.rs` (`pub mod autocomplete;`, antes de `bookmarks`) y reexportado en `src/main.rs` (`autocomplete, config, memory, page_state, shields`); sin CEF/UI/estado ni dependencias nuevas; `Suggestion`/`MAX_SUGGESTIONS`/`suggestions`/helpers y 5 tests intactos; retirados `Bookmark`/`HistoryEntry` sin uso de `src/bookmarks.rs`/`src/history.rs`; **87 tests** (25 bin + 62 core; master 87 = 30 bin + 57 core), release sin warnings; `13e4907`; docs actualizadas; sin merge |
-| `feat/core-shields-page-gabriel-windows` | 🔄 PR #42 abierto (2026-12-21) | `jupiter-core`: `shields_page` (página interna de Escudos: sitio actual, stats, filtros, allowlist) movido a `crates/jupiter-core/src/shields_page.rs` (`pub mod shields_page;`, después de `shields`) con `parse_action`/`render_page`/`page_url`/`apply_action_to` puros y marca parametrizable; fachada CEF fina en `src/shields_page.rs` (`state`, `shields`, `config::save`, `native_ui::refresh_all`); 3 tests movidos + 1 puro de marca/`parse_action`; retirados `page_start_config`/`brand` sin uso de `src/page_theme.rs` y `html_data_url` sin uso de `src/state.rs`; **88 tests** (22 bin + 66 core; master 87 = 25 bin + 62 core), release sin warnings; `a22eb35`; docs actualizadas; pendiente de merge |
+| `feat/core-shields-page-gabriel-windows` | 🔄 PR #42 mergeado (2026-12-21) | `jupiter-core`: `shields_page` (página interna de Escudos: sitio actual, stats, filtros, allowlist) movido a `crates/jupiter-core/src/shields_page.rs` (`pub mod shields_page;`, después de `shields`) con `parse_action`/`render_page`/`page_url`/`apply_action_to` puros y marca parametrizable; fachada CEF fina en `src/shields_page.rs` (`state`, `shields`, `config::save`, `native_ui::refresh_all`); 3 tests movidos + 1 puro de marca/`parse_action`; retirados `page_start_config`/`brand` sin uso de `src/page_theme.rs` y `html_data_url` sin uso de `src/state.rs`; **88 tests** (22 bin + 66 core; master 87 = 25 bin + 62 core), release sin warnings; `a22eb35`; docs actualizadas; pendiente de merge |
 | `experiments/webview2-windows` | ✅ PoC medida (sin merge ni promoción) | `c8e0f45` en origin: `jupiter-webview2-poc` 409 KB, Edge WebView2 159, `webview2-com 0.39.1` + `windows 0.62.2`; 7 procs/327 MiB WS/159 priv vs CEF 5/307/198; 4K60 AV1 8/1103/844/0,42 núcleo vs CEF 7/1289/1147/0,24; H.264/AAC + AV1/VP9 HW; arranque 608 vs 1663 ms; no cumple puerta |
 | `experiments/cef-flags-gabriel-linux` | ✅ medición (sin merge) | `9cc7431` en origin: benchmark flags CEF (A/B/C vs baseline, 3 reps); ninguno promocionado, `src/app.rs` intacto |
 | `experiments/egui-shell` | archivada/descartada | spike egui + CEF OSR descartado |
@@ -294,7 +291,7 @@ WORKTREE `/tmp/opencode/wt-servo2` conservado con target compilado (~3,1 GiB) pa
       244,99/215,18). **Hallazgo**: submit GET nativo a `jupiter://` no disparaba el handler;
       se resolvió con `location.href` desde JS al endpoint GET. Detalle en `s2/REPORT.md`.
 - [ ] **S2b — completar núcleo compartido**: `page_theme`, `history`, `bookmarks`,
-      `shields`, `shields_page` (PR #42 abierto), `games`, `palette`, `memory`, `downloads`,
+      `shields`, `shields_page` (PR #42 mergeado), `games`, `palette`, `memory`, `downloads`,
       `newtab` (PR #36 mergeado), `settings` (PR #38 mergeado) y `autocomplete` (PR #40
       mergeado) ya están extraídos en `jupiter-core` (PR #22/#24/#26/#28/#32, #34, #36, #38,
       #40 y #42); faltan
@@ -716,7 +713,7 @@ SO/entornos distintos como si fueran el mismo benchmark.
     (25 bin + 62 core; antes 87 = 30 bin + 57 core), release sin warnings, `git diff --check` limpio;
     sin cambio de rendimiento. Pendientes reales sin cambios: reutilizar `autocomplete` y el resto
     del núcleo en Servo S2b, `EngineBackend` (ciclo de vida/inyección/permisos/ventana) y producto.
-  - **Página de Escudos en `jupiter-core` (PR #42 abierto, `a22eb35`, rama
+  - **Página de Escudos en `jupiter-core` (PR #42 mergeado, `1437dc0`, `a22eb35`, rama
     `feat/core-shields-page-gabriel-windows`, 2026-12-21)**: `src/shields_page.rs` se mueve a
     `crates/jupiter-core/src/shields_page.rs` (`pub mod shields_page;`, después de `shields`), sin
     CEF ni estado; `parse_action`, `render_page`, `page_url` y `apply_action_to` puros con marca
@@ -739,7 +736,7 @@ SO/entornos distintos como si fueran el mismo benchmark.
 
 - **Servo S2b** (rama experimental, `0aab5f1`): ya puede reutilizar de `jupiter-core` el tema,
   historial, marcadores, autocompletado (PR #40 mergeado), generador `data:`, Escudos, página de
-  Escudos (PR #42 abierto), juegos, paleta, Memoria, Descargas, Nueva pestaña y Ajustes
+  Escudos (PR #42 mergeado), juegos, paleta, Memoria, Descargas, Nueva pestaña y Ajustes
   (PR #22/#24/#26/#28/#32/#34, #36, #38 y #42; extracción hecha, uso en Servo pendiente);
   faltan reutilizar `page_state`, ampliar `jupiter://`, cierre/popups persistentes, chrome mínimo
   persistente y animación/timers.
@@ -747,9 +744,8 @@ SO/entornos distintos como si fueran el mismo benchmark.
   (PR #22), `shields` (PR #24), `games` (PR #26), `palette` (PR #28), `memory` (PR #32),
   `downloads` (PR #34 mergeado, `c53c3f4`, `a71a01e`), `newtab` (PR #36 mergeado, `c1f5ad0`, `4b2b040`),
   `settings` (PR #38 mergeado, `126b993`, `d67c2e5`), `autocomplete` (PR #40 mergeado, `2e191ea`, `13e4907`)
-  y `shields_page` (PR #42 abierto, `a22eb35`) ya
-  viven en `jupiter-core`; **87 tests** en `master` (25 bin + 62 core) y **88 tests** en la rama
-  de PR #42 (22 bin + 66 core). Quedan en el binario `favicon` y utilidades CEF (`browser.rs`,
+  y `shields_page` (PR #42 mergeado, `1437dc0`, `a22eb35`) ya
+  viven en `jupiter-core`; **88 tests** (22 bin + 66 core). Quedan en el binario `favicon` y utilidades CEF (`browser.rs`,
   `client.rs`, `native_ui.rs`, `engine.rs`, `state.rs`, etc.); pendiente reutilizar el núcleo en
   Servo S2b.
 - **Siguiente slice `EngineBackend`**: ciclo de vida de vista/pestaña,

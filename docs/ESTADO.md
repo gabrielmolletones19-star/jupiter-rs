@@ -148,7 +148,7 @@
   `git diff --check` limpio; sin cambio de rendimiento. Mergeado en PR #40. Pendientes reales:
   reutilizar `autocomplete` y el resto del núcleo en Servo S2b, `EngineBackend`
   (ciclo de vida/inyección/permisos/ventana) y producto.
-- **Página de Escudos en `jupiter-core` (2026-12-21, PR #42 abierto, `a22eb35`, rama
+- **Página de Escudos en `jupiter-core` (2026-12-21, PR #42 mergeado, `1437dc0`, `a22eb35`, rama
   `feat/core-shields-page-gabriel-windows`)**: `src/shields_page.rs` se mueve a
   `crates/jupiter-core/src/shields_page.rs` (`pub mod shields_page;`, después de `shields`),
   sin CEF ni estado global; `parse_action`, `render_page`, `page_url` y `apply_action_to`
@@ -160,8 +160,8 @@
   `native_ui::refresh_all()` tras soltar el lock. Se retiran `page_start_config`/`brand` sin
   uso de `src/page_theme.rs` y `html_data_url` sin uso de `src/state.rs`. Se mueven los 3
   tests de Escudos y se añade 1 puro de marca/`parse_action`: **88 tests OK** (22 bin + 66
-  core; antes 87 = 25 bin + 62 core), release sin warnings, `git diff --check` limpio; sin
-  cambio de rendimiento. Pendiente de merge. Pendientes reales: reutilizar `shields_page` y
+  core), release sin warnings, `git diff --check` limpio; sin
+  cambio de rendimiento. Mergeado en PR #42. Pendientes reales: reutilizar `shields_page` y
   el resto del núcleo en Servo S2b, `EngineBackend` (ciclo de vida/inyección/permisos/
   ventana) y producto; quedan en el binario `favicon` y utilidades CEF.
 
@@ -280,9 +280,9 @@
     movido a `crates/jupiter-core/src/settings.rs` (PR #38 mergeado, `126b993`, `d67c2e5`; 87 tests = 30 bin +
     57 core, sin warnings); `autocomplete.rs` movido a `crates/jupiter-core/src/autocomplete.rs`
     (PR #40 mergeado, `2e191ea`, `13e4907`, 2026-12-21; 87 tests = 25 bin + 62 core, sin warnings);
-    `shields_page.rs` movido a `crates/jupiter-core/src/shields_page.rs` (PR #42 abierto, rama
-    `feat/core-shields-page-gabriel-windows`, `a22eb35`; 88 tests = 22 bin + 66 core, sin warnings;
-    pendiente de merge).
+    `shields_page.rs` movido a `crates/jupiter-core/src/shields_page.rs` (PR #42 mergeado, rama
+    `feat/core-shields-page-gabriel-windows`, `1437dc0`, `a22eb35`; 88 tests = 22 bin + 66 core,
+    sin warnings).
 
 ## Ramas y laboratorio
 - Detalle vivo en [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md):
@@ -307,8 +307,8 @@
     en `jupiter-core`, 87 tests = 30 bin + 57 core).
   - `feat/core-autocomplete-gabriel-windows`: ✅ PR #40 mergeado (`2e191ea`, `13e4907`, 2026-12-21; Autocompletado
     en `jupiter-core`, 87 tests = 25 bin + 62 core).
-  - `feat/core-shields-page-gabriel-windows`: 🔄 PR #42 abierto (`a22eb35`, 2026-12-21; Página de Escudos
-    en `jupiter-core`, 88 tests = 22 bin + 66 core; pendiente de merge).
+  - `feat/core-shields-page-gabriel-windows`: ✅ PR #42 mergeado (`1437dc0`, `a22eb35`, 2026-12-21; Página de Escudos
+    en `jupiter-core`, 88 tests = 22 bin + 66 core).
   - `feat/core-compartido-gabriel-linux`: ✅ PR #17 (`9da5f15`).
   - `feat/engine-backend-gabriel-linux`: ✅ PR #15 (`b0a6801`; 75 tests).
   - `feat/engine-events-gabriel-linux`: ✅ PR #16 (`54a274a`; 77 tests).
@@ -325,7 +325,7 @@
     `--restore-session`; build limpio 24:39 (152,51 MiB), smoke 27/27 checks mono y
     multiprocess, 0 huérfanos; newtab 241,02 MiB PSS/227,59 privada. Siguiente hito:
     **S2b** (`page_theme`, historial, marcadores, autocompletado —PR #40 mergeado—, Escudos y
-    página de Escudos —PR #42 abierto—, juegos, paleta, Memoria, Descargas, Nueva pestaña —PR #36
+    página de Escudos —PR #42 mergeado—, juegos, paleta, Memoria, Descargas, Nueva pestaña —PR #36
     mergeado—, Ajustes —PR #38 mergeado— y `page_state` ya extraídos en `jupiter-core`; faltan
     reutilizarlos en Servo y resolver chrome persistente/popups).
   - `experiments/webview2-windows`: ✅ **PoC medida** (`c8e0f45`, sin merge): 409 KB + runtime
@@ -348,7 +348,7 @@
 ## Siguiente bloque propuesto
 1. **Servo S2b** en `experiments/servo-shell` (`0aab5f1`; worktree `/tmp/opencode/wt-servo2`
    con target): reutilizar de `jupiter-core` tema, historial, marcadores, generador `data:`,
-   autocompletado (PR #40 mergeado), Escudos y página de Escudos (PR #42 abierto), juegos,
+   autocompletado (PR #40 mergeado), Escudos y página de Escudos (PR #42 mergeado), juegos,
    paleta, Memoria, Descargas, Nueva pestaña y Ajustes (PR #22/#24/#26/#28/#32/#34, #36, #38 y
    #42; extracción hecha, uso en Servo pendiente);
    faltan reutilizar `page_state`, chrome persistente y popups, sin tocar `master`.
@@ -388,9 +388,8 @@
 > 2026-12-21 y la PoC WebView2 está medida en `experiments/webview2-windows` (`c8e0f45`, sin
 > merge, no promovida); el núcleo compartido incluye tema, historial, marcadores, Escudos,
 > juegos, paleta, Memoria, Descargas, Nueva pestaña, Ajustes, Autocompletado y página de
-> Escudos (PR #22/#24/#26/#28/#32/#34/#36/#38/#40 mergeados; **87 tests = 25 bin + 62 core** en
-> `master`, `0c03f93`; PR #42 abierto con `shields_page` en el núcleo y **88 tests = 22 bin + 66
-> core** en `feat/core-shields-page-gabriel-windows`, `a22eb35`). Sigue con la capa de motor
+> Escudos (PR #22/#24/#26/#28/#32/#34/#36/#38/#40/#42 mergeados; **88 tests = 22 bin + 66 core**
+> en `master`, `1437dc0`). Sigue con la capa de motor
 > agnóstica, `EngineBackend` (ciclo de vida/inyección/permisos/
 > ventana), el hito S2b de `experiments/servo-shell` o producto pendiente, y actualiza
 > `docs/PLAN-EJECUCION.md` al cerrar cada bloque.
