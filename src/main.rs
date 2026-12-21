@@ -40,6 +40,11 @@ pub use jupiter_core::{autocomplete, config, favicon, memory, page_state, shield
 use cef::*;
 
 fn main() -> Result<(), &'static str> {
+    // Helper de actualización: `jupiter-rs.exe --apply-update <archivo> [--after=<pid>]`.
+    // Espera a que termine la instancia actual, ejecuta el instalador y sale sin inicializar CEF.
+    if let Some(apply) = jupiter_core::update::parse_update_args(std::env::args().skip(1)) {
+        return update::apply_update_helper(apply);
+    }
     // La versión de API de CEF debe fijarse antes de cualquier otra llamada.
     let _ = api_hash(sys::CEF_API_VERSION_LAST, 0);
 

@@ -1446,6 +1446,44 @@ mientras la bóveda esté desbloqueada.
   capturan; la página puede leer lo que se autollenó (mismo riesgo que teclearlo); las
   credenciales de otros sitios nunca se inyectan (el filtrado por host/subdominio se hace en
   Rust).
+
+## Aplicador nativo de actualizaciones + script de release (Windows/Victus, 2026-12-21)
+
+PR #75 (`feat/aplicador-actualizaciones-gabriel-windows`): `serde_json` pasa a dependencia
+directa de `jupiter-core` (ya estaba en el árbol, `Cargo.lock` +1 línea). Sin procesos/RAM extra
+en reposo; durante una actualización solo existe un hilo/descarga temporal y el helper
+`--apply-update` (proceso corto que espera al pid y lanza el instalador).
+
+- `scripts\build.cmd test --release --locked`: **128 tests OK** (13 bin + 115 `jupiter-core`; +5),
+  `build --release --locked` sin warnings y `git diff --check` limpio.
+- Tests nuevos: `parse_release` con JSON de GitHub (tag, assets, digest inválido descartado) y
+  `is_newer_version` (pre-releases, `0.10.0 > 0.9.9`, basura); `is_trusted_asset_url` /
+  `preferred_asset` (instalador > portable, rechazo de http/otro repo/`..`/evil, loopback solo
+  en dev) y `safe_asset_name`; vectores conocidos de SHA-256 (`abc`, vacío) y `verify_digest`
+  (mayúsculas, formato); `parse_update_args` (`--apply-update <ruta>`, `--apply-update=`,
+  `--after=<pid>`, `--after <pid>`, casos sin ruta); páginas de progreso/resultado con spinner,
+  aviso escapado y enlace a Actualizaciones.
+- Smoke con servidor HTTP local (`127.0.0.1:8124`) y `JUPITER_UPDATE_API` (perfil temporal,
+  `LOCALAPPDATA` aislado, CDP en la pestaña de Contraseñas que navega a
+  `https://jupiter.invalid/update/install`):
+  - **caso bueno** (`/api/good`: release `v9.9.9` con `JupiterRust-setup-9.9.9.cmd` de 114 B y
+    digest SHA-256 real): se descarga en `JupiterRust\updates\JupiterRust-setup-9.9.9.cmd`,
+    el hash calculado coincide (`ed55359c…`), la app lanza
+    `jupiter-rs.exe --apply-update <ruta> --after=<pid>`, la ventana se cierra, el helper
+    espera a que termine el proceso y ejecuta el `.cmd` (`cmd /C`) → marcador «instalado por
+    updater» creado y `updates/apply.log` con «lanzado»;
+  - **caso digest malo** (`/api/bad`: digest `sha256:000…`): la página muestra «el SHA-256 del
+    archivo descargado no coincide con el publicado; descarga cancelada», el archivo no queda en
+    disco y la app sigue viva.
+- `scripts\release-windows.ps1 -DryRun -SkipPackage -Tag v0.1.0 -Notes "Prueba seca"`: imprime el
+  `gh release create v0.1.0 <portable.zip> --title "Jupiter Rust 0.1.0" --notes ...` y avisa de
+  que no hay instalador `.exe` (ISCC no instalado). No se ha publicado ninguna release real.
+- Límites conocidos: la descarga nativa solo acepta assets de
+  `https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/...` (loopback con
+  `JUPITER_UPDATE_API` para desarrollo); si el release no trae `digest`, se calcula y muestra el
+  SHA-256 pero no se puede comparar (`digest_verified=false`); el instalador `.exe` se ejecuta con
+  `/SILENT /NORESTART` y `CloseApplications=yes`; en `.zip` solo se descarga/verifica y se indica
+  la ruta; falta firmar el código (SmartScreen) y probar el instalador Inno Setup compilado.
   `https://jupiter.invalid/passwords?...` (no sale a la red y la URL se intercepta antes de
   navegar, pero queda como limitación de las páginas `data:` sin IPC); el importado CSV deja el
   archivo original en disco (la página avisa de borrarlo); no hay autollenado en webs ni perfiles

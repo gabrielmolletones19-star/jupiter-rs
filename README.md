@@ -104,6 +104,24 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   si estás al día o el repo aún no tiene releases publicadas (404) lo dice con enlace a
   GitHub; si falla la red, aviso y enlace alternativo. No consulta nada hasta abrirse y no
   envía datos del usuario. El manifest Windows declara **PerMonitorV2** explícitamente.
+  **Aplicador nativo** (PR #75): el botón **Instalar automáticamente** (`INSTALL_URL` →
+  `https://jupiter.invalid/update/install`) lanza en un hilo `update::download_latest` (consulta
+  la API con `ureq` + `serde_json`, valida semver, elige instalador/portable, descarga por
+  streaming en `<datos>/updates/` con límite de 400 MB y calcula SHA-256 con `ring`, comparándolo
+  con el `digest` `sha256:` que publica GitHub; si no coincide borra el archivo y avisa). Con
+  instalador (`.exe`, o `.cmd/.bat/.ps1/.sh` para pruebas) lanza
+  `jupiter-rs.exe --apply-update <ruta> --after=<pid>`, que en `main.rs` se atiende antes de
+  inicializar CEF: espera a que termine Jupiter (Win32 `OpenProcess`/`WaitForSingleObject`; `/proc`
+  en Linux), ejecuta el instalador con `/SILENT /NORESTART` (o `cmd /C`/`sh` según extensión) y
+  registra el resultado en `updates/apply.log`; la ventana actual se cierra con una tarea del
+  hilo UI. Con `.zip` portable solo lo descarga y verifica, mostrando la ruta. La página muestra
+  «Descargando actualización…» (spinner) y luego el resultado o el error. `JUPITER_UPDATE_API`
+  permite apuntar a una API local en desarrollo/smoke (acepta assets en `127.0.0.1`/`localhost`).
+  **Publicar release**: `scripts/release-windows.ps1 -Tag vX.Y.Z -Notes "..." [-Draft]
+  [-Prerelease] [-DryRun]` empaqueta (portable `.zip` + instalador `.exe` si hay Inno Setup),
+  comprueba `gh` y ejecuta `gh release create` subiendo los assets (GitHub calcula el digest
+  SHA-256 que usa el aplicador). En esta PC no hay ISCC ni se ha publicado aún la primera release
+  (pendiente: instalar Inno Setup 6 para el `.exe` y firmar el código para SmartScreen).
 - **Página de inicio con widgets** (`crates/jupiter-core/src/newtab.rs`, fachada CEF en
   `src/newtab.rs`, HTML autocontenido sin red ni servidor):
   buscador con el motor configurado, 6 accesos rápidos, **reloj** (minutos alineados al minuto;
@@ -489,6 +507,7 @@ jupiter-rs/
 ├─ scripts/shot-window.ps1         captura una ventana con PrintWindow (PerMonitorV2; sin robar foco)
 ├─ docs/MAPA.md                    mapa de avances, migración a Rust y cobertura «usuario promedio» (§2.3)
 ├─ scripts/package-windows.ps1     empaqueta portable (.zip) y prepara/compila el instalador Inno Setup
+├─ scripts/release-windows.ps1     publica la release en GitHub con gh (portable + setup si existe; -DryRun)
 ├─ installer/jupiter-rs.iss        instalador Inno Setup 6 (por usuario, LZMA2, accesos directos)
 ├─ src/
 │  ├─ main.rs              arranque: api_hash, execute_process, CefInitialize, run_message_loop
@@ -547,9 +566,13 @@ La página interna **Actualizaciones** (`Ctrl+K → Actualizaciones` o el pie de
 último release publicado en GitHub (`api.github.com/repos/gabrielmolletones19-star/jupiter-rs/
 releases/latest`), muestra la versión instalada y, si hay una nueva, enlaza el asset
 `JupiterRust-setup-*.exe` (o el portable `*-portable.zip`) con su tamaño y SHA-256 (digest que
-expone GitHub) para que lo descargue el gestor nativo de descargas. Hoy el repo no tiene releases
-publicadas, así que la página muestra «Todavía no hay releases publicadas» con enlace a GitHub;
-en cuanto se publique la primera release con los assets del paquete aparecerá sola.
+expone GitHub) para que lo descargue el gestor nativo de descargas o el **aplicador nativo**
+(«Instalar automáticamente»: descarga con Rust, verifica SHA-256, lanza el instalador y reinicia).
+Hoy el repo no tiene releases publicadas, así que la página muestra «Todavía no hay releases
+publicadas» con enlace a GitHub; en cuanto se publique la primera release con los assets del
+paquete aparecerá sola. Para publicarla: `scripts\package-windows.ps1 -SkipBuild -Installer` (con
+Inno Setup 6 para el `.exe`) y `scripts\release-windows.ps1 -Tag v0.1.0 -Notes "..."` (probado en
+`-DryRun`; no publica nada por sí solo).
 
 ## Fallos de CEF/cef-rs ya resueltos (para que no vuelvan a morder)
 
@@ -677,20 +700,21 @@ en cuanto se publique la primera release con los assets del paquete aparecerá s
   extraídos en `jupiter-core` —PR #22/#24/#26/#28, #32, #34, #36, #38, #40, #42, #44 y #50—, pendientes
   de reutilizar en Servo; faltan además chrome persistente/popups y animación/timers); hitos
   S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
-- **Completar funciones de usuario**: aplicador nativo de actualizaciones (descarga + SHA-256 +
-  `--apply-update`), instalador compilado con ISCC y Doom offline. Ya
+- **Completar funciones de usuario**: instalador compilado con ISCC, firma de código, publicar la
+  primera release con assets y Doom offline. Ya
   integrados: perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,
   fondos, clima opcional con Open-Meteo), acentos/fondos/Mica, DevTools/inspección, juegos offline
-  2048/Serpiente, descargas nativas, página **Actualizaciones** (consulta GitHub Releases y enlaza
-  los paquetes), **importar marcadores HTML**, **bóveda local de contraseñas cifrada + importar CSV
+  2048/Serpiente, descargas nativas, página **Actualizaciones** + **aplicador nativo** (descarga
+  con Rust, SHA-256, `--apply-update`/`--after`) + `scripts/release-windows.ps1`,
+  **importar marcadores HTML**, **bóveda local de contraseñas cifrada + importar CSV
   + autollenado y guardado en webs**, **perfiles múltiples** y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **123 tests de `master`** (13 bin + 110 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  **128 tests de `master`** (13 bin + 115 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
   vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend`, PR #56 caché de
-  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML, PR #72 bóveda local de contraseñas, PR #73 perfiles múltiples y PR #74 autollenado de contraseñas mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
+  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML, PR #72 bóveda local de contraseñas, PR #73 perfiles múltiples, PR #74 autollenado de contraseñas y PR #75 aplicador nativo de actualizaciones + script de release mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -939,6 +963,28 @@ en cuanto se publique la primera release con los assets del paquete aparecerá s
   `ana@example.com` / `claveVieja` → abrir `/login` y ver los dos campos autollenados → cambiar
   la contraseña a `claveNueva&<` y enviar → volver a Contraseñas y ver 1 sola entrada actualizada
   (sin duplicar).
+  PR #75 (rama `feat/aplicador-actualizaciones-gabriel-windows`, 2026-12-21): **aplicador nativo
+  de actualizaciones + script de release**: `jupiter-core/src/update.rs` suma `INSTALL_URL`,
+  `ReleaseAsset`/`ReleaseInfo`, `parse_release` (con `serde_json`, nueva dependencia directa de
+  `jupiter-core`; `Cargo.lock` +1 línea), `is_newer_version` (semver con pre-releases),
+  `preferred_asset` (instalador `.exe` > portable `.zip`, solo URLs de GitHub https; loopback con
+  `JUPITER_UPDATE_API`), `is_trusted_asset_url`, `safe_asset_name`, `sha256_hex`/`verify_digest`
+  (con `ring`), `download_asset_to` (streaming con límite 400 MB), `download_latest` (consulta,
+  descarga en `<datos>/updates`, verifica el `digest` `sha256:` de GitHub y borra el archivo si no
+  coincide), `parse_update_args` (`--apply-update`/`--after`), páginas de progreso y resultado y
+  botón **Instalar automáticamente** en la página (5 tests nuevos; total 128). `src/update.rs`:
+  hilo de descarga + `UpdateFinishedTask` en el hilo UI, `CloseAfterUpdateTask`, helper
+  `apply_update_helper` invocado desde `main.rs` antes de CEF (espera al pid con Win32
+  `OpenProcess`/`WaitForSingleObject` o `/proc`, ejecuta `.exe /SILENT /NORESTART` o
+  `.cmd/.bat/.ps1/.sh`, escribe `updates/apply.log`) e intercepción de
+  `https://jupiter.invalid/update/install` en `client.rs`. `scripts/release-windows.ps1` publica
+  con `gh release create` (portable + setup si existe; `-DryRun` validado). **128 tests** (13 bin +
+  115 core; +5), release sin warnings, `git diff --check` limpio; smoke con servidor local
+  (`JUPITER_UPDATE_API`): release `v9.9.9` con asset `.cmd` y digest válido → descarga en
+  `updates/` (SHA-256 coincide), se lanza el helper, la app se cierra y el helper ejecuta el
+  `.cmd` tras esperar al pid (marcador creado, `apply.log` «lanzado»); con digest incorrecto → la
+  página muestra «el SHA-256 del archivo descargado no coincide con el publicado; descarga
+  cancelada», el archivo no queda en disco y la app sigue viva.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

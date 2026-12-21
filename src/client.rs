@@ -651,6 +651,14 @@ wrap_request_handler! {
                 crate::browser::dispatch_palette_action(tab_id, action);
                 return 1;
             }
+            // Actualizaciones: «Instalar automáticamente» descarga con Rust en un hilo, verifica
+            // SHA-256 y ejecuta el instalador (o deja el portable verificado).
+            if crate::update::is_install(&url) {
+                if let Some(id) = tab_id {
+                    crate::update::start_install(id);
+                }
+                return 1;
+            }
             // Marcadores y contraseñas: los botones «Importar HTML» / «Importar CSV» abren el
             // diálogo nativo de archivo; al elegir el archivo se importa y se recarga la página
             // con el aviso de resultado.
