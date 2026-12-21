@@ -169,7 +169,7 @@
     historial/marcadores/html en `jupiter-core`).
   - `feat/core-shields-gabriel-windows`: ✅ PR #24 (`94e59cf`; Escudos + filtros en
     `jupiter-core`, 49 bin + 33 core).
-  - `feat/core-games-gabriel-windows`: 🟡 PR #26 abierto (`f10a937`; Juegos en
+  - `feat/core-games-gabriel-windows`: ✅ PR #26 mergeado (`54725c1`; Juegos en
     `jupiter-core`, 83 tests = 47 bin + 36 core).
   - `feat/core-compartido-gabriel-linux`: ✅ PR #17 (`9da5f15`).
   - `feat/engine-backend-gabriel-linux`: ✅ PR #15 (`b0a6801`; 75 tests).
