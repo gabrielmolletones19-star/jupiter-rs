@@ -41,13 +41,17 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   La apertura/cierre e inspección pasan por `EngineBackend` (`show_dev_tools`/`toggle_dev_tools`,
   operaciones neutrales sin tipos CEF en `src/engine.rs`); `browser.rs`/`client.rs` resuelven el
   `tab_id` y delegan en el backend.
-- **Ajustes** (Ctrl+, o el engranaje de la barra, `src/settings.rs`): página interna con Memory
+- **Ajustes** (Ctrl+, o el engranaje de la barra, `crates/jupiter-core/src/settings.rs`,
+  fachada CEF en `src/settings.rs`): página interna con Memory
   Saver (activar, tiempo de inactividad, umbral de RAM libre y **sitios que nunca se duermen**
   `sleep_never` con chips/formulario), buscador, barra de marcadores,
   **Apariencia** (acento de la interfaz entre violeta, azul, esmeralda, ámbar y rosa; fondo de
   páginas internas aurora, negro OLED, océano o atardecer; y Mica experimental en Windows 11),
   Escudos y restablecer valores. Los enlaces internos (`https://jupiter.invalid/set?...`) se
-  interceptan en Rust, guardan `config.txt` y recargan la página al instante.
+  interceptan en Rust, guardan `config.txt` y recargan la página al instante. El render es puro
+  en el núcleo (`render_page(&Config, brand_tag)`/`page_url(&Config, brand_tag)`); la fachada CEF
+  inyecta la configuración activa y la marca `Rust · CEF`, y `handle_action` aplica `apply_query_to`
+  al estado/escudos y a `config.txt`.
 - **Página de inicio con widgets** (`crates/jupiter-core/src/newtab.rs`, fachada CEF en
   `src/newtab.rs`, HTML autocontenido sin red ni servidor):
   buscador con el motor configurado, 6 accesos rápidos, **reloj** (minutos alineados al minuto;
@@ -77,10 +81,10 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   `src/shields_page.rs`, `src/palette.rs`, `src/games.rs`, `src/downloads.rs`, `src/newtab.rs`):
   HTML autocontenido con el rediseño oscuro tipo OpenCode/ytm-rs, tarjetas redondeadas, pills,
   badges, búsqueda instantánea y estados vacíos cuidados. El tema, el historial, los marcadores,
-  los juegos, la paleta, las descargas, el inicio con widgets y el generador `data:` viven en
-  `crates/jupiter-core/src/{page_theme,history,bookmarks,games,palette,downloads,newtab,html}.rs`
+  los juegos, la paleta, las descargas, Ajustes, el inicio con widgets y el generador `data:` viven en
+  `crates/jupiter-core/src/{page_theme,history,bookmarks,settings,games,palette,downloads,newtab,html}.rs`
   (sin CEF/UI; `page_start_config`/`brand(tag)` parametrizables y render con `Config` + etiqueta
-  de motor); `src/{page_theme,history,bookmarks,games,downloads,newtab}.rs` son fachadas CEF que
+  de motor); `src/{page_theme,history,bookmarks,settings,games,downloads,newtab}.rs` son fachadas CEF que
   inyectan la configuración activa y su marca (`Rust · CEF` general y `RUST · CEF VIEWS` en el
   inicio), y `src/palette.rs` inyecta la configuración y las pestañas del estado CEF
   conservando su cabecera propia `Paleta · Ctrl+K`. El tema inyecta los tokens de **acento y
@@ -367,7 +371,7 @@ Para llevar el ejecutable a otra PC hay que copiar `jupiter-rs.exe` junto con el
 ```
 jupiter-rs/
 ├─ Cargo.toml             workspace + binario jupiter-rs (depende de jupiter-core)
-├─ crates/jupiter-core/   núcleo Rust compartido sin CEF/UI (config, page_state, tema, historial, marcadores, Escudos, juegos, paleta, memoria, descargas, nueva pestaña)
+├─ crates/jupiter-core/   núcleo Rust compartido sin CEF/UI (config, page_state, tema, historial, marcadores, Ajustes, Escudos, juegos, paleta, memoria, descargas, nueva pestaña)
 │  └─ resources/filters.txt lista básica de respaldo para los escudos
 ├─ scripts/build.cmd       compilación en Windows (MSVC + CMake + Ninja + Rust)
 ├─ scripts/build.sh        compilación en Linux/macOS
@@ -387,7 +391,7 @@ jupiter-rs/
 │  ├─ downloads.rs         fachada CEF de descargas nativas (`crates/jupiter-core`: carpeta Descargas, nombre único, página y botón ↓ N)
 │  ├─ palette.rs           fachada CEF de la paleta de comandos Ctrl+K (`crates/jupiter-core`: pestañas, acciones, marcadores, historial)
 │  ├─ win_chrome.rs        DWM en Windows: título oscuro, esquinas Win11, marco y Mica opcional
-│  ├─ settings.rs          página de ajustes Ctrl+, y acciones sobre config.txt
+│  ├─ settings.rs          fachada CEF de Ajustes Ctrl+, (`crates/jupiter-core`: render, opciones y `apply_query_to`)
 │  ├─ history.rs           fachada CEF del historial (`crates/jupiter-core`: disco y página Ctrl+H)
 │  ├─ bookmarks.rs         fachada CEF de marcadores (`crates/jupiter-core`: disco y página Ctrl+Mayús+O)
 │  ├─ shields_page.rs      página interna de Escudos (sitio actual, stats, filtros, allowlist)
@@ -400,6 +404,7 @@ jupiter-rs/
 │  ├─ newtab.rs           página de inicio con widgets (reloj, Pomodoro, sonidos, accesos, fondos) y render puro con marca parametrizable
 │  ├─ palette.rs          paleta de comandos Ctrl+K (pestañas, acciones, marcadores, historial)
 │  ├─ page_theme.rs       tokens, acentos, fondos, `page_start` y `brand(tag)` parametrizables
+│  ├─ settings.rs         página interna de Ajustes (Memory Saver/`sleep_never`, buscador, Apariencia, Escudos y reset) con render puro y marca parametrizable
 │  ├─ history.rs          historial en disco y página interna Ctrl+H
 │  ├─ bookmarks.rs        marcadores en disco y página interna Ctrl+Mayús+O
 │  ├─ shields.rs         motor adblock-rust, allowlist, stats, cosméticos, scriptlets y cookies
@@ -496,7 +501,8 @@ jupiter-rs/
   medidos (carril 0 de validación Windows #8–#18 cerrado el 2026-12-21; DevTools/inspección
   ya en `EngineBackend` con PR #30 mergeado; Memoria extraída a `jupiter-core` con PR #32
   mergeado; Descargas extraídas a `jupiter-core` con PR #34 mergeado; Nueva pestaña extraída
-  a `jupiter-core` con PR #36 mergeado, `c1f5ad0`, `4b2b040`; PoC WebView2 medida y
+  a `jupiter-core` con PR #36 mergeado, `c1f5ad0`, `4b2b040`; Ajustes extraídos a `jupiter-core`
+  con PR #38 abierto, `d67c2e5`; PoC WebView2 medida y
   no promocionada); laboratorio
   paralelo: `experiments/servo-shell` (Servo, sin merge hasta pasar benchmarks/matriz;
   **S0/S1, build limpio y S2a validados**, siguiente S2b).
@@ -515,17 +521,19 @@ jupiter-rs/
   clang-19 46:42, y **S2a**: `jupiter-core` compartido + `jupiter://newtab`/`settings`
   (config persistida) + sesión/`--restore-session` (27/27 checks, newtab 241,02 MiB PSS).
   Siguiente hito: **S2b** (tema, historial, marcadores, Escudos, juegos, paleta, Memoria,
-  Descargas, Nueva pestaña y `page_state` ya están extraídos en `jupiter-core` —PR
-  #22/#24/#26/#28, #32, #34 y #36—, pendientes de reutilizar en Servo; faltan además
+  Descargas, Nueva pestaña, Ajustes y `page_state` ya están extraídos en `jupiter-core` —PR
+  #22/#24/#26/#28, #32, #34, #36 y #38 abierto—, pendientes de reutilizar en Servo; faltan además
   chrome persistente/popups y animación/timers); hitos S0–S4 y puertas en
   [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
 - **Completar funciones de usuario**: clima opcional con permiso en el inicio, perfil persistente,
   actualizador e instaladores y Doom offline. Ya integrados: inicio con widgets (reloj, Pomodoro,
   sonidos, accesos, fondos), acentos/fondos/Mica, DevTools/inspección, juegos offline
   2048/Serpiente, descargas nativas y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **86 tests del workspace** (34 bin + 52 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  **86 tests de `master`** (34 bin + 52 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #32 Memoria y PR #34 Descargas
-  mergeadas; PR #36 Nueva pestaña mergeada, `c1f5ad0`, `4b2b040`) y quedó validado en vivo el carril 0
+  mergeadas; PR #36 Nueva pestaña mergeada, `c1f5ad0`, `4b2b040`) y la rama de Ajustes
+  (PR #38 abierto, `d67c2e5`, `feat/core-settings-gabriel-windows`) suma **87 tests** (30 bin +
+  57 `jupiter-core`); quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -536,7 +544,11 @@ jupiter-rs/
   **85 tests** (38 bin + 47 core). PR #36 (mergeado, `c1f5ad0`, rama `feat/core-newtab-gabriel-windows`,
   código `4b2b040`): `newtab.rs` movido a `crates/jupiter-core/src/newtab.rs` con
   `render_page(&Config, brand_tag)`/`page_url(&Config, brand_tag)`, `apply_action_to` puro y
-  fachada CEF en `src/newtab.rs`; **86 tests** (34 bin + 52 core).
+  fachada CEF en `src/newtab.rs`; **86 tests** (34 bin + 52 core). PR #38 (abierto, `d67c2e5`,
+  rama `feat/core-settings-gabriel-windows`): `settings.rs` movido a
+  `crates/jupiter-core/src/settings.rs` con `render_page(&Config, brand_tag)`/`page_url(&Config, brand_tag)`,
+  `apply_query_to` puro y fachada CEF en `src/settings.rs`; **87 tests** (30 bin + 57 core; `master`
+  sigue con 86 = 34 bin + 52 core).
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

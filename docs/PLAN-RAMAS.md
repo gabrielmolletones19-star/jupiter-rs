@@ -30,7 +30,7 @@
 
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
-| `master` | estable | merge de #8–#18, #22, #24, #26, #28, #30, #32, #34, #36 + docs | CEF + UI Rust con widgets/temas/Mica, DevTools, juegos offline, descargas nativas, Memory Saver v3, `EngineBackend` (operaciones + eventos + DevTools/inspección) y `jupiter-core` compartido (`config`/`page_state`/`page_theme`/`history`/`bookmarks`/`html`/`shields`/`games`/`palette`/`memory`/`downloads`/`newtab`); **86 tests** (34 bin + 52 core). Windows/MSVC validado. |
+| `master` | estable | merge de #8–#18, #22, #24, #26, #28, #30, #32, #34, #36 + docs | CEF + UI Rust con widgets/temas/Mica, DevTools, juegos offline, descargas nativas, Memory Saver v3, `EngineBackend` (operaciones + eventos + DevTools/inspección) y `jupiter-core` compartido (`config`/`page_state`/`page_theme`/`history`/`bookmarks`/`html`/`shields`/`games`/`palette`/`memory`/`downloads`/`newtab`); **86 tests** (34 bin + 52 core). Windows/MSVC validado. `settings` en PR #38 abierto (`d67c2e5`; 87 tests = 30 bin + 57 core). |
 | `feat/fase8a-widgets-temas-gabriel-linux` | feature | PR #8 mergeado | Inicio con widgets, 5 acentos, 4 fondos y Mica experimental. |
 | `feat/devtools-gabriel-linux` | feature | PR #9 mergeado | F12 / Ctrl+Mayús+I/J, «Inspeccionar elemento», `DevToolsClient`, fix CEF Views #15, CDP opt-in (`JUPITER_CDP_PORT`). |
 | `feat/juegos-offline-gabriel-linux` | feature | PR #10 mergeado | 2048 y Serpiente offline en `games.rs`; acción Juegos en `Ctrl+K`. |
@@ -52,16 +52,18 @@
 | `feat/core-memory-gabriel-windows` | feature | PR #32 mergeado (`0e3d54f`, 2026-12-21) | `jupiter-core`: `memory` (RAM disponible, PSS, indicador, LRU) movido a `crates/jupiter-core/src/memory.rs` (`c0490bf`) y reexportado en `src/main.rs`; sin CEF/UI ni dependencias nuevas; **84 tests** (41 bin + 43 core); docs actualizadas. |
 | `feat/core-downloads-gabriel-windows` | feature | PR #34 mergeado (`c53c3f4`, `a71a01e`, 2026-12-21) | `jupiter-core`: `downloads` (descargas nativas, carpeta Descargas, nombre saneado/único, página `Descargas`, estado/indicador/tooltip) movido a `crates/jupiter-core/src/downloads.rs` con `render_page(records, dir, &Config, brand_tag)`/`page_url(&Config, brand_tag)` y fachada CEF en `src/downloads.rs`; 3 tests movidos + 1 puro de tema/marca; retirado `page_start` sin uso de la fachada CEF; **85 tests** (38 bin + 47 core); docs actualizadas. |
 | `feat/core-newtab-gabriel-windows` | feature | PR #36 mergeado (`c1f5ad0`, `4b2b040`, 2026-12-21) | `jupiter-core`: `newtab` (inicio con widgets, reloj, Pomodoro, sonidos, accesos, fondos, buscador) movido a `crates/jupiter-core/src/newtab.rs` con `render_page(&Config, brand_tag)`/`page_url(&Config, brand_tag)` y fachada CEF en `src/newtab.rs`; `apply_action_to` puro y `handle_action` en la fachada; 4 tests puros movidos + 1 de marca parametrizable; retirado `search_icon` sin uso de `src/page_theme.rs`; **86 tests** (34 bin + 52 core); docs actualizadas; sin merge. |
+| `feat/core-settings-gabriel-windows` | feature | PR #38 abierto (`d67c2e5`, 2026-12-21) | `jupiter-core`: `settings` (página Ajustes `Ctrl+,`: Memory Saver/`sleep_never`, buscador, barra de marcadores, Apariencia con acentos/fondos/Mica, Escudos y reset) movido a `crates/jupiter-core/src/settings.rs` (`pub mod settings;`, entre `page_theme` y `shields`) con `render_page(&Config, brand_tag)`/`page_url(&Config, brand_tag)`, `apply_query_to` puro y fachada CEF en `src/settings.rs`; 4 tests puros movidos + 1 de marca parametrizable; retirados `ACCENTS`/`BACKGROUNDS` sin uso de `src/page_theme.rs`; **87 tests** (30 bin + 57 core; master 86 = 34 bin + 52 core); docs actualizadas; sin merge. |
 | `experiments/egui-shell` | experimento | archivada/descartada | Spike egui + CEF OSR: peor RAM/CPU en 4K; referencia histórica. |
 
 ### Orden de trabajo vigente
 
-1. **Hecho**: PRs #8-#18, #22, #24, #26, #28, #30, #32, #34 y #36 mergeados en `master` (orden #8 → #9 → #10 → #11 → #12 → #13 → #14 → #15 → #16 → #17 → #18; #22: tema/historial/marcadores/html en `jupiter-core`; #24: Escudos; #26: Juegos; #28: Paleta; #30: DevTools/inspección en `EngineBackend`; #32: Memoria; #34: Descargas; #36: Nueva pestaña), con docs consolidadas y **86 tests OK** (34 bin + 52 core).
+1. **Hecho**: PRs #8-#18, #22, #24, #26, #28, #30, #32, #34 y #36 mergeados en `master` (orden #8 → #9 → #10 → #11 → #12 → #13 → #14 → #15 → #16 → #17 → #18; #22: tema/historial/marcadores/html en `jupiter-core`; #24: Escudos; #26: Juegos; #28: Paleta; #30: DevTools/inspección en `EngineBackend`; #32: Memoria; #34: Descargas; #36: Nueva pestaña), con docs consolidadas y **86 tests OK** (34 bin + 52 core). Rama abierta **PR #38** (`feat/core-settings-gabriel-windows`, `d67c2e5`, 2026-12-21): Ajustes (`settings`) en `jupiter-core` con **87 tests OK** (30 bin + 57 core), sin merge todavía.
 2. **Siguiente inmediato**: completar la capa de motor agnóstica (`EngineBackend`): ciclo de
    vida de vista/pestaña, inyección/permisos y ventana/sesión (las descargas ya viven en
    `jupiter-core` con PR #34 mergeado, su integración en el backend sigue pendiente); y **Servo S2b**
    reutilizando el núcleo ya extraído (`page_theme`, `history`, `bookmarks`, `html`,
-   `shields`, `games`, `palette`, `memory`, `downloads`, `newtab` en PR #36 mergeado, `page_state`).
+   `shields`, `games`, `palette`, `memory`, `downloads`, `newtab` en PR #36 mergeado, `settings`
+   en PR #38 abierto y `page_state`).
 3. **Main CEF**: benchmark reproducible y ajustes de procesos/GPU medidos; producto restante
    (clima opcional, perfil persistente, updater/instaladores, Doom offline y decisión H.264/AAC).
    **WebView2 en Windows** (`experiments/webview2-windows`, `c8e0f45`) ya está medido como PoC:
@@ -137,10 +139,10 @@
 ### 4.2 Arquitectura objetivo
 - **Núcleo agnóstico de motor** (prioridad antes de escribir mucho Servo):
   - `config`, sesión, `history`, `bookmarks`, `shields` (`adblock-rust`), `memory`,
-    `downloads`, `newtab`, `page_state`, `page_theme`/páginas internas, paleta y juegos ya son Rust
-    (tema, historial, marcadores, Escudos, juegos, paleta, Memoria, Descargas y Nueva pestaña
-    compartidos en `jupiter-core`; `memory` en PR #32 mergeado `0e3d54f`; `downloads` en PR #34 mergeado
-    `a71a01e`; `newtab` en PR #36 mergeado `c1f5ad0`, `4b2b040`).
+    `downloads`, `newtab`, `settings`, `page_state`, `page_theme`/páginas internas, paleta y juegos ya son Rust
+    (tema, historial, marcadores, Escudos, juegos, paleta, Memoria, Descargas, Nueva pestaña y
+    Ajustes compartidos en `jupiter-core`; `memory` en PR #32 mergeado `0e3d54f`; `downloads` en PR #34 mergeado
+    `a71a01e`; `newtab` en PR #36 mergeado `c1f5ad0`, `4b2b040`; `settings` en PR #38 abierto `d67c2e5`).
   - Definir una interfaz `EngineBackend` (crear pestaña, navegar, atrás/adelante, recargar,
     título/URL/load/favicon, ejecutar JS y canal de consola, find/zoom, contexto/DevTools,
     descargas) con implementación **CEF** actual y luego **Servo**. **Hecho (PR #15 y
@@ -178,9 +180,10 @@
   mono/mp, newtab 241,02 MiB PSS/47 hilos. S2 sigue abierto para S2b.
 - **S2b — Núcleo compartido restante**: `page_theme`, `history`, `bookmarks`, `html` (PR #22),
   `shields` (PR #24, `94e59cf`), `games` (PR #26, `f10a937`), `palette` (PR #28, `d6e7e73`),
-  `memory` (PR #32, `0e3d54f`, `c0490bf`), `downloads` (PR #34 mergeado, `c53c3f4`, `a71a01e`) y
-  `newtab` (PR #36 mergeado, `c1f5ad0`, `4b2b040`, 2026-12-21) ya están extraídos en `jupiter-core`
-  (**86 tests** = 34 bin + 52 core en la rama; `master` sigue con 85 = 38 + 47); faltan
+  `memory` (PR #32, `0e3d54f`, `c0490bf`), `downloads` (PR #34 mergeado, `c53c3f4`, `a71a01e`),
+  `newtab` (PR #36 mergeado, `c1f5ad0`, `4b2b040`, 2026-12-21) y `settings` (PR #38 abierto,
+  `d67c2e5`, 2026-12-21) ya están extraídos en `jupiter-core`
+  (**87 tests** = 30 bin + 57 core en la rama de Ajustes; `master` sigue con 86 = 34 + 52); faltan
   reutilizarlos en Servo junto con `page_state`, chrome persistente, popups/cierre y
   animación/timers.
 - **S3 — Matriz de compatibilidad**: local/Wikipedia/GitHub/Hacker News/Google Docs/YouTube
