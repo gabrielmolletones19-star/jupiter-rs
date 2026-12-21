@@ -12,12 +12,6 @@ use crate::shields::Shields;
 
 pub const SEARCH_URL: &str = "https://www.google.com/search?q=";
 
-/// URL data: autocontenida para una página interna (sin red ni servidor local).
-/// El tema (fondo y acento) ya va inyectado en el CSS de la propia página.
-pub fn html_data_url(html: &str) -> String {
-    jupiter_core::html::data_url(html)
-}
-
 /// URL data: de la página de nueva pestaña / inicio (widgets y buscador configurado).
 pub fn new_tab_url() -> String {
     crate::newtab::page_url()
