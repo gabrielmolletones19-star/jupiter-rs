@@ -925,7 +925,7 @@ warnings y `git diff --check` limpio.
 
 ## `EngineBackend` - Inyección de Escudos y snapshot (2026-12-21, sin cambio de rendimiento)
 
-PR #46 (abierto, rama `feat/engine-load-hooks-gabriel-windows`, código `8d76fd8`):
+PR #46 (mergeado, `2cb67c2`, `8d76fd8`):
 `EngineBackend` suma `inject_shields(tab_id) -> bool` y `restore_snapshot(tab_id) -> bool`
 (sin tipos CEF); `CefBackend::inject_shields` lee la URL del frame principal, clona `shields`
 de `state()` soltando el Mutex antes de tocar CEF y ejecuta `page_injection` con origen
