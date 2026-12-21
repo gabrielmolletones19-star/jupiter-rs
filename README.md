@@ -429,6 +429,8 @@ jupiter-rs/
 ├─ scripts/build.sh        compilación en Linux/macOS
 ├─ scripts/make-icon.ps1   regenera icon.ico/icon.png (desde icon-source.png o el orbe 2D)
 ├─ scripts/render-icon-sculta.mjs  renderiza icon.sculta a icon-source.png (Sculta WASM, opcional)
+├─ scripts/package-windows.ps1     empaqueta portable (.zip) y prepara/compila el instalador Inno Setup
+├─ installer/jupiter-rs.iss        instalador Inno Setup 6 (por usuario, LZMA2, accesos directos)
 ├─ src/
 │  ├─ main.rs              arranque: api_hash, execute_process, CefInitialize, run_message_loop
 │  ├─ app.rs               CefApp, switches de rendimiento/GPU, inyección YouTube en renderer
@@ -468,6 +470,19 @@ jupiter-rs/
 │  ├─ youtube.rs         script `YT_ADBLOCK_SCRIPT` de bloqueo de anuncios de YouTube (inyección temprana)
 │  └─ html.rs             generador de URLs `data:` autocontenidas
 ```
+
+## Distribución Windows (portable e instalador)
+
+`scripts/package-windows.ps1` empaqueta el build release con el runtime de CEF:
+
+- `dist\JupiterRust-<versión>-portable.zip` (con `portable.txt`): se descomprime y se ejecuta
+  `jupiter-rs.exe`; todos los datos van a `data\` junto al exe (medido: **188,2 MB comprimido /
+  428,5 MB descomprimido** con `libcef.dll`).
+- `dist\payload\` para Inno Setup; con `-Installer` y **Inno Setup 6** (`ISCC.exe`) instalado se
+  genera `dist\JupiterRust-setup-<versión>.exe` (`installer\jupiter-rs.iss`: instalación por
+  usuario sin UAC por defecto, LZMA2, accesos directos y desinstalador). En esta PC no está
+  ISCC, así que el `.iss` queda listo para compilar cuando se instale; el portable sí está
+  validado desde el zip extraído.
 
 ## Fallos de CEF/cef-rs ya resueltos (para que no vuelvan a morder)
 
@@ -605,7 +620,7 @@ jupiter-rs/
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
   vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend`, PR #56 caché de
-  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización y PR #67 reabrir pestaña cerrada mergeadas) y quedó validado en vivo el carril 0
+  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada y PR #68 empaquetado portable/instalador mergeadas) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -774,6 +789,14 @@ jupiter-rs/
   `close_tab` apila la pestaña web cerrada y `browser::reopen_closed_tab` la reabre activa con
   su `keep_awake`; tests nuevos de atajo y pila; **100 tests** (13 bin + 87 core; +2), release
   sin warnings; smoke de arranque con el binario final.
+  PR #68 (rama `feat/empaquetado-portable-instalador-gabriel-windows`, 2026-12-21):
+  `scripts/package-windows.ps1` arma `dist\payload` y `dist\JupiterRust-<versión>-portable.zip`
+  (runtime CEF con lista blanca + `portable.txt` + README + icono) y, con `-Installer` e Inno
+  Setup 6, compila `installer/jupiter-rs.iss` (instalación por usuario, LZMA2, accesos directos,
+  desinstalador); `/dist` añadido a `.gitignore`; **100 tests** (sin cambio de conteo), release
+  sin warnings; portable validado desde el zip extraído (arranca, crea `data\config.txt` y
+  `data\cef` junto al exe, nada en `LOCALAPPDATA`, cierre 0 procesos); ISCC no instalado en
+  esta PC (aviso claro y solo portable).
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

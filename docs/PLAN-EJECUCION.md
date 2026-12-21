@@ -4,22 +4,22 @@
 > **Si retomas en una sesión nueva, lee primero este archivo, `docs/ESTADO.md` y
 > `docs/PLAN-RAMAS.md`**, y después `README.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`,
 > `CONTRIBUTING.md`, `git status`, `git branch -a` y `git worktree list`.
-> Última actualización: **2026-12-21** (Reabrir pestaña cerrada Ctrl+Mayús+T, PR #67 en `feat/reabrir-pestana-cerrada-gabriel-windows`, `aeaa61f`; antes mapa de migración/optimización PR #66 `69904a4`, barra de título sin texto PR #65, botones diferidos/título fijo PR #64 `08809cb`, tema `theme.conf` PR #63 `7465a42`, ventana redimensionable/minimizable PR #62 `0af8d90`, instancia única/URLs PR #61 `b0565a9`, perfil/portable PR #60 `4de0b9c`, logo visible PR #59 `2791349`, icono/SegmentHeap/GUI PR #58 `3776a31`, clima opcional PR #57 `dd3731f`, rendimiento de nueva pestaña/`data:` PR #56 `b08c29c`, cargas internas PR #55 `b931ecc`, ventana/sesión PR #54 `03b434d`, ciclo de vida de vista/pestaña PR #53 `45b622c`, barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
+> Última actualización: **2026-12-21** (Empaquetado portable e instalador Windows, PR #68 en `feat/empaquetado-portable-instalador-gabriel-windows`; antes reabrir pestaña cerrada PR #67 `aeaa61f`, mapa de migración/optimización PR #66 `69904a4`, barra de título sin texto PR #65, botones diferidos/título fijo PR #64 `08809cb`, tema `theme.conf` PR #63 `7465a42`, ventana redimensionable/minimizable PR #62 `0af8d90`, instancia única/URLs PR #61 `b0565a9`, perfil/portable PR #60 `4de0b9c`, logo visible PR #59 `2791349`, icono/SegmentHeap/GUI PR #58 `3776a31`, clima opcional PR #57 `dd3731f`, rendimiento de nueva pestaña/`data:` PR #56 `b08c29c`, cargas internas PR #55 `b931ecc`, ventana/sesión PR #54 `03b434d`, ciclo de vida de vista/pestaña PR #53 `45b622c`, barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
 
 ## 1. Cómo retomar en 60 segundos
 
 - Repo principal: `/home/gabriel/Descargas/mi-navegador/jupiter-rs`.
-- `master` = PR #67 (reabrir pestaña cerrada Ctrl+Mayús+T, código `aeaa61f`) sobre PR #66
-  (mapa de migración/optimización), PR #65 (barra de título sin texto), PR #64 (botones
-  diferidos y título fijo), PR #63 (tema `theme.conf`), PR #62 (ventana redimensionable/
-  minimizable), PR #61 (instancia única y URLs), PR #60 (perfil aislado y modo portable),
-  PR #59 (logo visible), PR #58 (icono, manifest SegmentHeap y modo GUI Windows), PR #57
-  (clima opcional), PR #56 (caché y `data_url` rápida), PR #55 (cargas internas), PR #54
-  (ventana/sesión), PR #53 (ciclo de vida de vista/pestaña), PR #52 (barra nativa más
-  ostentosa) y `15b951c` (PR #50, YouTube y atajos puros); incluye PRs #8–#18, #22, #24, #26,
-  #28, #30, #32, #34, #36, #38, #40, #42, #44, #46, #48, #50, #52, #53, #54, #55, #56, #57,
-  #58, #59, #60, #61, #62, #63, #64, #65, #66 y #67; limpio y subido. **100 tests OK** (13 bin
-  + 87 core), release sin warnings en Windows/MSVC.
+- `master` = PR #68 (empaquetado portable e instalador Windows) sobre PR #67 (reabrir pestaña
+  cerrada Ctrl+Mayús+T), PR #66 (mapa de migración/optimización), PR #65 (barra de título sin
+  texto), PR #64 (botones diferidos y título fijo), PR #63 (tema `theme.conf`), PR #62
+  (ventana redimensionable/minimizable), PR #61 (instancia única y URLs), PR #60 (perfil
+  aislado y modo portable), PR #59 (logo visible), PR #58 (icono, manifest SegmentHeap y modo
+  GUI Windows), PR #57 (clima opcional), PR #56 (caché y `data_url` rápida), PR #55 (cargas
+  internas), PR #54 (ventana/sesión), PR #53 (ciclo de vida de vista/pestaña), PR #52 (barra
+  nativa más ostentosa) y `15b951c` (PR #50, YouTube y atajos puros); incluye PRs #8–#18,
+  #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42, #44, #46, #48, #50, #52, #53, #54,
+  #55, #56, #57, #58, #59, #60, #61, #62, #63, #64, #65, #66, #67 y #68; limpio y subido.
+  **100 tests OK** (13 bin + 87 core), release sin warnings en Windows/MSVC.
 - **No tocar** `mi-navegador/`, `Documentos/jupiter`, ventanas reales del escritorio ni
   OpenCode. Pruebas de UI solo en Xvfb aislado (`xdotool`/CDP) o contra Jupiter.
 - Toolchain:
@@ -135,7 +135,8 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 
 | Rama | Estado | Contenido |
 |---|---|---|
-| `master` | estable, PR #67 | CEF completo + #8-#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas/Nueva pestaña/Ajustes/Autocompletado/Página de Escudos/Favicons/YouTube/atajos puros) + `EngineBackend` (DevTools/inspección, inyección de Escudos, snapshot, descargas y permisos, ciclo de vida de vista/pestaña, ventana/sesión y cargas internas) + barra nativa renovada + `new_tab_url` cacheada/`data_url` rápida + clima opcional + icono/SegmentHeap/GUI/logo visible + perfil aislado/portable + instancia única/URLs + ventana redimensionable/minimizable + tema `theme.conf` + botones diferidos/título sin texto + reabrir pestaña cerrada; 100 tests (13+87) |
+| `master` | estable, PR #68 | CEF completo + #8-#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas/Nueva pestaña/Ajustes/Autocompletado/Página de Escudos/Favicons/YouTube/atajos puros) + `EngineBackend` (DevTools/inspección, inyección de Escudos, snapshot, descargas y permisos, ciclo de vida de vista/pestaña, ventana/sesión y cargas internas) + barra nativa renovada + `new_tab_url` cacheada/`data_url` rápida + clima opcional + icono/SegmentHeap/GUI/logo visible + perfil aislado/portable + instancia única/URLs + ventana redimensionable/minimizable + tema `theme.conf` + botones diferidos/título sin texto + reabrir pestaña cerrada + empaquetado portable/instalador; 100 tests (13+87) |
+| `feat/empaquetado-portable-instalador-gabriel-windows` | 🔄 PR #68 mergeado (2026-12-21) | `scripts/package-windows.ps1` + `installer/jupiter-rs.iss` (Inno Setup 6): runtime CEF con lista blanca, `dist\payload`, portable `.zip` (188,2 MB / 428,5 MB) validado desde el zip extraído, `/dist` en `.gitignore`; `-Installer` busca ISCC (no instalado aquí: aviso); **100 tests** (sin cambio); release sin warnings; docs actualizadas |
 | `feat/reabrir-pestana-cerrada-gabriel-windows` | 🔄 PR #67 mergeado (2026-12-21) | Ctrl+Mayús+T (`Command::ReopenClosedTab`); pila `closed_tabs` de 16 (`ClosedTab { url, keep_awake }`, `push_closed_tab`); `close_tab` apila y `reopen_closed_tab` reabre activa con `keep_awake`; tests de atajo y pila; **100 tests** (13 bin + 87 core; +2); release sin warnings; `aeaa61f`; smoke de arranque |
 | `fix/barra-titulo-sin-texto-gabriel-windows` | 🔄 PR #65 mergeado (2026-12-21) | `on_window_created` fija `set_window_title("")`: barra de título solo con logo y botones — □ ✕; el título de página vive en su pestaña; `ProductName`/icono siguen en taskbar/alt-tab; **98 tests** (sin cambio); release sin warnings; captura `despues-barra-sin-titulo-windows.png` |
 | `fix/click-pestana-cierra-navegador-gabriel-windows` | 🔄 PR #64 mergeado (2026-12-21) | `ActionButton::on_button_pressed` encola `DeferredAction` con `post_task(ThreadId::UI)` (evita destruir el botón pulsado durante su evento de clic: fallo CEF Views #22); título de ventana fijo `Jupiter Rust` sin repetir el de la pestaña; **98 tests** (sin cambio); release sin warnings; `08809cb`; smoke con pulsos directos al HWND (título estable, proceso vivo) |
@@ -453,9 +454,12 @@ fondo off (`disable-background-networking`, `disable-component-update`, `disable
       no añade HTML ni peticiones).
 - [x] Perfil persistente (PR #60, `4de0b9c`: perfil CEF aislado en `<datos>/cef` con cookies
       de sesión persistentes; `portable.txt` junto al exe manda todo a `<exe>/data`).
-- [ ] Actualizador e instaladores (ideas probadas en ytm-rs: Inno Setup por usuario + portable,
+- 🟡 Actualizador e instaladores (ideas probadas en ytm-rs: Inno Setup por usuario + portable,
       updater GitHub Releases con SHA-256 y helper `--apply-update`/`--after=<pid>`, canales
-      stable/nightly; ver `docs/REFERENCIA-YTM-RS.md`).
+      stable/nightly; ver `docs/REFERENCIA-YTM-RS.md`). **Hecho (PR #68)**: script
+      `scripts/package-windows.ps1` + `installer/jupiter-rs.iss` (portable `.zip` validado
+      188,2 MB / 428,5 MB; instalador listo para compilar con Inno Setup 6, no instalado en
+      esta PC); **falta el updater in-app** y compilar/probar el instalador con ISCC.
 - [x] Icono propio, metadatos, manifest `SegmentHeap` y modo GUI sin consola en Windows
       (PR #58, `3776a31`).
 - [x] Instancia única y URL por línea de comandos (PR #61, `b0565a9`: pipe por perfil en
@@ -1069,17 +1073,29 @@ SO/entornos distintos como si fueran el mismo benchmark.
     `keep_awake`; `src/shortcuts.rs` despacha la orden. **100 tests OK** (13 bin + 87 core;
     +2), release sin warnings, `git diff --check` limpio; smoke de arranque con el binario
     final.
+  - **Empaquetado portable e instalador Windows (PR #68, rama
+    `feat/empaquetado-portable-instalador-gabriel-windows`, 2026-12-21)**:
+    `scripts/package-windows.ps1` copia el runtime CEF (lista blanca de DLL/paks/datos +
+    `locales/` + `CREDITS.html`) con README e `icon.ico` a `dist\payload` y
+    `dist\JupiterRust-<versión>-portable` (con `portable.txt`) y comprime
+    `dist\JupiterRust-<versión>-portable.zip` (188,2 MB comprimido / 428,5 MB descomprimido);
+    `-Installer` busca `ISCC.exe` y compila `installer/jupiter-rs.iss` (Inno Setup 6 por
+    usuario, LZMA2, accesos directos, desinstalador). `/dist` en `.gitignore`.
+    **100 tests OK** (sin cambio de conteo), release sin warnings, `git diff --check` limpio;
+    portable validado extrayendo el zip en carpeta temporal (arranca, crea `data\config.txt` y
+    `data\cef` junto al exe, nada en `LOCALAPPDATA`, cierre 0 procesos); en esta PC no está
+    ISCC (aviso y solo portable; `.iss` listo).
   - **Conclusión**: #8-#18 validados en Windows/MSVC, PoC WebView2 medida (no promovida) y
     extracciones a `jupiter-core` al día (p. ej. #44 y #50), con barra nativa renovada,
     ciclo de vida de vistas, ventana/sesión y cargas internas en `EngineBackend`, primera
     optimización medida de nueva pestaña/`data:`, clima opcional en el inicio, icono/manifest
     SegmentHeap y logo visible en Windows, perfil aislado/portable, instancia única/URLs,
     ventana redimensionable/minimizable, tema personalizado `theme.conf`, acciones de botones
-    diferidas, barra de título solo con logo/botones, mapa de migración/optimización al día y
-    reabrir pestaña cerrada; siguientes bloques: presets de tema JSON/i18n/CI (ytm-rs),
-    updater/instalador y Doom, reutilizar núcleo en Servo S2b, backends WebView2/Servo, más
-    rendimiento real y producto restante (H.264-AAC; ideas de ytm-rs en
-    `docs/REFERENCIA-YTM-RS.md`).
+    diferidas, barra de título solo con logo/botones, mapa de migración/optimización al día,
+    reabrir pestaña cerrada y empaquetado portable/instalador; siguientes bloques: updater
+    in-app + compilar instalador con ISCC, Doom offline, presets de tema JSON/i18n/CI (ytm-rs),
+    reutilizar núcleo en Servo S2b, backends WebView2/Servo, más rendimiento real y producto
+    restante (H.264-AAC; ideas de ytm-rs en `docs/REFERENCIA-YTM-RS.md`).
 
 ### Pendiente inmediato al retomar
 
