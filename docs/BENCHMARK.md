@@ -789,7 +789,7 @@ core + 1 puro de tema/cabecera), `build --release --locked` sin warnings.
 
 ## `EngineBackend` — DevTools e inspección (2026-12-21, sin cambio de rendimiento)
 
-PR #30 (abierto, `38a0a0a`): `show_dev_tools(tab_id, Option<(i32, i32)>)` y `toggle_dev_tools(tab_id)`
+PR #30 (mergeado, `c9032bf`, `38a0a0a`): `show_dev_tools(tab_id, Option<(i32, i32)>)` y `toggle_dev_tools(tab_id)`
 pasan a `EngineBackend`/`CefBackend` con la misma lógica CEF (`BrowserSettings`, `DevToolsClient`,
 `Point { x, y }`, `has_dev_tools`/`close_dev_tools`); `browser.rs`/`client.rs` delegan en el backend
 resolviendo el `tab_id` (nuevo helper `tab_id_for_browser` sobre `browser_to_tab`). No hay medición

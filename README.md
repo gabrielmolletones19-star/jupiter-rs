@@ -511,7 +511,7 @@ jupiter-rs/
   84 tests del workspace (44 bin + 40 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos y PR #28 Paleta compartidos) y quedó validado en vivo el carril 0 de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
-  `EngineBackend`, 2026-12-21). PR #30 (abierto, sin merge): DevTools e inspección expuestos en
+  `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
   `EngineBackend` (`show_dev_tools`/`toggle_dev_tools`) y call sites migrados; siguen 84 tests
   (44 bin + 40 core).
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
