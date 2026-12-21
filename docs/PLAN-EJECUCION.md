@@ -4,16 +4,17 @@
 > **Si retomas en una sesión nueva, lee primero este archivo, `docs/ESTADO.md` y
 > `docs/PLAN-RAMAS.md`**, y después `README.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`,
 > `CONTRIBUTING.md`, `git status`, `git branch -a` y `git worktree list`.
-> Última actualización: **2026-12-21** (Cargas internas por el backend, PR #55 en `feat/engine-frame-nav-gabriel-windows`, `b931ecc`; antes ventana/sesión PR #54 `03b434d`, ciclo de vida de vista/pestaña PR #53 `45b622c`, barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
+> Última actualización: **2026-12-21** (Rendimiento de nueva pestaña/`data:`, PR #56 en `perf/newtab-url-cache-gabriel-windows`, `b08c29c`; antes cargas internas PR #55 `b931ecc`, ventana/sesión PR #54 `03b434d`, ciclo de vida de vista/pestaña PR #53 `45b622c`, barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
 
 ## 1. Cómo retomar en 60 segundos
 
 - Repo principal: `/home/gabriel/Descargas/mi-navegador/jupiter-rs`.
-- `master` = PR #55 (cargas internas por el backend, código `b931ecc`) sobre PR #54
-  (ventana/sesión), PR #53 (ciclo de vida de vista/pestaña), PR #52 (barra nativa más
-  ostentosa) y `15b951c` (PR #50, YouTube y atajos puros); incluye PRs #8–#18, #22, #24, #26,
-  #28, #30, #32, #34, #36, #38, #40, #42, #44, #46, #48, #50, #52, #53, #54 y #55; limpio y
-  subido. **90 tests OK** (10 bin + 80 core), release sin warnings en Windows/MSVC.
+- `master` = PR #56 (caché y `data_url` rápida de nueva pestaña, código `b08c29c`) sobre
+  PR #55 (cargas internas), PR #54 (ventana/sesión), PR #53 (ciclo de vida de vista/pestaña),
+  PR #52 (barra nativa más ostentosa) y `15b951c` (PR #50, YouTube y atajos puros); incluye
+  PRs #8–#18, #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42, #44, #46, #48, #50, #52,
+  #53, #54, #55 y #56; limpio y subido. **91 tests OK** (11 bin + 80 core), release sin
+  warnings en Windows/MSVC.
 - **No tocar** `mi-navegador/`, `Documentos/jupiter`, ventanas reales del escritorio ni
   OpenCode. Pruebas de UI solo en Xvfb aislado (`xdotool`/CDP) o contra Jupiter.
 - Toolchain:
@@ -129,7 +130,8 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 
 | Rama | Estado | Contenido |
 |---|---|---|
-| `master` | estable, PR #55 | CEF completo + #8-#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas/Nueva pestaña/Ajustes/Autocompletado/Página de Escudos/Favicons/YouTube/atajos puros) + `EngineBackend` (DevTools/inspección, inyección de Escudos, snapshot, descargas y permisos, ciclo de vida de vista/pestaña, ventana/sesión y cargas internas) + barra nativa renovada; 90 tests (10+80) |
+| `master` | estable, PR #56 | CEF completo + #8-#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas/Nueva pestaña/Ajustes/Autocompletado/Página de Escudos/Favicons/YouTube/atajos puros) + `EngineBackend` (DevTools/inspección, inyección de Escudos, snapshot, descargas y permisos, ciclo de vida de vista/pestaña, ventana/sesión y cargas internas) + barra nativa renovada + `new_tab_url` cacheada y `data_url` rápida; 91 tests (11+80) |
+| `perf/newtab-url-cache-gabriel-windows` | 🔄 PR #56 mergeado (2026-12-21) | `state::new_tab_url` cachea por `search_engine`/`page_theme`/`accent` (`AppState::newtab_url`, `newtab_cache_key` puro + test) y `html::data_url` usa tabla hex y reserva 3× (`0,907` → `0,061 ms` por 30 KB); `client.rs` usa `new_tab_url()`; **91 tests** (11 bin + 80 core); release sin warnings; `b08c29c`; medido arranque/reposo Windows/Victus; docs actualizadas |
 | `feat/engine-frame-nav-gabriel-windows` | 🔄 PR #55 mergeado (2026-12-21) | `client.rs::on_before_browse` resuelve el `tab_id` con `tab_id_for_browser` y las acciones internas de paleta, nueva pestaña, Ajustes y Escudos navegan con `engine::backend().navigate` (sin `frame.load_url` directo); sin cambios en la lógica de páginas ni en el trait; **90 tests** (10 bin + 80 core; sin cambio de conteo); release sin warnings; `b931ecc`; smoke real Windows/Victus con URL interna de Escudos y `Alt+F4` (0 procesos); docs actualizadas |
 | `feat/engine-window-gabriel-windows` | 🔄 PR #54 mergeado (2026-12-21) | `EngineBackend`: `create_main_window() -> bool`, `set_window_title(title) -> bool` y `quit()`; `CefBackend` crea la ventana principal (`MainWindowDelegate`/UI nativa/sesión), actualiza el título (suelta el Mutex antes de CEF) y sale del bucle de mensajes; `browser.rs`/`client.rs` delegan; `FakeBackend` con `CreateMainWindow`/`SetWindowTitle`/`Quit`; **90 tests** (10 bin + 80 core; sin cambio de conteo); release sin warnings; `03b434d`; smoke real Windows/Victus con Ctrl+T y Alt+F4 (0 procesos restantes); docs actualizadas |
 | `feat/engine-lifecycle-gabriel-windows` | 🔄 PR #53 mergeado (2026-12-21) | `EngineBackend`: `attach_view(tab_id, url) -> bool`, `show_view(tab_id) -> bool`, `detach_view(tab_id) -> bool` y `close_all_views() -> usize`; `CefBackend` encapsula crear/adjuntar `BrowserView`, visibilidad, cierre de renderer al dormir/cerrar y cierre de todos los navegadores; `browser.rs` delega y conserva estado/historial/Memory Saver/salida; `FakeBackend` con `AttachView`/`ShowView`/`DetachView`/`CloseAllViews`; **90 tests** (10 bin + 80 core; sin cambio de conteo); release sin warnings; `45b622c`; smoke real Windows/Victus con Ctrl+T/Ctrl+W; docs actualizadas |
@@ -918,11 +920,24 @@ SO/entornos distintos como si fueran el mismo benchmark.
     (10 bin + 80 core; sin cambio de conteo), release sin warnings, `git diff --check` limpio;
     smoke en vivo Windows/Victus: URL interna `https://jupiter.invalid/shields?site=example.com`
     desde la barra carga `Escudos - Jupiter Rust` y `Alt+F4` deja 0 procesos restantes.
+  - **Rendimiento de nueva pestaña/`data:` (PR #56, rama `perf/newtab-url-cache-gabriel-windows`,
+    código `b08c29c`, 2026-12-21)**: `AppState` suma `newtab_url: Option<(String, String)>` con
+    clave pura `newtab_cache_key` (`search_engine|page_theme|accent`); `state::new_tab_url()` la
+    reutiliza mientras no cambie la config (se recalcula sola) y `html::data_url` percent-codifica
+    con tabla hexadecimal y reserva 3× sin `format!` por byte. `client.rs` usa `new_tab_url()` al
+    cerrar acciones de inicio; se sustituye `newtab::page_url` (sin uso) por `page_url_for(&Config)`.
+    Microbench: HTML de inicio 30 348 B, render 0,013 ms, `data_url` 0,907 → 0,061 ms (~15×).
+    Arranque Windows/Victus con `LOCALAPPDATA` temporal nuevo (3 reps): mediana 1408 → 635 ms
+    (condicionado por caché de disco/OS; no es una mejora pura atribuible al código); reposo
+    10 s: 5 procs / 312 MiB WS / 203 priv / 0,22 % total (0,03 núcleo) vs base 5/316/201/0,33 %.
+    **91 tests OK** (11 bin + 80 core; +1 puro de clave), release sin warnings, `git diff --check`
+    limpio.
   - **Conclusión**: #8-#18 validados en Windows/MSVC, PoC WebView2 medida (no promovida) y
-    extracciones a `jupiter-core` al día (p. ej. #44 y #50), con barra nativa renovada y
-    ciclo de vida de vistas, ventana/sesión y cargas internas en `EngineBackend`; siguientes
-    bloques: reutilizar núcleo en Servo S2b, backends WebView2/Servo, rendimiento real y
-    producto restante (clima/perfil/updater/Doom/H.264-AAC).
+    extracciones a `jupiter-core` al día (p. ej. #44 y #50), con barra nativa renovada,
+    ciclo de vida de vistas, ventana/sesión y cargas internas en `EngineBackend` y primera
+    optimización medida de nueva pestaña/`data:`; siguientes bloques: reutilizar núcleo en
+    Servo S2b, backends WebView2/Servo, más rendimiento real y producto restante
+    (clima/perfil/updater/Doom/H.264-AAC).
 
 ### Pendiente inmediato al retomar
 
@@ -939,7 +954,7 @@ SO/entornos distintos como si fueran el mismo benchmark.
   `settings` (PR #38 mergeado, `126b993`, `d67c2e5`), `autocomplete` (PR #40 mergeado, `2e191ea`, `13e4907`),
   `shields_page` (PR #42 mergeado, `1437dc0`, `a22eb35`), `favicon` (PR #44 mergeado, `549ddee`),
   `youtube` y la lógica pura de `shortcuts` (PR #50 mergeado, `15b951c`, `6d66cc7`)
-  ya viven en `jupiter-core`; **90 tests** (10 bin + 80 core). En el binario quedan utilidades CEF (`browser.rs`, `client.rs`,
+  ya viven en `jupiter-core`; **91 tests** (11 bin + 80 core). En el binario quedan utilidades CEF (`browser.rs`, `client.rs`,
   `native_ui.rs`, `engine.rs`, `state.rs`, etc.) y ya no quedan módulos puros extraíbles
   evidentes; pendiente reutilizar todo el núcleo en Servo S2b, `EngineBackend` (backends
   WebView2/Servo; ciclo de vida de vista/pestaña en PR #53, ventana/sesión en PR #54, cargas
@@ -949,7 +964,8 @@ SO/entornos distintos como si fueran el mismo benchmark.
   en PR #53, `45b622c`; ventana/sesión en PR #54, `03b434d`; cargas internas en PR #55,
   `b931ecc`; inyección de Escudos y restauración de snapshot en PR #46; DevTools/inspección en
   PR #30; descargas y permisos en PR #48 mergeado, `6c9c3d0`, `4abd391`; ver carril 1).
-  Siguiente foco en `master`: rendimiento real (arranque/RAM/CPU) y producto.
+  Siguiente foco en `master`: más rendimiento real (arranque/RAM/CPU; primera optimización en
+  PR #56: caché de `new_tab_url` + `data_url` ~15× más rápida) y producto.
 - **Windows/Victus**: ✅ carril 0 completo (2026-12-21) y ✅ PoC WebView2 medida en
   `experiments/webview2-windows` (`c8e0f45`, sin merge, no promovida por RAM/procesos/CPU 4K);
   siguiente allí si se decide: integrarla en `EngineBackend`/probar flags o priorizar H.264/

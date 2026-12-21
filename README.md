@@ -77,7 +77,10 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   demanda; sin procesos extra permanentes ni peticiones de red. El render es puro en el núcleo
   (`render_page(&Config, brand_tag)`/`page_url(&Config, brand_tag)`); la fachada CEF inyecta la
   configuración activa y la marca `RUST · CEF VIEWS`, y `handle_action` conserva la acción de
-  fondo sobre `state::STATE`/`config::save`.
+  fondo sobre `state::STATE`/`config::save`. La URL `data:` de inicio se cachea en
+  `state::new_tab_url` por buscador/tema/acento (se invalida sola al cambiar la config) y
+  `html::data_url` usa tabla hexadecimal en vez de `format!` por byte (`0,061 ms` frente a
+  `0,907 ms` por 30 KB), así que abrir pestañas y páginas internas cuesta menos CPU/asignaciones.
 - **Juegos offline** (`crates/jupiter-core/src/games.rs`, fachada CEF en `src/games.rs`): página interna con **2048** (tablero 4×4, flechas/WASD,
   puntos/récord de sesión, nuevo juego) y **Serpiente** (canvas 20×20, flechas/WASD, Espacio
   pausa/reanuda, reiniciar), accesible desde **Ctrl+K → Juegos**. HTML/CSS/JS autocontenido sin
@@ -553,12 +556,13 @@ jupiter-rs/
   actualizador e instaladores y Doom offline. Ya integrados: inicio con widgets (reloj, Pomodoro,
   sonidos, accesos, fondos), acentos/fondos/Mica, DevTools/inspección, juegos offline
   2048/Serpiente, descargas nativas y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **90 tests de `master`** (10 bin + 80 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  **91 tests de `master`** (11 bin + 80 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
-  vistas, PR #54 ventana/sesión y PR #55 cargas internas en `EngineBackend` mergeadas) y quedó validado en vivo el carril 0
+  vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend` y PR #56 caché de
+  nueva pestaña mergeadas) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -638,6 +642,12 @@ jupiter-rs/
   (sin `frame.load_url` directo); **90 tests** (10 bin + 80 core), release sin warnings; smoke
   en vivo Windows/Victus: URL interna `https://jupiter.invalid/shields?site=example.com` desde
   la barra carga `Escudos - Jupiter Rust` y `Alt+F4` deja 0 procesos.
+  PR #56 (rama `perf/newtab-url-cache-gabriel-windows`, código `b08c29c`, 2026-12-21):
+  caché de `new_tab_url()` por `search_engine`/`page_theme`/`accent` en `AppState`
+  (`newtab_url` + `newtab_cache_key` puro con test) y `html::data_url` con tabla hex y reserva
+  3× (microbench: `0,907 ms` → `0,061 ms` por HTML de inicio de 30 348 B; render 0,013 ms);
+  `client.rs` también usa `new_tab_url()` al cerrar acciones de inicio; **91 tests**
+  (11 bin + 80 core; +1 test puro de clave), release sin warnings.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la
