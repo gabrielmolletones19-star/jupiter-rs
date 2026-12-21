@@ -768,14 +768,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "jupiter-core"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+]
+
+[[package]]
 name = "jupiter-rs"
 version = "0.1.0"
 dependencies = [
  "adblock",
  "base64",
  "cef",
- "flate2",
  "image",
+ "jupiter-core",
  "ureq",
 ]
 

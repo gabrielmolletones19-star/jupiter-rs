@@ -15,7 +15,6 @@ mod autocomplete;
 mod bookmarks;
 mod browser;
 mod client;
-mod config;
 mod downloads;
 mod engine;
 mod favicon;
@@ -25,7 +24,6 @@ mod icons;
 mod memory;
 mod native_ui;
 mod newtab;
-mod page_state;
 mod page_theme;
 mod palette;
 mod settings;
@@ -35,6 +33,8 @@ mod shortcuts;
 mod state;
 mod win_chrome;
 mod youtube;
+
+pub use jupiter_core::{config, page_state};
 
 use cef::*;
 
