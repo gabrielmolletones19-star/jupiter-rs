@@ -814,7 +814,7 @@ warnings, `git diff --check` limpio.
 
 ## Núcleo compartido — Descargas (2026-12-21, sin cambio de rendimiento)
 
-PR #34 (abierto, `a71a01e`): `downloads.rs` (guardado en `~/Downloads`/`%USERPROFILE%\Downloads`
+PR #34 (mergeado, `c53c3f4`, `a71a01e`): `downloads.rs` (guardado en `~/Downloads`/`%USERPROFILE%\Downloads`
 con nombre saneado y único, estado en memoria, página `Descargas`, indicador `↓ N` y tooltip)
 pasa de `src/downloads.rs` a `crates/jupiter-core/src/downloads.rs` (`pub mod downloads;`, entre
 `config` y `games`) con `render_page(records, dir, &Config, brand_tag)` y
