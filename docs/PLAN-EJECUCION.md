@@ -4,15 +4,15 @@
 > **Si retomas en una sesión nueva, lee primero este archivo, `docs/ESTADO.md` y
 > `docs/PLAN-RAMAS.md`**, y después `README.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`,
 > `CONTRIBUTING.md`, `git status`, `git branch -a` y `git worktree list`.
-> Última actualización: **2026-12-21** (Descargas y permisos en `EngineBackend`, PR #48 abierto en `feat/engine-downloads-gabriel-windows`, `4abd391`; antes Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
+> Última actualización: **2026-12-21** (Descargas y permisos en `EngineBackend`, PR #48 mergeado en `feat/engine-downloads-gabriel-windows`, `6c9c3d0`, `4abd391`; antes Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
 
 ## 1. Cómo retomar en 60 segundos
 
 - Repo principal: `/home/gabriel/Descargas/mi-navegador/jupiter-rs`.
-- `master` = `2cb67c2` (merge PR #46, inyección de Escudos y snapshot en `EngineBackend`) sobre
-  `9901b1c` (PR #44, Favicons) y `1437dc0` (PR #42, página de Escudos); incluye PRs #8–#18,
-  #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42, #44 y #46; limpio y subido.
-  **88 tests OK** (18 bin + 70 core), release sin warnings en Windows/MSVC.
+- `master` = `6c9c3d0` (merge PR #48, descargas y permisos en `EngineBackend`) sobre
+  `222f9d3` (PR #47 docs), `2cb67c2` (PR #46) y `9901b1c` (PR #44, Favicons); incluye PRs
+  #8–#18, #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42, #44, #46 y #48; limpio y
+  subido. **88 tests OK** (18 bin + 70 core), release sin warnings en Windows/MSVC.
 - **No tocar** `mi-navegador/`, `Documentos/jupiter`, ventanas reales del escritorio ni
   OpenCode. Pruebas de UI solo en Xvfb aislado (`xdotool`/CDP) o contra Jupiter.
 - Toolchain:
@@ -87,7 +87,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
   en el trait, `tab_id_for_browser` y call sites de `browser.rs`/`client.rs` migrados; **84
   tests OK** (44 bin + 40 core), release sin warnings. Quedan ciclo de
   vida de vista/pestaña, ventana/sesión y backends WebView2/Servo (inyección/snapshot en
-  PR #46 y descargas/permisos en PR #48 abierto).
+  PR #46 y descargas/permisos en PR #48 mergeado).
 - **Crate compartido `jupiter-core`** (PR #17 `9da5f15` + PR #18 `e02722b`): workspace con
   `crates/jupiter-core` (`config` y `page_state` movidos íntegros + helper público
   `normalize_search_engine`, solo `std`+`flate2`, sin CEF/UI); `jupiter-rs` depende de él y
@@ -128,7 +128,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 
 | Rama | Estado | Contenido |
 |---|---|---|
-| `master` | estable, `2cb67c2` | CEF completo + #8–#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas/Nueva pestaña/Ajustes/Autocompletado/Página de Escudos/Favicons) + `EngineBackend` (DevTools/inspección, inyección de Escudos y snapshot); 88 tests (18+70) |
+| `master` | estable, `6c9c3d0` | CEF completo + #8–#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas/Nueva pestaña/Ajustes/Autocompletado/Página de Escudos/Favicons) + `EngineBackend` (DevTools/inspección, inyección de Escudos, snapshot, descargas y permisos); 88 tests (18+70) |
 | `feat/engine-backend-gabriel-linux` | ✅ PR #15 mergeado | `src/engine.rs` (`EngineBackend` + `CefBackend`), 2 tests nuevos + smoke Xvfb |
 | `feat/engine-events-gabriel-linux` | ✅ PR #16 mergeado | `EngineEvent`/`EngineEventSink`/`CoreEventSink`, callbacks de `client.rs` migrados; 77 tests |
 | `feat/core-compartido-gabriel-linux` | ✅ PR #17 mergeado | `crates/jupiter-core` (`config`, `page_state`), workspace; 77 tests (66+11) |
@@ -147,7 +147,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | `feat/core-shields-page-gabriel-windows` | 🔄 PR #42 mergeado (2026-12-21) | `jupiter-core`: `shields_page` (página interna de Escudos: sitio actual, stats, filtros, allowlist) movido a `crates/jupiter-core/src/shields_page.rs` (`pub mod shields_page;`, después de `shields`) con `parse_action`/`render_page`/`page_url`/`apply_action_to` puros y marca parametrizable; fachada CEF fina en `src/shields_page.rs` (`state`, `shields`, `config::save`, `native_ui::refresh_all`); 3 tests movidos + 1 puro de marca/`parse_action`; retirados `page_start_config`/`brand` sin uso de `src/page_theme.rs` y `html_data_url` sin uso de `src/state.rs`; **88 tests** (22 bin + 66 core; master 87 = 25 bin + 62 core), release sin warnings; `a22eb35`; docs actualizadas; pendiente de merge |
 | `feat/core-favicon-gabriel-windows` | 🔄 PR #44 mergeado (2026-12-21) | `jupiter-core`: `favicon` (`FaviconData`, `candidates`, `decode_icon`, `premultiply`, `fetch` con caché y descarga `ureq`; 4 tests) movido a `crates/jupiter-core/src/favicon.rs` (`pub mod favicon;`, entre `downloads` y `games`) y reexportado en `src/main.rs` (`autocomplete, config, favicon, memory, page_state, shields`); `browser.rs`/`native_ui.rs`/`state.rs` sin cambios; `image` pasa al core y el binario queda solo con `cef` + `jupiter-core` (se retiran `image`/`base64`/`ureq`); **88 tests** (18 bin + 70 core; master 88 = 22 bin + 66 core), release sin warnings; `549ddee`; docs actualizadas; sin merge |
 | `feat/engine-load-hooks-gabriel-windows` | 🔄 PR #46 mergeado (2026-12-21) | `EngineBackend`: `inject_shields(tab_id)` y `restore_snapshot(tab_id)` en el trait neutral; `CefBackend` suelta el Mutex de `state()` antes de tocar CEF; `TabLoadHandler` solo con `tab_id` (retirado `inject_shields_page` y `Arc<Shields>` del handler), `on_load_start`/`on_load_end` filtran frame principal y delegan en el backend (snapshot antes que Escudos); `FakeBackend` con `InjectShields`/`RestoreSnapshot`; **88 tests** (18 bin + 70 core; sin cambio de conteo); release sin warnings; `8d76fd8`; docs actualizadas; sin merge |
-| `feat/engine-downloads-gabriel-windows` | 🔄 PR #48 abierto (2026-12-21) | `EngineBackend`: `begin_download(tab_id, id, url, suggested) -> Option<String>`, `update_download(tab_id, id, url, suggested, received, total, percent, complete, canceled, interrupted)` y `allow_permission(tab_id, kind) -> bool`; `CefBackend` delega en `crate::downloads` y acepta solo `"multiple_downloads"`; `TabDownloadHandler`/`TabPermissionHandler` reciben `tab_id` y llaman al backend (cast `get_raw() as u32` intacto); `FakeBackend` con `BeginDownload`/`UpdateDownload`/`AllowPermission`; **88 tests** (18 bin + 70 core; sin cambio de conteo); release sin warnings; `4abd391`; docs actualizadas; sin merge |
+| `feat/engine-downloads-gabriel-windows` | 🔄 PR #48 mergeado (2026-12-21) | `EngineBackend`: `begin_download(tab_id, id, url, suggested) -> Option<String>`, `update_download(tab_id, id, url, suggested, received, total, percent, complete, canceled, interrupted)` y `allow_permission(tab_id, kind) -> bool`; `CefBackend` delega en `crate::downloads` y acepta solo `"multiple_downloads"`; `TabDownloadHandler`/`TabPermissionHandler` reciben `tab_id` y llaman al backend (cast `get_raw() as u32` intacto); `FakeBackend` con `BeginDownload`/`UpdateDownload`/`AllowPermission`; **88 tests** (18 bin + 70 core; sin cambio de conteo); release sin warnings; `4abd391`; docs actualizadas; sin merge |
 | `experiments/webview2-windows` | ✅ PoC medida (sin merge ni promoción) | `c8e0f45` en origin: `jupiter-webview2-poc` 409 KB, Edge WebView2 159, `webview2-com 0.39.1` + `windows 0.62.2`; 7 procs/327 MiB WS/159 priv vs CEF 5/307/198; 4K60 AV1 8/1103/844/0,42 núcleo vs CEF 7/1289/1147/0,24; H.264/AAC + AV1/VP9 HW; arranque 608 vs 1663 ms; no cumple puerta |
 | `experiments/cef-flags-gabriel-linux` | ✅ medición (sin merge) | `9cc7431` en origin: benchmark flags CEF (A/B/C vs baseline, 3 reps); ninguno promocionado, `src/app.rs` intacto |
 | `experiments/egui-shell` | archivada/descartada | spike egui + CEF OSR descartado |
@@ -220,7 +220,7 @@ abierto (`4abd391`, rama `feat/engine-downloads-gabriel-windows`)**:
   snapshot de Memory Saver, DevTools/inspección, inyección de Escudos y restauración de
   snapshot en los load handlers (PR #46) y descargas/permisos (PR #48). `CefBackend` suelta
   el Mutex de `state()` antes de tocar CEF.
-- **Descargas y permisos (PR #48 abierto, `4abd391`)**: `CefBackend::begin_download` delega en
+- **Descargas y permisos (PR #48 mergeado, `6c9c3d0`, `4abd391`)**: `CefBackend::begin_download` delega en
   `crate::downloads::begin_download` y convierte la ruta a `String`; `update_download` delega en
   `crate::downloads::update_download`; `allow_permission` acepta solo `"multiple_downloads"`.
   `TabClient` pasa `self.tab_id` a `TabDownloadHandler`/`TabPermissionHandler`; los handlers
@@ -278,7 +278,7 @@ abierto (`4abd391`, rama `feat/engine-downloads-gabriel-windows`)**:
 - [x] Inyección de Escudos y restauración de snapshot en los load handlers (`inject_shields`/
       `restore_snapshot`, PR #46 mergeado, `2cb67c2`, `8d76fd8`).
 - [x] Descargas y permisos en `EngineBackend` (`begin_download`/`update_download`/
-      `allow_permission`, PR #48 abierto, `4abd391`).
+      `allow_permission`, PR #48 mergeado, `6c9c3d0`, `4abd391`).
 - [ ] Completar eventos/servicios: ciclo de vida de vista/pestaña y ventana/sesión.
 - [ ] Exponer en la interfaz las operaciones restantes: ciclo de vida/ventana/sesión
       (inyección de Escudos/YouTube, snapshot, DevTools y descargas/permisos ya en
@@ -799,7 +799,7 @@ SO/entornos distintos como si fueran el mismo benchmark.
     sin smoke en vivo (refactor sin cambio de comportamiento). Quedan en el carril:
     ciclo de vida de vista/pestaña, descargas/permisos, ventana/sesión y backends
     WebView2/Servo.
-  - **Descargas y permisos en `EngineBackend` (PR #48 abierto, `4abd391`, rama
+  - **Descargas y permisos en `EngineBackend` (PR #48 mergeado, `6c9c3d0`, `4abd391`, rama
     `feat/engine-downloads-gabriel-windows`, 2026-12-21)**: el trait neutral suma
     `begin_download(tab_id, id, url, suggested) -> Option<String>`,
     `update_download(tab_id, id, url, suggested, received, total, percent, complete, canceled,
@@ -840,7 +840,7 @@ SO/entornos distintos como si fueran el mismo benchmark.
   vida/inyección/permisos/ventana) y producto.
 - **Siguiente slice `EngineBackend`**: ciclo de vida de vista/pestaña, ventana/sesión y
   backends WebView2/Servo (inyección de Escudos y restauración de snapshot en PR #46;
-  DevTools/inspección en PR #30; descargas y permisos en PR #48 abierto, `4abd391`, con
+  DevTools/inspección en PR #30; descargas y permisos en PR #48 mergeado, `6c9c3d0`, `4abd391`, con
   `begin_download`/`update_download`/`allow_permission`; ver carril 1).
 - **Windows/Victus**: ✅ carril 0 completo (2026-12-21) y ✅ PoC WebView2 medida en
   `experiments/webview2-windows` (`c8e0f45`, sin merge, no promovida por RAM/procesos/CPU 4K);

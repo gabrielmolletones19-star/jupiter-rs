@@ -925,7 +925,7 @@ warnings y `git diff --check` limpio.
 
 ## `EngineBackend` - Descargas y permisos (2026-12-21, sin cambio de rendimiento)
 
-PR #48 (abierto, `4abd391`, rama `feat/engine-downloads-gabriel-windows`):
+PR #48 (mergeado, `6c9c3d0`, `4abd391`, rama `feat/engine-downloads-gabriel-windows`):
 `EngineBackend` suma `begin_download(tab_id, id, url, suggested) -> Option<String>`,
 `update_download(tab_id, id, url, suggested, received, total, percent, complete, canceled,
 interrupted)` y `allow_permission(tab_id, kind) -> bool` (sin tipos CEF). `CefBackend` delega

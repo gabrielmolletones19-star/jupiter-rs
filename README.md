@@ -581,7 +581,7 @@ jupiter-rs/
   el Mutex de `state()` antes de tocar CEF y `TabLoadHandler` (solo `tab_id`, sin `Arc<Shields>`)
   delega en el backend filtrando el frame principal; `FakeBackend` cubre `InjectShields`/
   `RestoreSnapshot`; **88 tests** (18 bin + 70 core), build release sin warnings.
-  PR #48 (rama `feat/engine-downloads-gabriel-windows`, 2026-12-21): `EngineBackend` suma
+  PR #48 (mergeado, `6c9c3d0`, `4abd391`, rama `feat/engine-downloads-gabriel-windows`, 2026-12-21): `EngineBackend` suma
   `begin_download`, `update_download` y `allow_permission`; `CefBackend` delega en
   `src/downloads.rs` y acepta solo `"multiple_downloads"`; `TabDownloadHandler` y
   `TabPermissionHandler` reciben `tab_id` y llaman al backend; `FakeBackend` cubre
