@@ -49,11 +49,11 @@ wrap_client! {
         }
 
         fn download_handler(&self) -> Option<DownloadHandler> {
-            Some(TabDownloadHandler::new())
+            Some(TabDownloadHandler::new(self.tab_id))
         }
 
         fn permission_handler(&self) -> Option<PermissionHandler> {
-            Some(TabPermissionHandler::new())
+            Some(TabPermissionHandler::new(self.tab_id))
         }
     }
 }
@@ -62,7 +62,9 @@ wrap_client! {
 // guarda automáticamente en la carpeta Descargas, se acepta ese permiso y el resto sigue
 // el comportamiento por defecto.
 wrap_permission_handler! {
-    struct TabPermissionHandler {}
+    struct TabPermissionHandler {
+        tab_id: u32,
+    }
     impl PermissionHandler {
         fn on_show_permission_prompt(
             &self,
@@ -75,6 +77,9 @@ wrap_permission_handler! {
             // `get_raw()` devuelve i32 en Windows y u32 en Linux según los bindings de cef-rs.
             let multiple_downloads = PermissionRequestTypes::MULTIPLE_DOWNLOADS.get_raw() as u32;
             if requested_permissions & multiple_downloads != 0 {
+                if !engine::backend().allow_permission(self.tab_id, "multiple_downloads") {
+                    return 0;
+                }
                 if let Some(callback) = callback {
                     callback.cont(PermissionRequestResult::ACCEPT);
                 }
@@ -181,7 +186,9 @@ wrap_life_span_handler! {
 // saneado/único (sin diálogo "Guardar como"); el estado se muestra en la página Descargas
 // y en el botón nativo ↓ N.
 wrap_download_handler! {
-    struct TabDownloadHandler {}
+    struct TabDownloadHandler {
+        tab_id: u32,
+    }
     impl DownloadHandler {
         fn can_download(
             &self,
@@ -212,11 +219,12 @@ wrap_download_handler! {
             if name.trim().is_empty() {
                 name = CefString::from(&item.suggested_file_name()).to_string();
             }
-            let Some(path) = crate::downloads::begin_download(id, &url, &name) else {
+            let Some(path) =
+                engine::backend().begin_download(self.tab_id, id, &url, &name)
+            else {
                 return 0;
             };
-            let path_str = path.to_string_lossy().into_owned();
-            let c = CefString::from(path_str.as_str());
+            let c = CefString::from(path.as_str());
             callback.cont(Some(&c), 0);
             crate::native_ui::refresh_downloads_indicator();
             1
@@ -238,8 +246,9 @@ wrap_download_handler! {
             let complete = item.is_complete() != 0;
             let canceled = item.is_canceled() != 0;
             let interrupted = item.is_interrupted() != 0;
-            crate::downloads::update_download(
-                id, &url, &name, received, total, percent, complete, canceled, interrupted,
+            engine::backend().update_download(
+                self.tab_id, id, &url, &name, received, total, percent, complete, canceled,
+                interrupted,
             );
             crate::native_ui::refresh_downloads_indicator();
         }
