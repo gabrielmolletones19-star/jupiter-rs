@@ -57,15 +57,15 @@
 | `feat/core-shields-page-gabriel-windows` | feature | PR #42 mergeado (`1437dc0`, `a22eb35`, 2026-12-21) | `jupiter-core`: `shields_page` (página interna de Escudos: sitio actual, stats, filtros, allowlist) movido a `crates/jupiter-core/src/shields_page.rs` (`pub mod shields_page;`, después de `shields`) con `parse_action`/`render_page`/`page_url`/`apply_action_to` puros y marca parametrizable; fachada CEF fina en `src/shields_page.rs` (`state`, `shields`, `config::save`, `native_ui::refresh_all`); 3 tests movidos + 1 puro de marca/`parse_action`; retirados `page_start_config`/`brand` sin uso de `src/page_theme.rs` y `html_data_url` sin uso de `src/state.rs`; **88 tests** (22 bin + 66 core); release sin warnings; docs actualizadas. |
 | `feat/core-favicon-gabriel-windows` | feature | PR #44 mergeado (`9901b1c`, `549ddee`, 2026-12-21) | `jupiter-core`: `favicon` (`FaviconData`, `candidates`, `decode_icon`, `premultiply`, `fetch` con caché y descarga `ureq`; 4 tests) movido a `crates/jupiter-core/src/favicon.rs` (`pub mod favicon;`, entre `downloads` y `games`) y reexportado en `src/main.rs` (`autocomplete, config, favicon, memory, page_state, shields`); `browser.rs`/`native_ui.rs`/`state.rs` sin cambios; `image` pasa al core y el binario queda solo con `cef` + `jupiter-core` (se retiran `image`/`base64`/`ureq`); **88 tests** (18 bin + 70 core); release sin warnings; docs actualizadas; sin merge. |
 | `feat/engine-load-hooks-gabriel-windows` | feature | PR #46 mergeado (`2cb67c2`, `8d76fd8`, 2026-12-21) | `EngineBackend`: `inject_shields(tab_id)` y `restore_snapshot(tab_id)` en el trait neutral; `CefBackend` sin tipos CEF y sin retener el Mutex de `state()` al tocar CEF; `TabLoadHandler` solo con `tab_id` (retirado `inject_shields_page` y `Arc<Shields>` del handler), `on_load_start`/`on_load_end` filtran frame principal y delegan en el backend (snapshot antes que Escudos); `FakeBackend` con `InjectShields`/`RestoreSnapshot`; **88 tests** (18 bin + 70 core); release sin warnings; docs actualizadas; sin merge. |
+| `feat/engine-downloads-gabriel-windows` | feature | PR #48 abierto (`4abd391`, 2026-12-21) | `EngineBackend`: `begin_download(tab_id, id, url, suggested) -> Option<String>`, `update_download(tab_id, id, url, suggested, received, total, percent, complete, canceled, interrupted)` y `allow_permission(tab_id, kind) -> bool`; `CefBackend` delega en `crate::downloads` y acepta solo `"multiple_downloads"`; `TabDownloadHandler`/`TabPermissionHandler` reciben `tab_id` y llaman al backend (cast `get_raw() as u32` intacto); `FakeBackend` con `BeginDownload`/`UpdateDownload`/`AllowPermission`; **88 tests** (18 bin + 70 core); release sin warnings; docs actualizadas; sin merge. |
 | `experiments/egui-shell` | experimento | archivada/descartada | Spike egui + CEF OSR: peor RAM/CPU en 4K; referencia histórica. |
 
 ### Orden de trabajo vigente
 
-1. **Hecho**: PRs #8-#18, #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42 y #44 mergeados en `master` (orden #8 → #9 → #10 → #11 → #12 → #13 → #14 → #15 → #16 → #17 → #18; #22: tema/historial/marcadores/html en `jupiter-core`; #24: Escudos; #26: Juegos; #28: Paleta; #30: DevTools/inspección en `EngineBackend`; #32: Memoria; #34: Descargas; #36: Nueva pestaña; #38: Ajustes; #40: Autocompletado; #42: Página de Escudos; #44: Favicons), con docs consolidadas y **88 tests OK** (18 bin + 70 core). PR #46 mergeado (`2cb67c2`, `feat/engine-load-hooks-gabriel-windows`, `8d76fd8`): inyección de Escudos y restauración de snapshot en `EngineBackend`; **88 tests OK**.
+1. **Hecho**: PRs #8-#18, #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42 y #44 mergeados en `master` (orden #8 → #9 → #10 → #11 → #12 → #13 → #14 → #15 → #16 → #17 → #18; #22: tema/historial/marcadores/html en `jupiter-core`; #24: Escudos; #26: Juegos; #28: Paleta; #30: DevTools/inspección en `EngineBackend`; #32: Memoria; #34: Descargas; #36: Nueva pestaña; #38: Ajustes; #40: Autocompletado; #42: Página de Escudos; #44: Favicons), con docs consolidadas y **88 tests OK** (18 bin + 70 core). PR #46 mergeado (`2cb67c2`, `feat/engine-load-hooks-gabriel-windows`, `8d76fd8`): inyección de Escudos y restauración de snapshot en `EngineBackend`; **88 tests OK**. PR #48 abierto (`4abd391`, `feat/engine-downloads-gabriel-windows`): descargas y permisos en `EngineBackend`; **88 tests OK**.
 2. **Siguiente inmediato**: completar la capa de motor agnóstica (`EngineBackend`): ciclo de
-   vida de vista/pestaña, descargas/permisos y ventana/sesión (inyección de Escudos y snapshot
-   ya en PR #46; DevTools/inspección en PR #30; las descargas ya viven en `jupiter-core` con
-   PR #34 mergeado, su integración en el backend sigue pendiente); y **Servo S2b**
+   vida de vista/pestaña y ventana/sesión (inyección de Escudos y snapshot en PR #46;
+   DevTools/inspección en PR #30; descargas y permisos en PR #48 abierto, `4abd391`); y **Servo S2b**
    reutilizando el núcleo ya extraído (`page_theme`, `history`, `bookmarks`, `autocomplete` en
    PR #40 mergeado, `html`, `shields`, `shields_page` en PR #42 mergeado, `games`, `palette`,
    `memory`, `downloads`, `newtab` en PR #36 mergeado, `settings` en PR #38 mergeado,
@@ -196,7 +196,8 @@
   popups/cierre y animación/timers. En el binario quedan utilidades CEF (`browser.rs`,
   `client.rs`, `native_ui.rs`, `engine.rs`, `state.rs`, etc.) y ya no quedan módulos puros
   extraíbles evidentes; pendientes reales: reutilizar todo el núcleo en Servo S2b,
-  `EngineBackend` (ciclo de vida/inyección/permisos/ventana) y producto.
+  `EngineBackend` (ciclo de vida/ventana/sesión; inyección/snapshot en PR #46 y
+  descargas/permisos en PR #48 abierto, `4abd391`) y producto.
 - **S3 — Matriz de compatibilidad**: local/Wikipedia/GitHub/Hacker News/Google Docs/YouTube
   1080p/formularios/login; registrar fallos y trabajo necesario. Sin esta matriz no hay
   promoción.

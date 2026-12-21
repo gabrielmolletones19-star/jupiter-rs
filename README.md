@@ -79,7 +79,10 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   (` (1)`, ` (2)`…). Botón nativo **↓ N** en la barra (progreso `↓ N · P%`, tooltip con última
   descarga y carpeta; clic abre la página) y página interna **Descargas** (`Ctrl+K → Descargas`)
   con estado, URL, ruta y progreso. Acepta el permiso CEF `MULTIPLE_DOWNLOADS` para descargas
-  repetidas (ver fallos CEF #18 y #19).
+  repetidas (ver fallos CEF #18 y #19). Las operaciones neutrales `begin_download`/`update_download`
+  y el permiso `allow_permission` pasan por `EngineBackend` (`TabDownloadHandler` y
+  `TabPermissionHandler` reciben el `tab_id` desde `TabClient`; `CefBackend` delega en la
+  fachada `src/downloads.rs` y acepta solo `multiple_downloads`).
 - **Páginas internas y tema común** (`src/history.rs`, `src/bookmarks.rs`, `src/settings.rs`,
   `src/shields_page.rs`, `src/palette.rs`, `src/games.rs`, `src/downloads.rs`, `src/newtab.rs`):
   HTML autocontenido con el rediseño oscuro tipo OpenCode/ytm-rs, tarjetas redondeadas, pills,
@@ -503,8 +506,8 @@ jupiter-rs/
 - **Plan de ramas y laboratorio**: ver **[`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md)** y el mapa
   operativo completo (avances, pendientes, ramas/worktrees, protocolo de medición y recuperación
   de contexto) en **[`docs/PLAN-EJECUCION.md`](docs/PLAN-EJECUCION.md)**. Main:
-  completar `EngineBackend` (ciclo de vida de pestaña, inyección/descargas/permisos y
-  ventana/sesión), reutilizar el núcleo en Servo S2b, producto pendiente y ajustes CEF
+  completar `EngineBackend` (ciclo de vida de pestaña, ventana/sesión y backends WebView2/Servo),
+  reutilizar el núcleo en Servo S2b, producto pendiente y ajustes CEF
   medidos (carril 0 de validación Windows #8–#18 cerrado el 2026-12-21; DevTools/inspección
   ya en `EngineBackend` con PR #30 mergeado; Memoria extraída a `jupiter-core` con PR #32
   mergeado; Descargas extraídas a `jupiter-core` con PR #34 mergeado; Nueva pestaña extraída
@@ -578,6 +581,12 @@ jupiter-rs/
   el Mutex de `state()` antes de tocar CEF y `TabLoadHandler` (solo `tab_id`, sin `Arc<Shields>`)
   delega en el backend filtrando el frame principal; `FakeBackend` cubre `InjectShields`/
   `RestoreSnapshot`; **88 tests** (18 bin + 70 core), build release sin warnings.
+  PR #48 (rama `feat/engine-downloads-gabriel-windows`, 2026-12-21): `EngineBackend` suma
+  `begin_download`, `update_download` y `allow_permission`; `CefBackend` delega en
+  `src/downloads.rs` y acepta solo `"multiple_downloads"`; `TabDownloadHandler` y
+  `TabPermissionHandler` reciben `tab_id` y llaman al backend; `FakeBackend` cubre
+  `BeginDownload`/`UpdateDownload`/`AllowPermission`; **88 tests** (18 bin + 70 core), build
+  release sin warnings; sin merge.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

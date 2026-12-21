@@ -923,6 +923,22 @@ cambios de comportamiento: no hay medición nueva de RAM/CPU/PSS. Validación Wi
 tests de favicon pasan al core; antes 22 bin + 66 core), `build --release --locked` sin
 warnings y `git diff --check` limpio.
 
+## `EngineBackend` - Descargas y permisos (2026-12-21, sin cambio de rendimiento)
+
+PR #48 (abierto, `4abd391`, rama `feat/engine-downloads-gabriel-windows`):
+`EngineBackend` suma `begin_download(tab_id, id, url, suggested) -> Option<String>`,
+`update_download(tab_id, id, url, suggested, received, total, percent, complete, canceled,
+interrupted)` y `allow_permission(tab_id, kind) -> bool` (sin tipos CEF). `CefBackend` delega
+en la fachada `src/downloads.rs` (`jupiter_core::downloads`) y acepta solo
+`"multiple_downloads"`; `TabDownloadHandler`/`TabPermissionHandler` reciben `tab_id` desde
+`TabClient` y llaman al backend conservando `can_download=1`, `cont(ruta, 0)`,
+`refresh_downloads_indicator()` y el cast `get_raw() as u32`. `FakeBackend`/`Call` con
+`BeginDownload`/`UpdateDownload`/`AllowPermission` y test de despacho ampliado. Refactor sin
+cambio de comportamiento: no hay medición nueva de RAM/CPU/PSS. Validación Windows/MSVC:
+`scripts\build.cmd test --release --locked` **88 tests OK** (18 bin + 70 `jupiter-core`; sin
+cambio de conteo), `build --release --locked` sin warnings y `git diff --check` limpio; sin
+smoke en vivo.
+
 ## `EngineBackend` - Inyección de Escudos y snapshot (2026-12-21, sin cambio de rendimiento)
 
 PR #46 (mergeado, `2cb67c2`, `8d76fd8`):
