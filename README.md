@@ -70,11 +70,12 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   `src/shields_page.rs`, `src/palette.rs`, `src/games.rs`, `src/downloads.rs`): HTML
   autocontenido con el rediseño oscuro tipo OpenCode/ytm-rs, tarjetas redondeadas, pills,
   badges, búsqueda instantánea y estados vacíos cuidados. El tema, el historial, los marcadores,
-  los juegos y el generador `data:` viven en
-  `crates/jupiter-core/src/{page_theme,history,bookmarks,games,html}.rs`
+  los juegos, la paleta y el generador `data:` viven en
+  `crates/jupiter-core/src/{page_theme,history,bookmarks,games,palette,html}.rs`
   (sin CEF/UI; `page_start`/`brand(tag)` parametrizables y render con `Config` + etiqueta de
   motor); `src/{page_theme,history,bookmarks,games}.rs` son fachadas CEF que inyectan la configuración
-  activa y la marca `Rust · CEF`. El tema inyecta los tokens de **acento y fondo** configurados
+  activa y la marca `Rust · CEF`, y `src/palette.rs` inyecta la configuración y las pestañas del
+  estado CEF conservando su cabecera propia `Paleta · Ctrl+K`. El tema inyecta los tokens de **acento y fondo** configurados
   en todas las páginas internas; el acento también colorea los detalles de la barra nativa
   (pestaña activa, estrella de marcador y Escudos). Historial
   (`Ctrl+H`) y marcadores (`Ctrl+Mayús+O`) con búsqueda instantánea.
@@ -82,7 +83,7 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   La estrella de la barra (o Ctrl+D) añade/quita el marcador de la pestaña activa; los marcadores
   aparecen como chips clicables en la **barra de marcadores nativa** (Ctrl+Mayús+B la alterna y la
   preferencia se guarda en `config.txt`).
-- **Paleta de comandos (`Ctrl+K`)** (`src/palette.rs`): página interna HTML autocontenida con
+- **Paleta de comandos (`Ctrl+K`)** (`crates/jupiter-core/src/palette.rs`, fachada CEF en `src/palette.rs`): página interna HTML autocontenida con
   pestañas abiertas (incluidas las dormidas, que despiertan al elegirlas), acciones (nueva
   pestaña, historial, marcadores, Escudos, ajustes, **Juegos**, **Descargas**, alternar barra de marcadores,
   cerrar),
@@ -355,7 +356,7 @@ Para llevar el ejecutable a otra PC hay que copiar `jupiter-rs.exe` junto con el
 ```
 jupiter-rs/
 ├─ Cargo.toml             workspace + binario jupiter-rs (depende de jupiter-core)
-├─ crates/jupiter-core/   núcleo Rust compartido sin CEF/UI (config, page_state, tema, historial, marcadores, Escudos, juegos)
+├─ crates/jupiter-core/   núcleo Rust compartido sin CEF/UI (config, page_state, tema, historial, marcadores, Escudos, juegos, paleta)
 │  └─ resources/filters.txt lista básica de respaldo para los escudos
 ├─ scripts/build.cmd       compilación en Windows (MSVC + CMake + Ninja + Rust)
 ├─ scripts/build.sh        compilación en Linux/macOS
@@ -373,7 +374,7 @@ jupiter-rs/
 │  ├─ newtab.rs            inicio con widgets (reloj, Pomodoro, sonidos, accesos, fondos)
 │  ├─ games.rs             fachada CEF de juegos (`crates/jupiter-core`: 2048 y Serpiente en página interna)
 │  ├─ downloads.rs         descargas nativas (carpeta Descargas, nombre único, página y botón ↓ N)
-│  ├─ palette.rs           paleta de comandos Ctrl+K (pestañas, acciones, marcadores, historial)
+│  ├─ palette.rs           fachada CEF de la paleta de comandos Ctrl+K (`crates/jupiter-core`: pestañas, acciones, marcadores, historial)
 │  ├─ win_chrome.rs        DWM en Windows: título oscuro, esquinas Win11, marco y Mica opcional
 │  ├─ memory.rs            RAM del sistema, huella PSS, indicador y orden LRU para Memory Saver
 │  ├─ settings.rs          página de ajustes Ctrl+, y acciones sobre config.txt
@@ -385,6 +386,7 @@ jupiter-rs/
 ├─ crates/jupiter-core/src/
 │  ├─ config.rs           config.txt, sesión y paging.bin gzip (sin CEF)
 │  ├─ page_state.rs       snapshot/restauración de formularios y scroll al dormir/despertar
+│  ├─ palette.rs          paleta de comandos Ctrl+K (pestañas, acciones, marcadores, historial)
 │  ├─ page_theme.rs       tokens, acentos, fondos, `page_start` y `brand(tag)` parametrizables
 │  ├─ history.rs          historial en disco y página interna Ctrl+H
 │  ├─ bookmarks.rs        marcadores en disco y página interna Ctrl+Mayús+O
@@ -494,16 +496,16 @@ jupiter-rs/
   1 proceso; multiproceso 261,02 MiB/4 procs), build limpio normal 25:13 / `MOZJS_FROM_SOURCE=1`
   clang-19 46:42, y **S2a**: `jupiter-core` compartido + `jupiter://newtab`/`settings`
   (config persistida) + sesión/`--restore-session` (27/27 checks, newtab 241,02 MiB PSS).
-  Siguiente hito: **S2b** (tema, historial, marcadores, Escudos y juegos ya están en
-  `jupiter-core` desde los PR #22/#24/#26; faltan paleta, reutilizar `page_state` y
-  chrome/popups); hitos S0–S4 y puertas en
+  Siguiente hito: **S2b** (tema, historial, marcadores, Escudos, juegos y paleta ya están
+  extraídos en `jupiter-core` desde los PR #22/#24/#26/#28, pendientes de reutilizar en Servo;
+  faltan además `page_state` y chrome/popups); hitos S0–S4 y puertas en
   [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
 - **Completar funciones de usuario**: clima opcional con permiso en el inicio, perfil persistente,
   actualizador e instaladores y Doom offline. Ya integrados: inicio con widgets (reloj, Pomodoro,
   sonidos, accesos, fondos), acentos/fondos/Mica, DevTools/inspección, juegos offline
   2048/Serpiente, descargas nativas y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  83 tests del workspace (47 bin + 36 `jupiter-core`; PR #22 tema/historial/marcadores/html,
-  PR #24 Escudos y PR #26 Juegos compartidos) y quedó validado en vivo el carril 0 de #8–#18 (inicio con
+  84 tests del workspace (44 bin + 40 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  PR #24 Escudos, PR #26 Juegos y PR #28 Paleta compartidos) y quedó validado en vivo el carril 0 de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21).
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
