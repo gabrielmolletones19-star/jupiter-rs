@@ -164,6 +164,22 @@
   cambio de rendimiento. Mergeado en PR #42. Pendientes reales: reutilizar `shields_page` y
   el resto del núcleo en Servo S2b, `EngineBackend` (ciclo de vida/inyección/permisos/
   ventana) y producto; quedaban en el binario `favicon` (movido en PR #44) y utilidades CEF.
+- **Inyección de Escudos y restauración de snapshot en `EngineBackend` (2026-12-21, PR #46, rama
+  `feat/engine-load-hooks-gabriel-windows`, código `8d76fd8`)**: el trait neutral suma
+  `inject_shields(tab_id) -> bool` y `restore_snapshot(tab_id) -> bool`; `CefBackend::inject_shields`
+  lee la URL del frame principal, clona `shields` de `state()` soltando el Mutex antes de tocar
+  CEF y ejecuta `page_injection` con origen `jupiter://shields/page.js`; `restore_snapshot`
+  consume `take_restore_snapshot(tab_id)`, genera `restore_script(&snapshot)` y lo ejecuta con
+  origen `jupiter://memory/restore.js` (devuelve `false` si no hay snapshot). `src/client.rs`:
+  retirado el free function `inject_shields_page`; `TabLoadHandler` se queda solo con `tab_id`
+  (`TabClient::load_handler` pasa solo `self.tab_id`; `TabClient` conserva `shields` para
+  `TabRequestHandler`/`AdblockHandler`), `on_load_start` filtra frame principal y llama
+  `inject_shields`, y `on_load_end` filtra frame principal y llama primero `restore_snapshot` y
+  después `inject_shields` (sin inyectar en subframes). `FakeBackend`/`Call` con
+  `InjectShields(u32)` y `RestoreSnapshot(u32)` y test de despacho ampliado. **88 tests OK**
+  (18 bin + 70 core; sin cambio de conteo), release sin warnings, `git diff --check` limpio; sin
+  smoke en vivo (refactor sin cambio de comportamiento). Quedan en el carril `EngineBackend`:
+  ciclo de vida de vista/pestaña, descargas/permisos, ventana/sesión y backends WebView2/Servo.
 - **Favicons en `jupiter-core` (2026-12-21, PR #44 mergeado, `9901b1c`, `549ddee`, rama
   `feat/core-favicon-gabriel-windows`)**: `src/favicon.rs` se mueve a
   `crates/jupiter-core/src/favicon.rs` (`pub mod favicon;`, entre `downloads` y `games`) y se
@@ -331,6 +347,9 @@
     en `jupiter-core`, 88 tests = 22 bin + 66 core).
   - `feat/core-favicon-gabriel-windows`: 🔄 PR #44 mergeado (`9901b1c`, `549ddee`, 2026-12-21; Favicons
     en `jupiter-core`, 88 tests = 18 bin + 70 core).
+  - `feat/engine-load-hooks-gabriel-windows`: 🔄 PR #46 abierto (`8d76fd8`, 2026-12-21;
+    `inject_shields`/`restore_snapshot` en `EngineBackend` y `TabLoadHandler` migrado, 88 tests =
+    18 bin + 70 core; sin merge).
   - `feat/core-compartido-gabriel-linux`: ✅ PR #17 (`9da5f15`).
   - `feat/engine-backend-gabriel-linux`: ✅ PR #15 (`b0a6801`; 75 tests).
   - `feat/engine-events-gabriel-linux`: ✅ PR #16 (`54a274a`; 77 tests).

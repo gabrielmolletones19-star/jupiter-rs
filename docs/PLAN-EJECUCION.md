@@ -4,7 +4,7 @@
 > **Si retomas en una sesión nueva, lee primero este archivo, `docs/ESTADO.md` y
 > `docs/PLAN-RAMAS.md`**, y después `README.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`,
 > `CONTRIBUTING.md`, `git status`, `git branch -a` y `git worktree list`.
-> Última actualización: **2026-12-21** (Favicons en `jupiter-core`, PR #44 mergeado en `feat/core-favicon-gabriel-windows`, `549ddee`; antes Página de Escudos en `jupiter-core`, PR #42 mergeado `1437dc0`, `a22eb35`; Autocompletado en `jupiter-core`, PR #40 mergeado `2e191ea`, `13e4907`; Ajustes PR #38 mergeado `126b993`, `d67c2e5`; Nueva pestaña PR #36 mergeado `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
+> Última actualización: **2026-12-21** (Inyección de Escudos y snapshot en `EngineBackend`, PR #46 abierto en `feat/engine-load-hooks-gabriel-windows`, `8d76fd8`; antes Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
 
 ## 1. Cómo retomar en 60 segundos
 
@@ -146,6 +146,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | `feat/core-autocomplete-gabriel-windows` | 🔄 PR #40 mergeado (2026-12-21) | `jupiter-core`: `autocomplete` (sugerencias de la barra: historial + marcadores, ★, dedupe y límite) movido a `crates/jupiter-core/src/autocomplete.rs` (`pub mod autocomplete;`, antes de `bookmarks`) y reexportado en `src/main.rs` (`autocomplete, config, memory, page_state, shields`); sin CEF/UI/estado ni dependencias nuevas; `Suggestion`/`MAX_SUGGESTIONS`/`suggestions`/helpers y 5 tests intactos; retirados `Bookmark`/`HistoryEntry` sin uso de `src/bookmarks.rs`/`src/history.rs`; **87 tests** (25 bin + 62 core; master 87 = 30 bin + 57 core), release sin warnings; `13e4907`; docs actualizadas; sin merge |
 | `feat/core-shields-page-gabriel-windows` | 🔄 PR #42 mergeado (2026-12-21) | `jupiter-core`: `shields_page` (página interna de Escudos: sitio actual, stats, filtros, allowlist) movido a `crates/jupiter-core/src/shields_page.rs` (`pub mod shields_page;`, después de `shields`) con `parse_action`/`render_page`/`page_url`/`apply_action_to` puros y marca parametrizable; fachada CEF fina en `src/shields_page.rs` (`state`, `shields`, `config::save`, `native_ui::refresh_all`); 3 tests movidos + 1 puro de marca/`parse_action`; retirados `page_start_config`/`brand` sin uso de `src/page_theme.rs` y `html_data_url` sin uso de `src/state.rs`; **88 tests** (22 bin + 66 core; master 87 = 25 bin + 62 core), release sin warnings; `a22eb35`; docs actualizadas; pendiente de merge |
 | `feat/core-favicon-gabriel-windows` | 🔄 PR #44 mergeado (2026-12-21) | `jupiter-core`: `favicon` (`FaviconData`, `candidates`, `decode_icon`, `premultiply`, `fetch` con caché y descarga `ureq`; 4 tests) movido a `crates/jupiter-core/src/favicon.rs` (`pub mod favicon;`, entre `downloads` y `games`) y reexportado en `src/main.rs` (`autocomplete, config, favicon, memory, page_state, shields`); `browser.rs`/`native_ui.rs`/`state.rs` sin cambios; `image` pasa al core y el binario queda solo con `cef` + `jupiter-core` (se retiran `image`/`base64`/`ureq`); **88 tests** (18 bin + 70 core; master 88 = 22 bin + 66 core), release sin warnings; `549ddee`; docs actualizadas; sin merge |
+| `feat/engine-load-hooks-gabriel-windows` | 🔄 PR #46 abierto (2026-12-21) | `EngineBackend`: `inject_shields(tab_id)` y `restore_snapshot(tab_id)` en el trait neutral; `CefBackend` suelta el Mutex de `state()` antes de tocar CEF; `TabLoadHandler` solo con `tab_id` (retirado `inject_shields_page` y `Arc<Shields>` del handler), `on_load_start`/`on_load_end` filtran frame principal y delegan en el backend (snapshot antes que Escudos); `FakeBackend` con `InjectShields`/`RestoreSnapshot`; **88 tests** (18 bin + 70 core; sin cambio de conteo); release sin warnings; `8d76fd8`; docs actualizadas; sin merge |
 | `experiments/webview2-windows` | ✅ PoC medida (sin merge ni promoción) | `c8e0f45` en origin: `jupiter-webview2-poc` 409 KB, Edge WebView2 159, `webview2-com 0.39.1` + `windows 0.62.2`; 7 procs/327 MiB WS/159 priv vs CEF 5/307/198; 4K60 AV1 8/1103/844/0,42 núcleo vs CEF 7/1289/1147/0,24; H.264/AAC + AV1/VP9 HW; arranque 608 vs 1663 ms; no cumple puerta |
 | `experiments/cef-flags-gabriel-linux` | ✅ medición (sin merge) | `9cc7431` en origin: benchmark flags CEF (A/B/C vs baseline, 3 reps); ninguno promocionado, `src/app.rs` intacto |
 | `experiments/egui-shell` | archivada/descartada | spike egui + CEF OSR descartado |
@@ -203,15 +204,32 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 descargas, Memory Saver/páginas internas) entre CEF, WebView2 y Servo sin reescribir todo,
 y aislar APIs de motor que cambian.
 
-**Estado: slices integrados en `master` (PR #15 `b0a6801` + PR #16 `54a274a`) y DevTools/
-inspección en PR #30 mergeado (`c9032bf`)**:
+**Estado: slices integrados en `master` (PR #15 `b0a6801` + PR #16 `54a274a`), DevTools/
+inspección en PR #30 mergeado (`c9032bf`) e inyección de Escudos/snapshot en PR #46 abierto
+(`8d76fd8`, rama `feat/engine-load-hooks-gabriel-windows`)**:
 - `src/engine.rs` contiene `trait EngineBackend` sin tipos CEF (ids `u32` + datos Rust),
   `CefBackend`, backend global `backend()` y `next_zoom_level()` puro.
 - Operaciones del trait: `navigate`, `reload`, `go_back`, `go_forward`, `stop`, `focus`,
-  `zoom`, `find`, `stop_find`, `execute_script`, `show_dev_tools` y `toggle_dev_tools`.
+  `zoom`, `find`, `stop_find`, `execute_script`, `show_dev_tools`, `toggle_dev_tools`,
+  `inject_shields` y `restore_snapshot`.
 - Migrados a la abstracción: navegación activa y de paleta, atrás/adelante con el historial
-  propio, recarga, zoom, foco al activar pestaña/foco de página, búsqueda en página y
-  snapshot de Memory Saver. `CefBackend` suelta el Mutex de `state()` antes de tocar CEF.
+  propio, recarga, zoom, foco al activar pestaña/foco de página, búsqueda en página,
+  snapshot de Memory Saver, DevTools/inspección y (PR #46) inyección de Escudos y
+  restauración de snapshot en los load handlers. `CefBackend` suelta el Mutex de `state()`
+  antes de tocar CEF.
+- **Inyección de Escudos y snapshot (PR #46 abierto, `8d76fd8`)**: `CefBackend::inject_shields`
+  resuelve `browser_for(tab_id)`, lee la URL del frame principal, clona `shields` de `state()`
+  (suelta el Mutex) y ejecuta `page_injection` en el frame principal con origen
+  `jupiter://shields/page.js` (devuelve `true` solo si ejecutó JS); `restore_snapshot` consume
+  `take_restore_snapshot(tab_id)`, genera `restore_script(&snapshot)` y lo ejecuta vía
+  `execute_script` con origen `jupiter://memory/restore.js` (`false` sin snapshot). `client.rs`:
+  retirado `inject_shields_page`; `TabLoadHandler` solo con `tab_id` (sin `Arc<Shields>`;
+  `TabClient` conserva `shields` para `TabRequestHandler`/`AdblockHandler`); `on_load_start`
+  filtra frame principal y llama `inject_shields`; `on_load_end` filtra frame principal y
+  llama primero `restore_snapshot` y después `inject_shields` (sin subframes). `FakeBackend`/
+  `Call` con `InjectShields(u32)`/`RestoreSnapshot(u32)` y test de despacho ampliado.
+  **88 tests OK** (18 bin + 70 core; sin cambio de conteo), release sin warnings,
+  `git diff --check` limpio; sin smoke en vivo (refactor sin cambio de comportamiento).
 - Tests: 4 nuevos en `engine.rs` (backend falso, zoom puro, colector de eventos y
   clasificación de consola) → **77 tests OK**; smoke tests en Xvfb (navegación, recarga,
   Ctrl+F, Alt+←/→, zoom; y dormir con snapshot/media-aware/sesión) OK.
@@ -233,8 +251,10 @@ inspección en PR #30 mergeado (`c9032bf`)**:
   warnings; sin smoke en vivo (refactor sin cambio de comportamiento).
 - Quedan fuera: ciclo de vida de vista/pestaña (`attach_view`, `wake_tab`, `finish_sleep`,
   `close_tab`/`close_all_browsers`), cargas directas con `Frame` en `client.rs`
-  (`on_load_start/end`, `on_before_browse`), inyección/descargas/permisos y el ciclo de
-  ventana/sesión; backends WebView2/Servo pendientes.
+  (`on_before_browse`, navegación interna de paleta/Ajustes/Escudos/nueva pestaña),
+  descargas/permisos y el ciclo de ventana/sesión; backends WebView2/Servo pendientes.
+  (La inyección de Escudos y la restauración de snapshot ya salieron de los load handlers
+  en PR #46; DevTools/inspección en PR #30.)
 
 **Siguientes pasos**:
 - [ ] Revisar el diseño del trait al añadir el segundo backend: mantener ids estables y
@@ -242,11 +262,13 @@ inspección en PR #30 mergeado (`c9032bf`)**:
       testeables con backend falso.
 - [ ] Mover creación/adjuntado/cierre y suspensión de pestañas al backend (interfaz de
       ciclo de vida + handles opacos o registro interno del backend).
-- [ ] Completar eventos/servicios: inyección de Escudos y restauración de snapshot en
-      load handlers, descargas/permisos y ventana/sesión.
-- [ ] Exponer en la interfaz las operaciones restantes: descargas/permisos,
-      inyección de Escudos/YouTube y restauración de snapshot (DevTools/inspección ya en PR
-      #30); conservar historial propio y Memory Saver como lógica del núcleo.
+- [x] Inyección de Escudos y restauración de snapshot en los load handlers (`inject_shields`/
+      `restore_snapshot`, PR #46 abierto, `8d76fd8`).
+- [ ] Completar eventos/servicios: descargas/permisos y ventana/sesión.
+- [ ] Exponer en la interfaz las operaciones restantes: descargas/permisos y ciclo de
+      vida/ventana/sesión (inyección de Escudos/YouTube y restauración de snapshot ya en
+      PR #46; DevTools/inspección en PR #30); conservar historial propio y Memory Saver como
+      lógica del núcleo.
 - [ ] Separar lo que sigue siendo específico de CEF Views (widgets de la ventana nativa)
       del contenido web; el shell de Servo/WebView2 podrá tener su propia UI nativa usando
       el mismo núcleo.
@@ -747,6 +769,22 @@ SO/entornos distintos como si fueran el mismo benchmark.
     vida/inyección/permisos/ventana) y producto; en el binario quedan utilidades CEF
     (`browser.rs`, `client.rs`, `native_ui.rs`, `engine.rs`, `state.rs`, etc.) y ya no quedan
     módulos puros extraíbles evidentes.
+  - **Inyección de Escudos y snapshot en `EngineBackend` (PR #46 abierto, `8d76fd8`, rama
+    `feat/engine-load-hooks-gabriel-windows`, 2026-12-21)**: `EngineBackend` suma
+    `inject_shields(tab_id)` y `restore_snapshot(tab_id)`; `CefBackend` lee la URL del frame
+    principal y clona `shields` de `state()` soltando el Mutex antes de tocar CEF, y ejecuta
+    `page_injection` con origen `jupiter://shields/page.js`; `restore_snapshot` consume
+    `take_restore_snapshot(tab_id)`, genera `restore_script(&snapshot)` y lo ejecuta vía
+    `execute_script` con origen `jupiter://memory/restore.js` (`false` sin snapshot).
+    `client.rs`: retirado `inject_shields_page`; `TabLoadHandler` solo con `tab_id` (sin
+    `Arc<Shields>`; `TabClient` conserva `shields` para `TabRequestHandler`/`AdblockHandler`),
+    `on_load_start`/`on_load_end` filtran frame principal y delegan en el backend (en
+    `on_load_end`, snapshot antes que Escudos; sin subframes). `FakeBackend`/`Call` con
+    `InjectShields(u32)`/`RestoreSnapshot(u32)` y test de despacho ampliado. **88 tests OK**
+    (18 bin + 70 core; sin cambio de conteo), release sin warnings, `git diff --check` limpio;
+    sin smoke en vivo (refactor sin cambio de comportamiento). Quedan en el carril:
+    ciclo de vida de vista/pestaña, descargas/permisos, ventana/sesión y backends
+    WebView2/Servo.
   - **Conclusión**: #8–#18 validados en Windows/MSVC y PoC WebView2 medida (no promovida);
     siguientes bloques: reutilizar núcleo en Servo S2b, ciclo de vida/inyección/permisos/
     ventana de `EngineBackend` y producto restante (clima/perfil/updater/Doom/H.264-AAC).
@@ -770,7 +808,8 @@ SO/entornos distintos como si fueran el mismo benchmark.
   evidentes; pendiente reutilizar todo el núcleo en Servo S2b, `EngineBackend` (ciclo de
   vida/inyección/permisos/ventana) y producto.
 - **Siguiente slice `EngineBackend`**: ciclo de vida de vista/pestaña,
-  inyección/permisos/ventana/sesión y descargas/permisos (DevTools/inspección ya en PR #30;
+  descargas/permisos, ventana/sesión y backends WebView2/Servo (inyección de Escudos y
+  restauración de snapshot ya en PR #46; DevTools/inspección ya en PR #30;
   `downloads` ya en `jupiter-core` con PR #34 mergeado, falta su integración en el backend; ver
   carril 1).
 - **Windows/Victus**: ✅ carril 0 completo (2026-12-21) y ✅ PoC WebView2 medida en

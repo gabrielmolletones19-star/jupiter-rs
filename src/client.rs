@@ -25,7 +25,7 @@ wrap_client! {
         }
 
         fn load_handler(&self) -> Option<LoadHandler> {
-            Some(TabLoadHandler::new(self.tab_id, self.shields.clone()))
+            Some(TabLoadHandler::new(self.tab_id))
         }
 
         fn life_span_handler(&self) -> Option<LifeSpanHandler> {
@@ -483,22 +483,9 @@ wrap_find_handler! {
     }
 }
 
-fn inject_shields_page(shields: &Arc<Shields>, frame: Option<&mut Frame>) {    let Some(frame) = frame else { return };
-    if frame.is_main() == 0 {
-        return;
-    }
-    let url = CefString::from(&frame.url()).to_string();
-    if let Some(js) = shields.page_injection(&url) {
-        let code = CefString::from(js.as_str());
-        let src = CefString::from("jupiter://shields/page.js");
-        frame.execute_java_script(Some(&code), Some(&src), 0);
-    }
-}
-
 wrap_load_handler! {
     struct TabLoadHandler {
         tab_id: u32,
-        shields: Arc<Shields>,
     }
     impl LoadHandler {
         fn on_loading_state_change(
@@ -515,14 +502,19 @@ wrap_load_handler! {
         }
 
         // Inyección temprana (cosméticos + scriptlets + avisos de cookies) y refuerzo al
-        // terminar la carga por si on_load_start corre en el contexto anterior.
+        // terminar la carga por si on_load_start corre en el contexto anterior. El backend
+        // neutral decide e inyecta; aquí solo se filtra el frame principal.
         fn on_load_start(
             &self,
             _browser: Option<&mut Browser>,
             frame: Option<&mut Frame>,
             _transition_type: TransitionType,
         ) {
-            inject_shields_page(&self.shields, frame);
+            let Some(frame) = frame else { return };
+            if frame.is_main() == 0 {
+                return;
+            }
+            crate::engine::backend().inject_shields(self.tab_id);
         }
 
         fn on_load_end(
@@ -531,17 +523,12 @@ wrap_load_handler! {
             frame: Option<&mut Frame>,
             _http_status_code: i32,
         ) {
-            if let Some(frame) = frame {
-                if frame.is_main() != 0 {
-                    if let Some(snapshot) = crate::browser::take_restore_snapshot(self.tab_id) {
-                        let js = crate::page_state::restore_script(&snapshot);
-                        let code = CefString::from(js.as_str());
-                        let src = CefString::from("jupiter://memory/restore.js");
-                        frame.execute_java_script(Some(&code), Some(&src), 0);
-                    }
-                }
-                inject_shields_page(&self.shields, Some(frame));
+            let Some(frame) = frame else { return };
+            if frame.is_main() == 0 {
+                return;
             }
+            crate::engine::backend().restore_snapshot(self.tab_id);
+            crate::engine::backend().inject_shields(self.tab_id);
         }
     }
 }

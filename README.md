@@ -40,7 +40,10 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   y `on_before_dev_tools_popup` → `use_default_window = true` (ver fallo CEF #15).
   La apertura/cierre e inspección pasan por `EngineBackend` (`show_dev_tools`/`toggle_dev_tools`,
   operaciones neutrales sin tipos CEF en `src/engine.rs`); `browser.rs`/`client.rs` resuelven el
-  `tab_id` y delegan en el backend.
+  `tab_id` y delegan en el backend. La inyección de Escudos (`inject_shields`) y la restauración
+  de snapshot de Memory Saver (`restore_snapshot`) también pasan por `EngineBackend`:
+  `TabLoadHandler` solo filtra el frame principal y delega en el backend (`on_load_start`:
+  Escudos; `on_load_end`: snapshot y después Escudos).
 - **Ajustes** (Ctrl+, o el engranaje de la barra, `crates/jupiter-core/src/settings.rs`,
   fachada CEF en `src/settings.rs`): página interna con Memory
   Saver (activar, tiempo de inactividad, umbral de RAM libre y **sitios que nunca se duermen**
@@ -570,6 +573,11 @@ jupiter-rs/
   `cef` + `jupiter-core`; `FaviconData`, límites, `candidates`, `decode_icon`, `premultiply`,
   `fetch`, caché y los 4 tests intactos (solo comentario de cabecera actualizado); **88 tests**
   (18 bin + 70 core), build release sin warnings.
+  PR #46 (rama `feat/engine-load-hooks-gabriel-windows`, código `8d76fd8`, 2026-12-21):
+  `EngineBackend` suma `inject_shields(tab_id)` y `restore_snapshot(tab_id)`; `CefBackend` suelta
+  el Mutex de `state()` antes de tocar CEF y `TabLoadHandler` (solo `tab_id`, sin `Arc<Shields>`)
+  delega en el backend filtrando el frame principal; `FakeBackend` cubre `InjectShields`/
+  `RestoreSnapshot`; **88 tests** (18 bin + 70 core), build release sin warnings.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

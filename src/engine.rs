@@ -59,6 +59,14 @@ pub trait EngineBackend {
 
     /// Cierra DevTools si está abierto; si no, los abre (o enfoca).
     fn toggle_dev_tools(&self, tab_id: u32) -> bool;
+
+    /// Inyecta el script de cosméticos/scriptlets/cookies de Escudos en la página actual
+    /// de la pestaña si procede. Devuelve `true` si ejecutó JS.
+    fn inject_shields(&self, tab_id: u32) -> bool;
+
+    /// Consume el snapshot pendiente de Memory Saver de la pestaña y ejecuta el script de
+    /// restauración. Devuelve `false` si no había snapshot pendiente.
+    fn restore_snapshot(&self, tab_id: u32) -> bool;
 }
 
 /// Nivel de zoom resultante tras un paso relativo (`Some(delta)`) o un reinicio (`None`).
@@ -237,6 +245,37 @@ impl EngineBackend for CefBackend {
         } else {
             Self::open_dev_tools(&browser, None)
         }
+    }
+
+    fn inject_shields(&self, tab_id: u32) -> bool {
+        let Some(browser) = Self::browser_for(tab_id) else {
+            return false;
+        };
+        let Some(frame) = browser.main_frame() else {
+            return false;
+        };
+        let url = CefString::from(&frame.url()).to_string();
+        let shields = {
+            let Ok(st) = state().lock() else {
+                return false;
+            };
+            st.shields.clone()
+        };
+        let Some(js) = shields.page_injection(&url) else {
+            return false;
+        };
+        let code = CefString::from(js.as_str());
+        let src = CefString::from("jupiter://shields/page.js");
+        frame.execute_java_script(Some(&code), Some(&src), 0);
+        true
+    }
+
+    fn restore_snapshot(&self, tab_id: u32) -> bool {
+        let Some(snapshot) = crate::browser::take_restore_snapshot(tab_id) else {
+            return false;
+        };
+        let js = crate::page_state::restore_script(&snapshot);
+        self.execute_script(tab_id, &js, "jupiter://memory/restore.js")
     }
 }
 
@@ -420,6 +459,8 @@ mod tests {
         ExecuteScript(u32, String, String),
         ShowDevTools(u32, Option<(i32, i32)>),
         ToggleDevTools(u32),
+        InjectShields(u32),
+        RestoreSnapshot(u32),
     }
 
     /// Backend falso que registra las operaciones sin depender de CEF ni del estado global.
@@ -487,6 +528,14 @@ mod tests {
         fn toggle_dev_tools(&self, tab_id: u32) -> bool {
             self.record(Call::ToggleDevTools(tab_id))
         }
+
+        fn inject_shields(&self, tab_id: u32) -> bool {
+            self.record(Call::InjectShields(tab_id))
+        }
+
+        fn restore_snapshot(&self, tab_id: u32) -> bool {
+            self.record(Call::RestoreSnapshot(tab_id))
+        }
     }
 
     #[test]
@@ -508,6 +557,8 @@ mod tests {
         assert!(engine.show_dev_tools(7, Some((12, 34))));
         assert!(engine.show_dev_tools(7, None));
         assert!(engine.toggle_dev_tools(7));
+        assert!(engine.inject_shields(7));
+        assert!(engine.restore_snapshot(7));
 
         assert_eq!(
             fake.calls.borrow().as_slice(),
@@ -526,6 +577,8 @@ mod tests {
                 Call::ShowDevTools(7, Some((12, 34))),
                 Call::ShowDevTools(7, None),
                 Call::ToggleDevTools(7),
+                Call::InjectShields(7),
+                Call::RestoreSnapshot(7),
             ]
         );
     }
