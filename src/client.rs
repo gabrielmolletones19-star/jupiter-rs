@@ -637,7 +637,7 @@ wrap_request_handler! {
                 return 1;
             }
             let internal = if crate::newtab::handle_action(&url) {
-                Some(crate::newtab::page_url())
+                Some(crate::state::new_tab_url())
             } else if crate::settings::handle_action(&url) {
                 Some(crate::settings::page_url())
             } else {

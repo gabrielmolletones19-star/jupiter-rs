@@ -5,9 +5,11 @@
 /// URL `data:` autocontenida para una página interna (sin red ni servidor local).
 /// El tema (fondo y acento) ya va inyectado en el CSS de la propia página.
 pub fn data_url(html: &str) -> String {
-    let mut out = String::with_capacity(html.len() * 2 + 32);
+    const HEX: &[u8; 16] = b"0123456789ABCDEF";
+    // Peor caso: 3 bytes por cada byte de entrada; así no hay realocaciones.
+    let mut out = String::with_capacity(html.len() * 3 + 32);
     out.push_str("data:text/html;charset=utf-8,");
-    for b in html.bytes() {
+    for &b in html.as_bytes() {
         match b {
             b'A'..=b'Z'
             | b'a'..=b'z'
@@ -21,7 +23,11 @@ pub fn data_url(html: &str) -> String {
             | b'\''
             | b'('
             | b')' => out.push(b as char),
-            _ => out.push_str(&format!("%{b:02X}")),
+            _ => {
+                out.push('%');
+                out.push(HEX[(b >> 4) as usize] as char);
+                out.push(HEX[(b & 0x0F) as usize] as char);
+            }
         }
     }
     out

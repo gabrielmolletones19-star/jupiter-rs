@@ -19,17 +19,13 @@ pub fn render_page(cfg: &Config) -> String {
     jupiter_core::newtab::render_page(cfg, PAGE_BRAND_TAG)
 }
 
-/// URL `data:` de la página de inicio con la configuración actual.
-pub fn page_url() -> String {
-    let cfg = crate::state::state()
-        .lock()
-        .map(|st| st.config.clone())
-        .unwrap_or_default();
-    jupiter_core::newtab::page_url(&cfg, PAGE_BRAND_TAG)
+/// URL `data:` de la página de inicio con la marca CEF para una configuración dada.
+pub fn page_url_for(cfg: &Config) -> String {
+    jupiter_core::newtab::page_url(cfg, PAGE_BRAND_TAG)
 }
 
 /// Procesa `https://jupiter.invalid/newtab?...`. Devuelve `true` si era una acción nuestra.
-/// El llamador recarga la pestaña con `page_url()` para pintar el fondo nuevo.
+/// El llamador recarga la pestaña con `state::new_tab_url()` para pintar el fondo nuevo.
 pub fn handle_action(url: &str) -> bool {
     let Some(query) = url.strip_prefix(ACTION_PREFIX) else {
         return false;
