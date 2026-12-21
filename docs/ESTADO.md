@@ -164,7 +164,7 @@
   cambio de rendimiento. Mergeado en PR #42. Pendientes reales: reutilizar `shields_page` y
   el resto del núcleo en Servo S2b, `EngineBackend` (ciclo de vida/inyección/permisos/
   ventana) y producto; quedaban en el binario `favicon` (movido en PR #44) y utilidades CEF.
-- **Inyección de Escudos y restauración de snapshot en `EngineBackend` (2026-12-21, PR #46, rama
+- **Inyección de Escudos y restauración de snapshot en `EngineBackend` (2026-12-21, PR #46 mergeado, rama
   `feat/engine-load-hooks-gabriel-windows`, código `8d76fd8`)**: el trait neutral suma
   `inject_shields(tab_id) -> bool` y `restore_snapshot(tab_id) -> bool`; `CefBackend::inject_shields`
   lee la URL del frame principal, clona `shields` de `state()` soltando el Mutex antes de tocar
@@ -347,7 +347,7 @@
     en `jupiter-core`, 88 tests = 22 bin + 66 core).
   - `feat/core-favicon-gabriel-windows`: 🔄 PR #44 mergeado (`9901b1c`, `549ddee`, 2026-12-21; Favicons
     en `jupiter-core`, 88 tests = 18 bin + 70 core).
-  - `feat/engine-load-hooks-gabriel-windows`: 🔄 PR #46 abierto (`8d76fd8`, 2026-12-21;
+  - `feat/engine-load-hooks-gabriel-windows`: 🔄 PR #46 mergeado (`2cb67c2`, `8d76fd8`, 2026-12-21;
     `inject_shields`/`restore_snapshot` en `EngineBackend` y `TabLoadHandler` migrado, 88 tests =
     18 bin + 70 core; sin merge).
   - `feat/core-compartido-gabriel-linux`: ✅ PR #17 (`9da5f15`).
@@ -429,7 +429,7 @@
 > 2026-12-21 y la PoC WebView2 está medida en `experiments/webview2-windows` (`c8e0f45`, sin
 > merge, no promovida); el núcleo compartido incluye tema, historial, marcadores, Escudos,
 > juegos, paleta, Memoria, Descargas, Nueva pestaña, Ajustes, Autocompletado, página de
-> Escudos y Favicons (PR #22/#24/#26/#28/#32/#34/#36/#38/#40/#42/#44 mergeados; **88 tests = 18 bin + 70 core** en `master`, `9901b1c`). Sigue con la capa de motor
+> Escudos, Favicons, inyección/snapshot en `EngineBackend` y DevTools (PR #22/#24/#26/#28/#30/#32/#34/#36/#38/#40/#42/#44/#46 mergeados; **88 tests = 18 bin + 70 core** en `master`, `2cb67c2`). Sigue con la capa de motor
 > agnóstica, `EngineBackend` (ciclo de vida/inyección/permisos/
 > ventana), el hito S2b de `experiments/servo-shell` o producto pendiente, y actualiza
 > `docs/PLAN-EJECUCION.md` al cerrar cada bloque.

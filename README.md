@@ -573,7 +573,7 @@ jupiter-rs/
   `cef` + `jupiter-core`; `FaviconData`, límites, `candidates`, `decode_icon`, `premultiply`,
   `fetch`, caché y los 4 tests intactos (solo comentario de cabecera actualizado); **88 tests**
   (18 bin + 70 core), build release sin warnings.
-  PR #46 (rama `feat/engine-load-hooks-gabriel-windows`, código `8d76fd8`, 2026-12-21):
+  PR #46 (mergeado, `2cb67c2`, `8d76fd8`, rama `feat/engine-load-hooks-gabriel-windows`, 2026-12-21):
   `EngineBackend` suma `inject_shields(tab_id)` y `restore_snapshot(tab_id)`; `CefBackend` suelta
   el Mutex de `state()` antes de tocar CEF y `TabLoadHandler` (solo `tab_id`, sin `Arc<Shields>`)
   delega en el backend filtrando el frame principal; `FakeBackend` cubre `InjectShields`/
