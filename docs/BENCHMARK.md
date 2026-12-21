@@ -973,3 +973,20 @@ ampliado. Refactor sin cambio de comportamiento: no hay medición nueva de RAM/C
 Validación Windows/MSVC: `scripts\build.cmd test --release --locked` **88 tests OK** (18 bin +
 70 `jupiter-core`; sin cambio de conteo), `build --release --locked` sin warnings y
 `git diff --check` limpio; sin smoke en vivo.
+
+## Barra nativa más ostentosa (Windows/Victus, 2026-12-21, sin cambio de rendimiento)
+
+PR #52 (`feat/chrome-ostentoso-gabriel-windows`, commit de código `9bfae4c`): rediseño visual de
+`src/native_ui.rs`, `src/icons.rs`, `src/win_chrome.rs`, `src/state.rs` y `src/browser.rs` para
+acercar la barra CEF Views al cuidado del Jupiter Electron. Incluye orbe de Jupiter 26×26 con
+gradiente radial (`orb_pixels`), pestaña activa tipo pill tintada dinámicamente con el acento
+(contenido de la pestaña reconstruido al cambiar activo/acento), barra de pestañas de 44 px,
+toolbar de 56 px con botones en chips oscuros, campo de direcciones más ancho, chips de
+Escudos/Memory/Descargas en azul profundo, sugerencias con selección tintada y caption/borde DWM
+alineados. Añadidos 2 tests puros (`orb_has_gradient_center_and_transparent_corners` y
+`mix_color_blends_accent_and_keeps_alpha`). Validación Windows/Victus: `scripts\build.cmd test
+--release --locked` **90 tests OK** (10 bin + 80 `jupiter-core`), `build --release --locked` sin
+warnings, `git diff --check` limpio; smoke visual en ventana real 1280×860 @125 % (5 procesos
+`jupiter-rs`, perfil temporal aislado) y captura `docs/capturas/despues-barra-ostentosa-windows.png`.
+Sin cambio de arquitectura ni de procesos persistentes; no se midió una regresión de CPU/RAM
+específica por ser un cambio de estilo de widgets.
