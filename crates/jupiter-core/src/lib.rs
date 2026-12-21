@@ -9,3 +9,4 @@ pub mod history;
 pub mod html;
 pub mod page_state;
 pub mod page_theme;
+pub mod shields;
