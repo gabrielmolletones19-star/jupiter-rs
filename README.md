@@ -67,11 +67,15 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   con estado, URL, ruta y progreso. Acepta el permiso CEF `MULTIPLE_DOWNLOADS` para descargas
   repetidas (ver fallos CEF #18 y #19).
 - **Páginas internas y tema común** (`src/history.rs`, `src/bookmarks.rs`, `src/settings.rs`,
-  `src/shields_page.rs`, `src/palette.rs`, `src/games.rs`, `src/downloads.rs`, estilo común en `src/page_theme.rs`): HTML
+  `src/shields_page.rs`, `src/palette.rs`, `src/games.rs`, `src/downloads.rs`): HTML
   autocontenido con el rediseño oscuro tipo OpenCode/ytm-rs, tarjetas redondeadas, pills,
-  badges, búsqueda instantánea y estados vacíos cuidados. `page_theme.rs` inyecta los tokens de
-  **acento y fondo** configurados en todas las páginas internas; el acento también colorea los
-  detalles de la barra nativa (pestaña activa, estrella de marcador y Escudos). Historial
+  badges, búsqueda instantánea y estados vacíos cuidados. El tema, el historial, los marcadores
+  y el generador `data:` viven en `crates/jupiter-core/src/{page_theme,history,bookmarks,html}.rs`
+  (sin CEF/UI; `page_start`/`brand(tag)` parametrizables y render con `Config` + etiqueta de
+  motor); `src/{page_theme,history,bookmarks}.rs` son fachadas CEF que inyectan la configuración
+  activa y la marca `Rust · CEF`. El tema inyecta los tokens de **acento y fondo** configurados
+  en todas las páginas internas; el acento también colorea los detalles de la barra nativa
+  (pestaña activa, estrella de marcador y Escudos). Historial
   (`Ctrl+H`) y marcadores (`Ctrl+Mayús+O`) con búsqueda instantánea.
   El historial persiste en `history.txt` (últimas 500 visitas) y los marcadores en `bookmarks.txt`.
   La estrella de la barra (o Ctrl+D) añade/quita el marcador de la pestaña activa; los marcadores
@@ -362,22 +366,27 @@ jupiter-rs/
 │  ├─ client.rs            handlers/delegados CEF: pestaña, adblock, teclado, menú, ventana
 │  ├─ shortcuts.rs         atajos de teclado (mapeo puro + pruebas unitarias)
 │  ├─ autocomplete.rs      lógica de sugerencias de la barra (historial + marcadores)
-│  ├─ page_theme.rs        tokens, acentos y fondos de las páginas internas (look OpenCode/ytm-rs)
+│  ├─ page_theme.rs        fachada CEF del tema común (`crates/jupiter-core`: tokens, acentos, fondos, marca)
 │  ├─ newtab.rs            inicio con widgets (reloj, Pomodoro, sonidos, accesos, fondos)
 │  ├─ games.rs             juegos offline (2048 y Serpiente) en página interna
 │  ├─ downloads.rs         descargas nativas (carpeta Descargas, nombre único, página y botón ↓ N)
 │  ├─ palette.rs           paleta de comandos Ctrl+K (pestañas, acciones, marcadores, historial)
 │  ├─ win_chrome.rs        DWM en Windows: título oscuro, esquinas Win11, marco y Mica opcional
 │  ├─ memory.rs            RAM del sistema, huella PSS, indicador y orden LRU para Memory Saver
-│  ├─ page_state.rs        snapshot/restauración de formularios y scroll al dormir/despertar
 │  ├─ settings.rs          página de ajustes Ctrl+, y acciones sobre config.txt
-│  ├─ history.rs           historial en disco y página interna Ctrl+H
-│  ├─ bookmarks.rs         marcadores en disco y página interna Ctrl+Mayús+O
+│  ├─ history.rs           fachada CEF del historial (`crates/jupiter-core`: disco y página Ctrl+H)
+│  ├─ bookmarks.rs         fachada CEF de marcadores (`crates/jupiter-core`: disco y página Ctrl+Mayús+O)
 │  ├─ shields.rs           motor adblock-rust, allowlist, stats, cosméticos, scriptlets y cookies
 │  ├─ shields_page.rs      página interna de Escudos (sitio actual, stats, filtros, allowlist)
 │  ├─ youtube.rs           script de bloqueo de anuncios de YouTube
-│  ├─ config.rs            config.txt, sesión, historial, marcadores y paging.bin gzip
-│  └─ state.rs             AppState, handles de la UI nativa, normalización de URLs
+│  └─ state.rs             AppState, handles de la UI nativa, normalización de URLs y `data:`
+├─ crates/jupiter-core/src/
+│  ├─ config.rs           config.txt, sesión y paging.bin gzip (sin CEF)
+│  ├─ page_state.rs       snapshot/restauración de formularios y scroll al dormir/despertar
+│  ├─ page_theme.rs       tokens, acentos, fondos, `page_start` y `brand(tag)` parametrizables
+│  ├─ history.rs          historial en disco y página interna Ctrl+H
+│  ├─ bookmarks.rs        marcadores en disco y página interna Ctrl+Mayús+O
+│  └─ html.rs             generador de URLs `data:` autocontenidas
 ```
 
 ## Fallos de CEF/cef-rs ya resueltos (para que no vuelvan a morder)
@@ -481,13 +490,15 @@ jupiter-rs/
   1 proceso; multiproceso 261,02 MiB/4 procs), build limpio normal 25:13 / `MOZJS_FROM_SOURCE=1`
   clang-19 46:42, y **S2a**: `jupiter-core` compartido + `jupiter://newtab`/`settings`
   (config persistida) + sesión/`--restore-session` (27/27 checks, newtab 241,02 MiB PSS).
-  Siguiente hito: **S2b** (`page_theme`/historial/marcadores/Escudos/`page_state`/chrome);
-  hitos S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
+  Siguiente hito: **S2b** (tema, historial y marcadores ya están en `jupiter-core` desde el
+  PR #22; faltan Escudos/`page_state`/chrome/popups); hitos S0–S4 y puertas en
+  [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
 - **Completar funciones de usuario**: clima opcional con permiso en el inicio, perfil persistente,
   actualizador e instaladores y Doom offline. Ya integrados: inicio con widgets (reloj, Pomodoro,
   sonidos, accesos, fondos), acentos/fondos/Mica, DevTools/inspección, juegos offline
   2048/Serpiente, descargas nativas y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  77 tests del workspace y quedó validado en vivo el carril 0 de #8–#18 (inicio con
+  82 tests del workspace (53 bin + 29 `jupiter-core`, PR #22: tema/historial/marcadores/html
+  compartidos) y quedó validado en vivo el carril 0 de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21).
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
