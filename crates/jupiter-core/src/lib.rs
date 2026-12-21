@@ -9,5 +9,6 @@ pub mod games;
 pub mod history;
 pub mod html;
 pub mod page_state;
+pub mod palette;
 pub mod page_theme;
 pub mod shields;
