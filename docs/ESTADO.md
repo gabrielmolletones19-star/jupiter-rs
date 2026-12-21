@@ -5,11 +5,12 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
-- `master` = PR #16 (eventos neutrales de `EngineBackend`, `54a274a`) sobre el PR #15 (primer
-  slice de `EngineBackend`, `b0a6801`), el PR #14 (plan de ejecución, `f09f6aa`), el PR #13
-  (**Descargas nativas**) y el PR #12 (**Memory Saver v3**); incluye los PRs #8–#16 (base
-  anterior: PR #7 `Ctrl+K`). **77 pruebas unitarias OK** y release Linux sin warnings. **No
-  se ha compilado/probado todavía en Windows/MSVC** (Mica, audio real, atajos DevTools,
+- `master` = PR #17 (**crate compartido `jupiter-core`**, `9da5f15`) sobre el PR #16 (eventos
+  neutrales de `EngineBackend`, `54a274a`), el PR #15 (primer slice de `EngineBackend`,
+  `b0a6801`), el PR #14 (plan de ejecución, `f09f6aa`), el PR #13 (**Descargas nativas**) y
+  el PR #12 (**Memory Saver v3**); incluye los PRs #8–#17 (base anterior: PR #7 `Ctrl+K`).
+  **77 pruebas unitarias OK** (66 bin + 11 `jupiter-core`) y release Linux sin warnings.
+  **No se ha compilado/probado todavía en Windows/MSVC** (Mica, audio real, atajos DevTools,
   descargas, estimación de RAM y `EngineBackend` en Windows quedan pendientes de Victus).
 - **Plan vigente**: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md) (mapa completo de avances,
   pendientes, ramas/worktrees, protocolo de medición y recuperación de contexto) y
@@ -72,30 +73,49 @@
   snapshot/media-aware/sesión. Quedan ciclo de vida de pestaña, inyección/DevTools/descargas
   y backends WebView2/Servo.
 
+- **#17 — Crate compartido `jupiter-core`** (`crates/jupiter-core/src/{lib,config,page_state}.rs`,
+  `Cargo.toml`, `Cargo.lock`, `src/main.rs`): workspace con `jupiter-core` (`std`+`flate2`,
+  sin CEF/UI), `config` y `page_state` movidos íntegros y re-exportados; `jupiter-rs` depende
+  por path. **77 tests OK** (66 bin + 11 core), `--locked` OK, release sin warnings nuevos;
+  `cargo run` sigue eligiendo el binario raíz. Habilita S2 de Servo y la capa WebView2.
+
 ## Ramas y laboratorio
 - Detalle vivo en [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md):
+  - `feat/core-compartido-gabriel-linux`: ✅ PR #17 (`9da5f15`).
   - `feat/engine-backend-gabriel-linux`: ✅ PR #15 (`b0a6801`; 75 tests).
   - `feat/engine-events-gabriel-linux`: ✅ PR #16 (`54a274a`; 77 tests).
-  - `experiments/servo-shell` (`f22f6f4` en origin, **sin merge**): **S0 completado**
-    (`34d5fd0`, 2026-12-19) con salvedades; shell mínimo winit+Servo 0.9.0 en `s0/`,
-    página local/HTTP, teclado/ratón/rueda y medición Xvfb: 1 proceso / ~236 MiB PSS /
-    ~216 MiB privada / 3,2–4,7 % CPU de 1 núcleo, arranque ~0,19 s, binario ~152,5 MiB;
-    build con `mozjs_sys` precompilado y workarounds locales (falta build limpio único y
-    `MOZJS_FROM_SOURCE=1`). Siguiente hito: **S1 — Navegación**.
+  - `experiments/servo-shell` (`7b82022` en origin, **sin merge**): **S0 y S1 completados** +
+    **build limpio validado**. S0 (`34d5fd0`): shell mínimo winit+Servo 0.9.0 y medición
+    Xvfb (1 proc / ~236 MiB PSS / 3,2–4,7 % CPU / ~0,19 s; binario ~152,5 MiB). S1
+    (`c7d0f06`, `s1/`): 1–3 `WebView` por pestaña compartiendo rendering context,
+    `show/hide`, `load/reload/go_back/go_forward`, barra de dirección Ctrl+L (overlay
+    `data:`), atajos Ctrl+T/W/Tab/R/Q/Alt+←/→ y `--multiprocess`; smoke Xvfb 6/6 escenarios,
+    31/31 checks, 0 huérfanos. Medido: 1 p 236,78 MiB PSS / 47 hilos; 3 p 243,63 MiB
+    (+6,85) / 49 hilos en 1 proceso; mp 3 p = 4 procs / 261,02 MiB. Siguiente hito:
+    **S2 — Núcleo compartido**.
   - `experiments/webview2-windows`: ⬜ planificada (solo Windows, requiere Victus y más
     ciclo de vida en `EngineBackend`).
+  - `experiments/cef-flags-gabriel-linux` (`9cc7431` en origin, sin merge): benchmark de
+    flags CEF A/B/C vs baseline; ninguno se promociona (`src/app.rs` intacto).
 - **Servo** sigue activo (v0.9.0 dic-2026); Verso archivado; SpiderMonkey C++; política
   upstream “No AI” (usar como dependencia, no enviar parches de IA).
 - `experiments/egui-shell` (antigua): spike OSR descartado por RAM/CPU en 4K.
-- Ramas `feat/...` de #8–#16 ya mergeadas; se pueden borrar en remoto cuando se quiera.
-- **Toolchain Servo**: instalados vía apt `clang` 18, `libclang-dev`, `llvm-dev` y cabeceras
-  `-dev` (fontconfig/freetype/X11/XCB/GL/EGL/XKB/Wayland/SQLite/zlib); pendiente probar
-  build limpio S0 y `MOZJS_FROM_SOURCE=1`.
-- **En curso**: subagente Servo S1 — Navegación en `/tmp/opencode/wt-servo`.
+- Ramas `feat/...` de #8–#17 ya mergeadas; se pueden borrar en remoto cuando se quiera.
+- **Toolchain y build limpio Servo**: instalados `clang` 18 + `clang-19`, `libclang-dev`,
+  `libclang-19-dev`, `llvm-19-dev` y cabeceras `-dev`. Validado en `clean-build/`
+  (`ff4152f`, `7b82022`): normal clang 18 **25:13** pared, binario 152,37 MiB, smoke local
+  OK; `MOZJS_FROM_SOURCE=1` clang-19 **46:42** pared, binario 151,41 MiB, SpiderMonkey real
+  (`libjs_static.a`), smoke 3/3 OK; workarounds de fontconfig/libz-sys retirados (solo
+  `PKG_CONFIG=/usr/bin/pkg-config`). Worktree `wt-servo-clean` eliminado.
 
 ## Siguiente bloque propuesto
-1. **Revisar Servo S1** cuando termine el subagente y actualizar la bitácora; después S2–S4
-   y, con `clang` ya instalado, probar build limpio de S0/`MOZJS_FROM_SOURCE=1`.
+1. **Servo S2** en `experiments/servo-shell` (núcleo compartido con `EngineBackend`/backend
+   Servo usando ya `jupiter-core`, `ProtocolHandler` `jupiter:`, sesión/historial/marcadores/
+   Escudos, chrome mínimo y animación) sin tocar `master`; usar el build limpio normal
+   (`clean-build/scripts/build-clean.sh`, ~25 min) y reservar `MOZJS_FROM_SOURCE=1` (~47 min,
+   clang-19) para CI/validación.
+   1b. **Núcleo compartido**: siguiente extracción recomendada `page_theme` (parametrizar marca
+   CEF/estado), luego `history`/`bookmarks`/`shields`.
 2. **Validar en Windows/Victus** (`gabriel-windows`): `scripts\build.cmd test --release` sobre
    `master`, Mica en Win11, audio real, teclado DevTools/inspección, indicador de RAM de MSv3,
    descargas (`%USERPROFILE%\Downloads`, nombre único y permisos de descargas múltiples) y

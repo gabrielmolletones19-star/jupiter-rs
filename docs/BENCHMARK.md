@@ -102,42 +102,28 @@ estáticas simples, chrome propio mínimo y CEF no se re-midió en esta sesión.
 release S1: 159 929 872 bytes (152,52 MiB), no stripped; build con workarounds de S0
 (ver incidencia de `CARGO_TARGET_DIR` canónico en `s1/REPORT.md`).
 
-## Servo 0.9.0 — build limpio C++ y SpiderMonkey (Linux, 2026-12-20, experimental)
+## Servo — build limpio y SpiderMonkey desde fuente (Linux, 2026-12-20, experimental)
 
-Rama `experiments/servo-clean-build-gabriel-linux`. Con el toolchain C++ del sistema ya
-instalado por `apt` (`clang`/`clang++` 18.1.3, `libclang-dev`, `llvm-dev`, `cmake`, `ninja`
-y cabeceras `-dev` de fontconfig/freetype/X11/XCB/GL/EGL/XKB/Wayland/SQLite/zlib) se
-recompiló S0 desde un `target/` vacío con `env -i`, `CC=clang`, `CXX=clang++`,
-`CARGO_BUILD_JOBS=2` y `cargo build --release --locked`, **sin** shim de fontconfig ni
-`CPATH` de libz-sys. Después se instalaron `clang-19`/`clang++-19` 19.1.1 y
-`libclang-19-dev` para compilar SpiderMonkey desde fuente. Único ajuste de entorno:
-`PKG_CONFIG=/usr/bin/pkg-config` (el wrapper de
-`pkg-config` de mamba no ve `/usr/lib/x86_64-linux-gnu/pkgconfig`). Detalle, comandos,
-logs y sonda aislada en
+Rama `experiments/servo-shell` (`clean-build/`, commits `ff4152f` y `7b82022`, sin merge).
+Con `clang` 18/libclang-dev/-dev instalados se validó el build limpio real de S0 en target
+vacío, bajo `env -i`, sin shim de fontconfig ni `CPATH` de libz-sys; único ajuste
+`PKG_CONFIG=/usr/bin/pkg-config`. Detalle y comandos en
 [`experiments/servo-shell/clean-build/REPORT.md`](../experiments/servo-shell/clean-build/REPORT.md).
 
-| Medición real | Resultado |
-|---|---:|
-| Build limpio S0 precompilado (target vacío, 2 jobs, clang 18.1.3) | **25:13.36** pared (user 2876,51 s, 198 % CPU, RSS máx 3 858 624 kB) |
-| `target/` tras el build precompilado | 3 144 355 836 bytes (2,93 GiB) |
-| Binario precompilado `servo-s0-shell` | **159 773 272 bytes (152,37 MiB)** sha256 `bd649d5e…077757` |
-| Smoke `local` del binario precompilado | OK, salida 0, 0 huérfanos, `input=hola`/`clicks=1`/`scroll=760`, 1 proceso/47 hilos |
-| `MOZJS_FROM_SOURCE=1` con clang 18.1.3 (intento previo) | **bloqueado en 4,18 s**: SpiderMonkey 153 exige clang ≥ 19.0 (`found version 18.1.3`) |
-| **Build limpio S0 `MOZJS_FROM_SOURCE=1` con clang/clang++ 19.1.1 y libclang 19** (`target-mozjs-src/` vacío, 2 jobs) | **46:42.07** pared (user 5359,76 s, 199 % CPU, RSS máx 3 845 328 kB) |
-| `target-mozjs-src/` tras compilar desde fuente | 4 554 918 035 bytes (**4,24 GiB**) |
-| **Binario con SpiderMonkey desde fuente** | **158 760 032 bytes (151,41 MiB)** sha256 `72ca92e6…4623b86` |
-| Smoke `all` del binario fuente (local/http/self-test) | **3/3 OK**, salida 0, 0 huérfanos; `local` 238,13 MiB PSS / 219,10 privada / 48 hilos, `http` 239,71 / 219,43 / 47 hilos (1 proceso, Xvfb ruidoso) |
+| Build limpio S0 | Tiempo pared | Target | Binario | Smoke |
+|---|---:|---:|---:|---|
+| Normal (`mozjs_sys` precompilado), clang 18.1.3 | **25:13,36** | 2,93 GiB | 159 773 272 B (152,37 MiB) | local OK (1 proc/47 hilos, 230,65 MiB PSS, 218,27 privada) |
+| `MOZJS_FROM_SOURCE=1`, clang 19.1.1 | **46:42,07** | 4,24 GiB | 158 760 032 B (151,41 MiB) | 3/3 OK (local 238,13 MiB PSS/219,10 privada/48 hilos; http 239,71/219,43/47 hilos; selftest OK) |
 
-`MOZJS_FROM_SOURCE=1` con clang 18 falla en `mozjs_sys/build.rs:289` tras el configure de
-SpiderMonkey: `ERROR: Only clang/llvm 19.0 or newer is supported (found version 18.1.3).`
-Con `clang-19`/`clang++-19` 19.1.1, `LIBCLANG_PATH=/usr/lib/llvm-19/lib`,
-`PKG_CONFIG=/usr/bin/pkg-config` y `CLEAN_JOBS=2`, el build limpio desde cero completa en
-46:42.07 y compila SpiderMonkey 153 de verdad (`libjs_static.a` ~488 MiB; sin tarball
-precompilado). El smoke `all` en Xvfb aislado pasa `local` (`input=hola`, `clicks=1`,
-`scroll=760`), `http` (`127.0.0.1`) y `self-test` (`scrollY=600`, `input=motor`) con código 0
-y 0 huérfanos. Clang 18.1.3 basta para el build normal con `mozjs_sys` precompilado;
-`clang` ≥ 19 es requisito solo si se compila SpiderMonkey desde fuente. Detalle y comando
-en [`experiments/servo-shell/clean-build/REPORT.md`](../experiments/servo-shell/clean-build/REPORT.md).
+- Clang 18 falla con `MOZJS_FROM_SOURCE=1`: SpiderMonkey 153 exige clang/llvm ≥19
+  (`ERROR: Only clang/llvm 19.0 or newer is supported (found version 18.1.3)`); con
+  `clang-19`/`clang++-19`/`libclang-19-dev`/`llvm-19-dev` compila SpiderMonkey real
+  (`libjs_static.a` ~488 MiB) sin errores y sin tarball precompilado. Smoke 3/3 (local/http/
+  selftest) en Xvfb aislado, código 0, 0 huérfanos.
+- Recomendación: build normal (~25 min) para iterar en S2; `MOZJS_FROM_SOURCE=1` (~47 min)
+  solo para CI/validación de toolchain. Los workarounds históricos de fontconfig/libz-sys ya
+  no son necesarios; `clean-build/scripts/build-clean.sh` acepta `CLEAN_CC`, `CLEAN_CXX`,
+  `CLEAN_LIBCLANG_PATH`, `CLEAN_PKG_CONFIG` y `CLEAN_MOZJS_FROM_SOURCE`.
 
 ## ¿Decodifica por hardware?
 
@@ -479,3 +465,43 @@ Medición en dos estados de la misma sesión (1 pestaña, ventana de 10 s en rep
 - Captura: `docs/capturas/despues-descargas.png` (barra con `↓ 3` y página `Descargas`).
 - **Pendiente Windows/MSVC**: compilar y validar `%USERPROFILE%\Downloads`, nombres inválidos
   reservados, permisos de descargas múltiples y el indicador al redimensionar la ventana.
+
+## Flags CEF experimentales — carril 4 (Linux/Xvfb, 2026-12-19, rama experimental)
+
+Rama `experiments/cef-flags-gabriel-linux` (base `master` `4bdd448`, **sin merge ni
+promoción**). Benchmark reproducible en
+[`experiments/cef-flags/`](../experiments/cef-flags/REPORT.md) (fixture HTTP local con 3
+orígenes `127.0.0.1` / `localhost` / `127.0.0.2` y 6 iframes cross-site, 3 pestañas abiertas
+con `xdotool` Ctrl+L/Ctrl+T, Xvfb aislado 1440×940 para ventana 1280×860, `HOME`/`XDG_*`
+temporales, `JUPITER_CDP_PORT` opt-in al lanzar, `target/release/jupiter-rs`, CEF 158.1.1,
+build release; 3 repeticiones por candidato, 10 s de reposo tras cargar y ventana de 10 s;
+PSS/RSS/privada de `/proc/<pid>/smaps_rollup` y CPU en % de 1 núcleo por ticks de
+`/proc/<pid>/stat`; tipos de proceso vía CDP `SystemInfo.getProcessInfo` para no confundir
+renderers forkeados con zygotes). Cada repetición verifica 93 checks de DOM/JS/fetch/
+iframes/requests (33 peticiones locales) y la estabilidad de `timeOrigin`; la regresión
+mínima cubre F5, Ctrl+F, Ctrl+,/Ctrl+W y descarga simple (6/6 OK en todos). Detalle,
+sintaxis exacta y reproducción en
+[`experiments/cef-flags/REPORT.md`](../experiments/cef-flags/REPORT.md) y JSON en
+`experiments/cef-flags/results/`.
+
+| Candidato (media ± σ, 3 reps) | Procesos | Renderers | Hilos | PSS | RSS sumado | Privada | CPU (% 1 núcleo) | Ventana lista | Fixture listo* |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Baseline `master` | 12 ± 0 | 6 ± 0 | 155,67 ± 2,08 | 584,65 ± 2,43 MiB | 1500,01 ± 4,03 MiB | 385,28 ± 2,44 MiB | 0,50 ± 0,10 % | 0,88 ± 0,05 s | 6,95 ± 0,04 s |
+| A: `--disable-features=…,SitePerProcess` | **10 ± 0** | **4 ± 0** | **131,67 ± 0,58** | **564,95 ± 7,39 MiB** (−3,4 %) | 1277,07 ± 7,92 MiB | **366,49 ± 7,42 MiB** (−4,9 %) | 0,60 ± 0,10 % | 0,86 ± 0,02 s | 6,90 ± 0,05 s |
+| B: `--renderer-process-limit=2` | **10 ± 0** | **4 ± 0** | **131,33 ± 1,53** | 575,49 ± 3,17 MiB (−1,6 %) | 1289,68 ± 2,78 MiB | 377,08 ± 3,37 MiB (−2,1 %) | 0,56 ± 0,29 % | 0,87 ± 0,02 s | 6,84 ± 0,03 s |
+| C: A+B | **8 ± 0** | **2 ± 0** | **106,67 ± 2,08** | 571,70 ± 4,57 MiB (−2,2 %) | 1072,75 ± 4,36 MiB | 387,82 ± 4,75 MiB (+0,7 %) | 0,63 ± 0,06 % | 0,84 ± 0,01 s | 7,02 ± 0,06 s |
+
+\* Incluye la automatización `xdotool` de las 3 navegaciones; `cdp_ready` fue ~0,86–0,91 s
+en todos. El proceso GPU llvmpipe de Xvfb (~193–209 MiB PSS) domina ~35 % del total y no
+depende de estos flags; el RSS sumado sobreestima la memoria compartida. Los cuatro
+candidatos pasaron 3/3 repeticiones y la regresión 6/6 sin crashes ni huérfanos (solo avisos
+GPU `SharedImageManager::ProduceSkia` bajo llvmpipe).
+
+**Decisión**: no se promociona ningún flag a `master`; `src/app.rs` queda idéntico a master y
+los parches usados están en `experiments/cef-flags/patches/`. A es el mejor candidato
+individual (−19,7 MiB PSS, −18,8 MiB privada, −2 procesos/renderers, −24 hilos) pero la
+ganancia es modesta y desactiva `SitePerProcess` (menos aislamiento entre sitios/iframes);
+B aporta menos memoria que A; C reduce más procesos/hilos/RSS (−33 %/−31,5 %/−28,5 %) pero no
+mejora PSS frente a A, empeora la privada media y concentra 3 pestañas + 6 iframes en 2
+renderers. Si se busca un «modo ligero» opt-in habría que validar A en Windows y con webs
+pesadas antes de plantearlo; por ahora se queda como experimento documentado.

@@ -233,6 +233,12 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   `Ctrl+K → Descargas` y clic en el botón nativo abren la página. Sin procesos extra: nueva
   pestaña 7 procs / 465,8 MiB PSS / 319,0 privada / 3,4 % CPU → Descargas 7 procs / 466,2 MiB /
   306,1 privada / 0,9 % CPU. Captura `docs/capturas/despues-descargas.png`.
+- **Flags CEF experimentales** (Linux/Xvfb, rama `experiments/cef-flags-gabriel-linux`, sin
+  merge, 2026-12-19): 3 pestañas + 6 iframes cross-site, 3 reps/candidato. Baseline 12 procs /
+  6 renderers / 584,65 MiB PSS; `SitePerProcess` off 10/4/564,95 (−3,4 %, −4,9 % privada);
+  `--renderer-process-limit=2` 10/4/575,49; combo A+B 8/2/571,70 (privada +0,7 %). Regresión
+  6/6 OK; **ninguno se promociona** (ganancia modesta y reduce aislamiento). Detalle/parches
+  en `experiments/cef-flags/`.
 - Detalle de estas mediciones, capturas y matrices en [`docs/BENCHMARK.md`](docs/BENCHMARK.md).
 
 ### Cómo medir y comparar (para el equipo)
@@ -303,7 +309,8 @@ Para llevar el ejecutable a otra PC hay que copiar `jupiter-rs.exe` junto con el
 
 ```
 jupiter-rs/
-├─ Cargo.toml
+├─ Cargo.toml             workspace + binario jupiter-rs (depende de jupiter-core)
+├─ crates/jupiter-core/   núcleo Rust compartido sin CEF/UI (config, page_state; crecerá)
 ├─ resources/filters.txt   lista básica de respaldo para los escudos
 ├─ scripts/build.cmd       compilación en Windows (MSVC + CMake + Ninja + Rust)
 ├─ scripts/build.sh        compilación en Linux/macOS
@@ -410,9 +417,9 @@ jupiter-rs/
 - **Plan de ramas y laboratorio**: ver **[`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md)** y el mapa
   operativo completo (avances, pendientes, ramas/worktrees, protocolo de medición y recuperación
   de contexto) en **[`docs/PLAN-EJECUCION.md`](docs/PLAN-EJECUCION.md)**. Main:
-  validación Windows de #8–#16, completar `EngineBackend`, ajustes CEF medidos y WebView2
-  Windows; laboratorio paralelo: `experiments/servo-shell` (Servo, sin merge hasta pasar
-  benchmarks/matriz; **S0 completado con salvedades**, siguiente S1).
+  validación Windows de #8–#17, completar `EngineBackend`/núcleo compartido, ajustes CEF
+  medidos y WebView2 Windows; laboratorio paralelo: `experiments/servo-shell` (Servo, sin merge
+  hasta pasar benchmarks/matriz; **S0/S1 y build limpio validados**, siguiente S2).
 - **Memory Saver v3**: hecho e integrado (política `sleep_never`, `paging.bin` único, snapshot
   de formularios/scroll e indicador de RAM liberada); pendiente validar Windows/MSVC.
 - **Rediseño visual**: CEF Views pulido al look OpenCode/ytm-rs (barra nativa, páginas internas
@@ -421,14 +428,16 @@ jupiter-rs/
 - **Investigación CPU/GPU en vídeo 4K**: comparativa formal contra Firefox/Chromium/Electron en
   la misma máquina (Linux ya medido; Windows/Victus confirmó AV1 por hardware en `BENCHMARK.md`).
 - **Track experimental Servo** (`experiments/servo-shell`, rama sin merge; Verso quedó archivado):
-  **S0 completado con salvedades** (`34d5fd0`, sync `f22f6f4`): shell mínimo winit+Servo 0.9.0,
-  mediciones Xvfb (~236 MiB PSS, 1 proceso, arranque ~0,19 s, binario ~152,5 MiB) y scripts
-  reproducibles en `experiments/servo-shell/s0/` + [`docs/BENCHMARK.md`](docs/BENCHMARK.md).
-  Siguiente hito: S1 navegación; hitos S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
+  **S0, S1 y build limpio validados** (`7b82022`): shell mínimo y navegación multitab + barra
+  de dirección, mediciones Xvfb (S1: 1 pestaña 236,78 MiB PSS; 3 pestañas 243,63 MiB en 1
+  proceso; multiproceso 261,02 MiB/4 procs; sin medios/WebGL/GPU real, no comparable 1:1) y
+  build limpio sin workarounds (clang 18 normal 25:13; `MOZJS_FROM_SOURCE=1` con clang-19
+  46:42, SpiderMonkey real y smoke 3/3 OK). Siguiente hito: **S2 núcleo compartido**;
+  hitos S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
 - **Completar funciones de usuario**: clima opcional con permiso en el inicio, perfil persistente,
   actualizador e instaladores y Doom offline. Ya integrados: inicio con widgets (reloj, Pomodoro,
   sonidos, accesos, fondos), acentos/fondos/Mica, DevTools/inspección, juegos offline
-  2048/Serpiente, descargas nativas y Memory Saver v3; Mica, descargas y las ramas #8–#16 quedan
+  2048/Serpiente, descargas nativas y Memory Saver v3; Mica, descargas y las ramas #8–#17 quedan
   pendientes de validación en Windows/Victus.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).

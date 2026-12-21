@@ -1,3 +1,8 @@
+[workspace]
+members = [".", "crates/jupiter-core"]
+default-members = [".", "crates/jupiter-core"]
+resolver = "3"
+
 [package]
 name = "jupiter-rs"
 version = "0.1.0"
@@ -16,5 +21,5 @@ adblock = { version = "0.13", default-features = false, features = [
     "full-regex-handling",
 ] }
 ureq = { version = "3", default-features = false, features = ["rustls", "gzip"] }
-flate2 = "1"
 image = { version = "0.25", default-features = false, features = ["ico", "png", "jpeg", "gif", "webp"] }
+jupiter-core = { path = "crates/jupiter-core" }

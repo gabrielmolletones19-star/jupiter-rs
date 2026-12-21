@@ -30,7 +30,7 @@
 
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
-| `master` | estable | merge de #8–#16 + docs | CEF + UI Rust con widgets/temas/Mica, DevTools, juegos offline, descargas nativas, Memory Saver v3 y `EngineBackend` (operaciones + eventos neutrales); **77 tests**. Pendiente validación Windows/MSVC. |
+| `master` | estable | merge de #8–#17 + docs | CEF + UI Rust con widgets/temas/Mica, DevTools, juegos offline, descargas nativas, Memory Saver v3, `EngineBackend` (operaciones + eventos) y `jupiter-core` compartido; **77 tests**. Pendiente validación Windows/MSVC. |
 | `feat/fase8a-widgets-temas-gabriel-linux` | feature | PR #8 mergeado | Inicio con widgets, 5 acentos, 4 fondos y Mica experimental. |
 | `feat/devtools-gabriel-linux` | feature | PR #9 mergeado | F12 / Ctrl+Mayús+I/J, «Inspeccionar elemento», `DevToolsClient`, fix CEF Views #15, CDP opt-in (`JUPITER_CDP_PORT`). |
 | `feat/juegos-offline-gabriel-linux` | feature | PR #10 mergeado | 2048 y Serpiente offline en `games.rs`; acción Juegos en `Ctrl+K`. |
@@ -39,13 +39,15 @@
 | `feat/descargas-gabriel-linux` | feature | PR #13 mergeado | Descargas nativas en `~/Downloads` sin diálogo, nombre saneado/único, botón `↓ N`, página `Descargas` (`Ctrl+K`), fallos CEF #18–#19. |
 | `feat/engine-backend-gabriel-linux` | feature | PR #15 mergeado | Primer slice de `EngineBackend` + `CefBackend` (`src/engine.rs`), navegación/foco/zoom/búsqueda/snapshot migrados; 75 tests. |
 | `feat/engine-events-gabriel-linux` | feature | PR #16 mergeado | Eventos neutrales (`EngineEvent`/`EngineEventSink`/`CoreEventSink`), callbacks de `client.rs` migrados; 77 tests. |
-| `experiments/servo-shell` | experimento | S0 ✅ (sin merge) | `34d5fd0` S0 + sync master `f22f6f4`: shell mínimo Servo 0.9.0 en `s0/`, REPORT/scripts/mediciones Xvfb y sección en `docs/BENCHMARK.md`; siguiente **S1 — Navegación**. |
+| `feat/core-compartido-gabriel-linux` | feature | PR #17 mergeado | Crate `crates/jupiter-core` (workspace, `config`+`page_state` puros sin CEF); `jupiter-rs` depende por path; 77 tests (66+11). |
+| `experiments/servo-shell` | experimento | S0 ✅ S1 ✅ build limpio ✅ (sin merge) | `7b82022` en origin: shell mínimo + navegación multitab/barra dirección/atajos/mediciones + build limpio (`ff4152f`, `7b82022`: 25:13 normal, 46:42 `MOZJS_FROM_SOURCE=1` con clang-19); siguiente **S2 — Núcleo Rust compartido**. |
 | `experiments/webview2-windows` | experimento | planificada | PoC WebView2 solo Windows; requiere Victus y `EngineBackend`. |
+| `experiments/cef-flags-gabriel-linux` | experimento | medido, sin merge | `9cc7431`: benchmark flags CEF (SitePerProcess off / renderer limit=2 / combo) contra baseline; ninguno promocionado, `app.rs` intacto. |
 | `experiments/egui-shell` | experimento | archivada/descartada | Spike egui + CEF OSR: peor RAM/CPU en 4K; referencia histórica. |
 
 ### Orden de trabajo vigente
 
-1. **Hecho**: PRs #8–#16 mergeados en `master` (orden #8 → #9 → #10 → #11 → #12 → #13 → #14 → #15 → #16), con docs consolidadas y 77 tests OK en Linux.
+1. **Hecho**: PRs #8–#17 mergeados en `master` (orden #8 → #9 → #10 → #11 → #12 → #13 → #14 → #15 → #16 → #17), con docs consolidadas y 77 tests OK en Linux.
 2. **Siguiente inmediato**: validar en Windows/Victus (`scripts\build.cmd test --release` y
    pruebas manuales de Mica, audio real, DevTools/inspección, juegos, indicador MSv3, descargas
    en `%USERPROFILE%\Downloads` con nombres repetidos/peligrosos y `EngineBackend`).
@@ -53,10 +55,12 @@
    inyección/DevTools/descargas), benchmark reproducible, ajustes de procesos medidos y
    PoC **WebView2 en Windows** (`experiments/webview2-windows`): no sustituye a CEF sin
    medición y matriz de webs.
-4. **En paralelo**: **`experiments/servo-shell`** tiene S0 completado con salvedades
-   (`34d5fd0`, sync `f22f6f4`; shell mínimo + mediciones reales); siguiente **S1 — Navegación**,
-   S2–S4 con benchmark y matriz, sin merge a `master` hasta pasar puertas. Plan detallado,
-   mediciones y checklist de recuperación en [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md).
+4. **En paralelo**: **`experiments/servo-shell`** tiene S0, S1 y build limpio validados
+   (`7b82022`; shell mínimo, navegación multitab + mediciones reales de 1/3 pestañas, build
+   normal 25:13 y `MOZJS_FROM_SOURCE=1` con clang-19 46:42); siguiente **S2 — Núcleo Rust
+   compartido**, S3–S4 con benchmark y matriz, sin merge a `master` hasta pasar puertas.
+   Plan detallado, mediciones y checklist de recuperación en
+   [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md).
 
 ## 3. Línea main (CEF): reducir recursos ya
 
@@ -106,8 +110,9 @@
   Usar Servo como librería/dependencia no es contribuir a su repo; si algún día se manda un
   parche upstream, debe cumplir su política (humano/manual).
 - **Otras piezas activas** (no motor principal ahora): Blitz (Dioxus, render HTML/CSS en
-  Rust), Nova (motor JS experimental en Rust), Ladybird (navegador independiente activo,
-  C++/Rust, no embebible como CEF).
+  Rust), Nova (motor JS experimental en Rust), Lumen (motor/runtime JS en Rust, MIT, JIT
+  x86-64/ARM64, declara 100 % Test262; sin HTML/CSS/DOM: no es un navegador), Ladybird
+  (navegador independiente activo, C++/Rust, no embebible como CEF).
 
 ### 4.2 Arquitectura objetivo
 - **Núcleo agnóstico de motor** (prioridad antes de escribir mucho Servo):
@@ -116,21 +121,32 @@
   - Definir una interfaz `EngineBackend` (crear pestaña, navegar, atrás/adelante, recargar,
     título/URL/load/favicon, ejecutar JS y canal de consola, find/zoom, contexto/DevTools,
     descargas) con implementación **CEF** actual y luego **Servo**. **Hecho (PR #15 y
-    #16):** `engine.rs` con operaciones de pestaña, `CefBackend` y eventos neutrales
-    (`EngineEvent`/`EngineEventSink`); quedan ciclo de vida y ampliar la interfaz.
+    #16) y el crate compartido `jupiter-core` con `config`/`page_state` (PR #17):**
+    `engine.rs` con operaciones de pestaña, `CefBackend` y eventos neutrales
+    (`EngineEvent`/`EngineEventSink`); quedan ciclo de vida y ampliar la interfaz. El
+    laboratorio Servo podrá depender de `crates/jupiter-core`.
   - No reescribir UI nativa todavía: primero aislar lógica; la UI del lab puede ser
     winit + egui/Slint/GTK o el shell mínimo de Servo.
 - **Medir siempre con el mismo protocolo** (ver §6).
 
 ### 4.3 Hitos y puertas
 - **S0 — Entorno y shell mínimo** (Linux primero): ✅ **completado con salvedades**
-  (`experiments/servo-shell` commit `34d5fd0`, sync master `f22f6f4`): `servo = "=0.9.0"` +
-  `mozjs_sys` precompilado, shell winit 0.30 con local/HTTP/entrada/scroll/multiproceso y
-  scripts reproducibles en `s0/`. Medido en Xvfb: 1 proceso / ~236 MiB PSS / ~216 privada /
-  3,2–4,7 % CPU, arranque ~0,19 s, binario ~152,5 MiB. Pendiente en máquina/CI con
-  clang/libclang: build limpio único y `MOZJS_FROM_SOURCE=1`.
-- **S1 — Navegación**: pestañas/ventanas, atrás/adelante/recarga, teclado/scroll, URL bar,
-  páginas internas `data:` o locales. Medir 1 y 3 pestañas.
+  (`experiments/servo-shell` commit `34d5fd0`, mediciones actuales en sync `d3ff659`):
+  `servo = "=0.9.0"` + `mozjs_sys` precompilado, shell winit 0.30 con
+  local/HTTP/entrada/scroll/multiproceso y scripts reproducibles en `s0/`. Medido en Xvfb:
+  1 proceso / ~236 MiB PSS / ~216 privada / 3,2–4,7 % CPU, arranque ~0,19 s, binario
+  ~152,5 MiB. **Build limpio validado** (`ff4152f`, `7b82022`): clang 18 normal en 25:13
+  (binario 152,37 MiB, smoke OK); `MOZJS_FROM_SOURCE=1` con clang-19 en 46:42 (binario
+  151,41 MiB, SpiderMonkey real, smoke 3/3 OK); workarounds de fontconfig/libz-sys retirados
+  (solo `PKG_CONFIG=/usr/bin/pkg-config`).
+- **S1 — Navegación** (Linux): ✅ **completado con salvedades** (`experiments/servo-shell`
+  `s1/`, S1 `c7d0f06`, sync master `d3ff659`): 1–3 `WebView` por pestaña compartiendo
+  rendering context (`show`/`hide`/`set_focused`), `load`/`reload`/`go_back`/`go_forward`,
+  barra de dirección Ctrl+L (overlay `data:`), atajos Ctrl+T/W/Tab/R/Q/Alt+←/→, páginas
+  `file://`/HTTP/`data:`, `--multiprocess`; smoke Xvfb 6/6 escenarios, 31/31 checks, 0
+  huérfanos. Medido: 1 p 236,78 MiB PSS / 47 hilos; 3 p 243,63 MiB (+6,85) / 49 hilos en
+  1 proceso; mp 3 p 4 procs / 261,02 MiB; binario ~152,52 MiB. Sin chrome persistente,
+  `ProtocolHandler` `jupiter:` ni animación/timers todavía.
 - **S2 — Núcleo compartido**: reutilizar `config/session/history/bookmarks/page_state` y
   Escudos (`adblock-rust`) en el backend Servo; tema oscuro de páginas internas.
 - **S3 — Matriz de compatibilidad**: local/Wikipedia/GitHub/Hacker News/Google Docs/YouTube

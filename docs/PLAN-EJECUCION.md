@@ -9,11 +9,13 @@
 ## 1. Cómo retomar en 60 segundos
 
 - Repo principal: `/home/gabriel/Descargas/mi-navegador/jupiter-rs`.
-- `master` = `54a274a` (merge del PR #16, **eventos neutrales de `EngineBackend`**) sobre
-  `d3a2da2` (S0 de Servo documentado), `334ebf3`/`b0a6801` (PR #15, primer slice de
-  `EngineBackend`), el PR #14 (plan de ejecución) y el PR #13 (Descargas nativas); limpio y
-  subido. Incluye PRs #8–#16; **77 tests OK** en Linux; release sin warnings. (Bases
-  funcionales previas: widgets/temas/Mica, DevTools, juegos, Memory Saver v3.)
+- `master` = `9da5f15` (merge del PR #17, **crate compartido `jupiter-core`**) sobre
+  `cd41d49` (Lumen en seguimiento), `3cc71a5` (docs build limpio Servo), `3f9fb5b`
+  (carril 4 flags CEF), `4bdd448` (docs S1), `54a274a` (PR #16 eventos), `b0a6801`/`334ebf3`
+  (PR #15 EngineBackend), el PR #14 (plan de ejecución) y el PR #13 (Descargas nativas);
+  limpio y subido. Incluye PRs #8–#17; **77 tests OK** en Linux (66 bin + 11 core); release
+  sin warnings. (Bases funcionales previas: widgets/temas/Mica, DevTools, juegos, Memory
+  Saver v3.)
 - **No tocar** `mi-navegador/`, `Documentos/jupiter`, ventanas reales del escritorio ni
   OpenCode. Pruebas de UI solo en Xvfb aislado (`xdotool`/CDP) o contra Jupiter.
 - Toolchain:
@@ -79,14 +81,31 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
   búsqueda, snapshot de Memory Saver y callbacks de título/URL/carga/favicon/consola/find/popup
   sin cambiar comportamiento; **77 tests** (4 nuevos) y smoke tests en Xvfb. Quedan ciclo de
   vida de pestaña, inyección/DevTools/descargas y backends WebView2/Servo.
+- **Crate compartido `jupiter-core`** (PR #17, `9da5f15`): workspace con
+  `crates/jupiter-core` (`config` y `page_state` movidos íntegros, solo `std`+`flate2`, sin
+  CEF/UI); `jupiter-rs` depende de él y conserva call sites. **77 tests OK** (`--locked`),
+  `cargo build`/`cargo run` OK. Siguiente: `page_theme`, `history`, `bookmarks`, `shields`.
 - **Mediciones Linux/Xvfb** y documentación en `docs/BENCHMARK.md`; capturas en
   `docs/capturas/`.
-- **Plan de ramas** en `docs/PLAN-RAMAS.md` y laboratorio Servo creado como rama
-  `experiments/servo-shell`; **S0 completado** (`34d5fd0`, `2026-12-19`, sin merge):
-  shell mínimo winit+Servo 0.9.0, página local/HTTP, teclado/ratón/rueda reales, scripts
-  reproducibles y medición en Xvfb (1 proceso, ~236 MiB PSS / ~216 privada / 3–5 % CPU de
-  1 núcleo; binario ~152,5 MiB; build con `mozjs_sys` precompilado y workarounds locales).
-  Rama sincronizada con `master` en `f22f6f4`; siguiente hito **S1 — Navegación**.
+- **Plan de ramas** en `docs/PLAN-RAMAS.md` y laboratorio Servo en `experiments/servo-shell`
+  (`7b82022` en origin, sincronizado con `master`, sin merge):
+  - **S0 completado** (`34d5fd0`): shell mínimo winit+Servo 0.9.0, página local/HTTP,
+    teclado/ratón/rueda reales, scripts y medición Xvfb (1 proc, ~236 MiB PSS / ~216 privada /
+    3–5 % CPU de 1 núcleo; binario ~152,5 MiB).
+  - **S1 completado** (`c7d0f06`, `s1/`): 1–3 `WebView` por pestaña compartiendo rendering
+    context, `show/hide/set_focused`, `load/reload/go_back/go_forward`, barra de dirección
+    Ctrl+L (overlay interno `data:`), atajos Ctrl+T/W/Tab/R/Q y Alt+←/→, páginas `data:`,
+    `--multiprocess`; smoke Xvfb 6/6 escenarios y 31/31 checks. Medido: 1 pestaña 236,78 MiB
+    PSS / 47 hilos; 3 pestañas 243,63 MiB (+6,85 MiB) / 49 hilos en 1 proceso; multiproceso
+    3 pestañas 4 procesos / 261,02 MiB PSS. Siguiente hito: **S2 — Núcleo Rust compartido**.
+  - **Build limpio validado** (`ff4152f`, `7b82022`; `clean-build/`): sin shims de
+    fontconfig/libz-sys, solo `PKG_CONFIG=/usr/bin/pkg-config`. Build normal (mozjs
+    precompilado, clang 18) **25:13** pared, target 2,93 GiB, binario **152,37 MiB**, smoke
+    local OK. **`MOZJS_FROM_SOURCE=1` con clang-19** (instalado junto a `libclang-19-dev`/
+    `llvm-19-dev`; SpiderMonkey 153 exige clang ≥19): **46:42** pared, target 4,24 GiB,
+    binario **151,41 MiB**, smoke 3/3 OK (local PSS 238,13/privada 219,10; http 239,71/219,43;
+    selftest OK), 0 warnings/huérfanos. Para iterar usar build normal; el build desde fuente
+    queda para CI/validación de toolchain.
 
 ### Pendiente crítico fuera de Linux
 
@@ -100,17 +119,21 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | `master` | estable, `54a274a` | CEF completo + #8–#16; 77 tests |
 | `feat/engine-backend-gabriel-linux` | ✅ PR #15 mergeado | `src/engine.rs` (`EngineBackend` + `CefBackend`), 2 tests nuevos + smoke Xvfb |
 | `feat/engine-events-gabriel-linux` | ✅ PR #16 mergeado | `EngineEvent`/`EngineEventSink`/`CoreEventSink`, callbacks de `client.rs` migrados; 77 tests |
-| `experiments/servo-shell` | S0 ✅ (sin merge) | `34d5fd0` S0 + merge `f22f6f4` con master; shell/mediciones en `s0/`; siguiente S1 |
+| `feat/core-compartido-gabriel-linux` | ✅ PR #17 mergeado | `crates/jupiter-core` (`config`, `page_state`), workspace; 77 tests (66+11) |
+| `experiments/servo-shell` | S0 ✅ S1 ✅ build limpio ✅ (sin merge) | `7b82022` en origin: S0/S1 + clean-build (`ff4152f`, `7b82022`, MOZJS_FROM_SOURCE clang-19 OK); siguiente S2 |
 | `experiments/webview2-windows` | ⬜ planificada | PoC WebView2 solo Windows (requiere máquina Windows) |
+| `experiments/cef-flags-gabriel-linux` | ✅ medición (sin merge) | `9cc7431` en origin: benchmark flags CEF (A/B/C vs baseline, 3 reps); ninguno promocionado, `src/app.rs` intacto |
 | `experiments/egui-shell` | archivada/descartada | spike egui + CEF OSR descartado |
 | `feat/...` #8–#15 | mergeadas | se pueden borrar en remoto cuando se quiera |
 
-> No hay subagentes en curso al cerrar S0 (2026-12-19). La rama `experiments/servo-shell`
-> está en origin en `f22f6f4`; el worktree `/tmp/opencode/wt-servo` conserva el `target/`
-> compilado (~3,7 GiB, útil para reanudar S1 sin reconstruir dependencias). Si `/tmp` se
-> limpia, recrear con `git worktree add` desde la rama remota. **S0 se hizo con salvedades**
-> (sin clang/libclang ni `-dev` del sistema: `mozjs_sys` precompilado y workarounds en
-> `s0/scripts/build.sh`; falta build limpio único y `MOZJS_FROM_SOURCE=1`).
+> No hay subagentes en curso (2026-12-20). La rama `experiments/servo-shell` está en
+> origin en `7b82022`; el worktree `/tmp/opencode/wt-servo` conserva los `target/` de S0/S1
+> (~3,7 GiB, útil para reanudar S2 sin reconstruir dependencias). Si `/tmp` se limpia,
+> recrear con `git worktree add` desde la rama remota. **S0 y S1 ya no dependen de
+> workarounds**: build limpio normal con clang 18 validado (25:13) y `MOZJS_FROM_SOURCE=1`
+> con clang 19 validado (46:42); usar `clean-build/scripts/build-clean.sh` con
+> `CLEAN_PKG_CONFIG=/usr/bin/pkg-config` y, para fuente, `CC=clang-19 CXX=clang++-19
+> LIBCLANG_PATH=/usr/lib/llvm-19/lib`.
 
 ## 4. Backlog por carriles
 
@@ -175,10 +198,10 @@ y aislar APIs de motor que cambian.
 
 ### Carril 2 — Laboratorio Servo (`experiments/servo-shell`, sin merge)
 
-**Estado**: rama `experiments/servo-shell` sincronizada con `master` en `f22f6f4`
-(commit S0 `34d5fd0`, subido, sin merge). README con línea base CEF/hallazgos, `s0/` con
-shell mínimo, scripts y resultados JSON, `s0/REPORT.md`; resumen en
-`docs/BENCHMARK.md` (sección Servo 0.9.0 — S0 experimental).
+**Estado**: rama `experiments/servo-shell` en origin `7b82022` (sincronizada con `master` y
+subida, sin merge). S0 `34d5fd0`, S1 `c7d0f06` y build limpio `ff4152f`/`7b82022`; README con
+línea base CEF/hallazgos, `s0/`, `s1/` y `clean-build/` con shell, scripts y resultados
+JSON/REPORT; resumen en `docs/BENCHMARK.md` (secciones Servo 0.9.0 experimentales).
 
 - [x] **S0 — Entorno y shell mínimo (Linux)** *(completado con salvedades, 2026-12-19)*:
       `servo = "=0.9.0"` con `mozjs_sys` precompilado (sin clang/libclang), shell winit 0.30
@@ -189,12 +212,23 @@ shell mínimo, scripts y resultados JSON, `s0/REPORT.md`; resumen en
       en `exiting` para que `ServoInner::drop` corra). Pendiente para un S0 “limpio” en
       máquina/CI con `clang`/`libclang` y `-dev`: build limpio único y `MOZJS_FROM_SOURCE=1`.
       Comandos y errores literales en `experiments/servo-shell/s0/REPORT.md`.
-- [ ] **S1 — Navegación**: varias pestañas/ventanas, atrás/adelante/recargar, barra de
-      dirección, teclado/scroll, foco; páginas internas `data:` o esquema propio; medir 1 y
-      3 pestañas.
+- [x] **S1 — Navegación** *(2026-12-19/20, completado con salvedades)*: `s1/` crate
+      `servo-s1-shell`; 1–3 `WebView` vivas compartiendo ventana/rendering context
+      (`show/hide/set_focused`), `load/reload/go_back/go_forward` + historial, barra de
+      dirección Ctrl+L (overlay interno `data:` + `<input>`, Enter/Escape por `document.title`),
+      atajos Ctrl+L/T/W/Tab/Shift+Tab/1-9/R/Q y Alt+←/→/F5, páginas `file://`/HTTP/`data:` y
+      `--multiprocess` (`request_create_new` encolado, sin fixture smoke; sin
+      `ProtocolHandler` `jupiter:` aún; sin chrome persistente/pestañas clicables). Smoke
+      Xvfb real: 6/6 escenarios, 31/31 checks, salida 0 sin huérfanos. Medido: 1 p 236,78
+      MiB PSS / 47 hilos; 3 p 243,63 MiB / 49 hilos (+6,85 MiB) en 1 proceso; mp 1 p 241,93
+      MiB / 2 procs y mp 3 p 261,02 MiB / 4 procs (un contenido por pestaña); binario S1
+      ~152,52 MiB. CPU Xvfb ruidosa (0,75–5,98 % de 1 núcleo). Detalle en
+      `experiments/servo-shell/s1/REPORT.md`.
 - [ ] **S2 — Núcleo Rust compartido**: reutilizar `config`, sesión, historial, marcadores,
       Escudos (`adblock-rust`), descargas y `page_state`/Memory Saver mediante
-      `EngineBackend`, sin copiar lógica de CEF.
+      `EngineBackend`, sin copiar lógica de CEF; `ProtocolHandler`/`jupiter:` con
+      `ProtocolRegistry` (páginas internas/paleta), cierre/popups persistentes, chrome mínimo
+      y animación/timers.
 - [ ] **S3 — Matriz de compatibilidad**: 10 webs reales representativas (noticias, docs,
       GitHub, Wikipedia, vídeo, login/formulario, comercio, redes, web app JS, página
       pesada local), formularios/login, cookies/sesión, teclado/scroll; registrar fallos.
@@ -228,11 +262,19 @@ Linux `AcceleratedVideoDecodeLinuxGL` + `VaapiIgnoreDriverChecks` + `ignore-gpu-
 fondo off (`disable-background-networking`, `disable-component-update`, `disable-sync`,
 `no-pings`).
 
-- [ ] Probar en ramas aisladas y con benchmark reproducible: `SitePerProcess` off (menos
-      renderers; medir coste de aislamiento), límites de renderers/spare renderer y
-      features de red/GPU adicionales.
-- [ ] No activar ningún flag sin medición antes/después en Linux/Xvfb y, cuando aplique,
-      Windows/Victus; documentar en `docs/BENCHMARK.md` y `docs/MAPA.md`.
+- [x] **Primera medición aislada (2026-12-19, rama `experiments/cef-flags-gabriel-linux`
+      `9cc7431`, sin merge)**: benchmark reproducible de 3 pestañas/6 iframes cross-site en
+      Xvfb; baseline 12 procs/6 renderers/155,7 hilos/584,65 MiB PSS/385,28 privada vs
+      A (`SitePerProcess` off) 10/4/131,7/564,95 (−3,4 % PSS, −4,9 % privada), B
+      (`--renderer-process-limit=2`) 10/4/131,3/575,49, C (A+B) 8/2/106,7/571,70. Todos
+      3/3 reps y regresión 6/6 sin fallos. **Decisión: no promocionar ninguno** (ganancia
+      modesta, A/C reducen aislamiento cross-site, C empeora privada; `src/app.rs` idéntico
+      a master). Detalle y parches en `experiments/cef-flags/` y `docs/BENCHMARK.md`.
+- [ ] Si se plantea **modo ligero opt-in**, validar A en Windows/Victus y con webs pesadas
+      (SPAs/vídeo/formularios) manteniendo el default aislado; no activar flags sin nueva
+      medición.
+- [ ] Probar en el futuro límites/candidatos distintos solo con benchmark reproducible
+      (misma fixture/ventana) y documentar en `docs/BENCHMARK.md` y `docs/MAPA.md`.
 - [ ] Mantener Memory Saver v3 como base y medir cualquier cambio de política/arquitectura
       contra esa línea base.
 
@@ -255,6 +297,13 @@ fondo off (`disable-background-networking`, `disable-component-update`, `disable
 - **Blitz** (DioxusLabs): HTML/CSS modular en Rust; posible experimento futuro de
   lector/documentos ligeros, no navegador completo.
 - **Nova**: motor JS experimental en Rust; solo seguimiento.
+- **Lumen** (`lucid-softworks/lumen`, lumenjs.org, jul-2026, ~445 estrellas en dic-2026, MIT):
+  motor y runtime JavaScript desde cero en Rust (std-only, tres niveles intérprete/bytecode/JIT
+  x86-64 y ARM64, ES modules/CommonJS, `fetch`/`URL`/`Response`, servidor HTTP, gestor
+  npm/JSR); declara 100 % Test262 (53 400/53 400) y API para embeber. **No es un navegador**
+  (sin HTML/CSS/DOM/layout/medios/sandbox). Vigilar para un futuro motor propio
+  (p. ej. Blitz + Lumen) o herramientas; no sustituye a V8 dentro de CEF ni a SpiderMonkey en
+  Servo sin DOM bindings/Web APIs/Wasm/seguridad y validación de producción. No integrar aún.
 - **Ladybird**: navegador independiente activo, no embebible como CEF.
 - **UI Rust**: egui, iced, gpui, slint, xilem, wgpu/WebRender; aprovechar avances para el
   shell del laboratorio, sin introducir renderer web fijo en la barra estable.
@@ -305,17 +354,19 @@ SO/entornos distintos como si fueran el mismo benchmark.
   - [x] Documentar este plan y el estado operativo.
   - [x] Terminar/revisar primer slice de `EngineBackend` y mergearlo a `master` (PR #15,
         `b0a6801`; 75 tests) y eventos neutrales (PR #16, `54a274a`; 77 tests).
-  - [x] Terminar S0 de Servo (completado con salvedades, `34d5fd0` / rama `f22f6f4`:
-        shell mínimo + mediciones reales; pendiente build limpio/`MOZJS_FROM_SOURCE=1` en
-        máquina con clang/libclang).
-  - [ ] En cuanto haya Victus: validación Windows de #8–#13.
+  - [x] Terminar S0 de Servo (completado, `34d5fd0` / rama `7b82022`; build limpio
+        25:13 con clang 18 y `MOZJS_FROM_SOURCE=1` 46:42 con clang 19 OK).
+  - [x] Terminar S1 de Servo (completado, `c7d0f06` / rama `7b82022`:
+        navegación multitab + barra de dirección + mediciones 1/3 pestañas; siguiente S2).
+  - [ ] En cuanto haya Victus: validación Windows de #8–#16.
 - **Fase B**:
-  - [ ] Completar abstracción de ciclo de vida/eventos y núcleo compartido.
-  - [ ] Crear benchmark reproducible en repo para matriz de motores.
-  - [ ] Medir flags CEF candidatos en ramas aisladas.
+  - [ ] Completar abstracción de ciclo de vida/eventos y núcleo compartido (eventos ya hechos).
+  - [ ] Crear benchmark reproducible en repo para matriz de motores (carril 4 ya tiene uno).
+  - [x] Medir flags CEF candidatos en ramas aisladas (carril 4: A/B/C medidos, ninguno
+        promocionado; ver bitácora).
 - **Fase C**:
   - [ ] PoC WebView2 en Windows con `EngineBackend` y benchmark.
-  - [ ] Servo S1/S2 (navegación + núcleo compartido) y matriz S3.
+  - [ ] Servo S2 (núcleo compartido; S1 ya hecho) y matriz S3.
 - **Fase D**:
   - [ ] Servo S4 medios/GPU y decisión “modo ligero” vs laboratorio.
   - [ ] Funciones de producto restantes (clima/perfil/updater/Doom/H.264) según prioridad.
@@ -343,7 +394,7 @@ SO/entornos distintos como si fueran el mismo benchmark.
     local/HTTP, entrada/scroll reales y `--multiprocess`; 1 proceso / ~236 MiB PSS / ~216
     privada / 3,2–4,7 % CPU en Xvfb; binario ~152,5 MiB; build con workarounds locales
     (fontconfig shim, `CPATH` libz-sys) y sin build limpio único. Detalle en `s0/REPORT.md`.
-    Siguiente hito: **S1 — Navegación**. No quedan subagentes en curso.
+    Siguiente hito: **S1 — Navegación** (ya hecho abajo).
 - Documentada la medición S0 en `docs/BENCHMARK.md` (sección experimental con salvedades:
   no comparable 1:1 con CEF; sin medios/WebGL, llvmpipe, una sola vista). Rama
   `experiments/servo-shell` subida a origin (`f22f6f4`), worktree `/tmp/opencode/wt-servo`
@@ -355,17 +406,61 @@ SO/entornos distintos como si fueran el mismo benchmark.
   Memory Saver/media-aware/sesión. Worktree `/tmp/opencode/wt-engine2` limpiado.
 - Instalado toolchain C++ que faltaba para S0/Servo (vía `sudo apt`): `clang` 18,
   `libclang-dev`, `llvm-dev`, `cmake`, `ninja` y cabeceras `-dev` de fontconfig, freetype,
-  X11/XCB, GL/EGL, XKB, Wayland, SQLite y zlib. Pendiente probar build limpio S0 y
-  `MOZJS_FROM_SOURCE=1` cuando no esté ocupado el target de S1.
-- Lanzado subagente **Servo S1 — Navegación** (`/tmp/opencode/wt-servo`, rama
-  `experiments/servo-shell`, modelo `opencode-go/deepseek-v4.1-flash#max`): pestañas/ventanas,
-  atrás/adelante/recargar, barra de dirección, páginas locales/HTTP/`data:`, smoke Xvfb y
-  medición 1 vs 3 pestañas. **Estado: en curso.**
+  X11/XCB, GL/EGL, XKB, Wayland, SQLite y zlib (`clang-19` añadido el 2026-12-20; ver abajo
+  la validación del build limpio y `MOZJS_FROM_SOURCE=1`).
+- **Servo S1 — Navegación** (`/tmp/opencode/wt-servo`, rama `experiments/servo-shell`,
+  modelo `opencode-go/deepseek-v4.1-flash#max`): ✅ terminado, revisado, sincronizado con
+  `master` y subido (`c7d0f06` → merge `1bc26aa` → docs `d3ff659`; worktree conservado con
+  targets compilados). `s1/` crate `servo-s1-shell`: 1–3 `WebView` vivas en un rendering
+  context, barra de dirección Ctrl+L (overlay `data:`), atajos de pestañas/navegación,
+  `file://`/HTTP/`data:`, `--multiprocess`; smoke Xvfb 6/6 escenarios y 31/31 checks, 0
+  huérfanos. Medido: 1 p 236,78 MiB PSS / 47 hilos; 3 p 243,63 MiB (+6,85 MiB) / 49 hilos;
+  mp 1 p 2 procs/241,93 MiB, mp 3 p 4 procs/261,02 MiB; binario ~152,52 MiB. Limitaciones:
+  sin chrome persistente/pestañas clicables nativas, `request_create_new` sin fixture smoke,
+  sin `ProtocolHandler`/`jupiter:`, sin animación/timers, sin medios/WebGL. Siguiente: **S2 —
+  Núcleo Rust compartido**.
+- **Flags CEF — carril 4 medido** (`9cc7431`, rama experimental `experiments/cef-flags-gabriel-linux`):
+  3 pestañas + 6 iframes cross-site en Xvfb; baseline 12 procs/6 renderers/584,65 MiB PSS vs
+  A `SitePerProcess` off 10/4/564,95 (−3,4 % PSS), B `renderer-process-limit=2`
+  10/4/575,49, C A+B 8/2/571,70; regresión 6/6 OK. **Ninguno se promociona** (`src/app.rs`
+  idéntico a master; ganancia modesta y A/C reducen aislamiento). `docs/BENCHMARK.md`
+  actualizado y rama subida; worktree `/tmp/opencode/wt-cef-flags` eliminado.
+
+### 2026-12-20
+
+- **Crate `jupiter-core` integrado (PR #17, `9da5f15`)**: workspace con
+  `crates/jupiter-core` (`config` + `page_state` íntegros R100, solo `std`/`flate2`, sin
+  CEF/UI), `jupiter-rs` depende por path y conserva `crate::config`/`crate::page_state` vía
+  re-export; `Cargo.lock` actualizado. `cargo test --release --locked`: **77 OK** (66 bin +
+  11 core); `cargo build --release --locked` y `cargo run` OK sin warnings nuevos; worktree
+  `wt-core` eliminado. Recomendación: seguir con `page_theme` (parametrizar `page_start`/
+  `brand` CEF) y luego `history`/`bookmarks`/`shields`; S2 de Servo podrá depender de
+  `jupiter-core`.
+- **Build limpio Servo validado** (`experiments/servo-clean-build-gabriel-linux`, commits
+  `ff4152f` y `7b82022`, fusionado en `experiments/servo-shell` `7b82022` y subido):
+  - Build normal limpio con `clang` 18 (mozjs precompilado): **25:13** pared, `target/`
+    2,93 GiB, binario **152,37 MiB**, smoke local OK; único ajuste
+    `PKG_CONFIG=/usr/bin/pkg-config`, sin shims de fontconfig/libz-sys.
+  - `MOZJS_FROM_SOURCE=1` con `clang-19`/`libclang-19-dev`/`llvm-19-dev` instalados
+    (SpiderMonkey 153 exige clang ≥19; clang 18 falla en configure): **46:42** pared,
+    target 4,24 GiB, binario **151,41 MiB**, SpiderMonkey real (`libjs_static.a` ~488 MiB),
+    smoke 3/3 OK (local/http/selftest, 0 huérfanos; local 238,13 MiB PSS/219,10 privada;
+    http 239,71/219,43).
+  - Workarounds de fontconfig/libz-sys retirados. Para iterar usar build normal; el build
+    desde fuente queda para CI/validación de toolchain. Worktree `wt-servo-clean` eliminado
+    (targets liberados); detalle en `experiments/servo-shell/clean-build/REPORT.md`.
+- **No hay subagentes en curso.** Próximo bloque: S2 de Servo + ciclo de vida/eventos de
+  pestaña en `EngineBackend`; validación Windows #8–#16 cuando haya Victus.
 
 ### Pendiente inmediato al retomar
 
-- **Servo S1** (rama experimental): esperar/revisar resultado; luego S2–S4.
-- **Siguiente slice `EngineBackend`**: ciclo de vida/eventos de pestaña y
+- **Servo S2** (rama experimental): `EngineBackend` fuera de CEF con backend Servo,
+  reutilizar `config`/sesión/historial/marcadores/Escudos/`page_state`/páginas internas,
+  `ProtocolHandler` `jupiter:`, cierre/popups persistentes, chrome mínimo y animación.
+- **Siguiente slice de núcleo compartido**: extraer `page_theme` (parametrizar marca/estado),
+  luego `history`/`bookmarks` (necesitan generador de `data:` URLs) y `shields`; después
+  conectar S2 de Servo con `jupiter-core` por path.
+- **Siguiente slice `EngineBackend`**: ciclo de vida de pestaña y
   DevTools/descargas/inyecciones (ver carril 1).
 - **Windows/Victus**: validación #8–#16 y luego PoC WebView2 detrás de `EngineBackend`.
 - Mantener este documento/`docs/ESTADO.md` actualizados al cerrar cada bloque.
