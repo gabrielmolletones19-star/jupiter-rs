@@ -290,6 +290,13 @@ fondo off (`disable-background-networking`, `disable-component-update`, `disable
 - **Blitz** (DioxusLabs): HTML/CSS modular en Rust; posible experimento futuro de
   lector/documentos ligeros, no navegador completo.
 - **Nova**: motor JS experimental en Rust; solo seguimiento.
+- **Lumen** (`lucid-softworks/lumen`, lumenjs.org, jul-2026, ~445 estrellas en dic-2026, MIT):
+  motor y runtime JavaScript desde cero en Rust (std-only, tres niveles intérprete/bytecode/JIT
+  x86-64 y ARM64, ES modules/CommonJS, `fetch`/`URL`/`Response`, servidor HTTP, gestor
+  npm/JSR); declara 100 % Test262 (53 400/53 400) y API para embeber. **No es un navegador**
+  (sin HTML/CSS/DOM/layout/medios/sandbox). Vigilar para un futuro motor propio
+  (p. ej. Blitz + Lumen) o herramientas; no sustituye a V8 dentro de CEF ni a SpiderMonkey en
+  Servo sin DOM bindings/Web APIs/Wasm/seguridad y validación de producción. No integrar aún.
 - **Ladybird**: navegador independiente activo, no embebible como CEF.
 - **UI Rust**: egui, iced, gpui, slint, xilem, wgpu/WebRender; aprovechar avances para el
   shell del laboratorio, sin introducir renderer web fijo en la barra estable.

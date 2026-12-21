@@ -109,8 +109,9 @@
   Usar Servo como librería/dependencia no es contribuir a su repo; si algún día se manda un
   parche upstream, debe cumplir su política (humano/manual).
 - **Otras piezas activas** (no motor principal ahora): Blitz (Dioxus, render HTML/CSS en
-  Rust), Nova (motor JS experimental en Rust), Ladybird (navegador independiente activo,
-  C++/Rust, no embebible como CEF).
+  Rust), Nova (motor JS experimental en Rust), Lumen (motor/runtime JS en Rust, MIT, JIT
+  x86-64/ARM64, declara 100 % Test262; sin HTML/CSS/DOM: no es un navegador), Ladybird
+  (navegador independiente activo, C++/Rust, no embebible como CEF).
 
 ### 4.2 Arquitectura objetivo
 - **Núcleo agnóstico de motor** (prioridad antes de escribir mucho Servo):
