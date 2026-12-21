@@ -941,7 +941,7 @@ smoke en vivo.
 
 ## Núcleo compartido — YouTube y atajos puros (2026-12-21, sin cambio de rendimiento)
 
-PR #50 (abierto, `6d66cc7`, rama `feat/core-shortcuts-youtube-gabriel-windows`):
+PR #50 (mergeado, `15b951c`, `6d66cc7`, rama `feat/core-shortcuts-youtube-gabriel-windows`):
 `src/youtube.rs` pasa a `crates/jupiter-core/src/youtube.rs` (`pub mod youtube;`, tras
 `shields_page`) con `YT_ADBLOCK_SCRIPT` y su comentario idénticos byte a byte y se reexporta en
 `src/main.rs` (`pub use jupiter_core::{autocomplete, config, favicon, memory, page_state,

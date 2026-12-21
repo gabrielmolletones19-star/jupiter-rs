@@ -217,7 +217,7 @@
   Servo S2b, `EngineBackend` (ciclo de vida/inyección/permisos/ventana) y producto; en el
   binario quedan utilidades CEF (`browser.rs`, `client.rs`, `native_ui.rs`, `engine.rs`,
   `state.rs`, etc.) y ya no quedaban módulos puros extraíbles evidentes.
-- **YouTube y atajos puros en `jupiter-core` (2026-12-21, PR #50 abierto, rama
+- **YouTube y atajos puros en `jupiter-core` (2026-12-21, PR #50 mergeado, rama
   `feat/core-shortcuts-youtube-gabriel-windows`, código `6d66cc7`)**: `src/youtube.rs` se mueve
   a `crates/jupiter-core/src/youtube.rs` (`pub mod youtube;`, después de `shields_page`) con
   `YT_ADBLOCK_SCRIPT` y su comentario idénticos byte a byte; `src/main.rs` quita `mod youtube;`
@@ -390,7 +390,7 @@
   - `feat/engine-downloads-gabriel-windows`: 🔄 PR #48 mergeado (`6c9c3d0`, `4abd391`, 2026-12-21;
     `begin_download`/`update_download`/`allow_permission` en `EngineBackend`, handlers de
     descargas y permisos migrados, 88 tests = 18 bin + 70 core; sin merge).
-  - `feat/core-shortcuts-youtube-gabriel-windows`: 🔄 PR #50 abierto (`6d66cc7`, 2026-12-21;
+  - `feat/core-shortcuts-youtube-gabriel-windows`: 🔄 PR #50 mergeado (`15b951c`, `6d66cc7`, 2026-12-21;
     `youtube.rs` y la parte pura de `shortcuts.rs` en `jupiter-core`, fachada CEF con
     `handle`/`run`, 88 tests = 18 bin + 70 core; sin merge).
   - `feat/core-compartido-gabriel-linux`: ✅ PR #17 (`9da5f15`).
@@ -435,7 +435,7 @@
    autocompletado (PR #40 mergeado), Escudos y página de Escudos (PR #42 mergeado), juegos,
    paleta, Memoria, Descargas, Nueva pestaña y Ajustes (PR #22/#24/#26/#28/#32/#34, #36, #38 y
    #42; extracción hecha, uso en Servo pendiente), más `youtube` y la lógica pura de
-   `shortcuts` (PR #50 abierto);
+   `shortcuts` (PR #50 mergeado);
    faltan reutilizar `page_state`, chrome persistente y popups, sin tocar `master`.
 2. **Validar en Windows/Victus** (`gabriel-windows`): ✅ **carril 0 cerrado** el 2026-12-21
    (build/tests 77, workspace `jupiter-core`, widgets/audio/Mica, DevTools, MSv3, descargas,
@@ -474,6 +474,6 @@
 > merge, no promovida); el núcleo compartido incluye tema, historial, marcadores, Escudos,
 > juegos, paleta, Memoria, Descargas, Nueva pestaña, Ajustes, Autocompletado, página de
 > Escudos, Favicons, YouTube y la lógica pura de atajos, inyección/snapshot y
-> descargas/permisos en `EngineBackend` y DevTools (PR #22/#24/#26/#28/#30/#32/#34/#36/#38/#40/#42/#44/#46/#48 mergeados y PR #50 `6d66cc7` abierto para YouTube/atajos; **88 tests = 18 bin + 70 core** en `master`, `6c9c3d0`). Sigue con la capa de motor
+> descargas/permisos en `EngineBackend`, DevTools, YouTube y atajos puros (PR #22/#24/#26/#28/#30/#32/#34/#36/#38/#40/#42/#44/#46/#48/#50 mergeados; **88 tests = 18 bin + 70 core** en `master`, `15b951c`). Sigue con la capa de motor
 > agnóstica, reutilizar todo el núcleo en Servo S2b y `EngineBackend` (ciclo de vida de vista/pestaña y ventana/sesión; inyección/snapshot/descargas/permisos/DevTools ya hechos), backends WebView2/Servo o producto pendiente, y actualiza
 > `docs/PLAN-EJECUCION.md` al cerrar cada bloque.
