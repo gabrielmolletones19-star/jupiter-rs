@@ -1327,6 +1327,30 @@ Validación Windows/Victus:
   `https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/...` y
   `SHA-256: abc123 · verifica con certutil -hashfile archivo SHA256`.
 - Captura `docs/capturas/despues-actualizaciones-windows.png` con `scripts\shot-window.ps1`
+
+## Importar marcadores HTML (Windows/Victus, 2026-12-21)
+
+PR #71 (`feat/importar-marcadores-html-gabriel-windows`): botón «Importar HTML» en la página
+de marcadores + diálogo nativo (`BrowserHost::run_file_dialog`) y parser/fusión puros en
+`crates/jupiter-core/src/bookmarks.rs`. Sin procesos/RAM/CPU extra en reposo.
+
+- `scripts\build.cmd test --release --locked`: **107 tests OK** (13 bin + 94 `jupiter-core`; +4),
+  `build --release --locked` sin warnings y `git diff --check` limpio.
+- Tests nuevos: `parse_netscape_html` con export tipo Chrome/Edge/Firefox (comillas dobles,
+  simples y sin comillas, mayúsculas/minúsculas, `&amp;`/`&iacute;`/`&#38;`/`&#x1F600;`, tags dentro
+  del título, `javascript:` descartado, duplicados), `merge_imported` (duplicados, entidades de
+  control, tope 1000), `is_import_action` y render con botón/aviso escapado.
+- Smoke CDP con perfil temporal (`LOCALAPPDATA` aislado): la página de Marcadores muestra
+  `Importar HTML` apuntando a `https://jupiter.invalid/bookmarks/import`; al pulsarlo por CDP
+  se abre el diálogo nativo `#32770` con título «Importar marcadores HTML (Chrome, Edge,
+  Firefox)» y filtros HTML; al cerrarlo con `WM_CLOSE` el callback de CEF se invoca con lista
+  vacía y la app sigue viva en la página de Marcadores. Automatizar la selección del archivo
+  por mensajes al HWND del diálogo moderno de Windows no funcionó (SetText + BM_CLICK/IDOK/VK_RETURN
+  cierran el diálogo con lista vacía), así que la selección se prueba por la lógica pura y la
+  apertura/cierre del diálogo en vivo.
+- Captura `docs/capturas/despues-marcadores-importar-windows.png` (PrintWindow PerMonitorV2).
+- Nota: falta importar contraseñas CSV + gestor local cifrado y perfiles con UI (siguientes
+  PRs del bloque B de §2.3).
   (PrintWindow sin robar foco). Nota de medición: `PrintWindow` desde PowerShell DPI-unaware
   recorta la ventana al 125 %; el script fija PerMonitorV2 antes de leer el rect (el manifest
   del exe ya declara `PerMonitorV2`, `SegmentHeap` y la ventana física real es 1600×1075 px al

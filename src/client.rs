@@ -636,6 +636,14 @@ wrap_request_handler! {
                 crate::browser::dispatch_palette_action(tab_id, action);
                 return 1;
             }
+            // Marcadores: el botón «Importar HTML» abre el diálogo nativo de archivo; al elegir
+            // un HTML Netscape/Chromium se importan y se recarga la página con el resultado.
+            if crate::bookmarks::is_import_action(&url) {
+                if let (Some(b), Some(id)) = (browser, tab_id) {
+                    crate::bookmarks::prompt_import(b, id);
+                }
+                return 1;
+            }
             let internal = if crate::newtab::handle_action(&url) {
                 Some(crate::state::new_tab_url())
             } else if crate::settings::handle_action(&url) {
