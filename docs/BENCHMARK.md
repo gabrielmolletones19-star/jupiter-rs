@@ -1008,3 +1008,21 @@ tests OK** (10 bin + 80 `jupiter-core`), `build --release --locked` sin warnings
 `jupiter-rs`): arranque, `Ctrl+T` (crear/activar vista) y `Ctrl+W` (soltar vista/cerrar pestaña)
 sin crashes. Refactor sin cambio de arquitectura ni de procesos persistentes; no hay medición
 nueva de RAM/CPU/PSS.
+
+## Ventana/sesión en `EngineBackend` (Windows/Victus, 2026-12-21, sin cambio de rendimiento)
+
+PR #54 (`feat/engine-window-gabriel-windows`, commit de código `03b434d`): `EngineBackend`
+suma `create_main_window() -> bool` (crea la ventana principal con `MainWindowDelegate`, que
+construye la UI nativa y restaura la sesión o abre la primera pestaña), `set_window_title(title)
+-> bool` (resuelve el `Window` bajo el Mutex y lo suelta antes de tocar CEF) y `quit()` (salir
+del bucle de mensajes). `CefBackend` los implementa; `browser.rs` delega en `init`,
+`activate_tab`, `finish_sleep`, `update_tab_title` y `close_all_browsers`; `client.rs::
+on_window_destroyed` llama `quit()`. La sesión (`save_session`/`restore_session`/
+`session_snapshot`) sigue como lógica del núcleo sobre `config`/estado y usa el ciclo de vida
+de vistas del backend. `FakeBackend`/`Call` ampliados con `CreateMainWindow`/`SetWindowTitle`/
+`Quit` y test de despacho. Validación Windows/Victus: `scripts\build.cmd test --release
+--locked` **90 tests OK** (10 bin + 80 `jupiter-core`), `build --release --locked` sin warnings,
+`git diff --check` limpio; smoke en vivo con ventana real (perfil temporal aislado): arranque,
+`Ctrl+T` y `Alt+F4` con **0 procesos restantes** del árbol `jupiter-rs` (cierre limpio del
+bucle). Refactor sin cambio de arquitectura ni de procesos persistentes; no hay medición nueva
+de RAM/CPU/PSS.

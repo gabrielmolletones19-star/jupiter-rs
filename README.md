@@ -50,7 +50,9 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   Escudos; `on_load_end`: snapshot y después Escudos). El ciclo de vida de la vista también
   está en el trait neutral: `attach_view` (crear/adjuntar oculta), `show_view` (mostrar una y
   ocultar el resto), `detach_view` (soltar vista y cerrar navegador al dormir o cerrar) y
-  `close_all_views` (cierre al salir).
+  `close_all_views` (cierre al salir). El ciclo de ventana también: `create_main_window`
+  (ventana principal + UI nativa + restauración de sesión), `set_window_title` y `quit`
+  (salir del bucle de mensajes).
 - **Ajustes** (Ctrl+, o el engranaje de la barra, `crates/jupiter-core/src/settings.rs`,
   fachada CEF en `src/settings.rs`): página interna con Memory
   Saver (activar, tiempo de inactividad, umbral de RAM libre y **sitios que nunca se duermen**
@@ -514,8 +516,8 @@ jupiter-rs/
 - **Plan de ramas y laboratorio**: ver **[`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md)** y el mapa
   operativo completo (avances, pendientes, ramas/worktrees, protocolo de medición y recuperación
   de contexto) en **[`docs/PLAN-EJECUCION.md`](docs/PLAN-EJECUCION.md)**. Main:
-  completar `EngineBackend` (ventana/sesión y backends WebView2/Servo; el ciclo de vida de
-  vista/pestaña ya está en PR #53), reutilizar todo el núcleo en Servo S2b (ya incluye `youtube`
+  completar `EngineBackend` (backends WebView2/Servo; el ciclo de vida de vista/pestaña está
+  en PR #53 y el de ventana/sesión en PR #54), reutilizar todo el núcleo en Servo S2b (ya incluye `youtube`
   y la lógica pura de `shortcuts`, PR #50 mergeado), producto pendiente y ajustes CEF
   medidos (carril 0 de validación Windows #8–#18 cerrado el 2026-12-21; DevTools/inspección
   ya en `EngineBackend` con PR #30 mergeado; Memoria extraída a `jupiter-core` con PR #32
@@ -553,8 +555,8 @@ jupiter-rs/
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
-  PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa y PR #53 ciclo de vida de
-  vistas en `EngineBackend` mergeadas) y quedó validado en vivo el carril 0
+  PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
+  vistas y PR #54 ventana/sesión en `EngineBackend` mergeadas) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -620,6 +622,14 @@ jupiter-rs/
   `AttachView`/`ShowView`/`DetachView`/`CloseAllViews`; **90 tests** (10 bin + 80 core),
   release sin warnings; smoke en vivo Windows/Victus con `Ctrl+T`/`Ctrl+W` (ventana real,
   perfil temporal, 5 procesos) sin crashes.
+  PR #54 (rama `feat/engine-window-gabriel-windows`, código `03b434d`, 2026-12-21):
+  `EngineBackend` suma `create_main_window() -> bool` (ventana principal + UI nativa +
+  restauración de sesión), `set_window_title(title) -> bool` y `quit()` (salir del bucle de
+  mensajes); `CefBackend` los implementa, `browser.rs` delega (init, activar pestaña, dormir,
+  título y cierre) y `client.rs::on_window_destroyed` usa `quit()`; `FakeBackend` cubre
+  `CreateMainWindow`/`SetWindowTitle`/`Quit`; **90 tests** (10 bin + 80 core), release sin
+  warnings; smoke en vivo Windows/Victus con `Ctrl+T` y `Alt+F4` (cierre completo: 0 procesos
+  restantes).
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la
