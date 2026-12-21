@@ -223,6 +223,23 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   on/off son idénticas porque CEF Views pinta fondo opaco; se queda experimental y apagado por
   defecto. Capturas `despues-inicio-widgets-windows.png`, `despues-inicio-acento-windows.png`
   y `despues-ajustes-apariencia-windows.png`.
+- **Resto del carril 0 Windows/Victus (2026-12-21)**:
+  - **DevTools**: `F12`/`Ctrl+Mayús+I`/`Ctrl+Mayús+J`, cierre desde la ventana DevTools y clic
+    derecho → `panel=elements`; 5 procs / 319 MiB WS cerrado → 6 / 589 abierto → 5 / 389 tras
+    cerrar (captura `despues-devtools-windows.png`).
+  - **Memory Saver v3**: `sleep_never=localhost`, 3 pestañas 7 procs / 411 MiB WS / 225 priv →
+    2 dormidas 5 / 324 / 209 (−87 WS, −16 priv, 0 CPU), `paging.bin` 262 B/2 registros,
+    formulario+scroll restaurados sin contraseña ni `hidden`, indicador `◌ 2 · ~33 MB`
+    (`despues-memory-saver-v3-windows.png`).
+  - **Descargas**: `informe final.txt` + `informe final (1).txt` (20 B, `MULTIPLE_DOWNLOADS`),
+    `_.._evil.txt` y `_CON.txt` saneados dentro de `Downloads` temporal, `lento.bin`/`lento (1).bin`
+    320 KB con `↓ 6 · 40%`, tooltip y layout 125 %, clic abre `Descargas` (6 registros) y
+    `Ctrl+K → Descargas` (`despues-descargas-windows.png`,
+    `despues-descargas-pagina-windows.png`).
+  - **`EngineBackend` smoke**: navegación por barra, `F5`, `Alt+←/→`, zoom `Ctrl++`/`Ctrl+0`
+    (dpr 1,25→1,369→1,25), `Ctrl+F` `1/1` + `Esc`, `execute_script` vía snapshot MSv3 y
+    `window.open` → pestaña nueva (`NewTabRequested`); sin procesos extra. Juegos #10: smoke
+    en Windows de la página 2048/Serpiente con canvas renderizado.
 
 - **DevTools integrado** (Linux/Xvfb, release, 2026-12-19): cerrado **6 procs / 439,5 MiB PSS /
   314,1 privada / 4,0 % de un núcleo**; abierto **7 procs / 625,4 MiB PSS / 456,4 privada**;
@@ -433,14 +450,13 @@ jupiter-rs/
 - **Plan de ramas y laboratorio**: ver **[`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md)** y el mapa
   operativo completo (avances, pendientes, ramas/worktrees, protocolo de medición y recuperación
   de contexto) en **[`docs/PLAN-EJECUCION.md`](docs/PLAN-EJECUCION.md)**. Main:
-  resto de validación Windows en vivo de #8–#18 (DevTools, Memory Saver v3, descargas y
-  `EngineBackend`; build/tests, workspace `jupiter-core` e inicio con widgets/audio/Mica ya
-  validados el 2026-12-21), completar `EngineBackend`/núcleo compartido, ajustes CEF medidos y
-  WebView2 Windows; laboratorio
+  completar `EngineBackend`/núcleo compartido, ajustes CEF medidos y WebView2 Windows (carril 0
+  de validación Windows #8–#18 cerrado el 2026-12-21); laboratorio
   paralelo: `experiments/servo-shell` (Servo, sin merge hasta pasar benchmarks/matriz;
   **S0/S1, build limpio y S2a validados**, siguiente S2b).
 - **Memory Saver v3**: hecho e integrado (política `sleep_never`, `paging.bin` único, snapshot
-  de formularios/scroll e indicador de RAM liberada); pendiente validar Windows/MSVC.
+  de formularios/scroll e indicador de RAM liberada); validado en Linux y en Windows/Victus
+  (2026-12-21).
 - **Rediseño visual**: CEF Views pulido al look OpenCode/ytm-rs (barra nativa, páginas internas
   con `page_theme.rs` y DWM oscuro). Spike `egui + CEF OSR` descartado por CPU en 4K (ver
   [`docs/UI-EGUI.md`](docs/UI-EGUI.md) y `docs/capturas/`).
@@ -458,9 +474,9 @@ jupiter-rs/
   actualizador e instaladores y Doom offline. Ya integrados: inicio con widgets (reloj, Pomodoro,
   sonidos, accesos, fondos), acentos/fondos/Mica, DevTools/inspección, juegos offline
   2048/Serpiente, descargas nativas y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  77 tests del workspace, y están validados en vivo el inicio con widgets/audio/Mica, fondos,
-  acentos y atajos básicos; faltan las pruebas en vivo de DevTools, Memory Saver v3, descargas y
-  `EngineBackend`.
+  77 tests del workspace y quedó validado en vivo el carril 0 de #8–#18 (inicio con
+  widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
+  `EngineBackend`, 2026-12-21).
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

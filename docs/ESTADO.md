@@ -10,10 +10,14 @@
   `54a274a`), el PR #15 (primer slice de `EngineBackend`, `b0a6801`), el PR #14 (plan de
   ejecución), el PR #13 (**Descargas nativas**) y el PR #12 (**Memory Saver v3**); incluye
   los PRs #8–#18 (base anterior: PR #7 `Ctrl+K`). **77 pruebas unitarias OK** (66 bin + 11
-  `jupiter-core`) y release Linux sin warnings. **Windows/MSVC validado parcialmente en Victus
-  el 2026-12-21**: `scripts\build.cmd test --release --locked` 77 OK (workspace incluido) e
-  inicio con widgets/audio/Mica/fondos/acentos/atajos básicos en vivo; quedan pendientes en
-  vivo DevTools, Memory Saver v3 (indicador/snapshot), descargas y `EngineBackend`.
+  `jupiter-core`) y release Linux sin warnings. **Windows/MSVC validado en Victus el
+  2026-12-21 (carril 0 cerrado)**: `scripts\build.cmd test --release --locked` 77 OK (workspace
+  `jupiter-core` incluido), release sin warnings, y validación en vivo de inicio con
+  widgets/audio/Mica/fondos/acentos/atajos, DevTools/inspección, Memory Saver v3
+  (indicador/snapshot/sueño/despertar), descargas nativas (carpeta, duplicados, reservados,
+  `MULTIPLE_DOWNLOADS`, progreso, tooltip y layout), smoke de Juegos (#10: página 2048/
+  Serpiente y canvas renderizado) y smoke de `EngineBackend`. PR #19 mergeado (`1ce3301`);
+  detalle y capturas `*-windows.png` en `docs/BENCHMARK.md`.
 - **Plan vigente**: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md) (mapa completo de avances,
   pendientes, ramas/worktrees, protocolo de medición y recuperación de contexto) y
   [`docs/PLAN-RAMAS.md`](PLAN-RAMAS.md) (reglas, main CEF + WebView2 Windows + laboratorio
@@ -103,8 +107,28 @@
   (0 píxeles de diff) porque CEF Views pinta fondo opaco → se queda experimental, apagado por
   defecto y sin promocionar. Capturas `despues-inicio-widgets-windows.png`,
   `despues-inicio-acento-windows.png` y `despues-ajustes-apariencia-windows.png`.
-- **Pendiente en vivo en Windows**: DevTools/inspección, Memory Saver v3 (indicador/snapshot),
-  descargas nativas y smoke de `EngineBackend`.
+- **Completado el 2026-12-21 (rama `feat/validacion-windows-gabriel-windows` sobre `1ce3301`)**
+  - **DevTools/inspección**: `F12`/`Ctrl+Mayús+I` abren/cierran desde página y desde la ventana
+    DevTools; `Ctrl+Mayús+J` no anida; clic derecho → `End`+`Enter` abre con `panel=elements`.
+    Medido 5/319 WS → 6/589 WS abierto → 5/389 WS tras cerrar; captura
+    `despues-devtools-windows.png`.
+  - **Memory Saver v3**: `sleep_never=localhost` mantuvo la pestaña; 3 despiertas 7 procs/411
+    WS/225 priv → 2 dormidas 5/324/209 (−87 WS, −16 priv, 0 CPU); `paging.bin` 262 B/2
+    registros; snapshot con Ada Lovelace/hola mundo/azul/checkbox/radio/scroll 900 sin
+    password/hidden y restauración correcta al despertar; indicador `◌ 2 · ~33 MB`.
+    Captura `despues-memory-saver-v3-windows.png`.
+  - **Descargas nativas**: `%USERPROFILE%\Downloads` temporal; `informe final.txt` +
+    `informe final (1).txt` (20 B, `MULTIPLE_DOWNLOADS`), `_.._evil.txt` (4 B dentro de
+    Downloads) y `_CON.txt` (9 B) saneados; `lento.bin`/`lento (1).bin` 320 KB cada uno con
+    indicador `↓ 6 · 40%`; tooltip y layout 125 % validados; clic abre `Descargas` con 6
+    registros `Completada`; `Ctrl+K → Descargas` OK. Capturas `despues-descargas-windows.png` y
+    `despues-descargas-pagina-windows.png`.
+  - **EngineBackend smoke**: `Ctrl+L` navegación y título/URL, `F5` reload, `Alt+←/→` historial
+    propio, `Ctrl++`/`Ctrl+0` zoom (dpr 1,25→1,369→1,25), `Ctrl+F` find `1 / 1` + Esc,
+    `execute_script` vía snapshot MSv3, `window.open` → `NewTabRequested` pestaña nueva. Sin
+    cambios de código ni procesos extra.
+  - **Pendiente de código abierto**: resto de carriles (ciclo de vida de pestaña/inyecciones en
+    `EngineBackend`, Servo S2b, WebView2, clima/perfil/updater/Doom, H.264/AAC).
 
 ## Ramas y laboratorio
 - Detalle vivo en [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md):
@@ -173,6 +197,7 @@
 > personal: `gabrielmolletones19-star` (no preguntar; no tocar `mi-navegador/`; no registrar en
 > SAM Horas). Lee `docs/PLAN-EJECUCION.md`, `docs/ESTADO.md`, `docs/PLAN-RAMAS.md`,
 > `CONTRIBUTING.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`, `git status`, `git worktree list` y
-> `git log -5`. Sigue con la validación Windows de `master`, la capa de motor agnóstica/WebView2
-> o el hito S0 de `experiments/servo-shell`, y actualiza `docs/PLAN-EJECUCION.md` al cerrar cada
+> `git log -5`. El carril 0 de validación Windows de `master` (#8–#18) quedó cerrado el
+> 2026-12-21; sigue con la capa de motor agnóstica/WebView2, `EngineBackend` (ciclo de vida) o
+> el hito S2b de `experiments/servo-shell`, y actualiza `docs/PLAN-EJECUCION.md` al cerrar cada
 > bloque.

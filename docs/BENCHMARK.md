@@ -586,6 +586,113 @@ Validación en vivo (CDP con `userGesture=true`, ventana real, teclado real con
 - Capturas Windows: `docs/capturas/despues-inicio-widgets-windows.png`,
   `despues-inicio-acento-windows.png` (fondo océano, acento azul y lluvia activa) y
   `despues-ajustes-apariencia-windows.png`.
-- **Pendiente en vivo en Windows**: DevTools/inspección, Memory Saver v3 (indicador y
-  snapshot), descargas nativas y smoke de `EngineBackend`; el workspace `jupiter-core` y los
-  77 tests ya compilan/pasan en MSVC.
+- **Pendiente en vivo en Windows**: cerrado el 2026-12-21 en las tres secciones siguientes
+  (DevTools, Memory Saver v3, descargas nativas y smoke de `EngineBackend`); el workspace
+  `jupiter-core` y los 77 tests compilan/pasan en MSVC.
+
+## DevTools integrado + CDP opt-in — Windows/Victus (2026-12-21)
+
+Rama `feat/validacion-windows-gabriel-windows` sobre `master` `1ce3301`; release MSVC. Medición
+con ventana real y perfil `LOCALAPPDATA` temporal aislado, CDP apagado, ventana de 10 s:
+
+| Estado | Procesos | WS | Privada | CPU (% total, 12 hilos) | De un núcleo |
+|---|---:|---:|---:|---:|---:|
+| DevTools cerrado (baseline) | 5 | 319 MiB | 255 MiB | 0,62 % | 0,08 |
+| DevTools abierto (`F12`) | 6 | 589 MiB | 397 MiB | 0,01 % | 0,00 |
+| Cerrado tras usarlo | 5 | 389 MiB | 253 MiB | 0,20 % | 0,02 |
+
+- Abrir DevTools suma **1 proceso renderer** (`172 MiB` WS iniciales; +270 MiB WS y +142 MiB
+  privada en esta corrida, GPU 82→132 y browser 121→145). Al cerrarlo vuelven 5 procesos; GPU
+  y browser retienen ~44/18 MiB de caché (mismo patrón que Linux: 6→6 procesos pero +64,6 MiB
+  PSS tras uso).
+- **En vivo en Windows** (teclado real `keybd_event` + foco Win32):
+  - `F12` abre DevTools (ventana `DevTools - data:...`, 6 procs) y `F12` desde la ventana
+    principal lo cierra (5 procs).
+  - `Ctrl+Mayús+I` abre/cierra; `Ctrl+Mayús+J` abre/enfoca sin anidar (sigue habiendo una sola
+    ventana `DevTools` y 6 procs).
+  - Con el foco en la ventana DevTools, `F12` y `Ctrl+Mayús+I` la cierran (el renderer extra
+    desaparece: 6→5).
+  - Clic derecho sobre la página → menú contextual nativo (`Inspeccionar elemento` al final) →
+    `End` + `Enter` abre DevTools con `panel=elements` en la URL del frontend
+    (`devtools://devtools/bundled/devtools_app.html?...&panel=elements`, 6 procs).
+- Captura: `docs/capturas/despues-devtools-windows.png` (Elements abierto en la tarjeta GitHub).
+
+## Memory Saver v3 — Windows/Victus (2026-12-21)
+
+Release MSVC, perfil/`LOCALAPPDATA` y `USERPROFILE` temporales aislados, servidor local
+`127.0.0.1:8799` y `localhost:8799`, ventana de 10 s tras 8 s de reposo; sin CDP durante la
+medición. 3 pestañas (Ajustes activo + 2 webs locales de fondo):
+
+| Estado | Procesos | WS | Privada | CPU (% total, 12 hilos) | De un núcleo |
+|---|---:|---:|---:|---:|---:|
+| 3 pestañas despiertas | 7 | 411 MiB | 225 MiB | 0,12 % | 0,01 |
+| 2 dormidas (`sleep_after_secs=2`) | 5 | 324 MiB | 209 MiB | 0,00 % | 0,00 |
+
+- **Δ −2 procesos, −87 MiB WS, −16 MiB privada**; `paging.bin` gzip de **262 B** con 2 registros
+  (en la prueba previa con 1 página del formulario: 257 B; cabecera `JPG1` + snapshot).
+- **En vivo**:
+  - `sleep_never_add=localhost` en Ajustes/`set?...` guardó `sleep_never=localhost` y
+    `sleep_after_secs=2` en `config.txt`: el tick durmió la pestaña `127.0.0.1:8799/form` y
+    mantuvo despierta `localhost:8799/never` (mismo patrón que Linux).
+  - Snapshot del formulario antes de dormir: `nombre="Ada Lovelace"`, `notas="hola mundo"`,
+    `select color="azul"` (índice 2), checkbox `acepto=true`, radio `plan=b`, scroll `900`;
+    **no** incluyó la contraseña (`secreto`) ni el campo oculto modificado.
+  - Al despertar con `Ctrl+Tab` se recreó el renderer (6→7 procs) y el script de restauración
+    recuperó scroll 900, los 5 controles, `clave=""` y el hidden volvió a su valor HTML inicial
+    (`no-debe-guardarse`, no el modificado). `paging.bin` se mantiene para las dormidas.
+  - Indicador nativo full-width 1600×1075: `◌ 2 · ~33 MB` (Windows usa la variación de RAM
+    disponible como respaldo al no tener PSS de `/proc`; el ΔWS externo fue 87 MiB) y las
+    pestañas dormidas muestran `◌` en la barra.
+- Captura: `docs/capturas/despues-memory-saver-v3-windows.png`.
+
+## Descargas nativas — Windows/Victus (2026-12-21)
+
+Release MSVC, `USERPROFILE` temporal aislado (`...\win-msv3\profile`), servidor local
+`127.0.0.1:8799`; la carpeta real del usuario no se tocó.
+
+- `/file` (`Content-Disposition: attachment; filename="informe final.txt"`) →
+  `informe final.txt` (20 B). `/second` (mismo nombre) → `informe final (1).txt` (20 B): el
+  permiso `MULTIPLE_DOWNLOADS` se acepta y **no** se pide diálogo ni se cancela la segunda.
+- `/evil` (`filename="../../evil.txt"`) → `_.._evil.txt` (4 B) **dentro** de `Downloads`, sin
+  escribir fuera. `/reserved` (`filename="CON.txt"`) → `_CON.txt` (9 B), nombre reservado
+  saneado.
+- `/slow` (320 KB en 10 trozos de 32 KB cada 250 ms) → `lento.bin` y luego `lento (1).bin`
+  (320 KB cada uno). Durante la descarga el botón mostró progreso **`↓ 6 · 40%`**; al terminar
+  queda en `↓ 6`.
+- Botón nativo `↓ 6` con layout completo y visible en ventana 1600×1075 (@125 %) a la derecha de
+  memoria y a la izquierda de `Escudos · 0`; hover muestra tooltip
+  `Descargas: aún no hay descargas en esta sesión (clic para ver la página)` (capturado en
+  sesión nueva sin descargas) y, con descargas, `Descargas: N en esta sesión · M en curso / Última / Carpeta`.
+- Clic real en el botón (x≈1326, y≈100 relativos) abre la pestaña `Descargas` con los 6
+  registros en estado `Completada`, ruta completa dentro de `...\profile\Downloads`, tamaño
+  (`20 B`, `9 B`, `4 B`, `320.0 KB`…) y porcentaje 100 %. `Ctrl+K → Descargas`
+  (`jupiter.invalid/palette?action=downloads`) también navega a la página (estado vacío en la
+  sesión nueva).
+- Extras de Windows respecto a Linux: se corrigió `get_raw() as u32` (README #20) y se midió el
+  layout del botón en 125 % (sin recortes).
+- Capturas: `docs/capturas/despues-descargas-windows.png` (barra con `↓ 6` y `◌ 2 · ~33 MB`) y
+  `docs/capturas/despues-descargas-pagina-windows.png` (página con los 6 registros).
+
+## Smoke de `EngineBackend` — Windows/Victus (2026-12-21)
+
+Release MSVC sobre `master` `1ce3301`, perfil temporal aislado, teclado real Win32 + CDP para
+inspección. Sin cambios de código: todas las operaciones del trait y los eventos neutrales
+respondieron en Windows.
+
+- **`navigate`**: `Ctrl+L` + URL `http://127.0.0.1:8799/b?x=1` + Enter → título `Página B`,
+  URL exacta y título de ventana `Página B - Jupiter Rust` (eventos `TitleChanged`/`UrlChanged`).
+  `document.title='Titulo Evento'` actualizó el título nativo (`Titulo Evento - Jupiter Rust`).
+- **`reload`**: `F5` recargó la página (se perdió `window.__marker` y volvió el título original).
+- **`go_back`/`go_forward`**: tras dos navegaciones (`/never?fromnav=1` y `/b?x=2`), `Alt+←`
+  volvió a `/never?fromnav=1` y `Alt+→` regresó a `/b?x=2` (historial propio en Rust).
+- **`zoom`**: `Ctrl++` cambió `devicePixelRatio` 1,25 → 1,369 e `innerWidth` 1266 → 1156;
+  `Ctrl+0` volvió a 1,25/1266.
+- **`find`/`stop_find`**: `Ctrl+F` + texto `B` mostró la barra nativa con `1 / 1`, resaltó la
+  coincidencia y `Esc` cerró la barra.
+- **`execute_script`**: ejercitado por el snapshot/restauración de Memory Saver v3 (arriba).
+- **Eventos**: `NewTabRequested` con `window.open('.../b?popup=1')` abrió una pestaña nueva y
+  la activó; `LoadingChanged`/`TitleChanged`/`UrlChanged` se reflejaron al navegar/recargar;
+  `FindResult` alimentó el contador `1 / 1`; `SleepSnapshot` y `MediaPlayingChanged` ya se
+  validaron con Memory Saver v3 y la campaña de widgets.
+- **CDP opt-in**: se mantuvo `JUPITER_CDP_PORT` solo para automatización; la medición de
+  DevTools se hizo con CDP apagado. Sin procesos extra por el smoke.
