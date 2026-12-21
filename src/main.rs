@@ -28,6 +28,7 @@ mod palette;
 mod settings;
 mod shields_page;
 mod shortcuts;
+mod single_instance;
 mod state;
 mod win_chrome;
 
@@ -55,6 +56,14 @@ fn main() -> Result<(), &'static str> {
     if ret >= 0 {
         return Ok(());
     }
+
+    // Instancia única: si ya hay un Jupiter abierto con este perfil, se le pasan las URLs de
+    // la línea de comandos y se trae su ventana al frente; este proceso sale.
+    let initial_urls = single_instance::url_args(std::env::args().skip(1));
+    if single_instance::forward_to_running(&initial_urls) {
+        return Ok(());
+    }
+    single_instance::push_pending(&initial_urls, false);
 
     // Puerto de depuración remota (CDP) opcional para desarrollo/pruebas. Apagado por
     // defecto (0): solo se abre si se define JUPITER_CDP_PORT con un puerto > 0.

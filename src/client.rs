@@ -831,6 +831,8 @@ wrap_window_delegate! {
                     open_tab(normalize_input(u.trim()), false);
                 }
             }
+            // URLs de la línea de comandos o recibidas de otra instancia durante el arranque.
+            crate::single_instance::flush_pending();
         }
 
         fn on_window_destroyed(&self, _window: Option<&mut Window>) {

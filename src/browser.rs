@@ -21,6 +21,7 @@ pub fn init() {
     config::clear_pages();
     crate::state::set_state(AppState::new(shields, cfg));
     start_sleep_ticker();
+    crate::single_instance::listen();
 
     // La ventana y su UI nativa las crea el backend (MainWindowDelegate::on_window_created).
     crate::engine::backend().create_main_window();
@@ -1052,6 +1053,15 @@ pub fn focus_active_page() {
     native_ui::close_suggestions();
     if let Some(id) = active_tab_id() {
         crate::engine::backend().focus(id);
+    }
+}
+
+/// Trae la ventana principal al frente (p. ej. al recibir una URL de otra instancia).
+pub fn focus_window() {
+    let window = state().lock().ok().and_then(|st| st.window.clone());
+    if let Some(window) = window {
+        window.show();
+        window.activate();
     }
 }
 
