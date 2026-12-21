@@ -1071,3 +1071,23 @@ pestaña nueva); no presentarla como una mejora pura de ~2×. Reposo 10 s tras 1
 (0,04 núcleo); después **312 MiB WS / 203 privada / 0,22 % total (0,03 núcleo)** (dentro de la
 variación). Validación: `scripts\build.cmd test --release --locked` **91 tests OK** (11 bin +
 80 `jupiter-core`), `build --release --locked` sin warnings, `git diff --check` limpio.
+
+## Clima opcional en el inicio (Windows/Victus, 2026-12-21, opt-in sin coste por defecto)
+
+PR #57 (`feat/clima-opcional-inicio-gabriel-windows`, commit de código `dd3731f`):
+`Config` suma `weather_enabled: bool` (false por defecto) y `weather_place: String` con
+`clean_place` puro (sin controles, espacios colapsados, máx. 64 caracteres) y parse/format
+probados; Ajustes añade la tarjeta **Clima** (toggle y formulario GET de ciudad, valor
+escapado); `newtab.rs` añade el widget `Clima` (temperatura, estado WMO, máx/mín, ciudad) y
+un `WEATHER_SCRIPT` separado con `fetch` a geocoding + forecast de Open-Meteo, solo cuando
+`weather_enabled`; con el clima desactivado el HTML no incluye widget ni URLs de red (lo
+verifica un test). La clave de caché de `new_tab_url` incluye `weather_enabled` y
+`weather_place`. Tests nuevos de config/settings/newtab/clave: **94 tests OK** (11 bin + 83
+`jupiter-core`), `build --release --locked` sin warnings y `git diff --check` limpio. Smoke en
+vivo Windows/Victus con ventana real y perfil temporal: activar clima + ciudad `Madrid` desde
+Ajustes (URL interna), nueva pestaña muestra **7° · Parcialmente nublado · máx 8° · mín 5° ·
+Madrid · España** (API real: 6,8 °C, código WMO 2); captura
+`docs/capturas/despues-clima-inicio-windows.png`. Sin coste en reposo por defecto: desactivado
+no hay widget, script de clima ni peticiones; solo hace red cuando el usuario lo activa y abre
+el inicio. No se midió RAM/CPU adicional con el clima activado (dos `fetch` puntuales a
+Open-Meteo al cargar la página).
