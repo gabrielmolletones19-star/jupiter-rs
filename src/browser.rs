@@ -817,15 +817,6 @@ fn active_tab_id() -> Option<u32> {
     state().lock().unwrap().active_id
 }
 
-/// `Browser` vivo de la pestaña activa (solo para operaciones CEF específicas como DevTools).
-fn active_browser() -> Option<Browser> {
-    let st = state().lock().unwrap();
-    let tab = st.active_tab()?;
-    tab.browser
-        .clone()
-        .or_else(|| tab.view.as_ref().and_then(|v| v.browser()))
-}
-
 pub fn navigate_active(url: &str) {
     if let Some(id) = active_tab_id() {
         crate::engine::backend().navigate(id, url);
@@ -1113,31 +1104,25 @@ pub fn take_restore_snapshot(tab_id: u32) -> Option<String> {
 /// Id propio para “Inspeccionar elemento” en el menú contextual (rango de usuario de CEF).
 pub const INSPECT_ELEMENT_MENU_ID: i32 = 26500;
 
-/// Abre DevTools para un navegador concreto (ventana propia de CEF; `window_info` se ignora
-/// en BrowserView). Si `inspect` trae coordenadas, inspecciona el elemento de ese punto.
-pub fn show_dev_tools_for(browser: &Browser, inspect: Option<(i32, i32)>) {
-    let Some(host) = browser.host() else { return };
-    let settings = BrowserSettings::default();
-    let point = inspect.map(|(x, y)| Point { x, y });
-    let mut client = crate::client::DevToolsClient::new();
-    host.show_dev_tools(None, Some(&mut client), Some(&settings), point.as_ref());
+/// Id de la pestaña dueña de un `Browser` vivo (consulta `browser_to_tab` y suelta el Mutex).
+pub fn tab_id_for_browser(browser: &Browser) -> Option<u32> {
+    let browser_id = browser.identifier();
+    let st = state().lock().ok()?;
+    st.browser_to_tab.get(&browser_id).copied()
 }
 
 /// Alterna DevTools de la pestaña activa (F12 / Ctrl+Mayús+I).
 pub fn toggle_devtools() {
-    let Some(browser) = active_browser() else { return };
-    let Some(host) = browser.host() else { return };
-    if host.has_dev_tools() != 0 {
-        host.close_dev_tools();
-    } else {
-        show_dev_tools_for(&browser, None);
+    if let Some(id) = active_tab_id() {
+        crate::engine::backend().toggle_dev_tools(id);
     }
 }
 
 /// Abre (o enfoca) DevTools de la pestaña activa (Ctrl+Mayús+J; la consola está en su pestaña).
 pub fn open_devtools() {
-    let Some(browser) = active_browser() else { return };
-    show_dev_tools_for(&browser, None);
+    if let Some(id) = active_tab_id() {
+        crate::engine::backend().show_dev_tools(id, None);
+    }
 }
 
 /// Devuelve el foco del teclado al contenido de la pestaña activa.

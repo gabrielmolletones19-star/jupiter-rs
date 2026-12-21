@@ -38,6 +38,9 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   (`panel=elements`). Con el foco en DevTools, `F12`/`Ctrl+Mayús+I` la cierran sin anidar otra
   ventana; añade un renderer extra solo mientras está abierta. CEF/DevTools exige cliente no nulo
   y `on_before_dev_tools_popup` → `use_default_window = true` (ver fallo CEF #15).
+  La apertura/cierre e inspección pasan por `EngineBackend` (`show_dev_tools`/`toggle_dev_tools`,
+  operaciones neutrales sin tipos CEF en `src/engine.rs`); `browser.rs`/`client.rs` resuelven el
+  `tab_id` y delegan en el backend.
 - **Ajustes** (Ctrl+, o el engranaje de la barra, `src/settings.rs`): página interna con Memory
   Saver (activar, tiempo de inactividad, umbral de RAM libre y **sitios que nunca se duermen**
   `sleep_never` con chips/formulario), buscador, barra de marcadores,
@@ -479,7 +482,8 @@ jupiter-rs/
   operativo completo (avances, pendientes, ramas/worktrees, protocolo de medición y recuperación
   de contexto) en **[`docs/PLAN-EJECUCION.md`](docs/PLAN-EJECUCION.md)**. Main:
   completar `EngineBackend`/núcleo compartido y ajustes CEF medidos (carril 0 de validación
-  Windows #8–#18 cerrado el 2026-12-21; PoC WebView2 medida y no promocionada); laboratorio
+  Windows #8–#18 cerrado el 2026-12-21; DevTools/inspección ya en `EngineBackend` con PR #30
+  abierto; PoC WebView2 medida y no promocionada); laboratorio
   paralelo: `experiments/servo-shell` (Servo, sin merge hasta pasar benchmarks/matriz;
   **S0/S1, build limpio y S2a validados**, siguiente S2b).
 - **Memory Saver v3**: hecho e integrado (política `sleep_never`, `paging.bin` único, snapshot
@@ -507,7 +511,9 @@ jupiter-rs/
   84 tests del workspace (44 bin + 40 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos y PR #28 Paleta compartidos) y quedó validado en vivo el carril 0 de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
-  `EngineBackend`, 2026-12-21).
+  `EngineBackend`, 2026-12-21). PR #30 (abierto, sin merge): DevTools e inspección expuestos en
+  `EngineBackend` (`show_dev_tools`/`toggle_dev_tools`) y call sites migrados; siguen 84 tests
+  (44 bin + 40 core).
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

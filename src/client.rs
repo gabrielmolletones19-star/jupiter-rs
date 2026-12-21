@@ -279,7 +279,9 @@ wrap_context_menu_handler! {
                 .map(|p| (p.xcoord(), p.ycoord()))
                 .unwrap_or((0, 0));
             if let Some(browser) = browser {
-                crate::browser::show_dev_tools_for(browser, Some((x, y)));
+                if let Some(tab_id) = crate::browser::tab_id_for_browser(browser) {
+                    crate::engine::backend().show_dev_tools(tab_id, Some((x, y)));
+                }
             }
             1
         }

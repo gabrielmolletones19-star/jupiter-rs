@@ -48,6 +48,7 @@
 | `feat/core-shields-gabriel-windows` | feature | PR #24 mergeado | `jupiter-core`: `shields` + `resources/filters.txt`; reexport `crate::shields`; `adblock`/`base64`/`ureq` en core; sin cambios de API; **82 tests** (49 bin + 33 core). |
 | `feat/core-games-gabriel-windows` | feature | PR #26 mergeado | `jupiter-core`: `games` (2048/Serpiente); `render_page`/`page_url` con `Config` + `brand_tag`; fachada CEF en `src/games.rs`; **83 tests** (47 bin + 36 core). |
 | `feat/core-palette-gabriel-windows` | feature | PR #28 mergeado (2026-12-21) | `jupiter-core`: `palette` (Ctrl+K, `d6e7e73`); `render_page`/`page_url` con `Config` y pestañas; fachada CEF en `src/palette.rs`; **84 tests** (44 bin + 40 core). |
+| `feat/engine-devtools-gabriel-windows` | feature | PR #30 abierto (2026-12-21, sin merge) | `EngineBackend`: `show_dev_tools`/`toggle_dev_tools` (`38a0a0a`), helper `tab_id_for_browser`, `browser.rs`/`client.rs` migrados, `FakeBackend` con `ShowDevTools`/`ToggleDevTools`; **84 tests** (44 bin + 40 core); sin smoke en vivo. |
 | `experiments/egui-shell` | experimento | archivada/descartada | Spike egui + CEF OSR: peor RAM/CPU en 4K; referencia histórica. |
 
 ### Orden de trabajo vigente
@@ -58,7 +59,8 @@
    juegos, indicador MSv3, descargas en `%USERPROFILE%\Downloads` con nombres
    repetidos/peligrosos y `EngineBackend`).
 3. **Main CEF**: completar la capa de motor agnóstica (ciclo de vida de pestaña,
-   inyección/DevTools/descargas), benchmark reproducible y ajustes de procesos medidos.
+   inyección/descargas/permisos y ventana/sesión; DevTools/inspección ya en PR #30 abierto),
+   benchmark reproducible y ajustes de procesos medidos.
    **WebView2 en Windows** (`experiments/webview2-windows`, `c8e0f45`) ya está medido como PoC:
    gana distribución/arranque/códecs (H.264/AAC + AV1/VP9 HW), pero no cumple RAM/procesos
    ni CPU 4K → no se promociona; sigue como laboratorio / posible modo ligero Windows.

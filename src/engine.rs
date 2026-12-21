@@ -53,6 +53,12 @@ pub trait EngineBackend {
 
     /// Ejecuta JavaScript en el frame principal con `source` como URL de origen.
     fn execute_script(&self, tab_id: u32, source: &str, script_url: &str) -> bool;
+
+    /// Abre o enfoca DevTools de la pestaña; con `Some((x, y))` inspecciona ese punto.
+    fn show_dev_tools(&self, tab_id: u32, inspect: Option<(i32, i32)>) -> bool;
+
+    /// Cierra DevTools si está abierto; si no, los abre (o enfoca).
+    fn toggle_dev_tools(&self, tab_id: u32) -> bool;
 }
 
 /// Nivel de zoom resultante tras un paso relativo (`Some(delta)`) o un reinicio (`None`).
@@ -78,6 +84,19 @@ impl CefBackend {
         tab.browser
             .clone()
             .or_else(|| tab.view.as_ref().and_then(|v| v.browser()))
+    }
+
+    /// Abre DevTools sobre un `Browser` vivo (ventana propia de CEF; `window_info` se ignora
+    /// en BrowserView). Si `inspect` trae coordenadas, inspecciona el elemento de ese punto.
+    fn open_dev_tools(browser: &Browser, inspect: Option<(i32, i32)>) -> bool {
+        let Some(host) = browser.host() else {
+            return false;
+        };
+        let settings = BrowserSettings::default();
+        let point = inspect.map(|(x, y)| Point { x, y });
+        let mut client = crate::client::DevToolsClient::new();
+        host.show_dev_tools(None, Some(&mut client), Some(&settings), point.as_ref());
+        true
     }
 }
 
@@ -196,6 +215,28 @@ impl EngineBackend for CefBackend {
         let src = CefString::from(script_url);
         frame.execute_java_script(Some(&code), Some(&src), 0);
         true
+    }
+
+    fn show_dev_tools(&self, tab_id: u32, inspect: Option<(i32, i32)>) -> bool {
+        let Some(browser) = Self::browser_for(tab_id) else {
+            return false;
+        };
+        Self::open_dev_tools(&browser, inspect)
+    }
+
+    fn toggle_dev_tools(&self, tab_id: u32) -> bool {
+        let Some(browser) = Self::browser_for(tab_id) else {
+            return false;
+        };
+        let Some(host) = browser.host() else {
+            return false;
+        };
+        if host.has_dev_tools() != 0 {
+            host.close_dev_tools();
+            true
+        } else {
+            Self::open_dev_tools(&browser, None)
+        }
     }
 }
 
@@ -377,6 +418,8 @@ mod tests {
         Find(u32, String, bool, bool),
         StopFind(u32),
         ExecuteScript(u32, String, String),
+        ShowDevTools(u32, Option<(i32, i32)>),
+        ToggleDevTools(u32),
     }
 
     /// Backend falso que registra las operaciones sin depender de CEF ni del estado global.
@@ -436,6 +479,14 @@ mod tests {
                 script_url.to_string(),
             ))
         }
+
+        fn show_dev_tools(&self, tab_id: u32, inspect: Option<(i32, i32)>) -> bool {
+            self.record(Call::ShowDevTools(tab_id, inspect))
+        }
+
+        fn toggle_dev_tools(&self, tab_id: u32) -> bool {
+            self.record(Call::ToggleDevTools(tab_id))
+        }
     }
 
     #[test]
@@ -454,6 +505,9 @@ mod tests {
         assert!(engine.find(7, "gato", true, false));
         assert!(engine.stop_find(7));
         assert!(engine.execute_script(7, "1 + 1", "jupiter://test.js"));
+        assert!(engine.show_dev_tools(7, Some((12, 34))));
+        assert!(engine.show_dev_tools(7, None));
+        assert!(engine.toggle_dev_tools(7));
 
         assert_eq!(
             fake.calls.borrow().as_slice(),
@@ -469,6 +523,9 @@ mod tests {
                 Call::Find(7, "gato".into(), true, false),
                 Call::StopFind(7),
                 Call::ExecuteScript(7, "1 + 1".into(), "jupiter://test.js".into()),
+                Call::ShowDevTools(7, Some((12, 34))),
+                Call::ShowDevTools(7, None),
+                Call::ToggleDevTools(7),
             ]
         );
     }
