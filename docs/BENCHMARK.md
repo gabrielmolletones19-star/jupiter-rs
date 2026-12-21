@@ -1040,3 +1040,34 @@ Windows/Victus: `scripts\build.cmd test --release --locked` **90 tests OK** (10 
 vivo con ventana real y perfil temporal: abrir `https://jupiter.invalid/shields?site=example.com`
 desde la barra carga `Escudos - Jupiter Rust` y `Alt+F4` deja 0 procesos restantes. Refactor sin
 cambio de arquitectura ni de procesos persistentes; no hay medición nueva de RAM/CPU/PSS.
+
+## Nueva pestaña y `data:` más rápidos (Windows/Victus, 2026-12-21)
+
+PR #56 (`perf/newtab-url-cache-gabriel-windows`, commit de código `b08c29c`):
+`AppState::newtab_url` cachea `(clave, url)` con `newtab_cache_key` puro
+(`search_engine|page_theme|accent`), de modo que `state::new_tab_url()` no regenera ni
+percent-codifica el HTML de inicio en cada pestaña y se recalcula sola al cambiar la config;
+`html::data_url` usa tabla hexadecimal y reserva 3× en vez de `format!` por byte; `client.rs`
+cierra las acciones de inicio con `new_tab_url()`; `newtab::page_url` sin uso se sustituye por
+`page_url_for(&Config)`. Nuevo test puro `newtab_cache_key_tracks_render_inputs`.
+
+Microbenchmark release en Victus (20 iteraciones, `Config::default()`, HTML de inicio de
+**30 348 B**): `render_page` **0,013 ms**, `data_url` antiguo **0,907 ms** → nuevo **0,061 ms**
+(~15× menos tiempo y sin realocaciones por byte; la caché evita además repetir render+codificación
+en cada pestaña nueva).
+
+Arranque real (ventana 1280×860 @125 %, `LOCALAPPDATA` temporal nuevo por repetición, sin
+sesión guardada, medido desde `Start-Process` hasta título `Jupiter Rust`, polling 20 ms):
+
+| Estado (2026-12-21, mismo equipo) | Rep 1 | Rep 2 | Rep 3 | Mediana |
+|---|---:|---:|---:|---:|
+| Antes (`master` `8a7522b`) | 2150 ms | 1313 ms | 1408 ms | 1408 ms |
+| Después (`b08c29c`) | 1030 ms | 591 ms | 635 ms | 635 ms |
+
+La bajada de arranque está condicionada por la caché de disco/OS entre corridas (la mejora
+atribuible directamente al código es el microbench de `data_url` y la caché de URL, ~0,9 ms por
+pestaña nueva); no presentarla como una mejora pura de ~2×. Reposo 10 s tras 15 s de espera
+(nueva pestaña, 5 procesos, perfil temporal): antes 316 MiB WS / 201 privada / 0,33 % total
+(0,04 núcleo); después **312 MiB WS / 203 privada / 0,22 % total (0,03 núcleo)** (dentro de la
+variación). Validación: `scripts\build.cmd test --release --locked` **91 tests OK** (11 bin +
+80 `jupiter-core`), `build --release --locked` sin warnings, `git diff --check` limpio.

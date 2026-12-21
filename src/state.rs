@@ -12,9 +12,30 @@ use crate::shields::Shields;
 
 pub const SEARCH_URL: &str = "https://www.google.com/search?q=";
 
+/// Clave de caché de la URL de nueva pestaña: solo depende de lo que pinta el HTML.
+fn newtab_cache_key(cfg: &Config) -> String {
+    format!("{}|{}|{}", cfg.search_engine, cfg.page_theme, cfg.accent)
+}
+
 /// URL data: de la página de nueva pestaña / inicio (widgets y buscador configurado).
+/// Se cachea por tema/acento/buscador para no regenerar ni percent-codificar el HTML en cada
+/// pestaña nueva (se recalcula sola cuando cambia la config).
 pub fn new_tab_url() -> String {
-    crate::newtab::page_url()
+    let (key, cfg) = {
+        let st = state().lock().unwrap();
+        let key = newtab_cache_key(&st.config);
+        if let Some((cached_key, url)) = &st.newtab_url {
+            if *cached_key == key {
+                return url.clone();
+            }
+        }
+        (key, st.config.clone())
+    };
+    let url = crate::newtab::page_url_for(&cfg);
+    if let Ok(mut st) = state().lock() {
+        st.newtab_url = Some((key, url.clone()));
+    }
+    url
 }
 
 /// ¿Es una página interna (`data:text/html`)? No se muestra en la barra de direcciones.
@@ -144,6 +165,8 @@ pub struct AppState {
     pub sleeps: u32,
     pub freed_mb: u64,
     pub measuring_freed: bool,
+    /// Caché `(clave, url)` de la página de nueva pestaña según config vigente.
+    pub newtab_url: Option<(String, String)>,
 }
 
 impl AppState {
@@ -166,6 +189,7 @@ impl AppState {
             sleeps: 0,
             freed_mb: 0,
             measuring_freed: false,
+            newtab_url: None,
         }
     }
 
@@ -285,6 +309,20 @@ mod tests {
         assert!(html.contains("action=\"https://www.google.com/search?q=\""));
         assert!(html.contains("RUST · CEF VIEWS"));
         assert!(html.contains("https://github.com/"));
+    }
+
+    #[test]
+    fn newtab_cache_key_tracks_render_inputs() {
+        let mut cfg = Config::default();
+        let base = newtab_cache_key(&cfg);
+        cfg.page_theme = "ocean".to_string();
+        assert_ne!(newtab_cache_key(&cfg), base);
+        let theme = newtab_cache_key(&cfg);
+        cfg.accent = "emerald".to_string();
+        assert_ne!(newtab_cache_key(&cfg), theme);
+        let accent = newtab_cache_key(&cfg);
+        cfg.search_engine = "bing".to_string();
+        assert_ne!(newtab_cache_key(&cfg), accent);
     }
 
     #[test]
