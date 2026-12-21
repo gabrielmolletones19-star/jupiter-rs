@@ -147,23 +147,190 @@ pub fn background_by_id(id: &str) -> &'static PageBackground {
         .unwrap_or(&BACKGROUNDS[0])
 }
 
-/// CSS que sobrescribe los tokens de acento y fondo según la configuración.
-pub fn theme_css(accent_id: &str, bg_id: &str) -> String {
-    let a = accent_by_id(accent_id);
-    let b = background_by_id(bg_id);
+/// Sobrescritura opcional de colores del tema definida por el usuario en `theme.conf`.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ThemeOverride {
+    pub accent: Option<String>,
+    pub accent_2: Option<String>,
+    pub accent_text: Option<String>,
+    pub bg: Option<String>,
+}
+
+impl ThemeOverride {
+    pub fn is_empty(&self) -> bool {
+        self.accent.is_none()
+            && self.accent_2.is_none()
+            && self.accent_text.is_none()
+            && self.bg.is_none()
+    }
+}
+
+fn parse_hex_color(value: &str) -> Option<(String, [u8; 3], String)> {
+    let hex = value.trim().strip_prefix('#')?;
+    if hex.len() != 6 || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    let r = u8::from_str_radix(&hex[0..2], 16).ok()?;
+    let g = u8::from_str_radix(&hex[2..4], 16).ok()?;
+    let b = u8::from_str_radix(&hex[4..6], 16).ok()?;
+    Some((
+        format!("#{r:02x}{g:02x}{b:02x}"),
+        [r, g, b],
+        format!("{r},{g},{b}"),
+    ))
+}
+
+fn rgb_str([r, g, b]: [u8; 3]) -> String {
+    format!("{r},{g},{b}")
+}
+
+fn hex_str([r, g, b]: [u8; 3]) -> String {
+    format!("#{r:02x}{g:02x}{b:02x}")
+}
+
+fn lighten([r, g, b]: [u8; 3], amount: f32) -> [u8; 3] {
+    let t = amount.clamp(0.0, 1.0);
+    let mix = |c: u8| ((c as f32) * (1.0 - t) + 255.0 * t).round() as u8;
+    [mix(r), mix(g), mix(b)]
+}
+
+/// Parsea `theme.conf`: líneas `clave=valor`, `#` al inicio es comentario; acepta `accent`,
+/// `accent_2`, `accent_text` y `bg` con valores `#RRGGBB`. Ignora claves/valores inválidos.
+pub fn parse_theme_override(text: &str) -> ThemeOverride {
+    let mut out = ThemeOverride::default();
+    for line in text.lines() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let Some((key, value)) = line.split_once('=') else {
+            continue;
+        };
+        let Some((hex, _, _)) = parse_hex_color(value) else {
+            continue;
+        };
+        match key.trim() {
+            "accent" => out.accent = Some(hex),
+            "accent_2" => out.accent_2 = Some(hex),
+            "accent_text" => out.accent_text = Some(hex),
+            "bg" => out.bg = Some(hex),
+            _ => {}
+        }
+    }
+    out
+}
+
+struct ResolvedTheme {
+    accent: String,
+    accent_2: String,
+    accent_rgb: String,
+    accent_2_rgb: String,
+    accent_text: String,
+    ui_rgb: [u8; 3],
+    bg: String,
+    glow_1: String,
+    glow_2: String,
+}
+
+fn resolve_theme(cfg: &Config) -> ResolvedTheme {
+    let a = accent_by_id(&cfg.accent);
+    let b = background_by_id(&cfg.page_theme);
+    let ov = &cfg.theme_override;
+    let accent_ov = ov.accent.as_deref().and_then(parse_hex_color);
+    let accent_2_ov = ov.accent_2.as_deref().and_then(parse_hex_color);
+    let accent_text_ov = ov.accent_text.as_deref().and_then(parse_hex_color);
+    let bg_ov = ov.bg.as_deref().and_then(parse_hex_color);
+
+    let base_accent_rgb = parse_hex_color(a.accent).map(|(_, rgb, _)| rgb);
+    let (accent, accent_rgb, accent_rgb3) = match &accent_ov {
+        Some((hex, rgb, rgb_s)) => (hex.clone(), rgb_s.clone(), *rgb),
+        None => (
+            a.accent.to_string(),
+            a.accent_rgb.to_string(),
+            base_accent_rgb.unwrap_or([0, 0, 0]),
+        ),
+    };
+    let (accent_2, accent_2_rgb) = match &accent_2_ov {
+        Some((hex, _, rgb_s)) => (hex.clone(), rgb_s.clone()),
+        None if accent_ov.is_some() => {
+            let rgb = lighten(accent_rgb3, 0.35);
+            (hex_str(rgb), rgb_str(rgb))
+        }
+        None => (a.accent_2.to_string(), a.accent_2_rgb.to_string()),
+    };
+    let accent_2_for_glow = match &accent_2_ov {
+        Some((_, _, rgb_s)) => rgb_s.clone(),
+        None if accent_ov.is_some() => {
+            let rgb = lighten(accent_rgb3, 0.35);
+            rgb_str(rgb)
+        }
+        None => a.accent_2_rgb.to_string(),
+    };
+    let (accent_text, ui_rgb) = match &accent_text_ov {
+        Some((hex, rgb, _)) => (hex.clone(), *rgb),
+        None if accent_ov.is_some() => {
+            let rgb = lighten(accent_rgb3, 0.65);
+            (hex_str(rgb), rgb)
+        }
+        None => (a.text.to_string(), a.rgb),
+    };
+    let mut bg = b.bg.to_string();
+    let mut glow_1 = b.glow_1.to_string();
+    let mut glow_2 = b.glow_2.to_string();
+    if let Some((hex, _, _)) = &bg_ov {
+        bg = hex.clone();
+        glow_1 = format!("rgba({accent_rgb},.18)");
+        glow_2 = format!("rgba({accent_2_for_glow},.10)");
+    }
+    ResolvedTheme {
+        accent,
+        accent_2,
+        accent_rgb,
+        accent_2_rgb,
+        accent_text,
+        ui_rgb,
+        bg,
+        glow_1,
+        glow_2,
+    }
+}
+
+/// CSS de tokens efectivo para la configuración (incluye `theme.conf` si existe).
+pub fn theme_css_for(cfg: &Config) -> String {
+    let t = resolve_theme(cfg);
     format!(
         ":root{{--accent:{};--accent-2:{};--accent-rgb:{};--accent-2-rgb:{};--accent-text:{};--accent-text-rgb:{};--accent-soft:rgba({},.14);--bg:{};--bg-glow-1:{};--bg-glow-2:{};}}",
-        a.accent,
-        a.accent_2,
-        a.accent_rgb,
-        a.accent_2_rgb,
-        a.text,
-        a.text_rgb,
-        a.accent_rgb,
-        b.bg,
-        b.glow_1,
-        b.glow_2
+        t.accent,
+        t.accent_2,
+        t.accent_rgb,
+        t.accent_2_rgb,
+        t.accent_text,
+        rgb_str(t.ui_rgb),
+        t.accent_rgb,
+        t.bg,
+        t.glow_1,
+        t.glow_2
     )
+}
+
+/// CSS que sobrescribe los tokens de acento y fondo según el acento/fondo elegidos.
+pub fn theme_css(accent_id: &str, bg_id: &str) -> String {
+    let cfg = Config {
+        accent: accent_id.to_string(),
+        page_theme: bg_id.to_string(),
+        ..Config::default()
+    };
+    theme_css_for(&cfg)
+}
+
+/// Color de texto/acento efectivo para la barra nativa: `(rgb, argb)`.
+pub fn ui_accent(cfg: &Config) -> ([u8; 3], u32) {
+    let rgb = resolve_theme(cfg).ui_rgb;
+    let argb = 0xFF00_0000
+        | ((rgb[0] as u32) << 16)
+        | ((rgb[1] as u32) << 8)
+        | rgb[2] as u32;
+    (rgb, argb)
 }
 
 /// Tokens y componentes base que comparten las páginas internas.
@@ -235,8 +402,7 @@ h1{margin:0;font-size:34px;line-height:1.08;letter-spacing:-.025em;background:li
 [hidden]{display:none !important}
 "#;
 
-/// Abre el documento con estilos base, tokens del tema indicado y CSS de la página.
-pub fn page_start(title: &str, extra_css: &str, accent_id: &str, bg_id: &str) -> String {
+fn page_start_with_css(title: &str, extra_css: &str, theme_css_text: &str) -> String {
     let mut out = String::with_capacity(4096 + extra_css.len());
     out.push_str("<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\">");
     out.push_str("<meta name=\"color-scheme\" content=\"dark\">");
@@ -246,16 +412,21 @@ pub fn page_start(title: &str, extra_css: &str, accent_id: &str, bg_id: &str) ->
     out.push_str("</title><style>");
     out.push_str(BASE_CSS);
     out.push_str("</style><style id=\"jupiter-theme\">");
-    out.push_str(&theme_css(accent_id, bg_id));
+    out.push_str(theme_css_text);
     out.push_str("</style><style>");
     out.push_str(extra_css);
     out.push_str("</style></head>");
     out
 }
 
-/// Abre el documento con el acento y fondo de la configuración indicada.
+/// Abre el documento con estilos base, tokens del tema indicado y CSS de la página.
+pub fn page_start(title: &str, extra_css: &str, accent_id: &str, bg_id: &str) -> String {
+    page_start_with_css(title, extra_css, &theme_css(accent_id, bg_id))
+}
+
+/// Abre el documento con el acento, fondo y `theme.conf` de la configuración indicada.
 pub fn page_start_config(title: &str, extra_css: &str, cfg: &Config) -> String {
-    page_start(title, extra_css, &cfg.accent, &cfg.page_theme)
+    page_start_with_css(title, extra_css, &theme_css_for(cfg))
 }
 
 fn escape_brand_tag(tag: &str) -> String {
@@ -304,6 +475,43 @@ mod tests {
         assert_eq!(accent_by_id("no-existe").id, DEFAULT_ACCENT);
         assert_eq!(background_by_id("no-existe").id, DEFAULT_BG);
         assert_eq!(accent_by_id("violet").u32_text, 0xFFD6_D0FF);
+    }
+
+    #[test]
+    fn theme_conf_overrides_colors_and_derives_tints() {
+        let mut cfg = Config::default();
+        let empty = parse_theme_override(
+            "# comentario\naccent=#FF7A1A\nnada=1\naccent_2=no-es-color\nbg=#10101\n",
+        );
+        assert_eq!(empty.accent.as_deref(), Some("#ff7a1a"));
+        assert!(empty.accent_2.is_none());
+        assert!(empty.bg.is_none());
+        assert!(!empty.is_empty());
+        assert!(parse_theme_override("# solo comentario\n").is_empty());
+
+        cfg.theme_override = parse_theme_override("accent=#ff7a1a\n");
+        let css = theme_css_for(&cfg);
+        assert!(css.contains("--accent:#ff7a1a"));
+        assert!(css.contains("--accent-rgb:255,122,26"));
+        assert!(!css.contains("--accent-2:#9fb8ff"));
+        assert!(!css.contains("--accent-text:#d6d0ff"));
+        let (rgb, argb) = ui_accent(&cfg);
+        assert_ne!(rgb, accent_by_id("violet").rgb);
+        assert_eq!(argb & 0xFF, rgb[2] as u32);
+        let expected_text = format!("#{:02x}{:02x}{:02x}", rgb[0], rgb[1], rgb[2]);
+        assert!(css.contains(&format!("--accent-text:{expected_text}")));
+        let html = page_start_config("Prueba", ".x{}", &cfg);
+        assert!(html.contains("--accent:#ff7a1a"));
+
+        cfg.theme_override =
+            parse_theme_override("accent_2=#00ff00\nbg=#0a0a0a\naccent_text=#abcdef\n");
+        let css = theme_css_for(&cfg);
+        assert!(css.contains("--bg:#0a0a0a"));
+        assert!(css.contains("--accent-2:#00ff00"));
+        assert!(css.contains("--accent-text:#abcdef"));
+        assert!(css.contains("--bg-glow-1:rgba(124,108,255,.18)"));
+        assert!(css.contains("--bg-glow-2:rgba(0,255,0,.10)"));
+        assert_eq!(ui_accent(&cfg), ([0xab, 0xcd, 0xef], 0xFFAB_CDEF));
     }
 
     #[test]

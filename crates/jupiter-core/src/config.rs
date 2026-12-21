@@ -3,6 +3,10 @@
 //! Modo portable: si existe `portable.txt` junto al ejecutable, todos los datos (configuración,
 //! sesión, paginación, historial, marcadores, perfil CEF…) van a `<carpeta del exe>/data`.
 //!
+//! Tema personalizado opcional: `theme.conf` en la misma carpeta, con líneas `clave=valor`
+//! (`accent`, `accent_2`, `accent_text`, `bg` en `#RRGGBB`); sobrescribe los colores elegidos
+//! en `config.txt` para las páginas internas y la barra nativa.
+//!
 //! Archivo de configuración: `%LOCALAPPDATA%\JupiterRust\config.txt` (clave=valor):
 //!   memory_saver=1        activa dormir pestañas inactivas
 //!   sleep_after_secs=300  segundos de inactividad antes de dormir (0 = nunca)
@@ -60,6 +64,8 @@ pub struct Config {
     pub mica: bool,
     pub weather_enabled: bool,
     pub weather_place: String,
+    /// Sobrescritura de colores cargada de `theme.conf` (no se serialize en `config.txt`).
+    pub theme_override: crate::page_theme::ThemeOverride,
 }
 
 impl Default for Config {
@@ -81,6 +87,7 @@ impl Default for Config {
             mica: false,
             weather_enabled: false,
             weather_place: String::new(),
+            theme_override: crate::page_theme::ThemeOverride::default(),
         }
     }
 }
@@ -412,10 +419,11 @@ pub fn load() -> Config {
     let mut cfg = Config::default();
     if !path.exists() {
         let _ = std::fs::write(&path, format_config(&cfg));
-        return cfg;
-    }
-    if let Ok(text) = std::fs::read_to_string(&path) {
+    } else if let Ok(text) = std::fs::read_to_string(&path) {
         cfg = parse_config(&text);
+    }
+    if let Ok(theme) = std::fs::read_to_string(dir.join("theme.conf")) {
+        cfg.theme_override = crate::page_theme::parse_theme_override(&theme);
     }
     cfg
 }

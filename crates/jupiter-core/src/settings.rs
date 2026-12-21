@@ -374,6 +374,11 @@ pub fn render_page(cfg: &Config, brand_tag: &str) -> String {
             opt("Desactivado", !cfg.mica, "mica=0")
         ),
     ));
+    if !cfg.theme_override.is_empty() {
+        look.push_str(
+            "<div class=\"row\"><span class=\"label\"><strong>Tema personalizado</strong><small>theme.conf en la carpeta de datos sobrescribe colores (accent, accent_2, accent_text, bg; #RRGGBB)</small></span><span class=\"chips\"><span class=\"chip\">theme.conf</span></span></div>",
+        );
+    }
     html.push_str(&card(ICON_PALETTE, "Apariencia", &look));
 
     let shields = row(
@@ -483,6 +488,16 @@ mod tests {
         assert!(html.contains("--bg:#050608"));
         assert!(!html.contains("class=\"opt on\" href=\"https://jupiter.invalid/set?page_theme=aurora\""));
         assert!(!html.contains("class=\"opt on\" href=\"https://jupiter.invalid/set?accent=violet\""));
+    }
+
+    #[test]
+    fn page_shows_theme_conf_note_when_override_active() {
+        let mut cfg = Config::default();
+        assert!(!render_page(&cfg, "Rust · CEF").contains("Tema personalizado"));
+        cfg.theme_override = crate::page_theme::parse_theme_override("accent=#ff7a1a\n");
+        let html = render_page(&cfg, "Rust · CEF");
+        assert!(html.contains("Tema personalizado"));
+        assert!(html.contains("theme.conf"));
     }
 
     #[test]
