@@ -28,9 +28,8 @@ mod shields_page;
 mod shortcuts;
 mod state;
 mod win_chrome;
-mod youtube;
 
-pub use jupiter_core::{autocomplete, config, favicon, memory, page_state, shields};
+pub use jupiter_core::{autocomplete, config, favicon, memory, page_state, shields, youtube};
 
 use cef::*;
 
