@@ -30,8 +30,9 @@
 
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
-| `master` | estable | merge de #8–#18, #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42, #44, #46, #48, #50 + docs | CEF + UI Rust con widgets/temas/Mica, DevTools, juegos offline, descargas nativas, Memory Saver v3, `EngineBackend` (operaciones + eventos + DevTools/inspección + inyección de Escudos/snapshot + descargas/permisos) y `jupiter-core` compartido (`config`/`page_state`/`page_theme`/`history`/`bookmarks`/`autocomplete`/`html`/`shields`/`shields_page`/`games`/`palette`/`memory`/`downloads`/`newtab`/`settings`/`favicon`; `youtube` y atajos puros en PR #50 mergeado); **88 tests** (18 bin + 70 core). Windows/MSVC validado. |
+| `master` | estable | merge de #8–#18, #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42, #44, #46, #48, #50, #52, #53 + docs | CEF + UI Rust con widgets/temas/Mica, DevTools, juegos offline, descargas nativas, Memory Saver v3, barra nativa renovada, `EngineBackend` (operaciones + eventos + DevTools/inspección + inyección de Escudos/snapshot + descargas/permisos + ciclo de vida de vista/pestaña) y `jupiter-core` compartido (`config`/`page_state`/`page_theme`/`history`/`bookmarks`/`autocomplete`/`html`/`shields`/`shields_page`/`games`/`palette`/`memory`/`downloads`/`newtab`/`settings`/`favicon`; `youtube` y atajos puros en PR #50 mergeado); **90 tests** (10 bin + 80 core). Windows/MSVC validado. |
 | `feat/chrome-ostentoso-gabriel-windows` | feature | PR #52 (código `9bfae4c`, 2026-12-21) | Barra nativa más ostentosa: orbe 26×26 con gradiente, pestaña activa pill tintada con acento, chips oscuros, address bar más ancho, sugerencias tintadas y DWM alineado; 90 tests (10 bin + 80 core); captura `despues-barra-ostentosa-windows.png`. |
+| `feat/engine-lifecycle-gabriel-windows` | feature | PR #53 (código `45b622c`, 2026-12-21) | `EngineBackend`: `attach_view(tab_id, url)`, `show_view(tab_id)`, `detach_view(tab_id)` y `close_all_views() -> usize`; `CefBackend` encapsula crear/adjuntar `BrowserView`, visibilidad, cierre de renderer al dormir/cerrar y cierre de todos los navegadores; `browser.rs` delega y conserva estado/historial/Memory Saver/salida; `FakeBackend` con `AttachView`/`ShowView`/`DetachView`/`CloseAllViews`; **90 tests** (10 bin + 80 core); release sin warnings; smoke real Windows/Victus con Ctrl+T/Ctrl+W y perfil temporal. |
 | `feat/fase8a-widgets-temas-gabriel-linux` | feature | PR #8 mergeado | Inicio con widgets, 5 acentos, 4 fondos y Mica experimental. |
 | `feat/devtools-gabriel-linux` | feature | PR #9 mergeado | F12 / Ctrl+Mayús+I/J, «Inspeccionar elemento», `DevToolsClient`, fix CEF Views #15, CDP opt-in (`JUPITER_CDP_PORT`). |
 | `feat/juegos-offline-gabriel-linux` | feature | PR #10 mergeado | 2048 y Serpiente offline en `games.rs`; acción Juegos en `Ctrl+K`. |
@@ -64,9 +65,9 @@
 
 ### Orden de trabajo vigente
 
-1. **Hecho**: PRs #8-#18, #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42 y #44 mergeados en `master` (orden #8 → #9 → #10 → #11 → #12 → #13 → #14 → #15 → #16 → #17 → #18; #22: tema/historial/marcadores/html en `jupiter-core`; #24: Escudos; #26: Juegos; #28: Paleta; #30: DevTools/inspección en `EngineBackend`; #32: Memoria; #34: Descargas; #36: Nueva pestaña; #38: Ajustes; #40: Autocompletado; #42: Página de Escudos; #44: Favicons), con docs consolidadas y **88 tests OK** (18 bin + 70 core). PR #46 mergeado (`2cb67c2`, `feat/engine-load-hooks-gabriel-windows`, `8d76fd8`): inyección de Escudos y restauración de snapshot en `EngineBackend`; **88 tests OK**. PR #48 mergeado (`6c9c3d0`, `4abd391`, `feat/engine-downloads-gabriel-windows`): descargas y permisos en `EngineBackend`; **88 tests OK**. PR #50 mergeado (`15b951c`, `6d66cc7`, `feat/core-shortcuts-youtube-gabriel-windows`, 2026-12-21): `youtube` y la parte pura de `shortcuts` en `jupiter-core`, fachada CEF con `handle`/`run`; **88 tests OK**.
-2. **Siguiente inmediato**: completar la capa de motor agnóstica (`EngineBackend`): ciclo de
-   vida de vista/pestaña y ventana/sesión (inyección de Escudos y snapshot en PR #46;
+1. **Hecho**: PRs #8-#18, #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42 y #44 mergeados en `master` (orden #8 → #9 → #10 → #11 → #12 → #13 → #14 → #15 → #16 → #17 → #18; #22: tema/historial/marcadores/html en `jupiter-core`; #24: Escudos; #26: Juegos; #28: Paleta; #30: DevTools/inspección en `EngineBackend`; #32: Memoria; #34: Descargas; #36: Nueva pestaña; #38: Ajustes; #40: Autocompletado; #42: Página de Escudos; #44: Favicons), con docs consolidadas y **88 tests OK** (18 bin + 70 core). PR #46 mergeado (`2cb67c2`, `feat/engine-load-hooks-gabriel-windows`, `8d76fd8`): inyección de Escudos y restauración de snapshot en `EngineBackend`; **88 tests OK**. PR #48 mergeado (`6c9c3d0`, `4abd391`, `feat/engine-downloads-gabriel-windows`): descargas y permisos en `EngineBackend`; **88 tests OK**. PR #50 mergeado (`15b951c`, `6d66cc7`, `feat/core-shortcuts-youtube-gabriel-windows`, 2026-12-21): `youtube` y la parte pura de `shortcuts` en `jupiter-core`, fachada CEF con `handle`/`run`; **88 tests OK**. PR #52 mergeado (`9bfae4c`, `feat/chrome-ostentoso-gabriel-windows`): barra nativa más ostentosa; **90 tests OK** (10 bin + 80 core). PR #53 mergeado (`45b622c`, `feat/engine-lifecycle-gabriel-windows`): ciclo de vida de vista/pestaña en `EngineBackend`; **90 tests OK**.
+2. **Siguiente inmediato**: completar la capa de motor agnóstica (`EngineBackend`): ventana/sesión
+   (ciclo de vida de vista/pestaña en PR #53; inyección de Escudos y snapshot en PR #46;
    DevTools/inspección en PR #30; descargas y permisos en PR #48 mergeado, `6c9c3d0`, `4abd391`); y **Servo S2b**
    reutilizando el núcleo ya extraído (`page_theme`, `history`, `bookmarks`, `autocomplete` en
    PR #40 mergeado, `html`, `shields`, `shields_page` en PR #42 mergeado, `games`, `palette`,
@@ -197,12 +198,12 @@
   `shields_page` (PR #42 mergeado, `1437dc0`, `a22eb35`, 2026-12-21), `favicon` (PR #44
   mergeado, `9901b1c`, `549ddee`, 2026-12-21), y `youtube` más la lógica pura de `shortcuts`
   (PR #50 mergeado, `15b951c`, `6d66cc7`, 2026-12-21) ya están extraídos
-  en `jupiter-core` (**88 tests** = 18 bin + 70 core); faltan reutilizarlos en Servo junto con `page_state`, chrome persistente,
+  en `jupiter-core` (**90 tests** = 10 bin + 80 core); faltan reutilizarlos en Servo junto con `page_state`, chrome persistente,
   popups/cierre y animación/timers. En el binario quedan utilidades CEF (`browser.rs`,
   `client.rs`, `native_ui.rs`, `engine.rs`, `state.rs`, etc.) y ya no quedan módulos puros
   extraíbles evidentes; pendientes reales: reutilizar todo el núcleo en Servo S2b,
-  `EngineBackend` (ciclo de vida de vista/pestaña y ventana/sesión; inyección/snapshot en PR #46,
-  descargas/permisos en PR #48 y DevTools/inspección en PR #30 ya hechos) y producto.
+  `EngineBackend` (ventana/sesión; ciclo de vida de vista/pestaña en PR #53, inyección/snapshot
+  en PR #46, descargas/permisos en PR #48 y DevTools/inspección en PR #30 ya hechos) y producto.
 - **S3 — Matriz de compatibilidad**: local/Wikipedia/GitHub/Hacker News/Google Docs/YouTube
   1080p/formularios/login; registrar fallos y trabajo necesario. Sin esta matriz no hay
   promoción.
