@@ -164,8 +164,8 @@
   cambio de rendimiento. Mergeado en PR #42. Pendientes reales: reutilizar `shields_page` y
   el resto del núcleo en Servo S2b, `EngineBackend` (ciclo de vida/inyección/permisos/
   ventana) y producto; quedaban en el binario `favicon` (movido en PR #44) y utilidades CEF.
-- **Favicons en `jupiter-core` (2026-12-21, PR #44, `549ddee`, rama
-  `feat/core-favicon-gabriel-windows`, pendiente de merge)**: `src/favicon.rs` se mueve a
+- **Favicons en `jupiter-core` (2026-12-21, PR #44 mergeado, `9901b1c`, `549ddee`, rama
+  `feat/core-favicon-gabriel-windows`)**: `src/favicon.rs` se mueve a
   `crates/jupiter-core/src/favicon.rs` (`pub mod favicon;`, entre `downloads` y `games`) y se
   reexporta en `src/main.rs` (`pub use jupiter_core::{autocomplete, config, favicon, memory,
   page_state, shields}`); `browser.rs`, `native_ui.rs` y `state.rs` siguen usando
@@ -301,8 +301,8 @@
     `shields_page.rs` movido a `crates/jupiter-core/src/shields_page.rs` (PR #42 mergeado, rama
     `feat/core-shields-page-gabriel-windows`, `1437dc0`, `a22eb35`; 88 tests = 22 bin + 66 core,
     sin warnings); `favicon.rs` movido a `crates/jupiter-core/src/favicon.rs` (PR #44, rama
-    `feat/core-favicon-gabriel-windows`, `549ddee`, 2026-12-21; 88 tests = 18 bin + 70 core, sin
-    warnings; `image` en core y binario solo con `cef` + `jupiter-core`; pendiente de merge).
+    `feat/core-favicon-gabriel-windows`, `9901b1c`, `549ddee`, 2026-12-21; 88 tests = 18 bin + 70 core, sin
+    warnings; `image` en core y binario solo con `cef` + `jupiter-core`).
 
 ## Ramas y laboratorio
 - Detalle vivo en [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md):
@@ -329,7 +329,7 @@
     en `jupiter-core`, 87 tests = 25 bin + 62 core).
   - `feat/core-shields-page-gabriel-windows`: ✅ PR #42 mergeado (`1437dc0`, `a22eb35`, 2026-12-21; Página de Escudos
     en `jupiter-core`, 88 tests = 22 bin + 66 core).
-  - `feat/core-favicon-gabriel-windows`: 🔄 PR #44 abierto (`549ddee`, 2026-12-21; Favicons
+  - `feat/core-favicon-gabriel-windows`: 🔄 PR #44 mergeado (`9901b1c`, `549ddee`, 2026-12-21; Favicons
     en `jupiter-core`, 88 tests = 18 bin + 70 core).
   - `feat/core-compartido-gabriel-linux`: ✅ PR #17 (`9da5f15`).
   - `feat/engine-backend-gabriel-linux`: ✅ PR #15 (`b0a6801`; 75 tests).
@@ -410,9 +410,7 @@
 > 2026-12-21 y la PoC WebView2 está medida en `experiments/webview2-windows` (`c8e0f45`, sin
 > merge, no promovida); el núcleo compartido incluye tema, historial, marcadores, Escudos,
 > juegos, paleta, Memoria, Descargas, Nueva pestaña, Ajustes, Autocompletado, página de
-> Escudos y Favicons (PR #22/#24/#26/#28/#32/#34/#36/#38/#40/#42 mergeados; PR #44 abierto en
-> `feat/core-favicon-gabriel-windows` `549ddee`; **88 tests = 18 bin + 70 core** en la rama;
-> `master` 88 = 22 bin + 66 core en `1437dc0`). Sigue con la capa de motor
+> Escudos y Favicons (PR #22/#24/#26/#28/#32/#34/#36/#38/#40/#42/#44 mergeados; **88 tests = 18 bin + 70 core** en `master`, `9901b1c`). Sigue con la capa de motor
 > agnóstica, `EngineBackend` (ciclo de vida/inyección/permisos/
 > ventana), el hito S2b de `experiments/servo-shell` o producto pendiente, y actualiza
 > `docs/PLAN-EJECUCION.md` al cerrar cada bloque.
