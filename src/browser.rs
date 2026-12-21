@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 use crate::config;
 use crate::native_ui;
 use crate::shields::Shields;
-use crate::state::{AppState, Tab, state};
+use crate::state::{AppState, ClosedTab, Tab, push_closed_tab, state};
 
 /// Se llama una sola vez cuando CEF ya inicializó el contexto (hilo UI).
 pub fn init() {
@@ -679,6 +679,13 @@ pub fn close_tab(id: u32) {
                 ui.tabstrip.remove_child_view(Some(&mut v));
             }
         }
+        // Recordar la pestaña web cerrada para Ctrl+Mayús+T (las páginas internas no tienen
+        // URL propia y no se apilan).
+        let closed = ClosedTab {
+            url: st.tabs[pos].url.clone(),
+            keep_awake: st.tabs[pos].keep_awake,
+        };
+        push_closed_tab(&mut st.closed_tabs, closed);
         let next = if was_active {
             st.active_id = None;
             if pos + 1 < st.tabs.len() {
@@ -707,6 +714,26 @@ pub fn close_tab(id: u32) {
         activate_tab(next);
     }
     native_ui::refresh_all();
+}
+
+/// Reabre la última pestaña web cerrada (Ctrl+Mayús+T). Devuelve `true` si había alguna.
+pub fn reopen_closed_tab() -> bool {
+    let closed = {
+        let mut st = state().lock().unwrap();
+        st.closed_tabs.pop()
+    };
+    let Some(closed) = closed else {
+        return false;
+    };
+    let id = open_tab(closed.url, true);
+    if closed.keep_awake {
+        let mut st = state().lock().unwrap();
+        if let Some(i) = st.tab_index(id) {
+            st.tabs[i].keep_awake = true;
+        }
+    }
+    native_ui::refresh_tabs();
+    true
 }
 
 /// Cierra todos los navegadores (pestañas) al cerrar la ventana.

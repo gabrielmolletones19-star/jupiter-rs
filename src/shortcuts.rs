@@ -9,8 +9,9 @@
 //! (pura y reutilizable); aquí solo quedan el filtrado de eventos CEF y el despacho a
 //! `browser`/`native_ui`.
 //!
-//! Atajos: Ctrl+T (nueva pestaña), Ctrl+W (cerrar pestaña), Ctrl+L (foco en la barra de
-//! direcciones), Ctrl+K (paleta de comandos), Ctrl+R / F5 (recargar), Alt+←/→ (atrás/adelante),
+//! Atajos: Ctrl+T (nueva pestaña), Ctrl+Mayús+T (reabrir pestaña cerrada), Ctrl+W (cerrar
+//! pestaña), Ctrl+L (foco en la barra de direcciones), Ctrl+K (paleta de comandos),
+//! Ctrl+R / F5 (recargar), Alt+←/→ (atrás/adelante),
 //! Ctrl+Tab / Ctrl+Mayús+Tab (siguiente/anterior pestaña; también Ctrl+Pág.Arriba / Pág.Abajo),
 //! Ctrl+F (buscar en página), Ctrl+, (ajustes), F11 (pantalla completa) y F12 /
 //! Ctrl+Mayús+I (DevTools) / Ctrl+Mayús+J (abrir DevTools para la consola).
@@ -44,6 +45,9 @@ pub fn handle(key_code: i32, modifiers: u32, event_type: KeyEventType) -> bool {
 fn run(command: Command) {
     match command {
         Command::NewTab => browser::new_tab(),
+        Command::ReopenClosedTab => {
+            browser::reopen_closed_tab();
+        }
         Command::CloseTab => browser::close_active_tab(),
         Command::FocusAddress => native_ui::focus_address(),
         Command::Reload => browser::active_reload(),

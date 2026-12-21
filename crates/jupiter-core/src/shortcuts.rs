@@ -42,6 +42,7 @@ const VK_OEM_MINUS: i32 = 0xBD;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Command {
     NewTab,
+    ReopenClosedTab,
     CloseTab,
     FocusAddress,
     Reload,
@@ -98,6 +99,7 @@ pub fn command_for(key_code: i32, modifiers: u32) -> Option<Command> {
         VK_OEM_MINUS | VK_SUBTRACT if ctrl && !alt => Some(Command::ZoomOut),
         VK_0 if ctrl && !alt => Some(Command::ZoomReset),
         VK_T if ctrl && !alt && !shift => Some(Command::NewTab),
+        VK_T if ctrl && shift && !alt => Some(Command::ReopenClosedTab),
         VK_W if ctrl && !alt && !shift => Some(Command::CloseTab),
         VK_L if ctrl && !alt => Some(Command::FocusAddress),
         VK_R if ctrl && !alt => Some(Command::Reload),
@@ -125,6 +127,17 @@ mod tests {
             command_for(VK_B, MOD_CTRL | MOD_SHIFT),
             Some(Command::ToggleBookmarksBar)
         );
+    }
+
+    #[test]
+    fn reopen_closed_tab_shortcut() {
+        assert_eq!(
+            command_for(VK_T, MOD_CTRL | MOD_SHIFT),
+            Some(Command::ReopenClosedTab)
+        );
+        assert_eq!(command_for(VK_T, MOD_CTRL | MOD_SHIFT | MOD_ALT), None);
+        assert_eq!(command_for(VK_T, MOD_SHIFT), None);
+        assert_eq!(command_for(VK_W, MOD_CTRL | MOD_SHIFT), None);
     }
 
     #[test]
@@ -205,7 +218,7 @@ mod tests {
     fn ignores_plain_letters_and_unrelated_combinations() {
         assert_eq!(command_for(VK_T, 0), None);
         assert_eq!(command_for(VK_W, 0), None);
-        assert_eq!(command_for(VK_T, MOD_CTRL | MOD_SHIFT), None);
+        assert_eq!(command_for(VK_W, MOD_CTRL | MOD_SHIFT), None);
         assert_eq!(command_for(VK_W, MOD_ALT), None);
         assert_eq!(command_for(VK_D, MOD_CTRL | MOD_SHIFT), None);
         assert_eq!(command_for(VK_O, MOD_CTRL), None);
@@ -213,8 +226,11 @@ mod tests {
     }
 
     #[test]
-    fn ctrl_shift_t_and_w_are_not_handled() {
-        assert_eq!(command_for(VK_T, MOD_CTRL | MOD_SHIFT), None);
+    fn ctrl_shift_t_reopens_and_ctrl_shift_w_is_not_handled() {
+        assert_eq!(
+            command_for(VK_T, MOD_CTRL | MOD_SHIFT),
+            Some(Command::ReopenClosedTab)
+        );
         assert_eq!(command_for(VK_W, MOD_CTRL | MOD_SHIFT), None);
     }
 }

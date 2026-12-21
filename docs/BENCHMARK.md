@@ -1260,3 +1260,17 @@ Validación: `scripts\build.cmd test --release --locked` **98 tests OK** (12 bin
 `jupiter-core`; sin cambio de conteo), `build --release --locked` sin warnings, `git diff
 --check` limpio; `GetWindowText` del HWND devuelve cadena vacía y captura
 `docs/capturas/despues-barra-sin-titulo-windows.png`. Sin impacto en procesos, RAM ni CPU.
+
+## Reabrir pestaña cerrada con Ctrl+Mayús+T (2026-12-21, sin cambio de rendimiento)
+
+PR #67 (`feat/reabrir-pestana-cerrada-gabriel-windows`, commit de código `aeaa61f`):
+`Command::ReopenClosedTab` en `crates/jupiter-core/src/shortcuts.rs` (Ctrl+Mayús+T; Ctrl+Mayús+W
+sigue sin manejarse) con test `reopen_closed_tab_shortcut`; `AppState::closed_tabs` guarda hasta
+16 `ClosedTab { url, keep_awake }` con `push_closed_tab` puro (ignora URL vacía/`about:blank`) y
+test `closed_tab_stack_skips_empty_and_caps_size`; `close_tab` apila la pestaña web cerrada
+antes de soltarla y `browser::reopen_closed_tab()` saca la última y la reabre activa
+restaurando `keep_awake`; `src/shortcuts.rs` despacha la orden. Las páginas internas (`data:`)
+no se apilan porque no tienen URL propia. Validación: `scripts\build.cmd test --release
+--locked` **100 tests OK** (13 bin + 87 `jupiter-core`; +2), `build --release --locked` sin
+warnings, `git diff --check` limpio; smoke de arranque con el binario final. Sin procesos,
+RAM ni CPU añadidos (solo una pila en memoria acotada a 16 entradas).
