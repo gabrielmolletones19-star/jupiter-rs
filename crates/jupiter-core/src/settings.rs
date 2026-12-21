@@ -167,6 +167,20 @@ pub fn apply_query_to(cfg: &mut Config, query: &str) -> bool {
                     changed = true;
                 }
             }
+            "weather_enabled" => {
+                let v = matches!(value, "1" | "true" | "on");
+                if cfg.weather_enabled != v {
+                    cfg.weather_enabled = v;
+                    changed = true;
+                }
+            }
+            "weather_place" => {
+                let place = config::clean_place(value);
+                if cfg.weather_place != place {
+                    cfg.weather_place = place;
+                    changed = true;
+                }
+            }
             _ => {}
         }
     }
@@ -188,6 +202,7 @@ const ICON_BOLT: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentC
 const ICON_GLOBE: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.3 4 5.2 4 8.5s-1.4 6.2-4 8.5c-2.6-2.3-4-5.2-4-8.5s1.4-6.2 4-8.5z"/></svg>"#;
 const ICON_SHIELD: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v6c0 5-3.3 8.2-8 10-4.7-1.8-8-5-8-10V6l8-3z"/><path d="m9 12 2 2 4-4"/></svg>"#;
 const ICON_PALETTE: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a8.8 8.8 0 1 0 0 17.6c1.5 0 2.3-.9 2.3-2 0-1-.7-1.8-.7-2.7 0-.9.7-1.6 1.8-1.6h1.8c2.1 0 3.6-1.4 3.6-3.6C20.8 6.2 16.8 3.2 12 3.2z"/><circle cx="7.7" cy="10.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.5" cy="6.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.7" cy="7.1" r="1.1" fill="currentColor" stroke="none"/><circle cx="17.2" cy="10.3" r="1.1" fill="currentColor" stroke="none"/></svg>"#;
+const ICON_CLOUD: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.5a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.5 1.4A3.3 3.3 0 0 1 17.2 16.5H7z"/><path d="M8 19.8h8"/></svg>"#;
 
 fn card(icon: &str, title: &str, body: &str) -> String {
     format!(
@@ -310,6 +325,27 @@ pub fn render_page(cfg: &Config, brand_tag: &str) -> String {
     ));
     html.push_str(&card(ICON_GLOBE, "Navegación", &nav));
 
+    let mut weather = String::new();
+    weather.push_str(&row(
+        "Clima en el inicio (opcional)",
+        "Widget con Open-Meteo: solo hace peticiones a la red si lo activas",
+        &format!(
+            "{}{}",
+            opt("Activado", cfg.weather_enabled, "weather_enabled=1"),
+            opt("Desactivado", !cfg.weather_enabled, "weather_enabled=0")
+        ),
+    ));
+    let place_value = escape_html(&cfg.weather_place);
+    let place_status = if cfg.weather_place.is_empty() {
+        "<span class=\"note\">Sin ciudad configurada.</span>".to_string()
+    } else {
+        format!("<span class=\"chip\">{place_value}</span>")
+    };
+    weather.push_str(&format!(
+        "<div class=\"row\"><span class=\"label\"><strong>Ciudad del clima</strong><small>Se usa en el widget del inicio (p. ej. Madrid, Caracas, Buenos Aires)</small></span><span class=\"chips\">{place_status}</span></div><form class=\"never-form\" action=\"{ACTION_BASE}\" method=\"GET\"><input type=\"text\" name=\"weather_place\" value=\"{place_value}\" placeholder=\"Ciudad\" autocomplete=\"off\" maxlength=\"64\" aria-label=\"Ciudad para el clima\"><button type=\"submit\">Guardar ciudad</button></form>"
+    ));
+    html.push_str(&card(ICON_CLOUD, "Clima", &weather));
+
     let mut look = String::new();
     let accent_opts: String = crate::page_theme::ACCENTS
         .iter()
@@ -375,6 +411,18 @@ mod tests {
         assert_eq!(cfg.accent, "amber");
         assert_eq!(cfg.page_theme, "ocean");
         assert!(cfg.mica);
+        assert!(apply_query_to(
+            &mut cfg,
+            "weather_enabled=1&weather_place=San%20Jos%C3%A9%20de%20Costa%20Rica"
+        ));
+        assert!(cfg.weather_enabled);
+        assert_eq!(cfg.weather_place, "San José de Costa Rica");
+        assert!(!apply_query_to(
+            &mut cfg,
+            "weather_enabled=1&weather_place=San+Jos%C3%A9+de+Costa+Rica"
+        ));
+        assert!(apply_query_to(&mut cfg, "weather_place=  Bogot%C3%A1\t"));
+        assert_eq!(cfg.weather_place, "Bogotá");
         assert!(!apply_query_to(
             &mut cfg,
             "search_engine=yahoo&min_free_mb=x&accent=neon&page_theme=neon&nada=1"
@@ -427,10 +475,25 @@ mod tests {
         assert!(html.contains("name=\"sleep_never_add\""));
         assert!(html.contains("action=\"https://jupiter.invalid/set\""));
         assert!(html.contains("Mica"));
+        assert!(html.contains("Clima en el inicio"));
+        assert!(html.contains("name=\"weather_place\""));
+        assert!(html.contains("weather_enabled=1"));
+        assert!(html.contains("Sin ciudad configurada"));
         assert!(html.contains("--accent:#e65c8e"));
         assert!(html.contains("--bg:#050608"));
         assert!(!html.contains("class=\"opt on\" href=\"https://jupiter.invalid/set?page_theme=aurora\""));
         assert!(!html.contains("class=\"opt on\" href=\"https://jupiter.invalid/set?accent=violet\""));
+    }
+
+    #[test]
+    fn page_shows_weather_place_escaped() {
+        let mut cfg = Config::default();
+        cfg.weather_enabled = true;
+        cfg.weather_place = "<x> & \"y\"".to_string();
+        let html = render_page(&cfg, "Rust · CEF");
+        assert!(html.contains("value=\"&lt;x&gt; &amp; &quot;y&quot;\""));
+        assert!(html.contains("class=\"opt on\" href=\"https://jupiter.invalid/set?weather_enabled=1\""));
+        assert!(!html.contains("value=\"<x>"));
     }
 
     #[test]
