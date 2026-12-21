@@ -298,7 +298,7 @@ fn render_page_with(
     let mut html = String::with_capacity(8192);
     html.push_str(&crate::page_theme::page_start_config("Escudos", PAGE_CSS, cfg));
     html.push_str("<body><main class=\"shell\">");
-    html.push_str(crate::page_theme::brand());
+    html.push_str(&crate::page_theme::brand());
     html.push_str("<header class=\"page-head\"><div><p class=\"eyebrow\">Privacidad</p><h1>Escudos</h1><p class=\"subtitle\">Bloqueo de anuncios y rastreadores con adblock-rust · ");
     html.push_str(if engine_kind == "lists" {
         "listas completas (EasyList + EasyPrivacy + uBO)"

@@ -442,7 +442,7 @@ pub fn render_page() -> String {
     let mut html = String::with_capacity(16_000);
     html.push_str(&crate::page_theme::page_start(TITLE, PAGE_CSS));
     html.push_str("<body><main class=\"shell\">");
-    html.push_str(crate::page_theme::brand());
+    html.push_str(&crate::page_theme::brand());
     html.push_str("<header class=\"games-head\"><div><p class=\"eyebrow\">Arcade offline</p><h1>Juegos</h1><p class=\"subtitle\">2048 y Serpiente · sin red, sin instalar nada</p></div></header>");
     html.push_str("<div class=\"tabs\" role=\"tablist\" aria-label=\"Juegos\"><button type=\"button\" class=\"tab on\" data-game=\"2048\" role=\"tab\" aria-selected=\"true\">2048</button><button type=\"button\" class=\"tab\" data-game=\"snake\" role=\"tab\" aria-selected=\"false\">Serpiente</button></div>");
 

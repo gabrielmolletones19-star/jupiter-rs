@@ -260,7 +260,7 @@ pub fn render_page(cfg: &Config) -> String {
     let mut html = String::with_capacity(4096);
     html.push_str(&crate::page_theme::page_start_config("Ajustes", PAGE_STYLE, cfg));
     html.push_str("<body><main class=\"shell\">");
-    html.push_str(crate::page_theme::brand());
+    html.push_str(&crate::page_theme::brand());
     html.push_str("<header class=\"page-head\"><div><p class=\"eyebrow\">Preferencias</p><h1>Ajustes</h1><p class=\"subtitle\">Los cambios se aplican al instante y se guardan en config.txt.</p></div></header>");
 
     let mut memory = String::new();
