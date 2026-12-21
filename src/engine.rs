@@ -67,6 +67,35 @@ pub trait EngineBackend {
     /// Consume el snapshot pendiente de Memory Saver de la pestaña y ejecuta el script de
     /// restauración. Devuelve `false` si no había snapshot pendiente.
     fn restore_snapshot(&self, tab_id: u32) -> bool;
+
+    /// Prepara una descarga de la pestaña y devuelve la ruta final donde se guardará,
+    /// o `None` si no se pudo preparar.
+    fn begin_download(
+        &self,
+        tab_id: u32,
+        id: u32,
+        url: &str,
+        suggested: &str,
+    ) -> Option<String>;
+
+    /// Actualiza el estado y progreso de una descarga ya registrada.
+    fn update_download(
+        &self,
+        tab_id: u32,
+        id: u32,
+        url: &str,
+        suggested: &str,
+        received: i64,
+        total: i64,
+        percent: i32,
+        complete: bool,
+        canceled: bool,
+        interrupted: bool,
+    );
+
+    /// Decide si se concede un permiso neutral (`"multiple_downloads"` por ahora) a la
+    /// pestaña. Devuelve `true` si se acepta.
+    fn allow_permission(&self, tab_id: u32, kind: &str) -> bool;
 }
 
 /// Nivel de zoom resultante tras un paso relativo (`Some(delta)`) o un reinicio (`None`).
@@ -277,6 +306,39 @@ impl EngineBackend for CefBackend {
         let js = crate::page_state::restore_script(&snapshot);
         self.execute_script(tab_id, &js, "jupiter://memory/restore.js")
     }
+
+    fn begin_download(
+        &self,
+        _tab_id: u32,
+        id: u32,
+        url: &str,
+        suggested: &str,
+    ) -> Option<String> {
+        crate::downloads::begin_download(id, url, suggested)
+            .map(|path| path.to_string_lossy().into_owned())
+    }
+
+    fn update_download(
+        &self,
+        _tab_id: u32,
+        id: u32,
+        url: &str,
+        suggested: &str,
+        received: i64,
+        total: i64,
+        percent: i32,
+        complete: bool,
+        canceled: bool,
+        interrupted: bool,
+    ) {
+        crate::downloads::update_download(
+            id, url, suggested, received, total, percent, complete, canceled, interrupted,
+        )
+    }
+
+    fn allow_permission(&self, _tab_id: u32, kind: &str) -> bool {
+        matches!(kind, "multiple_downloads")
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -461,6 +523,9 @@ mod tests {
         ToggleDevTools(u32),
         InjectShields(u32),
         RestoreSnapshot(u32),
+        BeginDownload(u32, u32, String, String),
+        UpdateDownload(u32, u32, String, String, i64, i64, i32, bool, bool, bool),
+        AllowPermission(u32, String),
     }
 
     /// Backend falso que registra las operaciones sin depender de CEF ni del estado global.
@@ -536,6 +601,56 @@ mod tests {
         fn restore_snapshot(&self, tab_id: u32) -> bool {
             self.record(Call::RestoreSnapshot(tab_id))
         }
+
+        fn begin_download(
+            &self,
+            tab_id: u32,
+            id: u32,
+            url: &str,
+            suggested: &str,
+        ) -> Option<String> {
+            self.calls.borrow_mut().push(Call::BeginDownload(
+                tab_id,
+                id,
+                url.to_string(),
+                suggested.to_string(),
+            ));
+            Some("/tmp/descarga.txt".into())
+        }
+
+        fn update_download(
+            &self,
+            tab_id: u32,
+            id: u32,
+            url: &str,
+            suggested: &str,
+            received: i64,
+            total: i64,
+            percent: i32,
+            complete: bool,
+            canceled: bool,
+            interrupted: bool,
+        ) {
+            self.calls.borrow_mut().push(Call::UpdateDownload(
+                tab_id,
+                id,
+                url.to_string(),
+                suggested.to_string(),
+                received,
+                total,
+                percent,
+                complete,
+                canceled,
+                interrupted,
+            ));
+        }
+
+        fn allow_permission(&self, tab_id: u32, kind: &str) -> bool {
+            self.calls
+                .borrow_mut()
+                .push(Call::AllowPermission(tab_id, kind.to_string()));
+            matches!(kind, "multiple_downloads")
+        }
     }
 
     #[test]
@@ -559,6 +674,24 @@ mod tests {
         assert!(engine.toggle_dev_tools(7));
         assert!(engine.inject_shields(7));
         assert!(engine.restore_snapshot(7));
+        assert_eq!(
+            engine.begin_download(7, 11, "https://example.com/archivo.bin", "archivo.bin"),
+            Some("/tmp/descarga.txt".into())
+        );
+        engine.update_download(
+            7,
+            11,
+            "https://example.com/archivo.bin",
+            "archivo.bin",
+            50,
+            100,
+            50,
+            false,
+            false,
+            false,
+        );
+        assert!(engine.allow_permission(7, "multiple_downloads"));
+        assert!(!engine.allow_permission(7, "geolocation"));
 
         assert_eq!(
             fake.calls.borrow().as_slice(),
@@ -579,6 +712,26 @@ mod tests {
                 Call::ToggleDevTools(7),
                 Call::InjectShields(7),
                 Call::RestoreSnapshot(7),
+                Call::BeginDownload(
+                    7,
+                    11,
+                    "https://example.com/archivo.bin".into(),
+                    "archivo.bin".into(),
+                ),
+                Call::UpdateDownload(
+                    7,
+                    11,
+                    "https://example.com/archivo.bin".into(),
+                    "archivo.bin".into(),
+                    50,
+                    100,
+                    50,
+                    false,
+                    false,
+                    false,
+                ),
+                Call::AllowPermission(7, "multiple_downloads".into()),
+                Call::AllowPermission(7, "geolocation".into()),
             ]
         );
     }

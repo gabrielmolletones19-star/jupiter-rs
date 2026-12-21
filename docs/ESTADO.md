@@ -164,6 +164,25 @@
   cambio de rendimiento. Mergeado en PR #42. Pendientes reales: reutilizar `shields_page` y
   el resto del núcleo en Servo S2b, `EngineBackend` (ciclo de vida/inyección/permisos/
   ventana) y producto; quedaban en el binario `favicon` (movido en PR #44) y utilidades CEF.
+- **Descargas y permisos en `EngineBackend` (2026-12-21, PR #48, rama
+  `feat/engine-downloads-gabriel-windows`, código `4abd391`)**: el trait neutral suma
+  `begin_download(tab_id, id, url, suggested) -> Option<String>`,
+  `update_download(tab_id, id, url, suggested, received, total, percent, complete, canceled,
+  interrupted)` y `allow_permission(tab_id, kind) -> bool`. `CefBackend::begin_download` delega
+  en `crate::downloads::begin_download` y convierte la ruta a `String`;
+  `CefBackend::update_download` delega en `crate::downloads::update_download`; `allow_permission`
+  acepta solo `"multiple_downloads"`. `src/client.rs`: `TabClient::download_handler`/
+  `permission_handler` pasan `self.tab_id`; `TabDownloadHandler` guarda `tab_id` y usa el
+  backend en `on_before_download`/`on_download_updated` (conserva `can_download=1`, `cont(ruta,
+  0)` e `refresh_downloads_indicator()`); `TabPermissionHandler` guarda `tab_id` y consulta
+  `allow_permission(tab_id, "multiple_downloads")` manteniendo el cast `get_raw() as u32`
+  compatible Windows/Linux; permisos no múltiples devuelven `0`. `FakeBackend`/`Call` con
+  `BeginDownload`/`UpdateDownload`/`AllowPermission` y test de despacho ampliado (incluye
+  `"multiple_downloads"` y `"geolocation"`). Sin cambios en `browser.rs`, `native_ui.rs` ni la
+  lógica de `downloads.rs`. **88 tests OK** (18 bin + 70 core; sin cambio de conteo), release
+  sin warnings, `git diff --check` limpio; sin smoke en vivo (refactor sin cambio de
+  comportamiento). Quedan en el carril `EngineBackend`: ciclo de vida de vista/pestaña,
+  ventana/sesión y backends WebView2/Servo.
 - **Inyección de Escudos y restauración de snapshot en `EngineBackend` (2026-12-21, PR #46 mergeado, rama
   `feat/engine-load-hooks-gabriel-windows`, código `8d76fd8`)**: el trait neutral suma
   `inject_shields(tab_id) -> bool` y `restore_snapshot(tab_id) -> bool`; `CefBackend::inject_shields`
@@ -350,6 +369,9 @@
   - `feat/engine-load-hooks-gabriel-windows`: 🔄 PR #46 mergeado (`2cb67c2`, `8d76fd8`, 2026-12-21;
     `inject_shields`/`restore_snapshot` en `EngineBackend` y `TabLoadHandler` migrado, 88 tests =
     18 bin + 70 core; sin merge).
+  - `feat/engine-downloads-gabriel-windows`: 🔄 PR #48 abierto (`4abd391`, 2026-12-21;
+    `begin_download`/`update_download`/`allow_permission` en `EngineBackend`, handlers de
+    descargas y permisos migrados, 88 tests = 18 bin + 70 core; sin merge).
   - `feat/core-compartido-gabriel-linux`: ✅ PR #17 (`9da5f15`).
   - `feat/engine-backend-gabriel-linux`: ✅ PR #15 (`b0a6801`; 75 tests).
   - `feat/engine-events-gabriel-linux`: ✅ PR #16 (`54a274a`; 77 tests).
@@ -398,9 +420,9 @@
    Juegos y `EngineBackend`); ✅ **PoC WebView2 medida** (`experiments/webview2-windows`
    `c8e0f45`, no promocionada). Próximo si se retoma: integrar/tunear WebView2 o Port
    `EngineBackend`/Servo S2b.
-3. **Main CEF**: completar la capa de motor agnóstica (ciclo de vida de pestaña,
-   inyección/permisos y ventana/sesión; DevTools/inspección ya en PR #30; Descargas ya
-   extraída en PR #34 mergeado, su integración en `EngineBackend` sigue pendiente),
+3. **Main CEF**: completar la capa de motor agnóstica (ciclo de vida de pestaña y
+   ventana/sesión; DevTools/inspección en PR #30, inyección de Escudos/snapshot en PR #46
+   y descargas/permisos en PR #48 abierto, `4abd391`),
    benchmark reproducible y ajustes de procesos/GPU medidos.
    **WebView2** ya tiene PoC medida (`experiments/webview2-windows`, no promovida; opcional:
    integrarla en `EngineBackend`, tuning de flags y matriz amplia).
@@ -429,7 +451,6 @@
 > 2026-12-21 y la PoC WebView2 está medida en `experiments/webview2-windows` (`c8e0f45`, sin
 > merge, no promovida); el núcleo compartido incluye tema, historial, marcadores, Escudos,
 > juegos, paleta, Memoria, Descargas, Nueva pestaña, Ajustes, Autocompletado, página de
-> Escudos, Favicons, inyección/snapshot en `EngineBackend` y DevTools (PR #22/#24/#26/#28/#30/#32/#34/#36/#38/#40/#42/#44/#46 mergeados; **88 tests = 18 bin + 70 core** en `master`, `2cb67c2`). Sigue con la capa de motor
-> agnóstica, `EngineBackend` (ciclo de vida/inyección/permisos/
-> ventana), el hito S2b de `experiments/servo-shell` o producto pendiente, y actualiza
+> Escudos, Favicons, inyección/snapshot y descargas/permisos en `EngineBackend` y DevTools (PR #22/#24/#26/#28/#30/#32/#34/#36/#38/#40/#42/#44/#46 mergeados y #48 abierto; **88 tests = 18 bin + 70 core** en `master`, `2cb67c2`). Sigue con la capa de motor
+> agnóstica, `EngineBackend` (ciclo de vida/ventana) y backends WebView2/Servo, el hito S2b de `experiments/servo-shell` o producto pendiente, y actualiza
 > `docs/PLAN-EJECUCION.md` al cerrar cada bloque.
