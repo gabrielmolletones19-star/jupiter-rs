@@ -922,3 +922,20 @@ cambios de comportamiento: no hay medición nueva de RAM/CPU/PSS. Validación Wi
 `scripts\build.cmd test --release --locked` **88 tests OK** (18 bin + 70 `jupiter-core`; los 4
 tests de favicon pasan al core; antes 22 bin + 66 core), `build --release --locked` sin
 warnings y `git diff --check` limpio.
+
+## `EngineBackend` - Inyección de Escudos y snapshot (2026-12-21, sin cambio de rendimiento)
+
+PR #46 (abierto, rama `feat/engine-load-hooks-gabriel-windows`, código `8d76fd8`):
+`EngineBackend` suma `inject_shields(tab_id) -> bool` y `restore_snapshot(tab_id) -> bool`
+(sin tipos CEF); `CefBackend::inject_shields` lee la URL del frame principal, clona `shields`
+de `state()` soltando el Mutex antes de tocar CEF y ejecuta `page_injection` con origen
+`jupiter://shields/page.js`; `restore_snapshot` consume `take_restore_snapshot(tab_id)`,
+genera `restore_script(&snapshot)` y lo ejecuta vía `execute_script` con origen
+`jupiter://memory/restore.js`. `client.rs`: retirado `inject_shields_page`; `TabLoadHandler`
+solo con `tab_id` (sin `Arc<Shields>`), `on_load_start`/`on_load_end` filtran frame principal
+y delegan en el backend (en `on_load_end`, snapshot antes que Escudos; sin subframes).
+`FakeBackend`/`Call` con `InjectShields(u32)`/`RestoreSnapshot(u32)` y test de despacho
+ampliado. Refactor sin cambio de comportamiento: no hay medición nueva de RAM/CPU/PSS.
+Validación Windows/MSVC: `scripts\build.cmd test --release --locked` **88 tests OK** (18 bin +
+70 `jupiter-core`; sin cambio de conteo), `build --release --locked` sin warnings y
+`git diff --check` limpio; sin smoke en vivo.
