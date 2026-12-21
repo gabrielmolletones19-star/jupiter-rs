@@ -849,7 +849,7 @@ sin warnings y `git diff --check` limpio.
 
 ## Núcleo compartido — Ajustes (2026-12-21, sin cambio de rendimiento)
 
-PR #38 (abierto, rama `feat/core-settings-gabriel-windows`, código `d67c2e5`, 2026-12-21):
+PR #38 (mergeado, rama `feat/core-settings-gabriel-windows`, código `d67c2e5`, 2026-12-21):
 `settings.rs` (página interna Ajustes `Ctrl+,`: Memory Saver con `sleep_never`, buscador, barra
 de marcadores, Apariencia con acentos/fondos/Mica, Escudos y reset) pasa de `src/settings.rs` a
 `crates/jupiter-core/src/settings.rs` (`pub mod settings;`, entre `page_theme` y `shields`), sin
