@@ -39,6 +39,11 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   named pipe (Windows), las abre en pestañas nuevas y trae la ventana al frente; el segundo
   proceso sale. El nombre del pipe depende de `data_dir()`, así que el portable y el instalado
   pueden convivir; en el primer arranque también se abren las URLs de `argv`.
+- **Tema personalizado (`theme.conf`)**: archivo opcional en la carpeta de datos
+  (`%LOCALAPPDATA%\JupiterRust\theme.conf` o `<exe>\data\theme.conf`) con líneas
+  `accent=#RRGGBB`, `accent_2`, `accent_text` y `bg`; sobrescribe los colores de las páginas
+  internas y de la barra nativa (si solo se define `accent`, los tonos secundario y de texto
+  se derivan de él). Ajustes muestra una nota cuando `theme.conf` está activo.
 - **Atajos de teclado** (`src/shortcuts.rs`, fachada CEF; `Command` y `command_for` puros en `crates/jupiter-core/src/shortcuts.rs`): Ctrl+T nueva pestaña, Ctrl+W cerrar, Ctrl+L foco en la
   barra de direcciones (Escape restaura la URL y Enter devuelve el foco a la página), Ctrl+R / F5
   recargar, Ctrl+Tab / Ctrl+Mayús+Tab (y Ctrl+Pág.Arriba/Abajo) cambiar de pestaña, Alt+←/→
@@ -588,13 +593,13 @@ jupiter-rs/
   integrados: perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,
   fondos, clima opcional con Open-Meteo), acentos/fondos/Mica, DevTools/inspección, juegos offline
   2048/Serpiente, descargas nativas y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **96 tests de `master`** (12 bin + 84 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  **98 tests de `master`** (12 bin + 86 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
   vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend`, PR #56 caché de
-  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs y PR #62 ventana redimensionable/minimizable mergeadas) y quedó validado en vivo el carril 0
+  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable y PR #63 tema personalizado `theme.conf` mergeadas) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -732,6 +737,16 @@ jupiter-rs/
   `0x16CF0000` con los tres bits activos, minimizar/maximizar/restaurar OK y botones visibles
   en la barra de título (`docs/capturas/despues-ventana-botones-windows.png`); **96 tests**
   (sin cambio de conteo), release sin warnings; fallo CEF/cef-rs #21 documentado en README.
+  PR #63 (rama `feat/theme-conf-gabriel-windows`, código `7465a42`, 2026-12-21):
+  `page_theme` suma `ThemeOverride` + `parse_theme_override` (valores `#RRGGBB`),
+  `theme_css_for(cfg)` (tokens efectivos con overrides), `ui_accent(cfg)` (color efectivo de
+  la barra nativa) y derivación de `accent_2`/`accent_text` cuando solo se define `accent`;
+  `config::load` lee `theme.conf` de la carpeta de datos (no se serializa en `config.txt`),
+  `page_start_config` usa el tema efectivo, `native_ui` usa `ui_accent` en pestaña activa,
+  sugerencias, marcador y Escudos, y Ajustes muestra nota "Tema personalizado"; tests nuevos
+  de parseo/aplicación y nota; **98 tests** (12 bin + 86 core; +2), release sin warnings;
+  smoke visual Windows/Victus con `theme.conf` (`accent=#ff7a1a`, `bg=#140d0a`) en barra e
+  inicio.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

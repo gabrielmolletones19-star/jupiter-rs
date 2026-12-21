@@ -1205,3 +1205,25 @@ Windows/Victus: `scripts\build.cmd test --release --locked` **96 tests OK** (12 
 `ShowWindow` minimizar/maximizar/restaurar funciona (`IsIconic`/`IsZoomed` true/false) y la
 barra de título muestra — □ ✕ (captura `docs/capturas/despues-ventana-botones-windows.png`).
 Fallo cef-rs #21 añadido al README. Sin impacto en procesos, RAM ni CPU.
+
+## Tema personalizado `theme.conf` (Windows/Victus, 2026-12-21, sin cambio de rendimiento)
+
+PR #63 (`feat/theme-conf-gabriel-windows`, commit de código `7465a42`), inspirado en el
+`theme.conf` de ytm-rs: `crates/jupiter-core/src/page_theme.rs` suma `ThemeOverride`,
+`parse_theme_override` (`accent`, `accent_2`, `accent_text`, `bg` en `#RRGGBB`; ignora
+claves/valores inválidos), `theme_css_for(&Config)` (tokens efectivos), `ui_accent(&Config)`
+(color de la barra nativa) y deriva `accent_2` (35 % blanco) y `accent_text` (65 % blanco)
+cuando solo se define `accent`; si se define `bg`, los glows usan los acentos efectivos.
+`config::load` lee `theme.conf` de la carpeta de datos (no se escribe en `config.txt` ni
+afecta a la caché de `new_tab_url` salvo por los campos de config ya existentes);
+`page_start_config` aplica el tema efectivo; `native_ui` usa `ui_accent` en pestaña activa,
+sugerencias, estrella de marcador y botón/texto de Escudos; Ajustes muestra la nota "Tema
+personalizado" cuando hay override. Tests nuevos: `theme_conf_overrides_colors_and_derives_tints`
+y `page_shows_theme_conf_note_when_override_active`.
+
+Validación Windows/Victus: `scripts\build.cmd test --release --locked` **98 tests OK** (12 bin
++ 86 `jupiter-core`; +2), `build --release --locked` sin warnings, `git diff --check` limpio.
+Smoke visual con perfil temporal y `theme.conf` (`accent=#ff7a1a`, `bg=#140d0a`): la barra
+(pestaña activa, chip RUST · CEF VIEWS, Escudos) y el inicio muestran el acento naranja
+cálido y el fondo cálido en lugar del violeta/aurora por defecto. Sin cambios en procesos, RAM
+ni CPU (solo cálculo de tokens al renderizar las páginas internas y la barra).

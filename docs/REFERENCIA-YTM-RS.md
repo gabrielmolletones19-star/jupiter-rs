@@ -93,6 +93,15 @@ commits). Clonado en `%TEMP%\opencode\refs\ytm-rs` solo para lectura (commit `a9
 | `keyring`/DPAPI para secretos | Solo si se añade cuenta/sync; las cookies las guarda el perfil CEF | Futuro |
 | CI con clippy `-D warnings` + tests multi-OS | Añadir workflow cuando se quiera; en esta PC validamos a mano con `scripts\build.cmd` | Media/baja |
 
+### Estado de adopción (actualizado 2026-12-21)
+
+- **Perfil aislado / portable**: hecho en PR #60 (`4de0b9c`).
+- **Instancia única / URLs por argv**: hecho en PR #61 (`b0565a9`, named pipe por perfil en
+  Windows; falta socket Unix para paridad Linux).
+- **Tema personalizable**: `theme.conf` hecho en PR #63 (`7465a42`); quedan presets JSON
+  embebidos con miniaturas tipo ytm-rs.
+- **Actualizador/instalador, i18n, CI clippy, tray/hotkeys/medios**: pendientes en la tabla.
+
 ### Qué no conviene adoptar
 
 - **egui/OpenGL como UI del `master`**: nosotros necesitamos motor web completo (CEF); ya medimos
