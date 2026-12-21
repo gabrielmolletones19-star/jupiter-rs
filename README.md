@@ -509,7 +509,7 @@ jupiter-rs/
   de contexto) en **[`docs/PLAN-EJECUCION.md`](docs/PLAN-EJECUCION.md)**. Main:
   completar `EngineBackend` (ciclo de vida de vista/pestaña, ventana/sesión y backends WebView2/Servo),
   reutilizar todo el núcleo en Servo S2b (ya incluye `youtube` y la lógica pura de `shortcuts`,
-  PR #50 abierto), producto pendiente y ajustes CEF
+  PR #50 mergeado), producto pendiente y ajustes CEF
   medidos (carril 0 de validación Windows #8–#18 cerrado el 2026-12-21; DevTools/inspección
   ya en `EngineBackend` con PR #30 mergeado; Memoria extraída a `jupiter-core` con PR #32
   mergeado; Descargas extraídas a `jupiter-core` con PR #34 mergeado; Nueva pestaña extraída
@@ -535,7 +535,7 @@ jupiter-rs/
   Siguiente hito: **S2b** (tema, historial, marcadores, autocompletado, Escudos y página de
   Escudos, juegos, paleta, Memoria, Descargas, Nueva pestaña, Ajustes, favicons, `youtube`,
   la lógica pura de `shortcuts` y `page_state` ya están
-  extraídos en `jupiter-core` —PR #22/#24/#26/#28, #32, #34, #36, #38, #40, #42, #44 y #50 abierto—, pendientes
+  extraídos en `jupiter-core` —PR #22/#24/#26/#28, #32, #34, #36, #38, #40, #42, #44 y #50—, pendientes
   de reutilizar en Servo; faltan además chrome persistente/popups y animación/timers); hitos
   S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
 - **Completar funciones de usuario**: clima opcional con permiso en el inicio, perfil persistente,
@@ -579,7 +579,7 @@ jupiter-rs/
   `cef` + `jupiter-core`; `FaviconData`, límites, `candidates`, `decode_icon`, `premultiply`,
   `fetch`, caché y los 4 tests intactos (solo comentario de cabecera actualizado); **88 tests**
   (18 bin + 70 core), build release sin warnings.
-  PR #50 abierto (`6d66cc7`, rama `feat/core-shortcuts-youtube-gabriel-windows`, 2026-12-21):
+  PR #50 mergeado (`15b951c`, `6d66cc7`, rama `feat/core-shortcuts-youtube-gabriel-windows`, 2026-12-21):
   `src/youtube.rs` movido a `crates/jupiter-core/src/youtube.rs` (`pub mod youtube;`, tras
   `shields_page`) con `YT_ADBLOCK_SCRIPT` y su comentario idénticos byte a byte, reexportado en
   `src/main.rs` (`pub use jupiter_core::{autocomplete, config, favicon, memory, page_state,
