@@ -1,0 +1,12 @@
+[package]
+name = "jupiter-core"
+version = "0.1.0"
+edition = "2024"
+description = "Núcleo Rust compartido de Jupiter (configuración, sesión y estado de página)"
+
+[lib]
+name = "jupiter_core"
+path = "src/lib.rs"
+
+[dependencies]
+flate2 = "1"
