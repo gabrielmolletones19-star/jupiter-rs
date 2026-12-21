@@ -11,7 +11,6 @@
 //!     inyectado al crear el contexto V8 (`youtube.rs`).
 
 mod app;
-mod autocomplete;
 mod bookmarks;
 mod browser;
 mod client;
@@ -32,7 +31,7 @@ mod state;
 mod win_chrome;
 mod youtube;
 
-pub use jupiter_core::{config, memory, page_state, shields};
+pub use jupiter_core::{autocomplete, config, memory, page_state, shields};
 
 use cef::*;
 
