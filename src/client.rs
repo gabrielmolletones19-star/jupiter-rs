@@ -852,7 +852,7 @@ wrap_window_delegate! {
             }
             // Red de seguridad: cerrar lo que quede vivo y salir del bucle de mensajes.
             crate::browser::close_all_browsers();
-            quit_message_loop();
+            engine::backend().quit();
         }
 
         fn initial_bounds(&self, _window: Option<&mut Window>) -> Rect {
