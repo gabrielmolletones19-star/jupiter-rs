@@ -1139,3 +1139,28 @@ azul genérico). Validación: `scripts\build.cmd test --release --locked` **94 t
 captura real en Windows/Victus (`docs/capturas/despues-logo-visible-windows.png`) confirmando
 el logo en la barra de título, el botón de nueva pestaña y la barra de tareas. Sin cambios en
 procesos, RAM ni CPU (solo bitmaps pequeños embebidos).
+
+## Perfil aislado y modo portable (Windows/Victus, 2026-12-21)
+
+PR #60 (`feat/perfil-portable-gabriel-windows`, commit de código `4de0b9c`):
+`config::data_dir()` se resuelve una vez por proceso (`OnceLock`) con `resolve_data_dir` puro
+(probado para portable, LOCALAPPDATA, XDG, HOME y temp): si existe `portable.txt` junto al
+ejecutable usa `<exe>/data`; si no, `%LOCALAPPDATA%\JupiterRust` (Windows) o XDG/HOME (Unix) o
+temp. `main.rs` fija el perfil CEF en `<datos>/cef` (`root_cache_path`) con
+`cache_path = <datos>/cef/cache` y `persist_session_cookies = 1`, separándolo del
+`CEF\User Data` global de Windows y persistiendo cookies de sesión entre reinicios.
+
+Validación Windows/Victus: `scripts\build.cmd test --release --locked` **95 tests OK** (11 bin
++ 84 `jupiter-core`; +1 test puro `data_dir_resolves_portable_and_platform_locations`),
+`build --release --locked` sin warnings, `git diff --check` limpio. Smoke real con
+`LOCALAPPDATA` temporal:
+- Perfil normal: se crean `JupiterRust\cef\...` y `JupiterRust\config.txt`; el
+  `--user-data-dir` de todos los procesos CEF apunta a ese `JupiterRust\cef` temporal (ya no
+  al `CEF\User Data` real); cierre limpio (0 procesos).
+- Modo portable (`portable-test\portable.txt` junto al exe): aparecen `data\config.txt` y
+  `data\cef\...` junto al ejecutable, `--user-data-dir` apunta ahí y no se crea
+  `JupiterRust` en `LOCALAPPDATA`; cierre limpio (0 procesos).
+- Nota: lanzar una segunda instancia mientras la primera sigue abierta con el mismo perfil
+  deja procesos extra sin ventana nueva (CEF usa singleton lock por `root_cache_path`); se
+  resolverá con el bloque de instancia única/deep links. No se midió cambio de RAM/CPU en
+  reposo (el perfil solo cambia de ubicación).
