@@ -990,3 +990,21 @@ warnings, `git diff --check` limpio; smoke visual en ventana real 1280×860 @125
 `jupiter-rs`, perfil temporal aislado) y captura `docs/capturas/despues-barra-ostentosa-windows.png`.
 Sin cambio de arquitectura ni de procesos persistentes; no se midió una regresión de CPU/RAM
 específica por ser un cambio de estilo de widgets.
+
+## Ciclo de vida de pestañas en `EngineBackend` (Windows/Victus, 2026-12-21, sin cambio de rendimiento)
+
+PR #53 (`feat/engine-lifecycle-gabriel-windows`, commit de código `45b622c`): `EngineBackend`
+suma `attach_view(tab_id, url) -> bool`, `show_view(tab_id) -> bool`,
+`detach_view(tab_id) -> bool` y `close_all_views() -> usize`. `CefBackend` encapsula la creación
+y adjuntado oculto del `BrowserView` (cliente/delegado de pestaña en `engine.rs`), el cambio de
+visibilidad al activar pestaña, el desmontaje de la vista y cierre del renderer al dormir o
+cerrar pestaña, y el cierre de todos los navegadores devolviendo `browser_count`. `browser.rs`
+delega en el backend (`open_tab`, `wake_tab`, `activate_tab`, `finish_sleep`, `close_tab`,
+`close_all_browsers`) y conserva estado de pestañas, historial, Memory Saver y la decisión de
+salir. `FakeBackend`/`Call` ampliados con `AttachView`/`ShowView`/`DetachView`/`CloseAllViews` y
+test de despacho. Validación Windows/Victus: `scripts\build.cmd test --release --locked` **90
+tests OK** (10 bin + 80 `jupiter-core`), `build --release --locked` sin warnings, `git diff
+--check` limpio; smoke en vivo con ventana real (perfil temporal aislado, 5 procesos
+`jupiter-rs`): arranque, `Ctrl+T` (crear/activar vista) y `Ctrl+W` (soltar vista/cerrar pestaña)
+sin crashes. Refactor sin cambio de arquitectura ni de procesos persistentes; no hay medición
+nueva de RAM/CPU/PSS.

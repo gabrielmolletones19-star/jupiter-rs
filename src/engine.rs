@@ -13,6 +13,7 @@
 
 use cef::*;
 
+use crate::client::{TabBrowserViewDelegate, TabClient};
 use crate::state::state;
 
 /// Operaciones de pestaña independientes del motor web.
@@ -96,6 +97,22 @@ pub trait EngineBackend {
     /// Decide si se concede un permiso neutral (`"multiple_downloads"` por ahora) a la
     /// pestaña. Devuelve `true` si se acepta.
     fn allow_permission(&self, tab_id: u32, kind: &str) -> bool;
+
+    /// Crea la vista/contenido de la pestaña para `url`, la adjunta a la ventana y la deja
+    /// oculta hasta que se active. Devuelve `true` si quedó adjuntada.
+    fn attach_view(&self, tab_id: u32, url: &str) -> bool;
+
+    /// Muestra la vista de `tab_id` y oculta las demás; devuelve si la pestaña tiene un
+    /// navegador vivo al que devolver el foco.
+    fn show_view(&self, tab_id: u32) -> bool;
+
+    /// Quita la vista de la ventana, la oculta y cierra su navegador (cierre o suspensión
+    /// de pestaña). Devuelve `true` si había algo que soltar.
+    fn detach_view(&self, tab_id: u32) -> bool;
+
+    /// Cierra las vistas/navegadores vivos de todas las pestañas y devuelve el conteo de
+    /// navegadores que había antes de cerrarlos (para decidir si salir del bucle de mensajes).
+    fn close_all_views(&self) -> usize;
 }
 
 /// Nivel de zoom resultante tras un paso relativo (`Some(delta)`) o un reinicio (`None`).
@@ -339,6 +356,113 @@ impl EngineBackend for CefBackend {
     fn allow_permission(&self, _tab_id: u32, kind: &str) -> bool {
         matches!(kind, "multiple_downloads")
     }
+
+    fn attach_view(&self, tab_id: u32, url: &str) -> bool {
+        let (style, shields) = {
+            let Ok(st) = state().lock() else {
+                return false;
+            };
+            (st.runtime_style, st.shields.clone())
+        };
+        let mut client = TabClient::new(tab_id, shields);
+        let mut delegate = TabBrowserViewDelegate::new(style);
+        let settings = BrowserSettings::default();
+        let url_c = CefString::from(url);
+        let view = browser_view_create(
+            Some(&mut client),
+            Some(&url_c),
+            Some(&settings),
+            None,
+            None,
+            Some(&mut delegate),
+        );
+        let Some(view) = view else { return false };
+
+        let (window, layout) = {
+            let Ok(mut st) = state().lock() else {
+                return false;
+            };
+            if let Some(tab) = st.tabs.iter_mut().find(|t| t.id == tab_id) {
+                tab.view = Some(view.clone());
+            }
+            (st.window.clone(), st.layout.clone())
+        };
+        if let Some(window) = window {
+            let mut v = View::from(&view);
+            window.add_child_view(Some(&mut v));
+            if let Some(layout) = layout {
+                layout.set_flex_for_view(Some(&mut v), 1);
+            }
+            v.set_visible(0);
+            true
+        } else {
+            false
+        }
+    }
+
+    fn show_view(&self, tab_id: u32) -> bool {
+        let Ok(st) = state().lock() else {
+            return false;
+        };
+        let Some(idx) = st.tab_index(tab_id) else {
+            return false;
+        };
+        for (i, tab) in st.tabs.iter().enumerate() {
+            if let Some(view) = &tab.view {
+                let v = View::from(view);
+                v.set_visible(if i == idx { 1 } else { 0 });
+            }
+        }
+        st.tabs[idx].browser.is_some()
+    }
+
+    fn detach_view(&self, tab_id: u32) -> bool {
+        let (view, browser, window) = {
+            let Ok(mut st) = state().lock() else {
+                return false;
+            };
+            let Some(idx) = st.tab_index(tab_id) else {
+                return false;
+            };
+            let tab = &mut st.tabs[idx];
+            (tab.view.take(), tab.browser.take(), st.window.clone())
+        };
+        if view.is_none() && browser.is_none() {
+            return false;
+        }
+        if let Some(view) = view {
+            let mut v = View::from(&view);
+            if let Some(window) = window {
+                window.remove_child_view(Some(&mut v));
+            }
+            v.set_visible(0);
+            drop(v);
+            drop(view);
+        }
+        if let Some(browser) = browser {
+            if let Some(host) = browser.host() {
+                host.close_browser(1);
+            }
+            drop(browser);
+        }
+        true
+    }
+
+    fn close_all_views(&self) -> usize {
+        let (browsers, count) = {
+            let Ok(st) = state().lock() else {
+                return 0;
+            };
+            let browsers: Vec<Browser> = st.tabs.iter().filter_map(|t| t.browser.clone()).collect();
+            (browsers, st.browser_count)
+        };
+        for browser in browsers {
+            if let Some(host) = browser.host() {
+                host.close_browser(1);
+            }
+        }
+        count
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -526,6 +650,10 @@ mod tests {
         BeginDownload(u32, u32, String, String),
         UpdateDownload(u32, u32, String, String, i64, i64, i32, bool, bool, bool),
         AllowPermission(u32, String),
+        AttachView(u32, String),
+        ShowView(u32),
+        DetachView(u32),
+        CloseAllViews,
     }
 
     /// Backend falso que registra las operaciones sin depender de CEF ni del estado global.
@@ -651,6 +779,23 @@ mod tests {
                 .push(Call::AllowPermission(tab_id, kind.to_string()));
             matches!(kind, "multiple_downloads")
         }
+
+        fn attach_view(&self, tab_id: u32, url: &str) -> bool {
+            self.record(Call::AttachView(tab_id, url.to_string()))
+        }
+
+        fn show_view(&self, tab_id: u32) -> bool {
+            self.record(Call::ShowView(tab_id))
+        }
+
+        fn detach_view(&self, tab_id: u32) -> bool {
+            self.record(Call::DetachView(tab_id))
+        }
+
+        fn close_all_views(&self) -> usize {
+            self.calls.borrow_mut().push(Call::CloseAllViews);
+            2
+        }
     }
 
     #[test]
@@ -692,6 +837,10 @@ mod tests {
         );
         assert!(engine.allow_permission(7, "multiple_downloads"));
         assert!(!engine.allow_permission(7, "geolocation"));
+        assert!(engine.attach_view(7, "https://example.com"));
+        assert!(engine.show_view(7));
+        assert!(engine.detach_view(7));
+        assert_eq!(engine.close_all_views(), 2);
 
         assert_eq!(
             fake.calls.borrow().as_slice(),
@@ -732,6 +881,10 @@ mod tests {
                 ),
                 Call::AllowPermission(7, "multiple_downloads".into()),
                 Call::AllowPermission(7, "geolocation".into()),
+                Call::AttachView(7, "https://example.com".into()),
+                Call::ShowView(7),
+                Call::DetachView(7),
+                Call::CloseAllViews,
             ]
         );
     }

@@ -5,7 +5,7 @@ use cef::*;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
-use crate::client::{MainWindowDelegate, TabBrowserViewDelegate, TabClient};
+use crate::client::MainWindowDelegate;
 use crate::config;
 use crate::native_ui;
 use crate::shields::Shields;
@@ -156,46 +156,6 @@ pub fn restore_session() -> bool {
     true
 }
 
-/// Crea la vista/navegador de una pestaña existente y la deja oculta.
-fn attach_view(tab_id: u32, url: &str) -> bool {
-    let (style, shields) = {
-        let st = state().lock().unwrap();
-        (st.runtime_style, st.shields.clone())
-    };
-    let mut client = TabClient::new(tab_id, shields);
-    let mut delegate = TabBrowserViewDelegate::new(style);
-    let settings = BrowserSettings::default();
-    let url_c = CefString::from(url);
-    let view = browser_view_create(
-        Some(&mut client),
-        Some(&url_c),
-        Some(&settings),
-        None,
-        None,
-        Some(&mut delegate),
-    );
-    let Some(view) = view else { return false };
-
-    let (window, layout) = {
-        let mut st = state().lock().unwrap();
-        if let Some(tab) = st.tabs.iter_mut().find(|t| t.id == tab_id) {
-            tab.view = Some(view.clone());
-        }
-        (st.window.clone(), st.layout.clone())
-    };
-    if let Some(window) = window {
-        let mut v = View::from(&view);
-        window.add_child_view(Some(&mut v));
-        if let Some(layout) = layout {
-            layout.set_flex_for_view(Some(&mut v), 1);
-        }
-        v.set_visible(0);
-        true
-    } else {
-        false
-    }
-}
-
 /// Pide en segundo plano el favicon de una pestaña a partir de las URLs de CEF.
 /// Deduplica por URL y descarta respuestas que lleguen tras una navegación nueva.
 pub fn request_tab_favicon(tab_id: u32, urls: Vec<String>) {
@@ -290,7 +250,7 @@ pub fn open_tab(url: String, activate: bool) -> u32 {
         });
         id
     };
-    if !attach_view(tab_id, &url) {
+    if !crate::engine::backend().attach_view(tab_id, &url) {
         let mut st = state().lock().unwrap();
         if let Some(pos) = st.tab_index(tab_id) {
             st.tabs.remove(pos);
@@ -324,7 +284,7 @@ pub fn activate_tab(id: u32) {
         return;
     }
 
-    let should_focus = {
+    {
         let mut st = state().lock().unwrap();
         let Some(idx) = st.tab_index(id) else { return };
 
@@ -341,12 +301,6 @@ pub fn activate_tab(id: u32) {
             st.tabs[idx].sleep_pending = false;
             st.tabs[idx].sleep_snapshot = None;
         }
-        for (i, tab) in st.tabs.iter().enumerate() {
-            if let Some(view) = &tab.view {
-                let v = View::from(view);
-                v.set_visible(if i == idx { 1 } else { 0 });
-            }
-        }
         st.active_id = Some(id);
         st.tabs[idx].sleeping = false;
         st.tabs[idx].last_active = Instant::now();
@@ -355,9 +309,8 @@ pub fn activate_tab(id: u32) {
         if let Some(window) = &st.window {
             window.set_title(Some(&CefString::from(title.as_str())));
         }
-        st.tabs[idx].browser.is_some()
-    };
-    if should_focus {
+    }
+    if crate::engine::backend().show_view(id) {
         crate::engine::backend().focus(id);
     }
     native_ui::refresh_all();
@@ -412,7 +365,7 @@ fn wake_tab(id: u32) {
             st.tabs[i].last_active = Instant::now();
         }
     }
-    if attach_view(id, &url) {
+    if crate::engine::backend().attach_view(id, &url) {
         activate_tab(id);
     } else {
         native_ui::refresh_all();
@@ -525,7 +478,7 @@ fn finish_pending_sleep(id: u32) {
 fn finish_sleep(id: u32) {
     let before_footprint = crate::memory::total_footprint_mb();
     let before_avail = crate::memory::available_mb();
-    let (view, browser, next, measure) = {
+    let (next, measure) = {
         let mut st = state().lock().unwrap();
         let Some(idx) = st.tab_index(id) else { return };
         if !st.tabs[idx].sleep_pending || st.tabs[idx].view.is_none() {
@@ -571,26 +524,11 @@ fn finish_sleep(id: u32) {
                 }
             }
         }
-        let tab = &mut st.tabs[idx];
-        (tab.view.take(), tab.browser.take(), next, measure)
+        (next, measure)
     };
 
-    if let Some(view) = view {
-        let mut v = View::from(&view);
-        let window = state().lock().unwrap().window.clone();
-        if let Some(window) = window {
-            window.remove_child_view(Some(&mut v));
-        }
-        v.set_visible(0);
-        drop(v);
-        drop(view);
-    }
-    if let Some(browser) = browser {
-        if let Some(host) = browser.host() {
-            host.close_browser(1);
-        }
-        drop(browser);
-    }
+    // Suelta la vista y cierra el renderer de la pestaña dormida desde el backend.
+    crate::engine::backend().detach_view(id);
 
     if measure {
         std::thread::spawn(move || {
@@ -738,15 +676,14 @@ pub fn sleep_active() {
 
 /// Cierra una pestaña (y su navegador). No cierra la ventana aunque sea la última.
 pub fn close_tab(id: u32) {
-    let (view, browser, next_id) = {
+    let next_id = {
         let mut st = state().lock().unwrap();
         let Some(pos) = st.tab_index(id) else {
             return;
         };
         let was_active = st.active_id == Some(id);
-        let tab = st.tabs.remove(pos);
-        config::remove_page(id);
         if let Some(ui) = st.ui.as_ref() {
+            let tab = &st.tabs[pos];
             if let Some(b) = &tab.title_btn {
                 let mut v = View::from(b);
                 ui.tabstrip.remove_child_view(Some(&mut v));
@@ -756,34 +693,29 @@ pub fn close_tab(id: u32) {
                 ui.tabstrip.remove_child_view(Some(&mut v));
             }
         }
-        let next = if was_active && !st.tabs.is_empty() {
-            let ni = pos.min(st.tabs.len() - 1);
+        let next = if was_active {
             st.active_id = None;
-            Some(st.tabs[ni].id)
+            if pos + 1 < st.tabs.len() {
+                Some(st.tabs[pos + 1].id)
+            } else if pos > 0 {
+                Some(st.tabs[pos - 1].id)
+            } else {
+                None
+            }
         } else {
             None
         };
-        (tab.view, tab.browser, next)
+        // La pestaña sigue en el estado para que el backend suelte su vista/navegador.
+        next
     };
-
-    if let Some(view) = view {
-        let mut v = View::from(&view);
-        let window = state().lock().unwrap().window.clone();
-        if let Some(window) = window {
-            window.remove_child_view(Some(&mut v));
-        }
-        v.set_visible(0);
-        if let Some(browser) = &browser {
-            if let Some(host) = browser.host() {
-                host.close_browser(1);
-            }
-        }
-        drop(v);
-    } else if let Some(browser) = &browser {
-        if let Some(host) = browser.host() {
-            host.close_browser(1);
+    crate::engine::backend().detach_view(id);
+    {
+        let mut st = state().lock().unwrap();
+        if let Some(pos) = st.tab_index(id) {
+            st.tabs.remove(pos);
         }
     }
+    config::remove_page(id);
 
     if let Some(next) = next_id {
         activate_tab(next);
@@ -794,16 +726,7 @@ pub fn close_tab(id: u32) {
 /// Cierra todos los navegadores (pestañas) al cerrar la ventana.
 pub fn close_all_browsers() {
     save_session();
-    let (tabs, count) = {
-        let st = state().lock().unwrap();
-        let tabs: Vec<Browser> = st.tabs.iter().filter_map(|t| t.browser.clone()).collect();
-        (tabs, st.browser_count)
-    };
-    for browser in tabs {
-        if let Some(host) = browser.host() {
-            host.close_browser(1);
-        }
-    }
+    let count = crate::engine::backend().close_all_views();
     if count == 0 {
         quit_message_loop();
     }

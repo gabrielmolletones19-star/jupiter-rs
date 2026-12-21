@@ -4,15 +4,15 @@
 > **Si retomas en una sesión nueva, lee primero este archivo, `docs/ESTADO.md` y
 > `docs/PLAN-RAMAS.md`**, y después `README.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`,
 > `CONTRIBUTING.md`, `git status`, `git branch -a` y `git worktree list`.
-> Última actualización: **2026-12-21** (YouTube y atajos puros en `jupiter-core`, PR #50 mergeado en `feat/core-shortcuts-youtube-gabriel-windows`, `15b951c`, `6d66cc7`; antes Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
+> Última actualización: **2026-12-21** (Ciclo de vida de vista/pestaña en `EngineBackend`, PR #53 en `feat/engine-lifecycle-gabriel-windows`, `45b622c`; antes barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
 
 ## 1. Cómo retomar en 60 segundos
 
 - Repo principal: `/home/gabriel/Descargas/mi-navegador/jupiter-rs`.
-- `master` = `15b951c` (merge PR #50, YouTube y atajos puros en `jupiter-core`) sobre
-  `38f42fa` (PR #49 docs) y `6c9c3d0` (PR #48, descargas/permisos); incluye PRs #8–#18, #22,
-  #24, #26, #28, #30, #32, #34, #36, #38, #40, #42, #44, #46, #48 y #50; limpio y subido.
-  **88 tests OK** (18 bin + 70 core), release sin warnings en Windows/MSVC.
+- `master` = PR #53 (ciclo de vida de vista/pestaña en `EngineBackend`, código `45b622c`) sobre
+  PR #52 (barra nativa más ostentosa) y `15b951c` (PR #50, YouTube y atajos puros); incluye
+  PRs #8–#18, #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42, #44, #46, #48, #50, #52 y #53;
+  limpio y subido. **90 tests OK** (10 bin + 80 core), release sin warnings en Windows/MSVC.
 - **No tocar** `mi-navegador/`, `Documentos/jupiter`, ventanas reales del escritorio ni
   OpenCode. Pruebas de UI solo en Xvfb aislado (`xdotool`/CDP) o contra Jupiter.
 - Toolchain:
@@ -128,7 +128,8 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 
 | Rama | Estado | Contenido |
 |---|---|---|
-| `master` | estable, `15b951c` | CEF completo + #8–#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas/Nueva pestaña/Ajustes/Autocompletado/Página de Escudos/Favicons/YouTube/atajos puros) + `EngineBackend` (DevTools/inspección, inyección de Escudos, snapshot, descargas y permisos); 88 tests (18+70) |
+| `master` | estable, PR #53 | CEF completo + #8-#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas/Nueva pestaña/Ajustes/Autocompletado/Página de Escudos/Favicons/YouTube/atajos puros) + `EngineBackend` (DevTools/inspección, inyección de Escudos, snapshot, descargas y permisos, ciclo de vida de vista/pestaña) + barra nativa renovada; 90 tests (10+80) |
+| `feat/engine-lifecycle-gabriel-windows` | 🔄 PR #53 mergeado (2026-12-21) | `EngineBackend`: `attach_view(tab_id, url) -> bool`, `show_view(tab_id) -> bool`, `detach_view(tab_id) -> bool` y `close_all_views() -> usize`; `CefBackend` encapsula crear/adjuntar `BrowserView`, visibilidad, cierre de renderer al dormir/cerrar y cierre de todos los navegadores; `browser.rs` delega y conserva estado/historial/Memory Saver/salida; `FakeBackend` con `AttachView`/`ShowView`/`DetachView`/`CloseAllViews`; **90 tests** (10 bin + 80 core; sin cambio de conteo); release sin warnings; `45b622c`; smoke real Windows/Victus con Ctrl+T/Ctrl+W; docs actualizadas |
 | `feat/engine-backend-gabriel-linux` | ✅ PR #15 mergeado | `src/engine.rs` (`EngineBackend` + `CefBackend`), 2 tests nuevos + smoke Xvfb |
 | `feat/engine-events-gabriel-linux` | ✅ PR #16 mergeado | `EngineEvent`/`EngineEventSink`/`CoreEventSink`, callbacks de `client.rs` migrados; 77 tests |
 | `feat/core-compartido-gabriel-linux` | ✅ PR #17 mergeado | `crates/jupiter-core` (`config`, `page_state`), workspace; 77 tests (66+11) |
@@ -208,19 +209,32 @@ y aislar APIs de motor que cambian.
 
 **Estado: slices integrados en `master` (PR #15 `b0a6801` + PR #16 `54a274a`), DevTools/
 inspección en PR #30 mergeado (`c9032bf`), inyección de Escudos/snapshot en PR #46 mergeado
-(`8d76fd8`, rama `feat/engine-load-hooks-gabriel-windows`) y descargas/permisos en PR #48
-mergeado (`6c9c3d0`, `4abd391`, rama `feat/engine-downloads-gabriel-windows`)**:
+(`8d76fd8`, rama `feat/engine-load-hooks-gabriel-windows`), descargas/permisos en PR #48
+mergeado (`6c9c3d0`, `4abd391`, rama `feat/engine-downloads-gabriel-windows`) y ciclo de vida
+de vista/pestaña en PR #53 (`45b622c`, rama `feat/engine-lifecycle-gabriel-windows`)**:
 - `src/engine.rs` contiene `trait EngineBackend` sin tipos CEF (ids `u32` + datos Rust),
   `CefBackend`, backend global `backend()` y `next_zoom_level()` puro.
 - Operaciones del trait: `navigate`, `reload`, `go_back`, `go_forward`, `stop`, `focus`,
   `zoom`, `find`, `stop_find`, `execute_script`, `show_dev_tools`, `toggle_dev_tools`,
-  `inject_shields`, `restore_snapshot`, `begin_download`, `update_download` y
-  `allow_permission`.
+  `inject_shields`, `restore_snapshot`, `begin_download`, `update_download`,
+  `allow_permission`, `attach_view`, `show_view`, `detach_view` y `close_all_views`.
 - Migrados a la abstracción: navegación activa y de paleta, atrás/adelante con el historial
   propio, recarga, zoom, foco al activar pestaña/foco de página, búsqueda en página,
   snapshot de Memory Saver, DevTools/inspección, inyección de Escudos y restauración de
-  snapshot en los load handlers (PR #46) y descargas/permisos (PR #48). `CefBackend` suelta
+  snapshot en los load handlers (PR #46), descargas/permisos (PR #48) y creación/adjuntado,
+  visibilidad, cierre y suspensión de vistas de pestaña (PR #53). `CefBackend` suelta
   el Mutex de `state()` antes de tocar CEF.
+- **Ciclo de vida de vista/pestaña (PR #53, `45b622c`)**: `attach_view(tab_id, url)` crea el
+  `BrowserView` (cliente/delegado de pestaña) y lo adjunta oculto a la ventana/layout;
+  `show_view(tab_id)` muestra la vista de esa pestaña y oculta las demás (devuelve si hay
+  `Browser` vivo para enfocar); `detach_view(tab_id)` quita la vista de la ventana, la oculta y
+  cierra su navegador, y `close_all_views()` cierra todas las vistas/navegadores y devuelve el
+  `browser_count` previo. `browser.rs` ya no manipula vistas/navegadores directamente: `open_tab`,
+  `wake_tab`, `activate_tab`, `finish_sleep`, `close_tab` y `close_all_browsers` delegan en el
+  backend; el núcleo conserva el estado de pestañas, historial, Memory Saver y la decisión de
+  salir (`quit_message_loop` si el conteo es 0). `FakeBackend`/`Call` ampliados y test de
+  despacho; **90 tests OK** (10 bin + 80 core), release sin warnings, smoke real Windows/Victus
+  con `Ctrl+T`/`Ctrl+W`.
 - **Descargas y permisos (PR #48 mergeado, `6c9c3d0`, `4abd391`)**: `CefBackend::begin_download` delega en
   `crate::downloads::begin_download` y convierte la ruta a `String`; `update_download` delega en
   `crate::downloads::update_download`; `allow_permission` acepta solo `"multiple_downloads"`.
@@ -263,24 +277,23 @@ mergeado (`6c9c3d0`, `4abd391`, rama `feat/engine-downloads-gabriel-windows`)**:
   `active_browser`. Test de despacho de `FakeBackend` ampliado (`ShowDevTools` con
   `Some((12, 34))`/`None` y `ToggleDevTools`); **84 tests OK** (44 bin + 40 core), release sin
   warnings; sin smoke en vivo (refactor sin cambio de comportamiento).
-- Quedan fuera: ciclo de vida de vista/pestaña (`attach_view`, `wake_tab`, `finish_sleep`,
-  `close_tab`/`close_all_browsers`), cargas directas con `Frame` en `client.rs`
-  (`on_before_browse`, navegación interna de paleta/Ajustes/Escudos/nueva pestaña) y el
-  ciclo de ventana/sesión; backends WebView2/Servo pendientes.
-  (Inyección de Escudos/snapshot en PR #46; DevTools/inspección en PR #30; descargas/permisos
-  en PR #48.)
+- Quedan fuera: cargas directas con `Frame` en `client.rs` (`on_before_browse`, navegación
+  interna de paleta/Ajustes/Escudos/nueva pestaña) y el ciclo de ventana/sesión; backends
+  WebView2/Servo pendientes. (Ciclo de vida de vista/pestaña en PR #53; inyección de
+  Escudos/snapshot en PR #46; DevTools/inspección en PR #30; descargas/permisos en PR #48.)
 
 **Siguientes pasos**:
 - [ ] Revisar el diseño del trait al añadir el segundo backend: mantener ids estables y
       evitar tipos CEF en la interfaz; sin deadlocks con `state()`; operaciones puras
       testeables con backend falso.
-- [ ] Mover creación/adjuntado/cierre y suspensión de pestañas al backend (interfaz de
-      ciclo de vida + handles opacos o registro interno del backend).
+- [x] Mover creación/adjuntado/cierre y suspensión de pestañas al backend (interfaz de
+      ciclo de vida + handles opacos o registro interno del backend; PR #53 mergeado,
+      `45b622c`).
 - [x] Inyección de Escudos y restauración de snapshot en los load handlers (`inject_shields`/
       `restore_snapshot`, PR #46 mergeado, `2cb67c2`, `8d76fd8`).
 - [x] Descargas y permisos en `EngineBackend` (`begin_download`/`update_download`/
       `allow_permission`, PR #48 mergeado, `6c9c3d0`, `4abd391`).
-- [ ] Completar eventos/servicios: ciclo de vida de vista/pestaña y ventana/sesión.
+- [ ] Completar eventos/servicios: ventana/sesión (ciclo de vida de vista/pestaña ya en PR #53).
 - [ ] Exponer en la interfaz las operaciones restantes: ciclo de vida/ventana/sesión
       (inyección de Escudos/YouTube, snapshot, DevTools y descargas/permisos ya en
       PR #46/#30/#48); conservar historial propio y Memory Saver como lógica del núcleo.
@@ -846,10 +859,26 @@ SO/entornos distintos como si fueran el mismo benchmark.
     warnings, `git diff --check` limpio; smoke visual en Windows/Victus (5 procesos, perfil
     temporal) con captura `docs/capturas/despues-barra-ostentosa-windows.png`. Sin cambio de
     rendimiento medido.
+  - **Ciclo de vida de vista/pestaña en `EngineBackend` (PR #53, rama
+    `feat/engine-lifecycle-gabriel-windows`, código `45b622c`, 2026-12-21)**: el trait neutral
+    suma `attach_view(tab_id, url) -> bool`, `show_view(tab_id) -> bool`,
+    `detach_view(tab_id) -> bool` y `close_all_views() -> usize`. `CefBackend` encapsula
+    `browser_view_create` con `TabClient`/`TabBrowserViewDelegate` y lo adjunta oculto a
+    ventana/layout; mostrar la vista activa y ocultar el resto; quitar la vista de la ventana,
+    ocultarla y cerrar su navegador al dormir/cerrar; cerrar todos los navegadores y devolver
+    `browser_count`. `browser.rs` delega en el backend (`open_tab`, `wake_tab`, `activate_tab`,
+    `finish_sleep`, `close_tab`, `close_all_browsers`) y conserva el estado de pestañas,
+    historial, Memory Saver y la decisión de salir. `close_tab` suelta la vista antes de quitar
+    la pestaña del estado; `activate_tab` ya no toca `set_visible`. `FakeBackend`/`Call` con
+    `AttachView`/`ShowView`/`DetachView`/`CloseAllViews` y test de despacho ampliado. **90 tests
+    OK** (10 bin + 80 core; sin cambio de conteo), release sin warnings, `git diff --check`
+    limpio; smoke en vivo Windows/Victus con ventana real (perfil temporal, 5 procesos):
+    arranque + `Ctrl+T`/`Ctrl+W` sin crashes.
   - **Conclusión**: #8-#18 validados en Windows/MSVC, PoC WebView2 medida (no promovida) y
-    extracciones a `jupiter-core` al día (p. ej. #44 y #50), con barra nativa renovada;
-    siguientes bloques: reutilizar núcleo en Servo S2b, ciclo de vida/ventana/sesión de
-    `EngineBackend` y producto restante (clima/perfil/updater/Doom/H.264-AAC).
+    extracciones a `jupiter-core` al día (p. ej. #44 y #50), con barra nativa renovada y
+    ciclo de vida de vistas en `EngineBackend`; siguientes bloques: reutilizar núcleo en Servo
+    S2b, ventana/sesión de `EngineBackend` y producto restante
+    (clima/perfil/updater/Doom/H.264-AAC).
 
 ### Pendiente inmediato al retomar
 
@@ -866,15 +895,17 @@ SO/entornos distintos como si fueran el mismo benchmark.
   `settings` (PR #38 mergeado, `126b993`, `d67c2e5`), `autocomplete` (PR #40 mergeado, `2e191ea`, `13e4907`),
   `shields_page` (PR #42 mergeado, `1437dc0`, `a22eb35`), `favicon` (PR #44 mergeado, `549ddee`),
   `youtube` y la lógica pura de `shortcuts` (PR #50 mergeado, `15b951c`, `6d66cc7`)
-  ya viven en `jupiter-core`; **88 tests** (18 bin + 70 core). En el binario quedan utilidades CEF (`browser.rs`, `client.rs`,
+  ya viven en `jupiter-core`; **90 tests** (10 bin + 80 core). En el binario quedan utilidades CEF (`browser.rs`, `client.rs`,
   `native_ui.rs`, `engine.rs`, `state.rs`, etc.) y ya no quedan módulos puros extraíbles
-  evidentes; pendiente reutilizar todo el núcleo en Servo S2b, `EngineBackend` (ciclo de
-  vida de vista/pestaña y ventana/sesión; inyección/snapshot/descargas/permisos/DevTools ya
+  evidentes; pendiente reutilizar todo el núcleo en Servo S2b, `EngineBackend` (ventana/sesión;
+  ciclo de vida de vista/pestaña en PR #53, inyección/snapshot/descargas/permisos/DevTools ya
   hechos) y producto.
-- **Siguiente slice `EngineBackend`**: ciclo de vida de vista/pestaña, ventana/sesión y
-  backends WebView2/Servo (inyección de Escudos y restauración de snapshot en PR #46;
-  DevTools/inspección en PR #30; descargas y permisos en PR #48 mergeado, `6c9c3d0`, `4abd391`, con
-  `begin_download`/`update_download`/`allow_permission`; ver carril 1).
+- **Siguiente slice `EngineBackend`**: ventana/sesión y
+  backends WebView2/Servo (ciclo de vida de vista/pestaña en PR #53 mergeado, `45b622c`, con
+  `attach_view`/`show_view`/`detach_view`/`close_all_views`; inyección de Escudos y
+  restauración de snapshot en PR #46; DevTools/inspección en PR #30; descargas y permisos en
+  PR #48 mergeado, `6c9c3d0`, `4abd391`, con `begin_download`/`update_download`/`allow_permission`;
+  ver carril 1).
 - **Windows/Victus**: ✅ carril 0 completo (2026-12-21) y ✅ PoC WebView2 medida en
   `experiments/webview2-windows` (`c8e0f45`, sin merge, no promovida por RAM/procesos/CPU 4K);
   siguiente allí si se decide: integrarla en `EngineBackend`/probar flags o priorizar H.264/
