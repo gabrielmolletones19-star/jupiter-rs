@@ -798,3 +798,16 @@ WebView2/Servo implementen inspección sin tipos CEF en la interfaz. Validación
 `scripts\build.cmd test --release --locked` **84 tests OK** (44 bin + 40 `jupiter-core`; test de
 despacho de `FakeBackend` ampliado con `ShowDevTools` `Some((12, 34))`/`None` y `ToggleDevTools`),
 `build --release --locked` sin warnings, `git diff --check` limpio; sin smoke en vivo.
+
+## Núcleo compartido — Memoria (2026-12-21, sin cambio de rendimiento)
+
+PR #32 (abierto, `c0490bf`): `memory.rs` (RAM disponible con `GlobalMemoryStatusEx` en Windows
+y `/proc/meminfo` en Linux, huella PSS en Linux, `indicator_text`, `lru_order` y
+`under_pressure`) pasa de `src/memory.rs` a `crates/jupiter-core/src/memory.rs`
+(`pub mod memory;`) y se reexporta desde `src/main.rs` (`config, memory, page_state, shields`),
+así que los call sites `crate::memory::*` de `browser.rs`/`native_ui.rs` no cambian. Sin
+dependencias nuevas ni CEF/UI, y con FFI, lógica y los 3 tests intactos; no hay medición nueva
+de RAM/CPU/PSS porque no cambia el binario ni el comportamiento. Validación Windows/Victus:
+`scripts\build.cmd test --release --locked` **84 tests OK** (41 bin + 43 `jupiter-core`, los 3
+de Memoria movidos al core; antes 84 = 44 bin + 40 core), `build --release --locked` sin
+warnings, `git diff --check` limpio.

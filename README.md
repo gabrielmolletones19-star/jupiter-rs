@@ -138,7 +138,8 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   oculta huecos de anuncios con CSS. Probado A/B: sin script salía anuncio de 60 s
   (`adPlacements=1`); con script `adPlacements=0` y el vídeo arranca directo.
 - **Memory Saver v3 configurable + archivo único a disco** (`src/browser.rs`,
-  `src/memory.rs`, `src/config.rs`, `src/page_state.rs`):
+  `crates/jupiter-core/src/memory.rs`, `crates/jupiter-core/src/config.rs`,
+  `crates/jupiter-core/src/page_state.rs`):
   - Las pestañas inactivas se **duermen** pasado un tiempo configurable: se pide antes a la
     página un **snapshot de formularios y scroll**, se escribe su estado (título + URL +
     historial de navegación + snapshot) en `<data_dir>/paging.bin`, un **archivo único gzip**
@@ -152,7 +153,8 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   - **Audio-aware**: un script inyectado en cada página (`MEDIA_WATCH_SCRIPT` en `app.rs`) avisa
     por consola si hay un `<video>`/`<audio>` reproduciéndose; la pestaña se marca con `♪` y no
     se duerme mientras suena.
-  - **Dormir por presión de memoria (LRU)**: `src/memory.rs` consulta la RAM física disponible
+  - **Dormir por presión de memoria (LRU)**: `crates/jupiter-core/src/memory.rs` (reexportado
+    como `crate::memory` en `src/main.rs`) consulta la RAM física disponible
     (`GlobalMemoryStatusEx` en Windows, `/proc/meminfo` en Linux). Si baja de `min_free_mb`
     (512 por defecto; 0 = no), se duerme la pestaña elegible menos usada, una por tick de 5 s.
   - **Atrás/adelante propios**: el historial se guarda por pestaña en Rust y viaja en el registro,
@@ -359,7 +361,7 @@ Para llevar el ejecutable a otra PC hay que copiar `jupiter-rs.exe` junto con el
 ```
 jupiter-rs/
 ├─ Cargo.toml             workspace + binario jupiter-rs (depende de jupiter-core)
-├─ crates/jupiter-core/   núcleo Rust compartido sin CEF/UI (config, page_state, tema, historial, marcadores, Escudos, juegos, paleta)
+├─ crates/jupiter-core/   núcleo Rust compartido sin CEF/UI (config, page_state, tema, historial, marcadores, Escudos, juegos, paleta, memoria)
 │  └─ resources/filters.txt lista básica de respaldo para los escudos
 ├─ scripts/build.cmd       compilación en Windows (MSVC + CMake + Ninja + Rust)
 ├─ scripts/build.sh        compilación en Linux/macOS
@@ -379,7 +381,6 @@ jupiter-rs/
 │  ├─ downloads.rs         descargas nativas (carpeta Descargas, nombre único, página y botón ↓ N)
 │  ├─ palette.rs           fachada CEF de la paleta de comandos Ctrl+K (`crates/jupiter-core`: pestañas, acciones, marcadores, historial)
 │  ├─ win_chrome.rs        DWM en Windows: título oscuro, esquinas Win11, marco y Mica opcional
-│  ├─ memory.rs            RAM del sistema, huella PSS, indicador y orden LRU para Memory Saver
 │  ├─ settings.rs          página de ajustes Ctrl+, y acciones sobre config.txt
 │  ├─ history.rs           fachada CEF del historial (`crates/jupiter-core`: disco y página Ctrl+H)
 │  ├─ bookmarks.rs         fachada CEF de marcadores (`crates/jupiter-core`: disco y página Ctrl+Mayús+O)
@@ -389,6 +390,7 @@ jupiter-rs/
 ├─ crates/jupiter-core/src/
 │  ├─ config.rs           config.txt, sesión y paging.bin gzip (sin CEF)
 │  ├─ page_state.rs       snapshot/restauración de formularios y scroll al dormir/despertar
+│  ├─ memory.rs           RAM del sistema, huella PSS, indicador y orden LRU para Memory Saver
 │  ├─ palette.rs          paleta de comandos Ctrl+K (pestañas, acciones, marcadores, historial)
 │  ├─ page_theme.rs       tokens, acentos, fondos, `page_start` y `brand(tag)` parametrizables
 │  ├─ history.rs          historial en disco y página interna Ctrl+H
@@ -481,8 +483,10 @@ jupiter-rs/
 - **Plan de ramas y laboratorio**: ver **[`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md)** y el mapa
   operativo completo (avances, pendientes, ramas/worktrees, protocolo de medición y recuperación
   de contexto) en **[`docs/PLAN-EJECUCION.md`](docs/PLAN-EJECUCION.md)**. Main:
-  completar `EngineBackend`/núcleo compartido y ajustes CEF medidos (carril 0 de validación
-  Windows #8–#18 cerrado el 2026-12-21; DevTools/inspección ya en `EngineBackend` con PR #30
+  completar `EngineBackend` (ciclo de vida de pestaña, inyección/descargas/permisos y
+  ventana/sesión), reutilizar el núcleo en Servo S2b, producto pendiente y ajustes CEF
+  medidos (carril 0 de validación Windows #8–#18 cerrado el 2026-12-21; DevTools/inspección
+  ya en `EngineBackend` con PR #30 mergeado; Memoria extraída a `jupiter-core` con PR #32
   abierto; PoC WebView2 medida y no promocionada); laboratorio
   paralelo: `experiments/servo-shell` (Servo, sin merge hasta pasar benchmarks/matriz;
   **S0/S1, build limpio y S2a validados**, siguiente S2b).
@@ -500,20 +504,21 @@ jupiter-rs/
   1 proceso; multiproceso 261,02 MiB/4 procs), build limpio normal 25:13 / `MOZJS_FROM_SOURCE=1`
   clang-19 46:42, y **S2a**: `jupiter-core` compartido + `jupiter://newtab`/`settings`
   (config persistida) + sesión/`--restore-session` (27/27 checks, newtab 241,02 MiB PSS).
-  Siguiente hito: **S2b** (tema, historial, marcadores, Escudos, juegos y paleta ya están
-  extraídos en `jupiter-core` desde los PR #22/#24/#26/#28, pendientes de reutilizar en Servo;
-  faltan además `page_state` y chrome/popups); hitos S0–S4 y puertas en
+  Siguiente hito: **S2b** (tema, historial, marcadores, Escudos, juegos, paleta, Memoria y
+  `page_state` ya están extraídos en `jupiter-core` —PR #22/#24/#26/#28 y #32—, pendientes de
+  reutilizar en Servo; faltan además chrome persistente/popups y animación/timers); hitos S0–S4 y puertas en
   [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
 - **Completar funciones de usuario**: clima opcional con permiso en el inicio, perfil persistente,
   actualizador e instaladores y Doom offline. Ya integrados: inicio con widgets (reloj, Pomodoro,
   sonidos, accesos, fondos), acentos/fondos/Mica, DevTools/inspección, juegos offline
   2048/Serpiente, descargas nativas y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  84 tests del workspace (44 bin + 40 `jupiter-core`; PR #22 tema/historial/marcadores/html,
-  PR #24 Escudos, PR #26 Juegos y PR #28 Paleta compartidos) y quedó validado en vivo el carril 0 de #8–#18 (inicio con
+  84 tests del workspace (41 bin + 43 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  PR #24 Escudos, PR #26 Juegos, PR #28 Paleta y PR #32 Memoria abierto) y quedó validado en vivo el carril 0 de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
-  `EngineBackend` (`show_dev_tools`/`toggle_dev_tools`) y call sites migrados; siguen 84 tests
-  (44 bin + 40 core).
+  `EngineBackend` (`show_dev_tools`/`toggle_dev_tools`) y call sites migrados; PR #32 (abierto,
+  `c0490bf`): `memory.rs` movido a `crates/jupiter-core/src/memory.rs` y reexportado en
+  `src/main.rs`; siguen 84 tests (41 bin + 43 core).
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

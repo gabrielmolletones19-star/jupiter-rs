@@ -78,6 +78,16 @@
   sin warnings. Sin smoke en vivo (refactor sin cambio de comportamiento). Quedan en el carril
   `EngineBackend`: ciclo de vida de vista/pestaña, inyección/descargas/permisos, ventana/sesión
   y backends WebView2/Servo.
+- **Memoria en `jupiter-core` (2026-12-21, PR #32 abierto, código `c0490bf`)**: `src/memory.rs`
+  se mueve a `crates/jupiter-core/src/memory.rs` (`pub mod memory;`, entre `html` y
+  `page_state`); `src/main.rs` quita `mod memory;` y reexporta `memory` desde `jupiter_core`
+  (`config, memory, page_state, shields`), así los call sites `crate::memory::*` de
+  `browser.rs`/`native_ui.rs` no cambian. Conserva intactos FFI Windows
+  (`GlobalMemoryStatusEx`), lectura `/proc` en Linux, lógica y los 3 tests; sin dependencias
+  nuevas ni CEF/UI. **84 tests OK** (41 bin + 43 core; antes 84 = 44 bin + 40 core), release
+  sin warnings, `git diff --check` limpio; sin cambio de rendimiento. Siguiente: reutilizar
+  `memory` (ya extraído) en Servo S2b y seguir con `EngineBackend` (ciclo de vida/
+  inyección/descargas/ventana) y producto.
 
 ## Integrado en `master` (PRs #8–#13, 2026-12-19)
 - **#8 — Inicio con widgets, acentos/fondos y Mica** (`newtab.rs`, `page_theme.rs`,
@@ -184,7 +194,11 @@
     `execute_script` vía snapshot MSv3, `window.open` → `NewTabRequested` pestaña nueva. Sin
     cambios de código ni procesos extra.
   - **Pendiente de código abierto**: resto de carriles (ciclo de vida de pestaña/inyecciones/
-    descargas en `EngineBackend`, Servo S2b, WebView2, clima/perfil/updater/Doom, H.264/AAC).
+    descargas/ventana en `EngineBackend`, Servo S2b, WebView2, clima/perfil/updater/Doom,
+    H.264/AAC).
+  - **Núcleo compartido**: `src/memory.rs` movido a `crates/jupiter-core/src/memory.rs`
+    (PR #32 abierto, `c0490bf`; 84 tests = 41 bin + 43 core, sin warnings); `shields_page`
+    sigue en el binario por su dependencia de UI/estado CEF.
 
 ## Ramas y laboratorio
 - Detalle vivo en [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md):
@@ -199,6 +213,8 @@
     `jupiter-core`, 84 tests = 44 bin + 40 core).
   - `feat/engine-devtools-gabriel-windows`: ✅ PR #30 mergeado (`c9032bf`, 2026-12-21; DevTools/
     inspección en `EngineBackend`, 84 tests = 44 bin + 40 core).
+  - `feat/core-memory-gabriel-windows`: abierto PR #32 (`c0490bf`, 2026-12-21; Memoria en
+    `jupiter-core`, 84 tests = 41 bin + 43 core; sin merge).
   - `feat/core-compartido-gabriel-linux`: ✅ PR #17 (`9da5f15`).
   - `feat/engine-backend-gabriel-linux`: ✅ PR #15 (`b0a6801`; 75 tests).
   - `feat/engine-events-gabriel-linux`: ✅ PR #16 (`54a274a`; 77 tests).
@@ -214,8 +230,9 @@
     (`ProtocolRegistry`/`ProtocolHandler`, config persistida), sesión `session.txt` +
     `--restore-session`; build limpio 24:39 (152,51 MiB), smoke 27/27 checks mono y
     multiprocess, 0 huérfanos; newtab 241,02 MiB PSS/227,59 privada. Siguiente hito:
-    **S2b** (`page_theme`, historial, marcadores, Escudos, juegos y paleta ya extraídos en
-    `jupiter-core`; faltan reutilizarlos en Servo, `page_state`, chrome persistente/popups).
+    **S2b** (`page_theme`, historial, marcadores, Escudos, juegos, paleta, Memoria y
+    `page_state` ya extraídos en `jupiter-core`; faltan reutilizarlos en Servo y resolver
+    chrome persistente/popups).
   - `experiments/webview2-windows`: ✅ **PoC medida** (`c8e0f45`, sin merge): 409 KB + runtime
     Edge 159; nueva pestaña 7/327 WS vs CEF 5/307; 4K60 AV1 8/1103/844/0,42 núcleo vs CEF
     7/1289/1147/0,24; H.264/AAC + AV1/VP9 HW; **no promocionada** (falla puerta). Próximo si
@@ -236,8 +253,9 @@
 ## Siguiente bloque propuesto
 1. **Servo S2b** en `experiments/servo-shell` (`0aab5f1`; worktree `/tmp/opencode/wt-servo2`
    con target): reutilizar de `jupiter-core` tema, historial, marcadores, generador `data:`,
-   Escudos, juegos y paleta (PR #22/#24/#26/#28; extracción hecha, uso en Servo pendiente);
-   faltan reutilizar `page_state`, chrome persistente y popups, sin tocar `master`.
+   Escudos, juegos, paleta y Memoria (PR #22/#24/#26/#28 y #32; extracción hecha, uso en
+   Servo pendiente); faltan reutilizar `page_state`, chrome persistente y popups, sin tocar
+   `master`.
 2. **Validar en Windows/Victus** (`gabriel-windows`): ✅ **carril 0 cerrado** el 2026-12-21
    (build/tests 77, workspace `jupiter-core`, widgets/audio/Mica, DevTools, MSv3, descargas,
    Juegos y `EngineBackend`); ✅ **PoC WebView2 medida** (`experiments/webview2-windows`
@@ -272,6 +290,7 @@
 > `git log -5`. El carril 0 de validación Windows de `master` (#8–#18) quedó cerrado el
 > 2026-12-21 y la PoC WebView2 está medida en `experiments/webview2-windows` (`c8e0f45`, sin
 > merge, no promovida); el núcleo compartido ya incluye tema, historial, marcadores, Escudos,
-> juegos y paleta (PR #22/#24/#26/#28, 84 tests). Sigue con la capa de motor agnóstica, `EngineBackend` (ciclo de vida)
-> o el hito S2b de `experiments/servo-shell`, y actualiza `docs/PLAN-EJECUCION.md` al cerrar
-> cada bloque.
+> juegos, paleta y Memoria (PR #22/#24/#26/#28 y #32 abierto, 84 tests = 41 bin + 43 core).
+> Sigue con la capa de motor agnóstica, `EngineBackend` (ciclo de vida/inyección/descargas/
+> ventana), el hito S2b de `experiments/servo-shell` o producto pendiente, y actualiza
+> `docs/PLAN-EJECUCION.md` al cerrar cada bloque.
