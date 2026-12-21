@@ -93,6 +93,28 @@ pub struct Tab {
     pub favicon_applied: u64,
 }
 
+/// Entrada de la pila de pestañas cerradas para reabrir con Ctrl+Mayús+T.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ClosedTab {
+    pub url: String,
+    pub keep_awake: bool,
+}
+
+/// Máximo de pestañas cerradas que se recuerdan para reabrir.
+pub const MAX_CLOSED_TABS: usize = 16;
+
+/// Apila una pestaña cerrada (la más reciente al final) respetando el límite.
+pub fn push_closed_tab(stack: &mut Vec<ClosedTab>, tab: ClosedTab) {
+    if tab.url.trim().is_empty() || tab.url == "about:blank" {
+        return;
+    }
+    stack.push(tab);
+    if stack.len() > MAX_CLOSED_TABS {
+        let extra = stack.len() - MAX_CLOSED_TABS;
+        stack.drain(0..extra);
+    }
+}
+
 /// Título provisional de una pestaña restaurada dormida: el dominio, sin `www.`.
 pub fn sleeping_title(url: &str) -> String {
     let Some((_, rest)) = url.split_once("://") else {
@@ -170,6 +192,8 @@ pub struct AppState {
     pub measuring_freed: bool,
     /// Caché `(clave, url)` de la página de nueva pestaña según config vigente.
     pub newtab_url: Option<(String, String)>,
+    /// Pila de pestañas web cerradas para reabrir con Ctrl+Mayús+T (última al final).
+    pub closed_tabs: Vec<ClosedTab>,
 }
 
 impl AppState {
@@ -193,6 +217,7 @@ impl AppState {
             freed_mb: 0,
             measuring_freed: false,
             newtab_url: None,
+            closed_tabs: Vec::new(),
         }
     }
 
@@ -312,6 +337,42 @@ mod tests {
         assert!(html.contains("action=\"https://www.google.com/search?q=\""));
         assert!(html.contains("RUST · CEF VIEWS"));
         assert!(html.contains("https://github.com/"));
+    }
+
+    #[test]
+    fn closed_tab_stack_skips_empty_and_caps_size() {
+        let mut stack = Vec::new();
+        push_closed_tab(
+            &mut stack,
+            ClosedTab {
+                url: "".to_string(),
+                keep_awake: false,
+            },
+        );
+        push_closed_tab(
+            &mut stack,
+            ClosedTab {
+                url: "about:blank".to_string(),
+                keep_awake: false,
+            },
+        );
+        assert!(stack.is_empty());
+        for i in 0..(MAX_CLOSED_TABS + 3) {
+            push_closed_tab(
+                &mut stack,
+                ClosedTab {
+                    url: format!("https://example.com/{i}"),
+                    keep_awake: i % 2 == 0,
+                },
+            );
+        }
+        assert_eq!(stack.len(), MAX_CLOSED_TABS);
+        assert_eq!(stack.first().unwrap().url, "https://example.com/3");
+        assert_eq!(
+            stack.last().unwrap().url,
+            format!("https://example.com/{}", MAX_CLOSED_TABS + 2)
+        );
+        assert!(stack.last().unwrap().keep_awake);
     }
 
     #[test]
