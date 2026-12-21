@@ -884,8 +884,7 @@ de RAM/CPU/PSS. Validación Windows/MSVC: `scripts\build.cmd test --release --lo
 
 ## Núcleo compartido — Página de Escudos (2026-12-21, sin cambio de rendimiento)
 
-PR #42 (abierto, rama `feat/core-shields-page-gabriel-windows`, código `a22eb35`, 2026-12-21;
-pendiente de merge): `shields_page.rs` (página interna de Escudos: sitio actual, stats, filtros
+PR #42 (mergeado, `1437dc0`, `a22eb35`, 2026-12-21): `shields_page.rs` (página interna de Escudos: sitio actual, stats, filtros
 de página, allowlist y reset de contadores) pasa de `src/shields_page.rs` a
 `crates/jupiter-core/src/shields_page.rs` (`pub mod shields_page;`, después de `shields`), sin
 CEF ni estado global; usa `config::{self, Config}`, `shields::BlockStats` y `html::data_url`.

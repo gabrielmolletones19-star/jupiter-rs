@@ -532,9 +532,9 @@ jupiter-rs/
   actualizador e instaladores y Doom offline. Ya integrados: inicio con widgets (reloj, Pomodoro,
   sonidos, accesos, fondos), acentos/fondos/Mica, DevTools/inspección, juegos offline
   2048/Serpiente, descargas nativas y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **87 tests de `master`** (25 bin + 62 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  **88 tests de `master`** (22 bin + 66 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #32 Memoria, PR #34 Descargas,
-  PR #36 Nueva pestaña, PR #38 Ajustes y PR #40 Autocompletado mergeadas) y quedó validado en vivo el carril 0
+  PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado y PR #42 Página de Escudos mergeadas) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -555,14 +555,13 @@ jupiter-rs/
   (`pub use jupiter_core::{autocomplete, config, memory, page_state, shields}`); sin CEF/UI ni
   dependencias nuevas; retirados `Bookmark`/`HistoryEntry` sin uso de las fachadas CEF
   `src/bookmarks.rs`/`src/history.rs`; **87 tests** (25 bin + 62 core), build release sin
-  warnings; pendiente de merge.
-  PR #42 (abierto, rama `feat/core-shields-page-gabriel-windows`, código `a22eb35`,
+  warnings. PR #42 (mergeado, `1437dc0`, `a22eb35`,
   2026-12-21): `shields_page.rs` movido a `crates/jupiter-core/src/shields_page.rs`
   (`pub mod shields_page;`, después de `shields`) con `parse_action`, `render_page`, `page_url`
   y `apply_action_to` puros y marca parametrizable; fachada CEF en `src/shields_page.rs`;
   3 tests movidos + 1 puro de marca/`parse_action`; retirados `page_start_config`/`brand` sin
   uso de `src/page_theme.rs` y `html_data_url` sin uso de `src/state.rs`; **88 tests**
-  (22 bin + 66 core), build release sin warnings; pendiente de merge.
+  (22 bin + 66 core), build release sin warnings.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

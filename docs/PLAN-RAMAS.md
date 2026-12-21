@@ -30,7 +30,7 @@
 
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
-| `master` | estable | merge de #8–#18, #22, #24, #26, #28, #30, #32, #34, #36, #38, #40 + docs | CEF + UI Rust con widgets/temas/Mica, DevTools, juegos offline, descargas nativas, Memory Saver v3, `EngineBackend` (operaciones + eventos + DevTools/inspección) y `jupiter-core` compartido (`config`/`page_state`/`page_theme`/`history`/`bookmarks`/`autocomplete`/`html`/`shields`/`games`/`palette`/`memory`/`downloads`/`newtab`/`settings`); **87 tests** (25 bin + 62 core). Windows/MSVC validado. |
+| `master` | estable | merge de #8–#18, #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42 + docs | CEF + UI Rust con widgets/temas/Mica, DevTools, juegos offline, descargas nativas, Memory Saver v3, `EngineBackend` (operaciones + eventos + DevTools/inspección) y `jupiter-core` compartido (`config`/`page_state`/`page_theme`/`history`/`bookmarks`/`autocomplete`/`html`/`shields`/`shields_page`/`games`/`palette`/`memory`/`downloads`/`newtab`/`settings`); **88 tests** (22 bin + 66 core). Windows/MSVC validado. |
 | `feat/fase8a-widgets-temas-gabriel-linux` | feature | PR #8 mergeado | Inicio con widgets, 5 acentos, 4 fondos y Mica experimental. |
 | `feat/devtools-gabriel-linux` | feature | PR #9 mergeado | F12 / Ctrl+Mayús+I/J, «Inspeccionar elemento», `DevToolsClient`, fix CEF Views #15, CDP opt-in (`JUPITER_CDP_PORT`). |
 | `feat/juegos-offline-gabriel-linux` | feature | PR #10 mergeado | 2048 y Serpiente offline en `games.rs`; acción Juegos en `Ctrl+K`. |
@@ -54,17 +54,17 @@
 | `feat/core-newtab-gabriel-windows` | feature | PR #36 mergeado (`c1f5ad0`, `4b2b040`, 2026-12-21) | `jupiter-core`: `newtab` (inicio con widgets, reloj, Pomodoro, sonidos, accesos, fondos, buscador) movido a `crates/jupiter-core/src/newtab.rs` con `render_page(&Config, brand_tag)`/`page_url(&Config, brand_tag)` y fachada CEF en `src/newtab.rs`; `apply_action_to` puro y `handle_action` en la fachada; 4 tests puros movidos + 1 de marca parametrizable; retirado `search_icon` sin uso de `src/page_theme.rs`; **86 tests** (34 bin + 52 core); docs actualizadas; sin merge. |
 | `feat/core-settings-gabriel-windows` | feature | PR #38 mergeado (`126b993`, `d67c2e5`, 2026-12-21) | `jupiter-core`: `settings` (página Ajustes `Ctrl+,`: Memory Saver/`sleep_never`, buscador, barra de marcadores, Apariencia con acentos/fondos/Mica, Escudos y reset) movido a `crates/jupiter-core/src/settings.rs` (`pub mod settings;`, entre `page_theme` y `shields`) con `render_page(&Config, brand_tag)`/`page_url(&Config, brand_tag)`, `apply_query_to` puro y fachada CEF en `src/settings.rs`; 4 tests puros movidos + 1 de marca parametrizable; retirados `ACCENTS`/`BACKGROUNDS` sin uso de `src/page_theme.rs`; **87 tests** (final 25 bin + 62 core); docs actualizadas. |
 | `feat/core-autocomplete-gabriel-windows` | feature | PR #40 mergeado (`2e191ea`, `13e4907`, 2026-12-21) | `jupiter-core`: `autocomplete` (sugerencias de la barra: historial + marcadores, ★, dedupe y límite) movido a `crates/jupiter-core/src/autocomplete.rs` (`pub mod autocomplete;`, antes de `bookmarks`) y reexportado en `src/main.rs` (`autocomplete, config, memory, page_state, shields`); sin CEF/UI/estado ni dependencias nuevas; `Suggestion`/`MAX_SUGGESTIONS`/`suggestions`/helpers y sus 5 tests intactos; retirados `Bookmark`/`HistoryEntry` sin uso de `src/bookmarks.rs`/`src/history.rs`; **87 tests** (25 bin + 62 core); release sin warnings; docs actualizadas. |
-| `feat/core-shields-page-gabriel-windows` | feature | PR #42 abierto (`a22eb35`, 2026-12-21; pendiente de merge) | `jupiter-core`: `shields_page` (página interna de Escudos: sitio actual, stats, filtros, allowlist) movido a `crates/jupiter-core/src/shields_page.rs` (`pub mod shields_page;`, después de `shields`) con `parse_action`/`render_page`/`page_url`/`apply_action_to` puros y marca parametrizable; fachada CEF fina en `src/shields_page.rs` (`state`, `shields`, `config::save`, `native_ui::refresh_all`); 3 tests movidos + 1 puro de marca/`parse_action`; retirados `page_start_config`/`brand` sin uso de `src/page_theme.rs` y `html_data_url` sin uso de `src/state.rs`; **88 tests** (22 bin + 66 core); release sin warnings; docs actualizadas. |
+| `feat/core-shields-page-gabriel-windows` | feature | PR #42 mergeado (`1437dc0`, `a22eb35`, 2026-12-21) | `jupiter-core`: `shields_page` (página interna de Escudos: sitio actual, stats, filtros, allowlist) movido a `crates/jupiter-core/src/shields_page.rs` (`pub mod shields_page;`, después de `shields`) con `parse_action`/`render_page`/`page_url`/`apply_action_to` puros y marca parametrizable; fachada CEF fina en `src/shields_page.rs` (`state`, `shields`, `config::save`, `native_ui::refresh_all`); 3 tests movidos + 1 puro de marca/`parse_action`; retirados `page_start_config`/`brand` sin uso de `src/page_theme.rs` y `html_data_url` sin uso de `src/state.rs`; **88 tests** (22 bin + 66 core); release sin warnings; docs actualizadas. |
 | `experiments/egui-shell` | experimento | archivada/descartada | Spike egui + CEF OSR: peor RAM/CPU en 4K; referencia histórica. |
 
 ### Orden de trabajo vigente
 
-1. **Hecho**: PRs #8-#18, #22, #24, #26, #28, #30, #32, #34, #36, #38 y #40 mergeados en `master` (orden #8 → #9 → #10 → #11 → #12 → #13 → #14 → #15 → #16 → #17 → #18; #22: tema/historial/marcadores/html en `jupiter-core`; #24: Escudos; #26: Juegos; #28: Paleta; #30: DevTools/inspección en `EngineBackend`; #32: Memoria; #34: Descargas; #36: Nueva pestaña; #38: Ajustes; #40: Autocompletado), con docs consolidadas y **87 tests OK** (25 bin + 62 core). **Abierto**: PR #42 (`feat/core-shields-page-gabriel-windows`, `a22eb35`) con la página de Escudos en `jupiter-core`, **88 tests** (22 bin + 66 core), pendiente de merge.
+1. **Hecho**: PRs #8-#18, #22, #24, #26, #28, #30, #32, #34, #36, #38, #40 y #42 mergeados en `master` (orden #8 → #9 → #10 → #11 → #12 → #13 → #14 → #15 → #16 → #17 → #18; #22: tema/historial/marcadores/html en `jupiter-core`; #24: Escudos; #26: Juegos; #28: Paleta; #30: DevTools/inspección en `EngineBackend`; #32: Memoria; #34: Descargas; #36: Nueva pestaña; #38: Ajustes; #40: Autocompletado; #42: Página de Escudos), con docs consolidadas y **88 tests OK** (22 bin + 66 core).
 2. **Siguiente inmediato**: completar la capa de motor agnóstica (`EngineBackend`): ciclo de
    vida de vista/pestaña, inyección/permisos y ventana/sesión (las descargas ya viven en
    `jupiter-core` con PR #34 mergeado, su integración en el backend sigue pendiente); y **Servo S2b**
    reutilizando el núcleo ya extraído (`page_theme`, `history`, `bookmarks`, `autocomplete` en
-   PR #40 mergeado, `html`, `shields`, `shields_page` en PR #42 abierto, `games`, `palette`,
+   PR #40 mergeado, `html`, `shields`, `shields_page` en PR #42 mergeado, `games`, `palette`,
    `memory`, `downloads`, `newtab` en PR #36 mergeado, `settings` en PR #38 mergeado y `page_state`).
 3. **Main CEF**: benchmark reproducible y ajustes de procesos/GPU medidos; producto restante
    (clima opcional, perfil persistente, updater/instaladores, Doom offline y decisión H.264/AAC).
@@ -145,7 +145,7 @@
     (tema, historial, marcadores, autocompletado, Escudos y página de Escudos, juegos, paleta, Memoria, Descargas, Nueva pestaña y
     Ajustes compartidos en `jupiter-core`; `memory` en PR #32 mergeado `0e3d54f`; `downloads` en PR #34 mergeado
     `a71a01e`; `newtab` en PR #36 mergeado `c1f5ad0`, `4b2b040`; `settings` en PR #38 mergeado `126b993`, `d67c2e5`;
-    `autocomplete` en PR #40 mergeado `2e191ea`, `13e4907`; `shields_page` en PR #42 abierto `a22eb35`).
+    `autocomplete` en PR #40 mergeado `2e191ea`, `13e4907`; `shields_page` en PR #42 mergeado `1437dc0`, `a22eb35`).
   - Definir una interfaz `EngineBackend` (crear pestaña, navegar, atrás/adelante, recargar,
     título/URL/load/favicon, ejecutar JS y canal de consola, find/zoom, contexto/DevTools,
     descargas) con implementación **CEF** actual y luego **Servo**. **Hecho (PR #15 y
@@ -186,9 +186,8 @@
   `memory` (PR #32, `0e3d54f`, `c0490bf`), `downloads` (PR #34 mergeado, `c53c3f4`, `a71a01e`),
   `newtab` (PR #36 mergeado, `c1f5ad0`, `4b2b040`, 2026-12-21), `settings` (PR #38 mergeado,
   `d67c2e5`, 2026-12-21), `autocomplete` (PR #40 mergeado, `2e191ea`, `13e4907`, 2026-12-21) y
-  `shields_page` (PR #42 abierto, `a22eb35`, 2026-12-21) ya están extraídos
-  en `jupiter-core` (**87 tests** = 25 bin + 62 core en `master`; **88 tests** = 22 bin + 66 core
-  en la rama de PR #42); faltan reutilizarlos en Servo junto con `page_state`, chrome persistente,
+  `shields_page` (PR #42 mergeado, `1437dc0`, `a22eb35`, 2026-12-21) ya están extraídos
+  en `jupiter-core` (**88 tests** = 22 bin + 66 core); faltan reutilizarlos en Servo junto con `page_state`, chrome persistente,
   popups/cierre y animación/timers.
 - **S3 — Matriz de compatibilidad**: local/Wikipedia/GitHub/Hacker News/Google Docs/YouTube
   1080p/formularios/login; registrar fallos y trabajo necesario. Sin esta matriz no hay
