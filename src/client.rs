@@ -72,7 +72,8 @@ wrap_permission_handler! {
             requested_permissions: u32,
             callback: Option<&mut PermissionPromptCallback>,
         ) -> i32 {
-            let multiple_downloads = PermissionRequestTypes::MULTIPLE_DOWNLOADS.get_raw();
+            // `get_raw()` devuelve i32 en Windows y u32 en Linux según los bindings de cef-rs.
+            let multiple_downloads = PermissionRequestTypes::MULTIPLE_DOWNLOADS.get_raw() as u32;
             if requested_permissions & multiple_downloads != 0 {
                 if let Some(callback) = callback {
                     callback.cont(PermissionRequestResult::ACCEPT);
