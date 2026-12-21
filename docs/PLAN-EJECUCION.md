@@ -9,13 +9,12 @@
 ## 1. Cómo retomar en 60 segundos
 
 - Repo principal: `/home/gabriel/Descargas/mi-navegador/jupiter-rs`.
-- `master` = `9da5f15` (merge del PR #17, **crate compartido `jupiter-core`**) sobre
+- `master` = `e02722b` (merge del PR #18, `normalize_search_engine` en core) sobre
+  `31a9c69` (docs PR #17), `9da5f15` (PR #17, **crate compartido `jupiter-core`**),
   `cd41d49` (Lumen en seguimiento), `3cc71a5` (docs build limpio Servo), `3f9fb5b`
   (carril 4 flags CEF), `4bdd448` (docs S1), `54a274a` (PR #16 eventos), `b0a6801`/`334ebf3`
-  (PR #15 EngineBackend), el PR #14 (plan de ejecución) y el PR #13 (Descargas nativas);
-  limpio y subido. Incluye PRs #8–#17; **77 tests OK** en Linux (66 bin + 11 core); release
-  sin warnings. (Bases funcionales previas: widgets/temas/Mica, DevTools, juegos, Memory
-  Saver v3.)
+  (PR #15 EngineBackend), PR #14 (plan) y PR #13 (Descargas); limpio y subido. Incluye PRs
+  #8–#18; **77 tests OK** en Linux (66 bin + 11 core); release sin warnings.
 - **No tocar** `mi-navegador/`, `Documentos/jupiter`, ventanas reales del escritorio ni
   OpenCode. Pruebas de UI solo en Xvfb aislado (`xdotool`/CDP) o contra Jupiter.
 - Toolchain:
@@ -81,10 +80,11 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
   búsqueda, snapshot de Memory Saver y callbacks de título/URL/carga/favicon/consola/find/popup
   sin cambiar comportamiento; **77 tests** (4 nuevos) y smoke tests en Xvfb. Quedan ciclo de
   vida de pestaña, inyección/DevTools/descargas y backends WebView2/Servo.
-- **Crate compartido `jupiter-core`** (PR #17, `9da5f15`): workspace con
-  `crates/jupiter-core` (`config` y `page_state` movidos íntegros, solo `std`+`flate2`, sin
-  CEF/UI); `jupiter-rs` depende de él y conserva call sites. **77 tests OK** (`--locked`),
-  `cargo build`/`cargo run` OK. Siguiente: `page_theme`, `history`, `bookmarks`, `shields`.
+- **Crate compartido `jupiter-core`** (PR #17 `9da5f15` + PR #18 `e02722b`): workspace con
+  `crates/jupiter-core` (`config` y `page_state` movidos íntegros + helper público
+  `normalize_search_engine`, solo `std`+`flate2`, sin CEF/UI); `jupiter-rs` depende de él y
+  conserva call sites. **77 tests OK** (`--locked`), `cargo build`/`cargo run` OK. Siguiente:
+  `page_theme`, `history`, `bookmarks`, `shields`.
 - **Mediciones Linux/Xvfb** y documentación en `docs/BENCHMARK.md`; capturas en
   `docs/capturas/`.
 - **Plan de ramas** en `docs/PLAN-RAMAS.md` y laboratorio Servo en `experiments/servo-shell`
@@ -120,20 +120,20 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | `feat/engine-backend-gabriel-linux` | ✅ PR #15 mergeado | `src/engine.rs` (`EngineBackend` + `CefBackend`), 2 tests nuevos + smoke Xvfb |
 | `feat/engine-events-gabriel-linux` | ✅ PR #16 mergeado | `EngineEvent`/`EngineEventSink`/`CoreEventSink`, callbacks de `client.rs` migrados; 77 tests |
 | `feat/core-compartido-gabriel-linux` | ✅ PR #17 mergeado | `crates/jupiter-core` (`config`, `page_state`), workspace; 77 tests (66+11) |
-| `experiments/servo-shell` | S0 ✅ S1 ✅ build limpio ✅ (sin merge) | `7b82022` en origin: S0/S1 + clean-build (`ff4152f`, `7b82022`, MOZJS_FROM_SOURCE clang-19 OK); siguiente S2 |
+| `experiments/servo-shell` | S0 ✅ S1 ✅ build limpio ✅ S2a ✅ (sin merge) | `0aab5f1` en origin: S0/S1 + clean-build + `s2/` (`jupiter-core`, `jupiter://newtab/settings`, sesión/restore); siguiente S2b |
+| `feat/core-normalize-engine-gabriel-linux` | ✅ PR #18 mergeado | helper `normalize_search_engine` público en `jupiter-core` (+ asserts); 77 tests |
 | `experiments/webview2-windows` | ⬜ planificada | PoC WebView2 solo Windows (requiere máquina Windows) |
 | `experiments/cef-flags-gabriel-linux` | ✅ medición (sin merge) | `9cc7431` en origin: benchmark flags CEF (A/B/C vs baseline, 3 reps); ninguno promocionado, `src/app.rs` intacto |
 | `experiments/egui-shell` | archivada/descartada | spike egui + CEF OSR descartado |
-| `feat/...` #8–#15 | mergeadas | se pueden borrar en remoto cuando se quiera |
+| `feat/...` #8–#18 | mergeadas | se pueden borrar en remoto cuando se quiera |
 
 > No hay subagentes en curso (2026-12-20). La rama `experiments/servo-shell` está en
-> origin en `7b82022`; el worktree `/tmp/opencode/wt-servo` conserva los `target/` de S0/S1
-> (~3,7 GiB, útil para reanudar S2 sin reconstruir dependencias). Si `/tmp` se limpia,
-> recrear con `git worktree add` desde la rama remota. **S0 y S1 ya no dependen de
-> workarounds**: build limpio normal con clang 18 validado (25:13) y `MOZJS_FROM_SOURCE=1`
-> con clang 19 validado (46:42); usar `clean-build/scripts/build-clean.sh` con
-> `CLEAN_PKG_CONFIG=/usr/bin/pkg-config` y, para fuente, `CC=clang-19 CXX=clang++-19
-> LIBCLANG_PATH=/usr/lib/llvm-19/lib`.
+> origin en `0aab5f1`; el worktree `/tmp/opencode/wt-servo2` conserva el `target/`
+> compilado de S2a (~3,1 GiB, útil para reanudar S2b sin reconstruir). Si `/tmp` se limpia,
+> recrear con `git worktree add` desde la rama remota. Build limpio normal con clang 18
+> validado (24–25 min) y `MOZJS_FROM_SOURCE=1` con clang 19 (46:42); usar
+> `clean-build/scripts/build-clean.sh` con `CLEAN_PKG_CONFIG=/usr/bin/pkg-config` y, para
+> fuente, `CC=clang-19 CXX=clang++-19 LIBCLANG_PATH=/usr/lib/llvm-19/lib`.
 
 ## 4. Backlog por carriles
 
@@ -198,10 +198,12 @@ y aislar APIs de motor que cambian.
 
 ### Carril 2 — Laboratorio Servo (`experiments/servo-shell`, sin merge)
 
-**Estado**: rama `experiments/servo-shell` en origin `7b82022` (sincronizada con `master` y
-subida, sin merge). S0 `34d5fd0`, S1 `c7d0f06` y build limpio `ff4152f`/`7b82022`; README con
-línea base CEF/hallazgos, `s0/`, `s1/` y `clean-build/` con shell, scripts y resultados
-JSON/REPORT; resumen en `docs/BENCHMARK.md` (secciones Servo 0.9.0 experimentales).
+**Estado**: rama `experiments/servo-shell` en origin `0aab5f1` (sincronizada con `master` y
+subida, sin merge). S0 `34d5fd0`, S1 `c7d0f06`, build limpio `ff4152f`/`7b82022`, **S2a
+`0aab5f1`** (`s2/` crate `servo-s2-shell`: depende de `jupiter-core`, `jupiter://newtab` y
+`jupiter://settings` con `ProtocolRegistry`/`ProtocolHandler`, config persistida, sesión y
+`--restore-session`, smoke 27/27 en mono y multiprocess). README con hallazgos y `s2/REPORT.md`;
+WORKTREE `/tmp/opencode/wt-servo2` conservado con target compilado (~3,1 GiB) para S2b.
 
 - [x] **S0 — Entorno y shell mínimo (Linux)** *(completado con salvedades, 2026-12-19)*:
       `servo = "=0.9.0"` con `mozjs_sys` precompilado (sin clang/libclang), shell winit 0.30
@@ -224,11 +226,18 @@ JSON/REPORT; resumen en `docs/BENCHMARK.md` (secciones Servo 0.9.0 experimentale
       MiB / 2 procs y mp 3 p 261,02 MiB / 4 procs (un contenido por pestaña); binario S1
       ~152,52 MiB. CPU Xvfb ruidosa (0,75–5,98 % de 1 núcleo). Detalle en
       `experiments/servo-shell/s1/REPORT.md`.
-- [ ] **S2 — Núcleo Rust compartido**: reutilizar `config`, sesión, historial, marcadores,
-      Escudos (`adblock-rust`), descargas y `page_state`/Memory Saver mediante
-      `EngineBackend`, sin copiar lógica de CEF; `ProtocolHandler`/`jupiter:` con
-      `ProtocolRegistry` (páginas internas/paleta), cierre/popups persistentes, chrome mínimo
-      y animación/timers.
+- [x] **S2a — `jupiter-core` + `jupiter://` + sesión** (`0aab5f1`, `s2/` `servo-s2-shell`):
+      dependencia path a `jupiter-core`; `ProtocolRegistry`/`ProtocolHandler` para
+      `jupiter://newtab` y `jupiter://settings` (acento/fondo/buscador persistidos con
+      `config::save`), `normalize_search_engine`, sesión `session.txt` al salir y
+      `--restore-session`; build limpio normal 24:39 (152,51 MiB, 0 warnings), smoke 27/27
+      checks en mono y multiprocess, 0 huérfanos; newtab 241,02 MiB PSS/227,59 privada (mp
+      244,99/215,18). **Hallazgo**: submit GET nativo a `jupiter://` no disparaba el handler;
+      se resolvió con `location.href` desde JS al endpoint GET. Detalle en `s2/REPORT.md`.
+- [ ] **S2b — completar núcleo compartido**: extraer `page_theme` a `jupiter-core`
+      (parametrizar marca/estado), reutilizar `history`, `bookmarks`, `shields`, paleta,
+      juegos y `page_state`/Memory Saver; `ProtocolHandler` `jupiter://` ampliado, cierre/
+      popups persistentes, chrome mínimo persistente y animación/timers.
 - [ ] **S3 — Matriz de compatibilidad**: 10 webs reales representativas (noticias, docs,
       GitHub, Wikipedia, vídeo, login/formulario, comercio, redes, web app JS, página
       pesada local), formularios/login, cookies/sesión, teclado/scroll; registrar fallos.
@@ -366,7 +375,8 @@ SO/entornos distintos como si fueran el mismo benchmark.
         promocionado; ver bitácora).
 - **Fase C**:
   - [ ] PoC WebView2 en Windows con `EngineBackend` y benchmark.
-  - [ ] Servo S2 (núcleo compartido; S1 ya hecho) y matriz S3.
+  - [x] Servo S2a (`jupiter-core` + `jupiter://` + sesión, `0aab5f1`, 27/27 checks).
+  - [ ] Servo S2b (page_theme/history/bookmarks/shields/page_state) y matriz S3.
 - **Fase D**:
   - [ ] Servo S4 medios/GPU y decisión “modo ligero” vs laboratorio.
   - [ ] Funciones de producto restantes (clima/perfil/updater/Doom/H.264) según prioridad.
@@ -449,20 +459,39 @@ SO/entornos distintos como si fueran el mismo benchmark.
   - Workarounds de fontconfig/libz-sys retirados. Para iterar usar build normal; el build
     desde fuente queda para CI/validación de toolchain. Worktree `wt-servo-clean` eliminado
     (targets liberados); detalle en `experiments/servo-shell/clean-build/REPORT.md`.
-- **No hay subagentes en curso.** Próximo bloque: S2 de Servo + ciclo de vida/eventos de
-  pestaña en `EngineBackend`; validación Windows #8–#16 cuando haya Victus.
+- **Si se retoma S2b**: worktree `/tmp/opencode/wt-servo2` (target compilado) o recrear desde
+  `experiments/servo-shell` `0aab5f1`; recordar no matar ventanas reales del usuario
+  (`DISPLAY=:0.0`) y usar Xvfb/marcador `JUPITER_*_TEST`.
+- **PR #18 (`e02722b`)**: helper público `normalize_search_engine` en
+  `crates/jupiter-core/src/config.rs` (+ asserts); 77 tests OK (`--locked`), build release
+  sin warnings.
+- **Servo S2a — `jupiter-core` + `jupiter://` + sesión** (`0aab5f1`, rama
+  `experiments/servo-shell` subida en origin, sin merge): `s2/` (`servo-s2-shell`) depende
+  de `jupiter-core`; `ProtocolRegistry`/`ProtocolHandler` sirven `jupiter://newtab` y
+  `jupiter://settings` (acento/fondo/buscador persistidos con `config::save`); sesión
+  `session.txt` al salir + `--restore-session`. Build limpio normal **24:39** (152,51 MiB,
+  0 warnings, target 3,15 GiB); smoke Xvfb **27/27 checks** en mono y `--multiprocess`,
+  0 huérfanos; newtab 1 proc/47 hilos/241,02 MiB PSS/227,59 privada (mp 2 procs/244,99/
+  215,18), arranque ~0,17 s. Hallazgo: submit GET nativo a `jupiter://` no disparaba el
+  handler; se usa `location.href` a endpoint GET. S2 sigue `[ ]` (falta S2b: `page_theme`
+  compartido, historial, marcadores, Escudos, paleta/juegos, `page_state`, chrome persistente,
+  popups). Worktree `/tmp/opencode/wt-servo2` conservado con target compilado.
+- **No hay subagentes en curso.** Próximo bloque: S2b de Servo y/o siguiente extracción de
+  `page_theme` a `jupiter-core` + ciclo de vida de pestaña en `EngineBackend`; validación
+  Windows #8–#18 cuando haya Victus (incluye probar `jupiter-core`/workspace con MSVC).
 
 ### Pendiente inmediato al retomar
 
-- **Servo S2** (rama experimental): `EngineBackend` fuera de CEF con backend Servo,
-  reutilizar `config`/sesión/historial/marcadores/Escudos/`page_state`/páginas internas,
-  `ProtocolHandler` `jupiter:`, cierre/popups persistentes, chrome mínimo y animación.
-- **Siguiente slice de núcleo compartido**: extraer `page_theme` (parametrizar marca/estado),
-  luego `history`/`bookmarks` (necesitan generador de `data:` URLs) y `shields`; después
-  conectar S2 de Servo con `jupiter-core` por path.
+- **Servo S2b** (rama experimental, `0aab5f1`): extraer `page_theme` a `jupiter-core`
+  (parametrizar marca CEF/estado), reutilizar historial/marcadores/Escudos/paleta/juegos/
+  `page_state`, ampliar `jupiter://`, cierre/popups persistentes, chrome mínimo persistente
+  y animación/timers.
+- **Siguiente slice de núcleo compartido**: `page_theme`, `history`/`bookmarks` (necesitan
+  generador `data:` URLs) y `shields`.
 - **Siguiente slice `EngineBackend`**: ciclo de vida de pestaña y
   DevTools/descargas/inyecciones (ver carril 1).
-- **Windows/Victus**: validación #8–#16 y luego PoC WebView2 detrás de `EngineBackend`.
+- **Windows/Victus**: validación #8–#18 (incluye workspace `jupiter-core`) y luego PoC
+  WebView2 detrás de `EngineBackend`.
 - Mantener este documento/`docs/ESTADO.md` actualizados al cerrar cada bloque.
 
 ## 8. Checklist de recuperación de contexto

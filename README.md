@@ -417,9 +417,10 @@ jupiter-rs/
 - **Plan de ramas y laboratorio**: ver **[`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md)** y el mapa
   operativo completo (avances, pendientes, ramas/worktrees, protocolo de medición y recuperación
   de contexto) en **[`docs/PLAN-EJECUCION.md`](docs/PLAN-EJECUCION.md)**. Main:
-  validación Windows de #8–#17, completar `EngineBackend`/núcleo compartido, ajustes CEF
-  medidos y WebView2 Windows; laboratorio paralelo: `experiments/servo-shell` (Servo, sin merge
-  hasta pasar benchmarks/matriz; **S0/S1 y build limpio validados**, siguiente S2).
+  validación Windows de #8–#18 (incluye workspace `jupiter-core`), completar
+  `EngineBackend`/núcleo compartido, ajustes CEF medidos y WebView2 Windows; laboratorio
+  paralelo: `experiments/servo-shell` (Servo, sin merge hasta pasar benchmarks/matriz;
+  **S0/S1, build limpio y S2a validados**, siguiente S2b).
 - **Memory Saver v3**: hecho e integrado (política `sleep_never`, `paging.bin` único, snapshot
   de formularios/scroll e indicador de RAM liberada); pendiente validar Windows/MSVC.
 - **Rediseño visual**: CEF Views pulido al look OpenCode/ytm-rs (barra nativa, páginas internas
@@ -428,16 +429,17 @@ jupiter-rs/
 - **Investigación CPU/GPU en vídeo 4K**: comparativa formal contra Firefox/Chromium/Electron en
   la misma máquina (Linux ya medido; Windows/Victus confirmó AV1 por hardware en `BENCHMARK.md`).
 - **Track experimental Servo** (`experiments/servo-shell`, rama sin merge; Verso quedó archivado):
-  **S0, S1 y build limpio validados** (`7b82022`): shell mínimo y navegación multitab + barra
-  de dirección, mediciones Xvfb (S1: 1 pestaña 236,78 MiB PSS; 3 pestañas 243,63 MiB en 1
-  proceso; multiproceso 261,02 MiB/4 procs; sin medios/WebGL/GPU real, no comparable 1:1) y
-  build limpio sin workarounds (clang 18 normal 25:13; `MOZJS_FROM_SOURCE=1` con clang-19
-  46:42, SpiderMonkey real y smoke 3/3 OK). Siguiente hito: **S2 núcleo compartido**;
+  **S0, S1, build limpio y S2a validados** (`0aab5f1`): shell mínimo, navegación multitab +
+  barra de dirección, mediciones Xvfb (S1: 1 pestaña 236,78 MiB PSS; 3 pestañas 243,63 MiB en
+  1 proceso; multiproceso 261,02 MiB/4 procs), build limpio normal 25:13 / `MOZJS_FROM_SOURCE=1`
+  clang-19 46:42, y **S2a**: `jupiter-core` compartido + `jupiter://newtab`/`settings`
+  (config persistida) + sesión/`--restore-session` (27/27 checks, newtab 241,02 MiB PSS).
+  Siguiente hito: **S2b** (`page_theme`/historial/marcadores/Escudos/`page_state`/chrome);
   hitos S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
 - **Completar funciones de usuario**: clima opcional con permiso en el inicio, perfil persistente,
   actualizador e instaladores y Doom offline. Ya integrados: inicio con widgets (reloj, Pomodoro,
   sonidos, accesos, fondos), acentos/fondos/Mica, DevTools/inspección, juegos offline
-  2048/Serpiente, descargas nativas y Memory Saver v3; Mica, descargas y las ramas #8–#17 quedan
+  2048/Serpiente, descargas nativas y Memory Saver v3; Mica, descargas y las ramas #8–#18 quedan
   pendientes de validación en Windows/Victus.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).

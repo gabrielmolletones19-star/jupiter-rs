@@ -30,7 +30,7 @@
 
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
-| `master` | estable | merge de #8–#17 + docs | CEF + UI Rust con widgets/temas/Mica, DevTools, juegos offline, descargas nativas, Memory Saver v3, `EngineBackend` (operaciones + eventos) y `jupiter-core` compartido; **77 tests**. Pendiente validación Windows/MSVC. |
+| `master` | estable | merge de #8–#18 + docs | CEF + UI Rust con widgets/temas/Mica, DevTools, juegos offline, descargas nativas, Memory Saver v3, `EngineBackend` (operaciones + eventos) y `jupiter-core` compartido; **77 tests**. Pendiente validación Windows/MSVC. |
 | `feat/fase8a-widgets-temas-gabriel-linux` | feature | PR #8 mergeado | Inicio con widgets, 5 acentos, 4 fondos y Mica experimental. |
 | `feat/devtools-gabriel-linux` | feature | PR #9 mergeado | F12 / Ctrl+Mayús+I/J, «Inspeccionar elemento», `DevToolsClient`, fix CEF Views #15, CDP opt-in (`JUPITER_CDP_PORT`). |
 | `feat/juegos-offline-gabriel-linux` | feature | PR #10 mergeado | 2048 y Serpiente offline en `games.rs`; acción Juegos en `Ctrl+K`. |
@@ -40,26 +40,29 @@
 | `feat/engine-backend-gabriel-linux` | feature | PR #15 mergeado | Primer slice de `EngineBackend` + `CefBackend` (`src/engine.rs`), navegación/foco/zoom/búsqueda/snapshot migrados; 75 tests. |
 | `feat/engine-events-gabriel-linux` | feature | PR #16 mergeado | Eventos neutrales (`EngineEvent`/`EngineEventSink`/`CoreEventSink`), callbacks de `client.rs` migrados; 77 tests. |
 | `feat/core-compartido-gabriel-linux` | feature | PR #17 mergeado | Crate `crates/jupiter-core` (workspace, `config`+`page_state` puros sin CEF); `jupiter-rs` depende por path; 77 tests (66+11). |
-| `experiments/servo-shell` | experimento | S0 ✅ S1 ✅ build limpio ✅ (sin merge) | `7b82022` en origin: shell mínimo + navegación multitab/barra dirección/atajos/mediciones + build limpio (`ff4152f`, `7b82022`: 25:13 normal, 46:42 `MOZJS_FROM_SOURCE=1` con clang-19); siguiente **S2 — Núcleo Rust compartido**. |
+| `experiments/servo-shell` | experimento | S0 ✅ S1 ✅ build limpio ✅ S2a ✅ (sin merge) | `0aab5f1` en origin: S0/S1 + clean-build + `s2/` (`jupiter-core`, `jupiter://newtab/settings`, sesión/restore, 27/27 checks); siguiente **S2b**. |
 | `experiments/webview2-windows` | experimento | planificada | PoC WebView2 solo Windows; requiere Victus y `EngineBackend`. |
 | `experiments/cef-flags-gabriel-linux` | experimento | medido, sin merge | `9cc7431`: benchmark flags CEF (SitePerProcess off / renderer limit=2 / combo) contra baseline; ninguno promocionado, `app.rs` intacto. |
+| `feat/core-normalize-engine-gabriel-linux` | feature | PR #18 mergeado | `normalize_search_engine` público en `jupiter-core` (+ asserts); 77 tests. |
 | `experiments/egui-shell` | experimento | archivada/descartada | Spike egui + CEF OSR: peor RAM/CPU en 4K; referencia histórica. |
 
 ### Orden de trabajo vigente
 
-1. **Hecho**: PRs #8–#17 mergeados en `master` (orden #8 → #9 → #10 → #11 → #12 → #13 → #14 → #15 → #16 → #17), con docs consolidadas y 77 tests OK en Linux.
-2. **Siguiente inmediato**: validar en Windows/Victus (`scripts\build.cmd test --release` y
-   pruebas manuales de Mica, audio real, DevTools/inspección, juegos, indicador MSv3, descargas
-   en `%USERPROFILE%\Downloads` con nombres repetidos/peligrosos y `EngineBackend`).
+1. **Hecho**: PRs #8–#18 mergeados en `master` (orden #8 → #9 → #10 → #11 → #12 → #13 → #14 → #15 → #16 → #17 → #18), con docs consolidadas y 77 tests OK en Linux.
+2. **Siguiente inmediato**: validar en Windows/Victus (`scripts\build.cmd test --release` con
+   workspace `jupiter-core` y pruebas manuales de Mica, audio real, DevTools/inspección,
+   juegos, indicador MSv3, descargas en `%USERPROFILE%\Downloads` con nombres
+   repetidos/peligrosos y `EngineBackend`).
 3. **Main CEF**: completar la capa de motor agnóstica (ciclo de vida de pestaña,
    inyección/DevTools/descargas), benchmark reproducible, ajustes de procesos medidos y
    PoC **WebView2 en Windows** (`experiments/webview2-windows`): no sustituye a CEF sin
    medición y matriz de webs.
-4. **En paralelo**: **`experiments/servo-shell`** tiene S0, S1 y build limpio validados
-   (`7b82022`; shell mínimo, navegación multitab + mediciones reales de 1/3 pestañas, build
-   normal 25:13 y `MOZJS_FROM_SOURCE=1` con clang-19 46:42); siguiente **S2 — Núcleo Rust
-   compartido**, S3–S4 con benchmark y matriz, sin merge a `master` hasta pasar puertas.
-   Plan detallado, mediciones y checklist de recuperación en
+4. **En paralelo**: **`experiments/servo-shell`** tiene S0, S1, build limpio y **S2a**
+   validados (`0aab5f1`: shell mínimo, navegación multitab + mediciones reales de 1/3
+   pestañas, build normal 25:13 / `MOZJS_FROM_SOURCE=1` clang-19 46:42, `jupiter-core` con
+   `jupiter://newtab/settings` + sesión/restore, 27/27 checks); siguiente **S2b — Núcleo Rust
+   compartido restante**, S3–S4 con benchmark y matriz, sin merge a `master` hasta pasar
+   puertas. Plan detallado, mediciones y checklist de recuperación en
    [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md).
 
 ## 3. Línea main (CEF): reducir recursos ya
@@ -147,8 +150,14 @@
   huérfanos. Medido: 1 p 236,78 MiB PSS / 47 hilos; 3 p 243,63 MiB (+6,85) / 49 hilos en
   1 proceso; mp 3 p 4 procs / 261,02 MiB; binario ~152,52 MiB. Sin chrome persistente,
   `ProtocolHandler` `jupiter:` ni animación/timers todavía.
-- **S2 — Núcleo compartido**: reutilizar `config/session/history/bookmarks/page_state` y
-  Escudos (`adblock-rust`) en el backend Servo; tema oscuro de páginas internas.
+- **S2a — `jupiter-core` + `jupiter://` + sesión**: ✅ **hecho** (`0aab5f1`, `s2/`):
+  `servo-s2-shell` depende de `jupiter-core`; `ProtocolRegistry`/`ProtocolHandler` sirven
+  `jupiter://newtab` y `jupiter://settings` (acento/fondo/buscador con `config::save`),
+  `session.txt` + `--restore-session`; build normal 24:39 (152,51 MiB), smoke 27/27 checks
+  mono/mp, newtab 241,02 MiB PSS/47 hilos. S2 sigue abierto para S2b.
+- **S2b — Núcleo compartido restante**: extraer `page_theme` a `jupiter-core`, reutilizar
+  `history`/`bookmarks`/`shields` (`adblock-rust`)/paleta/juegos/`page_state`/Memory Saver,
+  chrome persistente, popups/cierre y animación/timers.
 - **S3 — Matriz de compatibilidad**: local/Wikipedia/GitHub/Hacker News/Google Docs/YouTube
   1080p/formularios/login; registrar fallos y trabajo necesario. Sin esta matriz no hay
   promoción.

@@ -125,6 +125,32 @@ vacío, bajo `env -i`, sin shim de fontconfig ni `CPATH` de libz-sys; único aju
   no son necesarios; `clean-build/scripts/build-clean.sh` acepta `CLEAN_CC`, `CLEAN_CXX`,
   `CLEAN_LIBCLANG_PATH`, `CLEAN_PKG_CONFIG` y `CLEAN_MOZJS_FROM_SOURCE`.
 
+## Servo 0.9.0 — S2a núcleo compartido y `jupiter://` (Linux/Xvfb, 2026-12-20, experimental)
+
+Rama `experiments/servo-shell` (`s2/`, commit `0aab5f1`, sin merge): crate `servo-s2-shell`
+depende de `jupiter-core` (`config`/sesión compartidos, sin CEF), sirve `jupiter://newtab` y
+`jupiter://settings` con `ProtocolHandler`/`ProtocolRegistry` (acento/fondo/buscador
+persistidos con `config::save`), y guarda/restaura `session.txt` con `--restore-session`.
+Build limpio normal con clang 18: **24:39,32**, target 3,15 GiB, binario **152,51 MiB**, 0
+warnings. Detalle/API/limitaciones en
+[`experiments/servo-shell/s2/REPORT.md`](../experiments/servo-shell/s2/REPORT.md).
+
+| Escenario S2a (`jupiter://newtab`, Xvfb) | Procs | Hilos | PSS | Privada | CPU | Arranque window_ready/load |
+|---|---:|---:|---:|---:|---:|---:|
+| Monoproceso | 1 | 47 | 241,02 MiB | 227,59 MiB | 0,0 % | 0,165 s / 0,171 s |
+| Monoproceso (repetición) | 1 | 47 | 239,27 MiB | 225,79 MiB | 0,0 % | 0,169 s / 0,198 s |
+| `--multiprocess` | 2 | 54 | 244,99 MiB | 215,18 MiB | 0,0 % | 0,168 s / 0,202 s |
+| `--multiprocess` (repetición) | 2 | 54 | 243,59 MiB | 214,00 MiB | 0,0 % | 0,164 s / 0,192 s |
+
+- Smoke real con `xdotool` en Xvfb aislado: **27/27 checks** en mono y multiproceso, 0
+  huérfanos. Verifica `jupiter://newtab`, Ctrl+L → `jupiter://settings`, cambios reales de
+  acento/fondo/buscador, `config.txt` persistido y recarga, 3 pestañas, `session.txt` al
+  salir y restauración con `--restore-session`; `cargo test -p jupiter-core` 11 OK.
+- Hallazgo: el submit GET nativo a `jupiter://` no disparaba el handler en Servo 0.9.0; se
+  resolvió con listener `submit` + `location.href` a la URL GET. **No comparable 1:1 con
+  CEF** (sin medios/GPU real, shell mínimo). S2b pendiente: `page_theme` compartido,
+  historial, marcadores, Escudos, paleta/juegos, `page_state`, chrome persistente/popups.
+
 ## ¿Decodifica por hardware?
 
 **No en este equipo, y no es sólo un flag:**
