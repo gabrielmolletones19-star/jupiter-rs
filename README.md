@@ -29,6 +29,11 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   `docs/REFERENCIA-YTM-RS.md` y `docs/BENCHMARK.md`. El logo 3D se pinta además en la barra
   de pestañas (botón de nueva pestaña, bitmap 32×32 embebido) y como icono de la ventana
   (`Window::set_window_icon` con 32/64 px y `WM_SETICON` con el icono del exe en Windows).
+- **Perfil aislado y modo portable** (`src/main.rs`, `crates/jupiter-core/src/config.rs`): el
+  perfil CEF (cookies, caché, `localStorage`) vive en `%LOCALAPPDATA%\JupiterRust\cef`
+  (`cache_path`/`root_cache_path`, `persist_session_cookies=1`), separado del `CEF\User Data`
+  global; si hay un `portable.txt` junto al ejecutable, todos los datos (config, sesión,
+  paginación, historial, marcadores, Escudos y perfil CEF) van a `<carpeta del exe>\data`.
 - **Atajos de teclado** (`src/shortcuts.rs`, fachada CEF; `Command` y `command_for` puros en `crates/jupiter-core/src/shortcuts.rs`): Ctrl+T nueva pestaña, Ctrl+W cerrar, Ctrl+L foco en la
   barra de direcciones (Escape restaura la URL y Enter devuelve el foco a la página), Ctrl+R / F5
   recargar, Ctrl+Tab / Ctrl+Mayús+Tab (y Ctrl+Pág.Arriba/Abajo) cambiar de pestaña, Alt+←/→
@@ -568,17 +573,17 @@ jupiter-rs/
   extraídos en `jupiter-core` —PR #22/#24/#26/#28, #32, #34, #36, #38, #40, #42, #44 y #50—, pendientes
   de reutilizar en Servo; faltan además chrome persistente/popups y animación/timers); hitos
   S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
-- **Completar funciones de usuario**: perfil persistente, actualizador e instaladores y Doom
-  offline. Ya integrados: inicio con widgets (reloj, Pomodoro, sonidos, accesos, fondos, clima
-  opcional con Open-Meteo), acentos/fondos/Mica, DevTools/inspección, juegos offline
+- **Completar funciones de usuario**: actualizador e instaladores y Doom offline. Ya
+  integrados: perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,
+  fondos, clima opcional con Open-Meteo), acentos/fondos/Mica, DevTools/inspección, juegos offline
   2048/Serpiente, descargas nativas y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **94 tests de `master`** (11 bin + 83 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  **95 tests de `master`** (11 bin + 84 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
   vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend`, PR #56 caché de
-  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap y PR #59 logo visible mergeadas) y quedó validado en vivo el carril 0
+  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible y PR #60 perfil/portable mergeadas) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -691,6 +696,14 @@ jupiter-rs/
   CEF; `premultiply_rgba` puro con test; **94 tests** (sin cambio de conteo), release sin
   warnings; smoke visual con captura en Windows/Victus (logo en titlebar, barra de pestañas
   y taskbar).
+  PR #60 (rama `feat/perfil-portable-gabriel-windows`, código `4de0b9c`, 2026-12-21):
+  `Config::data_dir()` resuelve modo portable (`portable.txt` junto al exe → `<exe>/data`) o
+  `%LOCALAPPDATA%\JupiterRust` / XDG / HOME / temp con `resolve_data_dir` puro (cacheado en
+  `OnceLock`) y test; `main.rs` configura `Settings.cache_path`/`root_cache_path` en
+  `<datos>/cef` (`cache/` incluida) y `persist_session_cookies=1`, aislando cookies/caché del
+  `CEF\User Data` global; **95 tests** (11 bin + 84 core; +1), release sin warnings; smoke real:
+  perfil normal en `JupiterRust\cef` temporal (`--user-data-dir` verificado) y portable con
+  `data\config.txt` + `data\cef` sin tocar `LOCALAPPDATA`; cierre con 0 procesos.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

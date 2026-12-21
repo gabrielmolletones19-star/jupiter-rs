@@ -1,5 +1,8 @@
 //! Configuración del usuario y "paginación" de pestañas a disco (Memory Saver).
 //!
+//! Modo portable: si existe `portable.txt` junto al ejecutable, todos los datos (configuración,
+//! sesión, paginación, historial, marcadores, perfil CEF…) van a `<carpeta del exe>/data`.
+//!
 //! Archivo de configuración: `%LOCALAPPDATA%\JupiterRust\config.txt` (clave=valor):
 //!   memory_saver=1        activa dormir pestañas inactivas
 //!   sleep_after_secs=300  segundos de inactividad antes de dormir (0 = nunca)
@@ -28,7 +31,7 @@
 
 use std::collections::HashMap;
 use std::io::{Read, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 
 use flate2::read::GzDecoder;
@@ -319,32 +322,72 @@ pub fn format_config(cfg: &Config) -> String {
     )
 }
 
-/// Carpeta de datos de usuario:
+/// Archivo marcador que activa el modo portable junto al ejecutable.
+pub const PORTABLE_MARKER: &str = "portable.txt";
+
+static DATA_DIR: OnceLock<PathBuf> = OnceLock::new();
+
+/// Resuelve la carpeta de datos sin leer el entorno (pura, testeable).
+fn resolve_data_dir(
+    portable: bool,
+    exe_dir: Option<&Path>,
+    local_appdata: Option<&str>,
+    xdg_data_home: Option<&str>,
+    home: Option<&str>,
+    temp: &Path,
+    unix_fallback: bool,
+) -> PathBuf {
+    if portable {
+        if let Some(dir) = exe_dir {
+            return dir.join("data");
+        }
+    }
+    if let Some(dir) = local_appdata.filter(|d| !d.is_empty()) {
+        return PathBuf::from(dir).join("JupiterRust");
+    }
+    if unix_fallback {
+        if let Some(dir) = xdg_data_home.filter(|d| !d.is_empty()) {
+            return PathBuf::from(dir).join("JupiterRust");
+        }
+        if let Some(dir) = home.filter(|d| !d.is_empty()) {
+            return PathBuf::from(dir)
+                .join(".local")
+                .join("share")
+                .join("JupiterRust");
+        }
+    }
+    temp.join("JupiterRust")
+}
+
+/// Carpeta de datos de usuario (se resuelve una sola vez por proceso):
+///   - Modo portable (`portable.txt` junto al ejecutable): `<carpeta del exe>/data`.
 ///   - Windows: `%LOCALAPPDATA%\JupiterRust`
 ///   - Linux/Unix: `$XDG_DATA_HOME/JupiterRust` o `~/.local/share/JupiterRust`
 ///   - Si no hay variables: `%TEMP%` / `/tmp` + `JupiterRust`.
 pub fn data_dir() -> PathBuf {
-    if let Ok(dir) = std::env::var("LOCALAPPDATA") {
-        if !dir.is_empty() {
-            return PathBuf::from(dir).join("JupiterRust");
-        }
-    }
-    if !cfg!(target_os = "windows") {
-        if let Ok(dir) = std::env::var("XDG_DATA_HOME") {
-            if !dir.is_empty() {
-                return PathBuf::from(dir).join("JupiterRust");
-            }
-        }
-        if let Ok(home) = std::env::var("HOME") {
-            if !home.is_empty() {
-                return PathBuf::from(home)
-                    .join(".local")
-                    .join("share")
-                    .join("JupiterRust");
-            }
-        }
-    }
-    std::env::temp_dir().join("JupiterRust")
+    DATA_DIR
+        .get_or_init(|| {
+            let exe_dir = std::env::current_exe()
+                .ok()
+                .and_then(|p| p.parent().map(Path::to_path_buf));
+            let portable = exe_dir
+                .as_ref()
+                .map(|d| d.join(PORTABLE_MARKER).is_file())
+                .unwrap_or(false);
+            let local = std::env::var("LOCALAPPDATA").ok();
+            let xdg = std::env::var("XDG_DATA_HOME").ok();
+            let home = std::env::var("HOME").ok();
+            resolve_data_dir(
+                portable,
+                exe_dir.as_deref(),
+                local.as_deref(),
+                xdg.as_deref(),
+                home.as_deref(),
+                &std::env::temp_dir(),
+                !cfg!(target_os = "windows"),
+            )
+        })
+        .clone()
 }
 
 pub fn paging_dir() -> PathBuf {
@@ -773,6 +816,55 @@ mod tests {
         assert!(parse_bool("Sí"));
         assert!(!parse_bool("0"));
         assert!(!parse_bool("off"));
+    }
+
+    #[test]
+    fn data_dir_resolves_portable_and_platform_locations() {
+        let exe = Path::new("/apps/jupiter");
+        let temp = Path::new("/tmp");
+        assert_eq!(
+            resolve_data_dir(
+                true,
+                Some(exe),
+                Some("/local"),
+                Some("/xdg"),
+                Some("/home"),
+                temp,
+                true
+            ),
+            exe.join("data")
+        );
+        assert_eq!(
+            resolve_data_dir(
+                false,
+                Some(exe),
+                Some("/local"),
+                Some("/xdg"),
+                Some("/home"),
+                temp,
+                false
+            ),
+            Path::new("/local").join("JupiterRust")
+        );
+        assert_eq!(
+            resolve_data_dir(false, None, None, Some("/xdg"), Some("/home"), temp, true),
+            Path::new("/xdg").join("JupiterRust")
+        );
+        assert_eq!(
+            resolve_data_dir(false, None, None, None, Some("/home"), temp, true),
+            Path::new("/home")
+                .join(".local")
+                .join("share")
+                .join("JupiterRust")
+        );
+        assert_eq!(
+            resolve_data_dir(false, None, None, None, None, temp, false),
+            temp.join("JupiterRust")
+        );
+        assert_eq!(
+            resolve_data_dir(true, None, Some("/local"), None, None, temp, false),
+            Path::new("/local").join("JupiterRust")
+        );
     }
 
     #[test]

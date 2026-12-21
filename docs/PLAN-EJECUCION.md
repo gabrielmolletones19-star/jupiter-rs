@@ -4,18 +4,18 @@
 > **Si retomas en una sesión nueva, lee primero este archivo, `docs/ESTADO.md` y
 > `docs/PLAN-RAMAS.md`**, y después `README.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`,
 > `CONTRIBUTING.md`, `git status`, `git branch -a` y `git worktree list`.
-> Última actualización: **2026-12-21** (Logo visible en ventana y barra, PR #59 en `feat/logo-visible-gabriel-windows`, `2791349`; antes icono/SegmentHeap/GUI PR #58 `3776a31`, clima opcional PR #57 `dd3731f`, rendimiento de nueva pestaña/`data:` PR #56 `b08c29c`, cargas internas PR #55 `b931ecc`, ventana/sesión PR #54 `03b434d`, ciclo de vida de vista/pestaña PR #53 `45b622c`, barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
+> Última actualización: **2026-12-21** (Perfil aislado y modo portable, PR #60 en `feat/perfil-portable-gabriel-windows`, `4de0b9c`; antes logo visible PR #59 `2791349`, icono/SegmentHeap/GUI PR #58 `3776a31`, clima opcional PR #57 `dd3731f`, rendimiento de nueva pestaña/`data:` PR #56 `b08c29c`, cargas internas PR #55 `b931ecc`, ventana/sesión PR #54 `03b434d`, ciclo de vida de vista/pestaña PR #53 `45b622c`, barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
 
 ## 1. Cómo retomar en 60 segundos
 
 - Repo principal: `/home/gabriel/Descargas/mi-navegador/jupiter-rs`.
-- `master` = PR #59 (logo visible en ventana y barra, código `2791349`) sobre PR #58 (icono,
-  manifest SegmentHeap y modo GUI Windows), PR #57 (clima opcional), PR #56 (caché y
-  `data_url` rápida), PR #55 (cargas internas), PR #54 (ventana/sesión), PR #53 (ciclo de vida
-  de vista/pestaña), PR #52 (barra nativa más ostentosa) y `15b951c` (PR #50, YouTube y atajos
-  puros); incluye PRs #8–#18, #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42, #44, #46,
-  #48, #50, #52, #53, #54, #55, #56, #57, #58 y #59; limpio y subido. **94 tests OK** (11 bin +
-  83 core), release sin warnings en Windows/MSVC.
+- `master` = PR #60 (perfil aislado y modo portable, código `4de0b9c`) sobre PR #59 (logo
+  visible), PR #58 (icono, manifest SegmentHeap y modo GUI Windows), PR #57 (clima opcional),
+  PR #56 (caché y `data_url` rápida), PR #55 (cargas internas), PR #54 (ventana/sesión),
+  PR #53 (ciclo de vida de vista/pestaña), PR #52 (barra nativa más ostentosa) y `15b951c`
+  (PR #50, YouTube y atajos puros); incluye PRs #8–#18, #22, #24, #26, #28, #30, #32, #34,
+  #36, #38, #40, #42, #44, #46, #48, #50, #52, #53, #54, #55, #56, #57, #58, #59 y #60; limpio
+  y subido. **95 tests OK** (11 bin + 84 core), release sin warnings en Windows/MSVC.
 - **No tocar** `mi-navegador/`, `Documentos/jupiter`, ventanas reales del escritorio ni
   OpenCode. Pruebas de UI solo en Xvfb aislado (`xdotool`/CDP) o contra Jupiter.
 - Toolchain:
@@ -131,7 +131,8 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 
 | Rama | Estado | Contenido |
 |---|---|---|
-| `master` | estable, PR #59 | CEF completo + #8-#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas/Nueva pestaña/Ajustes/Autocompletado/Página de Escudos/Favicons/YouTube/atajos puros) + `EngineBackend` (DevTools/inspección, inyección de Escudos, snapshot, descargas y permisos, ciclo de vida de vista/pestaña, ventana/sesión y cargas internas) + barra nativa renovada + `new_tab_url` cacheada/`data_url` rápida + clima opcional + icono/SegmentHeap/GUI/logo visible en Windows; 94 tests (11+83) |
+| `master` | estable, PR #60 | CEF completo + #8-#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas/Nueva pestaña/Ajustes/Autocompletado/Página de Escudos/Favicons/YouTube/atajos puros) + `EngineBackend` (DevTools/inspección, inyección de Escudos, snapshot, descargas y permisos, ciclo de vida de vista/pestaña, ventana/sesión y cargas internas) + barra nativa renovada + `new_tab_url` cacheada/`data_url` rápida + clima opcional + icono/SegmentHeap/GUI/logo visible y perfil aislado/portable; 95 tests (11+84) |
+| `feat/perfil-portable-gabriel-windows` | 🔄 PR #60 mergeado (2026-12-21) | `config::data_dir()` con `portable.txt` → `<exe>/data` (`resolve_data_dir` puro + OnceLock), perfil CEF en `<datos>/cef` (`cache_path`/`root_cache_path`, `persist_session_cookies=1`); **95 tests** (11 bin + 84 core; +1); release sin warnings; `4de0b9c`; smoke normal/portable y cierre 0 procesos; docs actualizadas |
 | `feat/logo-visible-gabriel-windows` | 🔄 PR #59 mergeado (2026-12-21) | `assets/icon-32.rgba`/`icon-64.rgba` (generados por `scripts/make-icon.ps1`) embebidos como logo 3D: botón de nueva pestaña 32×32, `Window::set_window_icon` (32/64) y `WM_SETICON` con `ExtractIconExW` del exe en Windows (`win_chrome.rs`); `premultiply_rgba` puro con test; **94 tests** (sin cambio de conteo); release sin warnings; `2791349`; smoke visual en Windows/Victus (logo en titlebar, barra y taskbar) |
 | `feat/build-windows-icono-segmentheap-gabriel-windows` | 🔄 PR #58 mergeado (2026-12-21) | `build.rs` + `winresource 0.1.34` (solo Windows): icono `assets/icon.ico` (planeta 3D diseñado con Sculta en `assets/icon.sculta`, empaquetado con `scripts/make-icon.ps1`), `ProductName`/`FileDescription` y manifest `SegmentHeap`; `windows_subsystem = "windows"` en release; medición 3 webs de fondo WS 706→680,5 MiB y privada 444,5→415,5 MiB; **94 tests** (sin cambio de conteo); release sin warnings; `3776a31`; análisis en `docs/REFERENCIA-YTM-RS.md` |
 | `feat/clima-opcional-inicio-gabriel-windows` | 🔄 PR #57 mergeado (2026-12-21) | Clima opt-in en el inicio: `Config::{weather_enabled,weather_place}` (+ `clean_place`), tarjeta Clima en Ajustes (toggle + ciudad), widget `Clima` con Open-Meteo solo si está activado (`WEATHER_SCRIPT` aparte; desactivado sin widget ni red), clave de caché de `new_tab_url` ampliada, tests nuevos y captura real; **94 tests** (11 bin + 83 core; +3); release sin warnings; `dd3731f`; smoke real Madrid 7° parcialmente nublado; docs actualizadas |
@@ -440,7 +441,8 @@ fondo off (`disable-background-networking`, `disable-component-update`, `disable
 - [x] Clima opcional con permiso en el inicio (PR #57, `dd3731f`: opt-in explícito en Ajustes
       con ciudad; solo entonces se incluye el widget y hace `fetch` a Open-Meteo; desactivado
       no añade HTML ni peticiones).
-- [ ] Perfil persistente (separar/configurar datos de usuario si hace falta).
+- [x] Perfil persistente (PR #60, `4de0b9c`: perfil CEF aislado en `<datos>/cef` con cookies
+      de sesión persistentes; `portable.txt` junto al exe manda todo a `<exe>/data`).
 - [ ] Actualizador e instaladores (ideas probadas en ytm-rs: Inno Setup por usuario + portable,
       updater GitHub Releases con SHA-256 y helper `--apply-update`/`--after=<pid>`, canales
       stable/nightly; ver `docs/REFERENCIA-YTM-RS.md`).
@@ -976,13 +978,25 @@ SO/entornos distintos como si fueran el mismo benchmark.
     ponía el icono azul genérico). **94 tests OK** (sin cambio de conteo), release sin
     warnings, `git diff --check` limpio; captura real Windows/Victus mostrando el logo en
     titlebar, barra de pestañas y taskbar.
+  - **Perfil aislado y modo portable (PR #60, rama `feat/perfil-portable-gabriel-windows`,
+    código `4de0b9c`, 2026-12-21)**: `config::data_dir()` se cachea en `OnceLock` y usa
+    `<exe>/data` si hay `portable.txt` junto al ejecutable (`resolve_data_dir` puro con test:
+    portable, Windows LOCALAPPDATA, XDG, HOME y temp); `main.rs` fija
+    `Settings.cache_path = <datos>/cef/cache`, `root_cache_path = <datos>/cef` y
+    `persist_session_cookies = 1`, separando cookies/caché/storage del `CEF\User Data` global.
+    **95 tests OK** (11 bin + 84 core; +1), release sin warnings, `git diff --check` limpio;
+    smoke real Windows/Victus: perfil normal en `JupiterRust\cef` temporal con
+    `--user-data-dir` verificado; copia portable con `data\config.txt` y `data\cef` y nada en
+    `LOCALAPPDATA`; cierre con 0 procesos. Dos instancias simultáneas con el mismo perfil no
+    están soportadas aún (pendiente instancia única/deep links).
   - **Conclusión**: #8-#18 validados en Windows/MSVC, PoC WebView2 medida (no promovida) y
     extracciones a `jupiter-core` al día (p. ej. #44 y #50), con barra nativa renovada,
     ciclo de vida de vistas, ventana/sesión y cargas internas en `EngineBackend`, primera
-    optimización medida de nueva pestaña/`data:`, clima opcional en el inicio e icono/manifest
-    SegmentHeap y logo visible en Windows; siguientes bloques: perfil/portable (ytm-rs),
-    reutilizar núcleo en Servo S2b, backends WebView2/Servo, más rendimiento real y producto
-    restante (updater/Doom/H.264-AAC; ideas de ytm-rs en `docs/REFERENCIA-YTM-RS.md`).
+    optimización medida de nueva pestaña/`data:`, clima opcional en el inicio, icono/manifest
+    SegmentHeap y logo visible en Windows, y perfil aislado/portable; siguientes bloques:
+    instancia única/deep links (ytm-rs), reutilizar núcleo en Servo S2b, backends
+    WebView2/Servo, más rendimiento real y producto restante (updater/instaladores/Doom/
+    H.264-AAC; ideas de ytm-rs en `docs/REFERENCIA-YTM-RS.md`).
 
 ### Pendiente inmediato al retomar
 
@@ -999,7 +1013,7 @@ SO/entornos distintos como si fueran el mismo benchmark.
   `settings` (PR #38 mergeado, `126b993`, `d67c2e5`), `autocomplete` (PR #40 mergeado, `2e191ea`, `13e4907`),
   `shields_page` (PR #42 mergeado, `1437dc0`, `a22eb35`), `favicon` (PR #44 mergeado, `549ddee`),
   `youtube` y la lógica pura de `shortcuts` (PR #50 mergeado, `15b951c`, `6d66cc7`)
-  ya viven en `jupiter-core`; **94 tests** (11 bin + 83 core). En el binario quedan utilidades CEF (`browser.rs`, `client.rs`,
+  ya viven en `jupiter-core`; **95 tests** (11 bin + 84 core). En el binario quedan utilidades CEF (`browser.rs`, `client.rs`,
   `native_ui.rs`, `engine.rs`, `state.rs`, etc.) y ya no quedan módulos puros extraíbles
   evidentes; pendiente reutilizar todo el núcleo en Servo S2b, `EngineBackend` (backends
   WebView2/Servo; ciclo de vida de vista/pestaña en PR #53, ventana/sesión en PR #54, cargas
@@ -1009,10 +1023,11 @@ SO/entornos distintos como si fueran el mismo benchmark.
   en PR #53, `45b622c`; ventana/sesión en PR #54, `03b434d`; cargas internas en PR #55,
   `b931ecc`; inyección de Escudos y restauración de snapshot en PR #46; DevTools/inspección en
   PR #30; descargas y permisos en PR #48 mergeado, `6c9c3d0`, `4abd391`; ver carril 1).
-  Siguiente foco en `master`: más rendimiento real (arranque/RAM/CPU; PR #56 caché de
-  `new_tab_url` + `data_url` ~15× más rápida y PR #58 `SegmentHeap` −3,6 % WS / −6,5 %
-  privada tras picos) y producto restante (perfil/updater/instaladores/Doom/H.264-AAC; clima
-  opcional en PR #57; ideas de ytm-rs en `docs/REFERENCIA-YTM-RS.md`).
+  Siguiente foco en `master`: instancia única/deep links (ytm-rs), más rendimiento real
+  (arranque/RAM/CPU; PR #56 caché de `new_tab_url` + `data_url` ~15× más rápida y PR #58
+  `SegmentHeap` −3,6 % WS / −6,5 % privada tras picos) y producto restante
+  (updater/instaladores/Doom/H.264-AAC; clima opcional en PR #57, perfil/portable en PR #60;
+  ideas de ytm-rs en `docs/REFERENCIA-YTM-RS.md`).
 - **Windows/Victus**: ✅ carril 0 completo (2026-12-21) y ✅ PoC WebView2 medida en
   `experiments/webview2-windows` (`c8e0f45`, sin merge, no promovida por RAM/procesos/CPU 4K);
   siguiente allí si se decide: integrarla en `EngineBackend`/probar flags o priorizar H.264/
