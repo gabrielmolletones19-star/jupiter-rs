@@ -102,6 +102,48 @@ estáticas simples, chrome propio mínimo y CEF no se re-midió en esta sesión.
 release S1: 159 929 872 bytes (152,52 MiB), no stripped; build con workarounds de S0
 (ver incidencia de `CARGO_TARGET_DIR` canónico en `s1/REPORT.md`).
 
+## Servo 0.9.0 embebido — S2a núcleo compartido `jupiter-core` (Linux/Xvfb, 2026-12-20, experimental)
+
+Rama `experiments/servo-shell` (sin merge ni promoción). Shell
+[`experiments/servo-shell/s2/`](../experiments/servo-shell/s2/) (`servo-s2-shell`, crate
+nuevo partiendo de S1) que depende de `crates/jupiter-core` por path y usa de verdad
+`jupiter_core::config` (`load`/`save`, `Session`/`read_session`/`write_session`,
+`normalize_*`, `search_url`) y el esquema interno `jupiter://` registrado con
+`ProtocolRegistry`/`ProtocolHandler` de Servo 0.9.0 (`jupiter://newtab` y
+`jupiter://settings` con formulario GET que guarda `config.txt` y recarga). Xvfb aislado
+1280×800, Mesa llvmpipe, ventana 1024×768, release con build limpio normal (clang 18,
+`env -i`, `PKG_CONFIG=/usr/bin/pkg-config`, target propio, `CARGO_BUILD_JOBS=2`, sin shims).
+Detalle, comandos y salidas reales en
+[`experiments/servo-shell/s2/REPORT.md`](../experiments/servo-shell/s2/REPORT.md).
+
+| Métrica S2a | Resultado |
+|---|---|
+| Build limpio normal (clang 18, target propio) | **24:39,32** · target 3151,5 MiB (3,08 GiB) · binario 159 918 920 B (152,51 MiB) · sha256 `6d21157e…c1d8c613` · 0 warnings · RSS máx 3 915 136 kB |
+| 1 pestaña `jupiter://newtab` (reposo, 2 s + ventana 4 s) | 1 proceso / 47 hilos / **241,02 MiB PSS** / 280,62 RSS / 227,59 privada / 53,03 compartida / **0,0 % CPU** (repetición: 239,27 PSS / 225,79 privada) |
+| 1 pestaña `jupiter://newtab` `--multiprocess` | 2 procesos / 54 hilos / **244,99 MiB PSS** / 304,69 RSS / 215,18 privada / 89,50 compartida / **0,0 % CPU** (repetición: 243,59 PSS / 214,00 privada) |
+| Arranque 1 pestaña newtab (`window_ready` / `load Complete`) | 0,165 s / 0,171 s (mp 0,168 / 0,202; rango repeticiones 0,164–0,169 / 0,171–0,202) |
+
+Smoke real en Xvfb aislado con `xdotool` (`s2/scripts/smoke.py --scenario all`):
+**`s2a` y `s2a-mp` OK con 27/27 checks cada uno**, 43 llamadas `xdotool`, salida 0 y
+0 huérfanos (procesos propios con marcador `JUPITER_S2_TEST=1`), logs sin errores/crashes.
+Flujo verificado: arranque sin URL en `jupiter://newtab` (título/DOM/buscador con
+`search_url()`); Ctrl+L a `jupiter://settings`; cambio por UI de acento/fondo/buscador con
+radios + botón Guardar (GET); `config.txt` escrito en `XDG_DATA_HOME` temporal con
+`accent=blue`, `page_theme=ocean`, `search_engine=duckduckgo`; persistencia tras reinicio
+(newtab y formulario de settings); apertura de 3 pestañas (interna `jupiter://settings` +
+`file://` + HTTP local); `Ctrl+Q` guarda `session.txt` solo con http(s)/file (sin
+`jupiter://`/`data:`) y `--restore-session` reabre las 2 pestañas y el índice activo;
+también con `--multiprocess`. Hallazgo API: el envío GET nativo de un `<form
+action="jupiter://...">` no disparó el `ProtocolHandler` en Servo 0.9.0 y se resolvió con
+un listener `submit` que navega por `location.href` a la misma URL GET.
+
+Frente a S1 (1 pestaña local: 236,78 MiB PSS / 216,28 privada / 47 hilos; mp 241,93 /
+205,19 / 2 procs), S2a añade ~+2–4 MiB PSS por la página interna y la config/sesión en
+Rust; sigue en 1 proceso / 47 hilos en mono y 2 / 54 en multiproceso. Sin cambios en
+medios/GPU real (llvmpipe), sin `page_theme` compartido ni `page_state` todavía: **no es
+comparable 1:1 con CEF** y S2 sigue `[ ]` (falta S2b: page_theme/history/bookmarks/
+shields/palette/juegos/restaurar snapshot).
+
 ## Servo — build limpio y SpiderMonkey desde fuente (Linux, 2026-12-20, experimental)
 
 Rama `experiments/servo-shell` (`clean-build/`, commits `ff4152f` y `7b82022`, sin merge).

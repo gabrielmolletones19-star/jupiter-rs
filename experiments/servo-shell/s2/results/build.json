@@ -1,0 +1,23 @@
+{
+  "generated_at": "2026-12-21T03:25:34Z",
+  "package": "servo-s2-shell",
+  "servo_version": "=0.9.0",
+  "build": "build limpio normal (env -i, clang 18, mozjs_sys precompilado, target dir propio)",
+  "command": "./scripts/build.sh",
+  "rc": 0,
+  "elapsed_seconds": 1479.32,
+  "elapsed_minutes": 24.66,
+  "max_rss_kb": 3915136,
+  "warnings_in_build": 0,
+  "target_dir": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target",
+  "log_file": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/results/build.log",
+  "note": "build limpio normal S2a (clang 18, env -i, target propio); primera compilación OK; luego rebuild incremental de raíz ~10s para añadir handler JS de envío del formulario settings",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+  "binary_path": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+  "binary_bytes": 159918920,
+  "binary_mib": 152.51,
+  "binary_sha256": "6d21157e6a6e542dfb2e8846c02af73ad3de2e50115332db9644c42ec1d8c613",
+  "target_size_bytes": 3304565074,
+  "target_size_mib": 3151.5
+}

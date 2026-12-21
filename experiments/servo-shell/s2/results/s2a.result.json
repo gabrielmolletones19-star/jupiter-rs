@@ -1,0 +1,1304 @@
+{
+  "scenario": "s2a",
+  "mode": "s2a",
+  "display": ":87",
+  "multiprocess": false,
+  "home_base": "/tmp/opencode/s2-home",
+  "tempdir": "/tmp/opencode/s2-home/s2a-dhc3ax60",
+  "ok": true,
+  "local_a_url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2-page-a.html",
+  "http_b_url": "http://127.0.0.1:44687/s2-page-b.html",
+  "window_ready_seconds_run1": 0.166,
+  "window_ready_line_run1": "S2_EVENT window_ready pid=74906 size=1024x768 tabs=1 multiprocess=false restore_session=false",
+  "load_complete_seconds_run1": 0.169,
+  "config_saved_line": "S2_EVENT config_saved accent=blue page_theme=ocean search_engine=duckduckgo path=/tmp/opencode/s2-home/s2a-dhc3ax60/data/JupiterRust/config.txt",
+  "config_txt_after_run1": "# Jupiter Rust - configuracion\n# memory_saver=1 activa el ahorro de RAM (dormir pestanas inactivas)\n# sleep_after_secs: segundos de inactividad antes de dormir (0 = nunca)\n# min_free_mb: si la RAM libre baja de este umbral se duermen inactivas (LRU; 0 = no)\n# sleep_never=dominio1.com,dominio2.com sitios que nunca se duermen automaticamente\n# show_bookmarks_bar=1 muestra la barra de marcadores (Ctrl+Mayus+B)\n# search_engine=google|duckduckgo|bing buscador de la barra\n# shields_enabled=1 activa los Escudos\n# shields_allowlist=dominios donde los Escudos estan desactivados (coma)\n# cosmetic_filters=1 filtros cosmeticos (CSS) de las listas\n# scriptlets=1 scriptlets JS de bloqueo\n# cookie_notices=1 ocultar avisos de cookies\n# accent=violet|blue|emerald|amber|rose acento de la interfaz\n# page_theme=aurora|black|ocean|sunset fondo de las paginas internas\n# mica=0 fondo Mica de Windows 11 (experimental, solo Windows)\nmemory_saver=1\nsleep_after_secs=300\nmin_free_mb=512\nsleep_never=\nshow_bookmarks_bar=1\nsearch_engine=duckduckgo\nshields_enabled=1\nshields_allowlist=\ncosmetic_filters=1\nscriptlets=1\ncookie_notices=1\naccent=blue\npage_theme=ocean\nmica=0\n",
+  "exit_code_run1": 0,
+  "session_saved_line_run1": "S2_EVENT session_saved tabs=2 active=0 path=/tmp/opencode/s2-home/s2a-dhc3ax60/data/JupiterRust/session.txt reason=exit",
+  "orphans_run1": [],
+  "session_txt_after_run1": "# Jupiter Rust - sesion\nactive=0\ntab=0\tfile:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2-page-a.html\ntab=0\thttp://127.0.0.1:44687/s2-page-b.html\n",
+  "window_ready_seconds_run2": 0.127,
+  "window_ready_line_run2": "S2_EVENT window_ready pid=75021 size=1024x768 tabs=2 multiprocess=false restore_session=true",
+  "exit_code_run2": 0,
+  "orphans_run2": [],
+  "runs": [
+    {
+      "run": "run1",
+      "command": [
+        "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+        "--width",
+        "1024",
+        "--height",
+        "768"
+      ],
+      "pid": 74906,
+      "log_file": "results/s2a.run1.log",
+      "title_count": 21,
+      "load_count": 24,
+      "url_count": 10,
+      "history_count": 10,
+      "eval_count": 6,
+      "state_count": 1,
+      "config_saved": [
+        "S2_EVENT config_saved accent=blue page_theme=ocean search_engine=duckduckgo path=/tmp/opencode/s2-home/s2a-dhc3ax60/data/JupiterRust/config.txt"
+      ],
+      "jupiter_pages": [
+        "S2_EVENT jupiter_page route=newtab accent=violet page_theme=aurora search_engine=google",
+        "S2_EVENT jupiter_page route=settings query=false saved=false accent=violet page_theme=aurora search_engine=google",
+        "S2_EVENT jupiter_page route=settings query=true saved=true accent=blue page_theme=ocean search_engine=duckduckgo",
+        "S2_EVENT jupiter_page route=newtab accent=blue page_theme=ocean search_engine=duckduckgo",
+        "S2_EVENT jupiter_page route=newtab accent=blue page_theme=ocean search_engine=duckduckgo"
+      ],
+      "session_saved": [
+        "S2_EVENT session_saved tabs=2 active=0 path=/tmp/opencode/s2-home/s2a-dhc3ax60/data/JupiterRust/session.txt reason=exit"
+      ],
+      "session_restore": [],
+      "session_missing": [],
+      "config_loaded": [
+        "S2_EVENT config_loaded path=/tmp/opencode/s2-home/s2a-dhc3ax60/data/JupiterRust/config.txt data_dir=/tmp/opencode/s2-home/s2a-dhc3ax60/data/JupiterRust accent=violet page_theme=aurora search_engine=google"
+      ],
+      "errors": [],
+      "panics": [],
+      "crashes": []
+    },
+    {
+      "run": "run2",
+      "command": [
+        "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+        "--width",
+        "1024",
+        "--height",
+        "768",
+        "--restore-session"
+      ],
+      "pid": 75021,
+      "log_file": "results/s2a.run2.log",
+      "title_count": 10,
+      "load_count": 11,
+      "url_count": 5,
+      "history_count": 5,
+      "eval_count": 3,
+      "state_count": 1,
+      "config_saved": [],
+      "jupiter_pages": [
+        "S2_EVENT jupiter_page route=newtab accent=blue page_theme=ocean search_engine=duckduckgo",
+        "S2_EVENT jupiter_page route=settings query=false saved=false accent=blue page_theme=ocean search_engine=duckduckgo"
+      ],
+      "session_saved": [
+        "S2_EVENT session_saved tabs=2 active=1 path=/tmp/opencode/s2-home/s2a-dhc3ax60/data/JupiterRust/session.txt reason=exit"
+      ],
+      "session_restore": [
+        "S2_EVENT session_restore tabs=2 active=0 path=/tmp/opencode/s2-home/s2a-dhc3ax60/data/JupiterRust/session.txt"
+      ],
+      "session_missing": [],
+      "config_loaded": [
+        "S2_EVENT config_loaded path=/tmp/opencode/s2-home/s2a-dhc3ax60/data/JupiterRust/config.txt data_dir=/tmp/opencode/s2-home/s2a-dhc3ax60/data/JupiterRust accent=blue page_theme=ocean search_engine=duckduckgo"
+      ],
+      "errors": [],
+      "panics": [],
+      "crashes": []
+    }
+  ],
+  "probes": [
+    {
+      "label": "newtab_inicial",
+      "kind": "snapshot",
+      "value": {
+        "title": "Nueva pestaña — Jupiter",
+        "url": "jupiter://newtab",
+        "page": "newtab",
+        "accent": "violet",
+        "pageTheme": "aurora",
+        "searchEngine": "google",
+        "searchBase": "https://www.google.com/search?q=",
+        "h1": "Nueva pestaña · Jupiter Servo",
+        "bodyText": "Nueva pestaña · Jupiter Servo Página interna jupiter://newtab servida por jupiter-core. Buscar Buscador: google · Acento: violet · Tema: aurora Ctrl+L abre jupiter://settings · Ctrl+T nueva pestaña · Ctrl+W cerrar · Ctrl+Q salir",
+        "hasSearchInput": true,
+        "hasSettingsForm": false,
+        "checked": {},
+        "bg": "rgb(26, 22, 53)",
+        "accentColor": "#8b5cf6",
+        "probes": {
+          "search-input": {
+            "x": 464,
+            "y": 144
+          },
+          "search-btn": {
+            "x": 790,
+            "y": 144
+          }
+        }
+      }
+    },
+    {
+      "label": "settings_inicial",
+      "kind": "snapshot",
+      "value": {
+        "title": "Ajustes — Jupiter",
+        "url": "jupiter://settings",
+        "page": "settings",
+        "accent": "violet",
+        "pageTheme": "aurora",
+        "searchEngine": "google",
+        "searchBase": "",
+        "h1": "Ajustes · Jupiter Servo",
+        "bodyText": "Ajustes · Jupiter Servo Página interna jupiter://settings. Los cambios se guardan en config.txt del directorio de datos y se aplican al recargar. Acento Violeta Azul Esmeralda Ámbar Rosa Fondo de páginas internas (page_theme) Aurora Negro Océano Atardecer Buscador (search_engine) Google DuckDuckGo Bing Guardar ajustes Configuración actual: acento violet, tema aurora, buscador google.",
+        "hasSearchInput": false,
+        "hasSettingsForm": true,
+        "checked": {
+          "accent": "violet",
+          "page_theme": "aurora",
+          "search_engine": "google"
+        },
+        "bg": "rgb(26, 22, 53)",
+        "accentColor": "#8b5cf6",
+        "probes": {
+          "accent-violet": {
+            "x": 151,
+            "y": 158
+          },
+          "accent-blue": {
+            "x": 247,
+            "y": 158
+          },
+          "accent-emerald": {
+            "x": 327,
+            "y": 158
+          },
+          "accent-amber": {
+            "x": 449,
+            "y": 158
+          },
+          "accent-rose": {
+            "x": 545,
+            "y": 158
+          },
+          "page_theme-aurora": {
+            "x": 151,
+            "y": 237
+          },
+          "page_theme-black": {
+            "x": 247,
+            "y": 237
+          },
+          "page_theme-ocean": {
+            "x": 340,
+            "y": 237
+          },
+          "page_theme-sunset": {
+            "x": 442,
+            "y": 237
+          },
+          "search_engine-google": {
+            "x": 151,
+            "y": 316
+          },
+          "search_engine-duckduckgo": {
+            "x": 249,
+            "y": 316
+          },
+          "search_engine-bing": {
+            "x": 384,
+            "y": 316
+          },
+          "save": {
+            "x": 201,
+            "y": 376
+          }
+        }
+      }
+    },
+    {
+      "label": "settings_radios_marcados",
+      "kind": "snapshot",
+      "value": {
+        "title": "Ajustes — Jupiter",
+        "url": "jupiter://settings",
+        "page": "settings",
+        "accent": "violet",
+        "pageTheme": "aurora",
+        "searchEngine": "google",
+        "searchBase": "",
+        "h1": "Ajustes · Jupiter Servo",
+        "bodyText": "Ajustes · Jupiter Servo Página interna jupiter://settings. Los cambios se guardan en config.txt del directorio de datos y se aplican al recargar. Acento Violeta Azul Esmeralda Ámbar Rosa Fondo de páginas internas (page_theme) Aurora Negro Océano Atardecer Buscador (search_engine) Google DuckDuckGo Bing Guardar ajustes Configuración actual: acento violet, tema aurora, buscador google.",
+        "hasSearchInput": false,
+        "hasSettingsForm": true,
+        "checked": {
+          "accent": "blue",
+          "page_theme": "ocean",
+          "search_engine": "duckduckgo"
+        },
+        "bg": "rgb(26, 22, 53)",
+        "accentColor": "#8b5cf6",
+        "probes": {
+          "accent-violet": {
+            "x": 151,
+            "y": 158
+          },
+          "accent-blue": {
+            "x": 247,
+            "y": 158
+          },
+          "accent-emerald": {
+            "x": 327,
+            "y": 158
+          },
+          "accent-amber": {
+            "x": 449,
+            "y": 158
+          },
+          "accent-rose": {
+            "x": 545,
+            "y": 158
+          },
+          "page_theme-aurora": {
+            "x": 151,
+            "y": 237
+          },
+          "page_theme-black": {
+            "x": 247,
+            "y": 237
+          },
+          "page_theme-ocean": {
+            "x": 340,
+            "y": 237
+          },
+          "page_theme-sunset": {
+            "x": 442,
+            "y": 237
+          },
+          "search_engine-google": {
+            "x": 151,
+            "y": 316
+          },
+          "search_engine-duckduckgo": {
+            "x": 249,
+            "y": 316
+          },
+          "search_engine-bing": {
+            "x": 384,
+            "y": 316
+          },
+          "save": {
+            "x": 201,
+            "y": 376
+          }
+        }
+      }
+    },
+    {
+      "label": "settings_guardado",
+      "kind": "snapshot",
+      "value": {
+        "title": "Ajustes — Jupiter",
+        "url": "jupiter://settings?accent=blue&page_theme=ocean&search_engine=duckduckgo",
+        "page": "settings",
+        "accent": "blue",
+        "pageTheme": "ocean",
+        "searchEngine": "duckduckgo",
+        "searchBase": "",
+        "h1": "Ajustes · Jupiter Servo",
+        "bodyText": "Ajustes · Jupiter Servo Página interna jupiter://settings. Los cambios se guardan en config.txt del directorio de datos y se aplican al recargar. Acento Violeta Azul Esmeralda Ámbar Rosa Fondo de páginas internas (page_theme) Aurora Negro Océano Atardecer Buscador (search_engine) Google DuckDuckGo Bing Guardar ajustes Configuración actual: acento blue, tema ocean, buscador duckduckgo.",
+        "hasSearchInput": false,
+        "hasSettingsForm": true,
+        "checked": {
+          "accent": "blue",
+          "page_theme": "ocean",
+          "search_engine": "duckduckgo"
+        },
+        "bg": "rgb(6, 43, 61)",
+        "accentColor": "#3b82f6",
+        "probes": {
+          "accent-violet": {
+            "x": 151,
+            "y": 158
+          },
+          "accent-blue": {
+            "x": 247,
+            "y": 158
+          },
+          "accent-emerald": {
+            "x": 327,
+            "y": 158
+          },
+          "accent-amber": {
+            "x": 449,
+            "y": 158
+          },
+          "accent-rose": {
+            "x": 545,
+            "y": 158
+          },
+          "page_theme-aurora": {
+            "x": 151,
+            "y": 237
+          },
+          "page_theme-black": {
+            "x": 247,
+            "y": 237
+          },
+          "page_theme-ocean": {
+            "x": 340,
+            "y": 237
+          },
+          "page_theme-sunset": {
+            "x": 442,
+            "y": 237
+          },
+          "search_engine-google": {
+            "x": 151,
+            "y": 316
+          },
+          "search_engine-duckduckgo": {
+            "x": 249,
+            "y": 316
+          },
+          "search_engine-bing": {
+            "x": 384,
+            "y": 316
+          },
+          "save": {
+            "x": 201,
+            "y": 376
+          }
+        }
+      }
+    },
+    {
+      "label": "newtab_tras_guardar",
+      "kind": "snapshot",
+      "value": {
+        "title": "Nueva pestaña — Jupiter",
+        "url": "jupiter://newtab",
+        "page": "newtab",
+        "accent": "blue",
+        "pageTheme": "ocean",
+        "searchEngine": "duckduckgo",
+        "searchBase": "https://duckduckgo.com/?q=",
+        "h1": "Nueva pestaña · Jupiter Servo",
+        "bodyText": "Nueva pestaña · Jupiter Servo Página interna jupiter://newtab servida por jupiter-core. Buscar Buscador: duckduckgo · Acento: blue · Tema: ocean Ctrl+L abre jupiter://settings · Ctrl+T nueva pestaña · Ctrl+W cerrar · Ctrl+Q salir",
+        "hasSearchInput": true,
+        "hasSettingsForm": false,
+        "checked": {},
+        "bg": "rgb(6, 43, 61)",
+        "accentColor": "#3b82f6",
+        "probes": {
+          "search-input": {
+            "x": 464,
+            "y": 144
+          },
+          "search-btn": {
+            "x": 790,
+            "y": 144
+          }
+        }
+      }
+    },
+    {
+      "label": "tres_pestanas",
+      "kind": "state",
+      "value": {
+        "address_active": false,
+        "active_id": 2,
+        "tab_count": 3,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": false,
+            "url": "jupiter://settings?accent=blue&page_theme=ocean&search_engine=duckduckgo",
+            "title": "Ajustes — Jupiter",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          },
+          {
+            "id": 2,
+            "index": 1,
+            "active": true,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2-page-a.html",
+            "title": "Página A · fixture S2",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          },
+          {
+            "id": 3,
+            "index": 2,
+            "active": false,
+            "url": "http://127.0.0.1:44687/s2-page-b.html",
+            "title": "Página B · fixture S2",
+            "load": "Complete",
+            "can_back": true,
+            "can_forward": false
+          }
+        ]
+      }
+    },
+    {
+      "label": "fixture_file_activa",
+      "kind": "snapshot",
+      "value": {
+        "title": "Página A · fixture S2",
+        "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2-page-a.html",
+        "page": "fixture-a",
+        "accent": "",
+        "pageTheme": "",
+        "searchEngine": "",
+        "searchBase": "",
+        "h1": "Página A · fixture S2",
+        "bodyText": "Página A · fixture S2 Fixture local S2 (file://) para sesión y restauración.",
+        "hasSearchInput": false,
+        "hasSettingsForm": false,
+        "checked": {},
+        "bg": "rgba(0, 0, 0, 0)",
+        "accentColor": "",
+        "probes": {}
+      }
+    },
+    {
+      "label": "restaurada",
+      "kind": "state",
+      "value": {
+        "address_active": false,
+        "active_id": 1,
+        "tab_count": 2,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": true,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2-page-a.html",
+            "title": "Página A · fixture S2",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false
+          },
+          {
+            "id": 2,
+            "index": 1,
+            "active": false,
+            "url": "http://127.0.0.1:44687/s2-page-b.html",
+            "title": "Página B · fixture S2",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false
+          }
+        ]
+      }
+    },
+    {
+      "label": "restaurada_activa",
+      "kind": "snapshot",
+      "value": {
+        "title": "Página A · fixture S2",
+        "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2-page-a.html",
+        "page": "fixture-a",
+        "accent": "",
+        "pageTheme": "",
+        "searchEngine": "",
+        "searchBase": "",
+        "h1": "Página A · fixture S2",
+        "bodyText": "Página A · fixture S2 Fixture local S2 (file://) para sesión y restauración.",
+        "hasSearchInput": false,
+        "hasSettingsForm": false,
+        "checked": {},
+        "bg": "rgba(0, 0, 0, 0)",
+        "accentColor": "",
+        "probes": {}
+      }
+    },
+    {
+      "label": "newtab_persistido_run2",
+      "kind": "snapshot",
+      "value": {
+        "title": "Nueva pestaña — Jupiter",
+        "url": "jupiter://newtab",
+        "page": "newtab",
+        "accent": "blue",
+        "pageTheme": "ocean",
+        "searchEngine": "duckduckgo",
+        "searchBase": "https://duckduckgo.com/?q=",
+        "h1": "Nueva pestaña · Jupiter Servo",
+        "bodyText": "Nueva pestaña · Jupiter Servo Página interna jupiter://newtab servida por jupiter-core. Buscar Buscador: duckduckgo · Acento: blue · Tema: ocean Ctrl+L abre jupiter://settings · Ctrl+T nueva pestaña · Ctrl+W cerrar · Ctrl+Q salir",
+        "hasSearchInput": true,
+        "hasSettingsForm": false,
+        "checked": {},
+        "bg": "rgb(6, 43, 61)",
+        "accentColor": "#3b82f6",
+        "probes": {
+          "search-input": {
+            "x": 464,
+            "y": 144
+          },
+          "search-btn": {
+            "x": 790,
+            "y": 144
+          }
+        }
+      }
+    },
+    {
+      "label": "settings_persistido_run2",
+      "kind": "snapshot",
+      "value": {
+        "title": "Ajustes — Jupiter",
+        "url": "jupiter://settings",
+        "page": "settings",
+        "accent": "blue",
+        "pageTheme": "ocean",
+        "searchEngine": "duckduckgo",
+        "searchBase": "",
+        "h1": "Ajustes · Jupiter Servo",
+        "bodyText": "Ajustes · Jupiter Servo Página interna jupiter://settings. Los cambios se guardan en config.txt del directorio de datos y se aplican al recargar. Acento Violeta Azul Esmeralda Ámbar Rosa Fondo de páginas internas (page_theme) Aurora Negro Océano Atardecer Buscador (search_engine) Google DuckDuckGo Bing Guardar ajustes Configuración actual: acento blue, tema ocean, buscador duckduckgo.",
+        "hasSearchInput": false,
+        "hasSettingsForm": true,
+        "checked": {
+          "accent": "blue",
+          "page_theme": "ocean",
+          "search_engine": "duckduckgo"
+        },
+        "bg": "rgb(6, 43, 61)",
+        "accentColor": "#3b82f6",
+        "probes": {
+          "accent-violet": {
+            "x": 151,
+            "y": 158
+          },
+          "accent-blue": {
+            "x": 247,
+            "y": 158
+          },
+          "accent-emerald": {
+            "x": 327,
+            "y": 158
+          },
+          "accent-amber": {
+            "x": 449,
+            "y": 158
+          },
+          "accent-rose": {
+            "x": 545,
+            "y": 158
+          },
+          "page_theme-aurora": {
+            "x": 151,
+            "y": 237
+          },
+          "page_theme-black": {
+            "x": 247,
+            "y": 237
+          },
+          "page_theme-ocean": {
+            "x": 340,
+            "y": 237
+          },
+          "page_theme-sunset": {
+            "x": 442,
+            "y": 237
+          },
+          "search_engine-google": {
+            "x": 151,
+            "y": 316
+          },
+          "search_engine-duckduckgo": {
+            "x": 249,
+            "y": 316
+          },
+          "search_engine-bing": {
+            "x": 384,
+            "y": 316
+          },
+          "save": {
+            "x": 201,
+            "y": 376
+          }
+        }
+      }
+    }
+  ],
+  "xdotool_calls": 43,
+  "xdotool_sample": [
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "ctrl+l"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "ctrl+a"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F10"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "ctrl+t"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "tempdir_removed": true,
+  "checks": [
+    {
+      "name": "config::load crea config.txt en XDG_DATA_HOME temporal",
+      "ok": true,
+      "detail": {
+        "path": "/tmp/opencode/s2-home/s2a-dhc3ax60/data/JupiterRust/config.txt"
+      }
+    },
+    {
+      "name": "config.txt inicial tiene valores por defecto",
+      "ok": true,
+      "detail": {
+        "memory_saver": "1",
+        "sleep_after_secs": "300",
+        "min_free_mb": "512",
+        "sleep_never": "",
+        "show_bookmarks_bar": "1",
+        "search_engine": "google",
+        "shields_enabled": "1",
+        "shields_allowlist": "",
+        "cosmetic_filters": "1",
+        "scriptlets": "1",
+        "cookie_notices": "1",
+        "accent": "violet",
+        "page_theme": "aurora",
+        "mica": "0"
+      }
+    },
+    {
+      "name": "inicial: página jupiter://newtab con DOM y buscador visibles",
+      "ok": true,
+      "detail": {
+        "title": "Nueva pestaña — Jupiter",
+        "url": "jupiter://newtab",
+        "page": "newtab",
+        "accent": "violet",
+        "pageTheme": "aurora",
+        "searchEngine": "google",
+        "searchBase": "https://www.google.com/search?q=",
+        "h1": "Nueva pestaña · Jupiter Servo",
+        "bodyText": "Nueva pestaña · Jupiter Servo Página interna jupiter://newtab servida por jupiter-core. Buscar Buscador: google · Acento: violet · Tema: aurora Ctrl+L abre jupiter://settings · Ctrl+T nueva pestaña · Ctrl+W cerrar · Ctrl+Q salir",
+        "hasSearchInput": true,
+        "hasSettingsForm": false,
+        "checked": {},
+        "bg": "rgb(26, 22, 53)",
+        "accentColor": "#8b5cf6",
+        "probes": {
+          "search-input": {
+            "x": 464,
+            "y": 144
+          },
+          "search-btn": {
+            "x": 790,
+            "y": 144
+          }
+        }
+      }
+    },
+    {
+      "name": "Ctrl+L navega a jupiter://settings en tab 1",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "settings inicial: página jupiter://settings con formulario y valores violet/aurora/google",
+      "ok": true,
+      "detail": {
+        "title": "Ajustes — Jupiter",
+        "url": "jupiter://settings",
+        "page": "settings",
+        "accent": "violet",
+        "pageTheme": "aurora",
+        "searchEngine": "google",
+        "searchBase": "",
+        "h1": "Ajustes · Jupiter Servo",
+        "bodyText": "Ajustes · Jupiter Servo Página interna jupiter://settings. Los cambios se guardan en config.txt del directorio de datos y se aplican al recargar. Acento Violeta Azul Esmeralda Ámbar Rosa Fondo de páginas internas (page_theme) Aurora Negro Océano Atardecer Buscador (search_engine) Google DuckDuckGo Bing Guardar ajustes Configuración actual: acento violet, tema aurora, buscador google.",
+        "hasSearchInput": false,
+        "hasSettingsForm": true,
+        "checked": {
+          "accent": "violet",
+          "page_theme": "aurora",
+          "search_engine": "google"
+        },
+        "bg": "rgb(26, 22, 53)",
+        "accentColor": "#8b5cf6",
+        "probes": {
+          "accent-violet": {
+            "x": 151,
+            "y": 158
+          },
+          "accent-blue": {
+            "x": 247,
+            "y": 158
+          },
+          "accent-emerald": {
+            "x": 327,
+            "y": 158
+          },
+          "accent-amber": {
+            "x": 449,
+            "y": 158
+          },
+          "accent-rose": {
+            "x": 545,
+            "y": 158
+          },
+          "page_theme-aurora": {
+            "x": 151,
+            "y": 237
+          },
+          "page_theme-black": {
+            "x": 247,
+            "y": 237
+          },
+          "page_theme-ocean": {
+            "x": 340,
+            "y": 237
+          },
+          "page_theme-sunset": {
+            "x": 442,
+            "y": 237
+          },
+          "search_engine-google": {
+            "x": 151,
+            "y": 316
+          },
+          "search_engine-duckduckgo": {
+            "x": 249,
+            "y": 316
+          },
+          "search_engine-bing": {
+            "x": 384,
+            "y": 316
+          },
+          "save": {
+            "x": 201,
+            "y": 376
+          }
+        }
+      }
+    },
+    {
+      "name": "clics reales en radios del formulario actualizan la selección",
+      "ok": true,
+      "detail": {
+        "accent": "blue",
+        "page_theme": "ocean",
+        "search_engine": "duckduckgo"
+      }
+    },
+    {
+      "name": "antes de Guardar no se ha modificado config.txt",
+      "ok": true,
+      "detail": {
+        "memory_saver": "1",
+        "sleep_after_secs": "300",
+        "min_free_mb": "512",
+        "sleep_never": "",
+        "show_bookmarks_bar": "1",
+        "search_engine": "google",
+        "shields_enabled": "1",
+        "shields_allowlist": "",
+        "cosmetic_filters": "1",
+        "scriptlets": "1",
+        "cookie_notices": "1",
+        "accent": "violet",
+        "page_theme": "aurora",
+        "mica": "0"
+      }
+    },
+    {
+      "name": "tras Guardar, jupiter://settings recarga con acento/fondo/buscador nuevos",
+      "ok": true,
+      "detail": {
+        "title": "Ajustes — Jupiter",
+        "url": "jupiter://settings?accent=blue&page_theme=ocean&search_engine=duckduckgo",
+        "page": "settings",
+        "accent": "blue",
+        "pageTheme": "ocean",
+        "searchEngine": "duckduckgo",
+        "searchBase": "",
+        "h1": "Ajustes · Jupiter Servo",
+        "bodyText": "Ajustes · Jupiter Servo Página interna jupiter://settings. Los cambios se guardan en config.txt del directorio de datos y se aplican al recargar. Acento Violeta Azul Esmeralda Ámbar Rosa Fondo de páginas internas (page_theme) Aurora Negro Océano Atardecer Buscador (search_engine) Google DuckDuckGo Bing Guardar ajustes Configuración actual: acento blue, tema ocean, buscador duckduckgo.",
+        "hasSearchInput": false,
+        "hasSettingsForm": true,
+        "checked": {
+          "accent": "blue",
+          "page_theme": "ocean",
+          "search_engine": "duckduckgo"
+        },
+        "bg": "rgb(6, 43, 61)",
+        "accentColor": "#3b82f6",
+        "probes": {
+          "accent-violet": {
+            "x": 151,
+            "y": 158
+          },
+          "accent-blue": {
+            "x": 247,
+            "y": 158
+          },
+          "accent-emerald": {
+            "x": 327,
+            "y": 158
+          },
+          "accent-amber": {
+            "x": 449,
+            "y": 158
+          },
+          "accent-rose": {
+            "x": 545,
+            "y": 158
+          },
+          "page_theme-aurora": {
+            "x": 151,
+            "y": 237
+          },
+          "page_theme-black": {
+            "x": 247,
+            "y": 237
+          },
+          "page_theme-ocean": {
+            "x": 340,
+            "y": 237
+          },
+          "page_theme-sunset": {
+            "x": 442,
+            "y": 237
+          },
+          "search_engine-google": {
+            "x": 151,
+            "y": 316
+          },
+          "search_engine-duckduckgo": {
+            "x": 249,
+            "y": 316
+          },
+          "search_engine-bing": {
+            "x": 384,
+            "y": 316
+          },
+          "save": {
+            "x": 201,
+            "y": 376
+          }
+        }
+      }
+    },
+    {
+      "name": "config.txt escrito con accent=blue/page_theme=ocean/search_engine=duckduckgo",
+      "ok": true,
+      "detail": {
+        "path": "/tmp/opencode/s2-home/s2a-dhc3ax60/data/JupiterRust/config.txt",
+        "accent": "blue",
+        "page_theme": "ocean",
+        "search_engine": "duckduckgo"
+      }
+    },
+    {
+      "name": "tras guardar: página jupiter://newtab con DOM y buscador visibles",
+      "ok": true,
+      "detail": {
+        "title": "Nueva pestaña — Jupiter",
+        "url": "jupiter://newtab",
+        "page": "newtab",
+        "accent": "blue",
+        "pageTheme": "ocean",
+        "searchEngine": "duckduckgo",
+        "searchBase": "https://duckduckgo.com/?q=",
+        "h1": "Nueva pestaña · Jupiter Servo",
+        "bodyText": "Nueva pestaña · Jupiter Servo Página interna jupiter://newtab servida por jupiter-core. Buscar Buscador: duckduckgo · Acento: blue · Tema: ocean Ctrl+L abre jupiter://settings · Ctrl+T nueva pestaña · Ctrl+W cerrar · Ctrl+Q salir",
+        "hasSearchInput": true,
+        "hasSettingsForm": false,
+        "checked": {},
+        "bg": "rgb(6, 43, 61)",
+        "accentColor": "#3b82f6",
+        "probes": {
+          "search-input": {
+            "x": 464,
+            "y": 144
+          },
+          "search-btn": {
+            "x": 790,
+            "y": 144
+          }
+        }
+      }
+    },
+    {
+      "name": "Ctrl+L en tab 2 navega a file:// fixture A",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "Ctrl+L en tab 3 navega a HTTP fixture B",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "3 pestañas vivas: settings(jupiter) + file:// + HTTP, activa file://",
+      "ok": true,
+      "detail": {
+        "state": {
+          "address_active": false,
+          "active_id": 2,
+          "tab_count": 3,
+          "tabs": [
+            {
+              "id": 1,
+              "index": 0,
+              "active": false,
+              "url": "jupiter://settings?accent=blue&page_theme=ocean&search_engine=duckduckgo",
+              "title": "Ajustes — Jupiter",
+              "load": "Complete",
+              "can_back": true,
+              "can_forward": false
+            },
+            {
+              "id": 2,
+              "index": 1,
+              "active": true,
+              "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2-page-a.html",
+              "title": "Página A · fixture S2",
+              "load": "Complete",
+              "can_back": true,
+              "can_forward": false
+            },
+            {
+              "id": 3,
+              "index": 2,
+              "active": false,
+              "url": "http://127.0.0.1:44687/s2-page-b.html",
+              "title": "Página B · fixture S2",
+              "load": "Complete",
+              "can_back": true,
+              "can_forward": false
+            }
+          ]
+        },
+        "urls": {
+          "1": "jupiter://settings?accent=blue&page_theme=ocean&search_engine=duckduckgo",
+          "2": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2-page-a.html",
+          "3": "http://127.0.0.1:44687/s2-page-b.html"
+        }
+      }
+    },
+    {
+      "name": "pestaña file:// activa muestra fixture A",
+      "ok": true,
+      "detail": {
+        "title": "Página A · fixture S2",
+        "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2-page-a.html",
+        "page": "fixture-a",
+        "accent": "",
+        "pageTheme": "",
+        "searchEngine": "",
+        "searchBase": "",
+        "h1": "Página A · fixture S2",
+        "bodyText": "Página A · fixture S2 Fixture local S2 (file://) para sesión y restauración.",
+        "hasSearchInput": false,
+        "hasSettingsForm": false,
+        "checked": {},
+        "bg": "rgba(0, 0, 0, 0)",
+        "accentColor": "",
+        "probes": {}
+      }
+    },
+    {
+      "name": "salida run1 con Ctrl+Q código 0",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "0 huérfanos tras run1",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "session.txt creado al salir",
+      "ok": true,
+      "detail": {
+        "path": "/tmp/opencode/s2-home/s2a-dhc3ax60/data/JupiterRust/session.txt"
+      }
+    },
+    {
+      "name": "session.txt guarda solo http(s)/file (2 pestañas, activa=0, sin jupiter:// ni data:)",
+      "ok": true,
+      "detail": {
+        "session_txt": "# Jupiter Rust - sesion\nactive=0\ntab=0\tfile:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2-page-a.html\ntab=0\thttp://127.0.0.1:44687/s2-page-b.html\n",
+        "tab_lines": [
+          "tab=0\tfile:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2-page-a.html",
+          "tab=0\thttp://127.0.0.1:44687/s2-page-b.html"
+        ]
+      }
+    },
+    {
+      "name": "run2 --restore-session anuncia 2 pestañas a restaurar",
+      "ok": true,
+      "detail": "S2_EVENT window_ready pid=75021 size=1024x768 tabs=2 multiprocess=false restore_session=true"
+    },
+    {
+      "name": "sesión restaurada: 2 pestañas file:// y HTTP, activa la 1 (file://)",
+      "ok": true,
+      "detail": {
+        "address_active": false,
+        "active_id": 1,
+        "tab_count": 2,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": true,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2-page-a.html",
+            "title": "Página A · fixture S2",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false
+          },
+          {
+            "id": 2,
+            "index": 1,
+            "active": false,
+            "url": "http://127.0.0.1:44687/s2-page-b.html",
+            "title": "Página B · fixture S2",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "pestaña restaurada activa renderiza fixture A",
+      "ok": true,
+      "detail": {
+        "title": "Página A · fixture S2",
+        "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2-page-a.html",
+        "page": "fixture-a",
+        "accent": "",
+        "pageTheme": "",
+        "searchEngine": "",
+        "searchBase": "",
+        "h1": "Página A · fixture S2",
+        "bodyText": "Página A · fixture S2 Fixture local S2 (file://) para sesión y restauración.",
+        "hasSearchInput": false,
+        "hasSettingsForm": false,
+        "checked": {},
+        "bg": "rgba(0, 0, 0, 0)",
+        "accentColor": "",
+        "probes": {}
+      }
+    },
+    {
+      "name": "persistencia tras reinicio: página jupiter://newtab con DOM y buscador visibles",
+      "ok": true,
+      "detail": {
+        "title": "Nueva pestaña — Jupiter",
+        "url": "jupiter://newtab",
+        "page": "newtab",
+        "accent": "blue",
+        "pageTheme": "ocean",
+        "searchEngine": "duckduckgo",
+        "searchBase": "https://duckduckgo.com/?q=",
+        "h1": "Nueva pestaña · Jupiter Servo",
+        "bodyText": "Nueva pestaña · Jupiter Servo Página interna jupiter://newtab servida por jupiter-core. Buscar Buscador: duckduckgo · Acento: blue · Tema: ocean Ctrl+L abre jupiter://settings · Ctrl+T nueva pestaña · Ctrl+W cerrar · Ctrl+Q salir",
+        "hasSearchInput": true,
+        "hasSettingsForm": false,
+        "checked": {},
+        "bg": "rgb(6, 43, 61)",
+        "accentColor": "#3b82f6",
+        "probes": {
+          "search-input": {
+            "x": 464,
+            "y": 144
+          },
+          "search-btn": {
+            "x": 790,
+            "y": 144
+          }
+        }
+      }
+    },
+    {
+      "name": "Ctrl+L en tab 3 (run2) navega a jupiter://settings",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "settings persistido run2: página jupiter://settings con formulario y valores blue/ocean/duckduckgo",
+      "ok": true,
+      "detail": {
+        "title": "Ajustes — Jupiter",
+        "url": "jupiter://settings",
+        "page": "settings",
+        "accent": "blue",
+        "pageTheme": "ocean",
+        "searchEngine": "duckduckgo",
+        "searchBase": "",
+        "h1": "Ajustes · Jupiter Servo",
+        "bodyText": "Ajustes · Jupiter Servo Página interna jupiter://settings. Los cambios se guardan en config.txt del directorio de datos y se aplican al recargar. Acento Violeta Azul Esmeralda Ámbar Rosa Fondo de páginas internas (page_theme) Aurora Negro Océano Atardecer Buscador (search_engine) Google DuckDuckGo Bing Guardar ajustes Configuración actual: acento blue, tema ocean, buscador duckduckgo.",
+        "hasSearchInput": false,
+        "hasSettingsForm": true,
+        "checked": {
+          "accent": "blue",
+          "page_theme": "ocean",
+          "search_engine": "duckduckgo"
+        },
+        "bg": "rgb(6, 43, 61)",
+        "accentColor": "#3b82f6",
+        "probes": {
+          "accent-violet": {
+            "x": 151,
+            "y": 158
+          },
+          "accent-blue": {
+            "x": 247,
+            "y": 158
+          },
+          "accent-emerald": {
+            "x": 327,
+            "y": 158
+          },
+          "accent-amber": {
+            "x": 449,
+            "y": 158
+          },
+          "accent-rose": {
+            "x": 545,
+            "y": 158
+          },
+          "page_theme-aurora": {
+            "x": 151,
+            "y": 237
+          },
+          "page_theme-black": {
+            "x": 247,
+            "y": 237
+          },
+          "page_theme-ocean": {
+            "x": 340,
+            "y": 237
+          },
+          "page_theme-sunset": {
+            "x": 442,
+            "y": 237
+          },
+          "search_engine-google": {
+            "x": 151,
+            "y": 316
+          },
+          "search_engine-duckduckgo": {
+            "x": 249,
+            "y": 316
+          },
+          "search_engine-bing": {
+            "x": 384,
+            "y": 316
+          },
+          "save": {
+            "x": 201,
+            "y": 376
+          }
+        }
+      }
+    },
+    {
+      "name": "salida run2 con Ctrl+Q código 0",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "0 huérfanos tras run2",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "logs sin S2_ERROR/S2_WARN/panics/crashes",
+      "ok": true,
+      "detail": {
+        "errors": [],
+        "panics": [],
+        "crashes": []
+      }
+    }
+  ],
+  "failed_checks": []
+}

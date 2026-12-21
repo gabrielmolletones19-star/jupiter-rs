@@ -1,0 +1,200 @@
+{
+  "scenario": "measure-newtab-mp",
+  "mode": "measure",
+  "display": ":97",
+  "multiprocess": true,
+  "url": "jupiter://newtab",
+  "ok": true,
+  "window_ready_seconds": 0.168,
+  "window_ready_line": "S2_EVENT window_ready pid=75615 size=1024x768 tabs=1 multiprocess=true restore_session=false",
+  "load_complete_seconds": 0.202,
+  "metrics": {
+    "generated_at": "2026-12-21T03:24:46.093287+00:00",
+    "root_pid": 75615,
+    "interval_seconds": 4.017,
+    "process_count": 2,
+    "thread_count": 54,
+    "pss_mib": 244.99,
+    "rss_mib": 304.69,
+    "private_mib": 215.18,
+    "shared_clean_mib": 89.5,
+    "shared_dirty_mib": 0.0,
+    "cpu_delta_ticks": 0,
+    "cpu_pct_one_core": 0.0,
+    "processes": [
+      {
+        "pid": 75615,
+        "ppid": 74898,
+        "comm": "servo-s2-shell",
+        "threads": 39,
+        "pss_mib": 196.35,
+        "rss_mib": 243.12,
+        "private_mib": 175.09,
+        "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --exit-after-seconds 12 --multiprocess"
+      },
+      {
+        "pid": 75658,
+        "ppid": 75615,
+        "comm": "servo-s2-shell",
+        "threads": 15,
+        "pss_mib": 48.65,
+        "rss_mib": 61.57,
+        "private_mib": 40.09,
+        "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --content-process /tmp/.tmpw4uN9u/socket"
+      }
+    ],
+    "json_file": "results/measure-newtab-mp.metrics.json"
+  },
+  "measure_seconds": 4.0,
+  "exit_code": 0,
+  "runs": [
+    {
+      "run": "measure",
+      "command": [
+        "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+        "--width",
+        "1024",
+        "--height",
+        "768",
+        "--exit-after-seconds",
+        "12",
+        "--multiprocess"
+      ],
+      "pid": 75615,
+      "log_file": "results/measure-newtab-mp.measure.log",
+      "title_count": 2,
+      "load_count": 2,
+      "url_count": 1,
+      "history_count": 1,
+      "eval_count": 1,
+      "state_count": 0,
+      "config_saved": [],
+      "jupiter_pages": [
+        "S2_EVENT jupiter_page route=newtab accent=violet page_theme=aurora search_engine=google"
+      ],
+      "session_saved": [
+        "S2_EVENT session_saved tabs=0 active=0 path=/tmp/opencode/s2-home/measure-newtab-mp-fpwusx_e/data/JupiterRust/session.txt reason=exit"
+      ],
+      "session_restore": [],
+      "session_missing": [],
+      "config_loaded": [
+        "S2_EVENT config_loaded path=/tmp/opencode/s2-home/measure-newtab-mp-fpwusx_e/data/JupiterRust/config.txt data_dir=/tmp/opencode/s2-home/measure-newtab-mp-fpwusx_e/data/JupiterRust accent=violet page_theme=aurora search_engine=google"
+      ],
+      "errors": [],
+      "panics": [],
+      "crashes": []
+    }
+  ],
+  "probes": [
+    {
+      "label": "measure_newtab",
+      "kind": "snapshot",
+      "value": {
+        "title": "Nueva pestaña — Jupiter",
+        "url": "jupiter://newtab",
+        "page": "newtab",
+        "accent": "violet",
+        "pageTheme": "aurora",
+        "searchEngine": "google",
+        "searchBase": "https://www.google.com/search?q=",
+        "h1": "Nueva pestaña · Jupiter Servo",
+        "bodyText": "Nueva pestaña · Jupiter Servo Página interna jupiter://newtab servida por jupiter-core. Buscar Buscador: google · Acento: violet · Tema: aurora Ctrl+L abre jupiter://settings · Ctrl+T nueva pestaña · Ctrl+W cerrar · Ctrl+Q salir",
+        "hasSearchInput": true,
+        "hasSettingsForm": false,
+        "checked": {},
+        "bg": "rgb(26, 22, 53)",
+        "accentColor": "#8b5cf6",
+        "probes": {
+          "search-input": {
+            "x": 464,
+            "y": 144
+          },
+          "search-btn": {
+            "x": 790,
+            "y": 144
+          }
+        }
+      }
+    }
+  ],
+  "xdotool_calls": 2,
+  "xdotool_sample": [
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "orphans": [],
+  "tempdir_removed": true,
+  "checks": [
+    {
+      "name": "1 pestaña jupiter://newtab cargada (DOM/buscador)",
+      "ok": true,
+      "detail": {
+        "title": "Nueva pestaña — Jupiter",
+        "url": "jupiter://newtab",
+        "page": "newtab",
+        "accent": "violet",
+        "pageTheme": "aurora",
+        "searchEngine": "google",
+        "searchBase": "https://www.google.com/search?q=",
+        "h1": "Nueva pestaña · Jupiter Servo",
+        "bodyText": "Nueva pestaña · Jupiter Servo Página interna jupiter://newtab servida por jupiter-core. Buscar Buscador: google · Acento: violet · Tema: aurora Ctrl+L abre jupiter://settings · Ctrl+T nueva pestaña · Ctrl+W cerrar · Ctrl+Q salir",
+        "hasSearchInput": true,
+        "hasSettingsForm": false,
+        "checked": {},
+        "bg": "rgb(26, 22, 53)",
+        "accentColor": "#8b5cf6",
+        "probes": {
+          "search-input": {
+            "x": 464,
+            "y": 144
+          },
+          "search-btn": {
+            "x": 790,
+            "y": 144
+          }
+        }
+      }
+    },
+    {
+      "name": "salida natural con --exit-after-seconds código 0",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "logs sin S2_ERROR/S2_WARN/panics/crashes",
+      "ok": true,
+      "detail": {
+        "errors": [],
+        "panics": [],
+        "crashes": []
+      }
+    },
+    {
+      "name": "0 huérfanos",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "failed_checks": []
+}

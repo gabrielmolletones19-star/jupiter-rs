@@ -1,10 +1,11 @@
 # Laboratorio Servo (`experiments/servo-shell`)
 
 > Rama experimental, **no se mergea a `master`**. Plan general: [`docs/PLAN-RAMAS.md`](../../docs/PLAN-RAMAS.md).
-> Estado: **2026-12-20 — S0 y S1 completados con salvedades; build limpio validado y
-> `MOZJS_FROM_SOURCE=1` OK con clang-19**
-> (shell mínimo en [`s0/`](s0/REPORT.md) y navegación multitab en [`s1/`](s1/REPORT.md);
-> mediciones reales en Xvfb; sin integración con la UI de `master` todavía; build limpio y
+> Estado: **2026-12-20 — S0, S1 y S2a completados con salvedades; build limpio validado y
+> `MOZJS_FROM_SOURCE=1` OK con clang-19** (S2 sigue `[ ]`: falta S2b)
+> (shell mínimo en [`s0/`](s0/REPORT.md), navegación multitab en [`s1/`](s1/REPORT.md) y
+> primer slice del núcleo compartido `jupiter-core` en [`s2/`](s2/REPORT.md); mediciones
+> reales en Xvfb; sin integración con la UI de `master` todavía; build limpio y
 > SpiderMonkey desde fuente en [`clean-build/REPORT.md`](clean-build/REPORT.md)).
 
 ## Objetivo
@@ -135,6 +136,76 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
 - Detalle completo, comandos y salidas reales: [`s1/REPORT.md`](s1/REPORT.md); resumen
   numérico en [`docs/BENCHMARK.md`](../../docs/BENCHMARK.md#servo-090-embebido--s1-navegación-linuxxvfb-2026-12-1920-experimental).
 
+## Hallazgos S2a (2026-12-20)
+
+- **Crate `s2/` (`servo-s2-shell`) y `jupiter-core`:** parte de S1 con `Cargo.lock` de S1
+  actualizado mínimamente y añade `jupiter-core = { path = "../../../crates/jupiter-core" }`
+  + `http = "1.6.0"`. `config::load()` al arrancar (respeta `XDG_DATA_HOME`/`HOME`),
+  `config::save()` desde settings, `normalize_accent`/`normalize_page_theme` y
+  `normalize_search_engine` (helper público nuevo en `crates/jupiter-core/src/config.rs`,
+  reutilizado por `parse_config`), `Config::search_url()`, y
+  `Session`/`read_session`/`write_session` de `jupiter_core::config`; sin lógica de config
+  copiada. `page_state` queda pendiente para S2b.
+- **API de protocolo propia en Servo 0.9.0 (registro Cargo):** `servo::protocol_handler`
+  reexporta `ProtocolHandler`/`ProtocolRegistry`/`Request`/`Response`/`ResponseBody`/
+  `DoneChannel`/`FetchContext`/`HttpStatus`/`NetworkError`/`ResourceFetchTiming`.
+  `ProtocolRegistry::with_internal_protocols()` trae `data`/`blob`/`file`;
+  `register(scheme, handler)` permite esquemas no reservados (`http`, `https`, `chrome`,
+  `about` prohibidos) y `ServoBuilder::protocol_registry(registry)` lo fusiona en
+  `Servo::new`. `ProtocolHandler::load` devuelve
+  `Pin<Box<dyn Future<Output = Response> + Send + 'a>>` (basta
+  `Box::pin(std::future::ready(response))`); la respuesta se construye con
+  `Response::new(request.current_url(), ResourceFetchTiming::new(request.timing_type()))`,
+  `status` (`HttpStatus::default()` = 200; `HttpStatus::new_raw(404, ...)`),
+  `headers.insert(CONTENT_TYPE, HeaderValue::from_static("text/html; charset=utf-8"))` y
+  `*response.body.lock() = ResponseBody::Done(bytes)`; `request.current_url()` da un
+  `ServoUrl` (`as_str()`) que se parsea con `url::Url` para host/ruta/`query_pairs()`.
+- **`jupiter://newtab` y `jupiter://settings`:** `newtab` sirve HTML/CSS/JS propio con
+  buscador cuyo `action` y envío usan `search_url()` y tema/acento derivados de
+  `Config`; `settings` sirve formulario GET con radios de `accent`, `page_theme` y
+  `search_engine`, actualiza con las funciones de `jupiter-core`, guarda con
+  `config::save()` y recarga. Sin URL posicional arranca en `jupiter://newtab`; Ctrl+T
+  también, y Ctrl+L acepta `jupiter://...`. **Hallazgo real:** el envío GET nativo de
+  `<form action="jupiter://settings">` no llegó a disparar el `ProtocolHandler` en Servo
+  0.9.0 (el clic en Guardar sí se recibía); el formulario mantiene action/method GET y un
+  listener `submit` navega con `location.href` a la misma URL
+  `jupiter://settings?accent=...&page_theme=...&search_engine=...`, que sí persiste y
+  recarga.
+- **Sesión (`session.txt`) con `--restore-session`:** al salir (`exiting`: Ctrl+Q, Ctrl+W
+  última pestaña, cierre de ventana o `--exit-after-seconds`) se guardan solo URLs
+  `http://`/`https://`/`file://` (se excluyen `jupiter://` y `data:`) con
+  `active=N` y `tab=0\tURL` por pestaña; el índice activo se remapea a la lista filtrada
+  (si la activa era interna, última incluida anterior o 0). `--restore-session` reabre las
+  pestañas y su activa; si no hay sesión cae a la URL posicional o a `jupiter://newtab`.
+  `<url>` posicional sigue funcionando como en S1.
+- **Smoke real en Xvfb aislado con `xdotool`** (`s2/scripts/smoke.py --scenario all`, HOME/
+  XDG temporales bajo `/tmp/opencode/s2-home`, marcador `JUPITER_S2_TEST=1`, display libre
+  desde `:87`, limpieza solo por grupo propio): `s2a` y `s2a-mp` **27/27 checks OK** cada
+  uno, 43 llamadas `xdotool`, salida 0 y 0 huérfanos; `measure-newtab` y
+  `measure-newtab-mp` OK. Verifica `jupiter://newtab` por defecto (título/DOM/buscador),
+  Ctrl+L a `jupiter://settings`, cambio de acento/fondo/buscador con clics reales en
+  radios + Guardar, `config.txt` en el data dir temporal
+  (`accent=blue`, `page_theme=ocean`, `search_engine=duckduckgo`), persistencia tras
+  reinicio (newtab y formulario), 3 pestañas vivas (interna + file:// + HTTP), Ctrl+Q con
+  `session.txt` (2 pestañas file/http sin internas) y `--restore-session` reabriendo ambas
+  con su activa; también con `--multiprocess`.
+- **Build limpio normal S2a (target propio):** clang 18, `env -i`, `CC=clang`,
+  `CXX=clang++`, `LIBCLANG_PATH=/usr/lib/llvm-18/lib`, `PKG_CONFIG=/usr/bin/pkg-config`,
+  `CARGO_BUILD_JOBS=2`, `cargo build --release --locked`, sin shims: **24:39,32** de pared
+  (RSS máx 3 915 136 kB), `target/` 3151,5 MiB (3,08 GiB), binario
+  `servo-s2-shell` **159 918 920 bytes (152,51 MiB)**, sha256 `6d21157e…c1d8c613`,
+  0 warnings (primera compilación OK; tras añadir el listener JS de settings se recompiló
+  solo la raíz en 12,17 s).
+- **Medición 1 pestaña `jupiter://newtab` (mismo protocolo S0/S1):** 1 proceso / 47
+  hilos / **241,02 MiB PSS** / 227,59 privada / 53,03 compartida / **0,0 % CPU** / arranque
+  0,165 s `window_ready` y 0,171 s `load Complete` (repetición: 239,27 PSS / 225,79
+  privada); `--multiprocess`: 2 procesos / 54 hilos / **244,99 MiB PSS** / 215,18 privada
+  / 0,0 % CPU / 0,168 y 0,202 s. Frente a S1 (+~2–4 MiB PSS), sin cambios de fondo en
+  medios/GPU llvmpipe; no comparable 1:1 con CEF.
+- Detalle, comandos y salidas reales: [`s2/REPORT.md`](s2/REPORT.md),
+  `s2/results/*.json`; resumen numérico en
+  [`docs/BENCHMARK.md`](../../docs/BENCHMARK.md#servo-090-embebido--s2a-núcleo-compartido-jupiter-core-linuxxvfb-2026-12-20-experimental).
+
 ## Hallazgos build limpio (2026-12-20)
 
 - **Build limpio normal de S0: viable y medido desde `target/` vacío** con el toolchain C++
@@ -207,10 +278,18 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
     151,41 MiB) y pasó smoke local/http/self-test (3/3 OK, 0 huérfanos).
   - Salida: `clean-build/scripts/{build-clean.sh,smoke.py}`, `clean-build/results/*.json`,
     `clean-build/results/mozjs-src/*.json` y `clean-build/REPORT.md`.
-- [ ] **S2 — Núcleo Rust compartido**
-  - Interfaz de motor (`EngineBackend`) fuera de CEF y backend Servo.
-  - Reutilizar `config`, `session`, `history`, `bookmarks`, `shields` (`adblock-rust`),
-    `page_state`, `page_theme`, paleta y juegos.
+- [ ] **S2 — Núcleo Rust compartido** — *S2a hecho (2026-12-20); falta S2b:
+      `page_theme`/`history`/`bookmarks`/`shields`/paleta/juegos/restaurar `page_state`/chrome*
+  - [x] **S2a — Primer slice real (`s2/`, `servo-s2-shell`)**: dependencia path
+    `jupiter-core`; `config::load/save`, `Session`/`read_session`/`write_session` y
+    validación reutilizados; esquema `jupiter://` con `ProtocolRegistry`/`ProtocolHandler`
+    (`newtab` + `settings` GET por formulario que guarda y recarga); sesión `session.txt`
+    con `--restore-session`; smoke Xvfb aislado 27/27 checks en mono y `--multiprocess`;
+    build limpio 24:39,32 y medición 1 pestaña newtab. Detalle en [`s2/REPORT.md`](s2/REPORT.md).
+  - [ ] **S2b — Resto del núcleo**: extraer `page_theme` a `jupiter-core`, `history`,
+    `bookmarks`, `shields` (`adblock-rust`), paleta, juegos, `page_state`/Memory Saver,
+    chrome mínimo persistente, popups/cierre y animación/timers.
+  - [ ] Interfaz de motor (`EngineBackend`) fuera de CEF y backend Servo.
 - [ ] **S3 — Matriz de compatibilidad**
   - Local, Wikipedia, GitHub, Hacker News, Google Docs, YouTube 1080p, formularios/login.
   - Registrar fallos y causa (CSS/JS/red/medios); sin esta matriz no hay promoción.
@@ -303,3 +382,24 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
   Detalle en [`clean-build/REPORT.md`](clean-build/REPORT.md) y
   [`clean-build/results/build-mozjs-src-clang19.json`](clean-build/results/build-mozjs-src-clang19.json).
   Siguiente hito: **S2 — Núcleo Rust compartido**.
+- **2026-12-20 — S2a ejecutado:** nuevo `s2/` (`servo-s2-shell`) con dependencia path
+  `crates/jupiter-core`; `config::load()` al arrancar, `config::save()` desde el formulario
+  GET de `jupiter://settings`, `normalize_*`/`search_url` y sesión
+  `Session`/`read_session`/`write_session` reutilizados sin copiar lógica (helper
+  `normalize_search_engine` añadido a `jupiter-core` con test). Esquema `jupiter://`
+  registrado con `ProtocolRegistry`/`ProtocolHandler` (`ProtocolHandler::load` +
+  `Response`/`ResponseBody::Done`): `jupiter://newtab` (buscador con `search_url()`,
+  acento/tema del config) y `jupiter://settings` (radios + Guardar, GET con listener JS
+  porque el submit nativo a esquema propio no disparó el handler en Servo 0.9.0). Sesión
+  `session.txt` solo con http(s)/file (excluye `jupiter://`/`data:`) y `--restore-session`
+  con remapeo de activa; `<url>` posicional se mantiene. Build limpio normal con target
+  propio (clang 18, `env -i`, `PKG_CONFIG=/usr/bin/pkg-config`, jobs=2): **24:39,32**,
+  target 3151,5 MiB, binario **152,51 MiB** sha256 `6d21157e…c1d8c613`, 0 warnings.
+  Smoke Xvfb aislado con `xdotool` (HOME/XDG bajo `/tmp/opencode/s2-home`, marcador
+  `JUPITER_S2_TEST=1`): `s2a` y `s2a-mp` **27/27 checks** cada uno, config/settings/
+  persistencia/3 pestañas/`session.txt`/`--restore-session` OK, salida 0 y 0 huérfanos;
+  medición 1 pestaña newtab 1 proc/47 hilos/241,02 MiB PSS/227,59 privada/0,0 % CPU/
+  0,165–0,171 s (mp 2 procs/54 hilos/244,99 MiB PSS). S2 sigue `[ ]`: **S2a hecho; falta
+  S2b** (`page_theme` compartido, history/bookmarks/shields/palette/juegos,
+  `page_state`/Memory Saver, chrome, popups/cierre, animación). Detalle en
+  [`s2/REPORT.md`](s2/REPORT.md), `s2/results/*.json` y `docs/BENCHMARK.md`.
