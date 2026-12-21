@@ -15,6 +15,8 @@
 //!   accent=violet         acento de la interfaz: violet | blue | emerald | amber | rose
 //!   page_theme=aurora     fondo de páginas internas: aurora | black | ocean | sunset
 //!   mica=0                fondo Mica de Windows 11 (experimental; 0/1, solo Windows)
+//!   weather_enabled=0     widget de clima en el inicio (opt-in; consulta Open-Meteo)
+//!   weather_place=        ciudad del widget de clima (p. ej. Madrid; máx. 64 caracteres)
 //!
 //! Sesión entre arranques: `%LOCALAPPDATA%\JupiterRust\session.txt`
 //! (índice activo + URLs de las pestañas y si estaban fijadas).
@@ -53,6 +55,8 @@ pub struct Config {
     pub accent: String,
     pub page_theme: String,
     pub mica: bool,
+    pub weather_enabled: bool,
+    pub weather_place: String,
 }
 
 impl Default for Config {
@@ -72,6 +76,8 @@ impl Default for Config {
             accent: "violet".to_string(),
             page_theme: "aurora".to_string(),
             mica: false,
+            weather_enabled: false,
+            weather_place: String::new(),
         }
     }
 }
@@ -92,6 +98,25 @@ fn parse_bool(v: &str) -> bool {
         v.trim().to_ascii_lowercase().as_str(),
         "1" | "true" | "on" | "si" | "sí" | "yes"
     )
+}
+
+/// Normaliza la ciudad del clima: quita caracteres de control, colapsa espacios y limita a 64.
+pub fn clean_place(input: &str) -> String {
+    let mut out = String::with_capacity(input.len());
+    let mut pending_space = false;
+    for ch in input.chars() {
+        if ch.is_control() || ch.is_whitespace() {
+            pending_space = true;
+            continue;
+        }
+        if pending_space && !out.is_empty() {
+            out.push(' ');
+        }
+        pending_space = false;
+        out.push(ch);
+    }
+    let limited: String = out.chars().take(64).collect();
+    limited.trim().to_string()
 }
 
 /// Normaliza el identificador del buscador (`google`, `duckduckgo`/`ddg`, `bing`).
@@ -231,6 +256,8 @@ pub fn parse_config(text: &str) -> Config {
                 }
             }
             "mica" => cfg.mica = parse_bool(v),
+            "weather_enabled" => cfg.weather_enabled = parse_bool(v),
+            "weather_place" => cfg.weather_place = clean_place(v),
             _ => {}
         }
     }
@@ -255,6 +282,8 @@ pub fn format_config(cfg: &Config) -> String {
          # accent=violet|blue|emerald|amber|rose acento de la interfaz\n\
          # page_theme=aurora|black|ocean|sunset fondo de las paginas internas\n\
          # mica=0 fondo Mica de Windows 11 (experimental, solo Windows)\n\
+         # weather_enabled=0/1 widget de clima en el inicio (opt-in, consulta Open-Meteo)\n\
+         # weather_place=ciudad del clima (p. ej. Madrid; max. 64 caracteres)\n\
          memory_saver={}\n\
          sleep_after_secs={}\n\
          min_free_mb={}\n\
@@ -268,7 +297,9 @@ pub fn format_config(cfg: &Config) -> String {
          cookie_notices={}\n\
          accent={}\n\
          page_theme={}\n\
-         mica={}\n",
+         mica={}\n\
+         weather_enabled={}\n\
+         weather_place={}\n",
         cfg.memory_saver as u8,
         cfg.sleep_after_secs,
         cfg.min_free_mb,
@@ -282,7 +313,9 @@ pub fn format_config(cfg: &Config) -> String {
         cfg.cookie_notices as u8,
         cfg.accent,
         cfg.page_theme,
-        cfg.mica as u8
+        cfg.mica as u8,
+        cfg.weather_enabled as u8,
+        cfg.weather_place
     )
 }
 
@@ -743,6 +776,18 @@ mod tests {
     }
 
     #[test]
+    fn clean_place_trims_controls_and_limits_length() {
+        assert_eq!(clean_place("  Madrid \n"), "Madrid");
+        assert_eq!(clean_place("Santiago\tde   Chile"), "Santiago de Chile");
+        assert_eq!(clean_place("Caracas\r\nVenezuela"), "Caracas Venezuela");
+        let long = "a".repeat(80);
+        assert_eq!(clean_place(&long).chars().count(), 64);
+        let parsed = parse_config("weather_enabled=1\nweather_place=  Buenos   Aires \n");
+        assert!(parsed.weather_enabled);
+        assert_eq!(parsed.weather_place, "Buenos Aires");
+    }
+
+    #[test]
     fn newline_in_url_cannot_break_format() {
         let session = Session {
             active: 0,
@@ -772,6 +817,8 @@ mod tests {
         cfg.accent = "rose".to_string();
         cfg.page_theme = "sunset".to_string();
         cfg.mica = true;
+        cfg.weather_enabled = true;
+        cfg.weather_place = "Santiago de Chile".to_string();
         let parsed = parse_config(&format_config(&cfg));
         assert!(!parsed.memory_saver);
         assert_eq!(parsed.sleep_after_secs, 120);
@@ -787,6 +834,8 @@ mod tests {
         assert_eq!(parsed.accent, "rose");
         assert_eq!(parsed.page_theme, "sunset");
         assert!(parsed.mica);
+        assert!(parsed.weather_enabled);
+        assert_eq!(parsed.weather_place, "Santiago de Chile");
         assert_eq!(parsed.search_url(), SEARCH_DUCKDUCKGO);
 
         let bad = parse_config("search_engine=yahoo\npage_theme=neon\naccent=neon\nmin_free_mb=x\n");

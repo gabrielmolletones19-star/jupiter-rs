@@ -61,7 +61,8 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   `sleep_never` con chips/formulario), buscador, barra de marcadores,
   **Apariencia** (acento de la interfaz entre violeta, azul, esmeralda, ámbar y rosa; fondo de
   páginas internas aurora, negro OLED, océano o atardecer; y Mica experimental en Windows 11),
-  Escudos y restablecer valores. Los enlaces internos (`https://jupiter.invalid/set?...`) se
+  Escudos, **Clima opcional** (activar el widget del inicio y guardar la ciudad; usa
+  Open-Meteo solo si está activado) y restablecer valores. Los enlaces internos (`https://jupiter.invalid/set?...`) se
   interceptan en Rust, guardan `config.txt` y recargan la página al instante. El render es puro
   en el núcleo (`render_page(&Config, brand_tag)`/`page_url(&Config, brand_tag)`); la fachada CEF
   inyecta la configuración activa y la marca `Rust · CEF`, y `handle_action` aplica `apply_query_to`
@@ -73,8 +74,11 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   pausar, reiniciar, barra de progreso y aviso al terminar), **sonidos ambientales locales**
   (lluvia, ruido marrón, oleaje y viento sintetizados con Web Audio, sin archivos ni descargas;
   volumen y detener, se paran al ocultar la pestaña) y **selector de fondo** (aurora, negro OLED,
-  océano, atardecer) que guarda `page_theme` en `config.txt`. Todo en un solo renderer bajo
-  demanda; sin procesos extra permanentes ni peticiones de red. El render es puro en el núcleo
+  océano, atardecer) que guarda `page_theme` en `config.txt`; y **clima opcional** (opt-in en
+  Ajustes con ciudad: `weather_enabled`/`weather_place`; solo si está activado se incluye el
+  widget y hace `fetch` a Open-Meteo geocoding/forecast; desactivado no añade HTML ni red).
+  Todo en un solo renderer bajo
+  demanda; sin procesos extra permanentes ni peticiones de red salvo el clima opt-in. El render es puro en el núcleo
   (`render_page(&Config, brand_tag)`/`page_url(&Config, brand_tag)`); la fachada CEF inyecta la
   configuración activa y la marca `RUST · CEF VIEWS`, y `handle_action` conserva la acción de
   fondo sobre `state::STATE`/`config::save`. La URL `data:` de inicio se cachea en
@@ -552,17 +556,17 @@ jupiter-rs/
   extraídos en `jupiter-core` —PR #22/#24/#26/#28, #32, #34, #36, #38, #40, #42, #44 y #50—, pendientes
   de reutilizar en Servo; faltan además chrome persistente/popups y animación/timers); hitos
   S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
-- **Completar funciones de usuario**: clima opcional con permiso en el inicio, perfil persistente,
-  actualizador e instaladores y Doom offline. Ya integrados: inicio con widgets (reloj, Pomodoro,
-  sonidos, accesos, fondos), acentos/fondos/Mica, DevTools/inspección, juegos offline
+- **Completar funciones de usuario**: perfil persistente, actualizador e instaladores y Doom
+  offline. Ya integrados: inicio con widgets (reloj, Pomodoro, sonidos, accesos, fondos, clima
+  opcional con Open-Meteo), acentos/fondos/Mica, DevTools/inspección, juegos offline
   2048/Serpiente, descargas nativas y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **91 tests de `master`** (11 bin + 80 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  **94 tests de `master`** (11 bin + 83 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
-  vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend` y PR #56 caché de
-  nueva pestaña mergeadas) y quedó validado en vivo el carril 0
+  vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend`, PR #56 caché de
+  nueva pestaña y PR #57 clima opcional mergeadas) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -648,6 +652,15 @@ jupiter-rs/
   3× (microbench: `0,907 ms` → `0,061 ms` por HTML de inicio de 30 348 B; render 0,013 ms);
   `client.rs` también usa `new_tab_url()` al cerrar acciones de inicio; **91 tests**
   (11 bin + 80 core; +1 test puro de clave), release sin warnings.
+  PR #57 (rama `feat/clima-opcional-inicio-gabriel-windows`, código `dd3731f`, 2026-12-21):
+  `Config` suma `weather_enabled` (false por defecto) y `weather_place` (`clean_place` puro:
+  sin controles, espacios colapsados, máx. 64); Ajustes añade tarjeta **Clima** (toggle y
+  formulario de ciudad); el inicio añade widget `Clima` con Open-Meteo (geocoding + forecast)
+  solo si está activado, con estilos, estados de carga/error y escapado de la ciudad; la clave
+  de caché de `new_tab_url` incluye ambos campos; tests nuevos de config/settings/newtab/clave;
+  **94 tests** (11 bin + 83 core; +3), release sin warnings; captura
+  `docs/capturas/despues-clima-inicio-windows.png` y smoke real en Windows/Victus (Madrid 7°,
+  parcialmente nublado, máx 8°/mín 5°).
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

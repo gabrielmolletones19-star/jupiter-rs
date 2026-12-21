@@ -57,6 +57,7 @@ h1{margin:18px 0 0;font-size:44px;line-height:1;letter-spacing:-.03em;font-weigh
 .name strong{font-size:12.5px;font-weight:650;color:var(--text-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .name span{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .widgets{display:grid;grid-template-columns:1.05fr 1fr 1.15fr;gap:14px;width:100%;align-items:stretch}
+@media(min-width:921px){.widgets.with-weather{grid-template-columns:1.05fr 1fr 1.15fr 1fr}}
 .widget{display:flex;flex-direction:column;gap:10px;padding:16px 16px 15px;border-radius:18px;border:1px solid var(--border);background:linear-gradient(180deg,rgba(25,29,40,.86),rgba(15,17,24,.88));box-shadow:0 16px 40px rgba(0,0,0,.22);min-width:0}
 .widget-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .widget-title{font-size:10.5px;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-text)}
@@ -64,6 +65,9 @@ h1{margin:18px 0 0;font-size:44px;line-height:1;letter-spacing:-.03em;font-weigh
 .clock-time{appearance:none;background:none;border:0;padding:0;text-align:left;font-family:inherit;cursor:pointer;font-size:38px;line-height:1;font-weight:800;letter-spacing:-.03em;color:var(--text-strong);font-variant-numeric:tabular-nums}
 .clock-time:hover{color:var(--accent-text)}
 .clock-date{font-size:12.5px;color:var(--muted)}
+.weather-temp{font-size:34px;line-height:1;font-weight:800;letter-spacing:-.02em;color:var(--text-strong);font-variant-numeric:tabular-nums}
+.weather-desc{font-size:12.5px;color:var(--muted)}
+.weather-meta{font-size:11.5px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;min-height:16px}
 .pomo-display{font-size:34px;line-height:1;font-weight:800;letter-spacing:-.02em;color:var(--text-strong);font-variant-numeric:tabular-nums}
 .pomo-progress{height:7px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
 .pomo-progress span{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .2s linear}
@@ -414,6 +418,77 @@ const SCRIPT: &str = r#"
 })();
 "#;
 
+/// Script del widget de clima (opt-in): solo se incluye en el HTML si `weather_enabled`.
+const WEATHER_SCRIPT: &str = r#"
+(function () {
+  'use strict';
+  var box = document.getElementById('weather-temp');
+  if (!box) return;
+  var placeEl = document.getElementById('weather-place');
+  var descEl = document.getElementById('weather-desc');
+  var metaEl = document.getElementById('weather-meta');
+  var place = placeEl ? (placeEl.getAttribute('data-place') || '').trim() : '';
+  function codeText(code) {
+    if (code === 0) return 'Despejado';
+    if (code === 1) return 'Mayormente despejado';
+    if (code === 2) return 'Parcialmente nublado';
+    if (code === 3) return 'Nublado';
+    if (code === 45 || code === 48) return 'Niebla';
+    if (code >= 51 && code <= 57) return 'Llovizna';
+    if (code >= 61 && code <= 67) return 'Lluvia';
+    if (code >= 71 && code <= 77) return 'Nieve';
+    if (code >= 80 && code <= 82) return 'Chubascos';
+    if (code >= 85 && code <= 86) return 'Chubascos de nieve';
+    if (code >= 95) return 'Tormenta';
+    return 'Tiempo actual';
+  }
+  function fail(msg) {
+    if (descEl) descEl.textContent = msg;
+    if (metaEl) metaEl.textContent = '';
+  }
+  if (!place) {
+    if (placeEl) placeEl.textContent = 'Sin ciudad';
+    fail('Configura tu ciudad en Ajustes');
+    return;
+  }
+  if (navigator.onLine === false) {
+    fail('Sin conexión');
+    return;
+  }
+  var geo = 'https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(place) + '&count=1&language=es&format=json';
+  fetch(geo).then(function (r) {
+    if (!r.ok) throw new Error('geo');
+    return r.json();
+  }).then(function (g) {
+    var hit = g && g.results && g.results[0];
+    if (!hit) throw new Error('place');
+    var name = hit.name + (hit.country ? ' · ' + hit.country : '');
+    if (placeEl) placeEl.textContent = name;
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(hit.latitude) +
+      '&longitude=' + encodeURIComponent(hit.longitude) +
+      '&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1';
+    return fetch(url);
+  }).then(function (r) {
+    if (!r.ok) throw new Error('forecast');
+    return r.json();
+  }).then(function (d) {
+    var cur = d && d.current;
+    if (!cur) throw new Error('data');
+    box.textContent = Math.round(cur.temperature_2m) + '°';
+    if (descEl) descEl.textContent = codeText(cur.weather_code);
+    var daily = d.daily || {};
+    var max = daily.temperature_2m_max && daily.temperature_2m_max[0];
+    var min = daily.temperature_2m_min && daily.temperature_2m_min[0];
+    if (metaEl && (max != null || min != null)) {
+      metaEl.textContent = (max != null ? 'máx ' + Math.round(max) + '°' : '') +
+        (min != null ? ' · mín ' + Math.round(min) + '°' : '');
+    }
+  }).catch(function () {
+    fail('No se pudo cargar el clima');
+  });
+})();
+"#;
+
 const IC_RAIN: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15.5a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.5 1.4A3.3 3.3 0 0 1 17.2 15.5H7z"/><path d="M8.5 18.5l-1 2M12 18.5l-1 2M15.5 18.5l-1 2"/></svg>"#;
 const IC_BROWN: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 8h9M7 12h13M5 16h8M15 8h4"/></svg>"#;
 const IC_OCEAN: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 3-2M3 14c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 3-2"/></svg>"#;
@@ -464,7 +539,11 @@ pub fn render_page(cfg: &Config, brand_tag: &str) -> String {
     }
     html.push_str("</section>");
 
-    html.push_str("<section class=\"widgets\">");
+    if cfg.weather_enabled {
+        html.push_str("<section class=\"widgets with-weather\">");
+    } else {
+        html.push_str("<section class=\"widgets\">");
+    }
     // Reloj
     html.push_str("<article class=\"widget clock-widget\" aria-label=\"Reloj\"><div class=\"widget-head\"><span class=\"widget-title\">Reloj</span><span class=\"widget-tag\">Hora local</span></div><button type=\"button\" class=\"clock-time\" id=\"clock-time\" title=\"Clic para mostrar segundos\">--:--</button><div class=\"clock-date\" id=\"clock-date\">Cargando fecha…</div></article>");
     // Pomodoro
@@ -482,6 +561,18 @@ pub fn render_page(cfg: &Config, brand_tag: &str) -> String {
         ));
     }
     html.push_str("</div><label class=\"volume\"><span>Volumen</span><input id=\"sound-volume\" type=\"range\" min=\"0\" max=\"100\" value=\"55\" aria-label=\"Volumen de sonidos\"><span id=\"sound-volume-label\">55 %</span></label><button type=\"button\" class=\"w-btn\" id=\"sound-stop\">Detener</button></article>");
+    if cfg.weather_enabled {
+        let place = if cfg.weather_place.is_empty() {
+            "Sin ciudad".to_string()
+        } else {
+            escape_attr(&cfg.weather_place)
+        };
+        html.push_str(&format!(
+            "<article class=\"widget weather-widget\" aria-label=\"Clima\"><div class=\"widget-head\"><span class=\"widget-title\">Clima</span><span class=\"widget-tag\">Open-Meteo</span></div><div class=\"weather-temp\" id=\"weather-temp\">--°</div><div class=\"weather-desc\" id=\"weather-desc\">Cargando clima…</div><div class=\"weather-meta\" id=\"weather-meta\"></div><div class=\"widget-tag\" id=\"weather-place\" data-place=\"{}\">{}</div></article>",
+            escape_attr(&cfg.weather_place),
+            place
+        ));
+    }
     html.push_str("</section>");
 
     html.push_str("<footer class=\"start-foot\"><div class=\"bg-picker\" aria-label=\"Fondo de páginas internas\"><span class=\"bg-title\">Fondo</span>");
@@ -497,6 +588,9 @@ pub fn render_page(cfg: &Config, brand_tag: &str) -> String {
 
     html.push_str("</main><script>");
     html.push_str(SCRIPT);
+    if cfg.weather_enabled {
+        html.push_str(WEATHER_SCRIPT);
+    }
     html.push_str("</script></body></html>");
     html
 }
@@ -556,6 +650,29 @@ mod tests {
         assert!(html.contains("jupiter.invalid/palette?action=settings"));
         assert!(html.contains("AudioContext") || html.contains("webkitAudioContext"));
         assert!(html.contains("__jupiterWidgets"));
+        // Clima opt-in: desactivado por defecto no añade widget ni URLs de red.
+        assert!(!html.contains("id=\"weather-temp\""));
+        assert!(!html.contains("open-meteo.com"));
+    }
+
+    #[test]
+    fn weather_widget_is_opt_in_and_escapes_place() {
+        let mut cfg = Config::default();
+        cfg.weather_enabled = true;
+        cfg.weather_place = "San < José & \"Co\"".to_string();
+        let html = render_page(&cfg, CEF_BRAND_TAG);
+        assert!(html.contains("class=\"widgets with-weather\""));
+        assert!(html.contains("id=\"weather-temp\""));
+        assert!(html.contains("id=\"weather-place\""));
+        assert!(html.contains("open-meteo.com"));
+        assert!(html.contains("data-place=\"San &lt; José &amp; &quot;Co&quot;\""));
+        assert!(html.contains(">San &lt; José &amp; &quot;Co&quot;</div>"));
+        assert!(!html.contains("San < José"));
+
+        cfg.weather_place = String::new();
+        let empty = render_page(&cfg, CEF_BRAND_TAG);
+        assert!(empty.contains("Sin ciudad"));
+        assert!(empty.contains("Configura tu ciudad en Ajustes"));
     }
 
     #[test]

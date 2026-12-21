@@ -14,7 +14,10 @@ pub const SEARCH_URL: &str = "https://www.google.com/search?q=";
 
 /// Clave de caché de la URL de nueva pestaña: solo depende de lo que pinta el HTML.
 fn newtab_cache_key(cfg: &Config) -> String {
-    format!("{}|{}|{}", cfg.search_engine, cfg.page_theme, cfg.accent)
+    format!(
+        "{}|{}|{}|{}|{}",
+        cfg.search_engine, cfg.page_theme, cfg.accent, cfg.weather_enabled as u8, cfg.weather_place
+    )
 }
 
 /// URL data: de la página de nueva pestaña / inicio (widgets y buscador configurado).
@@ -323,6 +326,12 @@ mod tests {
         let accent = newtab_cache_key(&cfg);
         cfg.search_engine = "bing".to_string();
         assert_ne!(newtab_cache_key(&cfg), accent);
+        let engine = newtab_cache_key(&cfg);
+        cfg.weather_enabled = true;
+        assert_ne!(newtab_cache_key(&cfg), engine);
+        let weather = newtab_cache_key(&cfg);
+        cfg.weather_place = "Madrid".to_string();
+        assert_ne!(newtab_cache_key(&cfg), weather);
     }
 
     #[test]
