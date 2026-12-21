@@ -1091,3 +1091,36 @@ Madrid · España** (API real: 6,8 °C, código WMO 2); captura
 no hay widget, script de clima ni peticiones; solo hace red cuando el usuario lo activa y abre
 el inicio. No se midió RAM/CPU adicional con el clima activado (dos `fetch` puntuales a
 Open-Meteo al cargar la página).
+
+## Icono, manifest `SegmentHeap` y modo GUI (Windows/Victus, 2026-12-21)
+
+PR #58 (`feat/build-windows-icono-segmentheap-gabriel-windows`, commit de código `3776a31`),
+inspirado en cómo empaqueta ytm-rs (Aeri) su binario Windows (ver `docs/REFERENCIA-YTM-RS.md`):
+
+- `build.rs` con `winresource 0.1.34` (solo build-dependency Windows, MIT/Apache-2.0): incrusta
+  `assets/icon.ico` (16–256; planeta 3D con bandas y anillo diseñado en `assets/icon.sculta`
+  con Sculta y empaquetado con `scripts/make-icon.ps1`), `ProductName`/`FileDescription` =
+  `Jupiter Rust` (FileVersion 0.1.0) y un manifest con **`SegmentHeap`**, que aplica también a
+  los procesos hijo de CEF (mismo ejecutable).
+- `src/main.rs`: `windows_subsystem = "windows"` en release; verificado en la cabecera PE
+  **subsystem = 2 (GUI)** (sin consola; no hay `println!`/`eprintln!` en el código).
+- Verificado con `[System.Diagnostics.FileVersionInfo]` y `Icon::ExtractAssociatedIcon` que el
+  exe expone el icono y metadatos nuevos; `test --release --locked` **94 tests OK** (11 bin + 83
+  `jupiter-core`, sin cambio de conteo), `build --release --locked` sin warnings y
+  `git diff --check` limpio. `Cargo.lock` añade `winresource 0.1.34` y sus dependencias de build.
+
+Medición del `SegmentHeap` (Windows/Victus, release, ventana 1280×860 @125 %, `LOCALAPPDATA`
+temporal nuevo, `JUPITER_OPEN_TABS` con 3 webs de fondo —Wikipedia Portada, GitHub, Hacker
+News— además de la nueva pestaña activa; 15 s de espera y ventana de 10 s; 2 repeticiones):
+
+| Estado | Procesos | Working set | Privada | CPU (% total 12 hilos) |
+|---|---:|---:|---:|---:|
+| Antes (sin SegmentHeap) | 8 | 698 / 714 MiB (media 706) | 429 / 460 MiB (media 444,5) | 0,08 / 0,27 % |
+| Después (`3776a31`) | 8 | 682 / 679 MiB (media 680,5) | 415 / 416 MiB (media 415,5) | 0,25 / 0,07 % |
+
+→ **−25,5 MiB WS (−3,6 %)** y **−29 MiB privada (−6,5 %)** de media, mismo número de procesos y
+CPU en el mismo orden. Salvedad: el contenido exacto servido por las webs varía entre corridas
+(no se controla con un fixture local); la dirección de la mejora es consistente en ambas
+repeticiones y coincide con el comportamiento esperado de `SegmentHeap` al devolver memoria
+tras picos de imágenes/JSON. No se midió regresión en reposo (el manifest no añade procesos ni
+trabajo en segundo plano).

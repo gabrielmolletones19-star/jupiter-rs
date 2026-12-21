@@ -21,6 +21,12 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   de `browser.rs`; no hay renderer para la UI.
 - **Pestañas**: crear (+), cambiar y cerrar (×); cada pestaña es un `BrowserView` (proceso renderer
   propio). Popups y `target="_blank"` abren pestaña nueva; cerrar la última abre una nueva.
+- **Icono y binario Windows** (`build.rs`, `winresource`, `assets/icon.ico`): icono propio de
+  Júpiter (planeta 3D con bandas y anillo, diseñado con Sculta), metadatos `ProductName`/
+  `FileDescription` = `Jupiter Rust`, manifest con **`SegmentHeap`** (Windows devuelve antes la
+  RAM tras picos; también aplica a los procesos hijo de CEF) y modo GUI sin consola
+  (`windows_subsystem = "windows"`). Medición y notas de diseño/empaquetado en
+  `docs/REFERENCIA-YTM-RS.md` y `docs/BENCHMARK.md`.
 - **Atajos de teclado** (`src/shortcuts.rs`, fachada CEF; `Command` y `command_for` puros en `crates/jupiter-core/src/shortcuts.rs`): Ctrl+T nueva pestaña, Ctrl+W cerrar, Ctrl+L foco en la
   barra de direcciones (Escape restaura la URL y Enter devuelve el foco a la página), Ctrl+R / F5
   recargar, Ctrl+Tab / Ctrl+Mayús+Tab (y Ctrl+Pág.Arriba/Abajo) cambiar de pestaña, Alt+←/→
@@ -400,8 +406,12 @@ jupiter-rs/
 ├─ Cargo.toml             workspace + binario jupiter-rs (depende solo de cef + jupiter-core)
 ├─ crates/jupiter-core/   núcleo Rust compartido sin CEF/UI (autocompletado, config, page_state, tema, historial, marcadores, Ajustes, Escudos, juegos, paleta, memoria, descargas, nueva pestaña, favicons, youtube, atajos puros)
 │  └─ resources/filters.txt lista básica de respaldo para los escudos
+├─ build.rs               recursos Windows: icono, metadatos y manifest SegmentHeap (winresource)
+├─ assets/                icono del proyecto (icon.sculta, icon-source.png, icon.png, icon.ico)
 ├─ scripts/build.cmd       compilación en Windows (MSVC + CMake + Ninja + Rust)
 ├─ scripts/build.sh        compilación en Linux/macOS
+├─ scripts/make-icon.ps1   regenera icon.ico/icon.png (desde icon-source.png o el orbe 2D)
+├─ scripts/render-icon-sculta.mjs  renderiza icon.sculta a icon-source.png (Sculta WASM, opcional)
 ├─ src/
 │  ├─ main.rs              arranque: api_hash, execute_process, CefInitialize, run_message_loop
 │  ├─ app.rs               CefApp, switches de rendimiento/GPU, inyección YouTube en renderer
@@ -566,7 +576,7 @@ jupiter-rs/
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
   vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend`, PR #56 caché de
-  nueva pestaña y PR #57 clima opcional mergeadas) y quedó validado en vivo el carril 0
+  nueva pestaña, PR #57 clima opcional y PR #58 icono/SegmentHeap mergeadas) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -661,6 +671,16 @@ jupiter-rs/
   **94 tests** (11 bin + 83 core; +3), release sin warnings; captura
   `docs/capturas/despues-clima-inicio-windows.png` y smoke real en Windows/Victus (Madrid 7°,
   parcialmente nublado, máx 8°/mín 5°).
+  PR #58 (rama `feat/build-windows-icono-segmentheap-gabriel-windows`, código `3776a31`,
+  2026-12-21): `build.rs` con `winresource` (solo Windows) incrusta `assets/icon.ico` (planeta
+  3D con anillo diseñado en `assets/icon.sculta`, renderizado con Sculta a `icon-source.png` y
+  empaquetado por `scripts/make-icon.ps1`), `ProductName`/`FileDescription` y manifest con
+  `SegmentHeap`; `src/main.rs` añade `windows_subsystem = "windows"` en release; `Cargo.lock`
+  suma `winresource 0.1.34` (y dependencias de build). Medición Windows/Victus con nueva
+  pestaña + 3 webs de fondo (2 reps): WS 698/714 → **682/679 MiB** y privada 429/460 →
+  **415/416 MiB** (8 procesos igual, CPU similar); PE subsystem=2 (GUI) verificado; **94 tests**
+  (sin cambio de conteo), release sin warnings; análisis de ytm-rs/Sculta en
+  `docs/REFERENCIA-YTM-RS.md`.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la
