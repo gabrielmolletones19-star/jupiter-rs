@@ -237,6 +237,9 @@ h2{margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#
 .footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:18px}
 .reset{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:11px;font-size:12.5px;font-weight:650;text-decoration:none;color:#ffd8a1;background:rgba(255,210,138,.08);border:1px solid rgba(255,210,138,.24);transition:background .15s,border-color .15s}
 .reset:hover{background:rgba(255,210,138,.14);border-color:rgba(255,210,138,.45)}
+.upd{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:11px;font-size:12.5px;font-weight:650;text-decoration:none;color:var(--accent-text);background:rgba(var(--accent-rgb),.10);border:1px solid rgba(var(--accent-rgb),.30);transition:background .15s,border-color .15s}
+.upd:hover{background:rgba(var(--accent-rgb),.16);border-color:rgba(var(--accent-rgb),.5)}
+.foot-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .hint{color:var(--muted);font-size:12px;margin:0}
 kbd{font:inherit;font-size:11px;font-weight:650;color:#cfd5e2;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.06);border:1px solid var(--border)}
 "#;
@@ -392,9 +395,11 @@ pub fn render_page(cfg: &Config, brand_tag: &str) -> String {
     );
     html.push_str(&card(ICON_SHIELD, "Escudos", &shields));
 
-    html.push_str("<div class=\"footer\"><p class=\"hint\"><kbd>Ctrl</kbd> + <kbd>,</kbd> abre esta página desde cualquier pestaña. Los cambios se guardan en <kbd>config.txt</kbd>.</p><a class=\"reset\" href=\"");
+    html.push_str("<div class=\"footer\"><p class=\"hint\"><kbd>Ctrl</kbd> + <kbd>,</kbd> abre esta página desde cualquier pestaña. Los cambios se guardan en <kbd>config.txt</kbd>.</p><span class=\"foot-actions\"><a class=\"upd\" href=\"");
+    html.push_str(crate::update::OPEN_URL);
+    html.push_str("\">Actualizaciones</a><a class=\"reset\" href=\"");
     html.push_str(ACTION_PREFIX);
-    html.push_str("reset=1\">Restablecer ajustes</a></div>");
+    html.push_str("reset=1\">Restablecer ajustes</a></span></div>");
     html.push_str("</main></body></html>");
     html
 }
@@ -475,6 +480,7 @@ mod tests {
         assert!(html.contains("class=\"opt on\" href=\"https://jupiter.invalid/set?accent=rose\""));
         assert!(html.contains("class=\"opt on\" href=\"https://jupiter.invalid/set?search_engine=duckduckgo\""));
         assert!(html.contains("reset=1"));
+        assert!(html.contains("href=\"https://jupiter.invalid/update\">Actualizaciones</a>"));
         assert!(html.contains("Memory Saver"));
         assert!(html.contains("Sitios que nunca se duermen"));
         assert!(html.contains("name=\"sleep_never_add\""));

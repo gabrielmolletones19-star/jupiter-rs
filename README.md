@@ -85,11 +85,22 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   **Apariencia** (acento de la interfaz entre violeta, azul, esmeralda, ámbar y rosa; fondo de
   páginas internas aurora, negro OLED, océano o atardecer; y Mica experimental en Windows 11),
   Escudos, **Clima opcional** (activar el widget del inicio y guardar la ciudad; usa
-  Open-Meteo solo si está activado) y restablecer valores. Los enlaces internos (`https://jupiter.invalid/set?...`) se
+  Open-Meteo solo si está activado), restablecer valores y un enlace **Actualizaciones** en el
+  pie. Los enlaces internos (`https://jupiter.invalid/set?...`) se
   interceptan en Rust, guardan `config.txt` y recargan la página al instante. El render es puro
   en el núcleo (`render_page(&Config, brand_tag)`/`page_url(&Config, brand_tag)`); la fachada CEF
   inyecta la configuración activa y la marca `Rust · CEF`, y `handle_action` aplica `apply_query_to`
   al estado/escudos y a `config.txt`.
+- **Actualizaciones** (`crates/jupiter-core/src/update.rs`, fachada CEF en `src/update.rs`):
+  página interna (**Ctrl+K → Actualizaciones**, enlace en el pie de Ajustes o
+  `https://jupiter.invalid/update`) con la versión del binario (`env!("CARGO_PKG_VERSION")`).
+  Al abrirse (o al pulsar **Volver a comprobar**) consulta la API pública de GitHub Releases
+  del repo, compara la etiqueta con la versión instalada (semver con pre-releases) y:
+  si hay una versión nueva muestra nombre, notas, tamaño y **digest SHA-256** (si el asset lo
+  trae) con botón/enlace de descarga del instalador o portable (lo baja el gestor nativo);
+  si estás al día o el repo aún no tiene releases publicadas (404) lo dice con enlace a
+  GitHub; si falla la red, aviso y enlace alternativo. No consulta nada hasta abrirse y no
+  envía datos del usuario. El manifest Windows declara **PerMonitorV2** explícitamente.
 - **Página de inicio con widgets** (`crates/jupiter-core/src/newtab.rs`, fachada CEF en
   `src/newtab.rs`, HTML autocontenido sin red ni servidor):
   buscador con el motor configurado, 6 accesos rápidos, **reloj** (minutos alineados al minuto;
@@ -125,14 +136,15 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   `TabPermissionHandler` reciben el `tab_id` desde `TabClient`; `CefBackend` delega en la
   fachada `src/downloads.rs` y acepta solo `multiple_downloads`).
 - **Páginas internas y tema común** (`src/history.rs`, `src/bookmarks.rs`, `src/settings.rs`,
-  `src/shields_page.rs`, `src/palette.rs`, `src/games.rs`, `src/downloads.rs`, `src/newtab.rs`):
+  `src/shields_page.rs`, `src/palette.rs`, `src/games.rs`, `src/downloads.rs`, `src/newtab.rs`,
+  `src/update.rs`):
   HTML autocontenido con el rediseño oscuro tipo OpenCode/ytm-rs, tarjetas redondeadas, pills,
   badges, búsqueda instantánea y estados vacíos cuidados. El tema, el historial, los marcadores,
-  los juegos, la paleta, las descargas, Ajustes, el inicio con widgets, la página de Escudos y el
-  generador `data:` viven en
-  `crates/jupiter-core/src/{page_theme,history,bookmarks,settings,games,palette,downloads,newtab,shields_page,html}.rs`
+  los juegos, la paleta, las descargas, Ajustes, el inicio con widgets, la página de Escudos,
+  Actualizaciones y el generador `data:` viven en
+  `crates/jupiter-core/src/{page_theme,history,bookmarks,settings,games,palette,downloads,newtab,shields_page,update,html}.rs`
   (sin CEF/UI; `page_start_config`/`brand(tag)` parametrizables y render con `Config` + etiqueta
-  de motor); `src/{page_theme,history,bookmarks,settings,games,downloads,newtab,shields_page}.rs` son fachadas CEF que
+  de motor); `src/{page_theme,history,bookmarks,settings,games,downloads,newtab,shields_page,update}.rs` son fachadas CEF que
   inyectan la configuración activa y su marca (`Rust · CEF` general y `RUST · CEF VIEWS` en el
   inicio), y `src/palette.rs` inyecta la configuración y las pestañas del estado CEF
   conservando su cabecera propia `Paleta · Ctrl+K`. El tema inyecta los tokens de **acento y
@@ -146,8 +158,8 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   preferencia se guarda en `config.txt`).
 - **Paleta de comandos (`Ctrl+K`)** (`crates/jupiter-core/src/palette.rs`, fachada CEF en `src/palette.rs`): página interna HTML autocontenida con
   pestañas abiertas (incluidas las dormidas, que despiertan al elegirlas), acciones (nueva
-  pestaña, historial, marcadores, Escudos, ajustes, **Juegos**, **Descargas**, alternar barra de marcadores,
-  cerrar),
+  pestaña, historial, marcadores, Escudos, ajustes, **Juegos**, **Descargas**, **Actualizaciones**,
+  alternar barra de marcadores, cerrar),
   marcadores e historial reciente. Filtro instantáneo sin acentos, navegación con ↑/↓, Enter y
   Escape, y fila dinámica «Abrir URL» / «Buscar en el buscador configurado» (normaliza con
   `state::normalize_input`). Las acciones (`https://jupiter.invalid/palette?...`) se interceptan
@@ -429,6 +441,7 @@ jupiter-rs/
 ├─ scripts/build.sh        compilación en Linux/macOS
 ├─ scripts/make-icon.ps1   regenera icon.ico/icon.png (desde icon-source.png o el orbe 2D)
 ├─ scripts/render-icon-sculta.mjs  renderiza icon.sculta a icon-source.png (Sculta WASM, opcional)
+├─ scripts/shot-window.ps1         captura una ventana con PrintWindow (PerMonitorV2; sin robar foco)
 ├─ scripts/package-windows.ps1     empaqueta portable (.zip) y prepara/compila el instalador Inno Setup
 ├─ installer/jupiter-rs.iss        instalador Inno Setup 6 (por usuario, LZMA2, accesos directos)
 ├─ src/
@@ -483,6 +496,14 @@ jupiter-rs/
   usuario sin UAC por defecto, LZMA2, accesos directos y desinstalador). En esta PC no está
   ISCC, así que el `.iss` queda listo para compilar cuando se instale; el portable sí está
   validado desde el zip extraído.
+
+La página interna **Actualizaciones** (`Ctrl+K → Actualizaciones` o el pie de Ajustes) lee el
+último release publicado en GitHub (`api.github.com/repos/gabrielmolletones19-star/jupiter-rs/
+releases/latest`), muestra la versión instalada y, si hay una nueva, enlaza el asset
+`JupiterRust-setup-*.exe` (o el portable `*-portable.zip`) con su tamaño y SHA-256 (digest que
+expone GitHub) para que lo descargue el gestor nativo de descargas. Hoy el repo no tiene releases
+publicadas, así que la página muestra «Todavía no hay releases publicadas» con enlace a GitHub;
+en cuanto se publique la primera release con los assets del paquete aparecerá sola.
 
 ## Fallos de CEF/cef-rs ya resueltos (para que no vuelvan a morder)
 
@@ -610,17 +631,19 @@ jupiter-rs/
   extraídos en `jupiter-core` —PR #22/#24/#26/#28, #32, #34, #36, #38, #40, #42, #44 y #50—, pendientes
   de reutilizar en Servo; faltan además chrome persistente/popups y animación/timers); hitos
   S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
-- **Completar funciones de usuario**: actualizador e instaladores y Doom offline. Ya
+- **Completar funciones de usuario**: aplicador nativo de actualizaciones (descarga + SHA-256 +
+  `--apply-update`), instalador compilado con ISCC y Doom offline. Ya
   integrados: perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,
   fondos, clima opcional con Open-Meteo), acentos/fondos/Mica, DevTools/inspección, juegos offline
-  2048/Serpiente, descargas nativas y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **100 tests de `master`** (13 bin + 87 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  2048/Serpiente, descargas nativas, página **Actualizaciones** (consulta GitHub Releases y enlaza
+  los paquetes) y Memory Saver v3. En Windows/Victus ya compilan y pasan los
+  **103 tests de `master`** (13 bin + 90 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
   vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend`, PR #56 caché de
-  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada y PR #68 empaquetado portable/instalador mergeadas) y quedó validado en vivo el carril 0
+  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador y PR #69 página de Actualizaciones mergeadas) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -797,6 +820,20 @@ jupiter-rs/
   sin warnings; portable validado desde el zip extraído (arranca, crea `data\config.txt` y
   `data\cef` junto al exe, nada en `LOCALAPPDATA`, cierre 0 procesos); ISCC no instalado en
   esta PC (aviso claro y solo portable).
+  PR #69 (rama `feat/actualizaciones-github-gabriel-windows`, 2026-12-21): página interna
+  **Actualizaciones** (`crates/jupiter-core/src/update.rs` + fachada `src/update.rs`; acción
+  `Action::Updates` en la paleta, enlace en el pie de Ajustes e intercepción de
+  `https://jupiter.invalid/update` en `on_before_browse`). Muestra la versión del binario,
+  consulta `api.github.com/.../releases/latest` con `fetch` al abrirse o al pulsar el botón,
+  compara semver (incluye pre-releases) y enseña notas, tamaño, digest SHA-256 y enlace de
+  descarga del instalador/portable (o «al día» / «todavía no hay releases» / error de red);
+  solo acepta enlaces `https://github.com/` o `https://api.github.com/`. Manifest Windows con
+  `PerMonitorV2` explícito. **103 tests** (13 bin + 90 core; +3), release sin warnings,
+  `git diff --check` limpio; smoke con CDP en vivo (fetch real: 404 → «Todavía no hay releases
+  publicadas»; mock de release v0.2.0 → ofrece `JupiterRust-setup-0.2.0.exe (187,9 MB)` y
+  SHA-256) y captura `docs/capturas/despues-actualizaciones-windows.png`; añadido
+  `scripts/shot-window.ps1` (PrintWindow con PerMonitorV2 para que la captura no se recorte al
+  125 %).
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

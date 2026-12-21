@@ -1298,3 +1298,36 @@ Validación Windows/Victus: `scripts\build.cmd test --release --locked` **100 te
 `LOCALAPPDATA` aislado: arranca con ventana viva y título vacío, crea `data\config.txt` y
 `data\cef\` junto al exe, no crea `JupiterRust` en `LOCALAPPDATA` y cierra con 0 procesos.
 Sin cambios de procesos/RAM/CPU en ejecución; el zip pesa ~188 MB por el runtime CEF oficial.
+
+## Página de Actualizaciones y smoke CDP (Windows/Victus, 2026-12-21)
+
+PR #69 (`feat/actualizaciones-github-gabriel-windows`): página interna **Actualizaciones**
+(`crates/jupiter-core/src/update.rs` + fachada `src/update.rs`, acción `Action::Updates` en la
+paleta, enlace en el pie de Ajustes, intercepción de `https://jupiter.invalid/update` en
+`on_before_browse`). Muestra la versión del binario y consulta
+`https://api.github.com/repos/gabrielmolletones19-star/jupiter-rs/releases/latest` con `fetch`
+al abrirse o al pulsar **Volver a comprobar**; si hay versión nueva muestra notas, tamaño,
+digest SHA-256 (si el asset lo trae) y enlace al instalador o portable, y solo acepta URLs
+`https://github.com/` o `https://api.github.com/`. Sin cambios en procesos/RAM/CPU en reposo
+(solo una pestaña más si se abre).
+
+Validación Windows/Victus:
+
+- `scripts\build.cmd test --release --locked`: **103 tests OK** (13 bin + 90 `jupiter-core`; +3),
+  `build --release --locked` sin warnings y `git diff --check` limpio.
+- JS de la página: `node` valida sintaxis y 12 casos de comparación semver/pre-releases y
+  selección de asset (`JupiterRust-setup-*.exe` > `-portable.zip` > `.exe` > `.zip`; rechaza
+  URLs que no sean GitHub https).
+- Smoke en vivo sin tocar el escritorio (`JUPITER_CDP_PORT=9333` + perfil temporal, URL
+  `https://jupiter.invalid/update` por `argv`): con `LOCALAPPDATA` limpio la pestaña carga con
+  título `Actualizaciones`, `innerWidth 1266` CSS a `dpr 1.25` y el fetch real a GitHub
+  devuelve 404 → **«Todavía no hay releases publicadas»** con enlace a releases; con `fetch`
+  mockeado por CDP a un release `v0.2.0` la página muestra **«Nueva versión disponible:
+  Jupiter Rust 0.2.0»**, `Descargar JupiterRust-setup-0.2.0.exe (187,9 MB)`, enlace
+  `https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/...` y
+  `SHA-256: abc123 · verifica con certutil -hashfile archivo SHA256`.
+- Captura `docs/capturas/despues-actualizaciones-windows.png` con `scripts\shot-window.ps1`
+  (PrintWindow sin robar foco). Nota de medición: `PrintWindow` desde PowerShell DPI-unaware
+  recorta la ventana al 125 %; el script fija PerMonitorV2 antes de leer el rect (el manifest
+  del exe ya declara `PerMonitorV2`, `SegmentHeap` y la ventana física real es 1600×1075 px al
+  125 %).
