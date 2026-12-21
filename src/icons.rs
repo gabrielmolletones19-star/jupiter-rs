@@ -2,6 +2,11 @@
 //! Evita fuentes de iconos y recursos externos: se generan píxeles y se pasan a CEF Image.
 
 pub const ICON: usize = 18;
+/// Logo de Jupiter (planeta 3D) en RGBA recto, generado por `scripts/make-icon.ps1`.
+pub const LOGO_32: &[u8] = include_bytes!("../assets/icon-32.rgba");
+pub const LOGO_64: &[u8] = include_bytes!("../assets/icon-64.rgba");
+pub const LOGO_32_SIZE: usize = 32;
+pub const LOGO_64_SIZE: usize = 64;
 
 #[derive(Clone, Copy)]
 pub enum Icon {
@@ -15,6 +20,19 @@ pub enum Icon {
     Moon,
     Shield,
     Gear,
+}
+
+/// Convierte RGBA recto a RGBA premultiplicado (lo que espera `AlphaType::PREMULTIPLIED` de CEF).
+pub fn premultiply_rgba(src: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(src.len());
+    for px in src.chunks_exact(4) {
+        let a = px[3] as u32;
+        out.push(((px[0] as u32 * a + 127) / 255) as u8);
+        out.push(((px[1] as u32 * a + 127) / 255) as u8);
+        out.push(((px[2] as u32 * a + 127) / 255) as u8);
+        out.push(px[3]);
+    }
+    out
 }
 
 fn set(buf: &mut [u8], x: i32, y: i32, c: [u8; 3]) {
@@ -179,4 +197,22 @@ pub fn pixels(icon: Icon, color: [u8; 3]) -> Vec<u8> {
         }
     }
     buf
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn logo_bitmap_has_rgba_and_transparent_corners() {
+        let pix = premultiply_rgba(LOGO_32);
+        assert_eq!(pix.len(), LOGO_32_SIZE * LOGO_32_SIZE * 4);
+        let center = ((LOGO_32_SIZE / 2) * LOGO_32_SIZE + LOGO_32_SIZE / 2) * 4;
+        assert_eq!(pix[center + 3], 255);
+        assert!(pix[center] > 0);
+        assert_eq!(pix[3], 0);
+        assert_eq!(pix[pix.len() - 1], 0);
+        assert_eq!(premultiply_rgba(&[200, 100, 50, 128])[..4], [100, 50, 25, 128]);
+        assert_eq!(LOGO_64.len(), LOGO_64_SIZE * LOGO_64_SIZE * 4);
+    }
 }

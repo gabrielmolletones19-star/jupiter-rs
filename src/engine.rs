@@ -13,6 +13,7 @@
 
 use cef::*;
 
+use crate::client::{TabBrowserViewDelegate, TabClient};
 use crate::state::state;
 
 /// Operaciones de pestaña independientes del motor web.
@@ -53,6 +54,79 @@ pub trait EngineBackend {
 
     /// Ejecuta JavaScript en el frame principal con `source` como URL de origen.
     fn execute_script(&self, tab_id: u32, source: &str, script_url: &str) -> bool;
+
+    /// Abre o enfoca DevTools de la pestaña; con `Some((x, y))` inspecciona ese punto.
+    fn show_dev_tools(&self, tab_id: u32, inspect: Option<(i32, i32)>) -> bool;
+
+    /// Cierra DevTools si está abierto; si no, los abre (o enfoca).
+    fn toggle_dev_tools(&self, tab_id: u32) -> bool;
+
+    /// Inyecta el script de cosméticos/scriptlets/cookies de Escudos en la página actual
+    /// de la pestaña si procede. Devuelve `true` si ejecutó JS.
+    fn inject_shields(&self, tab_id: u32) -> bool;
+
+    /// Inyecta el ayudante de login (autollenado con las credenciales del sitio y captura de
+    /// envíos para guardar) si la bóveda está desbloqueada y la página es web.
+    fn inject_password_helper(&self, tab_id: u32) -> bool;
+
+    /// Consume el snapshot pendiente de Memory Saver de la pestaña y ejecuta el script de
+    /// restauración. Devuelve `false` si no había snapshot pendiente.
+    fn restore_snapshot(&self, tab_id: u32) -> bool;
+
+    /// Prepara una descarga de la pestaña y devuelve la ruta final donde se guardará,
+    /// o `None` si no se pudo preparar.
+    fn begin_download(
+        &self,
+        tab_id: u32,
+        id: u32,
+        url: &str,
+        suggested: &str,
+    ) -> Option<String>;
+
+    /// Actualiza el estado y progreso de una descarga ya registrada.
+    fn update_download(
+        &self,
+        tab_id: u32,
+        id: u32,
+        url: &str,
+        suggested: &str,
+        received: i64,
+        total: i64,
+        percent: i32,
+        complete: bool,
+        canceled: bool,
+        interrupted: bool,
+    );
+
+    /// Decide si se concede un permiso neutral (`"multiple_downloads"` por ahora) a la
+    /// pestaña. Devuelve `true` si se acepta.
+    fn allow_permission(&self, tab_id: u32, kind: &str) -> bool;
+
+    /// Crea la vista/contenido de la pestaña para `url`, la adjunta a la ventana y la deja
+    /// oculta hasta que se active. Devuelve `true` si quedó adjuntada.
+    fn attach_view(&self, tab_id: u32, url: &str) -> bool;
+
+    /// Muestra la vista de `tab_id` y oculta las demás; devuelve si la pestaña tiene un
+    /// navegador vivo al que devolver el foco.
+    fn show_view(&self, tab_id: u32) -> bool;
+
+    /// Quita la vista de la ventana, la oculta y cierra su navegador (cierre o suspensión
+    /// de pestaña). Devuelve `true` si había algo que soltar.
+    fn detach_view(&self, tab_id: u32) -> bool;
+
+    /// Cierra las vistas/navegadores vivos de todas las pestañas y devuelve el conteo de
+    /// navegadores que había antes de cerrarlos (para decidir si salir del bucle de mensajes).
+    fn close_all_views(&self) -> usize;
+
+    /// Crea la ventana principal del navegador; el delegado del motor construye la UI nativa
+    /// y restaura o abre la primera pestaña.
+    fn create_main_window(&self) -> bool;
+
+    /// Actualiza el título de la ventana principal.
+    fn set_window_title(&self, title: &str) -> bool;
+
+    /// Sale del bucle de mensajes del motor (cierre de la aplicación).
+    fn quit(&self);
 }
 
 /// Nivel de zoom resultante tras un paso relativo (`Some(delta)`) o un reinicio (`None`).
@@ -78,6 +152,19 @@ impl CefBackend {
         tab.browser
             .clone()
             .or_else(|| tab.view.as_ref().and_then(|v| v.browser()))
+    }
+
+    /// Abre DevTools sobre un `Browser` vivo (ventana propia de CEF; `window_info` se ignora
+    /// en BrowserView). Si `inspect` trae coordenadas, inspecciona el elemento de ese punto.
+    fn open_dev_tools(browser: &Browser, inspect: Option<(i32, i32)>) -> bool {
+        let Some(host) = browser.host() else {
+            return false;
+        };
+        let settings = BrowserSettings::default();
+        let point = inspect.map(|(x, y)| Point { x, y });
+        let mut client = crate::client::DevToolsClient::new();
+        host.show_dev_tools(None, Some(&mut client), Some(&settings), point.as_ref());
+        true
     }
 }
 
@@ -197,6 +284,241 @@ impl EngineBackend for CefBackend {
         frame.execute_java_script(Some(&code), Some(&src), 0);
         true
     }
+
+    fn show_dev_tools(&self, tab_id: u32, inspect: Option<(i32, i32)>) -> bool {
+        let Some(browser) = Self::browser_for(tab_id) else {
+            return false;
+        };
+        Self::open_dev_tools(&browser, inspect)
+    }
+
+    fn toggle_dev_tools(&self, tab_id: u32) -> bool {
+        let Some(browser) = Self::browser_for(tab_id) else {
+            return false;
+        };
+        let Some(host) = browser.host() else {
+            return false;
+        };
+        if host.has_dev_tools() != 0 {
+            host.close_dev_tools();
+            true
+        } else {
+            Self::open_dev_tools(&browser, None)
+        }
+    }
+
+    fn inject_shields(&self, tab_id: u32) -> bool {
+        let Some(browser) = Self::browser_for(tab_id) else {
+            return false;
+        };
+        let Some(frame) = browser.main_frame() else {
+            return false;
+        };
+        let url = CefString::from(&frame.url()).to_string();
+        let shields = {
+            let Ok(st) = state().lock() else {
+                return false;
+            };
+            st.shields.clone()
+        };
+        let Some(js) = shields.page_injection(&url) else {
+            return false;
+        };
+        let code = CefString::from(js.as_str());
+        let src = CefString::from("jupiter://shields/page.js");
+        frame.execute_java_script(Some(&code), Some(&src), 0);
+        true
+    }
+
+    fn inject_password_helper(&self, tab_id: u32) -> bool {
+        let Some(browser) = Self::browser_for(tab_id) else {
+            return false;
+        };
+        let Some(frame) = browser.main_frame() else {
+            return false;
+        };
+        let url = CefString::from(&frame.url()).to_string();
+        let Some(js) = jupiter_core::passwords::login_helper_script(&url) else {
+            return false;
+        };
+        let code = CefString::from(js.as_str());
+        let src = CefString::from("jupiter://passwords/login.js");
+        frame.execute_java_script(Some(&code), Some(&src), 0);
+        true
+    }
+
+    fn restore_snapshot(&self, tab_id: u32) -> bool {
+        let Some(snapshot) = crate::browser::take_restore_snapshot(tab_id) else {
+            return false;
+        };
+        let js = crate::page_state::restore_script(&snapshot);
+        self.execute_script(tab_id, &js, "jupiter://memory/restore.js")
+    }
+
+    fn begin_download(
+        &self,
+        _tab_id: u32,
+        id: u32,
+        url: &str,
+        suggested: &str,
+    ) -> Option<String> {
+        crate::downloads::begin_download(id, url, suggested)
+            .map(|path| path.to_string_lossy().into_owned())
+    }
+
+    fn update_download(
+        &self,
+        _tab_id: u32,
+        id: u32,
+        url: &str,
+        suggested: &str,
+        received: i64,
+        total: i64,
+        percent: i32,
+        complete: bool,
+        canceled: bool,
+        interrupted: bool,
+    ) {
+        crate::downloads::update_download(
+            id, url, suggested, received, total, percent, complete, canceled, interrupted,
+        )
+    }
+
+    fn allow_permission(&self, _tab_id: u32, kind: &str) -> bool {
+        matches!(kind, "multiple_downloads")
+    }
+
+    fn attach_view(&self, tab_id: u32, url: &str) -> bool {
+        let (style, shields) = {
+            let Ok(st) = state().lock() else {
+                return false;
+            };
+            (st.runtime_style, st.shields.clone())
+        };
+        let mut client = TabClient::new(tab_id, shields);
+        let mut delegate = TabBrowserViewDelegate::new(style);
+        let settings = BrowserSettings::default();
+        let url_c = CefString::from(url);
+        let view = browser_view_create(
+            Some(&mut client),
+            Some(&url_c),
+            Some(&settings),
+            None,
+            None,
+            Some(&mut delegate),
+        );
+        let Some(view) = view else { return false };
+
+        let (window, layout) = {
+            let Ok(mut st) = state().lock() else {
+                return false;
+            };
+            if let Some(tab) = st.tabs.iter_mut().find(|t| t.id == tab_id) {
+                tab.view = Some(view.clone());
+            }
+            (st.window.clone(), st.layout.clone())
+        };
+        if let Some(window) = window {
+            let mut v = View::from(&view);
+            window.add_child_view(Some(&mut v));
+            if let Some(layout) = layout {
+                layout.set_flex_for_view(Some(&mut v), 1);
+            }
+            v.set_visible(0);
+            true
+        } else {
+            false
+        }
+    }
+
+    fn show_view(&self, tab_id: u32) -> bool {
+        let Ok(st) = state().lock() else {
+            return false;
+        };
+        let Some(idx) = st.tab_index(tab_id) else {
+            return false;
+        };
+        for (i, tab) in st.tabs.iter().enumerate() {
+            if let Some(view) = &tab.view {
+                let v = View::from(view);
+                v.set_visible(if i == idx { 1 } else { 0 });
+            }
+        }
+        st.tabs[idx].browser.is_some()
+    }
+
+    fn detach_view(&self, tab_id: u32) -> bool {
+        let (view, browser, window) = {
+            let Ok(mut st) = state().lock() else {
+                return false;
+            };
+            let Some(idx) = st.tab_index(tab_id) else {
+                return false;
+            };
+            let tab = &mut st.tabs[idx];
+            (tab.view.take(), tab.browser.take(), st.window.clone())
+        };
+        if view.is_none() && browser.is_none() {
+            return false;
+        }
+        if let Some(view) = view {
+            let mut v = View::from(&view);
+            if let Some(window) = window {
+                window.remove_child_view(Some(&mut v));
+            }
+            v.set_visible(0);
+            drop(v);
+            drop(view);
+        }
+        if let Some(browser) = browser {
+            if let Some(host) = browser.host() {
+                host.close_browser(1);
+            }
+            drop(browser);
+        }
+        true
+    }
+
+    fn close_all_views(&self) -> usize {
+        let (browsers, count) = {
+            let Ok(st) = state().lock() else {
+                return 0;
+            };
+            let browsers: Vec<Browser> = st.tabs.iter().filter_map(|t| t.browser.clone()).collect();
+            (browsers, st.browser_count)
+        };
+        for browser in browsers {
+            if let Some(host) = browser.host() {
+                host.close_browser(1);
+            }
+        }
+        count
+    }
+
+    fn create_main_window(&self) -> bool {
+        let mut window_delegate = crate::client::MainWindowDelegate::new();
+        window_create_top_level(Some(&mut window_delegate));
+        true
+    }
+
+    fn set_window_title(&self, title: &str) -> bool {
+        let window = {
+            let Ok(st) = state().lock() else {
+                return false;
+            };
+            st.window.clone()
+        };
+        let Some(window) = window else {
+            return false;
+        };
+        let text = CefString::from(title);
+        window.set_title(Some(&text));
+        true
+    }
+
+    fn quit(&self) {
+        quit_message_loop();
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -235,6 +557,14 @@ pub enum EngineEvent {
         page_url: String,
         classes: String,
         ids: String,
+    },
+    /// Un formulario de login se envió en la página: guardar/actualizar en la bóveda si está
+    /// desbloqueada (solo con la URL del frame que lo envió).
+    PasswordSave {
+        tab_id: u32,
+        page_url: String,
+        username: String,
+        password: String,
     },
     /// El motor pidió abrir una URL en una pestaña nueva (p. ej. un popup).
     NewTabRequested { url: String, activate: bool },
@@ -291,6 +621,14 @@ impl EngineEventSink for CoreEventSink {
                 classes,
                 ids,
             } => apply_generic_cosmetic_probe(tab_id, &page_url, &classes, &ids),
+            EngineEvent::PasswordSave {
+                tab_id: _,
+                page_url,
+                username,
+                password,
+            } => {
+                let _ = jupiter_core::passwords::save_from_login(&page_url, &username, &password);
+            }
             EngineEvent::NewTabRequested { url, activate } => {
                 let u = url.trim();
                 if !u.is_empty() && u != "about:blank" {
@@ -336,6 +674,8 @@ pub enum ConsoleSignal {
     CosmeticProbe { classes: String, ids: String },
     /// Prefijo cosmético sin pares `clases|ids` válidos: se consume sin efecto.
     CosmeticNoop,
+    /// Un formulario de login se envió: usuario y contraseña (ya decodificados).
+    PasswordSave { username: String, password: String },
     /// Mensaje de consola normal (no pertenece al canal ligero de Jupiter).
     Other,
 }
@@ -357,6 +697,15 @@ pub fn classify_console_message(text: &str) -> ConsoleSignal {
             None => ConsoleSignal::CosmeticNoop,
         };
     }
+    if let Some(rest) = text.strip_prefix(jupiter_core::passwords::PASSWORD_SAVE_PREFIX) {
+        if let Some((user, pass)) = rest.split_once('|') {
+            return ConsoleSignal::PasswordSave {
+                username: jupiter_core::html::percent_decode(user),
+                password: jupiter_core::html::percent_decode(pass),
+            };
+        }
+        return ConsoleSignal::Other;
+    }
     ConsoleSignal::Other
 }
 
@@ -377,6 +726,21 @@ mod tests {
         Find(u32, String, bool, bool),
         StopFind(u32),
         ExecuteScript(u32, String, String),
+        ShowDevTools(u32, Option<(i32, i32)>),
+        ToggleDevTools(u32),
+        InjectShields(u32),
+        InjectPasswordHelper(u32),
+        RestoreSnapshot(u32),
+        BeginDownload(u32, u32, String, String),
+        UpdateDownload(u32, u32, String, String, i64, i64, i32, bool, bool, bool),
+        AllowPermission(u32, String),
+        AttachView(u32, String),
+        ShowView(u32),
+        DetachView(u32),
+        CloseAllViews,
+        CreateMainWindow,
+        SetWindowTitle(String),
+        Quit,
     }
 
     /// Backend falso que registra las operaciones sin depender de CEF ni del estado global.
@@ -436,6 +800,105 @@ mod tests {
                 script_url.to_string(),
             ))
         }
+
+        fn show_dev_tools(&self, tab_id: u32, inspect: Option<(i32, i32)>) -> bool {
+            self.record(Call::ShowDevTools(tab_id, inspect))
+        }
+
+        fn toggle_dev_tools(&self, tab_id: u32) -> bool {
+            self.record(Call::ToggleDevTools(tab_id))
+        }
+
+        fn inject_shields(&self, tab_id: u32) -> bool {
+            self.record(Call::InjectShields(tab_id))
+        }
+
+        fn inject_password_helper(&self, tab_id: u32) -> bool {
+            self.record(Call::InjectPasswordHelper(tab_id))
+        }
+
+        fn restore_snapshot(&self, tab_id: u32) -> bool {
+            self.record(Call::RestoreSnapshot(tab_id))
+        }
+
+        fn begin_download(
+            &self,
+            tab_id: u32,
+            id: u32,
+            url: &str,
+            suggested: &str,
+        ) -> Option<String> {
+            self.calls.borrow_mut().push(Call::BeginDownload(
+                tab_id,
+                id,
+                url.to_string(),
+                suggested.to_string(),
+            ));
+            Some("/tmp/descarga.txt".into())
+        }
+
+        fn update_download(
+            &self,
+            tab_id: u32,
+            id: u32,
+            url: &str,
+            suggested: &str,
+            received: i64,
+            total: i64,
+            percent: i32,
+            complete: bool,
+            canceled: bool,
+            interrupted: bool,
+        ) {
+            self.calls.borrow_mut().push(Call::UpdateDownload(
+                tab_id,
+                id,
+                url.to_string(),
+                suggested.to_string(),
+                received,
+                total,
+                percent,
+                complete,
+                canceled,
+                interrupted,
+            ));
+        }
+
+        fn allow_permission(&self, tab_id: u32, kind: &str) -> bool {
+            self.calls
+                .borrow_mut()
+                .push(Call::AllowPermission(tab_id, kind.to_string()));
+            matches!(kind, "multiple_downloads")
+        }
+
+        fn attach_view(&self, tab_id: u32, url: &str) -> bool {
+            self.record(Call::AttachView(tab_id, url.to_string()))
+        }
+
+        fn show_view(&self, tab_id: u32) -> bool {
+            self.record(Call::ShowView(tab_id))
+        }
+
+        fn detach_view(&self, tab_id: u32) -> bool {
+            self.record(Call::DetachView(tab_id))
+        }
+
+        fn close_all_views(&self) -> usize {
+            self.calls.borrow_mut().push(Call::CloseAllViews);
+            2
+        }
+
+        fn create_main_window(&self) -> bool {
+            self.record(Call::CreateMainWindow)
+        }
+
+        fn set_window_title(&self, title: &str) -> bool {
+            self.record(Call::SetWindowTitle(title.to_string()))
+        }
+
+        fn quit(&self) {
+            self.calls.borrow_mut().push(Call::Quit);
+        }
     }
 
     #[test]
@@ -454,6 +917,36 @@ mod tests {
         assert!(engine.find(7, "gato", true, false));
         assert!(engine.stop_find(7));
         assert!(engine.execute_script(7, "1 + 1", "jupiter://test.js"));
+        assert!(engine.show_dev_tools(7, Some((12, 34))));
+        assert!(engine.show_dev_tools(7, None));
+        assert!(engine.toggle_dev_tools(7));
+        assert!(engine.inject_shields(7));
+        assert!(engine.restore_snapshot(7));
+        assert_eq!(
+            engine.begin_download(7, 11, "https://example.com/archivo.bin", "archivo.bin"),
+            Some("/tmp/descarga.txt".into())
+        );
+        engine.update_download(
+            7,
+            11,
+            "https://example.com/archivo.bin",
+            "archivo.bin",
+            50,
+            100,
+            50,
+            false,
+            false,
+            false,
+        );
+        assert!(engine.allow_permission(7, "multiple_downloads"));
+        assert!(!engine.allow_permission(7, "geolocation"));
+        assert!(engine.attach_view(7, "https://example.com"));
+        assert!(engine.show_view(7));
+        assert!(engine.detach_view(7));
+        assert_eq!(engine.close_all_views(), 2);
+        assert!(engine.create_main_window());
+        assert!(engine.set_window_title("Ejemplo — Jupiter Rust"));
+        engine.quit();
 
         assert_eq!(
             fake.calls.borrow().as_slice(),
@@ -469,6 +962,38 @@ mod tests {
                 Call::Find(7, "gato".into(), true, false),
                 Call::StopFind(7),
                 Call::ExecuteScript(7, "1 + 1".into(), "jupiter://test.js".into()),
+                Call::ShowDevTools(7, Some((12, 34))),
+                Call::ShowDevTools(7, None),
+                Call::ToggleDevTools(7),
+                Call::InjectShields(7),
+                Call::RestoreSnapshot(7),
+                Call::BeginDownload(
+                    7,
+                    11,
+                    "https://example.com/archivo.bin".into(),
+                    "archivo.bin".into(),
+                ),
+                Call::UpdateDownload(
+                    7,
+                    11,
+                    "https://example.com/archivo.bin".into(),
+                    "archivo.bin".into(),
+                    50,
+                    100,
+                    50,
+                    false,
+                    false,
+                    false,
+                ),
+                Call::AllowPermission(7, "multiple_downloads".into()),
+                Call::AllowPermission(7, "geolocation".into()),
+                Call::AttachView(7, "https://example.com".into()),
+                Call::ShowView(7),
+                Call::DetachView(7),
+                Call::CloseAllViews,
+                Call::CreateMainWindow,
+                Call::SetWindowTitle("Ejemplo — Jupiter Rust".into()),
+                Call::Quit,
             ]
         );
     }
@@ -577,6 +1102,19 @@ mod tests {
         assert_eq!(
             classify_console_message("__JUPITER_COSMETIC__:sin-separador"),
             ConsoleSignal::CosmeticNoop
+        );
+        assert_eq!(
+            classify_console_message(
+                "__JUPITER_PW_SAVE__ana%40example.com|p%26%3C%7C%20%20"
+            ),
+            ConsoleSignal::PasswordSave {
+                username: "ana@example.com".into(),
+                password: "p&<|  ".into(),
+            }
+        );
+        assert_eq!(
+            classify_console_message("__JUPITER_PW_SAVE__sin-separador"),
+            ConsoleSignal::Other
         );
         assert_eq!(
             classify_console_message("hola desde la página"),

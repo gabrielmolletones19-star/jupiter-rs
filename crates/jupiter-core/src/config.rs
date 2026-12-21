@@ -1,5 +1,12 @@
 //! Configuración del usuario y "paginación" de pestañas a disco (Memory Saver).
 //!
+//! Modo portable: si existe `portable.txt` junto al ejecutable, todos los datos (configuración,
+//! sesión, paginación, historial, marcadores, perfil CEF…) van a `<carpeta del exe>/data`.
+//!
+//! Tema personalizado opcional: `theme.conf` en la misma carpeta, con líneas `clave=valor`
+//! (`accent`, `accent_2`, `accent_text`, `bg` en `#RRGGBB`); sobrescribe los colores elegidos
+//! en `config.txt` para las páginas internas y la barra nativa.
+//!
 //! Archivo de configuración: `%LOCALAPPDATA%\JupiterRust\config.txt` (clave=valor):
 //!   memory_saver=1        activa dormir pestañas inactivas
 //!   sleep_after_secs=300  segundos de inactividad antes de dormir (0 = nunca)
@@ -15,6 +22,8 @@
 //!   accent=violet         acento de la interfaz: violet | blue | emerald | amber | rose
 //!   page_theme=aurora     fondo de páginas internas: aurora | black | ocean | sunset
 //!   mica=0                fondo Mica de Windows 11 (experimental; 0/1, solo Windows)
+//!   weather_enabled=0     widget de clima en el inicio (opt-in; consulta Open-Meteo)
+//!   weather_place=        ciudad del widget de clima (p. ej. Madrid; máx. 64 caracteres)
 //!
 //! Sesión entre arranques: `%LOCALAPPDATA%\JupiterRust\session.txt`
 //! (índice activo + URLs de las pestañas y si estaban fijadas).
@@ -26,7 +35,7 @@
 
 use std::collections::HashMap;
 use std::io::{Read, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 
 use flate2::read::GzDecoder;
@@ -53,6 +62,10 @@ pub struct Config {
     pub accent: String,
     pub page_theme: String,
     pub mica: bool,
+    pub weather_enabled: bool,
+    pub weather_place: String,
+    /// Sobrescritura de colores cargada de `theme.conf` (no se serialize en `config.txt`).
+    pub theme_override: crate::page_theme::ThemeOverride,
 }
 
 impl Default for Config {
@@ -72,6 +85,9 @@ impl Default for Config {
             accent: "violet".to_string(),
             page_theme: "aurora".to_string(),
             mica: false,
+            weather_enabled: false,
+            weather_place: String::new(),
+            theme_override: crate::page_theme::ThemeOverride::default(),
         }
     }
 }
@@ -92,6 +108,25 @@ fn parse_bool(v: &str) -> bool {
         v.trim().to_ascii_lowercase().as_str(),
         "1" | "true" | "on" | "si" | "sí" | "yes"
     )
+}
+
+/// Normaliza la ciudad del clima: quita caracteres de control, colapsa espacios y limita a 64.
+pub fn clean_place(input: &str) -> String {
+    let mut out = String::with_capacity(input.len());
+    let mut pending_space = false;
+    for ch in input.chars() {
+        if ch.is_control() || ch.is_whitespace() {
+            pending_space = true;
+            continue;
+        }
+        if pending_space && !out.is_empty() {
+            out.push(' ');
+        }
+        pending_space = false;
+        out.push(ch);
+    }
+    let limited: String = out.chars().take(64).collect();
+    limited.trim().to_string()
 }
 
 /// Normaliza el identificador del buscador (`google`, `duckduckgo`/`ddg`, `bing`).
@@ -231,6 +266,8 @@ pub fn parse_config(text: &str) -> Config {
                 }
             }
             "mica" => cfg.mica = parse_bool(v),
+            "weather_enabled" => cfg.weather_enabled = parse_bool(v),
+            "weather_place" => cfg.weather_place = clean_place(v),
             _ => {}
         }
     }
@@ -255,6 +292,8 @@ pub fn format_config(cfg: &Config) -> String {
          # accent=violet|blue|emerald|amber|rose acento de la interfaz\n\
          # page_theme=aurora|black|ocean|sunset fondo de las paginas internas\n\
          # mica=0 fondo Mica de Windows 11 (experimental, solo Windows)\n\
+         # weather_enabled=0/1 widget de clima en el inicio (opt-in, consulta Open-Meteo)\n\
+         # weather_place=ciudad del clima (p. ej. Madrid; max. 64 caracteres)\n\
          memory_saver={}\n\
          sleep_after_secs={}\n\
          min_free_mb={}\n\
@@ -268,7 +307,9 @@ pub fn format_config(cfg: &Config) -> String {
          cookie_notices={}\n\
          accent={}\n\
          page_theme={}\n\
-         mica={}\n",
+         mica={}\n\
+         weather_enabled={}\n\
+         weather_place={}\n",
         cfg.memory_saver as u8,
         cfg.sleep_after_secs,
         cfg.min_free_mb,
@@ -282,36 +323,92 @@ pub fn format_config(cfg: &Config) -> String {
         cfg.cookie_notices as u8,
         cfg.accent,
         cfg.page_theme,
-        cfg.mica as u8
+        cfg.mica as u8,
+        cfg.weather_enabled as u8,
+        cfg.weather_place
     )
 }
 
-/// Carpeta de datos de usuario:
+/// Archivo marcador que activa el modo portable junto al ejecutable.
+pub const PORTABLE_MARKER: &str = "portable.txt";
+
+static BASE_DIR: OnceLock<PathBuf> = OnceLock::new();
+static DATA_DIR: OnceLock<PathBuf> = OnceLock::new();
+
+/// Resuelve la carpeta de datos sin leer el entorno (pura, testeable).
+fn resolve_data_dir(
+    portable: bool,
+    exe_dir: Option<&Path>,
+    local_appdata: Option<&str>,
+    xdg_data_home: Option<&str>,
+    home: Option<&str>,
+    temp: &Path,
+    unix_fallback: bool,
+) -> PathBuf {
+    if portable {
+        if let Some(dir) = exe_dir {
+            return dir.join("data");
+        }
+    }
+    if let Some(dir) = local_appdata.filter(|d| !d.is_empty()) {
+        return PathBuf::from(dir).join("JupiterRust");
+    }
+    if unix_fallback {
+        if let Some(dir) = xdg_data_home.filter(|d| !d.is_empty()) {
+            return PathBuf::from(dir).join("JupiterRust");
+        }
+        if let Some(dir) = home.filter(|d| !d.is_empty()) {
+            return PathBuf::from(dir)
+                .join(".local")
+                .join("share")
+                .join("JupiterRust");
+        }
+    }
+    temp.join("JupiterRust")
+}
+
+/// Carpeta de datos base (se resuelve una sola vez por proceso), donde viven el perfil
+/// «Principal» y `profiles.txt`:
+///   - Modo portable (`portable.txt` junto al ejecutable): `<carpeta del exe>/data`.
 ///   - Windows: `%LOCALAPPDATA%\JupiterRust`
 ///   - Linux/Unix: `$XDG_DATA_HOME/JupiterRust` o `~/.local/share/JupiterRust`
 ///   - Si no hay variables: `%TEMP%` / `/tmp` + `JupiterRust`.
+pub fn base_data_dir() -> PathBuf {
+    BASE_DIR
+        .get_or_init(|| {
+            let exe_dir = std::env::current_exe()
+                .ok()
+                .and_then(|p| p.parent().map(Path::to_path_buf));
+            let portable = exe_dir
+                .as_ref()
+                .map(|d| d.join(PORTABLE_MARKER).is_file())
+                .unwrap_or(false);
+            let local = std::env::var("LOCALAPPDATA").ok();
+            let xdg = std::env::var("XDG_DATA_HOME").ok();
+            let home = std::env::var("HOME").ok();
+            resolve_data_dir(
+                portable,
+                exe_dir.as_deref(),
+                local.as_deref(),
+                xdg.as_deref(),
+                home.as_deref(),
+                &std::env::temp_dir(),
+                !cfg!(target_os = "windows"),
+            )
+        })
+        .clone()
+}
+
+/// Carpeta de datos del perfil activo (se resuelve una sola vez por proceso): la carpeta base
+/// para el perfil «Principal» o `<base>/profiles/<id>` para el resto (ver `profiles.rs`).
 pub fn data_dir() -> PathBuf {
-    if let Ok(dir) = std::env::var("LOCALAPPDATA") {
-        if !dir.is_empty() {
-            return PathBuf::from(dir).join("JupiterRust");
-        }
-    }
-    if !cfg!(target_os = "windows") {
-        if let Ok(dir) = std::env::var("XDG_DATA_HOME") {
-            if !dir.is_empty() {
-                return PathBuf::from(dir).join("JupiterRust");
-            }
-        }
-        if let Ok(home) = std::env::var("HOME") {
-            if !home.is_empty() {
-                return PathBuf::from(home)
-                    .join(".local")
-                    .join("share")
-                    .join("JupiterRust");
-            }
-        }
-    }
-    std::env::temp_dir().join("JupiterRust")
+    DATA_DIR
+        .get_or_init(|| {
+            let base = base_data_dir();
+            let set = crate::profiles::load_from(&base);
+            crate::profiles::data_dir_for(&base, &set)
+        })
+        .clone()
 }
 
 pub fn paging_dir() -> PathBuf {
@@ -336,10 +433,11 @@ pub fn load() -> Config {
     let mut cfg = Config::default();
     if !path.exists() {
         let _ = std::fs::write(&path, format_config(&cfg));
-        return cfg;
-    }
-    if let Ok(text) = std::fs::read_to_string(&path) {
+    } else if let Ok(text) = std::fs::read_to_string(&path) {
         cfg = parse_config(&text);
+    }
+    if let Ok(theme) = std::fs::read_to_string(dir.join("theme.conf")) {
+        cfg.theme_override = crate::page_theme::parse_theme_override(&theme);
     }
     cfg
 }
@@ -426,12 +524,6 @@ fn parse_page_with_state(
     }
     let history_idx = idx_line.parse::<usize>().unwrap_or(0);
     (title, url, history, history_idx, snapshot)
-}
-
-#[cfg(test)]
-fn parse_page_text(text: &str) -> (String, String, Vec<String>, usize) {
-    let (title, url, history, history_idx, _) = parse_page_with_state(text);
-    (title, url, history, history_idx)
 }
 
 /// Codifica una página (sin snapshot) con gzip.
@@ -749,6 +841,67 @@ mod tests {
     }
 
     #[test]
+    fn data_dir_resolves_portable_and_platform_locations() {
+        let exe = Path::new("/apps/jupiter");
+        let temp = Path::new("/tmp");
+        assert_eq!(
+            resolve_data_dir(
+                true,
+                Some(exe),
+                Some("/local"),
+                Some("/xdg"),
+                Some("/home"),
+                temp,
+                true
+            ),
+            exe.join("data")
+        );
+        assert_eq!(
+            resolve_data_dir(
+                false,
+                Some(exe),
+                Some("/local"),
+                Some("/xdg"),
+                Some("/home"),
+                temp,
+                false
+            ),
+            Path::new("/local").join("JupiterRust")
+        );
+        assert_eq!(
+            resolve_data_dir(false, None, None, Some("/xdg"), Some("/home"), temp, true),
+            Path::new("/xdg").join("JupiterRust")
+        );
+        assert_eq!(
+            resolve_data_dir(false, None, None, None, Some("/home"), temp, true),
+            Path::new("/home")
+                .join(".local")
+                .join("share")
+                .join("JupiterRust")
+        );
+        assert_eq!(
+            resolve_data_dir(false, None, None, None, None, temp, false),
+            temp.join("JupiterRust")
+        );
+        assert_eq!(
+            resolve_data_dir(true, None, Some("/local"), None, None, temp, false),
+            Path::new("/local").join("JupiterRust")
+        );
+    }
+
+    #[test]
+    fn clean_place_trims_controls_and_limits_length() {
+        assert_eq!(clean_place("  Madrid \n"), "Madrid");
+        assert_eq!(clean_place("Santiago\tde   Chile"), "Santiago de Chile");
+        assert_eq!(clean_place("Caracas\r\nVenezuela"), "Caracas Venezuela");
+        let long = "a".repeat(80);
+        assert_eq!(clean_place(&long).chars().count(), 64);
+        let parsed = parse_config("weather_enabled=1\nweather_place=  Buenos   Aires \n");
+        assert!(parsed.weather_enabled);
+        assert_eq!(parsed.weather_place, "Buenos Aires");
+    }
+
+    #[test]
     fn newline_in_url_cannot_break_format() {
         let session = Session {
             active: 0,
@@ -778,6 +931,8 @@ mod tests {
         cfg.accent = "rose".to_string();
         cfg.page_theme = "sunset".to_string();
         cfg.mica = true;
+        cfg.weather_enabled = true;
+        cfg.weather_place = "Santiago de Chile".to_string();
         let parsed = parse_config(&format_config(&cfg));
         assert!(!parsed.memory_saver);
         assert_eq!(parsed.sleep_after_secs, 120);
@@ -793,6 +948,8 @@ mod tests {
         assert_eq!(parsed.accent, "rose");
         assert_eq!(parsed.page_theme, "sunset");
         assert!(parsed.mica);
+        assert!(parsed.weather_enabled);
+        assert_eq!(parsed.weather_place, "Santiago de Chile");
         assert_eq!(parsed.search_url(), SEARCH_DUCKDUCKGO);
 
         let bad = parse_config("search_engine=yahoo\npage_theme=neon\naccent=neon\nmin_free_mb=x\n");

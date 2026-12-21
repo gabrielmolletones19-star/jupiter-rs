@@ -5,25 +5,268 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
-- `master` = PR #17 (**crate compartido `jupiter-core`**, `9da5f15`) sobre el PR #16 (eventos
-  neutrales de `EngineBackend`, `54a274a`), el PR #15 (primer slice de `EngineBackend`,
-  `b0a6801`), el PR #14 (plan de ejecución, `f09f6aa`), el PR #13 (**Descargas nativas**) y
-  el PR #12 (**Memory Saver v3**); incluye los PRs #8–#17 (base anterior: PR #7 `Ctrl+K`).
-  **77 pruebas unitarias OK** (66 bin + 11 `jupiter-core`) y release Linux sin warnings.
-  **No se ha compilado/probado todavía en Windows/MSVC** (Mica, audio real, atajos DevTools,
-  descargas, estimación de RAM y `EngineBackend` en Windows quedan pendientes de Victus).
+- `master` = PR #18 (`normalize_search_engine` en core, `e02722b`) sobre el PR #17 (**crate
+  compartido `jupiter-core`**, `9da5f15`), el PR #16 (eventos neutrales de `EngineBackend`,
+  `54a274a`), el PR #15 (primer slice de `EngineBackend`, `b0a6801`), el PR #14 (plan de
+  ejecución), el PR #13 (**Descargas nativas**) y el PR #12 (**Memory Saver v3**); incluye
+  los PRs #8–#18 (base anterior: PR #7 `Ctrl+K`). **77 pruebas unitarias OK** (66 bin + 11
+  `jupiter-core`) y release Linux sin warnings. **Windows/MSVC validado en Victus el
+  2026-12-21 (carril 0 cerrado)**: `scripts\build.cmd test --release --locked` 77 OK (workspace
+  `jupiter-core` incluido), release sin warnings, y validación en vivo de inicio con
+  widgets/audio/Mica/fondos/acentos/atajos, DevTools/inspección, Memory Saver v3
+  (indicador/snapshot/sueño/despertar), descargas nativas (carpeta, duplicados, reservados,
+  `MULTIPLE_DOWNLOADS`, progreso, tooltip y layout), smoke de Juegos (#10: página 2048/
+  Serpiente y canvas renderizado) y smoke de `EngineBackend`. PR #19 mergeado (`1ce3301`);
+  detalle y capturas `*-windows.png` en `docs/BENCHMARK.md`.
+- **PoC WebView2 Windows medida (2026-12-21, rama `experiments/webview2-windows` `c8e0f45`,
+  sin merge ni promoción)**: `jupiter-webview2-poc` (409 KB, `webview2-com 0.39.1` +
+  `windows 0.62.2`, runtime Edge WebView2 159.0.4402.72) con nueva pestaña interna,
+  `WebResourceRequested` (403 local sin red), cosméticos por script de inicio, atajos
+  F5/Alt+←/→/F12 y CDP opt-in. Nueva pestaña **7 procs / 327 MiB WS / 159 priv / 0,02
+  núcleo** vs CEF **5 / 307 / 198 / 0,02**; YouTube 1080p60 AV1 8/979/686/0,21; **4K60 AV1
+  8/1103/844/0,42** (1 frame perdido/15 s) vs CEF 7/1289/1147/0,24–0,25; arranque 608 ms vs
+  1663 ms; H.264/AAC y AV1/VP9 4K con `powerEfficient=true` (CEF oficial no trae H.264/AAC).
+  **Decisión: no promocionar** (falla la puerta de ≥30 % menos RAM/procesos y sube CPU 4K
+  ~75 %); queda como laboratorio Windows / posible modo ligero. Detalle en
+  `docs/BENCHMARK.md` y `experiments/webview2-windows/REPORT.md` en su rama.
+- **Núcleo compartido ampliado (2026-12-21, PR #22 `bf3dc00`)**: `crates/jupiter-core` suma
+  `page_theme`, `history`, `bookmarks` y `html` (`data_url`) a `config`/`page_state`;
+  `page_start` y `brand(tag)` son parametrizables (tema y marca con escape), y el render de
+  historial/marcadores recibe `Config` + etiqueta de motor. `src/{page_theme,history,bookmarks}.rs`
+  son fachadas CEF que inyectan la config activa y `Rust · CEF`; `src/state.rs` delega el
+  generador `data:`. **82 tests OK** (49 bin + 33 core; antes 77 = 66+11; los 4 de Escudos
+  pasan al core), release sin warnings. Siguiente: reutilización en Servo S2b / `EngineBackend`.
+- **Escudos en `jupiter-core` (PR #24 `94e59cf`, 2026-12-21)**: `src/shields.rs` y
+  `resources/filters.txt` pasan a `crates/jupiter-core/src/shields.rs` y
+  `crates/jupiter-core/resources/filters.txt`; `src/main.rs` reexporta `shields` y
+  `Cargo.toml`/`Cargo.lock` mueven `adblock`, `base64` y `ureq` al core (el binario conserva
+  `base64`/`ureq` para favicons). Sin cambios de API ni comportamiento; `Shields` sigue siendo
+  `Send + Sync` y el motor/allowlist/stats/cosméticos/scriptlets/cookies funcionan igual.
+- **Juegos en `jupiter-core` (PR #26 `f10a937`, 2026-12-21)**: `src/games.rs` se mueve a
+  `crates/jupiter-core/src/games.rs` (`pub mod games;`); `render_page(&Config, brand_tag)` y
+  `page_url(&Config, brand_tag)` usan `page_theme::page_start_config`/`brand` y
+  `html::data_url` sin CEF ni estado global. `src/games.rs` queda como fachada CEF fina que
+  inyecta `current_config()` y `BRAND_TAG`; `browser.rs` no cambia. Se conservan `TITLE`,
+  HTML/CSS/JS y los 2 tests existentes, más 1 test puro de tema/marca. **83 tests OK**
+  (47 bin + 36 core), release sin warnings. Siguiente: reutilizar el núcleo completo en Servo
+  S2b (Paleta ya extraída en PR #28).
+- **Paleta en `jupiter-core` (PR #28 `d6e7e73`, 2026-12-21)**: `src/palette.rs` se mueve a
+  `crates/jupiter-core/src/palette.rs` (`pub mod palette;`); `render_page(tabs, bookmarks,
+  history, search_name, cfg)` usa `page_theme::page_start_config` y conserva la cabecera
+  propia `Paleta · Ctrl+K`, y `page_url(tabs, search_engine, cfg)` recolecta marcadores e
+  historial reciente deduplicado (máx. 40 de cada uno) y usa `engine_name` + `html::data_url`,
+  sin CEF ni estado global. `src/palette.rs` queda como fachada CEF fina que copia pestañas
+  y `Config` del estado, suelta el Mutex y llama al núcleo; `browser.rs`/`client.rs` no
+  cambian. Se conservan `TITLE`, `ACTION_PREFIX`, `Action`, `TabItem`, `parse_action`, el
+  HTML/CSS/JS y los 3 tests existentes, más 1 test puro de tema/cabecera. **84 tests OK**
+  (44 bin + 40 core; antes 83 = 47+36), release sin warnings. Siguiente: reutilizar el
+  núcleo en Servo S2b.
+- **Barra nativa más ostentosa (2026-12-21, PR #52, código `9bfae4c`, rama `feat/chrome-ostentoso-gabriel-windows`)**: `src/icons.rs` añade `orb_pixels` 26×26 con gradiente radial; `src/native_ui.rs` pinta orbe de marca en la barra de pestañas, pestaña activa tipo pill con tinte dinámico del acento (se reconstruye solo al cambiar activo/acento), barra de pestañas 44 px, toolbar 56 px con botones en chips oscuros, campo de dirección más ancho, chips de Escudos/Memory/Descargas en azul profundo, sugerencias con selección tintada, paleta más azulada y caption/borde DWM alineados en `src/win_chrome.rs`. Añadidos `Tab.title_active`/`tab.title_bg` y 2 tests puros (`orb_pixels`, `mix_color`). **90 tests OK** (10 bin + 80 core), release sin warnings, `git diff --check` limpio; captura `docs/capturas/despues-barra-ostentosa-windows.png` y smoke visual en Windows/Victus (ventana real, 5 procesos).
+- **Ciclo de vida de pestañas en `EngineBackend` (2026-12-21, PR #53, código `45b622c`, rama `feat/engine-lifecycle-gabriel-windows`)**: el trait neutral suma `attach_view(tab_id, url) -> bool`, `show_view(tab_id) -> bool`, `detach_view(tab_id) -> bool` y `close_all_views() -> usize`; `CefBackend` encapsula crear/adjuntar el `BrowserView` oculto, mostrar una vista y ocultar el resto, quitar la vista/cerrar el navegador al dormir o cerrar pestaña y cerrar todos los navegadores; `browser.rs` delega en el backend y conserva estado de pestañas, historial, Memory Saver y decisión de salir (`quit_message_loop` con conteo 0); `FakeBackend`/`Call` cubren `AttachView`/`ShowView`/`DetachView`/`CloseAllViews` y el test de despacho se amplía. **90 tests OK** (10 bin + 80 core; sin cambio de conteo), release sin warnings, `git diff --check` limpio; smoke en vivo Windows/Victus con ventana real (perfil temporal, 5 procesos): arranque, `Ctrl+T` y `Ctrl+W` sin crashes.
+- **Ventana/sesión en `EngineBackend` (2026-12-21, PR #54, código `03b434d`, rama `feat/engine-window-gabriel-windows`)**: el trait neutral suma `create_main_window() -> bool` (crea la ventana principal con `MainWindowDelegate`, que construye la UI nativa y restaura/abre la primera pestaña), `set_window_title(title) -> bool` (título de la ventana con el Mutex de `state()` soltado antes de tocar CEF) y `quit()` (salir del bucle de mensajes). `CefBackend` los implementa; `browser.rs` delega en init, activar pestaña, dormir, título y cierre; `client.rs::on_window_destroyed` usa `quit()`; `FakeBackend`/`Call` cubren `CreateMainWindow`/`SetWindowTitle`/`Quit`. La sesión (`save_session`/`restore_session`/`session_snapshot`) sigue siendo lógica del núcleo sobre `config`/estado y usa el ciclo de vida de vistas del backend. **90 tests OK** (10 bin + 80 core; sin cambio de conteo), release sin warnings, `git diff --check` limpio; smoke en vivo Windows/Victus con ventana real (perfil temporal): arranque, `Ctrl+T` y `Alt+F4` con 0 procesos restantes.
+- **Cargas internas por el backend (2026-12-21, PR #55, código `b931ecc`, rama `feat/engine-frame-nav-gabriel-windows`)**: `src/client.rs::on_before_browse` resuelve el `tab_id` con `tab_id_for_browser` (una sola vez) y las acciones internas de paleta, nueva pestaña, Ajustes y Escudos navegan con `engine::backend().navigate(id, &next)` en vez de `frame.load_url` directo; paleta sigue despachando por `dispatch_palette_action(tab_id, action)`. Sin cambios en la lógica de las páginas ni en `EngineBackend` (reutiliza `navigate`). **90 tests OK** (10 bin + 80 core; sin cambio de conteo), release sin warnings, `git diff --check` limpio; smoke en vivo Windows/Victus con ventana real: URL interna de Escudos desde la barra carga `Escudos - Jupiter Rust` y `Alt+F4` deja 0 procesos.
+- **Rendimiento de nueva pestaña y `data:` (2026-12-21, PR #56, código `b08c29c`, rama `perf/newtab-url-cache-gabriel-windows`)**: `AppState` gana `newtab_url: Option<(String, String)>` con clave pura `newtab_cache_key` (`search_engine|page_theme|accent`) para que `state::new_tab_url()` no regenere ni percent-codifique el HTML en cada pestaña; se recalcula sola al cambiar config. `crates/jupiter-core/src/html.rs::data_url` usa tabla hexadecimal y reserva 3× (sin `format!` por byte); `client.rs` usa `new_tab_url()` al cerrar acciones de inicio; `newtab::page_url` sin uso se sustituye por `page_url_for(&Config)`. Microbench Windows/Victus: HTML de inicio 30 348 B, render 0,013 ms, `data_url` **0,907 ms → 0,061 ms** (~15×). Arranque en ventana real con `LOCALAPPDATA` temporal nuevo (3 reps, mismo build máquina): mediana 1408 → 635 ms (condicionado por caché de disco/OS; la mejora atribuible directa es el microbench + caché). Reposo 10 s: 5 procs / 312 MiB WS / 203 priv / 0,22 % total (0,03 núcleo) vs base 5/316/201/0,33 %. **91 tests OK** (11 bin + 80 core; +1 test puro `newtab_cache_key`), release sin warnings, `git diff --check` limpio.
+- **Clima opcional en el inicio (2026-12-21, PR #57, código `dd3731f`, rama `feat/clima-opcional-inicio-gabriel-windows`)**: `Config` suma `weather_enabled` (false por defecto) y `weather_place` (`clean_place` puro: sin controles, espacios colapsados, máx. 64; parse/format/clean con tests); Ajustes añade tarjeta **Clima** con toggle y formulario GET de ciudad (valor escapado); `newtab.rs` añade widget `Clima` (temperatura, estado WMO, máx/mín, ciudad) solo si `weather_enabled`, con `WEATHER_SCRIPT` separado (geocoding + forecast de Open-Meteo vía `fetch`, estados de carga/error/sin conexión/sin ciudad); desactivado no incluye widget ni URLs de red; la clave de caché de `new_tab_url` incluye ambos campos; tests nuevos en config/settings/newtab/clave. **94 tests OK** (11 bin + 83 core; +3), release sin warnings, `git diff --check` limpio; smoke real Windows/Victus con perfil temporal: activar clima + ciudad Madrid en Ajustes, nueva pestaña muestra **7° · Parcialmente nublado · máx 8° · mín 5° · Madrid · España**; captura `docs/capturas/despues-clima-inicio-windows.png`.
+- **Icono, manifest SegmentHeap y modo GUI en Windows (2026-12-21, PR #58, código `3776a31`, rama `feat/build-windows-icono-segmentheap-gabriel-windows`)**: `build.rs` usa `winresource 0.1.34` (build-dependency solo Windows) para incrustar `assets/icon.ico` (planeta 3D con bandas y anillo diseñado en `assets/icon.sculta` con Sculta → `assets/icon-source.png` → `scripts/make-icon.ps1`), `ProductName`/`FileDescription` = `Jupiter Rust` y manifest con `SegmentHeap` (aplica también a los procesos hijo de CEF); `src/main.rs` añade `windows_subsystem = "windows"` en release. Verificado PE subsystem=2 GUI y metadatos; medición con nueva pestaña + 3 webs de fondo (2 reps): WS 698/714 → **682/679 MiB** y privada 429/460 → **415/416 MiB** (8 procs igual, CPU similar; −3,6 % WS, −6,5 % privada de media, con salvedad de contenido web variable). **94 tests OK** (11 bin + 83 core; sin cambio de conteo), release sin warnings, `git diff --check` limpio; análisis de ytm-rs (Aeri, GPL-3.0) y Sculta (GPL-3.0) en `docs/REFERENCIA-YTM-RS.md`.
+- **Logo visible en ventana y barra (2026-12-21, PR #59, código `2791349`, rama `feat/logo-visible-gabriel-windows`)**: `scripts/make-icon.ps1` escribe además `assets/icon-32.rgba` y `icon-64.rgba`; `src/icons.rs` los incrusta (`LOGO_32`/`LOGO_64`) y añade `premultiply_rgba` puro (sustituye al orbe 2D procedural); `native_ui.rs` pinta el logo 3D en el botón de nueva pestaña (32×32) y lo aplica como icono de ventana con `Window::set_window_icon` (32/64 px); `win_chrome.rs` añade `WM_SETICON` con `ExtractIconExW` del propio exe (titlebar/alt-tab/taskbar) en vez del icono genérico azul de CEF Views. **94 tests OK** (11 bin + 83 core; test de logo reemplaza al del orbe), release sin warnings, `git diff --check` limpio; verificado con captura real Windows/Victus: logo en barra de título, barra de pestañas y taskbar.
+- **Perfil aislado y modo portable (2026-12-21, PR #60, código `4de0b9c`, rama `feat/perfil-portable-gabriel-windows`)**: `config::data_dir()` se resuelve una vez por proceso y usa `<exe>/data` si hay `portable.txt` junto al ejecutable (`resolve_data_dir` puro con test, fallback Windows `%LOCALAPPDATA%\JupiterRust` / Linux XDG/HOME / temp); `main.rs` fija `Settings.cache_path = <datos>/cef/cache`, `root_cache_path = <datos>/cef` y `persist_session_cookies=1`, separando cookies/caché del `CEF\User Data` global. **95 tests OK** (11 bin + 84 core; +1), release sin warnings, `git diff --check` limpio; smoke real Windows/Victus: perfil normal bajo `JupiterRust\cef` con `--user-data-dir` temporal verificado; copia portable con `data\config.txt` + `data\cef` y nada en `LOCALAPPDATA`; cierre 0 procesos. Nota: dos instancias simultáneas con el mismo `root_cache_path` no están soportadas aún (pendiente instancia única/deep links).
+- **Instancia única y URLs por línea de comandos (2026-12-21, PR #61, código `b0565a9`, rama `feat/instancia-unica-urls-gabriel-windows`)**: `src/single_instance.rs` con pipe por perfil (`\\.\pipe\jupiter-rs-<fnv1a de data_dir>`, portable e instalado conviven); `main` recoge URLs de `argv` (ignora flags) y si hay instancia en marcha le envía las líneas + `__SHOW__` por el pipe y sale antes de inicializar CEF; la instancia viva escucha en un hilo (`CreateNamedPipeW`/`ConnectNamedPipe`/`ReadFile` con `ERROR_PIPE_CONNECTED`), encola en `PENDING` y postea `FlushPending` al hilo UI; `flush_pending` (también llamado en `on_window_created`) abre las URLs con `normalize_input`/`open_tab` y llama a `focus_window()` (`show`+`activate`); test de helpers (`pipe_name_for_dir` normalizado, `parse_payload`, `url_args`); en no-Windows el forwarding es no-op y las URLs de `argv` se abren igual. **96 tests OK** (12 bin + 84 core; +1), release sin warnings, `git diff --check` limpio; smoke real Windows/Victus con copia portable: 1.ª instancia 6 procs/1 ventana; 2.ª con `https://jupiter.invalid/shields?site=example.com` sale y la 1.ª abre `Escudos - Jupiter Rust`; 3.ª sin args sale y trae la ventana al frente; cierre 0 procesos.
+- **Ventana redimensionable, maximizable y minimizable (2026-12-21, PR #62, código `0af8d90`, rama `fix/ventana-redimensionable-gabriel-windows`)**: `MainWindowDelegate` (client.rs) implementa `can_resize`, `can_maximize` y `can_minimize` devolviendo 1 (cef-rs los deja en `Default::default()` = 0, por lo que la ventana nacía sin `WS_THICKFRAME`/`WS_MINIMIZEBOX`/`WS_MAXIMIZEBOX`). Verificado en vivo Windows/Victus: estilo `0x16CF0000` con los tres bits activos, `ShowWindow` minimizar/maximizar/restaurar OK y botones — □ ✕ visibles en la barra de título (`docs/capturas/despues-ventana-botones-windows.png`); fallo cef-rs #21 documentado en README. **96 tests OK** (sin cambio de conteo), release sin warnings, `git diff --check` limpio.
+- **Tema personalizado con `theme.conf` (2026-12-21, PR #63, código `7465a42`, rama `feat/theme-conf-gabriel-windows`)**: `crates/jupiter-core/src/page_theme.rs` añade `ThemeOverride`, `parse_theme_override` (`accent`, `accent_2`, `accent_text`, `bg` en `#RRGGBB`), `theme_css_for(&Config)` (tokens efectivos), `ui_accent(&Config)` (color de la barra nativa) y deriva `accent_2`/`accent_text` si solo se da `accent`; `config::load` lee `theme.conf` de la carpeta de datos (no se guarda en `config.txt`); `page_start_config` usa `theme_css_for`; `native_ui` usa `ui_accent` en pestaña activa, sugerencias, estrella de marcador y Escudos; Ajustes muestra nota "Tema personalizado" si hay override. Tests nuevos de parseo/derivación/aplicación y nota. **98 tests OK** (12 bin + 86 core; +2), release sin warnings, `git diff --check` limpio; smoke visual Windows/Victus con `theme.conf` (`accent=#ff7a1a`, `bg=#140d0a`): barra e inicio con acento naranja cálido y fondo cálido.
+- **Clic en pestaña/× ya no cierra el navegador y título de ventana fijo (2026-12-21, PR #64, código `08809cb`, rama `fix/click-pestana-cierra-navegador-gabriel-windows`)**: `ActionButton::on_button_pressed` ya no ejecuta `on_action` dentro del callback del botón: encola `DeferredAction` con `post_task(ThreadId::UI, ...)` para el siguiente ciclo del hilo UI. Así activar/cerrar pestaña puede reconstruir o eliminar los botones de la barra (incluido el pulsado) sin destruir un `LabelButton` de CEF Views a mitad de su evento de clic (fallo CEF Views #22 en README; antes el proceso moría con crashpad al pulsar la × o el título de una pestaña). Además el título de la ventana es fijo `Jupiter Rust`: se elimina `window_title_for` y `update_tab_title` ya no toca la ventana; `on_window_created` fija el título una vez (se acabó el «Nueva pestaña» repetido arriba y en la pestaña). **98 tests OK** (sin cambio de conteo), release sin warnings, `git diff --check` limpio; smoke con pulsos directos al HWND: título `Jupiter Rust` estable y el proceso sobrevive a clics en títulos/X de pestaña (2 pestañas y última pestaña).
+- **Barra de título sin texto (2026-12-21, PR #65, rama `fix/barra-titulo-sin-texto-gabriel-windows`)**: `client.rs::on_window_created` fija `set_window_title("")`; la barra de título de Windows queda solo con el logo a la izquierda y — □ ✕ a la derecha (sin «Jupiter Rust» ni el título de la pestaña repetido; taskbar/alt-tab siguen usando el icono y `ProductName` del exe). **98 tests OK** (sin cambio de conteo), release sin warnings, `git diff --check` limpio; smoke visual con captura (barra sin texto).
+- **Mapa de migración a Rust y optimización de lo no-Rust (2026-12-21)**: actualizado `docs/MAPA.md` con la cobertura real de módulos de `mi-navegador` (6 ✅, 4 🟡, 1 ⬜, 1 🔒; ~83 % con equivalente Rust), los pendientes (updater/instalador, Doom, socket Unix, decisión H.264/AAC, presets/i18n/CI) y la tabla de palancas para lo que no está en Rust (CEF/Chromium, CEF Views, códecs H.264/AAC, extensiones, Gecko, contenido web, drivers): qué controla el shell Rust, qué se ha aplicado ya (flags, Memory Saver, perfil portable, SegmentHeap, `data_url` cache, iconos/logo, DWM, acciones diferidas) y próximos pasos medibles. Sin cambios de código; docs only.
+- **Reabrir pestaña cerrada con Ctrl+Mayús+T (2026-12-21, PR #67, código `aeaa61f`, rama `feat/reabrir-pestana-cerrada-gabriel-windows`)**: `Command::ReopenClosedTab` en `crates/jupiter-core/src/shortcuts.rs` (+ test); `AppState::closed_tabs: Vec<ClosedTab>` con `ClosedTab { url, keep_awake }`, `MAX_CLOSED_TABS = 16` y `push_closed_tab` puro (ignora vacías/`about:blank`, recorta a 16) + test; `close_tab` apila la pestaña web cerrada antes de quitarla y `browser::reopen_closed_tab()` saca la última y la reabre activa con su `keep_awake`; `src/shortcuts.rs` despacha la orden. **100 tests OK** (13 bin + 87 core; +2), release sin warnings, `git diff --check` limpio; smoke de arranque con el binario final.
+- **Empaquetado portable e instalador Windows (2026-12-21, PR #68, rama `feat/empaquetado-portable-instalador-gabriel-windows`)**: `scripts/package-windows.ps1` copia el runtime CEF (lista blanca: exe, `libcef.dll`, `chrome_elf.dll`, paks, d3dcompiler/dxcompiler, `icudtl.dat`, `v8_context_snapshot.bin`, swiftshader/vulkan, `locales/`, `CREDITS.html`) + README + `icon.ico` a `dist\payload` y `dist\JupiterRust-<versión>-portable` (con `portable.txt`) y comprime `dist\JupiterRust-<versión>-portable.zip` (**188,2 MB comprimido / 428,5 MB descomprimido**); con `-Installer` busca `ISCC.exe` y compila `installer/jupiter-rs.iss` (Inno Setup 6 por usuario, LZMA2, accesos directos, desinstalador); `/dist` en `.gitignore`. **100 tests OK** (sin cambio de conteo), release sin warnings, `git diff --check` limpio; portable validado extrayendo el zip en carpeta temporal: arranca con `data\config.txt` y `data\cef` junto al exe, nada en `LOCALAPPDATA`, cierre 0 procesos; en esta PC no hay ISCC (el script avisa y deja el portable; el `.iss` queda listo para compilar al instalar Inno Setup 6).
+- **Página de Actualizaciones (2026-12-21, PR #69, rama `feat/actualizaciones-github-gabriel-windows`)**: `crates/jupiter-core/src/update.rs` (`TITLE`, `OPEN_URL`, `RELEASES_API`, `RELEASES_PAGE`, `render_page(current_version, &Config, brand_tag)` y `page_url`; HTML/JS autocontenido que consulta `api.github.com/repos/gabrielmolletones19-star/jupiter-rs/releases/latest` al abrirse o al pulsar el botón, compara semver con pre-releases, muestra notas/tamaño/SHA-256 y enlace de descarga del instalador o portable; solo acepta URLs `https://github.com/` y `https://api.github.com/`; estados «al día», 404 sin releases, error de red y etiqueta inválida) + tests de render/escape/constantes. Fachada `src/update.rs` (`handle_action` para `https://jupiter.invalid/update`, `page_url` con `env!("CARGO_PKG_VERSION")`, tema y marca activos), intercepción en `client.rs::on_before_browse`, enlace en el pie de Ajustes (`settings.rs` + test), `Action::Updates`/`"updates"` en la paleta con icono y comando propios (+tests) y despacho en `browser.rs`. `build.rs`: manifest Windows con `PerMonitorV2` explícito. **103 tests OK** (13 bin + 90 core; +3), release sin warnings, `git diff --check` limpio; smoke con CDP sobre el binario final: fetch real a GitHub → «Todavía no hay releases publicadas», mock de release v0.2.0 → «Nueva versión disponible: Jupiter Rust 0.2.0» + `Descargar JupiterRust-setup-0.2.0.exe (187,9 MB)` + SHA-256; captura `docs/capturas/despues-actualizaciones-windows.png` (el script de captura debe fijar PerMonitorV2 antes de `PrintWindow` para no recortar a 125 %).
+- **Medición honesta «navegador para usuario promedio» (2026-12-21, docs)**: `docs/MAPA.md` §2.3 pondera 9 bloques (navegación 20 %, multimedia/compatibilidad 20 %, privacidad 10 %, ajustes 8 %, descargas 5 %, datos personales/migración 15 %, distribución/actualización 10 %, extensiones/ecosistema 5 %, UX/accesibilidad 7 %). Resultado **~65 % (rango 62–68 %)**: navegador diario válido para usuario técnico/aventurero, aún no sin peros para usuario promedio; concentra el ~35 % restante en H.264/AAC + DRM (bloque 2), importar datos/contraseñas/perfiles (bloque 6) y compilar/probar instalador + release + updater nativo + firma (bloque 7). Incluye tabla de cuánto sube cada paso (A–E) hasta ~90 % y prioridad recomendada A → B → C/D → E. Docs only.
+- **Importar marcadores HTML de Chrome/Edge/Firefox (2026-12-21, PR #71, rama `feat/importar-marcadores-html-gabriel-windows`)**: `crates/jupiter-core/src/bookmarks.rs` añade `IMPORT_URL` (`https://jupiter.invalid/bookmarks/import`) e `is_import_action`; `attr_value`, `decode_html_entities` (comunes, acentuadas y numéricas/hex), `strip_tags`, `parse_netscape_html` (formato Netscape/Chromium: comillas simples/dobles/sin comillas, mayúsculas/minúsculas, solo http/https, sin duplicados, tope 1000), `merge_imported` puro, `import_html`/`import_file` (máximo 8 MB) y render con botón «Importar HTML» y aviso (`render_page_with_notice`/`page_url_with_notice`); 4 tests nuevos (parseo Chrome/Edge/Firefox con entidades y duplicados, fusión/tope, acción y render/escape). Fachada `src/bookmarks.rs`: `prompt_import` con `BrowserHost::run_file_dialog` y `BookmarkImportDialog` (`wrap_run_file_dialog_callback!`; al elegir archivo importa y navega a la página con aviso); intercepción en `client.rs::on_before_browse`. **107 tests OK** (13 bin + 94 core; +4), release sin warnings, `git diff --check` limpio; smoke CDP: página de Marcadores con botón, diálogo nativo «Importar marcadores HTML (Chrome, Edge, Firefox)» abierto y cerrado con `WM_CLOSE` sin tumbar la app (el callback se invocó con lista vacía, como cancelar); captura `docs/capturas/despues-marcadores-importar-windows.png`. Automatizar la selección de archivo en el diálogo moderno de Windows por mensajes al HWND no funcionó (no es fallo de la app).
+- **Bóveda local de contraseñas cifrada + importar CSV (2026-12-21, PR #72, rama `feat/gestor-contrasenas-local-gabriel-windows`)**: `crates/jupiter-core/src/passwords.rs` (`ACTION_BASE`, `ACTION_PREFIX`, `IMPORT_URL`, `VaultStatus`, `Credential`; cripto con `ring`: PBKDF2-HMAC-SHA256 210 000 iteraciones + AES-256-GCM, `vault.bin` = `JUPV1` + iteraciones + salt 16 B + nonce 12 B + cifrado; clave solo en memoria y se borra al bloquear; `create`/`unlock`/`lock`/`entries`/`add`/`remove`/`import_csv_text`/`import_csv_file`, `serialize_credentials`/`parse_credentials`, `normalize_site`, `parse_csv_rows`/`parse_csv` RFC 4180 (Chrome/Edge/Firefox), `merge_credentials`, `apply_action` de `?create/unlock/lock/add/del`, `render_page`/`page_url`/`page_url_with_notice`, `is_import_action`; 8 tests nuevos). `ring = "0.17"` como dependencia directa de `jupiter-core` (ya estaba por `rustls`; `Cargo.lock` +1 línea). Fachada `src/passwords.rs` (`handle_action`, `page_url`, `PasswordImportDialog` + `prompt_import` con `BrowserHost::run_file_dialog` para `.csv`), intercepción en `client.rs::on_before_browse` (acción y diálogo), `Action::Passwords`/`"passwords"` en la paleta con icono de llave y comando (+tests), enlace **Contraseñas** en el pie de Ajustes y `mod passwords`. **115 tests OK** (13 bin + 102 core; +8), release sin warnings, `git diff --check` limpio; smoke CDP real con perfil temporal: crear bóveda (master `MaestraSegura123`), añadir `https://www.Example.com/login` → `example.com` con contraseña `s3cr3t!<&`, bloquear, master incorrecta → error, desbloquear y persistencia tras reiniciar; `vault.bin` 125 B con `JUPV1` sin texto plano; diálogo «Importar contraseñas CSV (Chrome, Edge, Firefox)» abierto y cerrado con `WM_CLOSE`; captura `docs/capturas/despues-contrasenas-windows.png`. Pendiente: autollenado/guardar al iniciar sesión y perfiles con UI.
+- **Perfiles múltiples con UI (2026-12-21, PR #73, rama `feat/perfiles-multiples-gabriel-windows`)**: `crates/jupiter-core/src/profiles.rs` (`TITLE`, `ACTION_BASE`, `ACTION_PREFIX`, `Profile`, `ProfileSet`, `valid_id`, `parse_profiles`/`format_profiles`/`load_from`/`save_to`, `profile_dir`/`data_dir_for`, `slugify`, `create_profile`/`rename_profile`/`remove_profile`/`set_active_profile`, `apply_query` con `QueryOutcome`, `apply_action` real sobre la base, `render_page`/`page_url`/`page_url_with_notice`; 6 tests nuevos). `profiles.txt` en la carpeta base (`active=<id>` + `id\tNombre`); `default` («Principal») usa la carpeta base y el resto `<base>/profiles/<id>`, cada uno con su config/sesión/historial/marcadores/contraseñas/CEF; eliminar no permite Principal ni activo y borra la carpeta; cambiar guarda `active`, lanza nueva instancia y cierra la ventana actual. `config::base_data_dir()` nuevo y `data_dir()` resuelve el perfil activo (`DATA_DIR` OnceLock). `html::percent_decode`/`parse_query` compartidos con contraseñas (+test). Fachada `src/profiles.rs` (`handle_action`, `page_url`, `page_url_with_notice`, `CloseWindowTask` con `post_task(ThreadId::UI)` para cerrar la ventana fuera del callback), intercepción en `client.rs::on_before_browse`, `Action::Profiles`/`"profiles"` en la paleta con icono de usuarios y comando (+tests), enlace **Perfiles** en el pie de Ajustes (+test), `mod profiles` y `pub mod profiles`. `scripts/shot-window.ps1` elige la ventana visible más grande del proceso (EnumWindows) en vez de `MainWindowHandle`. **121 tests OK** (13 bin + 108 core; +6), release sin warnings, `git diff --check` limpio; smoke CDP real con perfil temporal: crear «Trabajo» → `profiles.txt`; cambiar → proceso nuevo (pid distinto) con `profiles\trabajo\{config.txt,session.txt,lists-v2.txt,cef}` y base intacta; volver a Principal → proceso nuevo y `profiles/trabajo` conserva sus datos; renombrar a «Trabajo 2026» y eliminar → carpeta borrada y `profiles.txt` solo con Principal; captura `docs/capturas/despues-perfiles-windows.png`. Nota: en el smoke el proceso relanzado hereda `JUPITER_CDP_PORT` y puede no reabrir CDP si el puerto aún estaba ocupado; no afecta al uso normal. Pendiente del bloque 6: autollenado/guardar contraseñas al iniciar sesión en webs e importar historial/sync.
+- **Autollenado y guardado de contraseñas en webs (2026-12-21, PR #74, rama `feat/autollenado-contrasenas-gabriel-windows`)**: `crates/jupiter-core/src/passwords.rs` añade `PASSWORD_SAVE_PREFIX`, `site_matches` (host igual o subdominio de lo guardado, nunca `evil-example.com`), `filter_credentials_for_url`/`credentials_for_url`, `save_from_login` (solo con bóveda desbloqueada; actualiza la credencial existente del host/subdominio con el mismo usuario o crea una nueva; devuelve si hubo cambio), `js_string` (escape ASCII seguro), `build_login_helper_script` (rellena usuario/contraseña con `input`/`change`, detecta usuario previo o hidden, escucha `submit` en captura y avisa por consola `__JUPITER_PW_SAVE__<u>|<p>` urlencoded) y `login_helper_script` (`None` si bóveda bloqueada o URL no web); 2 tests nuevos (filtrado host/subdominio y escape/opt-in). `EngineBackend::inject_password_helper` (+ `FakeBackend::InjectPasswordHelper`) se llama en `on_load_end` (frame principal) y ejecuta el script con `frame.execute_java_script`; `ConsoleSignal::PasswordSave` + `EngineEvent::PasswordSave` en `engine.rs`/`client.rs` (+test de clasificación) llevan el login a `save_from_login`. **123 tests OK** (13 bin + 110 core; +2), release sin warnings, `git diff --check` limpio; smoke real con servidor HTTP local (`127.0.0.1:8123`) y CDP: bóveda desbloqueada con `127.0.0.1` / `ana@example.com` / `claveVieja` → `/login` con ambos campos autollenados → cambiar contraseña a `claveNueva&<` y enviar → volver a Contraseñas y ver 1 sola entrada actualizada (sin duplicar). Bug corregido en el script: `compareDocumentPosition(pw) & 4` (FOLLOWING) para detectar el input de usuario previo. Pendiente: importar historial/sync.
+- **Aplicador nativo de actualizaciones + script de release (2026-12-21, PR #75, rama `feat/aplicador-actualizaciones-gabriel-windows`)**: `crates/jupiter-core/src/update.rs` añade `INSTALL_URL` (`https://jupiter.invalid/update/install`), `ReleaseAsset`/`ReleaseInfo`, `parse_release` (con `serde_json` como dependencia directa nueva de `jupiter-core`; ya estaba en el árbol, `Cargo.lock` +1 línea), `is_newer_version` (semver + pre-releases), `is_trusted_asset_url`/`preferred_asset` (instalador `.exe` > `-portable.zip` > `.exe` > `.zip`; solo `https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/...`; con `JUPITER_UPDATE_API` en dev acepta loopback), `safe_asset_name`, `sha256_hex`/`verify_digest` (con `ring`), `download_asset_to` (streaming con límite 400 MB), `download_latest` (consulta API, comprueba versión nueva, descarga en `<datos>/updates/`, verifica `digest` `sha256:` de GitHub y borra el archivo si no coincide), `parse_update_args` (`--apply-update <ruta> [--after=<pid>]`), `render_progress_page`/`render_result_page` y `is_install_action`; JS de la página con botón **Instalar automáticamente**; 5 tests nuevos (parseo release/semver, selección/URL segura, vectors SHA-256, args del helper, páginas). `src/update.rs`: `start_install` con hilo + `UpdateFinishedTask`/`CloseAfterUpdateTask` (`post_task(ThreadId::UI)`), `launch_apply_helper`, y `apply_update_helper` invocado en `main.rs` antes de `api_hash`/CEF (espera al pid con Win32 `OpenProcess`/`WaitForSingleObject` o `/proc` en Unix; ejecuta `.exe` con `/SILENT /NORESTART`, `.cmd`/`.bat` vía `cmd /C`, `.ps1` con PowerShell, `.sh` con `sh`; registra `updates/apply.log`); intercepción de `update/install` en `client.rs::on_before_browse`. `scripts/release-windows.ps1` (empaqueta con `package-windows.ps1 -SkipBuild -Installer`, valida Tag/versión, `gh release create` con portable + setup si existe, `-Draft`/`-Prerelease`/`-DryRun`; probado `-DryRun`). **128 tests OK** (13 bin + 115 core; +5), release sin warnings, `git diff --check` limpio; smoke con servidor HTTP local (`JUPITER_UPDATE_API=http://127.0.0.1:8124/api/good`): release `v9.9.9` con `JupiterRust-setup-9.9.9.cmd` y digest SHA-256 válido → descarga en `JupiterRust\updates\` con hash coincidente, la app cierra tras lanzar el helper y el helper ejecuta el `.cmd` tras esperar al pid (marcador «instalado por updater», `apply.log` «lanzado»); con `/api/bad` (digest incorrecto) → página «el SHA-256 del archivo descargado no coincide con el publicado; descarga cancelada», sin archivo en disco y app viva. Pendiente: instalar Inno Setup 6 y compilar/probar el instalador, firmar el código y publicar la primera release real con `scripts\release-windows.ps1`.
 - **Plan vigente**: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md) (mapa completo de avances,
   pendientes, ramas/worktrees, protocolo de medición y recuperación de contexto) y
   [`docs/PLAN-RAMAS.md`](PLAN-RAMAS.md) (reglas, main CEF + WebView2 Windows + laboratorio
   `experiments/servo-shell`).
+- **DevTools e inspección en `EngineBackend` (2026-12-21, PR #30 mergeado, `c9032bf`, `38a0a0a`)**: el
+  trait neutral suma `show_dev_tools(tab_id, inspect: Option<(i32, i32)>)` y
+  `toggle_dev_tools(tab_id)`; `CefBackend` resuelve el `Browser` con `browser_for(tab_id)`
+  (soltando el Mutex antes de tocar CEF) y factoriza `open_dev_tools` con
+  `BrowserSettings`/`DevToolsClient`/`Point`; `browser.rs` añade `tab_id_for_browser(&Browser)`
+  sobre `st.browser_to_tab` y `toggle_devtools`/`open_devtools` delegan en el backend;
+  `TabContextMenuHandler::on_context_menu_command` resuelve el `tab_id` y llama
+  `show_dev_tools(tab_id, Some((x, y)))` (si no hay pestaña asociada no hace nada); se retiran
+  `show_dev_tools_for` y `active_browser`. `FakeBackend`/`Call` cubren `ShowDevTools` con
+  `Some((12, 34))` y `None` y `ToggleDevTools`; **84 tests OK** (44 bin + 40 core), release
+  sin warnings. Sin smoke en vivo (refactor sin cambio de comportamiento). Quedan en el carril
+  `EngineBackend`: ciclo de vida de vista/pestaña, inyección/descargas/permisos, ventana/sesión
+  y backends WebView2/Servo.
+- **Memoria en `jupiter-core` (2026-12-21, PR #32 mergeado, `0e3d54f`, código `c0490bf`)**: `src/memory.rs`
+  se mueve a `crates/jupiter-core/src/memory.rs` (`pub mod memory;`, entre `html` y
+  `page_state`); `src/main.rs` quita `mod memory;` y reexporta `memory` desde `jupiter_core`
+  (`config, memory, page_state, shields`), así los call sites `crate::memory::*` de
+  `browser.rs`/`native_ui.rs` no cambian. Conserva intactos FFI Windows
+  (`GlobalMemoryStatusEx`), lectura `/proc` en Linux, lógica y los 3 tests; sin dependencias
+  nuevas ni CEF/UI. **84 tests OK** (41 bin + 43 core; antes 84 = 44 bin + 40 core), release
+  sin warnings, `git diff --check` limpio; sin cambio de rendimiento. Siguiente: reutilizar
+  `memory` (ya extraído) en Servo S2b y seguir con `EngineBackend` (ciclo de vida/
+  inyección/descargas/ventana) y producto.
+- **Descargas en `jupiter-core` (2026-12-21, PR #34 mergeado, `c53c3f4`, `a71a01e`)**: `src/downloads.rs` se mueve a
+  `crates/jupiter-core/src/downloads.rs` (`pub mod downloads;`, entre `config` y `games`),
+  sin CEF ni estado global de CEF; `render_page(records, dir, cfg, brand_tag)` usa
+  `page_theme::page_start_config`/`brand` y `page_url(cfg, brand_tag)` usa `html::data_url`.
+  `src/downloads.rs` queda como fachada CEF fina que reexporta `begin_download`,
+  `update_download`, `summary`, `indicator_text` y `tooltip_text` e inyecta
+  `page_theme::current_config()` + `BRAND_TAG`; `browser.rs`/`client.rs`/`native_ui.rs` no
+  cambian. Se conservan `DownloadState`/`DownloadRecord`, textos, lógica (`download_dir`,
+  `sanitize_filename`, `unique_path_with`, `begin_download`, `update_download`, `list`,
+  `summary`, `indicator_text`, `tooltip_text`) y los 3 tests existentes, más 1 test puro de
+  tema/marca; se retira `page_theme::page_start` de la fachada CEF por quedar sin uso (sin
+  warnings). **85 tests OK** (38 bin + 47 core; antes 84 = 41 bin + 43 core), release sin
+  warnings, `git diff --check` limpio; sin cambio de rendimiento. Pendientes reales: reutilizar
+  `downloads` (ya extraído) y el resto del núcleo en Servo S2b, y seguir con `EngineBackend`
+  (ciclo de vida/inyección/permisos/ventana) y producto.
+- **Nueva pestaña en `jupiter-core` (2026-12-21, PR #36 mergeado, `c1f5ad0`, `4b2b040`)**: `src/newtab.rs` se mueve a
+  `crates/jupiter-core/src/newtab.rs` (`pub mod newtab;`, entre `memory` y `page_state`), sin
+  CEF ni estado global; `render_page(cfg, brand_tag)` usa
+  `page_theme::page_start_config`/`search_icon`/`BACKGROUNDS` y solo parametriza la etiqueta
+  del `<span class="pill">` (`escape_attr(brand_tag)`), de modo que con `brand_tag ==
+  "RUST · CEF VIEWS"` el HTML/CSS/JS queda byte a byte igual; `page_url(cfg, brand_tag)` usa
+  `html::data_url` y `apply_action_to(cfg, query)` queda puro. `src/newtab.rs` es fachada CEF
+  fina que reexporta `ACTION_PREFIX`/`TITLE`/`apply_action_to`, conserva `PAGE_BRAND_TAG =
+  "RUST · CEF VIEWS"`, `render_page(&Config)` (usada por la prueba de `state.rs`), `page_url()`
+  y `handle_action(url)` con `state::STATE`/`config::save`; `client.rs`/`state.rs`/`browser.rs`
+  no cambian. Se retira de `src/page_theme.rs` el reexport `search_icon` que quedó sin uso en la
+  fachada. Se mueven los 4 tests puros de `newtab` y se añade 1 test puro de marca
+  parametrizable/escapada: **86 tests OK** (34 bin + 52 core; antes 85 = 38 bin + 47 core),
+  release sin warnings, `git diff --check` limpio; sin cambio de rendimiento. PR #36 mergeado,
+  sin merge.
+- **Ajustes en `jupiter-core` (2026-12-21, PR #38 mergeado, `126b993`, `d67c2e5`)**: `src/settings.rs` se mueve a
+  `crates/jupiter-core/src/settings.rs` (`pub mod settings;`, entre `page_theme` y `shields`),
+  sin CEF ni estado global; `render_page(cfg, brand_tag)` usa
+  `page_theme::page_start_config("Ajustes", PAGE_STYLE, cfg)` y `page_theme::brand(brand_tag)`
+  (HTML/CSS/JS byte a byte igual con `"Rust · CEF"`), `page_url(cfg, brand_tag)` usa
+  `html::data_url` y `apply_query_to` queda puro e intacto (reset, memory_saver,
+  sleep_after_secs, min_free_mb, sleep_never_add/remove, search_engine, shields_enabled,
+  show_bookmarks_bar, page_theme, accent y mica). `src/settings.rs` queda como fachada CEF fina:
+  `page_url()` inyecta `page_theme::current_config()` + `BRAND_TAG`; `handle_action(url)` aplica
+  `apply_query_to`, actualiza `state::STATE`/escudos bajo lock, suelta el Mutex antes de
+  `config::save` y llama a `native_ui::refresh_all()`/`apply_window_theme()`. `client.rs`/
+  `browser.rs`/`state.rs` no cambian. Se retiran de `src/page_theme.rs` los reexports
+  `ACCENTS`/`BACKGROUNDS` sin uso. Se mueven los 4 tests puros de Ajustes y se añade 1 test puro
+  de marca parametrizable: **87 tests OK** (30 bin + 57 core), release sin warnings,
+  `git diff --check` limpio; sin cambio de rendimiento. Mergeado en PR #38. Pendientes reales:
+  reutilizar `settings` y el resto del núcleo en Servo S2b, `EngineBackend`
+  (ciclo de vida/inyección/permisos/ventana) y producto.
+- **Autocompletado en `jupiter-core` (2026-12-21, PR #40 mergeado, `2e191ea`, `13e4907`, rama
+  `feat/core-autocomplete-gabriel-windows`)**: `src/autocomplete.rs` se mueve a
+  `crates/jupiter-core/src/autocomplete.rs` (`pub mod autocomplete;`, antes de `bookmarks`),
+  sin CEF/UI/estado ni dependencias nuevas; los `use crate::bookmarks::Bookmark` y
+  `crate::history::HistoryEntry` resuelven dentro del core. `src/main.rs` quita
+  `mod autocomplete;` y reexporta `pub use jupiter_core::{autocomplete, config, memory,
+  page_state, shields}`; `native_ui.rs` y `state.rs` siguen usando `crate::autocomplete::...`
+  sin cambios. Se retiran los reexports `Bookmark`/`HistoryEntry` sin uso de las fachadas CEF
+  `src/bookmarks.rs`/`src/history.rs`. `Suggestion`, `MAX_SUGGESTIONS`, `suggestions`, helpers
+  y sus 5 tests quedan intactos: **87 tests OK** (25 bin + 62 core), release sin warnings,
+  `git diff --check` limpio; sin cambio de rendimiento. Mergeado en PR #40. Pendientes reales:
+  reutilizar `autocomplete` y el resto del núcleo en Servo S2b, `EngineBackend`
+  (ciclo de vida/inyección/permisos/ventana) y producto.
+- **Página de Escudos en `jupiter-core` (2026-12-21, PR #42 mergeado, `1437dc0`, `a22eb35`, rama
+  `feat/core-shields-page-gabriel-windows`)**: `src/shields_page.rs` se mueve a
+  `crates/jupiter-core/src/shields_page.rs` (`pub mod shields_page;`, después de `shields`),
+  sin CEF ni estado global; `parse_action`, `render_page`, `page_url` y `apply_action_to`
+  quedan puros (marca parametrizable con `page_theme::brand(brand_tag)`; HTML/CSS/JS igual
+  con `"Rust · CEF"`). `src/shields_page.rs` queda como fachada CEF fina: `page_url(site)`
+  copia config y Shields bajo `state()`, suelta el Mutex antes de renderizar y usa
+  `BRAND_TAG` + `html::data_url`; `handle_action(url)` usa `parse_action`, actualiza
+  `STATE`/`shields`, guarda `config.txt`, resetea stats si toca y llama a
+  `native_ui::refresh_all()` tras soltar el lock. Se retiran `page_start_config`/`brand` sin
+  uso de `src/page_theme.rs` y `html_data_url` sin uso de `src/state.rs`. Se mueven los 3
+  tests de Escudos y se añade 1 puro de marca/`parse_action`: **88 tests OK** (22 bin + 66
+  core), release sin warnings, `git diff --check` limpio; sin
+  cambio de rendimiento. Mergeado en PR #42. Pendientes reales: reutilizar `shields_page` y
+  el resto del núcleo en Servo S2b, `EngineBackend` (ciclo de vida/inyección/permisos/
+  ventana) y producto; quedaban en el binario `favicon` (movido en PR #44) y utilidades CEF.
+- **Descargas y permisos en `EngineBackend` (2026-12-21, PR #48 mergeado, rama
+  `feat/engine-downloads-gabriel-windows`, código `4abd391`)**: el trait neutral suma
+  `begin_download(tab_id, id, url, suggested) -> Option<String>`,
+  `update_download(tab_id, id, url, suggested, received, total, percent, complete, canceled,
+  interrupted)` y `allow_permission(tab_id, kind) -> bool`. `CefBackend::begin_download` delega
+  en `crate::downloads::begin_download` y convierte la ruta a `String`;
+  `CefBackend::update_download` delega en `crate::downloads::update_download`; `allow_permission`
+  acepta solo `"multiple_downloads"`. `src/client.rs`: `TabClient::download_handler`/
+  `permission_handler` pasan `self.tab_id`; `TabDownloadHandler` guarda `tab_id` y usa el
+  backend en `on_before_download`/`on_download_updated` (conserva `can_download=1`, `cont(ruta,
+  0)` e `refresh_downloads_indicator()`); `TabPermissionHandler` guarda `tab_id` y consulta
+  `allow_permission(tab_id, "multiple_downloads")` manteniendo el cast `get_raw() as u32`
+  compatible Windows/Linux; permisos no múltiples devuelven `0`. `FakeBackend`/`Call` con
+  `BeginDownload`/`UpdateDownload`/`AllowPermission` y test de despacho ampliado (incluye
+  `"multiple_downloads"` y `"geolocation"`). Sin cambios en `browser.rs`, `native_ui.rs` ni la
+  lógica de `downloads.rs`. **88 tests OK** (18 bin + 70 core; sin cambio de conteo), release
+  sin warnings, `git diff --check` limpio; sin smoke en vivo (refactor sin cambio de
+  comportamiento). Quedan en el carril `EngineBackend`: ciclo de vida de vista/pestaña,
+  ventana/sesión y backends WebView2/Servo.
+- **Inyección de Escudos y restauración de snapshot en `EngineBackend` (2026-12-21, PR #46 mergeado, rama
+  `feat/engine-load-hooks-gabriel-windows`, código `8d76fd8`)**: el trait neutral suma
+  `inject_shields(tab_id) -> bool` y `restore_snapshot(tab_id) -> bool`; `CefBackend::inject_shields`
+  lee la URL del frame principal, clona `shields` de `state()` soltando el Mutex antes de tocar
+  CEF y ejecuta `page_injection` con origen `jupiter://shields/page.js`; `restore_snapshot`
+  consume `take_restore_snapshot(tab_id)`, genera `restore_script(&snapshot)` y lo ejecuta con
+  origen `jupiter://memory/restore.js` (devuelve `false` si no hay snapshot). `src/client.rs`:
+  retirado el free function `inject_shields_page`; `TabLoadHandler` se queda solo con `tab_id`
+  (`TabClient::load_handler` pasa solo `self.tab_id`; `TabClient` conserva `shields` para
+  `TabRequestHandler`/`AdblockHandler`), `on_load_start` filtra frame principal y llama
+  `inject_shields`, y `on_load_end` filtra frame principal y llama primero `restore_snapshot` y
+  después `inject_shields` (sin inyectar en subframes). `FakeBackend`/`Call` con
+  `InjectShields(u32)` y `RestoreSnapshot(u32)` y test de despacho ampliado. **88 tests OK**
+  (18 bin + 70 core; sin cambio de conteo), release sin warnings, `git diff --check` limpio; sin
+  smoke en vivo (refactor sin cambio de comportamiento). Quedan en el carril `EngineBackend`:
+  ciclo de vida de vista/pestaña, descargas/permisos, ventana/sesión y backends WebView2/Servo.
+- **Favicons en `jupiter-core` (2026-12-21, PR #44 mergeado, `9901b1c`, `549ddee`, rama
+  `feat/core-favicon-gabriel-windows`)**: `src/favicon.rs` se mueve a
+  `crates/jupiter-core/src/favicon.rs` (`pub mod favicon;`, entre `downloads` y `games`) y se
+  reexporta en `src/main.rs` (`pub use jupiter_core::{autocomplete, config, favicon, memory,
+  page_state, shields}`); `browser.rs`, `native_ui.rs` y `state.rs` siguen usando
+  `crate::favicon::...` sin cambios. Sin CEF/UI/estado ni dependencias nuevas fuera de las que
+  ya usaba: `image = { version = "0.25", default-features = false, features = ["ico", "png",
+  "jpeg", "gif", "webp"] }` pasa a `crates/jupiter-core/Cargo.toml` y el binario queda solo con
+  `cef` + `jupiter-core` (se retiran `image`, `base64` y `ureq`); `Cargo.lock` actualizado.
+  Quedan intactos `FaviconData`, `MAX_BYTES`/`MAX_CANDIDATES`/`FETCH_TIMEOUT`, `origin_of`,
+  `candidates`, `data_url_bytes`, `fetch_bytes`, `decode_icon`, `premultiply`, `fetch`, caché,
+  `User-Agent`, límites y los 4 tests existentes; solo se ajusta el comentario de cabecera para
+  no presentarlo como exclusivo de CEF (`CefImage`, WebView2, Servo). **88 tests OK** (18 bin +
+  70 core; antes 22 bin + 66 core), release sin warnings, `git diff --check` limpio; sin
+  cambio de rendimiento. Pendientes reales: reutilizar todo el núcleo (incluido `favicon`) en
+  Servo S2b, `EngineBackend` (ciclo de vida/inyección/permisos/ventana) y producto; en el
+  binario quedan utilidades CEF (`browser.rs`, `client.rs`, `native_ui.rs`, `engine.rs`,
+  `state.rs`, etc.) y ya no quedaban módulos puros extraíbles evidentes.
+- **YouTube y atajos puros en `jupiter-core` (2026-12-21, PR #50 mergeado, rama
+  `feat/core-shortcuts-youtube-gabriel-windows`, código `6d66cc7`)**: `src/youtube.rs` se mueve
+  a `crates/jupiter-core/src/youtube.rs` (`pub mod youtube;`, después de `shields_page`) con
+  `YT_ADBLOCK_SCRIPT` y su comentario idénticos byte a byte; `src/main.rs` quita `mod youtube;`
+  y reexporta `youtube` (`pub use jupiter_core::{autocomplete, config, favicon, memory,
+  page_state, shields, youtube};`), así que `src/app.rs` sigue usando
+  `crate::youtube::YT_ADBLOCK_SCRIPT` sin cambios. La parte pura de `shortcuts` pasa a
+  `crates/jupiter-core/src/shortcuts.rs` (`pub mod shortcuts;`, entre `shields_page` y
+  `youtube`): constantes privadas de modificadores/teclas virtuales, `Command` (mismos
+  variantes) y `command_for` idénticos, con los 10 tests puros de `command_for`. `src/shortcuts.rs`
+  queda como fachada CEF: `pub use jupiter_core::shortcuts::{Command, command_for};`,
+  `handle` (filtro KEYUP/CHAR y `FLAG_IS_REPEAT`) y `run` con el mismo despacho a
+  `browser`/`native_ui`, conservando solo el test de `handle`. Sin dependencias nuevas ni CEF
+  en el core. **88 tests OK** (18 bin + 70 core; sin cambio de conteo: 10 tests de atajos pasan
+  de la fachada al core), build release sin warnings, `git diff --check` limpio; sin cambio de
+  rendimiento. Pendientes reales: reutilizar todo el núcleo (ahora también `youtube` y la lógica
+  pura de `shortcuts`) en Servo S2b, completar `EngineBackend` (ciclo de vida de vista/pestaña
+  y ventana/sesión; inyección/snapshot/descargas/permisos/DevTools ya hechos) y producto.
 
 ## Integrado en `master` (PRs #8–#13, 2026-12-19)
 - **#8 — Inicio con widgets, acentos/fondos y Mica** (`newtab.rs`, `page_theme.rs`,
   `config.rs`, `settings.rs`, `native_ui.rs`, `win_chrome.rs`): reloj (minutos; clic = segundos),
   Pomodoro, 4 sonidos Web Audio locales, 6 accesos, fondos aurora/OLED/océano/atardecer,
   5 acentos, tarjeta Apariencia y Mica best-effort Windows (`mica=1`). 61 tests; Linux/Xvfb
-  457 MiB PSS / 3,0 % CPU; pendiente audio real/Mica en Victus. Capturas
-  `despues-inicio-widgets.png`, `despues-inicio-acento.png`, `despues-ajustes-apariencia.png`.
+  457 MiB PSS / 3,0 % CPU; audio real y Mica validados en Windows el 2026-12-21 (ver sección).
+  Capturas `despues-inicio-widgets.png`, `despues-inicio-acento.png`, `despues-ajustes-apariencia.png`.
 - **#9 — DevTools integrado + CDP opt-in** (`shortcuts.rs`, `browser.rs`, `client.rs`,
   `main.rs`): F12 / Ctrl+Mayús+I alternan DevTools; Ctrl+Mayús+J abre/enfoca; clic derecho →
   «Inspeccionar elemento» (`panel=elements`); `DevToolsClient` y fix `use_default_window` en
@@ -73,34 +316,136 @@
   snapshot/media-aware/sesión. Quedan ciclo de vida de pestaña, inyección/DevTools/descargas
   y backends WebView2/Servo.
 
+- **#18 — `normalize_search_engine` en `jupiter-core`**: helper público (usado por
+  `valid_engine`/`parse_config` y por Servo S2a) con asserts; 77 tests, release sin warnings.
 - **#17 — Crate compartido `jupiter-core`** (`crates/jupiter-core/src/{lib,config,page_state}.rs`,
   `Cargo.toml`, `Cargo.lock`, `src/main.rs`): workspace con `jupiter-core` (`std`+`flate2`,
   sin CEF/UI), `config` y `page_state` movidos íntegros y re-exportados; `jupiter-rs` depende
   por path. **77 tests OK** (66 bin + 11 core), `--locked` OK, release sin warnings nuevos;
   `cargo run` sigue eligiendo el binario raíz. Habilita S2 de Servo y la capa WebView2.
 
+## Validación Windows/Victus (2026-12-21, rama `feat/fase8a-inicio-widgets` sobre `0fec0e4`)
+- **Build/tests MSVC**: `scripts\build.cmd test --release --locked` → **77 tests OK** (66 bin +
+  11 `jupiter-core`); `build --release --locked` y tests sin warnings (retirado
+  `parse_page_text` sin usar de `jupiter-core`). Corregido error de compilación Windows en
+  `TabPermissionHandler`: `PermissionRequestTypes::get_raw()` es `i32` en Windows y `u32` en
+  Linux; se normaliza con `as u32` (README fallo #20).
+- **Medición en reposo** (ventana real 1280×860 @125 %, release, `LOCALAPPDATA` temporal
+  aislado, CDP apagado, 15 s tras 20 s de arranque): **5 procesos / 307 MiB WS / 198 MiB
+  privada / 0,14 % total (0,02 de un núcleo)**; sin regresión frente a 320/217 de #7 (mismos
+  5 procesos, widgets en el renderer existente).
+- **En vivo**: reloj (clic → segundos), Pomodoro (modos, iniciar/pausar/reanudar, fin forzado
+  de Descanso/Enfoque con sesiones y campana), sonidos Web Audio (`AudioContext` en `running`,
+  4 sonidos, volumen 55→80 %, detener y parada al ocultar pestaña con `Ctrl+T`), accesos (clic
+  GitHub carga la web), fondos océano/atardecer/OLED/aurora persistidos, Ajustes/Apariencia
+  con acento azul/esmeralda/fondo/Mica/reset, y teclado real `Ctrl+,`/`Ctrl+T`/`Ctrl+W`.
+- **Mica**: DWM acepta attr 38 (2 con Mica ↔ 1 sin Mica), 20=1 y 33=2; 34–36/1029 devuelven
+  `0x80070057` en Win11 26H2 build 26300 y se ignoran; capturas de ventana on/off idénticas
+  (0 píxeles de diff) porque CEF Views pinta fondo opaco → se queda experimental, apagado por
+  defecto y sin promocionar. Capturas `despues-inicio-widgets-windows.png`,
+  `despues-inicio-acento-windows.png` y `despues-ajustes-apariencia-windows.png`.
+- **Completado el 2026-12-21 (rama `feat/validacion-windows-gabriel-windows` sobre `1ce3301`)**
+  - **DevTools/inspección**: `F12`/`Ctrl+Mayús+I` abren/cierran desde página y desde la ventana
+    DevTools; `Ctrl+Mayús+J` no anida; clic derecho → `End`+`Enter` abre con `panel=elements`.
+    Medido 5/319 WS → 6/589 WS abierto → 5/389 WS tras cerrar; captura
+    `despues-devtools-windows.png`.
+  - **Memory Saver v3**: `sleep_never=localhost` mantuvo la pestaña; 3 despiertas 7 procs/411
+    WS/225 priv → 2 dormidas 5/324/209 (−87 WS, −16 priv, 0 CPU); `paging.bin` 262 B/2
+    registros; snapshot con Ada Lovelace/hola mundo/azul/checkbox/radio/scroll 900 sin
+    password/hidden y restauración correcta al despertar; indicador `◌ 2 · ~33 MB`.
+    Captura `despues-memory-saver-v3-windows.png`.
+  - **Descargas nativas**: `%USERPROFILE%\Downloads` temporal; `informe final.txt` +
+    `informe final (1).txt` (20 B, `MULTIPLE_DOWNLOADS`), `_.._evil.txt` (4 B dentro de
+    Downloads) y `_CON.txt` (9 B) saneados; `lento.bin`/`lento (1).bin` 320 KB cada uno con
+    indicador `↓ 6 · 40%`; tooltip y layout 125 % validados; clic abre `Descargas` con 6
+    registros `Completada`; `Ctrl+K → Descargas` OK. Capturas `despues-descargas-windows.png` y
+    `despues-descargas-pagina-windows.png`.
+  - **EngineBackend smoke**: `Ctrl+L` navegación y título/URL, `F5` reload, `Alt+←/→` historial
+    propio, `Ctrl++`/`Ctrl+0` zoom (dpr 1,25→1,369→1,25), `Ctrl+F` find `1 / 1` + Esc,
+    `execute_script` vía snapshot MSv3, `window.open` → `NewTabRequested` pestaña nueva. Sin
+    cambios de código ni procesos extra.
+  - **Pendiente de código abierto**: resto de carriles (ciclo de vida de pestaña/inyecciones/
+    descargas/ventana en `EngineBackend`, Servo S2b, WebView2, clima/perfil/updater/Doom,
+    H.264/AAC).
+  - **Núcleo compartido**: `src/memory.rs` movido a `crates/jupiter-core/src/memory.rs`
+    (PR #32 mergeado, `0e3d54f`, `c0490bf`; 84 tests = 41 bin + 43 core, sin warnings); `downloads.rs`
+    movido a `crates/jupiter-core/src/downloads.rs` (PR #34 mergeado, `c53c3f4`, `a71a01e`; 85 tests = 38 bin +
+    47 core, sin warnings); `newtab.rs` movido a `crates/jupiter-core/src/newtab.rs` (PR #36
+    mergeado, `c1f5ad0`, `4b2b040`; 86 tests = 34 bin + 52 core, sin warnings); `settings.rs`
+    movido a `crates/jupiter-core/src/settings.rs` (PR #38 mergeado, `126b993`, `d67c2e5`; 87 tests = 30 bin +
+    57 core, sin warnings); `autocomplete.rs` movido a `crates/jupiter-core/src/autocomplete.rs`
+    (PR #40 mergeado, `2e191ea`, `13e4907`, 2026-12-21; 87 tests = 25 bin + 62 core, sin warnings);
+    `shields_page.rs` movido a `crates/jupiter-core/src/shields_page.rs` (PR #42 mergeado, rama
+    `feat/core-shields-page-gabriel-windows`, `1437dc0`, `a22eb35`; 88 tests = 22 bin + 66 core,
+    sin warnings); `favicon.rs` movido a `crates/jupiter-core/src/favicon.rs` (PR #44, rama
+    `feat/core-favicon-gabriel-windows`, `9901b1c`, `549ddee`, 2026-12-21; 88 tests = 18 bin + 70 core, sin
+    warnings; `image` en core y binario solo con `cef` + `jupiter-core`).
+
 ## Ramas y laboratorio
 - Detalle vivo en [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md):
+  - `feat/core-normalize-engine-gabriel-linux`: ✅ PR #18 (`e02722b`).
+  - `feat/core-paginas-compartidas-gabriel-windows`: ✅ PR #22 (`bf3dc00`; 82 tests, tema/
+    historial/marcadores/html en `jupiter-core`).
+  - `feat/core-shields-gabriel-windows`: ✅ PR #24 (`94e59cf`; Escudos + filtros en
+    `jupiter-core`, 49 bin + 33 core).
+  - `feat/core-games-gabriel-windows`: ✅ PR #26 mergeado (`54725c1`; Juegos en
+    `jupiter-core`, 83 tests = 47 bin + 36 core).
+  - `feat/core-palette-gabriel-windows`: ✅ PR #28 mergeado (`61a208e`, 2026-12-21; Paleta en
+    `jupiter-core`, 84 tests = 44 bin + 40 core).
+  - `feat/engine-devtools-gabriel-windows`: ✅ PR #30 mergeado (`c9032bf`, 2026-12-21; DevTools/
+    inspección en `EngineBackend`, 84 tests = 44 bin + 40 core).
+  - `feat/core-memory-gabriel-windows`: ✅ PR #32 mergeado (`0e3d54f`, `c0490bf`, 2026-12-21;
+    Memoria en `jupiter-core`, 84 tests = 41 bin + 43 core).
+  - `feat/core-downloads-gabriel-windows`: ✅ PR #34 mergeado (`c53c3f4`, `a71a01e`, 2026-12-21; Descargas
+    en `jupiter-core`, 85 tests = 38 bin + 47 core).
+  - `feat/core-newtab-gabriel-windows`: 🔄 PR #36 mergeado (`c1f5ad0`, `4b2b040`, 2026-12-21; Nueva pestaña
+    en `jupiter-core`, 86 tests = 34 bin + 52 core).
+  - `feat/core-settings-gabriel-windows`: 🔄 PR #38 mergeado (`126b993`, `d67c2e5`, 2026-12-21; Ajustes
+    en `jupiter-core`, 87 tests = 30 bin + 57 core).
+  - `feat/core-autocomplete-gabriel-windows`: ✅ PR #40 mergeado (`2e191ea`, `13e4907`, 2026-12-21; Autocompletado
+    en `jupiter-core`, 87 tests = 25 bin + 62 core).
+  - `feat/core-shields-page-gabriel-windows`: ✅ PR #42 mergeado (`1437dc0`, `a22eb35`, 2026-12-21; Página de Escudos
+    en `jupiter-core`, 88 tests = 22 bin + 66 core).
+  - `feat/core-favicon-gabriel-windows`: 🔄 PR #44 mergeado (`9901b1c`, `549ddee`, 2026-12-21; Favicons
+    en `jupiter-core`, 88 tests = 18 bin + 70 core).
+  - `feat/engine-load-hooks-gabriel-windows`: 🔄 PR #46 mergeado (`2cb67c2`, `8d76fd8`, 2026-12-21;
+    `inject_shields`/`restore_snapshot` en `EngineBackend` y `TabLoadHandler` migrado, 88 tests =
+    18 bin + 70 core; sin merge).
+  - `feat/engine-downloads-gabriel-windows`: 🔄 PR #48 mergeado (`6c9c3d0`, `4abd391`, 2026-12-21;
+    `begin_download`/`update_download`/`allow_permission` en `EngineBackend`, handlers de
+    descargas y permisos migrados, 88 tests = 18 bin + 70 core; sin merge).
+  - `feat/core-shortcuts-youtube-gabriel-windows`: 🔄 PR #50 mergeado (`15b951c`, `6d66cc7`, 2026-12-21;
+    `youtube.rs` y la parte pura de `shortcuts.rs` en `jupiter-core`, fachada CEF con
+    `handle`/`run`, 88 tests = 18 bin + 70 core; sin merge).
   - `feat/core-compartido-gabriel-linux`: ✅ PR #17 (`9da5f15`).
   - `feat/engine-backend-gabriel-linux`: ✅ PR #15 (`b0a6801`; 75 tests).
   - `feat/engine-events-gabriel-linux`: ✅ PR #16 (`54a274a`; 77 tests).
-  - `experiments/servo-shell` (`7b82022` en origin, **sin merge**): **S0 y S1 completados** +
-    **build limpio validado**. S0 (`34d5fd0`): shell mínimo winit+Servo 0.9.0 y medición
-    Xvfb (1 proc / ~236 MiB PSS / 3,2–4,7 % CPU / ~0,19 s; binario ~152,5 MiB). S1
-    (`c7d0f06`, `s1/`): 1–3 `WebView` por pestaña compartiendo rendering context,
-    `show/hide`, `load/reload/go_back/go_forward`, barra de dirección Ctrl+L (overlay
-    `data:`), atajos Ctrl+T/W/Tab/R/Q/Alt+←/→ y `--multiprocess`; smoke Xvfb 6/6 escenarios,
-    31/31 checks, 0 huérfanos. Medido: 1 p 236,78 MiB PSS / 47 hilos; 3 p 243,63 MiB
-    (+6,85) / 49 hilos en 1 proceso; mp 3 p = 4 procs / 261,02 MiB. Siguiente hito:
-    **S2 — Núcleo compartido**.
-  - `experiments/webview2-windows`: ⬜ planificada (solo Windows, requiere Victus y más
-    ciclo de vida en `EngineBackend`).
+  - `experiments/servo-shell` (`0aab5f1` en origin, **sin merge**): **S0, S1, build limpio y
+    S2a completados**. S0 (`34d5fd0`): shell mínimo winit+Servo 0.9.0 y medición Xvfb
+    (1 proc / ~236 MiB PSS / 3,2–4,7 % CPU / ~0,19 s; binario ~152,5 MiB). S1 (`c7d0f06`):
+    1–3 `WebView` por pestaña compartiendo rendering context, `show/hide`,
+    `load/reload/go_back/go_forward`, barra de dirección Ctrl+L (overlay `data:`), atajos
+    Ctrl+T/W/Tab/R/Q/Alt+←/→ y `--multiprocess`; smoke 6/6 escenarios, 31/31 checks. Medido:
+    1 p 236,78 MiB PSS / 47 hilos; 3 p 243,63 MiB (+6,85) / 49 hilos en 1 proceso; mp 3 p =
+    4 procs / 261,02 MiB. **S2a (`0aab5f1`, `s2/`)**: `servo-s2-shell` depende de
+    `jupiter-core`, esquema `jupiter://newtab` y `jupiter://settings`
+    (`ProtocolRegistry`/`ProtocolHandler`, config persistida), sesión `session.txt` +
+    `--restore-session`; build limpio 24:39 (152,51 MiB), smoke 27/27 checks mono y
+    multiprocess, 0 huérfanos; newtab 241,02 MiB PSS/227,59 privada. Siguiente hito:
+    **S2b** (`page_theme`, historial, marcadores, autocompletado —PR #40 mergeado—, Escudos y
+    página de Escudos —PR #42 mergeado—, juegos, paleta, Memoria, Descargas, Nueva pestaña —PR #36
+    mergeado—, Ajustes —PR #38 mergeado— y `page_state` ya extraídos en `jupiter-core`; faltan
+    reutilizarlos en Servo y resolver chrome persistente/popups).
+  - `experiments/webview2-windows`: ✅ **PoC medida** (`c8e0f45`, sin merge): 409 KB + runtime
+    Edge 159; nueva pestaña 7/327 WS vs CEF 5/307; 4K60 AV1 8/1103/844/0,42 núcleo vs CEF
+    7/1289/1147/0,24; H.264/AAC + AV1/VP9 HW; **no promocionada** (falla puerta). Próximo si
+    se decide: `EngineBackend`/flags/matriz o modo ligero Windows.
   - `experiments/cef-flags-gabriel-linux` (`9cc7431` en origin, sin merge): benchmark de
     flags CEF A/B/C vs baseline; ninguno se promociona (`src/app.rs` intacto).
 - **Servo** sigue activo (v0.9.0 dic-2026); Verso archivado; SpiderMonkey C++; política
   upstream “No AI” (usar como dependencia, no enviar parches de IA).
 - `experiments/egui-shell` (antigua): spike OSR descartado por RAM/CPU en 4K.
-- Ramas `feat/...` de #8–#17 ya mergeadas; se pueden borrar en remoto cuando se quiera.
+- Ramas `feat/...` de #8–#18 ya mergeadas; se pueden borrar en remoto cuando se quiera.
 - **Toolchain y build limpio Servo**: instalados `clang` 18 + `clang-19`, `libclang-dev`,
   `libclang-19-dev`, `llvm-19-dev` y cabeceras `-dev`. Validado en `clean-build/`
   (`ff4152f`, `7b82022`): normal clang 18 **25:13** pared, binario 152,37 MiB, smoke local
@@ -109,22 +454,26 @@
   `PKG_CONFIG=/usr/bin/pkg-config`). Worktree `wt-servo-clean` eliminado.
 
 ## Siguiente bloque propuesto
-1. **Servo S2** en `experiments/servo-shell` (núcleo compartido con `EngineBackend`/backend
-   Servo usando ya `jupiter-core`, `ProtocolHandler` `jupiter:`, sesión/historial/marcadores/
-   Escudos, chrome mínimo y animación) sin tocar `master`; usar el build limpio normal
-   (`clean-build/scripts/build-clean.sh`, ~25 min) y reservar `MOZJS_FROM_SOURCE=1` (~47 min,
-   clang-19) para CI/validación.
-   1b. **Núcleo compartido**: siguiente extracción recomendada `page_theme` (parametrizar marca
-   CEF/estado), luego `history`/`bookmarks`/`shields`.
-2. **Validar en Windows/Victus** (`gabriel-windows`): `scripts\build.cmd test --release` sobre
-   `master`, Mica en Win11, audio real, teclado DevTools/inspección, indicador de RAM de MSv3,
-   descargas (`%USERPROFILE%\Downloads`, nombre único y permisos de descargas múltiples) y
-   compilación de `EngineBackend`.
-3. **Main CEF**: completar la capa de motor agnóstica (ciclo de vida de pestaña,
-   inyección/DevTools/descargas), benchmark reproducible y ajustes de procesos/GPU medidos;
-   luego PoC **WebView2** en Windows con `EngineBackend`.
-4. Fase 8 restante: clima opcional con permiso, perfil persistente, updater/instaladores, Doom
-   offline y decisión H.264/AAC.
+1. **Servo S2b** en `experiments/servo-shell` (`0aab5f1`; worktree `/tmp/opencode/wt-servo2`
+   con target): reutilizar de `jupiter-core` tema, historial, marcadores, generador `data:`,
+   autocompletado (PR #40 mergeado), Escudos y página de Escudos (PR #42 mergeado), juegos,
+   paleta, Memoria, Descargas, Nueva pestaña y Ajustes (PR #22/#24/#26/#28/#32/#34, #36, #38 y
+   #42; extracción hecha, uso en Servo pendiente), más `youtube` y la lógica pura de
+   `shortcuts` (PR #50 mergeado);
+   faltan reutilizar `page_state`, chrome persistente y popups, sin tocar `master`.
+2. **Validar en Windows/Victus** (`gabriel-windows`): ✅ **carril 0 cerrado** el 2026-12-21
+   (build/tests 77, workspace `jupiter-core`, widgets/audio/Mica, DevTools, MSv3, descargas,
+   Juegos y `EngineBackend`); ✅ **PoC WebView2 medida** (`experiments/webview2-windows`
+   `c8e0f45`, no promocionada). Próximo si se retoma: integrar/tunear WebView2 o Port
+   `EngineBackend`/Servo S2b.
+3. **Main CEF**: completar la capa de motor agnóstica (ciclo de vida de vista/pestaña y
+   ventana/sesión; inyección/snapshot en PR #46, descargas/permisos en PR #48 y
+   DevTools/inspección en PR #30 ya hechos),
+   benchmark reproducible y ajustes de procesos/GPU medidos.
+   **WebView2** ya tiene PoC medida (`experiments/webview2-windows`, no promovida; opcional:
+   integrarla en `EngineBackend`, tuning de flags y matriz amplia).
+4. Fase 8 restante: updater/instaladores, Doom offline y decisión H.264/AAC (clima,
+   perfil/portable, icono, logo e instancia única/URLs ya integrados).
 
 ## Bloques anteriores (ya en `master`)
 - **Fase 8a-1 — paleta `Ctrl+K`** (PR #7): página con pestañas/acciones/marcadores/historial,
@@ -144,6 +493,11 @@
 > personal: `gabrielmolletones19-star` (no preguntar; no tocar `mi-navegador/`; no registrar en
 > SAM Horas). Lee `docs/PLAN-EJECUCION.md`, `docs/ESTADO.md`, `docs/PLAN-RAMAS.md`,
 > `CONTRIBUTING.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`, `git status`, `git worktree list` y
-> `git log -5`. Sigue con la validación Windows de `master`, la capa de motor agnóstica/WebView2
-> o el hito S0 de `experiments/servo-shell`, y actualiza `docs/PLAN-EJECUCION.md` al cerrar cada
-> bloque.
+> `git log -5`. El carril 0 de validación Windows de `master` (#8–#18) quedó cerrado el
+> 2026-12-21 y la PoC WebView2 está medida en `experiments/webview2-windows` (`c8e0f45`, sin
+> merge, no promovida); el núcleo compartido incluye tema, historial, marcadores, Escudos,
+> juegos, paleta, Memoria, Descargas, Nueva pestaña, Ajustes, Autocompletado, página de
+> Escudos, Favicons, YouTube y la lógica pura de atajos, inyección/snapshot, descargas/permisos
+> ciclo de vida de vistas, ventana/sesión y cargas internas en `EngineBackend`, barra nativa renovada, caché de nueva pestaña, clima opcional en el inicio, icono/manifest SegmentHeap, logo visible en ventana/barra, perfil aislado/portable, instancia única/URLs, ventana redimensionable/minimizable, tema personalizado `theme.conf`, botones diferidos/título sin texto, reabrir pestaña cerrada, empaquetado portable/instalador y página de Actualizaciones, importar marcadores HTML, bóveda local de contraseñas cifrada, perfiles múltiples, autollenado/guardado de contraseñas y aplicador nativo de actualizaciones (PR #22/#24/#26/#28/#30/#32/#34/#36/#38/#40/#42/#44/#46/#48/#50/#52/#53/#54/#55/#56/#57/#58/#59/#60/#61/#62/#63/#64/#65/#66/#67/#68/#69/#71/#72/#73/#74/#75 y docs #70 mergeados; **128 tests = 13 bin + 115 core** en `master`). Sigue con la capa de motor
+> agnóstica: reutilizar todo el núcleo en Servo S2b y los backends WebView2/Servo (ciclo de vida de vista/pestaña, ventana/sesión, cargas internas, inyección/snapshot, descargas/permisos y DevTools ya hechos), más rendimiento real y producto restante (aplicador nativo de actualizaciones, instalador compilado con ISCC, Doom, H.264-AAC; ideas de ytm-rs en `docs/REFERENCIA-YTM-RS.md`: presets JSON, i18n, socket Unix, CI clippy), y actualiza
+> `docs/PLAN-EJECUCION.md` al cerrar cada bloque.

@@ -1,0 +1,31 @@
+# Júpiter 3D: esfera cálida con bandas finas y anillo orbital
+units("m")
+
+planet = sphere(1.0, segs=64, rings=32)
+  | mat("planet", color=(0.87, 0.42, 0.18), roughness=0.48)
+  | smooth(35)
+
+band_hi = torus(0.85, 0.045, segs=64, rings=14)
+  | mat("cream", color=(0.99, 0.83, 0.57), roughness=0.5)
+  | smooth(35)
+  | move(0, 0, 0.50)
+
+band_mid = torus(0.96, 0.04, segs=64, rings=14)
+  | mat("rust", color=(0.65, 0.27, 0.13), roughness=0.55)
+  | smooth(35)
+  | move(0, 0, 0.16)
+
+band_low = torus(0.94, 0.045, segs=64, rings=14)
+  | mat("sand", color=(0.98, 0.74, 0.45), roughness=0.5)
+  | smooth(35)
+  | move(0, 0, -0.22)
+
+band_south = torus(0.82, 0.04, segs=64, rings=14)
+  | mat("umber", color=(0.58, 0.25, 0.12), roughness=0.55)
+  | smooth(35)
+  | move(0, 0, -0.54)
+
+orbit = torus(1.32, 0.035, segs=96, rings=14)
+  | mat("gold", color=(0.98, 0.82, 0.47), metallic=0.75, roughness=0.28)
+  | smooth(35)
+  | rot(24, 10, 0)

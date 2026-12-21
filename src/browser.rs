@@ -5,11 +5,10 @@ use cef::*;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
-use crate::client::{MainWindowDelegate, TabBrowserViewDelegate, TabClient};
 use crate::config;
 use crate::native_ui;
 use crate::shields::Shields;
-use crate::state::{AppState, Tab, state};
+use crate::state::{AppState, ClosedTab, Tab, push_closed_tab, state};
 
 /// Se llama una sola vez cuando CEF ya inicializó el contexto (hilo UI).
 pub fn init() {
@@ -22,10 +21,10 @@ pub fn init() {
     config::clear_pages();
     crate::state::set_state(AppState::new(shields, cfg));
     start_sleep_ticker();
+    crate::single_instance::listen();
 
-    // La ventana se construye con widgets nativos en MainWindowDelegate::on_window_created.
-    let mut window_delegate = MainWindowDelegate::new();
-    window_create_top_level(Some(&mut window_delegate));
+    // La ventana y su UI nativa las crea el backend (MainWindowDelegate::on_window_created).
+    crate::engine::backend().create_main_window();
 }
 
 /// Ticker de 5 s en el hilo UI: duerme pestañas inactivas y autoguarda la sesión.
@@ -114,6 +113,8 @@ fn open_sleeping_tab(url: String, keep_awake: bool) -> u32 {
         loading: false,
         title_btn: None,
         close_btn: None,
+        title_active: false,
+        title_bg: 0,
         sleeping: true,
         sleep_pending: false,
         sleep_snapshot: None,
@@ -152,46 +153,6 @@ pub fn restore_session() -> bool {
     native_ui::refresh_all();
     wake_tab(restored[active]);
     true
-}
-
-/// Crea la vista/navegador de una pestaña existente y la deja oculta.
-fn attach_view(tab_id: u32, url: &str) -> bool {
-    let (style, shields) = {
-        let st = state().lock().unwrap();
-        (st.runtime_style, st.shields.clone())
-    };
-    let mut client = TabClient::new(tab_id, shields);
-    let mut delegate = TabBrowserViewDelegate::new(style);
-    let settings = BrowserSettings::default();
-    let url_c = CefString::from(url);
-    let view = browser_view_create(
-        Some(&mut client),
-        Some(&url_c),
-        Some(&settings),
-        None,
-        None,
-        Some(&mut delegate),
-    );
-    let Some(view) = view else { return false };
-
-    let (window, layout) = {
-        let mut st = state().lock().unwrap();
-        if let Some(tab) = st.tabs.iter_mut().find(|t| t.id == tab_id) {
-            tab.view = Some(view.clone());
-        }
-        (st.window.clone(), st.layout.clone())
-    };
-    if let Some(window) = window {
-        let mut v = View::from(&view);
-        window.add_child_view(Some(&mut v));
-        if let Some(layout) = layout {
-            layout.set_flex_for_view(Some(&mut v), 1);
-        }
-        v.set_visible(0);
-        true
-    } else {
-        false
-    }
 }
 
 /// Pide en segundo plano el favicon de una pestaña a partir de las URLs de CEF.
@@ -270,6 +231,8 @@ pub fn open_tab(url: String, activate: bool) -> u32 {
             loading: url != "about:blank",
             title_btn: None,
             close_btn: None,
+            title_active: false,
+            title_bg: 0,
             sleeping: false,
             sleep_pending: false,
             sleep_snapshot: None,
@@ -286,7 +249,7 @@ pub fn open_tab(url: String, activate: bool) -> u32 {
         });
         id
     };
-    if !attach_view(tab_id, &url) {
+    if !crate::engine::backend().attach_view(tab_id, &url) {
         let mut st = state().lock().unwrap();
         if let Some(pos) = st.tab_index(tab_id) {
             st.tabs.remove(pos);
@@ -320,7 +283,7 @@ pub fn activate_tab(id: u32) {
         return;
     }
 
-    let should_focus = {
+    {
         let mut st = state().lock().unwrap();
         let Some(idx) = st.tab_index(id) else { return };
 
@@ -337,23 +300,11 @@ pub fn activate_tab(id: u32) {
             st.tabs[idx].sleep_pending = false;
             st.tabs[idx].sleep_snapshot = None;
         }
-        for (i, tab) in st.tabs.iter().enumerate() {
-            if let Some(view) = &tab.view {
-                let v = View::from(view);
-                v.set_visible(if i == idx { 1 } else { 0 });
-            }
-        }
         st.active_id = Some(id);
         st.tabs[idx].sleeping = false;
         st.tabs[idx].last_active = Instant::now();
-
-        let title = window_title_for(&st.tabs[idx]);
-        if let Some(window) = &st.window {
-            window.set_title(Some(&CefString::from(title.as_str())));
-        }
-        st.tabs[idx].browser.is_some()
-    };
-    if should_focus {
+    }
+    if crate::engine::backend().show_view(id) {
         crate::engine::backend().focus(id);
     }
     native_ui::refresh_all();
@@ -408,7 +359,7 @@ fn wake_tab(id: u32) {
             st.tabs[i].last_active = Instant::now();
         }
     }
-    if attach_view(id, &url) {
+    if crate::engine::backend().attach_view(id, &url) {
         activate_tab(id);
     } else {
         native_ui::refresh_all();
@@ -521,7 +472,7 @@ fn finish_pending_sleep(id: u32) {
 fn finish_sleep(id: u32) {
     let before_footprint = crate::memory::total_footprint_mb();
     let before_avail = crate::memory::available_mb();
-    let (view, browser, next, measure) = {
+    let (next, measure) = {
         let mut st = state().lock().unwrap();
         let Some(idx) = st.tab_index(id) else { return };
         if !st.tabs[idx].sleep_pending || st.tabs[idx].view.is_none() {
@@ -567,26 +518,11 @@ fn finish_sleep(id: u32) {
                 }
             }
         }
-        let tab = &mut st.tabs[idx];
-        (tab.view.take(), tab.browser.take(), next, measure)
+        (next, measure)
     };
 
-    if let Some(view) = view {
-        let mut v = View::from(&view);
-        let window = state().lock().unwrap().window.clone();
-        if let Some(window) = window {
-            window.remove_child_view(Some(&mut v));
-        }
-        v.set_visible(0);
-        drop(v);
-        drop(view);
-    }
-    if let Some(browser) = browser {
-        if let Some(host) = browser.host() {
-            host.close_browser(1);
-        }
-        drop(browser);
-    }
+    // Suelta la vista y cierra el renderer de la pestaña dormida desde el backend.
+    crate::engine::backend().detach_view(id);
 
     if measure {
         std::thread::spawn(move || {
@@ -614,14 +550,6 @@ fn finish_sleep(id: u32) {
     if let Some(next) = next {
         activate_tab(next);
     } else {
-        {
-            let st = state().lock().unwrap();
-            if st.active_id.is_none() {
-                if let Some(window) = &st.window {
-                    window.set_title(Some(&CefString::from("Jupiter Rust")));
-                }
-            }
-        }
         native_ui::refresh_all();
     }
 }
@@ -734,15 +662,14 @@ pub fn sleep_active() {
 
 /// Cierra una pestaña (y su navegador). No cierra la ventana aunque sea la última.
 pub fn close_tab(id: u32) {
-    let (view, browser, next_id) = {
+    let next_id = {
         let mut st = state().lock().unwrap();
         let Some(pos) = st.tab_index(id) else {
             return;
         };
         let was_active = st.active_id == Some(id);
-        let tab = st.tabs.remove(pos);
-        config::remove_page(id);
         if let Some(ui) = st.ui.as_ref() {
+            let tab = &st.tabs[pos];
             if let Some(b) = &tab.title_btn {
                 let mut v = View::from(b);
                 ui.tabstrip.remove_child_view(Some(&mut v));
@@ -752,34 +679,36 @@ pub fn close_tab(id: u32) {
                 ui.tabstrip.remove_child_view(Some(&mut v));
             }
         }
-        let next = if was_active && !st.tabs.is_empty() {
-            let ni = pos.min(st.tabs.len() - 1);
+        // Recordar la pestaña web cerrada para Ctrl+Mayús+T (las páginas internas no tienen
+        // URL propia y no se apilan).
+        let closed = ClosedTab {
+            url: st.tabs[pos].url.clone(),
+            keep_awake: st.tabs[pos].keep_awake,
+        };
+        push_closed_tab(&mut st.closed_tabs, closed);
+        let next = if was_active {
             st.active_id = None;
-            Some(st.tabs[ni].id)
+            if pos + 1 < st.tabs.len() {
+                Some(st.tabs[pos + 1].id)
+            } else if pos > 0 {
+                Some(st.tabs[pos - 1].id)
+            } else {
+                None
+            }
         } else {
             None
         };
-        (tab.view, tab.browser, next)
+        // La pestaña sigue en el estado para que el backend suelte su vista/navegador.
+        next
     };
-
-    if let Some(view) = view {
-        let mut v = View::from(&view);
-        let window = state().lock().unwrap().window.clone();
-        if let Some(window) = window {
-            window.remove_child_view(Some(&mut v));
-        }
-        v.set_visible(0);
-        if let Some(browser) = &browser {
-            if let Some(host) = browser.host() {
-                host.close_browser(1);
-            }
-        }
-        drop(v);
-    } else if let Some(browser) = &browser {
-        if let Some(host) = browser.host() {
-            host.close_browser(1);
+    crate::engine::backend().detach_view(id);
+    {
+        let mut st = state().lock().unwrap();
+        if let Some(pos) = st.tab_index(id) {
+            st.tabs.remove(pos);
         }
     }
+    config::remove_page(id);
 
     if let Some(next) = next_id {
         activate_tab(next);
@@ -787,21 +716,32 @@ pub fn close_tab(id: u32) {
     native_ui::refresh_all();
 }
 
+/// Reabre la última pestaña web cerrada (Ctrl+Mayús+T). Devuelve `true` si había alguna.
+pub fn reopen_closed_tab() -> bool {
+    let closed = {
+        let mut st = state().lock().unwrap();
+        st.closed_tabs.pop()
+    };
+    let Some(closed) = closed else {
+        return false;
+    };
+    let id = open_tab(closed.url, true);
+    if closed.keep_awake {
+        let mut st = state().lock().unwrap();
+        if let Some(i) = st.tab_index(id) {
+            st.tabs[i].keep_awake = true;
+        }
+    }
+    native_ui::refresh_tabs();
+    true
+}
+
 /// Cierra todos los navegadores (pestañas) al cerrar la ventana.
 pub fn close_all_browsers() {
     save_session();
-    let (tabs, count) = {
-        let st = state().lock().unwrap();
-        let tabs: Vec<Browser> = st.tabs.iter().filter_map(|t| t.browser.clone()).collect();
-        (tabs, st.browser_count)
-    };
-    for browser in tabs {
-        if let Some(host) = browser.host() {
-            host.close_browser(1);
-        }
-    }
+    let count = crate::engine::backend().close_all_views();
     if count == 0 {
-        quit_message_loop();
+        crate::engine::backend().quit();
     }
 }
 
@@ -815,15 +755,6 @@ pub fn ensure_tab() {
 
 fn active_tab_id() -> Option<u32> {
     state().lock().unwrap().active_id
-}
-
-/// `Browser` vivo de la pestaña activa (solo para operaciones CEF específicas como DevTools).
-fn active_browser() -> Option<Browser> {
-    let st = state().lock().unwrap();
-    let tab = st.active_tab()?;
-    tab.browser
-        .clone()
-        .or_else(|| tab.view.as_ref().and_then(|v| v.browser()))
 }
 
 pub fn navigate_active(url: &str) {
@@ -986,6 +917,9 @@ fn run_palette_action(palette_tab: u32, action: crate::palette::Action) {
         Action::Shields => navigate_tab(palette_tab, &crate::shields_page::page_url("")),
         Action::Games => navigate_tab(palette_tab, &crate::games::page_url()),
         Action::Downloads => navigate_tab(palette_tab, &crate::downloads::page_url()),
+        Action::Updates => navigate_tab(palette_tab, &crate::update::page_url()),
+        Action::Passwords => navigate_tab(palette_tab, &crate::passwords::page_url()),
+        Action::Profiles => navigate_tab(palette_tab, &crate::profiles::page_url()),
         Action::ToggleBookmarksBar => {
             toggle_bookmarks_bar();
             close_palette_tab(palette_tab);
@@ -1113,31 +1047,25 @@ pub fn take_restore_snapshot(tab_id: u32) -> Option<String> {
 /// Id propio para “Inspeccionar elemento” en el menú contextual (rango de usuario de CEF).
 pub const INSPECT_ELEMENT_MENU_ID: i32 = 26500;
 
-/// Abre DevTools para un navegador concreto (ventana propia de CEF; `window_info` se ignora
-/// en BrowserView). Si `inspect` trae coordenadas, inspecciona el elemento de ese punto.
-pub fn show_dev_tools_for(browser: &Browser, inspect: Option<(i32, i32)>) {
-    let Some(host) = browser.host() else { return };
-    let settings = BrowserSettings::default();
-    let point = inspect.map(|(x, y)| Point { x, y });
-    let mut client = crate::client::DevToolsClient::new();
-    host.show_dev_tools(None, Some(&mut client), Some(&settings), point.as_ref());
+/// Id de la pestaña dueña de un `Browser` vivo (consulta `browser_to_tab` y suelta el Mutex).
+pub fn tab_id_for_browser(browser: &Browser) -> Option<u32> {
+    let browser_id = browser.identifier();
+    let st = state().lock().ok()?;
+    st.browser_to_tab.get(&browser_id).copied()
 }
 
 /// Alterna DevTools de la pestaña activa (F12 / Ctrl+Mayús+I).
 pub fn toggle_devtools() {
-    let Some(browser) = active_browser() else { return };
-    let Some(host) = browser.host() else { return };
-    if host.has_dev_tools() != 0 {
-        host.close_dev_tools();
-    } else {
-        show_dev_tools_for(&browser, None);
+    if let Some(id) = active_tab_id() {
+        crate::engine::backend().toggle_dev_tools(id);
     }
 }
 
 /// Abre (o enfoca) DevTools de la pestaña activa (Ctrl+Mayús+J; la consola está en su pestaña).
 pub fn open_devtools() {
-    let Some(browser) = active_browser() else { return };
-    show_dev_tools_for(&browser, None);
+    if let Some(id) = active_tab_id() {
+        crate::engine::backend().show_dev_tools(id, None);
+    }
 }
 
 /// Devuelve el foco del teclado al contenido de la pestaña activa.
@@ -1145,6 +1073,15 @@ pub fn focus_active_page() {
     native_ui::close_suggestions();
     if let Some(id) = active_tab_id() {
         crate::engine::backend().focus(id);
+    }
+}
+
+/// Trae la ventana principal al frente (p. ej. al recibir una URL de otra instancia).
+pub fn focus_window() {
+    let window = state().lock().ok().and_then(|st| st.window.clone());
+    if let Some(window) = window {
+        window.show();
+        window.activate();
     }
 }
 
@@ -1220,15 +1157,6 @@ pub fn close_find() {
 // Callbacks desde los handlers de CEF
 // ---------------------------------------------------------------------------
 
-fn window_title_for(tab: &Tab) -> String {
-    let title = tab.title.trim();
-    if title.is_empty() || title == "about:blank" || tab.sleeping {
-        "Jupiter Rust".to_string()
-    } else {
-        format!("{title} — Jupiter Rust")
-    }
-}
-
 pub fn update_tab_title(tab_id: u32, title: String) {
     let tab_url = {
         let mut st = state().lock().unwrap();
@@ -1236,12 +1164,6 @@ pub fn update_tab_title(tab_id: u32, title: String) {
             return;
         };
         st.tabs[idx].title = title.clone();
-        if st.active_id == Some(tab_id) {
-            if let Some(window) = &st.window {
-                let full = window_title_for(&st.tabs[idx]);
-                window.set_title(Some(&CefString::from(full.as_str())));
-            }
-        }
         st.tabs[idx].url.clone()
     };
     if !tab_url.is_empty() && !crate::state::is_internal_url(&tab_url) {

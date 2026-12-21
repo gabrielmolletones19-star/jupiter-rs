@@ -25,7 +25,7 @@ wrap_client! {
         }
 
         fn load_handler(&self) -> Option<LoadHandler> {
-            Some(TabLoadHandler::new(self.tab_id, self.shields.clone()))
+            Some(TabLoadHandler::new(self.tab_id))
         }
 
         fn life_span_handler(&self) -> Option<LifeSpanHandler> {
@@ -49,11 +49,11 @@ wrap_client! {
         }
 
         fn download_handler(&self) -> Option<DownloadHandler> {
-            Some(TabDownloadHandler::new())
+            Some(TabDownloadHandler::new(self.tab_id))
         }
 
         fn permission_handler(&self) -> Option<PermissionHandler> {
-            Some(TabPermissionHandler::new())
+            Some(TabPermissionHandler::new(self.tab_id))
         }
     }
 }
@@ -62,7 +62,9 @@ wrap_client! {
 // guarda automáticamente en la carpeta Descargas, se acepta ese permiso y el resto sigue
 // el comportamiento por defecto.
 wrap_permission_handler! {
-    struct TabPermissionHandler {}
+    struct TabPermissionHandler {
+        tab_id: u32,
+    }
     impl PermissionHandler {
         fn on_show_permission_prompt(
             &self,
@@ -72,8 +74,12 @@ wrap_permission_handler! {
             requested_permissions: u32,
             callback: Option<&mut PermissionPromptCallback>,
         ) -> i32 {
-            let multiple_downloads = PermissionRequestTypes::MULTIPLE_DOWNLOADS.get_raw();
+            // `get_raw()` devuelve i32 en Windows y u32 en Linux según los bindings de cef-rs.
+            let multiple_downloads = PermissionRequestTypes::MULTIPLE_DOWNLOADS.get_raw() as u32;
             if requested_permissions & multiple_downloads != 0 {
+                if !engine::backend().allow_permission(self.tab_id, "multiple_downloads") {
+                    return 0;
+                }
                 if let Some(callback) = callback {
                     callback.cont(PermissionRequestResult::ACCEPT);
                 }
@@ -180,7 +186,9 @@ wrap_life_span_handler! {
 // saneado/único (sin diálogo "Guardar como"); el estado se muestra en la página Descargas
 // y en el botón nativo ↓ N.
 wrap_download_handler! {
-    struct TabDownloadHandler {}
+    struct TabDownloadHandler {
+        tab_id: u32,
+    }
     impl DownloadHandler {
         fn can_download(
             &self,
@@ -211,11 +219,12 @@ wrap_download_handler! {
             if name.trim().is_empty() {
                 name = CefString::from(&item.suggested_file_name()).to_string();
             }
-            let Some(path) = crate::downloads::begin_download(id, &url, &name) else {
+            let Some(path) =
+                engine::backend().begin_download(self.tab_id, id, &url, &name)
+            else {
                 return 0;
             };
-            let path_str = path.to_string_lossy().into_owned();
-            let c = CefString::from(path_str.as_str());
+            let c = CefString::from(path.as_str());
             callback.cont(Some(&c), 0);
             crate::native_ui::refresh_downloads_indicator();
             1
@@ -237,8 +246,9 @@ wrap_download_handler! {
             let complete = item.is_complete() != 0;
             let canceled = item.is_canceled() != 0;
             let interrupted = item.is_interrupted() != 0;
-            crate::downloads::update_download(
-                id, &url, &name, received, total, percent, complete, canceled, interrupted,
+            engine::backend().update_download(
+                self.tab_id, id, &url, &name, received, total, percent, complete, canceled,
+                interrupted,
             );
             crate::native_ui::refresh_downloads_indicator();
         }
@@ -278,7 +288,9 @@ wrap_context_menu_handler! {
                 .map(|p| (p.xcoord(), p.ycoord()))
                 .unwrap_or((0, 0));
             if let Some(browser) = browser {
-                crate::browser::show_dev_tools_for(browser, Some((x, y)));
+                if let Some(tab_id) = crate::browser::tab_id_for_browser(browser) {
+                    crate::engine::backend().show_dev_tools(tab_id, Some((x, y)));
+                }
             }
             1
         }
@@ -450,6 +462,20 @@ wrap_display_handler! {
                     }
                     1
                 }
+                ConsoleSignal::PasswordSave { username, password } => {
+                    if let Some(browser) = browser {
+                        if let Some(frame) = browser.main_frame() {
+                            let page_url = CefString::from(&frame.url()).to_string();
+                            engine::dispatch_event(EngineEvent::PasswordSave {
+                                tab_id: self.tab_id,
+                                page_url,
+                                username,
+                                password,
+                            });
+                        }
+                    }
+                    1
+                }
                 ConsoleSignal::CosmeticNoop => 1,
                 ConsoleSignal::Other => 0,
             }
@@ -480,22 +506,9 @@ wrap_find_handler! {
     }
 }
 
-fn inject_shields_page(shields: &Arc<Shields>, frame: Option<&mut Frame>) {    let Some(frame) = frame else { return };
-    if frame.is_main() == 0 {
-        return;
-    }
-    let url = CefString::from(&frame.url()).to_string();
-    if let Some(js) = shields.page_injection(&url) {
-        let code = CefString::from(js.as_str());
-        let src = CefString::from("jupiter://shields/page.js");
-        frame.execute_java_script(Some(&code), Some(&src), 0);
-    }
-}
-
 wrap_load_handler! {
     struct TabLoadHandler {
         tab_id: u32,
-        shields: Arc<Shields>,
     }
     impl LoadHandler {
         fn on_loading_state_change(
@@ -512,14 +525,19 @@ wrap_load_handler! {
         }
 
         // Inyección temprana (cosméticos + scriptlets + avisos de cookies) y refuerzo al
-        // terminar la carga por si on_load_start corre en el contexto anterior.
+        // terminar la carga por si on_load_start corre en el contexto anterior. El backend
+        // neutral decide e inyecta; aquí solo se filtra el frame principal.
         fn on_load_start(
             &self,
             _browser: Option<&mut Browser>,
             frame: Option<&mut Frame>,
             _transition_type: TransitionType,
         ) {
-            inject_shields_page(&self.shields, frame);
+            let Some(frame) = frame else { return };
+            if frame.is_main() == 0 {
+                return;
+            }
+            crate::engine::backend().inject_shields(self.tab_id);
         }
 
         fn on_load_end(
@@ -528,17 +546,13 @@ wrap_load_handler! {
             frame: Option<&mut Frame>,
             _http_status_code: i32,
         ) {
-            if let Some(frame) = frame {
-                if frame.is_main() != 0 {
-                    if let Some(snapshot) = crate::browser::take_restore_snapshot(self.tab_id) {
-                        let js = crate::page_state::restore_script(&snapshot);
-                        let code = CefString::from(js.as_str());
-                        let src = CefString::from("jupiter://memory/restore.js");
-                        frame.execute_java_script(Some(&code), Some(&src), 0);
-                    }
-                }
-                inject_shields_page(&self.shields, Some(frame));
+            let Some(frame) = frame else { return };
+            if frame.is_main() == 0 {
+                return;
             }
+            crate::engine::backend().restore_snapshot(self.tab_id);
+            crate::engine::backend().inject_shields(self.tab_id);
+            crate::engine::backend().inject_password_helper(self.tab_id);
         }
     }
 }
@@ -621,45 +635,60 @@ wrap_request_handler! {
         fn on_before_browse(
             &self,
             browser: Option<&mut Browser>,
-            frame: Option<&mut Frame>,
+            _frame: Option<&mut Frame>,
             request: Option<&mut Request>,
             _user_gesture: i32,
             _is_redirect: i32,
         ) -> i32 {
             let Some(req) = request else { return 0 };
             let url = CefString::from(&req.url()).to_string();
+            let tab_id = browser
+                .as_ref()
+                .and_then(|b| crate::browser::tab_id_for_browser(b));
+            // Paleta, Ajustes, Escudos y nueva pestaña navegan por el backend neutral
+            // (`navigate` sobre el frame principal), sin cargas directas con `Frame` aquí.
             if let Some(action) = crate::palette::parse_action(&url) {
-                let browser_id = browser.map(|b| b.identifier());
-                let tab_id = browser_id.and_then(|id| {
-                    crate::state::state()
-                        .lock()
-                        .ok()
-                        .and_then(|st| st.browser_to_tab.get(&id).copied())
-                });
                 crate::browser::dispatch_palette_action(tab_id, action);
                 return 1;
             }
-            if crate::newtab::handle_action(&url) {
-                if let Some(frame) = frame {
-                    let next = crate::newtab::page_url();
-                    let c = CefString::from(next.as_str());
-                    frame.load_url(Some(&c));
+            // Actualizaciones: «Instalar automáticamente» descarga con Rust en un hilo, verifica
+            // SHA-256 y ejecuta el instalador (o deja el portable verificado).
+            if crate::update::is_install(&url) {
+                if let Some(id) = tab_id {
+                    crate::update::start_install(id);
                 }
                 return 1;
             }
-            if crate::settings::handle_action(&url) {
-                if let Some(frame) = frame {
-                    let next = crate::settings::page_url();
-                    let c = CefString::from(next.as_str());
-                    frame.load_url(Some(&c));
+            // Marcadores y contraseñas: los botones «Importar HTML» / «Importar CSV» abren el
+            // diálogo nativo de archivo; al elegir el archivo se importa y se recarga la página
+            // con el aviso de resultado.
+            if crate::bookmarks::is_import_action(&url) || crate::passwords::is_import(&url) {
+                if let (Some(b), Some(id)) = (browser, tab_id) {
+                    if crate::bookmarks::is_import_action(&url) {
+                        crate::bookmarks::prompt_import(b, id);
+                    } else {
+                        crate::passwords::prompt_import(b, id);
+                    }
                 }
                 return 1;
             }
-            if let Some(site) = crate::shields_page::handle_action(&url) {
-                if let Some(frame) = frame {
-                    let next = crate::shields_page::page_url(&site);
-                    let c = CefString::from(next.as_str());
-                    frame.load_url(Some(&c));
+            let internal = if crate::newtab::handle_action(&url) {
+                Some(crate::state::new_tab_url())
+            } else if crate::settings::handle_action(&url) {
+                Some(crate::settings::page_url())
+            } else if crate::update::handle_action(&url) {
+                Some(crate::update::page_url())
+            } else if let Some(next) = crate::passwords::handle_action(&url) {
+                Some(next)
+            } else if let Some(next) = crate::profiles::handle_action(&url) {
+                Some(next)
+            } else {
+                crate::shields_page::handle_action(&url)
+                    .map(|site| crate::shields_page::page_url(&site))
+            };
+            if let Some(next) = internal {
+                if let Some(id) = tab_id {
+                    engine::backend().navigate(id, &next);
                 }
                 return 1;
             }
@@ -832,6 +861,9 @@ wrap_window_delegate! {
 
             crate::native_ui::build(window);
             window.show();
+            // Barra de título sin texto: el logo ya identifica la app y el título de la página
+            // vive en su pestaña; repetir "Jupiter Rust" o el título de la pestaña arriba sobra.
+            crate::engine::backend().set_window_title("");
             crate::win_chrome::apply(window);
             // Si había pestañas guardadas de la sesión anterior, se reabren; si no, nueva pestaña.
             if !crate::browser::restore_session() {
@@ -844,6 +876,8 @@ wrap_window_delegate! {
                     open_tab(normalize_input(u.trim()), false);
                 }
             }
+            // URLs de la línea de comandos o recibidas de otra instancia durante el arranque.
+            crate::single_instance::flush_pending();
         }
 
         fn on_window_destroyed(&self, _window: Option<&mut Window>) {
@@ -853,7 +887,7 @@ wrap_window_delegate! {
             }
             // Red de seguridad: cerrar lo que quede vivo y salir del bucle de mensajes.
             crate::browser::close_all_browsers();
-            quit_message_loop();
+            engine::backend().quit();
         }
 
         fn initial_bounds(&self, _window: Option<&mut Window>) -> Rect {
@@ -867,6 +901,20 @@ wrap_window_delegate! {
 
         fn initial_show_state(&self, _window: Option<&mut Window>) -> ShowState {
             ShowState::NORMAL
+        }
+
+        // cef-rs devuelve 0 por defecto en estos tres callbacks: sin ellos la ventana nace
+        // sin WS_THICKFRAME/WS_MINIMIZEBOX/WS_MAXIMIZEBOX (no se redimensiona ni minimiza).
+        fn can_resize(&self, _window: Option<&mut Window>) -> i32 {
+            1
+        }
+
+        fn can_maximize(&self, _window: Option<&mut Window>) -> i32 {
+            1
+        }
+
+        fn can_minimize(&self, _window: Option<&mut Window>) -> i32 {
+            1
         }
 
         fn can_close(&self, _window: Option<&mut Window>) -> i32 {

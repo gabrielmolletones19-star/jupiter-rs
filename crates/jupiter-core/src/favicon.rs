@@ -1,5 +1,6 @@
 //! Favicons de pestañas: candidatos, descarga con `ureq`, decodificación con `image`
-//! y dos tamaños RGBA premultiplicado listos para `CefImage` (escala 1.0 y 2.0).
+//! y dos tamaños RGBA premultiplicado listos para la UI (`CefImage`, WebView2, Servo;
+//! escala 1.0 y 2.0).
 //!
 //! Se descarga en un hilo aparte y nunca sale de la URL del propio sitio (o de un
 //! `data:` que entregue CEF): no se consultan servicios de terceros.

@@ -1,8 +1,9 @@
 //! Escudos: bloqueo de anuncios y rastreadores con `adblock` (adblock-rust).
 //!
-//! Arranca con una lista básica integrada y, en segundo plano, descarga EasyList,
-//! EasyPrivacy y los filtros de uBlock Origin, y reemplaza el motor cuando termina.
-//! El estado es compartido entre el hilo UI y los handlers de red de CEF (hilo IO).
+//! Núcleo compartido sin CEF/UI: arranca con una lista básica integrada y, en segundo
+//! plano, descarga EasyList, EasyPrivacy y los filtros de uBlock Origin, y reemplaza el
+//! motor cuando termina. El estado es compartido entre el hilo UI y los handlers de red
+//! de CEF, pero el motor funciona igual en Servo/WebView2.
 //!
 //! Además del interruptor global (`shields_enabled`), lleva una allowlist por dominio
 //! (`shields_allowlist` en `config.txt`) y contadores reales globales y por sitio,

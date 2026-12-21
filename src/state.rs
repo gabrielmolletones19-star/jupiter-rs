@@ -12,34 +12,33 @@ use crate::shields::Shields;
 
 pub const SEARCH_URL: &str = "https://www.google.com/search?q=";
 
-/// URL data: autocontenida para una página interna (sin red ni servidor local).
-/// El tema (fondo y acento) ya va inyectado en el CSS de la propia página.
-pub fn html_data_url(html: &str) -> String {
-    let mut out = String::with_capacity(html.len() * 2 + 32);
-    out.push_str("data:text/html;charset=utf-8,");
-    for b in html.bytes() {
-        match b {
-            b'A'..=b'Z'
-            | b'a'..=b'z'
-            | b'0'..=b'9'
-            | b'-'
-            | b'_'
-            | b'.'
-            | b'!'
-            | b'~'
-            | b'*'
-            | b'\''
-            | b'('
-            | b')' => out.push(b as char),
-            _ => out.push_str(&format!("%{b:02X}")),
-        }
-    }
-    out
+/// Clave de caché de la URL de nueva pestaña: solo depende de lo que pinta el HTML.
+fn newtab_cache_key(cfg: &Config) -> String {
+    format!(
+        "{}|{}|{}|{}|{}",
+        cfg.search_engine, cfg.page_theme, cfg.accent, cfg.weather_enabled as u8, cfg.weather_place
+    )
 }
 
 /// URL data: de la página de nueva pestaña / inicio (widgets y buscador configurado).
+/// Se cachea por tema/acento/buscador para no regenerar ni percent-codificar el HTML en cada
+/// pestaña nueva (se recalcula sola cuando cambia la config).
 pub fn new_tab_url() -> String {
-    crate::newtab::page_url()
+    let (key, cfg) = {
+        let st = state().lock().unwrap();
+        let key = newtab_cache_key(&st.config);
+        if let Some((cached_key, url)) = &st.newtab_url {
+            if *cached_key == key {
+                return url.clone();
+            }
+        }
+        (key, st.config.clone())
+    };
+    let url = crate::newtab::page_url_for(&cfg);
+    if let Ok(mut st) = state().lock() {
+        st.newtab_url = Some((key, url.clone()));
+    }
+    url
 }
 
 /// ¿Es una página interna (`data:text/html`)? No se muestra en la barra de direcciones.
@@ -66,6 +65,9 @@ pub struct Tab {
     pub loading: bool,
     pub title_btn: Option<LabelButton>,
     pub close_btn: Option<LabelButton>,
+    /// Estado visual del botón de pestaña para recrearlo solo cuando cambia (activo/acento).
+    pub title_active: bool,
+    pub title_bg: u32,
     /// Dormida = su vista/navegador se destruyó y su página está en disco.
     pub sleeping: bool,
     /// Hay una petición de snapshot en curso antes de destruir el renderer.
@@ -89,6 +91,28 @@ pub struct Tab {
     pub favicon_request: u64,
     /// Id del favicon ya pintado en `title_btn` (evita recrear la imagen en cada refresco).
     pub favicon_applied: u64,
+}
+
+/// Entrada de la pila de pestañas cerradas para reabrir con Ctrl+Mayús+T.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ClosedTab {
+    pub url: String,
+    pub keep_awake: bool,
+}
+
+/// Máximo de pestañas cerradas que se recuerdan para reabrir.
+pub const MAX_CLOSED_TABS: usize = 16;
+
+/// Apila una pestaña cerrada (la más reciente al final) respetando el límite.
+pub fn push_closed_tab(stack: &mut Vec<ClosedTab>, tab: ClosedTab) {
+    if tab.url.trim().is_empty() || tab.url == "about:blank" {
+        return;
+    }
+    stack.push(tab);
+    if stack.len() > MAX_CLOSED_TABS {
+        let extra = stack.len() - MAX_CLOSED_TABS;
+        stack.drain(0..extra);
+    }
 }
 
 /// Título provisional de una pestaña restaurada dormida: el dominio, sin `www.`.
@@ -166,6 +190,10 @@ pub struct AppState {
     pub sleeps: u32,
     pub freed_mb: u64,
     pub measuring_freed: bool,
+    /// Caché `(clave, url)` de la página de nueva pestaña según config vigente.
+    pub newtab_url: Option<(String, String)>,
+    /// Pila de pestañas web cerradas para reabrir con Ctrl+Mayús+T (última al final).
+    pub closed_tabs: Vec<ClosedTab>,
 }
 
 impl AppState {
@@ -188,6 +216,8 @@ impl AppState {
             sleeps: 0,
             freed_mb: 0,
             measuring_freed: false,
+            newtab_url: None,
+            closed_tabs: Vec::new(),
         }
     }
 
@@ -307,6 +337,62 @@ mod tests {
         assert!(html.contains("action=\"https://www.google.com/search?q=\""));
         assert!(html.contains("RUST · CEF VIEWS"));
         assert!(html.contains("https://github.com/"));
+    }
+
+    #[test]
+    fn closed_tab_stack_skips_empty_and_caps_size() {
+        let mut stack = Vec::new();
+        push_closed_tab(
+            &mut stack,
+            ClosedTab {
+                url: "".to_string(),
+                keep_awake: false,
+            },
+        );
+        push_closed_tab(
+            &mut stack,
+            ClosedTab {
+                url: "about:blank".to_string(),
+                keep_awake: false,
+            },
+        );
+        assert!(stack.is_empty());
+        for i in 0..(MAX_CLOSED_TABS + 3) {
+            push_closed_tab(
+                &mut stack,
+                ClosedTab {
+                    url: format!("https://example.com/{i}"),
+                    keep_awake: i % 2 == 0,
+                },
+            );
+        }
+        assert_eq!(stack.len(), MAX_CLOSED_TABS);
+        assert_eq!(stack.first().unwrap().url, "https://example.com/3");
+        assert_eq!(
+            stack.last().unwrap().url,
+            format!("https://example.com/{}", MAX_CLOSED_TABS + 2)
+        );
+        assert!(stack.last().unwrap().keep_awake);
+    }
+
+    #[test]
+    fn newtab_cache_key_tracks_render_inputs() {
+        let mut cfg = Config::default();
+        let base = newtab_cache_key(&cfg);
+        cfg.page_theme = "ocean".to_string();
+        assert_ne!(newtab_cache_key(&cfg), base);
+        let theme = newtab_cache_key(&cfg);
+        cfg.accent = "emerald".to_string();
+        assert_ne!(newtab_cache_key(&cfg), theme);
+        let accent = newtab_cache_key(&cfg);
+        cfg.search_engine = "bing".to_string();
+        assert_ne!(newtab_cache_key(&cfg), accent);
+        let engine = newtab_cache_key(&cfg);
+        cfg.weather_enabled = true;
+        assert_ne!(newtab_cache_key(&cfg), engine);
+        let weather = newtab_cache_key(&cfg);
+        cfg.weather_place = "Madrid".to_string();
+        assert_ne!(newtab_cache_key(&cfg), weather);
     }
 
     #[test]
