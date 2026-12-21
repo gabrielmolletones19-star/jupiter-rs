@@ -8,7 +8,6 @@ use crate::config::Config;
 
 pub use jupiter_core::page_theme::{
     ACCENTS, AccentPalette, BACKGROUNDS, DEFAULT_ACCENT, accent_by_id, page_start_config,
-    search_icon,
 };
 
 /// Etiqueta de motor que muestra la marca de las páginas internas de este binario CEF.

@@ -10,6 +10,7 @@ pub mod games;
 pub mod history;
 pub mod html;
 pub mod memory;
+pub mod newtab;
 pub mod page_state;
 pub mod palette;
 pub mod page_theme;

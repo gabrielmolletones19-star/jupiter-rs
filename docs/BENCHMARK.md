@@ -827,3 +827,22 @@ el binario ni el comportamiento. Validación Windows/Victus: `scripts\build.cmd 
 --locked` **85 tests OK** (38 bin + 47 `jupiter-core`; los 3 tests de Descargas movidos al core
 más 1 puro de tema/marca; antes 84 = 41 bin + 43 core), `build --release --locked` sin warnings,
 `git diff --check` limpio.
+
+## Núcleo compartido — Nueva pestaña (2026-12-21, sin cambio de rendimiento)
+
+PR #36 (abierto, rama `feat/core-newtab-gabriel-windows`, código `4b2b040`, 2026-12-21):
+`newtab.rs` (inicio con widgets: buscador configurado, 6 accesos, reloj, Pomodoro, 4 sonidos
+Web Audio y selector de fondo) pasa de `src/newtab.rs` a `crates/jupiter-core/src/newtab.rs`
+(`pub mod newtab;`, entre `memory` y `page_state`), sin CEF ni estado global.
+`render_page(cfg, brand_tag)` usa `page_theme::page_start_config`/`search_icon`/`BACKGROUNDS`
+y solo sustituye la etiqueta fija del `<span class="pill">` (`escape_attr(brand_tag)`), así que
+con `"RUST · CEF VIEWS"` el HTML/CSS/JS queda byte a byte igual; `page_url(cfg, brand_tag)` usa
+`html::data_url` y `apply_action_to` queda puro. `src/newtab.rs` es fachada CEF fina que
+reexporta `ACTION_PREFIX`/`TITLE`/`apply_action_to`, conserva `PAGE_BRAND_TAG`,
+`render_page(&Config)`, `page_url()` y `handle_action(url)` sobre `state::STATE`/`config::save`;
+`client.rs`/`state.rs`/`browser.rs` no cambian y `src/page_theme.rs` retira el reexport
+`search_icon` sin uso. Sin dependencias nuevas ni cambios de comportamiento, no hay medición
+nueva de RAM/CPU/PSS. Validación Windows/MSVC: `scripts\build.cmd test --release --locked`
+**86 tests OK** (34 bin + 52 `jupiter-core`; los 4 tests puros de `newtab` movidos al core más
+1 puro de marca parametrizable/escapada; antes 85 = 38 bin + 47 core), `build --release --locked`
+sin warnings y `git diff --check` limpio.
