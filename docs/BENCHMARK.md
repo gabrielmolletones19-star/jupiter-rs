@@ -748,3 +748,13 @@ compartidos, no empaquetado), ventana Win32 mínima con una vista y viewport 158
   códecs/H.264-AAC/VP9-AV1 hardware. Se queda como laboratorio Windows / posible modo ligero
   si se acepta el runtime de Edge; integración futura en `EngineBackend` y tuning de flags
   quedan como siguientes pasos en `experiments/webview2-windows/README.md`.
+
+## Núcleo compartido — tema, historial y marcadores (2026-12-21, sin cambio de rendimiento)
+
+PR #22 (`bf3dc00`): extracción pura a `jupiter-core` de `page_theme`, `history`, `bookmarks` y
+el generador `data:` (`html`), con `page_start`/`brand(tag)` parametrizables, render con
+`Config` + etiqueta de motor y fachadas CEF en `src/`. No hay medición nueva de RAM/CPU/PSS
+porque no cambia el HTML/CSS ni el formato en disco ni el flujo del binario; sirve para
+reutilizar estas páginas desde Servo/WebView2. Validación Windows/Victus: `scripts\build.cmd
+test --release --locked` **82 tests OK** (53 bin + 29 `jupiter-core`; antes 77 = 66+11),
+`build --release --locked` sin warnings; `cargo fmt` no disponible en el toolchain.

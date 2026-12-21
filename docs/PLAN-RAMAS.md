@@ -30,7 +30,7 @@
 
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
-| `master` | estable | merge de #8–#18 + docs | CEF + UI Rust con widgets/temas/Mica, DevTools, juegos offline, descargas nativas, Memory Saver v3, `EngineBackend` (operaciones + eventos) y `jupiter-core` compartido; **77 tests**. Pendiente validación Windows/MSVC. |
+| `master` | estable | merge de #8–#18, #22 + docs | CEF + UI Rust con widgets/temas/Mica, DevTools, juegos offline, descargas nativas, Memory Saver v3, `EngineBackend` (operaciones + eventos) y `jupiter-core` compartido (`config`/`page_state`/`page_theme`/`history`/`bookmarks`/`html`); **82 tests**. Windows/MSVC validado. |
 | `feat/fase8a-widgets-temas-gabriel-linux` | feature | PR #8 mergeado | Inicio con widgets, 5 acentos, 4 fondos y Mica experimental. |
 | `feat/devtools-gabriel-linux` | feature | PR #9 mergeado | F12 / Ctrl+Mayús+I/J, «Inspeccionar elemento», `DevToolsClient`, fix CEF Views #15, CDP opt-in (`JUPITER_CDP_PORT`). |
 | `feat/juegos-offline-gabriel-linux` | feature | PR #10 mergeado | 2048 y Serpiente offline en `games.rs`; acción Juegos en `Ctrl+K`. |
@@ -44,11 +44,12 @@
 | `experiments/webview2-windows` | experimento | ✅ medida, sin merge ni promoción (`c8e0f45`) | PoC `jupiter-webview2-poc` (409 KB, `webview2-com 0.39.1` + `windows 0.62.2`, runtime Edge 159): nueva pestaña 7 procs/327 MiB WS/159 priv vs CEF 5/307/198; 4K60 AV1 8/1103/844/0,42 núcleo vs CEF 7/1289/1147/0,24; H.264/AAC y AV1/VP9 HW; arranque 608 vs 1663 ms; falla la puerta de RAM/procesos → laboratorio Windows / modo ligero opcional. |
 | `experiments/cef-flags-gabriel-linux` | experimento | medido, sin merge | `9cc7431`: benchmark flags CEF (SitePerProcess off / renderer limit=2 / combo) contra baseline; ninguno promocionado, `app.rs` intacto. |
 | `feat/core-normalize-engine-gabriel-linux` | feature | PR #18 mergeado | `normalize_search_engine` público en `jupiter-core` (+ asserts); 77 tests. |
+| `feat/core-paginas-compartidas-gabriel-windows` | feature | PR #22 mergeado | `jupiter-core`: `page_theme`, `history`, `bookmarks` y `html` (`data_url`); `page_start`/`brand(tag)` parametrizables, render con `Config` + etiqueta de motor y fachadas CEF en `src/`; **82 tests** (53+29). |
 | `experiments/egui-shell` | experimento | archivada/descartada | Spike egui + CEF OSR: peor RAM/CPU en 4K; referencia histórica. |
 
 ### Orden de trabajo vigente
 
-1. **Hecho**: PRs #8–#18 mergeados en `master` (orden #8 → #9 → #10 → #11 → #12 → #13 → #14 → #15 → #16 → #17 → #18), con docs consolidadas y 77 tests OK en Linux.
+1. **Hecho**: PRs #8–#18 y #22 mergeados en `master` (orden #8 → #9 → #10 → #11 → #12 → #13 → #14 → #15 → #16 → #17 → #18; #22: tema/historial/marcadores/html en `jupiter-core`), con docs consolidadas y **82 tests OK** (53 bin + 29 core).
 2. **Siguiente inmediato**: validar en Windows/Victus (`scripts\build.cmd test --release` con
    workspace `jupiter-core` y pruebas manuales de Mica, audio real, DevTools/inspección,
    juegos, indicador MSv3, descargas en `%USERPROFILE%\Downloads` con nombres
@@ -132,7 +133,8 @@
   - Definir una interfaz `EngineBackend` (crear pestaña, navegar, atrás/adelante, recargar,
     título/URL/load/favicon, ejecutar JS y canal de consola, find/zoom, contexto/DevTools,
     descargas) con implementación **CEF** actual y luego **Servo**. **Hecho (PR #15 y
-    #16) y el crate compartido `jupiter-core` con `config`/`page_state` (PR #17):**
+    #16) y el crate compartido `jupiter-core` con `config`/`page_state` (PR #17) y
+    `page_theme`/`history`/`bookmarks`/`html` (PR #22):**
     `engine.rs` con operaciones de pestaña, `CefBackend` y eventos neutrales
     (`EngineEvent`/`EngineEventSink`); quedan ciclo de vida y ampliar la interfaz. El
     laboratorio Servo podrá depender de `crates/jupiter-core`.
@@ -163,9 +165,10 @@
   `jupiter://newtab` y `jupiter://settings` (acento/fondo/buscador con `config::save`),
   `session.txt` + `--restore-session`; build normal 24:39 (152,51 MiB), smoke 27/27 checks
   mono/mp, newtab 241,02 MiB PSS/47 hilos. S2 sigue abierto para S2b.
-- **S2b — Núcleo compartido restante**: extraer `page_theme` a `jupiter-core`, reutilizar
-  `history`/`bookmarks`/`shields` (`adblock-rust`)/paleta/juegos/`page_state`/Memory Saver,
-  chrome persistente, popups/cierre y animación/timers.
+- **S2b — Núcleo compartido restante**: `page_theme`, `history`, `bookmarks` y el generador
+  `data:` ya están en `jupiter-core` (PR #22, `bf3dc00`, 82 tests); faltan
+  `shields` (`adblock-rust`)/paleta/juegos/`page_state`/Memory Saver, chrome persistente,
+  popups/cierre y animación/timers.
 - **S3 — Matriz de compatibilidad**: local/Wikipedia/GitHub/Hacker News/Google Docs/YouTube
   1080p/formularios/login; registrar fallos y trabajo necesario. Sin esta matriz no hay
   promoción.

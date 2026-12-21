@@ -4,7 +4,7 @@
 > **Si retomas en una sesión nueva, lee primero este archivo, `docs/ESTADO.md` y
 > `docs/PLAN-RAMAS.md`**, y después `README.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`,
 > `CONTRIBUTING.md`, `git status`, `git branch -a` y `git worktree list`.
-> Última actualización: **2026-12-21** (validación Windows/Victus del inicio con widgets y base #8–#18).
+> Última actualización: **2026-12-21** (núcleo compartido: tema/historial/marcadores en `jupiter-core`, PR #22).
 
 ## 1. Cómo retomar en 60 segundos
 
@@ -123,12 +123,13 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 
 | Rama | Estado | Contenido |
 |---|---|---|
-| `master` | estable, `54a274a` | CEF completo + #8–#16; 77 tests |
+| `master` | estable, `bf3dc00` | CEF completo + #8–#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html); 82 tests |
 | `feat/engine-backend-gabriel-linux` | ✅ PR #15 mergeado | `src/engine.rs` (`EngineBackend` + `CefBackend`), 2 tests nuevos + smoke Xvfb |
 | `feat/engine-events-gabriel-linux` | ✅ PR #16 mergeado | `EngineEvent`/`EngineEventSink`/`CoreEventSink`, callbacks de `client.rs` migrados; 77 tests |
 | `feat/core-compartido-gabriel-linux` | ✅ PR #17 mergeado | `crates/jupiter-core` (`config`, `page_state`), workspace; 77 tests (66+11) |
 | `experiments/servo-shell` | S0 ✅ S1 ✅ build limpio ✅ S2a ✅ (sin merge) | `0aab5f1` en origin: S0/S1 + clean-build + `s2/` (`jupiter-core`, `jupiter://newtab/settings`, sesión/restore); siguiente S2b |
 | `feat/core-normalize-engine-gabriel-linux` | ✅ PR #18 mergeado | helper `normalize_search_engine` público en `jupiter-core` (+ asserts); 77 tests |
+| `feat/core-paginas-compartidas-gabriel-windows` | ✅ PR #22 mergeado | `jupiter-core`: `page_theme`, `history`, `bookmarks`, `html`; tema/marca parametrizables y fachadas CEF en `src/`; 82 tests (53+29) |
 | `experiments/webview2-windows` | ✅ PoC medida (sin merge ni promoción) | `c8e0f45` en origin: `jupiter-webview2-poc` 409 KB, Edge WebView2 159, `webview2-com 0.39.1` + `windows 0.62.2`; 7 procs/327 MiB WS/159 priv vs CEF 5/307/198; 4K60 AV1 8/1103/844/0,42 núcleo vs CEF 7/1289/1147/0,24; H.264/AAC + AV1/VP9 HW; arranque 608 vs 1663 ms; no cumple puerta |
 | `experiments/cef-flags-gabriel-linux` | ✅ medición (sin merge) | `9cc7431` en origin: benchmark flags CEF (A/B/C vs baseline, 3 reps); ninguno promocionado, `src/app.rs` intacto |
 | `experiments/egui-shell` | archivada/descartada | spike egui + CEF OSR descartado |
@@ -570,18 +571,27 @@ SO/entornos distintos como si fueran el mismo benchmark.
     por script de inicio, formulario/`localStorage`, atajos F5/Alt+←/→/F12. **Decisión: no
     promocionar** (falla puerta de RAM/procesos y +75 % CPU en 4K); queda como laboratorio
     Windows / posible modo ligero, sin tocar `master`.
+  - **Núcleo compartido: tema, historial y marcadores (PR #22, `bf3dc00`, 2026-12-21)**:
+    `crates/jupiter-core/src/{page_theme,history,bookmarks,html}.rs` concentran tokens/acentos/
+    fondos, `page_start`/`brand(tag)` parametrizables (marca con escape), historial y marcadores
+    con `render_page(..., &Config, etiqueta)` y generador `data:` común. Las fachadas CEF
+    `src/page_theme.rs`, `src/history.rs` y `src/bookmarks.rs` inyectan la config activa y
+    `BRAND_TAG="Rust · CEF"`; `state::html_data_url` delega en `jupiter_core::html::data_url`.
+    Sin cambios de formato ni comportamiento; **82 tests OK** (53 bin + 29 core; antes
+    77 = 66+11), release sin warnings. Siguiente núcleo compartido: `shields`; `cargo fmt` no
+    está instalado en el toolchain.
   - **Conclusión**: #8–#18 validados en Windows/MSVC y PoC WebView2 medida (no promovida);
-    próximos bloques: Servo S2b, ciclo de vida/inyecciones de `EngineBackend`, producto
-    restante.
+    siguientes bloques: `shields` en core / Servo S2b, ciclo de vida e inyecciones de
+    `EngineBackend` y producto restante.
 
 ### Pendiente inmediato al retomar
 
-- **Servo S2b** (rama experimental, `0aab5f1`): extraer `page_theme` a `jupiter-core`
-  (parametrizar marca CEF/estado), reutilizar historial/marcadores/Escudos/paleta/juegos/
-  `page_state`, ampliar `jupiter://`, cierre/popups persistentes, chrome mínimo persistente
-  y animación/timers.
-- **Siguiente slice de núcleo compartido**: `page_theme`, `history`/`bookmarks` (necesitan
-  generador `data:` URLs) y `shields`.
+- **Servo S2b** (rama experimental, `0aab5f1`): ya puede reutilizar de `jupiter-core` el tema,
+  historial, marcadores y generador `data:` (PR #22, `bf3dc00`); faltan Escudos/paleta/juegos/
+  `page_state`, ampliar `jupiter://`, cierre/popups persistentes, chrome mínimo persistente y
+  animación/timers.
+- **Siguiente slice de núcleo compartido**: `shields` (`adblock-rust`) y, después, valorar
+  `memory`/paleta/juegos si Servo los necesita.
 - **Siguiente slice `EngineBackend`**: ciclo de vida de pestaña y
   DevTools/descargas/inyecciones (ver carril 1).
 - **Windows/Victus**: ✅ carril 0 completo (2026-12-21) y ✅ PoC WebView2 medida en
