@@ -496,7 +496,7 @@ jupiter-rs/
   medidos (carril 0 de validación Windows #8–#18 cerrado el 2026-12-21; DevTools/inspección
   ya en `EngineBackend` con PR #30 mergeado; Memoria extraída a `jupiter-core` con PR #32
   mergeado; Descargas extraídas a `jupiter-core` con PR #34 mergeado; Nueva pestaña extraída
-  a `jupiter-core` con PR #36 abierto, `4b2b040`; PoC WebView2 medida y
+  a `jupiter-core` con PR #36 mergeado, `c1f5ad0`, `4b2b040`; PoC WebView2 medida y
   no promocionada); laboratorio
   paralelo: `experiments/servo-shell` (Servo, sin merge hasta pasar benchmarks/matriz;
   **S0/S1, build limpio y S2a validados**, siguiente S2b).
@@ -516,7 +516,7 @@ jupiter-rs/
   (config persistida) + sesión/`--restore-session` (27/27 checks, newtab 241,02 MiB PSS).
   Siguiente hito: **S2b** (tema, historial, marcadores, Escudos, juegos, paleta, Memoria,
   Descargas, Nueva pestaña y `page_state` ya están extraídos en `jupiter-core` —PR
-  #22/#24/#26/#28, #32, #34 y #36 abierto—, pendientes de reutilizar en Servo; faltan además
+  #22/#24/#26/#28, #32, #34 y #36—, pendientes de reutilizar en Servo; faltan además
   chrome persistente/popups y animación/timers); hitos S0–S4 y puertas en
   [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
 - **Completar funciones de usuario**: clima opcional con permiso en el inicio, perfil persistente,
@@ -525,7 +525,7 @@ jupiter-rs/
   2048/Serpiente, descargas nativas y Memory Saver v3. En Windows/Victus ya compilan y pasan los
   **86 tests del workspace** (34 bin + 52 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #32 Memoria y PR #34 Descargas
-  mergeadas; PR #36 Nueva pestaña abierto, `4b2b040`) y quedó validado en vivo el carril 0
+  mergeadas; PR #36 Nueva pestaña mergeada, `c1f5ad0`, `4b2b040`) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -533,7 +533,7 @@ jupiter-rs/
   `0e3d54f`): `memory.rs` movido a `crates/jupiter-core/src/memory.rs` y reexportado en
   `src/main.rs`; siguen 84 tests (41 bin + 43 core). PR #34 (mergeado, `c53c3f4`, `a71a01e`):
   `downloads.rs` movido a `crates/jupiter-core/src/downloads.rs` con `render_page(records, dir, &Config, brand_tag)`/`page_url(&Config, brand_tag)` y fachada CEF en `src/downloads.rs`;
-  **85 tests** (38 bin + 47 core). PR #36 (abierto, rama `feat/core-newtab-gabriel-windows`,
+  **85 tests** (38 bin + 47 core). PR #36 (mergeado, `c1f5ad0`, rama `feat/core-newtab-gabriel-windows`,
   código `4b2b040`): `newtab.rs` movido a `crates/jupiter-core/src/newtab.rs` con
   `render_page(&Config, brand_tag)`/`page_url(&Config, brand_tag)`, `apply_action_to` puro y
   fachada CEF en `src/newtab.rs`; **86 tests** (34 bin + 52 core).

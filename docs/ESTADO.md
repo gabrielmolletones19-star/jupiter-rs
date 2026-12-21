@@ -103,7 +103,7 @@
   warnings, `git diff --check` limpio; sin cambio de rendimiento. Pendientes reales: reutilizar
   `downloads` (ya extraído) y el resto del núcleo en Servo S2b, y seguir con `EngineBackend`
   (ciclo de vida/inyección/permisos/ventana) y producto.
-- **Nueva pestaña en `jupiter-core` (2026-12-21, PR #36 abierto, rama `feat/core-newtab-gabriel-windows`, código `4b2b040`)**: `src/newtab.rs` se mueve a
+- **Nueva pestaña en `jupiter-core` (2026-12-21, PR #36 mergeado, `c1f5ad0`, `4b2b040`)**: `src/newtab.rs` se mueve a
   `crates/jupiter-core/src/newtab.rs` (`pub mod newtab;`, entre `memory` y `page_state`), sin
   CEF ni estado global; `render_page(cfg, brand_tag)` usa
   `page_theme::page_start_config`/`search_icon`/`BACKGROUNDS` y solo parametriza la etiqueta
@@ -116,7 +116,7 @@
   no cambian. Se retira de `src/page_theme.rs` el reexport `search_icon` que quedó sin uso en la
   fachada. Se mueven los 4 tests puros de `newtab` y se añade 1 test puro de marca
   parametrizable/escapada: **86 tests OK** (34 bin + 52 core; antes 85 = 38 bin + 47 core),
-  release sin warnings, `git diff --check` limpio; sin cambio de rendimiento. PR #36 abierto,
+  release sin warnings, `git diff --check` limpio; sin cambio de rendimiento. PR #36 mergeado,
   sin merge.
 
 ## Integrado en `master` (PRs #8–#13, 2026-12-19)
@@ -230,7 +230,7 @@
     (PR #32 mergeado, `0e3d54f`, `c0490bf`; 84 tests = 41 bin + 43 core, sin warnings); `downloads.rs`
     movido a `crates/jupiter-core/src/downloads.rs` (PR #34 mergeado, `c53c3f4`, `a71a01e`; 85 tests = 38 bin +
     47 core, sin warnings); `newtab.rs` movido a `crates/jupiter-core/src/newtab.rs` (PR #36
-    abierto, `4b2b040`; 86 tests = 34 bin + 52 core, sin warnings); `shields_page` sigue en el
+    mergeado, `c1f5ad0`, `4b2b040`; 86 tests = 34 bin + 52 core, sin warnings); `shields_page` sigue en el
     binario por su dependencia de UI/estado CEF.
 
 ## Ramas y laboratorio
@@ -250,7 +250,7 @@
     Memoria en `jupiter-core`, 84 tests = 41 bin + 43 core).
   - `feat/core-downloads-gabriel-windows`: ✅ PR #34 mergeado (`c53c3f4`, `a71a01e`, 2026-12-21; Descargas
     en `jupiter-core`, 85 tests = 38 bin + 47 core).
-  - `feat/core-newtab-gabriel-windows`: 🔄 PR #36 abierto (`4b2b040`, 2026-12-21; Nueva pestaña
+  - `feat/core-newtab-gabriel-windows`: 🔄 PR #36 mergeado (`c1f5ad0`, `4b2b040`, 2026-12-21; Nueva pestaña
     en `jupiter-core`, 86 tests = 34 bin + 52 core).
   - `feat/core-compartido-gabriel-linux`: ✅ PR #17 (`9da5f15`).
   - `feat/engine-backend-gabriel-linux`: ✅ PR #15 (`b0a6801`; 75 tests).
@@ -268,7 +268,7 @@
     `--restore-session`; build limpio 24:39 (152,51 MiB), smoke 27/27 checks mono y
     multiprocess, 0 huérfanos; newtab 241,02 MiB PSS/227,59 privada. Siguiente hito:
     **S2b** (`page_theme`, historial, marcadores, Escudos, juegos, paleta, Memoria, Descargas,
-    Nueva pestaña —PR #36 abierto— y `page_state` ya extraídos en `jupiter-core`; faltan
+    Nueva pestaña —PR #36 mergeado— y `page_state` ya extraídos en `jupiter-core`; faltan
     reutilizarlos en Servo y resolver chrome persistente/popups).
   - `experiments/webview2-windows`: ✅ **PoC medida** (`c8e0f45`, sin merge): 409 KB + runtime
     Edge 159; nueva pestaña 7/327 WS vs CEF 5/307; 4K60 AV1 8/1103/844/0,42 núcleo vs CEF
@@ -291,7 +291,7 @@
 1. **Servo S2b** en `experiments/servo-shell` (`0aab5f1`; worktree `/tmp/opencode/wt-servo2`
    con target): reutilizar de `jupiter-core` tema, historial, marcadores, generador `data:`,
    Escudos, juegos, paleta, Memoria, Descargas y Nueva pestaña (PR #22/#24/#26/#28/#32/#34 y
-   #36 abierto; extracción hecha, uso en Servo pendiente); faltan reutilizar `page_state`,
+   #36; extracción hecha, uso en Servo pendiente); faltan reutilizar `page_state`,
    chrome persistente y popups, sin tocar `master`.
 2. **Validar en Windows/Victus** (`gabriel-windows`): ✅ **carril 0 cerrado** el 2026-12-21
    (build/tests 77, workspace `jupiter-core`, widgets/audio/Mica, DevTools, MSv3, descargas,
@@ -329,7 +329,7 @@
 > 2026-12-21 y la PoC WebView2 está medida en `experiments/webview2-windows` (`c8e0f45`, sin
 > merge, no promovida); el núcleo compartido incluye tema, historial, marcadores, Escudos,
 > juegos, paleta, Memoria y Descargas (PR #22/#24/#26/#28/#32 y PR #34 mergeados), y Nueva
-> pestaña está en PR #36 abierto (`4b2b040`; 86 tests = 34 bin + 52 core).
+> pestaña está en PR #36 mergeado (`c1f5ad0`, `4b2b040`; 86 tests = 34 bin + 52 core).
 > Sigue con la capa de motor agnóstica, `EngineBackend` (ciclo de vida/inyección/permisos/
 > ventana), el hito S2b de `experiments/servo-shell` o producto pendiente, y actualiza
 > `docs/PLAN-EJECUCION.md` al cerrar cada bloque.

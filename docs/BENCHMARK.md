@@ -830,7 +830,7 @@ más 1 puro de tema/marca; antes 84 = 41 bin + 43 core), `build --release --lock
 
 ## Núcleo compartido — Nueva pestaña (2026-12-21, sin cambio de rendimiento)
 
-PR #36 (abierto, rama `feat/core-newtab-gabriel-windows`, código `4b2b040`, 2026-12-21):
+PR #36 (mergeado, `c1f5ad0`, `4b2b040`, 2026-12-21):
 `newtab.rs` (inicio con widgets: buscador configurado, 6 accesos, reloj, Pomodoro, 4 sonidos
 Web Audio y selector de fondo) pasa de `src/newtab.rs` a `crates/jupiter-core/src/newtab.rs`
 (`pub mod newtab;`, entre `memory` y `page_state`), sin CEF ni estado global.
