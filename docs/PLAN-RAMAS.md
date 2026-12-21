@@ -30,7 +30,7 @@
 
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
-| `master` | estable | merge de #8–#18, #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42, #44, #46, #48 + docs | CEF + UI Rust con widgets/temas/Mica, DevTools, juegos offline, descargas nativas, Memory Saver v3, `EngineBackend` (operaciones + eventos + DevTools/inspección + inyección de Escudos/snapshot + descargas/permisos) y `jupiter-core` compartido (`config`/`page_state`/`page_theme`/`history`/`bookmarks`/`autocomplete`/`html`/`shields`/`shields_page`/`games`/`palette`/`memory`/`downloads`/`newtab`/`settings`/`favicon`); **88 tests** (18 bin + 70 core). Windows/MSVC validado. |
+| `master` | estable | merge de #8–#18, #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42, #44, #46, #48 + docs | CEF + UI Rust con widgets/temas/Mica, DevTools, juegos offline, descargas nativas, Memory Saver v3, `EngineBackend` (operaciones + eventos + DevTools/inspección + inyección de Escudos/snapshot + descargas/permisos) y `jupiter-core` compartido (`config`/`page_state`/`page_theme`/`history`/`bookmarks`/`autocomplete`/`html`/`shields`/`shields_page`/`games`/`palette`/`memory`/`downloads`/`newtab`/`settings`/`favicon`; `youtube` y atajos puros en PR #50 abierto); **88 tests** (18 bin + 70 core). Windows/MSVC validado. |
 | `feat/fase8a-widgets-temas-gabriel-linux` | feature | PR #8 mergeado | Inicio con widgets, 5 acentos, 4 fondos y Mica experimental. |
 | `feat/devtools-gabriel-linux` | feature | PR #9 mergeado | F12 / Ctrl+Mayús+I/J, «Inspeccionar elemento», `DevToolsClient`, fix CEF Views #15, CDP opt-in (`JUPITER_CDP_PORT`). |
 | `feat/juegos-offline-gabriel-linux` | feature | PR #10 mergeado | 2048 y Serpiente offline en `games.rs`; acción Juegos en `Ctrl+K`. |
@@ -58,18 +58,20 @@
 | `feat/core-favicon-gabriel-windows` | feature | PR #44 mergeado (`9901b1c`, `549ddee`, 2026-12-21) | `jupiter-core`: `favicon` (`FaviconData`, `candidates`, `decode_icon`, `premultiply`, `fetch` con caché y descarga `ureq`; 4 tests) movido a `crates/jupiter-core/src/favicon.rs` (`pub mod favicon;`, entre `downloads` y `games`) y reexportado en `src/main.rs` (`autocomplete, config, favicon, memory, page_state, shields`); `browser.rs`/`native_ui.rs`/`state.rs` sin cambios; `image` pasa al core y el binario queda solo con `cef` + `jupiter-core` (se retiran `image`/`base64`/`ureq`); **88 tests** (18 bin + 70 core); release sin warnings; docs actualizadas; sin merge. |
 | `feat/engine-load-hooks-gabriel-windows` | feature | PR #46 mergeado (`2cb67c2`, `8d76fd8`, 2026-12-21) | `EngineBackend`: `inject_shields(tab_id)` y `restore_snapshot(tab_id)` en el trait neutral; `CefBackend` sin tipos CEF y sin retener el Mutex de `state()` al tocar CEF; `TabLoadHandler` solo con `tab_id` (retirado `inject_shields_page` y `Arc<Shields>` del handler), `on_load_start`/`on_load_end` filtran frame principal y delegan en el backend (snapshot antes que Escudos); `FakeBackend` con `InjectShields`/`RestoreSnapshot`; **88 tests** (18 bin + 70 core); release sin warnings; docs actualizadas; sin merge. |
 | `feat/engine-downloads-gabriel-windows` | feature | PR #48 mergeado (`6c9c3d0`, `4abd391`, 2026-12-21) | `EngineBackend`: `begin_download(tab_id, id, url, suggested) -> Option<String>`, `update_download(tab_id, id, url, suggested, received, total, percent, complete, canceled, interrupted)` y `allow_permission(tab_id, kind) -> bool`; `CefBackend` delega en `crate::downloads` y acepta solo `"multiple_downloads"`; `TabDownloadHandler`/`TabPermissionHandler` reciben `tab_id` y llaman al backend (cast `get_raw() as u32` intacto); `FakeBackend` con `BeginDownload`/`UpdateDownload`/`AllowPermission`; **88 tests** (18 bin + 70 core); release sin warnings; docs actualizadas; sin merge. |
+| `feat/core-shortcuts-youtube-gabriel-windows` | feature | PR #50 abierto (`6d66cc7`, 2026-12-21) | `jupiter-core`: `youtube` (`YT_ADBLOCK_SCRIPT` byte a byte desde `src/youtube.rs`, `pub mod youtube;` tras `shields_page`, reexportado en `src/main.rs`; `app.rs` sigue usando `crate::youtube::YT_ADBLOCK_SCRIPT`) y parte pura de `shortcuts` (`Command`, `command_for`, constantes privadas y 10 tests puros en `crates/jupiter-core/src/shortcuts.rs`, `pub mod shortcuts;` entre `shields_page` y `youtube`); `src/shortcuts.rs` queda como fachada CEF con `pub use jupiter_core::shortcuts::{Command, command_for}`, `handle` (filtro KEYUP/CHAR y `FLAG_IS_REPEAT`), `run` y su test; **88 tests** (18 bin + 70 core; sin cambio de conteo); release sin warnings; `git diff --check` limpio; docs actualizadas; sin merge. |
 | `experiments/egui-shell` | experimento | archivada/descartada | Spike egui + CEF OSR: peor RAM/CPU en 4K; referencia histórica. |
 
 ### Orden de trabajo vigente
 
-1. **Hecho**: PRs #8-#18, #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42 y #44 mergeados en `master` (orden #8 → #9 → #10 → #11 → #12 → #13 → #14 → #15 → #16 → #17 → #18; #22: tema/historial/marcadores/html en `jupiter-core`; #24: Escudos; #26: Juegos; #28: Paleta; #30: DevTools/inspección en `EngineBackend`; #32: Memoria; #34: Descargas; #36: Nueva pestaña; #38: Ajustes; #40: Autocompletado; #42: Página de Escudos; #44: Favicons), con docs consolidadas y **88 tests OK** (18 bin + 70 core). PR #46 mergeado (`2cb67c2`, `feat/engine-load-hooks-gabriel-windows`, `8d76fd8`): inyección de Escudos y restauración de snapshot en `EngineBackend`; **88 tests OK**. PR #48 mergeado (`6c9c3d0`, `4abd391`, `feat/engine-downloads-gabriel-windows`): descargas y permisos en `EngineBackend`; **88 tests OK**.
+1. **Hecho**: PRs #8-#18, #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42 y #44 mergeados en `master` (orden #8 → #9 → #10 → #11 → #12 → #13 → #14 → #15 → #16 → #17 → #18; #22: tema/historial/marcadores/html en `jupiter-core`; #24: Escudos; #26: Juegos; #28: Paleta; #30: DevTools/inspección en `EngineBackend`; #32: Memoria; #34: Descargas; #36: Nueva pestaña; #38: Ajustes; #40: Autocompletado; #42: Página de Escudos; #44: Favicons), con docs consolidadas y **88 tests OK** (18 bin + 70 core). PR #46 mergeado (`2cb67c2`, `feat/engine-load-hooks-gabriel-windows`, `8d76fd8`): inyección de Escudos y restauración de snapshot en `EngineBackend`; **88 tests OK**. PR #48 mergeado (`6c9c3d0`, `4abd391`, `feat/engine-downloads-gabriel-windows`): descargas y permisos en `EngineBackend`; **88 tests OK**. PR #50 abierto (`6d66cc7`, `feat/core-shortcuts-youtube-gabriel-windows`, 2026-12-21): `youtube` y la parte pura de `shortcuts` en `jupiter-core`, fachada CEF con `handle`/`run`; **88 tests OK**, sin merge.
 2. **Siguiente inmediato**: completar la capa de motor agnóstica (`EngineBackend`): ciclo de
    vida de vista/pestaña y ventana/sesión (inyección de Escudos y snapshot en PR #46;
    DevTools/inspección en PR #30; descargas y permisos en PR #48 mergeado, `6c9c3d0`, `4abd391`); y **Servo S2b**
    reutilizando el núcleo ya extraído (`page_theme`, `history`, `bookmarks`, `autocomplete` en
    PR #40 mergeado, `html`, `shields`, `shields_page` en PR #42 mergeado, `games`, `palette`,
    `memory`, `downloads`, `newtab` en PR #36 mergeado, `settings` en PR #38 mergeado,
-   `favicon` en PR #44 mergeado y `page_state`).
+   `favicon` en PR #44 mergeado, `youtube` y la lógica pura de `shortcuts` en PR #50 abierto
+   `6d66cc7`, y `page_state`).
 3. **Main CEF**: benchmark reproducible y ajustes de procesos/GPU medidos; producto restante
    (clima opcional, perfil persistente, updater/instaladores, Doom offline y decisión H.264/AAC).
    **WebView2 en Windows** (`experiments/webview2-windows`, `c8e0f45`) ya está medido como PoC:
@@ -149,7 +151,8 @@
     (tema, historial, marcadores, autocompletado, Escudos y página de Escudos, juegos, paleta, Memoria, Descargas, Nueva pestaña y
     Ajustes compartidos en `jupiter-core`; `memory` en PR #32 mergeado `0e3d54f`; `downloads` en PR #34 mergeado
     `a71a01e`; `newtab` en PR #36 mergeado `c1f5ad0`, `4b2b040`; `settings` en PR #38 mergeado `126b993`, `d67c2e5`;
-    `autocomplete` en PR #40 mergeado `2e191ea`, `13e4907`; `shields_page` en PR #42 mergeado `1437dc0`, `a22eb35`).
+    `autocomplete` en PR #40 mergeado `2e191ea`, `13e4907`; `shields_page` en PR #42 mergeado `1437dc0`, `a22eb35`;
+    `favicon` en PR #44 mergeado; `youtube` y la lógica pura de `shortcuts` en PR #50 abierto `6d66cc7`).
   - Definir una interfaz `EngineBackend` (crear pestaña, navegar, atrás/adelante, recargar,
     título/URL/load/favicon, ejecutar JS y canal de consola, find/zoom, contexto/DevTools,
     descargas) con implementación **CEF** actual y luego **Servo**. **Hecho (PR #15 y
@@ -190,14 +193,15 @@
   `memory` (PR #32, `0e3d54f`, `c0490bf`), `downloads` (PR #34 mergeado, `c53c3f4`, `a71a01e`),
   `newtab` (PR #36 mergeado, `c1f5ad0`, `4b2b040`, 2026-12-21), `settings` (PR #38 mergeado,
   `d67c2e5`, 2026-12-21), `autocomplete` (PR #40 mergeado, `2e191ea`, `13e4907`, 2026-12-21) y
-  `shields_page` (PR #42 mergeado, `1437dc0`, `a22eb35`, 2026-12-21) y `favicon` (PR #44
-  mergeado, `9901b1c`, `549ddee`, 2026-12-21) ya están extraídos
+  `shields_page` (PR #42 mergeado, `1437dc0`, `a22eb35`, 2026-12-21), `favicon` (PR #44
+  mergeado, `9901b1c`, `549ddee`, 2026-12-21), y `youtube` más la lógica pura de `shortcuts`
+  (PR #50 abierto, `6d66cc7`, 2026-12-21) ya están extraídos
   en `jupiter-core` (**88 tests** = 18 bin + 70 core); faltan reutilizarlos en Servo junto con `page_state`, chrome persistente,
   popups/cierre y animación/timers. En el binario quedan utilidades CEF (`browser.rs`,
   `client.rs`, `native_ui.rs`, `engine.rs`, `state.rs`, etc.) y ya no quedan módulos puros
   extraíbles evidentes; pendientes reales: reutilizar todo el núcleo en Servo S2b,
-  `EngineBackend` (ciclo de vida/ventana/sesión; inyección/snapshot en PR #46 y
-  descargas/permisos en PR #48 mergeado, `6c9c3d0`, `4abd391`) y producto.
+  `EngineBackend` (ciclo de vida de vista/pestaña y ventana/sesión; inyección/snapshot en PR #46,
+  descargas/permisos en PR #48 y DevTools/inspección en PR #30 ya hechos) y producto.
 - **S3 — Matriz de compatibilidad**: local/Wikipedia/GitHub/Hacker News/Google Docs/YouTube
   1080p/formularios/login; registrar fallos y trabajo necesario. Sin esta matriz no hay
   promoción.

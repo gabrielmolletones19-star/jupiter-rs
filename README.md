@@ -17,7 +17,7 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   a las funciones de `browser.rs`; no hay renderer para la UI.
 - **Pestañas**: crear (+), cambiar y cerrar (×); cada pestaña es un `BrowserView` (proceso renderer
   propio). Popups y `target="_blank"` abren pestaña nueva; cerrar la última abre una nueva.
-- **Atajos de teclado** (`src/shortcuts.rs`): Ctrl+T nueva pestaña, Ctrl+W cerrar, Ctrl+L foco en la
+- **Atajos de teclado** (`src/shortcuts.rs`, fachada CEF; `Command` y `command_for` puros en `crates/jupiter-core/src/shortcuts.rs`): Ctrl+T nueva pestaña, Ctrl+W cerrar, Ctrl+L foco en la
   barra de direcciones (Escape restaura la URL y Enter devuelve el foco a la página), Ctrl+R / F5
   recargar, Ctrl+Tab / Ctrl+Mayús+Tab (y Ctrl+Pág.Arriba/Abajo) cambiar de pestaña, Alt+←/→
   atrás/adelante, Ctrl+H historial, Ctrl+D marcador, Ctrl+Mayús+O página de marcadores,
@@ -151,7 +151,7 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   - **Avisos de cookies**: lista integrada de selectores de CMP/banners habituales (OneTrust,
     Cookiebot, Didomi, Quantcast, Cookie Law Info, Complianz, etc.) + scriptlet de limpieza que
     también barre shadow DOM y desbloquea el banner aunque se añada tarde.
-- **Adblock de YouTube** (`src/youtube.rs`): script inyectado al crear el contexto V8 de
+- **Adblock de YouTube** (`crates/jupiter-core/src/youtube.rs`, reexportado como `crate::youtube`): script `YT_ADBLOCK_SCRIPT` inyectado al crear el contexto V8 de
   youtube.com (antes de los scripts de la página) que poda `adPlacements`/`playerAds`/`adSlots`
   de `ytInitialPlayerResponse`, `ytInitialData`, `JSON.parse` y `fetch` de `/youtubei/v1/*`, y
   oculta huecos de anuncios con CSS. Probado A/B: sin script salía anuncio de 60 s
@@ -380,7 +380,7 @@ Para llevar el ejecutable a otra PC hay que copiar `jupiter-rs.exe` junto con el
 ```
 jupiter-rs/
 ├─ Cargo.toml             workspace + binario jupiter-rs (depende solo de cef + jupiter-core)
-├─ crates/jupiter-core/   núcleo Rust compartido sin CEF/UI (autocompletado, config, page_state, tema, historial, marcadores, Ajustes, Escudos, juegos, paleta, memoria, descargas, nueva pestaña, favicons)
+├─ crates/jupiter-core/   núcleo Rust compartido sin CEF/UI (autocompletado, config, page_state, tema, historial, marcadores, Ajustes, Escudos, juegos, paleta, memoria, descargas, nueva pestaña, favicons, youtube, atajos puros)
 │  └─ resources/filters.txt lista básica de respaldo para los escudos
 ├─ scripts/build.cmd       compilación en Windows (MSVC + CMake + Ninja + Rust)
 ├─ scripts/build.sh        compilación en Linux/macOS
@@ -391,7 +391,7 @@ jupiter-rs/
 │  ├─ native_ui.rs         interfaz nativa (CEF Views): pestañas, barra, botones, Escudos
 │  ├─ browser.rs           ventana, pestañas, navegación, callbacks, sesión
 │  ├─ client.rs            handlers/delegados CEF: pestaña, adblock, teclado, menú, ventana
-│  ├─ shortcuts.rs         atajos de teclado (mapeo puro + pruebas unitarias)
+│  ├─ shortcuts.rs         fachada CEF de atajos (`handle`/`run`; `Command`/`command_for` y sus tests puros en `crates/jupiter-core/src/shortcuts.rs`)
 │  ├─ page_theme.rs        fachada CEF del tema común (`crates/jupiter-core`: tokens, acentos, fondos, marca)
 │  ├─ newtab.rs            fachada CEF del inicio con widgets (`crates/jupiter-core`: reloj, Pomodoro, sonidos, accesos, fondos; marca `RUST · CEF VIEWS` y acción sobre `STATE`)
 │  ├─ games.rs             fachada CEF de juegos (`crates/jupiter-core`: 2048 y Serpiente en página interna)
@@ -402,7 +402,6 @@ jupiter-rs/
 │  ├─ history.rs           fachada CEF del historial (`crates/jupiter-core`: disco y página Ctrl+H)
 │  ├─ bookmarks.rs         fachada CEF de marcadores (`crates/jupiter-core`: disco y página Ctrl+Mayús+O)
 │  ├─ shields_page.rs      fachada CEF de la página de Escudos (`crates/jupiter-core`: render, `parse_action` y `apply_action_to`)
-│  ├─ youtube.rs           script de bloqueo de anuncios de YouTube
 │  └─ state.rs             AppState, handles de la UI nativa, normalización de URLs y `data:`
 ├─ crates/jupiter-core/src/
 │  ├─ autocomplete.rs     sugerencias de la barra (historial + marcadores; puro, reexportado en `src/main.rs`)
@@ -420,6 +419,8 @@ jupiter-rs/
 │  ├─ shields_page.rs    página interna de Escudos (sitio actual, stats, filtros, allowlist) con render, `parse_action` y `apply_action_to` puros y marca parametrizable
 │  ├─ games.rs           juegos offline (2048 y Serpiente) en página interna
 │  ├─ downloads.rs       descargas nativas (carpeta Descargas, nombre único, página `Descargas` y estado/indicador)
+│  ├─ shortcuts.rs       `Command` y `command_for`: traducción pura de tecla + modificadores a orden (10 tests)
+│  ├─ youtube.rs         script `YT_ADBLOCK_SCRIPT` de bloqueo de anuncios de YouTube (inyección temprana)
 │  └─ html.rs             generador de URLs `data:` autocontenidas
 ```
 
@@ -506,8 +507,9 @@ jupiter-rs/
 - **Plan de ramas y laboratorio**: ver **[`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md)** y el mapa
   operativo completo (avances, pendientes, ramas/worktrees, protocolo de medición y recuperación
   de contexto) en **[`docs/PLAN-EJECUCION.md`](docs/PLAN-EJECUCION.md)**. Main:
-  completar `EngineBackend` (ciclo de vida de pestaña, ventana/sesión y backends WebView2/Servo),
-  reutilizar el núcleo en Servo S2b, producto pendiente y ajustes CEF
+  completar `EngineBackend` (ciclo de vida de vista/pestaña, ventana/sesión y backends WebView2/Servo),
+  reutilizar todo el núcleo en Servo S2b (ya incluye `youtube` y la lógica pura de `shortcuts`,
+  PR #50 abierto), producto pendiente y ajustes CEF
   medidos (carril 0 de validación Windows #8–#18 cerrado el 2026-12-21; DevTools/inspección
   ya en `EngineBackend` con PR #30 mergeado; Memoria extraída a `jupiter-core` con PR #32
   mergeado; Descargas extraídas a `jupiter-core` con PR #34 mergeado; Nueva pestaña extraída
@@ -531,8 +533,9 @@ jupiter-rs/
   clang-19 46:42, y **S2a**: `jupiter-core` compartido + `jupiter://newtab`/`settings`
   (config persistida) + sesión/`--restore-session` (27/27 checks, newtab 241,02 MiB PSS).
   Siguiente hito: **S2b** (tema, historial, marcadores, autocompletado, Escudos y página de
-  Escudos, juegos, paleta, Memoria, Descargas, Nueva pestaña, Ajustes y `page_state` ya están
-  extraídos en `jupiter-core` —PR #22/#24/#26/#28, #32, #34, #36, #38, #40 y #42—, pendientes
+  Escudos, juegos, paleta, Memoria, Descargas, Nueva pestaña, Ajustes, favicons, `youtube`,
+  la lógica pura de `shortcuts` y `page_state` ya están
+  extraídos en `jupiter-core` —PR #22/#24/#26/#28, #32, #34, #36, #38, #40, #42, #44 y #50 abierto—, pendientes
   de reutilizar en Servo; faltan además chrome persistente/popups y animación/timers); hitos
   S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
 - **Completar funciones de usuario**: clima opcional con permiso en el inicio, perfil persistente,
@@ -576,6 +579,17 @@ jupiter-rs/
   `cef` + `jupiter-core`; `FaviconData`, límites, `candidates`, `decode_icon`, `premultiply`,
   `fetch`, caché y los 4 tests intactos (solo comentario de cabecera actualizado); **88 tests**
   (18 bin + 70 core), build release sin warnings.
+  PR #50 abierto (`6d66cc7`, rama `feat/core-shortcuts-youtube-gabriel-windows`, 2026-12-21):
+  `src/youtube.rs` movido a `crates/jupiter-core/src/youtube.rs` (`pub mod youtube;`, tras
+  `shields_page`) con `YT_ADBLOCK_SCRIPT` y su comentario idénticos byte a byte, reexportado en
+  `src/main.rs` (`pub use jupiter_core::{autocomplete, config, favicon, memory, page_state,
+  shields, youtube};`); `src/app.rs` sigue usando `crate::youtube::YT_ADBLOCK_SCRIPT` sin
+  cambios. La parte pura de `shortcuts` pasa a `crates/jupiter-core/src/shortcuts.rs`
+  (`pub mod shortcuts;`, entre `shields_page` y `youtube`) con `Command`, `command_for`,
+  constantes privadas y los 10 tests puros; `src/shortcuts.rs` queda como fachada CEF
+  (`pub use jupiter_core::shortcuts::{Command, command_for}`, `handle` con filtro KEYUP/CHAR y
+  `FLAG_IS_REPEAT`, `run` y su test). **88 tests** (18 bin + 70 core; sin cambio de conteo),
+  release sin warnings.
   PR #46 (mergeado, `2cb67c2`, `8d76fd8`, rama `feat/engine-load-hooks-gabriel-windows`, 2026-12-21):
   `EngineBackend` suma `inject_shields(tab_id)` y `restore_snapshot(tab_id)`; `CefBackend` suelta
   el Mutex de `state()` antes de tocar CEF y `TabLoadHandler` (solo `tab_id`, sin `Arc<Shields>`)

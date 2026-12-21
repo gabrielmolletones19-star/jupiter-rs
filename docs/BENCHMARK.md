@@ -939,6 +939,24 @@ cambio de comportamiento: no hay medición nueva de RAM/CPU/PSS. Validación Win
 cambio de conteo), `build --release --locked` sin warnings y `git diff --check` limpio; sin
 smoke en vivo.
 
+## Núcleo compartido — YouTube y atajos puros (2026-12-21, sin cambio de rendimiento)
+
+PR #50 (abierto, `6d66cc7`, rama `feat/core-shortcuts-youtube-gabriel-windows`):
+`src/youtube.rs` pasa a `crates/jupiter-core/src/youtube.rs` (`pub mod youtube;`, tras
+`shields_page`) con `YT_ADBLOCK_SCRIPT` y su comentario idénticos byte a byte y se reexporta en
+`src/main.rs` (`pub use jupiter_core::{autocomplete, config, favicon, memory, page_state,
+shields, youtube};`); `src/app.rs` sigue usando `crate::youtube::YT_ADBLOCK_SCRIPT` sin
+cambios. La parte pura de `src/shortcuts.rs` pasa a `crates/jupiter-core/src/shortcuts.rs`
+(`pub mod shortcuts;`, entre `shields_page` y `youtube`) con las constantes privadas de
+modificadores/teclas virtuales, `Command`, `command_for` y los 10 tests puros de `command_for`.
+`src/shortcuts.rs` queda como fachada CEF: `pub use jupiter_core::shortcuts::{Command,
+command_for};`, `handle` (filtro KEYUP/CHAR y `FLAG_IS_REPEAT`) y `run` con el mismo despacho a
+`browser`/`native_ui`, conservando solo su test de `handle`. Sin dependencias nuevas ni CEF en
+el core, sin cambios de comportamiento: no hay medición nueva de RAM/CPU/PSS. Validación
+Windows/MSVC: `scripts\build.cmd test --release --locked` **88 tests OK** (18 bin + 70
+`jupiter-core`; sin cambio de conteo: 10 tests de atajos pasan de la fachada al core),
+`build --release --locked` sin warnings y `git diff --check` limpio.
+
 ## `EngineBackend` - Inyección de Escudos y snapshot (2026-12-21, sin cambio de rendimiento)
 
 PR #46 (mergeado, `2cb67c2`, `8d76fd8`):

@@ -216,7 +216,25 @@
   cambio de rendimiento. Pendientes reales: reutilizar todo el núcleo (incluido `favicon`) en
   Servo S2b, `EngineBackend` (ciclo de vida/inyección/permisos/ventana) y producto; en el
   binario quedan utilidades CEF (`browser.rs`, `client.rs`, `native_ui.rs`, `engine.rs`,
-  `state.rs`, etc.) y ya no quedan módulos puros extraíbles evidentes.
+  `state.rs`, etc.) y ya no quedaban módulos puros extraíbles evidentes.
+- **YouTube y atajos puros en `jupiter-core` (2026-12-21, PR #50 abierto, rama
+  `feat/core-shortcuts-youtube-gabriel-windows`, código `6d66cc7`)**: `src/youtube.rs` se mueve
+  a `crates/jupiter-core/src/youtube.rs` (`pub mod youtube;`, después de `shields_page`) con
+  `YT_ADBLOCK_SCRIPT` y su comentario idénticos byte a byte; `src/main.rs` quita `mod youtube;`
+  y reexporta `youtube` (`pub use jupiter_core::{autocomplete, config, favicon, memory,
+  page_state, shields, youtube};`), así que `src/app.rs` sigue usando
+  `crate::youtube::YT_ADBLOCK_SCRIPT` sin cambios. La parte pura de `shortcuts` pasa a
+  `crates/jupiter-core/src/shortcuts.rs` (`pub mod shortcuts;`, entre `shields_page` y
+  `youtube`): constantes privadas de modificadores/teclas virtuales, `Command` (mismos
+  variantes) y `command_for` idénticos, con los 10 tests puros de `command_for`. `src/shortcuts.rs`
+  queda como fachada CEF: `pub use jupiter_core::shortcuts::{Command, command_for};`,
+  `handle` (filtro KEYUP/CHAR y `FLAG_IS_REPEAT`) y `run` con el mismo despacho a
+  `browser`/`native_ui`, conservando solo el test de `handle`. Sin dependencias nuevas ni CEF
+  en el core. **88 tests OK** (18 bin + 70 core; sin cambio de conteo: 10 tests de atajos pasan
+  de la fachada al core), build release sin warnings, `git diff --check` limpio; sin cambio de
+  rendimiento. Pendientes reales: reutilizar todo el núcleo (ahora también `youtube` y la lógica
+  pura de `shortcuts`) en Servo S2b, completar `EngineBackend` (ciclo de vida de vista/pestaña
+  y ventana/sesión; inyección/snapshot/descargas/permisos/DevTools ya hechos) y producto.
 
 ## Integrado en `master` (PRs #8–#13, 2026-12-19)
 - **#8 — Inicio con widgets, acentos/fondos y Mica** (`newtab.rs`, `page_theme.rs`,
@@ -372,6 +390,9 @@
   - `feat/engine-downloads-gabriel-windows`: 🔄 PR #48 mergeado (`6c9c3d0`, `4abd391`, 2026-12-21;
     `begin_download`/`update_download`/`allow_permission` en `EngineBackend`, handlers de
     descargas y permisos migrados, 88 tests = 18 bin + 70 core; sin merge).
+  - `feat/core-shortcuts-youtube-gabriel-windows`: 🔄 PR #50 abierto (`6d66cc7`, 2026-12-21;
+    `youtube.rs` y la parte pura de `shortcuts.rs` en `jupiter-core`, fachada CEF con
+    `handle`/`run`, 88 tests = 18 bin + 70 core; sin merge).
   - `feat/core-compartido-gabriel-linux`: ✅ PR #17 (`9da5f15`).
   - `feat/engine-backend-gabriel-linux`: ✅ PR #15 (`b0a6801`; 75 tests).
   - `feat/engine-events-gabriel-linux`: ✅ PR #16 (`54a274a`; 77 tests).
@@ -413,16 +434,17 @@
    con target): reutilizar de `jupiter-core` tema, historial, marcadores, generador `data:`,
    autocompletado (PR #40 mergeado), Escudos y página de Escudos (PR #42 mergeado), juegos,
    paleta, Memoria, Descargas, Nueva pestaña y Ajustes (PR #22/#24/#26/#28/#32/#34, #36, #38 y
-   #42; extracción hecha, uso en Servo pendiente);
+   #42; extracción hecha, uso en Servo pendiente), más `youtube` y la lógica pura de
+   `shortcuts` (PR #50 abierto);
    faltan reutilizar `page_state`, chrome persistente y popups, sin tocar `master`.
 2. **Validar en Windows/Victus** (`gabriel-windows`): ✅ **carril 0 cerrado** el 2026-12-21
    (build/tests 77, workspace `jupiter-core`, widgets/audio/Mica, DevTools, MSv3, descargas,
    Juegos y `EngineBackend`); ✅ **PoC WebView2 medida** (`experiments/webview2-windows`
    `c8e0f45`, no promocionada). Próximo si se retoma: integrar/tunear WebView2 o Port
    `EngineBackend`/Servo S2b.
-3. **Main CEF**: completar la capa de motor agnóstica (ciclo de vida de pestaña y
-   ventana/sesión; DevTools/inspección en PR #30, inyección de Escudos/snapshot en PR #46
-   y descargas/permisos en PR #48 mergeado, `6c9c3d0`, `4abd391`),
+3. **Main CEF**: completar la capa de motor agnóstica (ciclo de vida de vista/pestaña y
+   ventana/sesión; inyección/snapshot en PR #46, descargas/permisos en PR #48 y
+   DevTools/inspección en PR #30 ya hechos),
    benchmark reproducible y ajustes de procesos/GPU medidos.
    **WebView2** ya tiene PoC medida (`experiments/webview2-windows`, no promovida; opcional:
    integrarla en `EngineBackend`, tuning de flags y matriz amplia).
@@ -451,6 +473,7 @@
 > 2026-12-21 y la PoC WebView2 está medida en `experiments/webview2-windows` (`c8e0f45`, sin
 > merge, no promovida); el núcleo compartido incluye tema, historial, marcadores, Escudos,
 > juegos, paleta, Memoria, Descargas, Nueva pestaña, Ajustes, Autocompletado, página de
-> Escudos, Favicons, inyección/snapshot y descargas/permisos en `EngineBackend` y DevTools (PR #22/#24/#26/#28/#30/#32/#34/#36/#38/#40/#42/#44/#46/#48 mergeados; **88 tests = 18 bin + 70 core** en `master`, `6c9c3d0`). Sigue con la capa de motor
-> agnóstica, `EngineBackend` (ciclo de vida/ventana) y backends WebView2/Servo, el hito S2b de `experiments/servo-shell` o producto pendiente, y actualiza
+> Escudos, Favicons, YouTube y la lógica pura de atajos, inyección/snapshot y
+> descargas/permisos en `EngineBackend` y DevTools (PR #22/#24/#26/#28/#30/#32/#34/#36/#38/#40/#42/#44/#46/#48 mergeados y PR #50 `6d66cc7` abierto para YouTube/atajos; **88 tests = 18 bin + 70 core** en `master`, `6c9c3d0`). Sigue con la capa de motor
+> agnóstica, reutilizar todo el núcleo en Servo S2b y `EngineBackend` (ciclo de vida de vista/pestaña y ventana/sesión; inyección/snapshot/descargas/permisos/DevTools ya hechos), backends WebView2/Servo o producto pendiente, y actualiza
 > `docs/PLAN-EJECUCION.md` al cerrar cada bloque.
