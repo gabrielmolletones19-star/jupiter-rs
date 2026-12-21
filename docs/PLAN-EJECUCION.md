@@ -123,13 +123,14 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 
 | Rama | Estado | Contenido |
 |---|---|---|
-| `master` | estable, `bf3dc00` | CEF completo + #8–#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html); 82 tests |
+| `master` | estable, `94e59cf` | CEF completo + #8–#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos); 82 tests |
 | `feat/engine-backend-gabriel-linux` | ✅ PR #15 mergeado | `src/engine.rs` (`EngineBackend` + `CefBackend`), 2 tests nuevos + smoke Xvfb |
 | `feat/engine-events-gabriel-linux` | ✅ PR #16 mergeado | `EngineEvent`/`EngineEventSink`/`CoreEventSink`, callbacks de `client.rs` migrados; 77 tests |
 | `feat/core-compartido-gabriel-linux` | ✅ PR #17 mergeado | `crates/jupiter-core` (`config`, `page_state`), workspace; 77 tests (66+11) |
 | `experiments/servo-shell` | S0 ✅ S1 ✅ build limpio ✅ S2a ✅ (sin merge) | `0aab5f1` en origin: S0/S1 + clean-build + `s2/` (`jupiter-core`, `jupiter://newtab/settings`, sesión/restore); siguiente S2b |
 | `feat/core-normalize-engine-gabriel-linux` | ✅ PR #18 mergeado | helper `normalize_search_engine` público en `jupiter-core` (+ asserts); 77 tests |
 | `feat/core-paginas-compartidas-gabriel-windows` | ✅ PR #22 mergeado | `jupiter-core`: `page_theme`, `history`, `bookmarks`, `html`; tema/marca parametrizables y fachadas CEF en `src/`; 82 tests (53+29) |
+| `feat/core-shields-gabriel-windows` | ✅ PR #24 mergeado | `jupiter-core`: `shields` + `resources/filters.txt`; reexport `crate::shields`; `adblock`/`base64`/`ureq` en core; 82 tests (49+33) |
 | `experiments/webview2-windows` | ✅ PoC medida (sin merge ni promoción) | `c8e0f45` en origin: `jupiter-webview2-poc` 409 KB, Edge WebView2 159, `webview2-com 0.39.1` + `windows 0.62.2`; 7 procs/327 MiB WS/159 priv vs CEF 5/307/198; 4K60 AV1 8/1103/844/0,42 núcleo vs CEF 7/1289/1147/0,24; H.264/AAC + AV1/VP9 HW; arranque 608 vs 1663 ms; no cumple puerta |
 | `experiments/cef-flags-gabriel-linux` | ✅ medición (sin merge) | `9cc7431` en origin: benchmark flags CEF (A/B/C vs baseline, 3 reps); ninguno promocionado, `src/app.rs` intacto |
 | `experiments/egui-shell` | archivada/descartada | spike egui + CEF OSR descartado |
@@ -580,18 +581,29 @@ SO/entornos distintos como si fueran el mismo benchmark.
     Sin cambios de formato ni comportamiento; **82 tests OK** (53 bin + 29 core; antes
     77 = 66+11), release sin warnings. Siguiente núcleo compartido: `shields`; `cargo fmt` no
     está instalado en el toolchain.
+  - **Escudos en `jupiter-core` (PR #24, `94e59cf`, 2026-12-21)**: `src/shields.rs` y
+    `resources/filters.txt` se mueven a `crates/jupiter-core/src/shields.rs` y
+    `crates/jupiter-core/resources/filters.txt`; `src/main.rs` reexporta `crates::shields`
+    (`pub use jupiter_core::{config, page_state, shields}`), sin tocar llamadas de
+    `browser.rs`/`client.rs`/`engine.rs`/`shields_page.rs`. `adblock`, `base64` y `ureq` pasan
+    al core en `Cargo.toml`/`Cargo.lock` (el binario conserva `base64`/`ureq` para favicons);
+    motor/allowlist/stats/cosméticos/scriptlets/cookies siguen igual y `Shields` es `Send+Sync`.
+    **82 tests OK** (49 bin + 33 core; los 4 de Escudos se mueven al core), release sin
+    warnings. `src/shields_page.rs` se queda en el binario por su dependencia de UI/estado.
   - **Conclusión**: #8–#18 validados en Windows/MSVC y PoC WebView2 medida (no promovida);
-    siguientes bloques: `shields` en core / Servo S2b, ciclo de vida e inyecciones de
+    siguientes bloques: reutilizar núcleo en Servo S2b, ciclo de vida e inyecciones de
     `EngineBackend` y producto restante.
 
 ### Pendiente inmediato al retomar
 
 - **Servo S2b** (rama experimental, `0aab5f1`): ya puede reutilizar de `jupiter-core` el tema,
-  historial, marcadores y generador `data:` (PR #22, `bf3dc00`); faltan Escudos/paleta/juegos/
+  historial, marcadores, generador `data:` y Escudos (PR #22/#24); faltan paleta/juegos/
   `page_state`, ampliar `jupiter://`, cierre/popups persistentes, chrome mínimo persistente y
   animación/timers.
-- **Siguiente slice de núcleo compartido**: `shields` (`adblock-rust`) y, después, valorar
-  `memory`/paleta/juegos si Servo los necesita.
+- **Núcleo compartido**: `config`/`page_state` (PR #17), `page_theme`/`history`/`bookmarks`/`html`
+  (PR #22) y `shields` (PR #24) ya viven en `jupiter-core`; **82 tests** (49 bin + 33 core).
+  Próximo candidato a extraer si Servo/WebView2 lo piden: `memory`/paleta/juegos; `shields_page`
+  sigue en el binario mientras dependa de la UI/estado CEF.
 - **Siguiente slice `EngineBackend`**: ciclo de vida de pestaña y
   DevTools/descargas/inyecciones (ver carril 1).
 - **Windows/Victus**: ✅ carril 0 completo (2026-12-21) y ✅ PoC WebView2 medida en

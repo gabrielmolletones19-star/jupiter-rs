@@ -105,9 +105,11 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   (ICO/PNG/JPEG/GIF/WebP) a 16×16 y 32×32 RGBA premultiplicado y se pinta en el botón de la
   pestaña (`CefImage` a 1.0/2.0). Caché en memoria por URL; las dormidas muestran el icono al
   despertar.
-- **Escudos** (`adblock-rust`): EasyList + EasyPrivacy + filtros de uBlock Origin + quick-fixes
+- **Escudos** (`adblock-rust`, motor compartido en `crates/jupiter-core/src/shields.rs`,
+  reexportado como `crate::shields`): EasyList + EasyPrivacy + filtros de uBlock Origin + quick-fixes
   (descarga en segundo plano, caché 7 días en `<data_dir>/lists-v2.txt`; lista básica integrada de
-  respaldo). Interruptor global y **por sitio**: allowlist persistente (`shields_allowlist`),
+  respaldo en `crates/jupiter-core/resources/filters.txt`). Interruptor global y **por sitio**:
+  allowlist persistente (`shields_allowlist`),
   contador real global y por dominio desglosado por tipo (scripts, imágenes, XHR, subframes,
   estilos, media, fuentes, otros). El botón **Escudos · N** de la barra abre la página interna
   del sitio actual (`src/shields_page.rs`) con estado, stats, botón para eximir/activar el
@@ -352,8 +354,8 @@ Para llevar el ejecutable a otra PC hay que copiar `jupiter-rs.exe` junto con el
 ```
 jupiter-rs/
 ├─ Cargo.toml             workspace + binario jupiter-rs (depende de jupiter-core)
-├─ crates/jupiter-core/   núcleo Rust compartido sin CEF/UI (config, page_state; crecerá)
-├─ resources/filters.txt   lista básica de respaldo para los escudos
+├─ crates/jupiter-core/   núcleo Rust compartido sin CEF/UI (config, page_state, tema, historial, marcadores, Escudos)
+│  └─ resources/filters.txt lista básica de respaldo para los escudos
 ├─ scripts/build.cmd       compilación en Windows (MSVC + CMake + Ninja + Rust)
 ├─ scripts/build.sh        compilación en Linux/macOS
 ├─ src/
@@ -376,7 +378,6 @@ jupiter-rs/
 │  ├─ settings.rs          página de ajustes Ctrl+, y acciones sobre config.txt
 │  ├─ history.rs           fachada CEF del historial (`crates/jupiter-core`: disco y página Ctrl+H)
 │  ├─ bookmarks.rs         fachada CEF de marcadores (`crates/jupiter-core`: disco y página Ctrl+Mayús+O)
-│  ├─ shields.rs           motor adblock-rust, allowlist, stats, cosméticos, scriptlets y cookies
 │  ├─ shields_page.rs      página interna de Escudos (sitio actual, stats, filtros, allowlist)
 │  ├─ youtube.rs           script de bloqueo de anuncios de YouTube
 │  └─ state.rs             AppState, handles de la UI nativa, normalización de URLs y `data:`
@@ -386,6 +387,7 @@ jupiter-rs/
 │  ├─ page_theme.rs       tokens, acentos, fondos, `page_start` y `brand(tag)` parametrizables
 │  ├─ history.rs          historial en disco y página interna Ctrl+H
 │  ├─ bookmarks.rs        marcadores en disco y página interna Ctrl+Mayús+O
+│  ├─ shields.rs         motor adblock-rust, allowlist, stats, cosméticos, scriptlets y cookies
 │  └─ html.rs             generador de URLs `data:` autocontenidas
 ```
 
@@ -490,15 +492,15 @@ jupiter-rs/
   1 proceso; multiproceso 261,02 MiB/4 procs), build limpio normal 25:13 / `MOZJS_FROM_SOURCE=1`
   clang-19 46:42, y **S2a**: `jupiter-core` compartido + `jupiter://newtab`/`settings`
   (config persistida) + sesión/`--restore-session` (27/27 checks, newtab 241,02 MiB PSS).
-  Siguiente hito: **S2b** (tema, historial y marcadores ya están en `jupiter-core` desde el
-  PR #22; faltan Escudos/`page_state`/chrome/popups); hitos S0–S4 y puertas en
+  Siguiente hito: **S2b** (tema, historial, marcadores y Escudos ya están en `jupiter-core`
+  desde los PR #22/#24; faltan `page_state`/chrome/popups); hitos S0–S4 y puertas en
   [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
 - **Completar funciones de usuario**: clima opcional con permiso en el inicio, perfil persistente,
   actualizador e instaladores y Doom offline. Ya integrados: inicio con widgets (reloj, Pomodoro,
   sonidos, accesos, fondos), acentos/fondos/Mica, DevTools/inspección, juegos offline
   2048/Serpiente, descargas nativas y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  82 tests del workspace (53 bin + 29 `jupiter-core`, PR #22: tema/historial/marcadores/html
-  compartidos) y quedó validado en vivo el carril 0 de #8–#18 (inicio con
+  82 tests del workspace (49 bin + 33 `jupiter-core`; PR #22 tema/historial/marcadores/html y
+  PR #24 Escudos compartidos) y quedó validado en vivo el carril 0 de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21).
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
