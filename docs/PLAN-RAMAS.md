@@ -30,7 +30,7 @@
 
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
-| `master` | estable | merge de #8–#18, #22, #24, #26, #28, #30 + docs | CEF + UI Rust con widgets/temas/Mica, DevTools, juegos offline, descargas nativas, Memory Saver v3, `EngineBackend` (operaciones + eventos + DevTools/inspección) y `jupiter-core` compartido (`config`/`page_state`/`page_theme`/`history`/`bookmarks`/`html`/`shields`/`games`/`palette`); **84 tests**. Windows/MSVC validado. |
+| `master` | estable | merge de #8–#18, #22, #24, #26, #28, #30 + docs | CEF + UI Rust con widgets/temas/Mica, DevTools, juegos offline, descargas nativas, Memory Saver v3, `EngineBackend` (operaciones + eventos + DevTools/inspección) y `jupiter-core` compartido (`config`/`page_state`/`page_theme`/`history`/`bookmarks`/`html`/`shields`/`games`/`palette`); **84 tests** (44 bin + 40 core en master; Memoria ya extraída en PR #32 abierto: 41 bin + 43 core). Windows/MSVC validado. |
 | `feat/fase8a-widgets-temas-gabriel-linux` | feature | PR #8 mergeado | Inicio con widgets, 5 acentos, 4 fondos y Mica experimental. |
 | `feat/devtools-gabriel-linux` | feature | PR #9 mergeado | F12 / Ctrl+Mayús+I/J, «Inspeccionar elemento», `DevToolsClient`, fix CEF Views #15, CDP opt-in (`JUPITER_CDP_PORT`). |
 | `feat/juegos-offline-gabriel-linux` | feature | PR #10 mergeado | 2048 y Serpiente offline en `games.rs`; acción Juegos en `Ctrl+K`. |
@@ -49,18 +49,18 @@
 | `feat/core-games-gabriel-windows` | feature | PR #26 mergeado | `jupiter-core`: `games` (2048/Serpiente); `render_page`/`page_url` con `Config` + `brand_tag`; fachada CEF en `src/games.rs`; **83 tests** (47 bin + 36 core). |
 | `feat/core-palette-gabriel-windows` | feature | PR #28 mergeado (2026-12-21) | `jupiter-core`: `palette` (Ctrl+K, `d6e7e73`); `render_page`/`page_url` con `Config` y pestañas; fachada CEF en `src/palette.rs`; **84 tests** (44 bin + 40 core). |
 | `feat/engine-devtools-gabriel-windows` | feature | PR #30 mergeado (`c9032bf`, 2026-12-21) | `EngineBackend`: `show_dev_tools`/`toggle_dev_tools` (`38a0a0a`), helper `tab_id_for_browser`, `browser.rs`/`client.rs` migrados, `FakeBackend` con `ShowDevTools`/`ToggleDevTools`; **84 tests** (44 bin + 40 core); sin smoke en vivo. |
+| `feat/core-memory-gabriel-windows` | feature | PR #32 abierto (2026-12-21, sin merge) | `jupiter-core`: `memory` (RAM disponible, PSS, indicador, LRU) movido a `crates/jupiter-core/src/memory.rs` (`c0490bf`) y reexportado en `src/main.rs`; sin CEF/UI ni dependencias nuevas; **84 tests** (41 bin + 43 core); docs actualizadas. |
 | `experiments/egui-shell` | experimento | archivada/descartada | Spike egui + CEF OSR: peor RAM/CPU en 4K; referencia histórica. |
 
 ### Orden de trabajo vigente
 
-1. **Hecho**: PRs #8-#18, #22, #24, #26, #28 y #30 mergeados en `master` (orden #8 → #9 → #10 → #11 → #12 → #13 → #14 → #15 → #16 → #17 → #18; #22: tema/historial/marcadores/html en `jupiter-core`; #24: Escudos; #26: Juegos; #28: Paleta; #30: DevTools/inspección en `EngineBackend`), con docs consolidadas y **84 tests OK** (44 bin + 40 core).
-2. **Siguiente inmediato**: validar en Windows/Victus (`scripts\build.cmd test --release` con
-   workspace `jupiter-core` y pruebas manuales de Mica, audio real, DevTools/inspección,
-   juegos, indicador MSv3, descargas en `%USERPROFILE%\Downloads` con nombres
-   repetidos/peligrosos y `EngineBackend`).
-3. **Main CEF**: completar la capa de motor agnóstica (ciclo de vida de pestaña,
-   inyección/descargas/permisos y ventana/sesión; DevTools/inspección ya en `EngineBackend` por PR #30),
-   benchmark reproducible y ajustes de procesos medidos.
+1. **Hecho**: PRs #8-#18, #22, #24, #26, #28 y #30 mergeados en `master` (orden #8 → #9 → #10 → #11 → #12 → #13 → #14 → #15 → #16 → #17 → #18; #22: tema/historial/marcadores/html en `jupiter-core`; #24: Escudos; #26: Juegos; #28: Paleta; #30: DevTools/inspección en `EngineBackend`), con docs consolidadas y **84 tests OK** (44 bin + 40 core). **PR #32 abierto** (sin merge): `memory` en `jupiter-core` (`c0490bf`), **84 tests** (41 bin + 43 core) y docs actualizadas.
+2. **Siguiente inmediato**: completar la capa de motor agnóstica (`EngineBackend`): ciclo de
+   vida de vista/pestaña, inyección/descargas/permisos y ventana/sesión; y **Servo S2b**
+   reutilizando el núcleo ya extraído (`page_theme`, `history`, `bookmarks`, `html`,
+   `shields`, `games`, `palette`, `memory`, `page_state`).
+3. **Main CEF**: benchmark reproducible y ajustes de procesos/GPU medidos; producto restante
+   (clima opcional, perfil persistente, updater/instaladores, Doom offline y decisión H.264/AAC).
    **WebView2 en Windows** (`experiments/webview2-windows`, `c8e0f45`) ya está medido como PoC:
    gana distribución/arranque/códecs (H.264/AAC + AV1/VP9 HW), pero no cumple RAM/procesos
    ni CPU 4K → no se promociona; sigue como laboratorio / posible modo ligero Windows.
@@ -74,7 +74,7 @@
 
 ## 3. Línea main (CEF): reducir recursos ya
 
-### 3.1 Memory Saver v3 (✅ integrado en `master`, PR #12; pendiente validar Windows)
+### 3.1 Memory Saver v3 (✅ integrado en `master`, PR #12; validado en Linux y Windows/Victus el 2026-12-21)
 - **Política por sitio** `sleep_never=dominio1.com,dominio2.com` en `config.txt` y Ajustes:
   dominios (y subdominios) que nunca se duermen automáticamente; `sleep_after_secs`,
   `min_free_mb` y `★ Fijar` siguen funcionando.
@@ -88,7 +88,7 @@
 - **Medido (Linux/Xvfb)**: 3 pestañas despiertas 9 procs / 503,7 MiB PSS / 338,9 privada → 2
   dormidas 7 procs / 462,6 MiB / 316,3 privada (−41,1 MiB) y 0,60 % CPU; `paging.bin` 277 B con
   formulario/scroll restaurados sin contraseña/hidden. Detalle en `docs/BENCHMARK.md`.
-- **Pendiente Windows**: medir indicador (fallback por RAM disponible) y validar compilación MSVC.
+- **Windows/Victus (2026-12-21)**: validado en vivo (indicador `◌ 2 · ~33 MB` por fallback de RAM disponible, `paging.bin` 262 B, snapshot/restauración y `sleep_never=localhost`); detalle en `docs/BENCHMARK.md`. `memory.rs` pasa a `jupiter-core` en PR #32 abierto.
 
 ### 3.2 WebView2 en Windows (PoC medida 2026-12-21, no promocionada)
 - **Por qué**: en Windows comparte el runtime de Edge (sin copiar los ~435 MB de CEF), `.exe`
@@ -135,7 +135,8 @@
 - **Núcleo agnóstico de motor** (prioridad antes de escribir mucho Servo):
   - `config`, sesión, `history`, `bookmarks`, `shields` (`adblock-rust`), `memory`,
     `page_state`, `page_theme`/páginas internas, paleta y juegos ya son Rust (tema, historial,
-    marcadores, Escudos, juegos y paleta compartidos en `jupiter-core`).
+    marcadores, Escudos, juegos, paleta y Memoria compartidos en `jupiter-core`; `memory` en
+    PR #32 abierto).
   - Definir una interfaz `EngineBackend` (crear pestaña, navegar, atrás/adelante, recargar,
     título/URL/load/favicon, ejecutar JS y canal de consola, find/zoom, contexto/DevTools,
     descargas) con implementación **CEF** actual y luego **Servo**. **Hecho (PR #15 y
@@ -172,9 +173,10 @@
   `session.txt` + `--restore-session`; build normal 24:39 (152,51 MiB), smoke 27/27 checks
   mono/mp, newtab 241,02 MiB PSS/47 hilos. S2 sigue abierto para S2b.
 - **S2b — Núcleo compartido restante**: `page_theme`, `history`, `bookmarks`, `html` (PR #22),
-  `shields` (PR #24, `94e59cf`), `games` (PR #26, `f10a937`) y `palette` (PR #28, `d6e7e73`)
-  ya están extraídos en `jupiter-core` (**84 tests** = 44 bin + 40 core); faltan reutilizarlos
-  en Servo, `page_state`, chrome persistente, popups/cierre y animación/timers.
+  `shields` (PR #24, `94e59cf`), `games` (PR #26, `f10a937`), `palette` (PR #28, `d6e7e73`) y
+  `memory` (PR #32 abierto, `c0490bf`) ya están extraídos en `jupiter-core` (**84 tests** =
+  41 bin + 43 core con PR #32; en master 44+40); faltan reutilizarlos en Servo junto con
+  `page_state`, chrome persistente, popups/cierre y animación/timers.
 - **S3 — Matriz de compatibilidad**: local/Wikipedia/GitHub/Hacker News/Google Docs/YouTube
   1080p/formularios/login; registrar fallos y trabajo necesario. Sin esta matriz no hay
   promoción.
