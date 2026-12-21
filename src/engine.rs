@@ -65,6 +65,10 @@ pub trait EngineBackend {
     /// de la pestaña si procede. Devuelve `true` si ejecutó JS.
     fn inject_shields(&self, tab_id: u32) -> bool;
 
+    /// Inyecta el ayudante de login (autollenado con las credenciales del sitio y captura de
+    /// envíos para guardar) si la bóveda está desbloqueada y la página es web.
+    fn inject_password_helper(&self, tab_id: u32) -> bool;
+
     /// Consume el snapshot pendiente de Memory Saver de la pestaña y ejecuta el script de
     /// restauración. Devuelve `false` si no había snapshot pendiente.
     fn restore_snapshot(&self, tab_id: u32) -> bool;
@@ -326,6 +330,23 @@ impl EngineBackend for CefBackend {
         true
     }
 
+    fn inject_password_helper(&self, tab_id: u32) -> bool {
+        let Some(browser) = Self::browser_for(tab_id) else {
+            return false;
+        };
+        let Some(frame) = browser.main_frame() else {
+            return false;
+        };
+        let url = CefString::from(&frame.url()).to_string();
+        let Some(js) = jupiter_core::passwords::login_helper_script(&url) else {
+            return false;
+        };
+        let code = CefString::from(js.as_str());
+        let src = CefString::from("jupiter://passwords/login.js");
+        frame.execute_java_script(Some(&code), Some(&src), 0);
+        true
+    }
+
     fn restore_snapshot(&self, tab_id: u32) -> bool {
         let Some(snapshot) = crate::browser::take_restore_snapshot(tab_id) else {
             return false;
@@ -537,6 +558,14 @@ pub enum EngineEvent {
         classes: String,
         ids: String,
     },
+    /// Un formulario de login se envió en la página: guardar/actualizar en la bóveda si está
+    /// desbloqueada (solo con la URL del frame que lo envió).
+    PasswordSave {
+        tab_id: u32,
+        page_url: String,
+        username: String,
+        password: String,
+    },
     /// El motor pidió abrir una URL en una pestaña nueva (p. ej. un popup).
     NewTabRequested { url: String, activate: bool },
 }
@@ -592,6 +621,14 @@ impl EngineEventSink for CoreEventSink {
                 classes,
                 ids,
             } => apply_generic_cosmetic_probe(tab_id, &page_url, &classes, &ids),
+            EngineEvent::PasswordSave {
+                tab_id: _,
+                page_url,
+                username,
+                password,
+            } => {
+                let _ = jupiter_core::passwords::save_from_login(&page_url, &username, &password);
+            }
             EngineEvent::NewTabRequested { url, activate } => {
                 let u = url.trim();
                 if !u.is_empty() && u != "about:blank" {
@@ -637,6 +674,8 @@ pub enum ConsoleSignal {
     CosmeticProbe { classes: String, ids: String },
     /// Prefijo cosmético sin pares `clases|ids` válidos: se consume sin efecto.
     CosmeticNoop,
+    /// Un formulario de login se envió: usuario y contraseña (ya decodificados).
+    PasswordSave { username: String, password: String },
     /// Mensaje de consola normal (no pertenece al canal ligero de Jupiter).
     Other,
 }
@@ -657,6 +696,15 @@ pub fn classify_console_message(text: &str) -> ConsoleSignal {
             },
             None => ConsoleSignal::CosmeticNoop,
         };
+    }
+    if let Some(rest) = text.strip_prefix(jupiter_core::passwords::PASSWORD_SAVE_PREFIX) {
+        if let Some((user, pass)) = rest.split_once('|') {
+            return ConsoleSignal::PasswordSave {
+                username: jupiter_core::html::percent_decode(user),
+                password: jupiter_core::html::percent_decode(pass),
+            };
+        }
+        return ConsoleSignal::Other;
     }
     ConsoleSignal::Other
 }
@@ -681,6 +729,7 @@ mod tests {
         ShowDevTools(u32, Option<(i32, i32)>),
         ToggleDevTools(u32),
         InjectShields(u32),
+        InjectPasswordHelper(u32),
         RestoreSnapshot(u32),
         BeginDownload(u32, u32, String, String),
         UpdateDownload(u32, u32, String, String, i64, i64, i32, bool, bool, bool),
@@ -762,6 +811,10 @@ mod tests {
 
         fn inject_shields(&self, tab_id: u32) -> bool {
             self.record(Call::InjectShields(tab_id))
+        }
+
+        fn inject_password_helper(&self, tab_id: u32) -> bool {
+            self.record(Call::InjectPasswordHelper(tab_id))
         }
 
         fn restore_snapshot(&self, tab_id: u32) -> bool {
@@ -1049,6 +1102,19 @@ mod tests {
         assert_eq!(
             classify_console_message("__JUPITER_COSMETIC__:sin-separador"),
             ConsoleSignal::CosmeticNoop
+        );
+        assert_eq!(
+            classify_console_message(
+                "__JUPITER_PW_SAVE__ana%40example.com|p%26%3C%7C%20%20"
+            ),
+            ConsoleSignal::PasswordSave {
+                username: "ana@example.com".into(),
+                password: "p&<|  ".into(),
+            }
+        );
+        assert_eq!(
+            classify_console_message("__JUPITER_PW_SAVE__sin-separador"),
+            ConsoleSignal::Other
         );
         assert_eq!(
             classify_console_message("hola desde la página"),

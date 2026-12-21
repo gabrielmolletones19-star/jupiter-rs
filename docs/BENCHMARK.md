@@ -1413,6 +1413,39 @@ extra en reposo (una página interna más si se abre); cada perfil abierto suma 
 - `scripts/shot-window.ps1` mejora: elige la ventana visible más grande del proceso con
   `EnumWindows` (el `MainWindowHandle` de .NET devolvía a veces una ventana auxiliar de 199×34).
 - Captura `docs/capturas/despues-perfiles-windows.png`.
+
+## Autollenado y guardado de contraseñas en webs (Windows/Victus, 2026-12-21)
+
+PR #74 (`feat/autollenado-contrasenas-gabriel-windows`): al terminar la carga (`on_load_end`) de
+una página web con la bóveda desbloqueada se inyecta un ayudante con **solo** las credenciales
+del host/subdominio; rellena el login y captura el envío por el canal de consola
+`__JUPITER_PW_SAVE__`. Sin procesos/RAM extra en reposo; un script pequeño por página web
+mientras la bóveda esté desbloqueada.
+
+- `scripts\build.cmd test --release --locked`: **123 tests OK** (13 bin + 110 `jupiter-core`; +2),
+  `build --release --locked` sin warnings y `git diff --check` limpio.
+- Tests nuevos: `filter_credentials_for_url`/`site_matches` (mismo host, subdominio,
+  `evil-example.com`/`example.com.evil.org` rechazados, `data:` vacío) y
+  `build_login_helper_script`/`login_helper_script` (escape de `</script>`, comillas y `&`,
+  prefijo literal, opt-in bloqueado); más `classify_console_message` con
+  `__JUPITER_PW_SAVE__ana%40example.com|p%26%3C%7C%20%20` en los tests del binario.
+- Smoke real con servidor HTTP local (`127.0.0.1:8123`, página `/login` con
+  `input[type=email]` + `input[type=password]`) y CDP (perfil temporal, `LOCALAPPDATA` aislado):
+  1) crear bóveda y añadir `127.0.0.1` / `ana@example.com` / `claveVieja`;
+  2) navegar a `http://127.0.0.1:8123/login` → ambos campos rellenos solos
+     (`ana@example.com`, `claveVieja`);
+  3) cambiar la contraseña a `claveNueva&<` y enviar el formulario → el form navega a
+     `/login?email=ana%40example.com&password=claveNueva%26%3C` y el título pasa a «Login enviado»;
+  4) volver a `https://jupiter.invalid/passwords` → **1 sola entrada** (`127.0.0.1`,
+     `ana@example.com`) con la contraseña actualizada a `claveNueva&<` (sin duplicar).
+- Bug corregido durante el smoke: el script usaba `compareDocumentPosition(pw) & 2` (PRECEDING)
+  para detectar el input de usuario; es `& 4` (FOLLOWING), con lo que ahora rellena usuario y
+  contraseña.
+- Límites conocidos: el guardado es silencioso al enviar (sin diálogo de confirmación) y solo
+  ocurre con la bóveda desbloqueada; formularios que no disparan `submit` (login 100 % JS) no se
+  capturan; la página puede leer lo que se autollenó (mismo riesgo que teclearlo); las
+  credenciales de otros sitios nunca se inyectan (el filtrado por host/subdominio se hace en
+  Rust).
   `https://jupiter.invalid/passwords?...` (no sale a la red y la URL se intercepta antes de
   navegar, pero queda como limitación de las páginas `data:` sin IPC); el importado CSV deja el
   archivo original en disco (la página avisa de borrarlo); no hay autollenado en webs ni perfiles
