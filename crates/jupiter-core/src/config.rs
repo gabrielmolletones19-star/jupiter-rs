@@ -332,6 +332,7 @@ pub fn format_config(cfg: &Config) -> String {
 /// Archivo marcador que activa el modo portable junto al ejecutable.
 pub const PORTABLE_MARKER: &str = "portable.txt";
 
+static BASE_DIR: OnceLock<PathBuf> = OnceLock::new();
 static DATA_DIR: OnceLock<PathBuf> = OnceLock::new();
 
 /// Resuelve la carpeta de datos sin leer el entorno (pura, testeable).
@@ -366,13 +367,14 @@ fn resolve_data_dir(
     temp.join("JupiterRust")
 }
 
-/// Carpeta de datos de usuario (se resuelve una sola vez por proceso):
+/// Carpeta de datos base (se resuelve una sola vez por proceso), donde viven el perfil
+/// «Principal» y `profiles.txt`:
 ///   - Modo portable (`portable.txt` junto al ejecutable): `<carpeta del exe>/data`.
 ///   - Windows: `%LOCALAPPDATA%\JupiterRust`
 ///   - Linux/Unix: `$XDG_DATA_HOME/JupiterRust` o `~/.local/share/JupiterRust`
 ///   - Si no hay variables: `%TEMP%` / `/tmp` + `JupiterRust`.
-pub fn data_dir() -> PathBuf {
-    DATA_DIR
+pub fn base_data_dir() -> PathBuf {
+    BASE_DIR
         .get_or_init(|| {
             let exe_dir = std::env::current_exe()
                 .ok()
@@ -393,6 +395,18 @@ pub fn data_dir() -> PathBuf {
                 &std::env::temp_dir(),
                 !cfg!(target_os = "windows"),
             )
+        })
+        .clone()
+}
+
+/// Carpeta de datos del perfil activo (se resuelve una sola vez por proceso): la carpeta base
+/// para el perfil «Principal» o `<base>/profiles/<id>` para el resto (ver `profiles.rs`).
+pub fn data_dir() -> PathBuf {
+    DATA_DIR
+        .get_or_init(|| {
+            let base = base_data_dir();
+            let set = crate::profiles::load_from(&base);
+            crate::profiles::data_dir_for(&base, &set)
         })
         .clone()
 }

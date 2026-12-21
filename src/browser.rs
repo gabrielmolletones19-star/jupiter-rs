@@ -919,6 +919,7 @@ fn run_palette_action(palette_tab: u32, action: crate::palette::Action) {
         Action::Downloads => navigate_tab(palette_tab, &crate::downloads::page_url()),
         Action::Updates => navigate_tab(palette_tab, &crate::update::page_url()),
         Action::Passwords => navigate_tab(palette_tab, &crate::passwords::page_url()),
+        Action::Profiles => navigate_tab(palette_tab, &crate::profiles::page_url()),
         Action::ToggleBookmarksBar => {
             toggle_bookmarks_bar();
             close_palette_tab(palette_tab);
