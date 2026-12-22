@@ -58,13 +58,46 @@ nav.shields_tip_disabled=Щит отключён глобально\n{0}: заб
 nav.shields_tip_allowed=Щит отключён на {0} (allowlist)\nВсего заблокировано: {1}\nНажмите, чтобы открыть панель щита
 nav.shields_tip_protecting=Щит защищает {0}\nНа этом сайте заблокировано: {1} · всего: {2}\nНажмите, чтобы открыть панель щита
 
-# --- Контекстное меню ---
+# --- Контекстное меню и главное меню (кнопка ☰) ---
 menu.inspect=Просмотреть код элемента
+menu.button_tip=Меню Jupiter
+menu.button_name=Меню Jupiter
+menu.new_tab=Новая вкладка
+menu.new_private=Новая приватная вкладка
+menu.history=История
+menu.bookmarks=Закладки
+menu.downloads=Загрузки
+menu.passwords=Пароли
+menu.profiles=Профили
+menu.shields=Щит
+menu.updates=Обновления
+menu.find=Поиск на странице…
+menu.print=Печать…
+menu.settings=Настройки
+menu.about=О Jupiter Rust
+menu.quit=Выход
+menu.sc_private=Ctrl+Shift+N
+menu.sc_bookmarks=Ctrl+Shift+O
 
 # --- Страница настроек ---
 settings.title=Настройки
 settings.eyebrow=Параметры
 settings.subtitle=Изменения применяются сразу и сохраняются в config.txt.
+settings.nav_aria=Разделы настроек
+settings.nav_inicio=Главная
+settings.nav_apariencia=Внешний вид
+settings.nav_navegacion=Навигация
+settings.nav_memoria=Memory Saver
+settings.nav_escudos=Щит
+settings.nav_privacidad=Приватность
+settings.nav_idioma=Язык
+settings.search_aria=Поиск по настройкам
+settings.search_placeholder=Поиск настроек…
+settings.search_no_results=Ничего не найдено. Попробуйте другой запрос.
+settings.quick_access=Быстрый доступ
+settings.quick_access_desc=Приватность, экспорт/импорт настроек, пароли, профили и обновления
+settings.reset_title=Сбросить настройки
+settings.reset_desc=Вернуть значения по умолчанию (текущий config.txt будет потерян)
 settings.language_card=Язык
 settings.language_title=Язык браузера
 settings.language_desc=Применяется сразу к панели и переведённым страницам; «Автоматически» определяет язык системы (испанский, английский или русский).

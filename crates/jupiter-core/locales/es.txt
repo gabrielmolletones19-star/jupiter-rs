@@ -60,13 +60,46 @@ nav.shields_tip_disabled=Escudos desactivados globalmente\n{0}: {1} bloqueados e
 nav.shields_tip_allowed=Escudos desactivados en {0} (allowlist)\n{1} bloqueados en total\nClic para abrir el panel de Escudos
 nav.shields_tip_protecting=Escudos protegiendo {0}\n{1} bloqueados en este sitio · {2} en total\nClic para abrir el panel de Escudos
 
-# --- Menú contextual ---
+# --- Menú contextual y menú principal (botón ☰) ---
 menu.inspect=Inspeccionar elemento
+menu.button_tip=Menú de Jupiter
+menu.button_name=Menú de Jupiter
+menu.new_tab=Nueva pestaña
+menu.new_private=Nueva pestaña privada
+menu.history=Historial
+menu.bookmarks=Marcadores
+menu.downloads=Descargas
+menu.passwords=Contraseñas
+menu.profiles=Perfiles
+menu.shields=Escudos
+menu.updates=Actualizaciones
+menu.find=Buscar en la página…
+menu.print=Imprimir…
+menu.settings=Configuración
+menu.about=Acerca de Jupiter Rust
+menu.quit=Salir
+menu.sc_private=Ctrl+Mayús+N
+menu.sc_bookmarks=Ctrl+Mayús+O
 
 # --- Página de Ajustes ---
 settings.title=Ajustes
 settings.eyebrow=Preferencias
 settings.subtitle=Los cambios se aplican al instante y se guardan en config.txt.
+settings.nav_aria=Secciones de ajustes
+settings.nav_inicio=Inicio
+settings.nav_apariencia=Apariencia
+settings.nav_navegacion=Navegación
+settings.nav_memoria=Memory Saver
+settings.nav_escudos=Escudos
+settings.nav_privacidad=Privacidad
+settings.nav_idioma=Idioma
+settings.search_aria=Buscar en los ajustes
+settings.search_placeholder=Buscar ajustes…
+settings.search_no_results=Sin resultados. Prueba con otro texto.
+settings.quick_access=Accesos rápidos
+settings.quick_access_desc=Privacidad, exportar/importar ajustes, contraseñas, perfiles y actualizaciones
+settings.reset_title=Restablecer ajustes
+settings.reset_desc=Vuelve a los valores por defecto (se pierde el config.txt actual)
 settings.language_card=Idioma
 settings.language_title=Idioma del navegador
 settings.language_desc=Se aplica al instante en la barra y las páginas traducidas; «Automático» detecta el idioma del sistema (español, inglés o ruso).

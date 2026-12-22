@@ -20,6 +20,7 @@ pub enum Icon {
     Moon,
     Shield,
     Gear,
+    Menu,
 }
 
 /// Convierte RGBA recto a RGBA premultiplicado (lo que espera `AlphaType::PREMULTIPLIED` de CEF).
@@ -194,6 +195,11 @@ pub fn pixels(icon: Icon, color: [u8; 3]) -> Vec<u8> {
                     color,
                 );
             }
+        }
+        Icon::Menu => {
+            line(&mut buf, 3.5, 4.8, 14.5, 4.8, 1.9, color);
+            line(&mut buf, 3.5, 9.0, 14.5, 9.0, 1.9, color);
+            line(&mut buf, 3.5, 13.2, 14.5, 13.2, 1.9, color);
         }
     }
     buf

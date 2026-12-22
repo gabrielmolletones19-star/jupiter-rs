@@ -175,6 +175,7 @@ pub struct NativeUi {
     pub shields_btn: LabelButton,
     pub plus_btn: LabelButton,
     pub settings_btn: LabelButton,
+    pub menu_btn: LabelButton,
     /// Panel desplegable de autocompletado (debajo de la barra de direcciones).
     pub suggest_panel: Panel,
     pub suggest_buttons: Vec<LabelButton>,

@@ -2282,3 +2282,29 @@ y `JUPITER_CDP_PORT=9348` (la app arranca en Nueva pestaña):
 La Paleta no tiene URL interna directa (se abre con `Ctrl+K`); su traducción se cubre con los
 tests unitarios de `palette.rs` (`renders_translated_for_english_and_russian` y
 `js_keys_and_actions_exist_in_every_catalog`).
+
+## Barra tipo Brave, menú ☰ y Ajustes con sidebar (Windows/Victus, 2026-12-22)
+
+PR #101 (`feat/menu-ajustes-barra-gabriel-windows`): separación visual entre pestañas y barra
+de URL (pestañas 42 px + franja de 6 px + toolbar 58 px con padding 14/7 y spacing 8), botón
+☰ con menú nativo de acciones (`MenuModel`/`Window::show_menu`) y página de Ajustes con barra
+lateral de 7 secciones, buscador y sección activa persistida con `#view=<sección>`.
+`scripts\build.cmd test --release --locked`: **173 tests OK** (14 bin + 159 core), release sin
+warnings, `git diff --check` limpio.
+
+Smoke real con el exe release, perfil temporal y `JUPITER_CDP_PORT=9350` (CDP + capturas de
+ventana con `CopyFromScreen` sobre la app, revisadas visualmente):
+
+- Ajustes (`/set?language=es`): `data-section="inicio"`, sidebar `Inicio, Apariencia,
+  Navegación, Memory Saver, Escudos, Privacidad, Idioma`, solo la sección activa visible.
+- Pestaña Idioma + clic en el enlace English: el JS añadió `#view=idioma` al href; tras recargar,
+  `title=Settings`, `data-section="idioma"`, sidebar `Start, Appearance, Navigation, Memory
+  Saver, Shields, Privacy, Language`, sección `idioma` visible.
+- Búsqueda `https`: queda visible solo la sección `escudos` (HTTPS-only) y
+  `#set-no-results` oculto; búsqueda `zzzz`: ninguna sección y `#set-no-results` visible.
+- Vuelta a `/set?language=es#view=inicio`: `Ajustes`, `Inicio`, sección `inicio`.
+- Capturas revisadas: barra con franja de separación entre pestaña y URL y botón ☰ al final;
+  menú ☰ oscuro con los ítems y atajos entre paréntesis (Nueva pestaña, privada, Historial,
+  Marcadores, Descargas, Contraseñas, Perfiles, Escudos, Actualizaciones, Buscar, Imprimir…,
+  Configuración, Acerca de, Salir); Ajustes con sidebar oscura, buscador arriba y tarjeta de
+  Inicio con accesos rápidos y Restablecer ajustes.
