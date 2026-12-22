@@ -152,6 +152,14 @@ pub fn apply_query_to(cfg: &mut Config, query: &str) -> bool {
                     }
                 }
             }
+            "theme_preset" => {
+                if let Some(p) = config::normalize_theme_preset(value) {
+                    if cfg.theme_preset != p {
+                        cfg.theme_preset = p;
+                        changed = true;
+                    }
+                }
+            }
             "accent" => {
                 if let Some(a) = config::normalize_accent(value) {
                     if cfg.accent != a {
@@ -203,6 +211,7 @@ const ICON_GLOBE: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="current
 const ICON_SHIELD: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v6c0 5-3.3 8.2-8 10-4.7-1.8-8-5-8-10V6l8-3z"/><path d="m9 12 2 2 4-4"/></svg>"#;
 const ICON_PALETTE: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a8.8 8.8 0 1 0 0 17.6c1.5 0 2.3-.9 2.3-2 0-1-.7-1.8-.7-2.7 0-.9.7-1.6 1.8-1.6h1.8c2.1 0 3.6-1.4 3.6-3.6C20.8 6.2 16.8 3.2 12 3.2z"/><circle cx="7.7" cy="10.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.5" cy="6.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.7" cy="7.1" r="1.1" fill="currentColor" stroke="none"/><circle cx="17.2" cy="10.3" r="1.1" fill="currentColor" stroke="none"/></svg>"#;
 const ICON_CLOUD: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.5a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.5 1.4A3.3 3.3 0 0 1 17.2 16.5H7z"/><path d="M8 19.8h8"/></svg>"#;
+const ICON_THEMES: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg>"#;
 
 fn card(icon: &str, title: &str, body: &str) -> String {
     format!(
@@ -216,32 +225,45 @@ const PAGE_STYLE: &str = r#"
 .card-head{display:flex;align-items:center;gap:12px;margin-bottom:4px}
 .card-icon{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:var(--accent-text);background:var(--accent-soft);border:1px solid rgba(var(--accent-rgb),.28);flex:0 0 auto}
 .card-icon svg{width:18px;height:18px}
-h2{margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#c9cfdd;font-weight:750}
-.row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 0;border-top:1px solid rgba(255,255,255,.06);flex-wrap:wrap}
+h2{margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--text);font-weight:750}
+.row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 0;border-top:1px solid var(--border);flex-wrap:wrap}
 .card-head + .row{border-top:none;margin-top:8px}
 .label{display:flex;flex-direction:column;gap:2px;min-width:210px;flex:1}
 .label strong{font-size:14px;font-weight:650;color:var(--text-strong)}
 .label small{font-size:12px;color:var(--muted)}
 .opts{display:flex;gap:6px;flex-wrap:wrap}
-.opt{display:inline-block;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:650;text-decoration:none;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--border);transition:color .15s,border-color .15s,background .15s}
-.opt:hover{color:#fff;border-color:rgba(var(--accent-rgb),.55);background:rgba(var(--accent-rgb),.09)}
-.opt.on{color:#141824;background:linear-gradient(135deg,var(--accent-text),var(--accent-2));border-color:transparent;box-shadow:0 5px 16px rgba(var(--accent-rgb),.24)}
+.opt{display:inline-block;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:650;text-decoration:none;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);transition:color .15s,border-color .15s,background .15s}
+.opt:hover{color:var(--text-strong);border-color:rgba(var(--accent-rgb),.55);background:rgba(var(--accent-rgb),.09)}
+.opt.on{color:var(--accent-contrast);background:linear-gradient(135deg,var(--accent-text),var(--accent-2));border-color:transparent;box-shadow:0 5px 16px rgba(var(--accent-rgb),.24)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;max-width:430px}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;font-size:11.5px;font-weight:650;color:#c9cfdd;background:rgba(255,255,255,.045);border:1px solid var(--border);text-decoration:none}
-.chip:hover{color:#fff;border-color:rgba(255,107,107,.5);background:rgba(255,107,107,.12)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;font-size:11.5px;font-weight:650;color:var(--text);background:var(--surface-2);border:1px solid var(--border);text-decoration:none}
+.chip:hover{color:var(--danger);border-color:rgba(255,139,139,.5);background:rgba(255,139,139,.12)}
 .note{color:var(--muted);font-size:12px}
-.never-form{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0 2px;border-top:1px solid rgba(255,255,255,.06)}
-.never-form input{flex:1;min-width:200px;height:36px;border-radius:10px;border:1px solid var(--border);background:rgba(17,19,27,.9);color:var(--text-strong);font-size:12.5px;padding:0 11px;outline:none}
+.never-form{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0 2px;border-top:1px solid var(--border)}
+.never-form input{flex:1;min-width:200px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text-strong);font-size:12.5px;padding:0 11px;outline:none}
 .never-form input:focus{border-color:rgba(var(--accent-rgb),.85);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.16)}
-.never-form button{height:36px;padding:0 13px;border-radius:10px;border:1px solid transparent;font-size:12px;font-weight:700;color:#141824;background:linear-gradient(135deg,var(--accent-text),var(--accent-2));cursor:pointer}
+.never-form button{height:36px;padding:0 13px;border-radius:10px;border:1px solid transparent;font-size:12px;font-weight:700;color:var(--accent-contrast);background:linear-gradient(135deg,var(--accent-text),var(--accent-2));cursor:pointer}
 .footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:18px}
-.reset{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:11px;font-size:12.5px;font-weight:650;text-decoration:none;color:#ffd8a1;background:rgba(255,210,138,.08);border:1px solid rgba(255,210,138,.24);transition:background .15s,border-color .15s}
+.reset{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:11px;font-size:12.5px;font-weight:650;text-decoration:none;color:var(--warning);background:rgba(255,210,138,.08);border:1px solid rgba(255,210,138,.24);transition:background .15s,border-color .15s}
 .reset:hover{background:rgba(255,210,138,.14);border-color:rgba(255,210,138,.45)}
 .upd{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:11px;font-size:12.5px;font-weight:650;text-decoration:none;color:var(--accent-text);background:rgba(var(--accent-rgb),.10);border:1px solid rgba(var(--accent-rgb),.30);transition:background .15s,border-color .15s}
 .upd:hover{background:rgba(var(--accent-rgb),.16);border-color:rgba(var(--accent-rgb),.5)}
 .foot-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .hint{color:var(--muted);font-size:12px;margin:0}
-kbd{font:inherit;font-size:11px;font-weight:650;color:#cfd5e2;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.06);border:1px solid var(--border)}
+kbd{font:inherit;font-size:11px;font-weight:650;color:var(--text);padding:2px 6px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border)}
+.theme-note{color:var(--muted);font-size:12px;margin:8px 0 0}
+.theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;padding-top:12px}
+.theme-card{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);text-decoration:none;color:var(--text);transition:border-color .15s,background .15s,box-shadow .15s}
+.theme-card:hover{border-color:rgba(var(--accent-rgb),.55);background:var(--surface-3)}
+.theme-card.on{border-color:rgba(var(--accent-rgb),.85);background:rgba(var(--accent-rgb),.10);box-shadow:0 0 0 2px rgba(var(--accent-rgb),.18)}
+.theme-swatch{position:relative;width:42px;height:32px;border-radius:9px;flex:0 0 auto;border:1px solid var(--border-strong);overflow:hidden;background:linear-gradient(135deg,var(--sw-accent),var(--sw-accent-2) 48%,var(--sw-bg) 50%)}
+.theme-swatch::after{content:"";position:absolute;right:5px;bottom:5px;width:13px;height:4px;border-radius:999px;background:var(--sw-text)}
+.theme-swatch.none{background:linear-gradient(135deg,var(--accent),var(--accent-2) 48%,var(--bg) 50%)}
+.theme-swatch.none::after{background:var(--accent-text)}
+.theme-meta{display:flex;flex-direction:column;gap:1px;min-width:0}
+.theme-meta strong{font-size:12.5px;font-weight:700;color:var(--text-strong)}
+.theme-meta small{font-size:10.8px;line-height:1.3;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.theme-card.on .theme-meta strong{color:var(--accent-text)}
 "#;
 
 /// Genera el HTML de ajustes a partir de la config y la marca del motor (función pura para pruebas).
@@ -384,6 +406,39 @@ pub fn render_page(cfg: &Config, brand_tag: &str) -> String {
     }
     html.push_str(&card(ICON_PALETTE, "Apariencia", &look));
 
+    let mut themes = String::new();
+    let override_note = if cfg.theme_override.is_empty() {
+        "Cambian acento, fondo y contraste; «Ninguno» usa solo el acento y el fondo elegidos arriba."
+    } else {
+        "Cambian acento, fondo y contraste; theme.conf sigue sobrescribiendo los colores."
+    };
+    themes.push_str(&format!(
+        "<p class=\"theme-note\">{override_note}</p><div class=\"theme-grid\">"
+    ));
+    let none_on = cfg.theme_preset.is_empty();
+    let none_cls = if none_on { "theme-card on" } else { "theme-card" };
+    let none_aria = if none_on { " aria-current=\"true\"" } else { "" };
+    themes.push_str(&format!(
+        "<a class=\"{none_cls}\" href=\"{ACTION_PREFIX}theme_preset=\"{none_aria} data-preset=\"\" title=\"Usar solo acento y fondo de config.txt\"><span class=\"theme-swatch none\" aria-hidden=\"true\"></span><span class=\"theme-meta\"><strong>Ninguno</strong><small>Sin preset: acento y fondo de arriba</small></span></a>"
+    ));
+    for preset in crate::page_theme::presets() {
+        let on = cfg.theme_preset == preset.id;
+        let cls = if on { "theme-card on" } else { "theme-card" };
+        let aria = if on { " aria-current=\"true\"" } else { "" };
+        let id = escape_html(&preset.id);
+        let name = escape_html(&preset.name);
+        let desc = escape_html(&preset.description);
+        let accent = escape_html(&preset.accent);
+        let accent_2 = escape_html(&preset.accent_2);
+        let bg = escape_html(&preset.bg);
+        let accent_text = escape_html(&preset.accent_text);
+        themes.push_str(&format!(
+            "<a class=\"{cls}\" href=\"{ACTION_PREFIX}theme_preset={id}\"{aria} data-preset=\"{id}\" title=\"{name}\"><span class=\"theme-swatch\" style=\"--sw-accent:{accent};--sw-accent-2:{accent_2};--sw-bg:{bg};--sw-text:{accent_text}\" aria-hidden=\"true\"></span><span class=\"theme-meta\"><strong>{name}</strong><small>{desc}</small></span></a>"
+        ));
+    }
+    themes.push_str("</div>");
+    html.push_str(&card(ICON_THEMES, "Temas predefinidos", &themes));
+
     let shields = row(
         "Bloqueo de anuncios y rastreadores",
         "EasyList, EasyPrivacy y filtros de YouTube · excepciones desde el botón Escudos",
@@ -463,14 +518,88 @@ mod tests {
         cfg.memory_saver = false;
         cfg.page_theme = "black".to_string();
         cfg.accent = "rose".to_string();
+        cfg.theme_preset = "bosque".to_string();
         cfg.mica = true;
         cfg.sleep_never = vec!["example.com".to_string()];
         assert!(apply_query_to(&mut cfg, "reset=1"));
         assert!(cfg.memory_saver);
         assert_eq!(cfg.page_theme, "aurora");
         assert_eq!(cfg.accent, "violet");
+        assert_eq!(cfg.theme_preset, "");
         assert!(!cfg.mica);
         assert!(cfg.sleep_never.is_empty());
+    }
+
+    #[test]
+    fn query_selects_clears_and_rejects_theme_preset() {
+        let mut cfg = Config::default();
+        assert!(apply_query_to(&mut cfg, "theme_preset=bosque"));
+        assert_eq!(cfg.theme_preset, "bosque");
+        assert!(!apply_query_to(&mut cfg, "theme_preset=bosque"));
+        assert!(apply_query_to(
+            &mut cfg,
+            "theme_preset=pergamino&accent=amber&page_theme=ocean&mica=1"
+        ));
+        assert_eq!(cfg.theme_preset, "pergamino");
+        assert_eq!(cfg.accent, "amber");
+        assert_eq!(cfg.page_theme, "ocean");
+        assert!(cfg.mica);
+        assert!(!apply_query_to(
+            &mut cfg,
+            "theme_preset=no-existe&accent=neon&page_theme=neon"
+        ));
+        assert_eq!(cfg.theme_preset, "pergamino");
+        assert_eq!(cfg.accent, "amber");
+        assert_eq!(cfg.page_theme, "ocean");
+        assert!(cfg.mica);
+        assert!(apply_query_to(&mut cfg, "theme_preset="));
+        assert_eq!(cfg.theme_preset, "");
+        assert!(!apply_query_to(&mut cfg, "theme_preset="));
+        assert!(apply_query_to(&mut cfg, "theme_preset=azul-hielo"));
+        assert_eq!(cfg.theme_preset, "azul-hielo");
+        assert!(apply_query_to(&mut cfg, "theme_preset=none"));
+        assert_eq!(cfg.theme_preset, "");
+        assert!(apply_query_to(&mut cfg, "theme_preset=bosque"));
+        assert!(apply_query_to(&mut cfg, "reset=1"));
+        assert_eq!(cfg.theme_preset, "");
+        assert_eq!(cfg.accent, "violet");
+        assert_eq!(cfg.page_theme, "aurora");
+        assert!(!cfg.mica);
+    }
+
+    #[test]
+    fn page_renders_theme_presets_and_marks_active() {
+        let mut cfg = Config::default();
+        let html = render_page(&cfg, "Rust · CEF");
+        assert!(html.contains("Temas predefinidos"));
+        assert!(html.contains("href=\"https://jupiter.invalid/set?theme_preset=\""));
+        assert!(html.contains(
+            "class=\"theme-card on\" href=\"https://jupiter.invalid/set?theme_preset=\" aria-current=\"true\""
+        ));
+        for preset in crate::page_theme::presets() {
+            let href = format!("href=\"{ACTION_PREFIX}theme_preset={}\"", preset.id);
+            assert!(html.contains(&href), "falta enlace {}", preset.id);
+            let swatch = format!(
+                "style=\"--sw-accent:{};--sw-accent-2:{};--sw-bg:{};--sw-text:{}\"",
+                preset.accent, preset.accent_2, preset.bg, preset.accent_text
+            );
+            assert!(html.contains(&swatch), "falta swatch {}", preset.id);
+        }
+        assert!(!html.contains(
+            "class=\"theme-card on\" href=\"https://jupiter.invalid/set?theme_preset=bosque\""
+        ));
+
+        cfg.theme_preset = "bosque".to_string();
+        let html = render_page(&cfg, "Rust · CEF");
+        assert!(html.contains(
+            "class=\"theme-card on\" href=\"https://jupiter.invalid/set?theme_preset=bosque\" aria-current=\"true\""
+        ));
+        assert!(!html.contains(
+            "class=\"theme-card on\" href=\"https://jupiter.invalid/set?theme_preset=\""
+        ));
+        assert!(html.contains("--accent:#4caf7d"));
+        assert!(html.contains("--bg:#0c1712"));
+        assert!(html.contains("href=\"https://jupiter.invalid/set?theme_preset=\""));
     }
 
     #[test]
