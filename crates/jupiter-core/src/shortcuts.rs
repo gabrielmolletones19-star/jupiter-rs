@@ -50,6 +50,8 @@ pub enum Command {
     Forward,
     NextTab,
     PreviousTab,
+    MoveTabLeft,
+    MoveTabRight,
     History,
     ToggleBookmark,
     Bookmarks,
@@ -86,6 +88,8 @@ pub fn command_for(key_code: i32, modifiers: u32) -> Option<Command> {
                 Some(Command::NextTab)
             }
         }
+        VK_PAGEUP if ctrl && shift && !alt => Some(Command::MoveTabLeft),
+        VK_PAGEDOWN if ctrl && shift && !alt => Some(Command::MoveTabRight),
         VK_PAGEUP if ctrl && !alt => Some(Command::PreviousTab),
         VK_PAGEDOWN if ctrl && !alt => Some(Command::NextTab),
         VK_H if ctrl && !alt && !shift => Some(Command::History),
@@ -171,6 +175,28 @@ mod tests {
         );
         assert_eq!(command_for(VK_PAGEDOWN, MOD_CTRL), Some(Command::NextTab));
         assert_eq!(command_for(VK_PAGEUP, MOD_CTRL), Some(Command::PreviousTab));
+    }
+
+    #[test]
+    fn moving_tabs_with_ctrl_shift_page_keys() {
+        assert_eq!(
+            command_for(VK_PAGEUP, MOD_CTRL | MOD_SHIFT),
+            Some(Command::MoveTabLeft)
+        );
+        assert_eq!(
+            command_for(VK_PAGEDOWN, MOD_CTRL | MOD_SHIFT),
+            Some(Command::MoveTabRight)
+        );
+        assert_eq!(command_for(VK_PAGEUP, MOD_SHIFT), None);
+        assert_eq!(command_for(VK_PAGEDOWN, MOD_SHIFT), None);
+        assert_eq!(
+            command_for(VK_PAGEUP, MOD_CTRL | MOD_SHIFT | MOD_ALT),
+            None
+        );
+        assert_eq!(
+            command_for(VK_PAGEDOWN, MOD_CTRL | MOD_SHIFT | MOD_ALT),
+            None
+        );
     }
 
     #[test]

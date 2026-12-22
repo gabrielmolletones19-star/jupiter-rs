@@ -13,6 +13,7 @@
 //! pestaña), Ctrl+L (foco en la barra de direcciones), Ctrl+K (paleta de comandos),
 //! Ctrl+R / F5 (recargar), Alt+←/→ (atrás/adelante),
 //! Ctrl+Tab / Ctrl+Mayús+Tab (siguiente/anterior pestaña; también Ctrl+Pág.Arriba / Pág.Abajo),
+//! Ctrl+Mayús+Pág.Arriba / Pág.Abajo (mover la pestaña activa a izquierda/derecha),
 //! Ctrl+F (buscar en página), Ctrl+, (ajustes), F11 (pantalla completa) y F12 /
 //! Ctrl+Mayús+I (DevTools) / Ctrl+Mayús+J (abrir DevTools para la consola).
 
@@ -55,6 +56,12 @@ fn run(command: Command) {
         Command::Forward => browser::active_forward(),
         Command::NextTab => browser::cycle_tab(true),
         Command::PreviousTab => browser::cycle_tab(false),
+        Command::MoveTabLeft => {
+            browser::move_active_tab(-1);
+        }
+        Command::MoveTabRight => {
+            browser::move_active_tab(1);
+        }
         Command::History => browser::open_history(),
         Command::ToggleBookmark => browser::toggle_bookmark_active(),
         Command::Bookmarks => browser::open_bookmarks(),

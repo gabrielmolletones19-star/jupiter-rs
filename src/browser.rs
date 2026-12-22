@@ -921,6 +921,12 @@ fn run_palette_action(palette_tab: u32, action: crate::palette::Action) {
         Action::Passwords => navigate_tab(palette_tab, &crate::passwords::page_url()),
         Action::Profiles => navigate_tab(palette_tab, &crate::profiles::page_url()),
         Action::Privacy => navigate_tab(palette_tab, &crate::privacy::page_url()),
+        Action::MoveTabLeft => {
+            move_active_tab(-1);
+        }
+        Action::MoveTabRight => {
+            move_active_tab(1);
+        }
         Action::ToggleBookmarksBar => {
             toggle_bookmarks_bar();
             close_palette_tab(palette_tab);
@@ -1036,6 +1042,37 @@ pub fn cycle_tab(forward: bool) {
     if let Some(id) = target {
         activate_tab(id);
     }
+}
+
+/// Mueve la pestaña activa una posición a la izquierda (`delta < 0`) o a la derecha
+/// (`delta > 0`) en la barra. Devuelve `true` si cambió de sitio.
+pub fn move_active_tab(delta: i32) -> bool {
+    if delta == 0 {
+        return false;
+    }
+    let moved = {
+        let mut st = state().lock().unwrap();
+        let Some(active) = st.active_id else {
+            return false;
+        };
+        let Some(idx) = st.tab_index(active) else {
+            return false;
+        };
+        let target = idx as isize + if delta < 0 { -1 } else { 1 };
+        if target < 0 || target >= st.tabs.len() as isize {
+            return false;
+        }
+        let target = target as usize;
+        // Las pestañas son valores independientes (handles de vistas incluidos): intercambiarlas
+        // en el Vec cambia su orden y conserva ids, estados, historial y foco de la activa.
+        st.tabs.swap(idx, target);
+        true
+    };
+    if moved {
+        native_ui::refresh_tabs();
+        save_session();
+    }
+    moved
 }
 
 /// Toma el snapshot de formularios/scroll que debe restaurarse tras cargar la pestaña.
