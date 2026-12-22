@@ -282,9 +282,10 @@ pub fn open_tab_with(url: String, activate: bool, incognito: bool) -> u32 {
     tab_id
 }
 
-/// Abre una pestaña privada/incógnita activa con la página de nueva pestaña.
+/// Abre una pestaña privada/incógnita activa con la página de nueva pestaña (con aviso de
+/// modo incógnito).
 pub fn open_private_tab() -> u32 {
-    open_tab_with(crate::state::new_tab_url(), true, true)
+    open_tab_with(crate::state::new_tab_url_for(true), true, true)
 }
 
 /// `true` si la pestaña `tab_id` está en modo privado/incógnito.
@@ -957,7 +958,10 @@ fn run_palette_action(palette_tab: u32, action: crate::palette::Action) {
             }
         }
         Action::CloseTab => close_palette_tab(palette_tab),
-        Action::NewTab => navigate_tab(palette_tab, &crate::state::new_tab_url()),
+        Action::NewTab => navigate_tab(
+            palette_tab,
+            &crate::state::new_tab_url_for(tab_is_incognito(palette_tab)),
+        ),
         Action::PrivateTab => {
             open_private_tab();
             close_palette_tab(palette_tab);

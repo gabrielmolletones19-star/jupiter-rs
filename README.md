@@ -202,8 +202,11 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   (`history.txt`), no entra en `session.txt` ni en la pila de Ctrl+Mayús+T, Memory Saver no la
   duerme a disco, no inyecta el autollenado/guardado de contraseñas y los popups abiertos desde
   ella nacen privados. En la barra se marca con **◐** (y tooltip «Pestaña privada»); la página
-  de nueva pestaña se titula «Nueva pestaña privada». Las cookies/`localStorage` de una pestaña
-  privada no se ven desde las normales y desaparecen al cerrar la última privada.
+  de nueva pestaña se titula «Nueva pestaña privada» y muestra un **aviso visible «Modo
+  incógnito»** (PR #84: «Esta pestaña no guarda historial, cookies ni sesión al cerrarla. Las
+  descargas sí se guardan en disco.», también al cambiar de fondo desde esa página). Las
+  cookies/`localStorage` de una pestaña privada no se ven desde las normales y desaparecen al
+  cerrar la última privada.
 - **Páginas internas y tema común** (`src/history.rs`, `src/bookmarks.rs`, `src/settings.rs`,
   `src/shields_page.rs`, `src/palette.rs`, `src/games.rs`, `src/downloads.rs`, `src/privacy.rs`, `src/newtab.rs`,
   `src/update.rs`):
@@ -783,13 +786,13 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   publicada** (setup + portable con digest SHA-256), **importar marcadores HTML**, **bóveda local
   de contraseñas cifrada + importar CSV + autollenado y guardado en webs**, **perfiles múltiples**
   y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **152 tests de `master`** (14 bin + 138 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  **153 tests de `master`** (14 bin + 139 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
   vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend`, PR #56 caché de
-  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML, PR #72 bóveda local de contraseñas, PR #73 perfiles múltiples, PR #74 autollenado de contraseñas, PR #75 aplicador nativo de actualizaciones + script de release, PR #76 presets de tema JSON, PR #77 instalador Inno Setup + release v0.1.0, PR #78 importar historial, PR #79 Doom offline, PR #80 privacidad/borrar datos + abrir descargas/PDF externo, PR #81 reordenar pestañas (teclado/paleta), PR #82 modo incógnito y PR #83 socket Unix para instancia única en Linux/macOS mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
+  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML, PR #72 bóveda local de contraseñas, PR #73 perfiles múltiples, PR #74 autollenado de contraseñas, PR #75 aplicador nativo de actualizaciones + script de release, PR #76 presets de tema JSON, PR #77 instalador Inno Setup + release v0.1.0, PR #78 importar historial, PR #79 Doom offline, PR #80 privacidad/borrar datos + abrir descargas/PDF externo, PR #81 reordenar pestañas (teclado/paleta), PR #82 modo incógnito, PR #83 socket Unix para instancia única en Linux/macOS y PR #84 aviso de incógnito en la nueva pestaña mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -1169,6 +1172,19 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   reenviado con `build_payload`/`enqueue_payload`: 2.ª instancia sale en 41 ms y la 1.ª abre
   `Descargas` junto a `Privacidad` y `Nueva pestaña`. La compilación/ejecución en Linux de la
   rama `cfg(unix)` queda pendiente de una máquina Linux (no verificable en esta PC Windows).
+  PR #84 (rama `feat/aviso-incognito-nueva-pestana-gabriel-windows`, 2026-12-22): **aviso de
+  modo incógnito en la página de nueva pestaña**: `newtab.rs` añade `PRIVATE_CSS`,
+  `render_page_with_mode(cfg, brand, incognito)`, `page_url_for_mode` y el banner
+  `role="status"` «Modo incógnito · Esta pestaña no guarda historial, cookies ni sesión al
+  cerrarla. Las descargas sí se guardan en disco.»; `state.rs` añade
+  `new_tab_url_for(incognito)` con la marca `priv`/`normal` en la clave de caché y
+  `open_private_tab`/`Action::NewTab`/`newtab::handle_action` (cambio de fondo) lo usan según
+  la pestaña sea privada; 2 tests nuevos/ampliados (`newtab_cache_key_tracks_render_inputs` y
+  `private_mode_adds_incognito_banner_only_when_requested`). **153 tests** (14 bin + 139 core),
+  release sin warnings, `git diff --check` limpio; smoke CDP con perfil temporal: de las 2
+  pestañas de `palette?action=private`, solo la privada tiene `.private-banner` («MODO
+  INCÓGNITO»), la normal no; captura `docs/capturas/despues-incognito-aviso-windows.png`
+  (`◐ Nueva pestaña privada` activa con el aviso y `○ Nueva pestaña` normal).
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

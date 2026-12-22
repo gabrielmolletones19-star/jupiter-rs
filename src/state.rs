@@ -13,10 +13,15 @@ use crate::shields::Shields;
 pub const SEARCH_URL: &str = "https://www.google.com/search?q=";
 
 /// Clave de caché de la URL de nueva pestaña: solo depende de lo que pinta el HTML.
-fn newtab_cache_key(cfg: &Config) -> String {
+fn newtab_cache_key(cfg: &Config, incognito: bool) -> String {
     format!(
-        "{}|{}|{}|{}|{}",
-        cfg.search_engine, cfg.page_theme, cfg.accent, cfg.weather_enabled as u8, cfg.weather_place
+        "{}|{}|{}|{}|{}|{}",
+        cfg.search_engine,
+        cfg.page_theme,
+        cfg.accent,
+        cfg.weather_enabled as u8,
+        cfg.weather_place,
+        if incognito { "priv" } else { "normal" }
     )
 }
 
@@ -24,9 +29,14 @@ fn newtab_cache_key(cfg: &Config) -> String {
 /// Se cachea por tema/acento/buscador para no regenerar ni percent-codificar el HTML en cada
 /// pestaña nueva (se recalcula sola cuando cambia la config).
 pub fn new_tab_url() -> String {
+    new_tab_url_for(false)
+}
+
+/// Igual que `new_tab_url` pero con el aviso visible de modo incógnito si `incognito`.
+pub fn new_tab_url_for(incognito: bool) -> String {
     let (key, cfg) = {
         let st = state().lock().unwrap();
-        let key = newtab_cache_key(&st.config);
+        let key = newtab_cache_key(&st.config, incognito);
         if let Some((cached_key, url)) = &st.newtab_url {
             if *cached_key == key {
                 return url.clone();
@@ -34,7 +44,11 @@ pub fn new_tab_url() -> String {
         }
         (key, st.config.clone())
     };
-    let url = crate::newtab::page_url_for(&cfg);
+    let url = if incognito {
+        crate::newtab::page_url_for_mode(&cfg, true)
+    } else {
+        crate::newtab::page_url_for(&cfg)
+    };
     if let Ok(mut st) = state().lock() {
         st.newtab_url = Some((key, url.clone()));
     }
@@ -386,21 +400,26 @@ mod tests {
     #[test]
     fn newtab_cache_key_tracks_render_inputs() {
         let mut cfg = Config::default();
-        let base = newtab_cache_key(&cfg);
+        let base = newtab_cache_key(&cfg, false);
+        assert_ne!(newtab_cache_key(&cfg, true), base);
         cfg.page_theme = "ocean".to_string();
-        assert_ne!(newtab_cache_key(&cfg), base);
-        let theme = newtab_cache_key(&cfg);
+        assert_ne!(newtab_cache_key(&cfg, false), base);
+        let theme = newtab_cache_key(&cfg, false);
         cfg.accent = "emerald".to_string();
-        assert_ne!(newtab_cache_key(&cfg), theme);
-        let accent = newtab_cache_key(&cfg);
+        assert_ne!(newtab_cache_key(&cfg, false), theme);
+        let accent = newtab_cache_key(&cfg, false);
         cfg.search_engine = "bing".to_string();
-        assert_ne!(newtab_cache_key(&cfg), accent);
-        let engine = newtab_cache_key(&cfg);
+        assert_ne!(newtab_cache_key(&cfg, false), accent);
+        let engine = newtab_cache_key(&cfg, false);
         cfg.weather_enabled = true;
-        assert_ne!(newtab_cache_key(&cfg), engine);
-        let weather = newtab_cache_key(&cfg);
+        assert_ne!(newtab_cache_key(&cfg, false), engine);
+        let weather = newtab_cache_key(&cfg, false);
         cfg.weather_place = "Madrid".to_string();
-        assert_ne!(newtab_cache_key(&cfg), weather);
+        assert_ne!(newtab_cache_key(&cfg, false), weather);
+        assert_ne!(
+            newtab_cache_key(&cfg, true),
+            newtab_cache_key(&cfg, false)
+        );
     }
 
     #[test]

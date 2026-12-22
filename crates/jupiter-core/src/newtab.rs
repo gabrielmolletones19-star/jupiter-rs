@@ -509,11 +509,28 @@ fn escape_attr(s: &str) -> String {
     out
 }
 
+const PRIVATE_CSS: &str = r#"
+.private-banner{max-width:1040px;margin:14px auto 0;padding:11px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-radius:14px;border:1px solid rgba(214,208,255,.34);background:rgba(124,108,255,.13);color:#e6e0ff;font-size:12.5px}
+.private-banner strong{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#fff}
+.private-banner span{color:#cfc8ee}
+"#;
+
 /// Genera el HTML de la página de inicio (función pura a partir de la config y la marca).
 pub fn render_page(cfg: &Config, brand_tag: &str) -> String {
+    render_page_with_mode(cfg, brand_tag, false)
+}
+
+/// Igual que `render_page` pero con el aviso visible de **modo incógnito** cuando la pestaña
+/// es privada.
+pub fn render_page_with_mode(cfg: &Config, brand_tag: &str, incognito: bool) -> String {
     let search_url = cfg.search_url();
-    let mut html = String::with_capacity(16_000);
-    html.push_str(&crate::page_theme::page_start_config(TITLE, PAGE_CSS, cfg));
+    let mut html = String::with_capacity(16_000 + if incognito { 700 } else { 0 });
+    let css = if incognito {
+        format!("{PAGE_CSS}{PRIVATE_CSS}")
+    } else {
+        PAGE_CSS.to_string()
+    };
+    html.push_str(&crate::page_theme::page_start_config(TITLE, &css, cfg));
     html.push_str(&format!(
         "<body data-theme=\"{}\" data-accent=\"{}\">",
         escape_attr(&cfg.page_theme),
@@ -522,6 +539,9 @@ pub fn render_page(cfg: &Config, brand_tag: &str) -> String {
     html.push_str("<div class=\"topbar\"><div class=\"brand\"><span class=\"orb brand-orb\"></span>Jupiter</div><span class=\"pill\">");
     html.push_str(&escape_attr(brand_tag));
     html.push_str("</span></div>");
+    if incognito {
+        html.push_str("<div class=\"private-banner\" role=\"status\"><strong>Modo incógnito</strong><span>Esta pestaña no guarda historial, cookies ni sesión al cerrarla. Las descargas sí se guardan en disco.</span></div>");
+    }
     html.push_str("<main class=\"page\">");
     html.push_str("<section class=\"hero\"><div class=\"orb hero-orb\"></div><h1>Jupiter</h1>");
     html.push_str("<p class=\"subtitle\">Navegador en Rust · rápido y ligero</p>");
@@ -600,6 +620,15 @@ pub fn page_url(cfg: &Config, brand_tag: &str) -> String {
     crate::html::data_url(&render_page(cfg, brand_tag))
 }
 
+/// URL `data:` de la página de inicio en modo normal o con el aviso de incógnito.
+pub fn page_url_for_mode(cfg: &Config, brand_tag: &str, incognito: bool) -> String {
+    if incognito {
+        crate::html::data_url(&render_page_with_mode(cfg, brand_tag, true))
+    } else {
+        page_url(cfg, brand_tag)
+    }
+}
+
 /// Aplica una query (`bg=ocean&...`) a la config. Devuelve si cambió el fondo.
 pub fn apply_action_to(cfg: &mut Config, query: &str) -> bool {
     let mut changed = false;
@@ -624,6 +653,25 @@ mod tests {
     use super::*;
 
     const CEF_BRAND_TAG: &str = "RUST · CEF VIEWS";
+
+    #[test]
+    fn private_mode_adds_incognito_banner_only_when_requested() {
+        let cfg = Config::default();
+        let normal = render_page(&cfg, CEF_BRAND_TAG);
+        assert!(!normal.contains("private-banner"));
+        assert!(!normal.contains("Modo incógnito"));
+        let private = render_page_with_mode(&cfg, CEF_BRAND_TAG, true);
+        assert!(private.contains("class=\"private-banner\" role=\"status\""));
+        assert!(private.contains("Modo incógnito"));
+        assert!(private.contains("no guarda historial, cookies ni sesión"));
+        assert!(private.contains("Las descargas sí se guardan en disco"));
+        assert!(private.contains("private-banner{"));
+        assert!(private.contains("RUST · CEF VIEWS"));
+        assert!(!private.contains("https://example.com/"));
+        let private_url = page_url_for_mode(&cfg, CEF_BRAND_TAG, true);
+        assert!(private_url.starts_with("data:text/html"));
+        assert_ne!(private_url, page_url_for_mode(&cfg, CEF_BRAND_TAG, false));
+    }
 
     #[test]
     fn page_contains_widgets_quick_links_and_configured_search() {
