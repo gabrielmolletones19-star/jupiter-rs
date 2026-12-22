@@ -5,6 +5,11 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-22 (PR #111, docs)**: **código de conducta y seguridad de comunidad**: se añade
+  `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1, adaptado, enlazado en README y CONTRIBUTING)
+  y se documenta la seguridad activada en GitHub: private vulnerability reporting, Dependabot
+  alerts + security updates, secret scanning/push protection y security policy; Code scanning
+  (CodeQL) queda pendiente por el coste de compilar Rust + CEF. Sin cambios de código Rust.
 - **2026-12-22 (PR #110, docs)**: **preparación del lanzamiento beta**: README con aviso de
   Windows SmartScreen (instalador sin firma) y enlace a **GitHub Discussions** (activadas; con
   discusión de bienvenida

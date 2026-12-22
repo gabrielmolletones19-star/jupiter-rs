@@ -795,7 +795,11 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
 
 ## Feedback, errores y comunidad
 
-Jupiter Rust está abierto a feedback y reportes de errores de la comunidad:
+Jupiter Rust está abierto a feedback y reportes de errores de la comunidad. Al participar
+(issues, Discussions, PRs o cualquier canal del proyecto) aceptas el
+[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) (Contributor Covenant 2.1): sé respetuoso y, si
+presencias o sufres comportamiento inaceptable, repórtalo en privado a
+[@gabrielmolletones19-star](https://github.com/gabrielmolletones19-star).
 
 - **¿Un bug?** Abre un
   [issue con la plantilla de error](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/new/choose)
