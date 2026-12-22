@@ -2215,3 +2215,26 @@ Smoke real con la app release, perfil temporal, servidor HTTP local (`127.0.0.1:
 
 El servidor local y el navegador se cerraron al terminar el smoke; no quedaron procesos del
 perfil de prueba.
+
+## Idiomas es / en / ru y auto-detección de variantes (Windows/Victus, 2026-12-22)
+
+PR #98 (`feat/i18n-es-en-ru-gabriel-windows`): motor `crates/jupiter-core/src/i18n.rs` con
+catálogos embebidos `crates/jupiter-core/locales/{es,en,ru}.txt` (clave=texto, placeholders
+`{0}`… y test de paridad de claves/placeholders), `match_locale`/`resolve` (variantes por
+prefijo, `auto` con locale del SO), `Config.language` (`language=auto|es|en|ru`), selector en
+Ajustes y `native_ui::refresh_language()` al aplicar el cambio. Traducidos la barra nativa
+completa (incluidos nombres accesibles UIA), el menú contextual, Ajustes y Descargas.
+`scripts\build.cmd test --release --locked`: **167 tests OK** (14 bin + 153 core), release sin
+warnings, `git diff --check` limpio.
+
+Smoke real con el exe release, perfil temporal y `JUPITER_CDP_PORT=9346` (CDP + UI Automation):
+
+| Idioma (`/set?language=…`) | Ajustes (`title`/`h1`) | Descargas (`title`/`h1`) | Barra nativa (nombres UIA) |
+|---|---|---|---|
+| `en` | `Settings` | `Downloads` | `Back (Alt+Left)`, `Forward (Alt+Right)`, `Reload page (F5 / Ctrl+R)`, `Add bookmark (Ctrl+D)`, `Memory Saver: 0 sleeping tabs, ~0 MB freed (open Settings)`, `Downloads: 0 this session (open Downloads page)`, `Settings (Ctrl+,)` |
+| `ru` | `Настройки` | `Загрузки` | `Назад (Alt+Влево)`, `Обновить страницу (F5 / Ctrl+R)`, `Memory Saver: спящих вкладок: 0, освобождено ~0 МБ (открыть настройки)`, `Загрузки: 0 за сеанс (открыть страницу загрузок)`, `Настройки (Ctrl+,)` |
+| `es` | `Ajustes` | — | vuelve a los textos en español (`Atrás (Alt+Izquierda)`, `Recargar página`, …) |
+
+`config.txt` del perfil temporal terminó con `language=es` tras volver al idioma base. Las
+páginas aún no migradas (Nueva pestaña, Paleta, Historial, Marcadores, Escudos, Privacidad,
+Contraseñas, Perfiles, Actualizaciones, Juegos) siguen en español por diseño de esta fase.

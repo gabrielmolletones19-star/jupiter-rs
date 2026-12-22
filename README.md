@@ -221,6 +221,19 @@ Más capturas de cada bloque están en [`docs/capturas/`](docs/capturas) y en
   guarda por id en un `thread_local` de `src/downloads.rs` (hilo UI de CEF) y se suelta al
   completar, interrumpir o cancelar; `update_download` recibe `paused` (`is_paused()`), que se
   refleja en el estado y en el tooltip (pausadas aparte de «en curso»).
+- **Idiomas es / en / ru (PR #98)** (`crates/jupiter-core/src/i18n.rs` +
+  `crates/jupiter-core/locales/{es,en,ru}.txt`): catálogos `clave=texto` embebidos con cascada
+  idioma pedido → inglés → español → clave. `language=auto|es|en|ru` en `config.txt` y selector
+  en **Ajustes → Idioma** (Automático, Español, English, Русский) que se aplica al instante a la
+  barra nativa (tooltips y nombres accesibles UIA) y a las páginas traducidas (Ajustes y
+  Descargas). «Automático» lee el locale del SO (`GetUserDefaultLocaleName` en Windows;
+  `LC_ALL`/`LC_MESSAGES`/`LANG` en Linux/macOS) y mapea variantes por prefijo (`es_ES.UTF-8`,
+  `es-419`, `en-US`, `en_GB`, `ru-RU`…); locale neutro (`C`/`POSIX`) deja el idioma base (`es`) y
+  uno no soportado cae a inglés. Añadir un idioma = archivo en `locales/` + una entrada en
+  `LANGUAGES`; un test de paridad exige las mismas claves y placeholders en todos. Las superficies
+  aún no migradas (Nueva pestaña, Paleta, Historial, Marcadores, Escudos, Privacidad,
+  Contraseñas, Perfiles, Actualizaciones, Juegos) siguen en español por ahora; guía en
+  [`docs/I18N.md`](docs/I18N.md).
 - **Privacidad y borrado de datos (PR #80)** (`crates/jupiter-core/src/privacy.rs`, fachada CEF
   en `src/privacy.rs`): página interna `https://jupiter.invalid/privacy` (también en **Ctrl+K →
   Privacidad** y botón en Ajustes) con contadores del perfil activo y botones para **borrar
@@ -636,6 +649,7 @@ jupiter-rs/
 │  ├─ newtab.rs           página de inicio con widgets (reloj, Pomodoro, sonidos, accesos, fondos) y render puro con marca parametrizable
 │  ├─ palette.rs          paleta de comandos Ctrl+K (pestañas, acciones, marcadores, historial)
 │  ├─ page_theme.rs       tokens, acentos, fondos, `page_start` y `brand(tag)` parametrizables
+  i18n.rs + locales/  textos es/en/ru (`Lang`, `match_locale`, `resolve`, `t`/`tf`; catálogos `es.txt`, `en.txt`, `ru.txt`)
 │  ├─ settings.rs         página interna de Ajustes (Memory Saver/`sleep_never`, buscador, Apariencia, Escudos, reset y exportar/importar `config.txt` con `parse_import_text`/`write_export_file`/`read_import_file`) con render puro y marca parametrizable
 │  ├─ history.rs          historial en disco y página interna Ctrl+H
 │  ├─ bookmarks.rs        marcadores en disco y página interna Ctrl+Mayús+O
@@ -941,7 +955,7 @@ Al enviar un PR aceptas que tu aporte se publique bajo la Jupiter Rust Attributi
   publicada** (setup + portable con digest SHA-256), **importar marcadores HTML**, **bóveda local
   de contraseñas cifrada + importar CSV + autollenado y guardado en webs**, **perfiles múltiples**
   y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **160 tests de `master`** (14 bin + 146 `jupiter-core`; PR #22 tema/historial/marcadores/html, pausar/reanudar/cancelar descargas en PR #96, nombres accesibles en barra nativa en PR #95, release v0.2.0 publicada y docs en PR #94, autoría/citación en PR #93, licencia de atribución visible JRAL-1.0 en PR #92, versión **0.2.0** + `CHANGELOG.md` en PR #91, release automática en PR #90, plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
+  **167 tests de `master`** (14 bin + 153 `jupiter-core`; PR #22 tema/historial/marcadores/html, idiomas es/en/ru con auto-detección de variantes en PR #98, pausar/reanudar/cancelar descargas en PR #96, nombres accesibles en barra nativa en PR #95, release v0.2.0 publicada y docs en PR #94, autoría/citación en PR #93, licencia de atribución visible JRAL-1.0 en PR #92, versión **0.2.0** + `CHANGELOG.md` en PR #91, release automática en PR #90, plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
@@ -1468,6 +1482,18 @@ Al enviar un PR aceptas que tu aporte se publique bajo la Jupiter Rust Attributi
   release sin warnings, `git diff --check` limpio; smoke real con servidor HTTP local lento
   (24 MB) y CDP: pausada sin crecer (5 570 560 → 5 570 560 B), reanudada crece (→ 9 043 968 B),
   cancelada deja estado `CANCELADA` sin botones de pausa y borra el archivo parcial.
+  PR #98 (rama `feat/i18n-es-en-ru-gabriel-windows`, 2026-12-22): **i18n escalable con
+  español, inglés y ruso**: `crates/jupiter-core/src/i18n.rs` (`Lang`, `LANGUAGES`,
+  `match_locale`/`resolve` por variantes, `system_locale`, `t`/`tf` con cascada, `active`/
+  `set_active`), catálogos `locales/{es,en,ru}.txt` con test de paridad de claves y
+  placeholders, `Config.language` (`language=auto|es|en|ru`), selector en Ajustes y
+  `native_ui::refresh_language()` al cambiar idioma; traducidos barra nativa completa (UIA),
+  menú contextual, página de Ajustes (incluidos avisos de exportar/importar) y página de
+  Descargas con sus avisos/tooltips. **167 tests** (14 bin + 153 core), release sin warnings,
+  `git diff --check` limpio; smoke con CDP + UI Automation: Ajustes/Descargas en inglés y ruso
+  (`Settings`/`Настройки`, `Downloads`/`Загрузки`) y barra UIA en inglés (`Back (Alt+Left)`,
+  `Reload page (F5 / Ctrl+R)`, `Memory Saver: 0 sleeping tabs…`) y ruso; `config.txt` guarda
+  `language=`. Guía y cobertura en [`docs/I18N.md`](docs/I18N.md).
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

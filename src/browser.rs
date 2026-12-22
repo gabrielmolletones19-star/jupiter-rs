@@ -13,6 +13,7 @@ use crate::state::{AppState, ClosedTab, Tab, push_closed_tab, state};
 /// Se llama una sola vez cuando CEF ya inicializó el contexto (hilo UI).
 pub fn init() {
     let cfg = config::load();
+    jupiter_core::i18n::set_active(cfg.lang());
     let shields = Arc::new(Shields::new(cfg.shields_enabled));
     shields.set_allowlist(&cfg.shields_allowlist);
     shields.set_page_filters(cfg.cosmetic_filters, cfg.scriptlets, cfg.cookie_notices);

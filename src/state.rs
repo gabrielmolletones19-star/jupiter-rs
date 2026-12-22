@@ -160,6 +160,7 @@ pub fn sleeping_title(url: &str) -> String {
 pub struct NativeUi {
     pub tabstrip: Panel,
     pub toolbar: Panel,
+    pub orb_btn: LabelButton,
     pub bookmarks_bar: Panel,
     pub bookmark_bar_buttons: Vec<LabelButton>,
     pub address: Textfield,

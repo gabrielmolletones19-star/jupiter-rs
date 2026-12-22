@@ -69,6 +69,9 @@ pub struct Config {
     pub weather_place: String,
     /// Solo HTTPS (opt-in): reescribe las navegaciones `http://` de hosts públicos a `https://`.
     pub https_only: bool,
+    /// Idioma de la interfaz: `auto` (detecta el locale del sistema) o código soportado
+    /// (`es`, `en`, `ru`…; ver `i18n::LANGUAGES`).
+    pub language: String,
     /// Sobrescritura de colores cargada de `theme.conf` (no se serialize en `config.txt`).
     pub theme_override: crate::page_theme::ThemeOverride,
 }
@@ -94,6 +97,7 @@ impl Default for Config {
             weather_enabled: false,
             weather_place: String::new(),
             https_only: false,
+            language: "es".to_string(),
             theme_override: crate::page_theme::ThemeOverride::default(),
         }
     }
@@ -107,6 +111,11 @@ impl Config {
             "bing" => SEARCH_BING,
             _ => SEARCH_GOOGLE,
         }
+    }
+
+    /// Idioma efectivo de la interfaz a partir de `language` y el locale del sistema.
+    pub fn lang(&self) -> crate::i18n::Lang {
+        crate::i18n::resolve(&self.language, &crate::i18n::system_locale())
     }
 }
 
@@ -288,6 +297,11 @@ pub fn parse_config(text: &str) -> Config {
             "weather_enabled" => cfg.weather_enabled = parse_bool(v),
             "weather_place" => cfg.weather_place = clean_place(v),
             "https_only" => cfg.https_only = parse_bool(v),
+            "language" => {
+                if let Some(lang) = crate::i18n::normalize_preference(v) {
+                    cfg.language = lang;
+                }
+            }
             _ => {}
         }
     }
@@ -316,6 +330,7 @@ pub fn format_config(cfg: &Config) -> String {
          # weather_enabled=0/1 widget de clima en el inicio (opt-in, consulta Open-Meteo)\n\
          # weather_place=ciudad del clima (p. ej. Madrid; max. 64 caracteres)\n\
          # https_only=0/1 solo HTTPS: reescribe http:// publico a https:// (opt-in)\n\
+         # language=auto|es|en|ru idioma de la interfaz (auto detecta el sistema)\n\
          memory_saver={}\n\
          sleep_after_secs={}\n\
          min_free_mb={}\n\
@@ -333,7 +348,8 @@ pub fn format_config(cfg: &Config) -> String {
          mica={}\n\
          weather_enabled={}\n\
          weather_place={}\n\
-         https_only={}\n",
+         https_only={}\n\
+         language={}\n",
         cfg.memory_saver as u8,
         cfg.sleep_after_secs,
         cfg.min_free_mb,
@@ -351,7 +367,8 @@ pub fn format_config(cfg: &Config) -> String {
         cfg.mica as u8,
         cfg.weather_enabled as u8,
         cfg.weather_place,
-        cfg.https_only as u8
+        cfg.https_only as u8,
+        cfg.language
     )
 }
 
@@ -984,6 +1001,24 @@ mod tests {
         assert_eq!(normalize_theme_preset(""), Some(String::new()));
         assert_eq!(normalize_theme_preset("ninguno"), Some(String::new()));
         assert_eq!(normalize_theme_preset("nada"), None);
+    }
+
+    #[test]
+    fn language_config_roundtrip_and_lang_resolution() {
+        let cfg = Config::default();
+        assert_eq!(cfg.lang().code, "es");
+        let text = format_config(&cfg);
+        assert!(text.contains("\nlanguage=es\n"));
+        assert_eq!(parse_config("language=en").language, "en");
+        assert_eq!(parse_config("language=ru-RU").language, "ru");
+        assert_eq!(parse_config("language=auto").language, "auto");
+        assert_eq!(parse_config("language=inventado").language, "es");
+        let mut cfg = Config::default();
+        cfg.language = "en".into();
+        assert_eq!(cfg.lang().code, "en");
+        let roundtrip = parse_config(&format_config(&cfg));
+        assert_eq!(roundtrip.language, "en");
+        assert_eq!(roundtrip.lang().code, "en");
     }
 
     #[test]

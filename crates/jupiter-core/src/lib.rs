@@ -12,6 +12,7 @@ pub mod games;
 pub mod history;
 pub mod history_import;
 pub mod html;
+pub mod i18n;
 pub mod memory;
 pub mod newtab;
 pub mod page_state;

@@ -82,14 +82,21 @@ pub enum DownloadState {
 }
 
 impl DownloadState {
+    pub fn label_for(&self, lang: crate::i18n::Lang) -> &'static str {
+        crate::i18n::t(
+            lang,
+            match self {
+                DownloadState::InProgress => "downloads.state_in_progress",
+                DownloadState::Paused => "downloads.state_paused",
+                DownloadState::Complete => "downloads.state_complete",
+                DownloadState::Canceled => "downloads.state_canceled",
+                DownloadState::Interrupted => "downloads.state_interrupted",
+            },
+        )
+    }
+
     pub fn label(&self) -> &'static str {
-        match self {
-            DownloadState::InProgress => "Descargando",
-            DownloadState::Paused => "Pausada",
-            DownloadState::Complete => "Completada",
-            DownloadState::Canceled => "Cancelada",
-            DownloadState::Interrupted => "Interrumpida",
-        }
+        self.label_for(crate::i18n::active())
     }
 }
 
@@ -446,9 +453,11 @@ pub fn indicator_text(total: usize, active_percent: Option<i32>) -> String {
 }
 
 pub fn tooltip_text() -> String {
+    let lang = crate::i18n::active();
+    let tr = |key: &'static str| -> &'static str { crate::i18n::t(lang, key) };
     let records = list();
     if records.is_empty() {
-        return "Descargas: aún no hay descargas en esta sesión (clic para ver la página)".to_string();
+        return tr("downloads.tooltip_empty").to_string();
     }
     let total = records.len();
     let active = records
@@ -460,14 +469,27 @@ pub fn tooltip_text() -> String {
         .filter(|r| r.state == DownloadState::Paused)
         .count();
     let paused_note = if paused > 0 {
-        format!(" · {paused} pausada(s)")
+        crate::i18n::tf(lang, "downloads.paused_note", &[&paused.to_string()])
     } else {
         String::new()
     };
     let last = records.first().map(|r| r.name.as_str()).unwrap_or("");
+    let total_s = total.to_string();
+    let active_s = active.to_string();
+    let summary = crate::i18n::tf(
+        lang,
+        "downloads.tooltip_summary",
+        &[&total_s, &active_s, &paused_note],
+    );
     format!(
-        "Descargas: {total} en esta sesión · {active} en curso{paused_note}\nÚltima: {last}\nCarpeta: {}\nClic para abrir Descargas",
-        download_dir().to_string_lossy()
+        "{summary}\n{}\n{}\n{}",
+        crate::i18n::tf(lang, "downloads.tooltip_last", &[last]),
+        crate::i18n::tf(
+            lang,
+            "downloads.folder_label",
+            &[&download_dir().to_string_lossy()]
+        ),
+        tr("downloads.tooltip_click")
     )
 }
 
@@ -537,33 +559,49 @@ pub fn render_page_with_notice(
     brand_tag: &str,
     notice: Option<&str>,
 ) -> String {
+    let lang = cfg.lang();
+    let tr = |key: &'static str| -> &'static str { crate::i18n::t(lang, key) };
+    let tf = |key: &str, args: &[&str]| crate::i18n::tf(lang, key, args);
     let mut html = String::with_capacity(4096);
-    html.push_str(&crate::page_theme::page_start_config(TITLE, PAGE_CSS, cfg));
+    html.push_str(&crate::page_theme::page_start_config(
+        tr("downloads.title"),
+        PAGE_CSS,
+        cfg,
+    ));
     html.push_str("<body><main class=\"shell\">");
     html.push_str(&crate::page_theme::brand(brand_tag));
-    html.push_str("<header class=\"page-head\"><div><p class=\"eyebrow\">Archivos</p><h1>Descargas</h1><p class=\"subtitle\">Se guardan automáticamente en <strong>");
-    html.push_str(&escape_html(dir));
-    html.push_str("</strong> con nombre único.</p></div></header>");
+    html.push_str(&format!(
+        "<header class=\"page-head\"><div><p class=\"eyebrow\">{}</p><h1>{}</h1><p class=\"subtitle\">{}</p></div></header>",
+        escape_html(tr("downloads.eyebrow")),
+        escape_html(tr("downloads.title")),
+        tf(
+            "downloads.subtitle",
+            &[&format!("<strong>{}</strong>", escape_html(dir))]
+        )
+    ));
     if let Some(text) = notice.filter(|t| !t.trim().is_empty()) {
         html.push_str("<p class=\"notice\" role=\"status\">");
         html.push_str(&escape_html(text.trim()));
         html.push_str("</p>");
     }
     if records.is_empty() {
-        html.push_str("<section class=\"card\"><div class=\"empty\"><span class=\"empty-icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 4v11\"/><path d=\"m7.5 11 4.5 4.5L16.5 11\"/><path d=\"M4.5 19.5h15\"/></svg></span><span>Aún no hay descargas en esta sesión. Los enlaces de descarga se guardarán aquí.</span></div>");
+        html.push_str("<section class=\"card\"><div class=\"empty\"><span class=\"empty-icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 4v11\"/><path d=\"m7.5 11 4.5 4.5L16.5 11\"/><path d=\"M4.5 19.5h15\"/></svg></span><span>");
+        html.push_str(&escape_html(tr("downloads.empty")));
+        html.push_str("</span></div>");
         html.push_str(&format!(
-            "<div class=\"dl-tools\"><span class=\"dl-meta\">Carpeta: {}</span><a class=\"dl-btn ghost\" href=\"{}dir\">Abrir carpeta de descargas</a></div></section>",
-            escape_html(dir),
-            ACTION_PREFIX
+            "<div class=\"dl-tools\"><span class=\"dl-meta\">{}</span><a class=\"dl-btn ghost\" href=\"{}dir\">{}</a></div></section>",
+            tf("downloads.folder_label", &[&escape_html(dir)]),
+            ACTION_PREFIX,
+            escape_html(tr("downloads.open_dir_empty"))
         ));
     } else {
         html.push_str("<section class=\"card\"><ul class=\"dl-list\">");
         for rec in records {
             let (cls, state_label) = match rec.state {
-                DownloadState::Complete => ("dl-state ok", rec.state.label()),
-                DownloadState::InProgress => ("dl-state run", rec.state.label()),
-                DownloadState::Paused => ("dl-state pause", rec.state.label()),
-                _ => ("dl-state bad", rec.state.label()),
+                DownloadState::Complete => ("dl-state ok", rec.state.label_for(lang)),
+                DownloadState::InProgress => ("dl-state run", rec.state.label_for(lang)),
+                DownloadState::Paused => ("dl-state pause", rec.state.label_for(lang)),
+                _ => ("dl-state bad", rec.state.label_for(lang)),
             };
             let bytes = if rec.total > 0 {
                 format!("{} / {} · {}%", format_bytes(rec.received), format_bytes(rec.total), rec.percent)
@@ -592,38 +630,56 @@ pub fn render_page_with_notice(
             match rec.state {
                 DownloadState::InProgress => {
                     html.push_str(&format!(
-                        "<div class=\"dl-actions\"><a class=\"dl-btn ghost\" href=\"{}pause?id={}\">Pausar</a><a class=\"dl-btn danger\" href=\"{}cancel?id={}\">Cancelar</a></div>",
-                        ACTION_PREFIX, rec.id, ACTION_PREFIX, rec.id
+                        "<div class=\"dl-actions\"><a class=\"dl-btn ghost\" href=\"{}pause?id={}\">{}</a><a class=\"dl-btn danger\" href=\"{}cancel?id={}\">{}</a></div>",
+                        ACTION_PREFIX,
+                        rec.id,
+                        escape_html(tr("downloads.pause")),
+                        ACTION_PREFIX,
+                        rec.id,
+                        escape_html(tr("downloads.cancel"))
                     ));
                 }
                 DownloadState::Paused => {
                     html.push_str(&format!(
-                        "<div class=\"dl-actions\"><a class=\"dl-btn\" href=\"{}resume?id={}\">Reanudar</a><a class=\"dl-btn danger\" href=\"{}cancel?id={}\">Cancelar</a></div>",
-                        ACTION_PREFIX, rec.id, ACTION_PREFIX, rec.id
+                        "<div class=\"dl-actions\"><a class=\"dl-btn\" href=\"{}resume?id={}\">{}</a><a class=\"dl-btn danger\" href=\"{}cancel?id={}\">{}</a></div>",
+                        ACTION_PREFIX,
+                        rec.id,
+                        escape_html(tr("downloads.resume")),
+                        ACTION_PREFIX,
+                        rec.id,
+                        escape_html(tr("downloads.cancel"))
                     ));
                 }
                 DownloadState::Complete => {
                     let open_label = if is_pdf_path(Path::new(&rec.path)) {
-                        "Abrir PDF"
+                        tr("downloads.open_pdf")
                     } else {
-                        "Abrir"
+                        tr("downloads.open")
                     };
                     html.push_str(&format!(
-                        "<div class=\"dl-actions\"><a class=\"dl-btn\" href=\"{}open?id={}\">{}</a><a class=\"dl-btn ghost\" href=\"{}folder?id={}\">Abrir carpeta</a></div>",
-                        ACTION_PREFIX, rec.id, open_label, ACTION_PREFIX, rec.id
+                        "<div class=\"dl-actions\"><a class=\"dl-btn\" href=\"{}open?id={}\">{}</a><a class=\"dl-btn ghost\" href=\"{}folder?id={}\">{}</a></div>",
+                        ACTION_PREFIX,
+                        rec.id,
+                        escape_html(open_label),
+                        ACTION_PREFIX,
+                        rec.id,
+                        escape_html(tr("downloads.open_folder"))
                     ));
                 }
                 DownloadState::Canceled | DownloadState::Interrupted => {}
             }
             html.push_str("</li>");
         }
-        html.push_str("</ul><div class=\"dl-tools\"><span class=\"dl-meta\">Los botones «Abrir» usan la aplicación del sistema (los PDF se abren en su visor externo).</span><span class=\"dl-actions\"><a class=\"dl-btn ghost\" href=\"");
-        html.push_str(ACTION_PREFIX);
-        html.push_str("dir\">Abrir carpeta</a><a class=\"dl-btn ghost\" href=\"");
-        html.push_str(ACTION_PREFIX);
-        html.push_str("clear\">Vaciar lista</a></span></div></section>");
+        html.push_str(&format!(
+            "</ul><div class=\"dl-tools\"><span class=\"dl-meta\">{}</span><span class=\"dl-actions\"><a class=\"dl-btn ghost\" href=\"{}dir\">{}</a><a class=\"dl-btn ghost\" href=\"{}clear\">{}</a></span></div></section>",
+            escape_html(tr("downloads.tools_note")),
+            ACTION_PREFIX,
+            escape_html(tr("downloads.open_folder")),
+            ACTION_PREFIX,
+            escape_html(tr("downloads.clear"))
+        ));
     }
-    html.push_str("<p class=\"note\">El botón <strong>↓ N</strong> de la barra abre esta página; también puedes usar <strong>Ctrl+K → Descargas</strong>. Las descargas en curso se pueden pausar, reanudar o cancelar; «Vaciar lista» no borra los archivos del disco.</p>");
+    html.push_str(&format!("<p class=\"note\">{}</p>", tr("downloads.note")));
     html.push_str("</main></body></html>");
     html
 }

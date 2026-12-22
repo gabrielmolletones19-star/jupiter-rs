@@ -1,4 +1,4 @@
-//! Fachada CEF de las descargas nativas compartidas en `jupiter-core`.
+﻿//! Fachada CEF de las descargas nativas compartidas en `jupiter-core`.
 //!
 //! El estado, la sanitización de nombres, el registro de descargas y el render de la
 //! página interna viven en `jupiter_core::downloads`; aquí solo se inyectan la
@@ -75,38 +75,42 @@ pub fn is_open_url(url: &str) -> bool {
 /// aviso de resultado. Devuelve `None` si la URL no es una acción reconocida.
 pub fn handle_action(url: &str) -> Option<String> {
     let action = parse_action(url)?;
+    let cfg = crate::page_theme::current_config();
+    let lang = cfg.lang();
+    let tr = |key: &'static str| -> &'static str { jupiter_core::i18n::t(lang, key) };
+    let tf = |key: &str, args: &[&str]| jupiter_core::i18n::tf(lang, key, args);
     let notice = match action {
         DownloadAction::Clear => {
             let n = clear_records();
             if n == 0 {
-                "La lista de descargas ya estaba vacía.".to_string()
+                tr("downloads.clear_empty").to_string()
             } else if n == 1 {
-                "Lista vaciada: 1 registro quitado de esta sesión (el archivo sigue en disco)."
-                    .to_string()
+                tr("downloads.cleared_one").to_string()
             } else {
-                format!(
-                    "Lista vaciada: {n} registros quitados de esta sesión (los archivos siguen en disco)."
-                )
+                tf("downloads.cleared_many", &[&n.to_string()])
             }
         }
-        DownloadAction::Open(id) => open_notice(id),
-        DownloadAction::OpenFolder(id) => open_folder_notice(id),
-        DownloadAction::Pause(id) => pause_notice(id, true),
-        DownloadAction::Resume(id) => pause_notice(id, false),
-        DownloadAction::Cancel(id) => cancel_notice(id),
+        DownloadAction::Open(id) => open_notice(id, lang),
+        DownloadAction::OpenFolder(id) => open_folder_notice(id, lang),
+        DownloadAction::Pause(id) => pause_notice(id, true, lang),
+        DownloadAction::Resume(id) => pause_notice(id, false, lang),
+        DownloadAction::Cancel(id) => cancel_notice(id, lang),
         DownloadAction::OpenDir => {
             let dir = download_dir();
             let _ = std::fs::create_dir_all(&dir);
             if open_with_system(&dir) {
-                format!("Abriendo carpeta de descargas: {}", dir.display())
+                tf(
+                    "downloads.opening_downloads_folder",
+                    &[&dir.to_string_lossy()],
+                )
             } else {
-                format!("No se pudo abrir la carpeta: {}", dir.display())
+                tf("downloads.open_folder_failed", &[&dir.to_string_lossy()])
             }
         }
     };
     Some(page_url_with_notice(
         &notice,
-        &crate::page_theme::current_config(),
+        &cfg,
         crate::page_theme::BRAND_TAG,
     ))
 }
@@ -117,28 +121,32 @@ fn file_name_of(path: &Path) -> String {
         .unwrap_or_else(|| path.display().to_string())
 }
 
-fn open_notice(id: u32) -> String {
+fn open_notice(id: u32, lang: jupiter_core::i18n::Lang) -> String {
+    let tr = |key: &'static str| -> &'static str { jupiter_core::i18n::t(lang, key) };
+    let tf = |key: &str, args: &[&str]| jupiter_core::i18n::tf(lang, key, args);
     let Some(path) = completed_path(id) else {
-        return "La descarga no está completada o ya no está en la lista.".to_string();
+        return tr("downloads.open_not_done").to_string();
     };
     if !path.is_file() {
-        return format!("El archivo ya no existe en disco: {}", path.display());
+        return tf("downloads.file_missing", &[&path.to_string_lossy()]);
     }
     let name = file_name_of(&path);
     if open_with_system(&path) {
         if is_pdf_path(&path) {
-            format!("Abriendo PDF con el visor del sistema: {name}")
+            tf("downloads.opening_pdf", &[&name])
         } else {
-            format!("Abriendo con la aplicación del sistema: {name}")
+            tf("downloads.opening_app", &[&name])
         }
     } else {
-        format!("No se pudo abrir con el sistema: {name}")
+        tf("downloads.open_failed", &[&name])
     }
 }
 
-fn pause_notice(id: u32, pause: bool) -> String {
+fn pause_notice(id: u32, pause: bool, lang: jupiter_core::i18n::Lang) -> String {
+    let tr = |key: &'static str| -> &'static str { jupiter_core::i18n::t(lang, key) };
+    let tf = |key: &str, args: &[&str]| jupiter_core::i18n::tf(lang, key, args);
     let Some(name) = download_name(id) else {
-        return "La descarga ya no está en la lista.".to_string();
+        return tr("downloads.not_in_list").to_string();
     };
     let action = if pause {
         DownloadAction::Pause(id)
@@ -147,35 +155,39 @@ fn pause_notice(id: u32, pause: bool) -> String {
     };
     if !call_control(id, action) {
         return if pause {
-            format!("No se pudo pausar «{name}»: la descarga ya no está en curso.")
+            tf("downloads.pause_failed", &[&name])
         } else {
-            format!("No se pudo reanudar «{name}»: la descarga ya no está en curso.")
+            tf("downloads.resume_failed", &[&name])
         };
     }
     if mark_paused(id, pause).is_none() {
-        return format!("«{name}» ya no está en curso.");
+        return tf("downloads.no_longer_in_progress", &[&name]);
     }
     if pause {
-        format!("Descarga pausada: {name}")
+        tf("downloads.paused_ok", &[&name])
     } else {
-        format!("Descarga reanudada: {name}")
+        tf("downloads.resumed_ok", &[&name])
     }
 }
 
-fn cancel_notice(id: u32) -> String {
+fn cancel_notice(id: u32, lang: jupiter_core::i18n::Lang) -> String {
+    let tr = |key: &'static str| -> &'static str { jupiter_core::i18n::t(lang, key) };
+    let tf = |key: &str, args: &[&str]| jupiter_core::i18n::tf(lang, key, args);
     let Some(name) = download_name(id) else {
-        return "La descarga ya no está en la lista.".to_string();
+        return tr("downloads.not_in_list").to_string();
     };
     if !call_control(id, DownloadAction::Cancel(id)) {
-        return format!("No se pudo cancelar «{name}»: la descarga ya no está en curso.");
+        return tf("downloads.cancel_failed", &[&name]);
     }
     let _ = mark_canceled(id);
-    format!("Descarga cancelada: {name}")
+    tf("downloads.canceled_ok", &[&name])
 }
 
-fn open_folder_notice(id: u32) -> String {
+fn open_folder_notice(id: u32, lang: jupiter_core::i18n::Lang) -> String {
+    let tr = |key: &'static str| -> &'static str { jupiter_core::i18n::t(lang, key) };
+    let tf = |key: &str, args: &[&str]| jupiter_core::i18n::tf(lang, key, args);
     let Some(path) = completed_path(id) else {
-        return "La descarga no está completada o ya no está en la lista.".to_string();
+        return tr("downloads.open_not_done").to_string();
     };
     let dir = path
         .parent()
@@ -183,9 +195,9 @@ fn open_folder_notice(id: u32) -> String {
         .map(Path::to_path_buf)
         .unwrap_or_else(|| path.clone());
     if open_with_system(&dir) {
-        format!("Abriendo carpeta: {}", dir.display())
+        tf("downloads.opening_folder", &[&dir.to_string_lossy()])
     } else {
-        format!("No se pudo abrir la carpeta: {}", dir.display())
+        tf("downloads.open_folder_failed", &[&dir.to_string_lossy()])
     }
 }
 
