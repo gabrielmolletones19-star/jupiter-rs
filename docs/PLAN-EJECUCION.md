@@ -4,7 +4,7 @@
 > **Si retomas en una sesión nueva, lee primero este archivo, `docs/ESTADO.md` y
 > `docs/PLAN-RAMAS.md`**, y después `README.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`,
 > `CONTRIBUTING.md`, `git status`, `git branch -a` y `git worktree list`.
-> Última actualización: **2026-12-22** (i18n fase 4 completada: Actualizaciones y Juegos PR #115; antes Contraseñas PR #114; antes Perfiles y textos Reddit/Facebook PR #113; antes seguimiento de códecs/DRM y fallback «Abrir en el navegador del sistema» PR #112; antes barra más cuidada e i18n fase 3 PR #102; antes UI tipo Brave: barra, menú ☰ y Ajustes con sidebar/buscador PR #101, i18n fase 2: Nueva pestaña y Paleta PR #100, identificación como Google Chrome para WhatsApp/Meta PR #99, i18n es/en/ru con auto-detección de variantes PR #98, puerta abierta a Yeison/Tarek PR #97, pausar/reanudar/cancelar descargas PR #96, release v0.2.0 publicada y docs PR #94; antes Autoría/citación PR #93, Licencia JRAL-1.0 PR #92, Versión 0.2.0 PR #91, Release automática PR #90, Comunidad PR #89, CI PR #88, Accesibilidad básica PR #87, Solo HTTPS opt-in PR #86, Exportar/importar ajustes PR #85, Aviso de incógnito PR #84, Socket Unix PR #83, Modo incógnito real PR #82, Reordenar pestañas PR #81, Privacidad/borrar datos + abrir descargas y PDF externo PR #80, Doom offline PR #79, importar historial de Chrome/Edge/Brave/Firefox PR #78, instalador Inno Setup compilado/probado + release v0.1.0 publicada + análisis Madify PR #77, presets de tema JSON PR #76 en `feat/temas-presets-json-gabriel-linux`, aplicador nativo de actualizaciones + script de release PR #75, autollenado y guardado de contraseñas en webs PR #74, perfiles múltiples con UI PR #73, bóveda local de contraseñas cifrada + importar CSV PR #72, importar marcadores HTML PR #71, docs cobertura usuario promedio PR #70, página de Actualizaciones PR #69, empaquetado portable e instalador PR #68, reabrir pestaña cerrada PR #67 `aeaa61f`, mapa de migración/optimización PR #66 `69904a4`, barra de título sin texto PR #65, botones diferidos/título fijo PR #64 `08809cb`, tema `theme.conf` PR #63 `7465a42`, ventana redimensionable/minimizable PR #62 `0af8d90`, instancia única/URLs PR #61 `b0565a9`, perfil/portable PR #60 `4de0b9c`, logo visible PR #59 `2791349`, icono/SegmentHeap/GUI PR #58 `3776a31`, clima opcional PR #57 `dd3731f`, rendimiento de nueva pestaña/`data:` PR #56 `b08c29c`, cargas internas PR #55 `b931ecc`, ventana/sesión PR #54 `03b434d`, ciclo de vida de vista/pestaña PR #53 `45b622c`, barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
+> Última actualización: **2026-12-22** (miniaturas ricas de temas PR #117; antes fix CI Windows PR #116; i18n fase 4 completada: Actualizaciones y Juegos PR #115; antes Contraseñas PR #114; antes Perfiles y textos Reddit/Facebook PR #113; antes seguimiento de códecs/DRM y fallback «Abrir en el navegador del sistema» PR #112; antes barra más cuidada e i18n fase 3 PR #102; antes UI tipo Brave: barra, menú ☰ y Ajustes con sidebar/buscador PR #101, i18n fase 2: Nueva pestaña y Paleta PR #100, identificación como Google Chrome para WhatsApp/Meta PR #99, i18n es/en/ru con auto-detección de variantes PR #98, puerta abierta a Yeison/Tarek PR #97, pausar/reanudar/cancelar descargas PR #96, release v0.2.0 publicada y docs PR #94; antes Autoría/citación PR #93, Licencia JRAL-1.0 PR #92, Versión 0.2.0 PR #91, Release automática PR #90, Comunidad PR #89, CI PR #88, Accesibilidad básica PR #87, Solo HTTPS opt-in PR #86, Exportar/importar ajustes PR #85, Aviso de incógnito PR #84, Socket Unix PR #83, Modo incógnito real PR #82, Reordenar pestañas PR #81, Privacidad/borrar datos + abrir descargas y PDF externo PR #80, Doom offline PR #79, importar historial de Chrome/Edge/Brave/Firefox PR #78, instalador Inno Setup compilado/probado + release v0.1.0 publicada + análisis Madify PR #77, presets de tema JSON PR #76 en `feat/temas-presets-json-gabriel-linux`, aplicador nativo de actualizaciones + script de release PR #75, autollenado y guardado de contraseñas en webs PR #74, perfiles múltiples con UI PR #73, bóveda local de contraseñas cifrada + importar CSV PR #72, importar marcadores HTML PR #71, docs cobertura usuario promedio PR #70, página de Actualizaciones PR #69, empaquetado portable e instalador PR #68, reabrir pestaña cerrada PR #67 `aeaa61f`, mapa de migración/optimización PR #66 `69904a4`, barra de título sin texto PR #65, botones diferidos/título fijo PR #64 `08809cb`, tema `theme.conf` PR #63 `7465a42`, ventana redimensionable/minimizable PR #62 `0af8d90`, instancia única/URLs PR #61 `b0565a9`, perfil/portable PR #60 `4de0b9c`, logo visible PR #59 `2791349`, icono/SegmentHeap/GUI PR #58 `3776a31`, clima opcional PR #57 `dd3731f`, rendimiento de nueva pestaña/`data:` PR #56 `b08c29c`, cargas internas PR #55 `b931ecc`, ventana/sesión PR #54 `03b434d`, ciclo de vida de vista/pestaña PR #53 `45b622c`, barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
 
 ## 1. Cómo retomar en 60 segundos
 
@@ -1462,7 +1462,8 @@ SO/entornos distintos como si fueran el mismo benchmark.
 - **Servo congelado en laboratorio (S5, `1558324`)**: no promocionar; revisar releases
   mensuales y reabrir solo si llegan MSE/`MediaSource`/`MediaCapabilities`, APIs web,
   VA-API/medios o un cambio que justifique nueva matriz y benchmark 1:1.
-- **`master` (CEF + `jupiter-core`, 159 tests)**: presets de tema JSON (PR #76), Inno Setup
+- **`master` (CEF + `jupiter-core`, 180 tests; miniaturas ricas de temas PR #117 y fix CI
+  Windows PR #116)**: presets de tema JSON (PR #76), Inno Setup
   6.7.3 + instalador `JupiterRust-setup-0.1.0.exe` probado y **release `v0.1.0` publicada**
   (PR #77), importar historial de Chrome/Edge/Brave/Firefox (PR #78), Doom offline (PR #79),
   Privacidad/borrar datos + Descargas con Abrir/PDF externo (PR #80), reordenar pestañas
@@ -1474,9 +1475,12 @@ SO/entornos distintos como si fueran el mismo benchmark.
   visible JRAL-1.0 (PR #92)**, **autoría/citación (PR #93)** y **release v0.2.0 publicada
   (PR #94, run `51131407741`)**: https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.0
   con portable, instalador y `SHA256SUMS.txt`. `master` está listo para lanzarse a la
-  comunidad y recibir feedback/errores. Siguientes focos: **firma de código** (certificado,
-  para SmartScreen), **decisión H.264/AAC**, prueba GUI del socket Unix en Linux, i18n/CI
-  clippy, miniaturas ricas de temas y arrastrar pestañas con el ratón.
+  comunidad y recibir feedback/errores. **Hecho tras #94**: i18n completo es/en/ru
+  (#98–#115), fallback «Abrir en el navegador del sistema» y `docs/CODECS.md` (#112),
+  miniaturas ricas de temas (#117) y fix del test locale-dependiente que rompía CI Windows
+  (#116; runs Linux+Windows en verde). Siguientes focos: **firma de código** (certificado,
+  para SmartScreen), **decisión H.264/AAC**, prueba GUI del socket Unix en Linux, CI clippy y
+  arrastrar pestañas con el ratón.
 - Histórico S5: **evaluación/puerta** →`s5/REPORT.md`; no cumple recursos con paridad +
   CPU/1080p no peor + matriz; bloqueos MSE/YouTube, APIs web, VA-API, audio audible, chrome/
   popups y descargas sin API.
@@ -1518,3 +1522,12 @@ SO/entornos distintos como si fueran el mismo benchmark.
    este archivo al cerrar cada bloque.
 6. Recordar: no tocar `mi-navegador/`, `Documentos/jupiter` ni ventanas reales; pruebas UI
    solo en Xvfb aislado/contra Jupiter; CDP solo con `JUPITER_CDP_PORT>0`.
+
+### 2026-12-22 — Miniaturas ricas de temas (PR #117) y fix CI Windows (PR #116)
+
+- **PR #117**: `settings.rs` sustituye los swatches planos por miniaturas CSS de ventana con
+  barra, puntos, título, líneas y pastilla en los colores del preset (`THEME_MINI`), brillo
+  radial por preset y tarjetas de 238 px; funciona en temas claros y oscuros sin imágenes.
+  Sin cambios de producto fuera de Ajustes; 180 tests OK; captura headless revisada.
+- **PR #116**: test de acciones de contraseñas fijado a es/en con `apply_action_lang` para
+  no depender del locale del runner; CI Linux+Windows de `master` en verde.
