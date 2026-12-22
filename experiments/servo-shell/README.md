@@ -1,13 +1,15 @@
 # Laboratorio Servo (`experiments/servo-shell`)
 
 > Rama experimental, **no se mergea a `master`**. Plan general: [`docs/PLAN-RAMAS.md`](../../docs/PLAN-RAMAS.md).
-> Estado: **2026-12-21 — S0, S1, S2a y S2b completados con salvedades; build limpio validado y
-> `MOZJS_FROM_SOURCE=1` OK con clang-19** (S2 sigue `[ ]`: queda S2c de bloqueo real de
-> Escudos/descargas nativas/`page_state`/chrome persistente)
+> Estado: **2026-12-21/22 — S0, S1, S2a, S2b y S2c completados con salvedades; build sin
+> warnings validado y `MOZJS_FROM_SOURCE=1` OK con clang-19** (S2 sigue `[ ]`: quedan
+> `EngineBackend`, chrome persistente/popups/animación, descargas nativas sin API de
+> Servo 0.9.0 y S3)
 > (shell mínimo en [`s0/`](s0/REPORT.md), navegación multitab en [`s1/`](s1/REPORT.md),
-> S2a en [`s2/REPORT.md`](s2/REPORT.md) y S2b en [`s2/REPORT-S2B.md`](s2/REPORT-S2B.md);
-> mediciones reales en Xvfb; sin integración con la UI de `master` todavía; build limpio y
-> SpiderMonkey desde fuente en [`clean-build/REPORT.md`](clean-build/REPORT.md)).
+> S2a en [`s2/REPORT.md`](s2/REPORT.md), S2b en [`s2/REPORT-S2B.md`](s2/REPORT-S2B.md) y
+> S2c en [`s2/REPORT-S2C.md`](s2/REPORT-S2C.md); mediciones reales en Xvfb; sin integración
+> con la UI de `master` todavía; build limpio y SpiderMonkey desde fuente en
+> [`clean-build/REPORT.md`](clean-build/REPORT.md)).
 
 ## Objetivo
 
@@ -249,6 +251,68 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
   persistente/animación/popups, ejecución completa de acciones de paleta y después S3
   (matriz de webs reales).
 
+## Hallazgos S2c (2026-12-21/22)
+
+- **Memory Saver / `page_state` real en `s2/`:** `Tab.webview` pasa a `Option<WebView>`;
+  las pestañas inactivas se duermen con `--sleep-after-secs N`/`--no-sleep` o la config de
+  `jupiter-core` (`memory_saver`, `sleep_after_secs`, `sleep_never`, `min_free_mb`/LRU;
+  nunca la activa, `jupiter://`/`data:` ni `keep_awake`). Antes de dormir se evalúa
+  `page_state::snapshot_script()` (wrapper que captura la salida por `console.log` y la
+  devuelve como `JSValue::String`), se valida con `sanitize_snapshot()` y se suelta la
+  última referencia de la `WebView` (cierre real de Servo). Al activar se recrea con
+  `WebViewBuilder` (mismo `UserContentManager`, delegate y tamaño), se aplica
+  `page_state::restore_script()` en `LoadStatus::Complete` (scroll + inputs + eventos
+  `input`/`change`, respetando el `setTimeout` de 120 ms) y se conservan URL/título,
+  índice activo, `session.txt` (también pestañas dormidas) y metadatos de historial por
+  pestaña (`history_restore=metadata_only`; la pila atrás/adelante nativa de Servo no
+  tiene API pública para rehidratarse). Marca visual en el título de ventana
+  (`Jupiter Servo S2 · N dormidas`), `sleeping` en `palette::TabItem` (`◌ Dormida`) y
+  eventos `tab_sleep_begin/tab_sleep/tab_wake/tab_restore`.
+- **Escudos reales con `adblock-rust` en `jupiter-core`:** el bloqueo de red usa el
+  hook público `WebViewDelegate::load_web_resource` de Servo 0.9.0: mapea
+  `Destination` a tipo de recurso, llama a `Shields::should_block()` con URL/fuente/método
+  y hace `WebResourceLoad::intercept(WebResourceResponse::new(url)).cancel()` (la
+  petición termina en `NetworkError::LoadCancelled` antes de salir a la red;
+  `servo-net-0.9.0/request_interceptor.rs`). Los contadores reales se ven en
+  `jupiter://shields` y la allowlist se aplica al instante desde la propia página.
+  En `LoadStatus::HeadParsed` se inyecta `Shields::page_injection()` (CSS cosmético
+  `#jup-shields-cosmetic`, scriptlets de las listas, barrido de avisos de cookies con
+  `data-jupiter-cookie="hidden"` y escaneo genérico `__JUPITER_COSMETIC__:` →
+  `generic_hide_css`/`build_apply_css_js`) y `youtube::YT_ADBLOCK_SCRIPT` para hosts de
+  YouTube (además de un `UserContentManager` compartido con guarda de hostname; Servo
+  ejecuta sus scripts como tarea diferida al enlazar `<head>`, sin garantía frente a
+  scripts inline del parser). **Límite:** la lista activa es la básica integrada (no se
+  lanza `Shields::start_lists_update` para no depender de red externa en las pruebas);
+  cosméticos genéricos/scriptlets de uBO solo aparecen cuando hay listas cargadas.
+- **Descargas nativas: bloqueadas por API de Servo 0.9.0.** No existe callback
+  `download`/`before_download` en `WebViewDelegate`, `ServoDelegate` ni
+  `servo-embedder-traits` (búsqueda `download` en los crates de Servo: 0 resultados).
+  `jupiter://downloads` sigue renderizando `jupiter_core::downloads`; no se simuló una
+  descarga. Importación nativa de marcadores/CSV tampoco tiene diálogo de archivo aún.
+- **Paleta:** `activate` (por id, despierta si está dormida) y `newtab` se ejecutan por
+  puente de consola (`S2C_PALETTE_ACTION` → `UserEvent::PaletteAction`); `bookmarks-bar`
+  registra `ok=false reason=sin_barra_marcadores` porque no hay barra persistente. Se
+  eliminó `S2B_PALETTE_UNSUPPORTED`.
+- **Build y smoke S2c:** build release `--locked` con clang 18.1.3, `env -i`, 0 warnings,
+  binario **162 175 584 B (154,66 MiB)** sha256 `4f670602…ca44` (log de 6:32,90 tras
+  invalidar artefactos release con un `cargo check` previo en el mismo target; no-op
+  posterior 2,03 s) · smoke Xvfb aislado (`s2/scripts/smoke_s2c.py --scenario all`,
+  HOME/XDG bajo `/tmp/opencode/s2c-home`, marcador `JUPITER_S2C_TEST=1`, display libre
+  desde `:86`): **`s2c` 22/22, `s2c-mp` 22/22, `shields` 21/21, `shields-mp` 21/21,
+  `palette` 8/8, `measure-sleep` 16/16, `measure-sleep-mp` 18/18 → 128/128 checks**,
+  0 huérfanos, 0 crashes, salida 0; restauración real de `gato`/`1216px` y
+  `perro`/`760px`, allowlist on/off con hits del servidor local y script de YouTube podando
+  `adPlacements`/`adSlots` en fixture; `session.txt` con 3 pestañas (una dormida) y
+  `--restore-session --no-sleep`.
+  - **Medición 3 pestañas despiertas vs 2 dormidas (`measure.py`):** mono 1 proc/49
+    hilos/251,42 MiB PSS → 1/47/249,84 MiB (−1,58 MiB, −0,63 %; RSS 280,72→277,30;
+    privada 231,46→230,15; rep2 252,83→251,26); `--multiprocess` 4 procs/84 hilos/270,32
+    MiB PSS → 2 procs/54 hilos/248,20 MiB (−2 procs, −30 hilos, **−22,12 MiB PSS −8,18 %**;
+    RSS 424,66→296,11; rep2 269,03→247,01). Referencia CEF Memory Saver v3 (no remedida,
+    no 1:1): 9 procs/503,7 MiB → 7 procs/462,6 MiB (−2 procs, −41,1 MiB, −8,2 % PSS).
+- Detalle completo, APIs literales, comandos y tablas: [`s2/REPORT-S2C.md`](s2/REPORT-S2C.md),
+  `s2/results-s2c/*.json` y [`docs/BENCHMARK.md`](../../docs/BENCHMARK.md#servo-090--s2c-memory-saver-y-escudos-reales-linuxxvfb-2026-12-21-experimental).
+
 ## Hallazgos build limpio (2026-12-20)
 
 - **Build limpio normal de S0: viable y medido desde `target/` vacío** con el toolchain C++
@@ -321,8 +385,9 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
     151,41 MiB) y pasó smoke local/http/self-test (3/3 OK, 0 huérfanos).
   - Salida: `clean-build/scripts/{build-clean.sh,smoke.py}`, `clean-build/results/*.json`,
     `clean-build/results/mozjs-src/*.json` y `clean-build/REPORT.md`.
-- [ ] **S2 — Núcleo Rust compartido** — *S2a y S2b hechos (2026-12-20/21); falta S2c:
-      bloqueo real de Escudos/descargas nativas/`page_state`/chrome persistente*
+- [ ] **S2 — Núcleo Rust compartido** — *S2a, S2b y S2c hechos (2026-12-20/21/22); quedan
+      `EngineBackend`, chrome persistente/popups/animación, descargas nativas sin API en
+      Servo 0.9.0 y S3*
   - [x] **S2a — Primer slice real (`s2/`, `servo-s2-shell`)**: dependencia path
     `jupiter-core`; `config::load/save`, `Session`/`read_session`/`write_session` y
     validación reutilizados; esquema `jupiter://` con `ProtocolRegistry`/`ProtocolHandler`
@@ -336,6 +401,15 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
     coma; smoke Xvfb `s2b` y `s2b-mp`; medición newtab con core. Pendiente para S2c:
     bloqueo real de Escudos, descargas nativas, importación nativa, `page_state`/Memory
     Saver, chrome persistente, popups y animación/timers.
+  - [x] **S2c — Memory Saver (`page_state`) y Escudos reales (`s2/`)**: captura/restauración
+    de formulario+scroll al dormir/despertar pestañas (`--sleep-after-secs`/`--no-sleep`,
+    `snapshot_script`/`sanitize_snapshot`/`restore_script`), sesión con pestañas dormidas,
+    bloqueo de red real vía `WebViewDelegate::load_web_resource` + `Shields::should_block`
+    + `intercept(...).cancel()`, contadores/allowlist en `jupiter://shields`, inyección
+    cosmética/cookies/YouTube al `HeadParsed`, acciones de paleta `activate`/`newtab` por
+    consola; descargas nativas bloqueadas por API de Servo 0.9.0 (documentado); smoke
+    Xvfb 128/128 checks (mono/mp) y mediciones 3 vs 2 dormidas. Detalle en
+    [`s2/REPORT-S2C.md`](s2/REPORT-S2C.md).
   - [ ] Interfaz de motor (`EngineBackend`) fuera de CEF y backend Servo.
 - [ ] **S3 — Matriz de compatibilidad**
   - Local, Wikipedia, GitHub, Hacker News, Google Docs, YouTube 1080p, formularios/login.
@@ -461,3 +535,17 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
   [`s2/REPORT-S2B.md`](s2/REPORT-S2B.md), `s2/results-s2b/*.json` y `docs/BENCHMARK.md`.
   Siguiente: **S2c** (bloqueo real de Escudos/descargas nativas/`page_state`/chrome
   persistente) y **S3** (matriz de compatibilidad).
+- **2026-12-21/22 — S2c ejecutado:** `s2/` añade Memory Saver real con `page_state`
+  (snapshot/dormir/soltar `WebView`/recrear/restore+scroll, opciones
+  `--sleep-after-secs`/`--no-sleep` y config de core), Escudos reales con
+  `load_web_resource` + `Shields::should_block` + `intercept(...).cancel()` (3 bloqueos
+  reales sin hits en servidor local, contadores en `jupiter://shields`, allowlist on/off),
+  inyección `HeadParsed` de cosméticos/cookies/`YT_ADBLOCK_SCRIPT`, y acciones de paleta
+  `activate`/`newtab`; descargas nativas quedan bloqueadas por falta de API en Servo 0.9.0.
+  Build `--locked` 0 warnings, binario 154,66 MiB/`4f670602…ca44`; smoke Xvfb aislado
+  (`smoke_s2c.py`, marcador `JUPITER_S2C_TEST=1`): `s2c`/`s2c-mp` 22/22, `shields`/
+  `shields-mp` 21/21, `palette` 8/8, `measure-sleep` 16/16 y `measure-sleep-mp` 18/18
+  (128/128, 0 huérfanos, 0 crashes); 3 vs 2 dormidas: mono PSS 251,42→249,84 MiB (−2
+  hilos), mp 4→2 procs/84→54 hilos/270,32→248,20 MiB PSS (−22,12 MiB, −8,18 %). S2 sigue
+  `[ ]` por `EngineBackend`, chrome persistente, descargas sin API y S3. Detalle en
+  [`s2/REPORT-S2C.md`](s2/REPORT-S2C.md), `s2/results-s2c/*.json` y `docs/BENCHMARK.md`.

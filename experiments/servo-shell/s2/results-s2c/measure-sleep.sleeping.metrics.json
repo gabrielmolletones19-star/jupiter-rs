@@ -1,0 +1,26 @@
+{
+  "generated_at": "2026-12-22T01:24:10.018669+00:00",
+  "root_pid": 68963,
+  "interval_seconds": 3.015,
+  "process_count": 1,
+  "thread_count": 47,
+  "pss_mib": 249.84,
+  "rss_mib": 277.3,
+  "private_mib": 230.15,
+  "shared_clean_mib": 47.14,
+  "shared_dirty_mib": 0.0,
+  "cpu_delta_ticks": 0,
+  "cpu_pct_one_core": 0.0,
+  "processes": [
+    {
+      "pid": 68963,
+      "ppid": 67761,
+      "comm": "servo-s2-shell",
+      "threads": 47,
+      "pss_mib": 249.84,
+      "rss_mib": 277.3,
+      "private_mib": 230.15,
+      "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --tabs 3 --sleep-after-secs 8 file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html"
+    }
+  ]
+}

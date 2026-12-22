@@ -1,0 +1,1150 @@
+{
+  "scenario": "measure-sleep",
+  "mode": "measure-sleep",
+  "multiprocess": false,
+  "repeats": 2,
+  "sleep_after_secs": 8,
+  "ok": true,
+  "runs": [
+    {
+      "scenario": "measure-sleep",
+      "suffix": "",
+      "display": ":86",
+      "multiprocess": false,
+      "ok": true,
+      "state_awake": {
+        "address_active": false,
+        "active_id": 1,
+        "tab_count": 3,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": true,
+            "sleeping": false,
+            "sleep_pending": false,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+            "title": "Fixture S2c · Memory Saver",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false,
+            "snapshot_bytes": 0,
+            "history_len": 1,
+            "history_index": 0,
+            "keep_awake": false
+          },
+          {
+            "id": 2,
+            "index": 1,
+            "active": false,
+            "sleeping": false,
+            "sleep_pending": false,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+            "title": "Fixture S2c · Memory Saver",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false,
+            "snapshot_bytes": 0,
+            "history_len": 1,
+            "history_index": 0,
+            "keep_awake": false
+          },
+          {
+            "id": 3,
+            "index": 2,
+            "active": false,
+            "sleeping": false,
+            "sleep_pending": false,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+            "title": "Fixture S2c · Memory Saver",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false,
+            "snapshot_bytes": 0,
+            "history_len": 1,
+            "history_index": 0,
+            "keep_awake": false
+          }
+        ]
+      },
+      "metrics_awake": {
+        "generated_at": "2026-12-22T01:24:00.408904+00:00",
+        "root_pid": 68963,
+        "interval_seconds": 2.015,
+        "process_count": 1,
+        "thread_count": 49,
+        "pss_mib": 251.42,
+        "rss_mib": 280.72,
+        "private_mib": 231.46,
+        "shared_clean_mib": 49.26,
+        "shared_dirty_mib": 0.0,
+        "cpu_delta_ticks": 0,
+        "cpu_pct_one_core": 0.0,
+        "processes": [
+          {
+            "pid": 68963,
+            "ppid": 67761,
+            "comm": "servo-s2-shell",
+            "threads": 49,
+            "pss_mib": 251.42,
+            "rss_mib": 280.72,
+            "private_mib": 231.46,
+            "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --tabs 3 --sleep-after-secs 8 file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html"
+          }
+        ]
+      },
+      "state_sleeping": {
+        "address_active": false,
+        "active_id": 1,
+        "tab_count": 3,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": true,
+            "sleeping": false,
+            "sleep_pending": false,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+            "title": "Fixture S2c · Memory Saver",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false,
+            "snapshot_bytes": 0,
+            "history_len": 1,
+            "history_index": 0,
+            "keep_awake": false
+          },
+          {
+            "id": 2,
+            "index": 1,
+            "active": false,
+            "sleeping": true,
+            "sleep_pending": false,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+            "title": "Fixture S2c · Memory Saver",
+            "load": "Sleeping",
+            "can_back": false,
+            "can_forward": false,
+            "snapshot_bytes": 255,
+            "history_len": 1,
+            "history_index": 0,
+            "keep_awake": false
+          },
+          {
+            "id": 3,
+            "index": 2,
+            "active": false,
+            "sleeping": true,
+            "sleep_pending": false,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+            "title": "Fixture S2c · Memory Saver",
+            "load": "Sleeping",
+            "can_back": false,
+            "can_forward": false,
+            "snapshot_bytes": 255,
+            "history_len": 1,
+            "history_index": 0,
+            "keep_awake": false
+          }
+        ]
+      },
+      "metrics_sleeping": {
+        "generated_at": "2026-12-22T01:24:10.018669+00:00",
+        "root_pid": 68963,
+        "interval_seconds": 3.015,
+        "process_count": 1,
+        "thread_count": 47,
+        "pss_mib": 249.84,
+        "rss_mib": 277.3,
+        "private_mib": 230.15,
+        "shared_clean_mib": 47.14,
+        "shared_dirty_mib": 0.0,
+        "cpu_delta_ticks": 0,
+        "cpu_pct_one_core": 0.0,
+        "processes": [
+          {
+            "pid": 68963,
+            "ppid": 67761,
+            "comm": "servo-s2-shell",
+            "threads": 47,
+            "pss_mib": 249.84,
+            "rss_mib": 277.3,
+            "private_mib": 230.15,
+            "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --tabs 3 --sleep-after-secs 8 file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html"
+          }
+        ]
+      },
+      "delta_pss_mib": -1.58,
+      "restored": {
+        "saved": {
+          "name": "gato",
+          "scrollY": 1216
+        },
+        "woke": {
+          "name": "gato",
+          "scrollY": 1216
+        },
+        "saved_tab3": {
+          "name": "perro",
+          "scrollY": 760
+        },
+        "sleep_lines": [
+          "S2_EVENT tab_sleep tab=2 url=file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html sleeping=true snapshot=true snapshot_bytes=255 history_len=1 history_index=0 reason=memory_saver",
+          "S2_EVENT tab_sleep tab=3 url=file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html sleeping=true snapshot=true snapshot_bytes=255 history_len=1 history_index=0 reason=memory_saver"
+        ]
+      },
+      "exit_code": 0,
+      "log_file": "results-s2c/measure-sleep.log",
+      "errors": [],
+      "shields_errors": [],
+      "panics": [],
+      "crashes": [],
+      "orphans": [],
+      "checks": [
+        {
+          "name": "3 pestañas despiertas antes de medir",
+          "ok": true,
+          "detail": {
+            "address_active": false,
+            "active_id": 1,
+            "tab_count": 3,
+            "tabs": [
+              {
+                "id": 1,
+                "index": 0,
+                "active": true,
+                "sleeping": false,
+                "sleep_pending": false,
+                "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+                "title": "Fixture S2c · Memory Saver",
+                "load": "Complete",
+                "can_back": false,
+                "can_forward": false,
+                "snapshot_bytes": 0,
+                "history_len": 1,
+                "history_index": 0,
+                "keep_awake": false
+              },
+              {
+                "id": 2,
+                "index": 1,
+                "active": false,
+                "sleeping": false,
+                "sleep_pending": false,
+                "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+                "title": "Fixture S2c · Memory Saver",
+                "load": "Complete",
+                "can_back": false,
+                "can_forward": false,
+                "snapshot_bytes": 0,
+                "history_len": 1,
+                "history_index": 0,
+                "keep_awake": false
+              },
+              {
+                "id": 3,
+                "index": 2,
+                "active": false,
+                "sleeping": false,
+                "sleep_pending": false,
+                "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+                "title": "Fixture S2c · Memory Saver",
+                "load": "Complete",
+                "can_back": false,
+                "can_forward": false,
+                "snapshot_bytes": 0,
+                "history_len": 1,
+                "history_index": 0,
+                "keep_awake": false
+              }
+            ]
+          }
+        },
+        {
+          "name": "2 pestañas dormidas (Sleeping) durante la medición",
+          "ok": true,
+          "detail": {
+            "address_active": false,
+            "active_id": 1,
+            "tab_count": 3,
+            "tabs": [
+              {
+                "id": 1,
+                "index": 0,
+                "active": true,
+                "sleeping": false,
+                "sleep_pending": false,
+                "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+                "title": "Fixture S2c · Memory Saver",
+                "load": "Complete",
+                "can_back": false,
+                "can_forward": false,
+                "snapshot_bytes": 0,
+                "history_len": 1,
+                "history_index": 0,
+                "keep_awake": false
+              },
+              {
+                "id": 2,
+                "index": 1,
+                "active": false,
+                "sleeping": true,
+                "sleep_pending": false,
+                "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+                "title": "Fixture S2c · Memory Saver",
+                "load": "Sleeping",
+                "can_back": false,
+                "can_forward": false,
+                "snapshot_bytes": 255,
+                "history_len": 1,
+                "history_index": 0,
+                "keep_awake": false
+              },
+              {
+                "id": 3,
+                "index": 2,
+                "active": false,
+                "sleeping": true,
+                "sleep_pending": false,
+                "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+                "title": "Fixture S2c · Memory Saver",
+                "load": "Sleeping",
+                "can_back": false,
+                "can_forward": false,
+                "snapshot_bytes": 255,
+                "history_len": 1,
+                "history_index": 0,
+                "keep_awake": false
+              }
+            ]
+          }
+        },
+        {
+          "name": "título de ventana marca 2 dormidas",
+          "ok": true,
+          "detail": "Jupiter Servo S2 · 2 dormidas"
+        },
+        {
+          "name": "dormir 2 pestañas reduce PSS y libera hilos (mono) o procesos (mp)",
+          "ok": true,
+          "detail": {
+            "awake": 251.42,
+            "sleeping": 249.84,
+            "delta_pss_mib": -1.58,
+            "threads_awake": 49,
+            "threads_sleeping": 47,
+            "procs_awake": 1,
+            "procs_sleeping": 1
+          }
+        },
+        {
+          "name": "después de medir, despertar tab 2 restaura input+scroll",
+          "ok": true,
+          "detail": {
+            "saved": {
+              "name": "gato",
+              "scrollY": 1216
+            },
+            "woke": {
+              "name": "gato",
+              "scrollY": 1216
+            },
+            "saved_tab3": {
+              "name": "perro",
+              "scrollY": 760
+            },
+            "sleep_lines": [
+              "S2_EVENT tab_sleep tab=2 url=file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html sleeping=true snapshot=true snapshot_bytes=255 history_len=1 history_index=0 reason=memory_saver",
+              "S2_EVENT tab_sleep tab=3 url=file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html sleeping=true snapshot=true snapshot_bytes=255 history_len=1 history_index=0 reason=memory_saver"
+            ]
+          }
+        },
+        {
+          "name": "salida limpia Ctrl+Q (código 0)",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "logs sin S2_ERROR/S2_WARN/errores shields/panics/crashes",
+          "ok": true,
+          "detail": {
+            "errors": [],
+            "panics": [],
+            "crashes": []
+          }
+        },
+        {
+          "name": "0 huérfanos",
+          "ok": true,
+          "detail": []
+        }
+      ],
+      "failed_checks": [],
+      "checks_total": 8,
+      "checks_ok": 8,
+      "tempdir_removed": true
+    },
+    {
+      "scenario": "measure-sleep",
+      "suffix": "-rep2",
+      "display": ":86",
+      "multiprocess": false,
+      "ok": true,
+      "state_awake": {
+        "address_active": false,
+        "active_id": 1,
+        "tab_count": 3,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": true,
+            "sleeping": false,
+            "sleep_pending": false,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+            "title": "Fixture S2c · Memory Saver",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false,
+            "snapshot_bytes": 0,
+            "history_len": 1,
+            "history_index": 0,
+            "keep_awake": false
+          },
+          {
+            "id": 2,
+            "index": 1,
+            "active": false,
+            "sleeping": false,
+            "sleep_pending": false,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+            "title": "Fixture S2c · Memory Saver",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false,
+            "snapshot_bytes": 0,
+            "history_len": 1,
+            "history_index": 0,
+            "keep_awake": false
+          },
+          {
+            "id": 3,
+            "index": 2,
+            "active": false,
+            "sleeping": false,
+            "sleep_pending": false,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+            "title": "Fixture S2c · Memory Saver",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false,
+            "snapshot_bytes": 0,
+            "history_len": 1,
+            "history_index": 0,
+            "keep_awake": false
+          }
+        ]
+      },
+      "metrics_awake": {
+        "generated_at": "2026-12-22T01:24:18.779246+00:00",
+        "root_pid": 69098,
+        "interval_seconds": 2.014,
+        "process_count": 1,
+        "thread_count": 49,
+        "pss_mib": 252.83,
+        "rss_mib": 281.96,
+        "private_mib": 232.88,
+        "shared_clean_mib": 49.08,
+        "shared_dirty_mib": 0.0,
+        "cpu_delta_ticks": 0,
+        "cpu_pct_one_core": 0.0,
+        "processes": [
+          {
+            "pid": 69098,
+            "ppid": 67761,
+            "comm": "servo-s2-shell",
+            "threads": 49,
+            "pss_mib": 252.83,
+            "rss_mib": 281.96,
+            "private_mib": 232.88,
+            "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --tabs 3 --sleep-after-secs 8 file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html"
+          }
+        ]
+      },
+      "state_sleeping": {
+        "address_active": false,
+        "active_id": 1,
+        "tab_count": 3,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": true,
+            "sleeping": false,
+            "sleep_pending": false,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+            "title": "Fixture S2c · Memory Saver",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false,
+            "snapshot_bytes": 0,
+            "history_len": 1,
+            "history_index": 0,
+            "keep_awake": false
+          },
+          {
+            "id": 2,
+            "index": 1,
+            "active": false,
+            "sleeping": true,
+            "sleep_pending": false,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+            "title": "Fixture S2c · Memory Saver",
+            "load": "Sleeping",
+            "can_back": false,
+            "can_forward": false,
+            "snapshot_bytes": 255,
+            "history_len": 1,
+            "history_index": 0,
+            "keep_awake": false
+          },
+          {
+            "id": 3,
+            "index": 2,
+            "active": false,
+            "sleeping": true,
+            "sleep_pending": false,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+            "title": "Fixture S2c · Memory Saver",
+            "load": "Sleeping",
+            "can_back": false,
+            "can_forward": false,
+            "snapshot_bytes": 255,
+            "history_len": 1,
+            "history_index": 0,
+            "keep_awake": false
+          }
+        ]
+      },
+      "metrics_sleeping": {
+        "generated_at": "2026-12-22T01:24:28.334000+00:00",
+        "root_pid": 69098,
+        "interval_seconds": 3.016,
+        "process_count": 1,
+        "thread_count": 47,
+        "pss_mib": 251.26,
+        "rss_mib": 278.85,
+        "private_mib": 231.54,
+        "shared_clean_mib": 47.32,
+        "shared_dirty_mib": 0.0,
+        "cpu_delta_ticks": 0,
+        "cpu_pct_one_core": 0.0,
+        "processes": [
+          {
+            "pid": 69098,
+            "ppid": 67761,
+            "comm": "servo-s2-shell",
+            "threads": 47,
+            "pss_mib": 251.26,
+            "rss_mib": 278.85,
+            "private_mib": 231.54,
+            "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --tabs 3 --sleep-after-secs 8 file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html"
+          }
+        ]
+      },
+      "delta_pss_mib": -1.57,
+      "restored": {
+        "saved": {
+          "name": "gato",
+          "scrollY": 1216
+        },
+        "woke": {
+          "name": "gato",
+          "scrollY": 1216
+        },
+        "saved_tab3": {
+          "name": "perro",
+          "scrollY": 760
+        },
+        "sleep_lines": [
+          "S2_EVENT tab_sleep tab=2 url=file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html sleeping=true snapshot=true snapshot_bytes=255 history_len=1 history_index=0 reason=memory_saver",
+          "S2_EVENT tab_sleep tab=3 url=file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html sleeping=true snapshot=true snapshot_bytes=255 history_len=1 history_index=0 reason=memory_saver"
+        ]
+      },
+      "exit_code": 0,
+      "log_file": "results-s2c/measure-sleep-rep2.log",
+      "errors": [],
+      "shields_errors": [],
+      "panics": [],
+      "crashes": [],
+      "orphans": [],
+      "checks": [
+        {
+          "name": "3 pestañas despiertas antes de medir",
+          "ok": true,
+          "detail": {
+            "address_active": false,
+            "active_id": 1,
+            "tab_count": 3,
+            "tabs": [
+              {
+                "id": 1,
+                "index": 0,
+                "active": true,
+                "sleeping": false,
+                "sleep_pending": false,
+                "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+                "title": "Fixture S2c · Memory Saver",
+                "load": "Complete",
+                "can_back": false,
+                "can_forward": false,
+                "snapshot_bytes": 0,
+                "history_len": 1,
+                "history_index": 0,
+                "keep_awake": false
+              },
+              {
+                "id": 2,
+                "index": 1,
+                "active": false,
+                "sleeping": false,
+                "sleep_pending": false,
+                "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+                "title": "Fixture S2c · Memory Saver",
+                "load": "Complete",
+                "can_back": false,
+                "can_forward": false,
+                "snapshot_bytes": 0,
+                "history_len": 1,
+                "history_index": 0,
+                "keep_awake": false
+              },
+              {
+                "id": 3,
+                "index": 2,
+                "active": false,
+                "sleeping": false,
+                "sleep_pending": false,
+                "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+                "title": "Fixture S2c · Memory Saver",
+                "load": "Complete",
+                "can_back": false,
+                "can_forward": false,
+                "snapshot_bytes": 0,
+                "history_len": 1,
+                "history_index": 0,
+                "keep_awake": false
+              }
+            ]
+          }
+        },
+        {
+          "name": "2 pestañas dormidas (Sleeping) durante la medición",
+          "ok": true,
+          "detail": {
+            "address_active": false,
+            "active_id": 1,
+            "tab_count": 3,
+            "tabs": [
+              {
+                "id": 1,
+                "index": 0,
+                "active": true,
+                "sleeping": false,
+                "sleep_pending": false,
+                "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+                "title": "Fixture S2c · Memory Saver",
+                "load": "Complete",
+                "can_back": false,
+                "can_forward": false,
+                "snapshot_bytes": 0,
+                "history_len": 1,
+                "history_index": 0,
+                "keep_awake": false
+              },
+              {
+                "id": 2,
+                "index": 1,
+                "active": false,
+                "sleeping": true,
+                "sleep_pending": false,
+                "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+                "title": "Fixture S2c · Memory Saver",
+                "load": "Sleeping",
+                "can_back": false,
+                "can_forward": false,
+                "snapshot_bytes": 255,
+                "history_len": 1,
+                "history_index": 0,
+                "keep_awake": false
+              },
+              {
+                "id": 3,
+                "index": 2,
+                "active": false,
+                "sleeping": true,
+                "sleep_pending": false,
+                "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+                "title": "Fixture S2c · Memory Saver",
+                "load": "Sleeping",
+                "can_back": false,
+                "can_forward": false,
+                "snapshot_bytes": 255,
+                "history_len": 1,
+                "history_index": 0,
+                "keep_awake": false
+              }
+            ]
+          }
+        },
+        {
+          "name": "título de ventana marca 2 dormidas",
+          "ok": true,
+          "detail": "Jupiter Servo S2 · 2 dormidas"
+        },
+        {
+          "name": "dormir 2 pestañas reduce PSS y libera hilos (mono) o procesos (mp)",
+          "ok": true,
+          "detail": {
+            "awake": 252.83,
+            "sleeping": 251.26,
+            "delta_pss_mib": -1.57,
+            "threads_awake": 49,
+            "threads_sleeping": 47,
+            "procs_awake": 1,
+            "procs_sleeping": 1
+          }
+        },
+        {
+          "name": "después de medir, despertar tab 2 restaura input+scroll",
+          "ok": true,
+          "detail": {
+            "saved": {
+              "name": "gato",
+              "scrollY": 1216
+            },
+            "woke": {
+              "name": "gato",
+              "scrollY": 1216
+            },
+            "saved_tab3": {
+              "name": "perro",
+              "scrollY": 760
+            },
+            "sleep_lines": [
+              "S2_EVENT tab_sleep tab=2 url=file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html sleeping=true snapshot=true snapshot_bytes=255 history_len=1 history_index=0 reason=memory_saver",
+              "S2_EVENT tab_sleep tab=3 url=file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html sleeping=true snapshot=true snapshot_bytes=255 history_len=1 history_index=0 reason=memory_saver"
+            ]
+          }
+        },
+        {
+          "name": "salida limpia Ctrl+Q (código 0)",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "logs sin S2_ERROR/S2_WARN/errores shields/panics/crashes",
+          "ok": true,
+          "detail": {
+            "errors": [],
+            "panics": [],
+            "crashes": []
+          }
+        },
+        {
+          "name": "0 huérfanos",
+          "ok": true,
+          "detail": []
+        }
+      ],
+      "failed_checks": [],
+      "checks_total": 8,
+      "checks_ok": 8,
+      "tempdir_removed": true
+    }
+  ],
+  "checks": [
+    {
+      "name": "rep1: 3 pestañas despiertas antes de medir",
+      "ok": true,
+      "detail": {
+        "address_active": false,
+        "active_id": 1,
+        "tab_count": 3,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": true,
+            "sleeping": false,
+            "sleep_pending": false,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+            "title": "Fixture S2c · Memory Saver",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false,
+            "snapshot_bytes": 0,
+            "history_len": 1,
+            "history_index": 0,
+            "keep_awake": false
+          },
+          {
+            "id": 2,
+            "index": 1,
+            "active": false,
+            "sleeping": false,
+            "sleep_pending": false,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+            "title": "Fixture S2c · Memory Saver",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false,
+            "snapshot_bytes": 0,
+            "history_len": 1,
+            "history_index": 0,
+            "keep_awake": false
+          },
+          {
+            "id": 3,
+            "index": 2,
+            "active": false,
+            "sleeping": false,
+            "sleep_pending": false,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+            "title": "Fixture S2c · Memory Saver",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false,
+            "snapshot_bytes": 0,
+            "history_len": 1,
+            "history_index": 0,
+            "keep_awake": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "rep1: 2 pestañas dormidas (Sleeping) durante la medición",
+      "ok": true,
+      "detail": {
+        "address_active": false,
+        "active_id": 1,
+        "tab_count": 3,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": true,
+            "sleeping": false,
+            "sleep_pending": false,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+            "title": "Fixture S2c · Memory Saver",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false,
+            "snapshot_bytes": 0,
+            "history_len": 1,
+            "history_index": 0,
+            "keep_awake": false
+          },
+          {
+            "id": 2,
+            "index": 1,
+            "active": false,
+            "sleeping": true,
+            "sleep_pending": false,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+            "title": "Fixture S2c · Memory Saver",
+            "load": "Sleeping",
+            "can_back": false,
+            "can_forward": false,
+            "snapshot_bytes": 255,
+            "history_len": 1,
+            "history_index": 0,
+            "keep_awake": false
+          },
+          {
+            "id": 3,
+            "index": 2,
+            "active": false,
+            "sleeping": true,
+            "sleep_pending": false,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+            "title": "Fixture S2c · Memory Saver",
+            "load": "Sleeping",
+            "can_back": false,
+            "can_forward": false,
+            "snapshot_bytes": 255,
+            "history_len": 1,
+            "history_index": 0,
+            "keep_awake": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "rep1: título de ventana marca 2 dormidas",
+      "ok": true,
+      "detail": "Jupiter Servo S2 · 2 dormidas"
+    },
+    {
+      "name": "rep1: dormir 2 pestañas reduce PSS y libera hilos (mono) o procesos (mp)",
+      "ok": true,
+      "detail": {
+        "awake": 251.42,
+        "sleeping": 249.84,
+        "delta_pss_mib": -1.58,
+        "threads_awake": 49,
+        "threads_sleeping": 47,
+        "procs_awake": 1,
+        "procs_sleeping": 1
+      }
+    },
+    {
+      "name": "rep1: después de medir, despertar tab 2 restaura input+scroll",
+      "ok": true,
+      "detail": {
+        "saved": {
+          "name": "gato",
+          "scrollY": 1216
+        },
+        "woke": {
+          "name": "gato",
+          "scrollY": 1216
+        },
+        "saved_tab3": {
+          "name": "perro",
+          "scrollY": 760
+        },
+        "sleep_lines": [
+          "S2_EVENT tab_sleep tab=2 url=file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html sleeping=true snapshot=true snapshot_bytes=255 history_len=1 history_index=0 reason=memory_saver",
+          "S2_EVENT tab_sleep tab=3 url=file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html sleeping=true snapshot=true snapshot_bytes=255 history_len=1 history_index=0 reason=memory_saver"
+        ]
+      }
+    },
+    {
+      "name": "rep1: salida limpia Ctrl+Q (código 0)",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "rep1: logs sin S2_ERROR/S2_WARN/errores shields/panics/crashes",
+      "ok": true,
+      "detail": {
+        "errors": [],
+        "panics": [],
+        "crashes": []
+      }
+    },
+    {
+      "name": "rep1: 0 huérfanos",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "rep2: 3 pestañas despiertas antes de medir",
+      "ok": true,
+      "detail": {
+        "address_active": false,
+        "active_id": 1,
+        "tab_count": 3,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": true,
+            "sleeping": false,
+            "sleep_pending": false,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+            "title": "Fixture S2c · Memory Saver",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false,
+            "snapshot_bytes": 0,
+            "history_len": 1,
+            "history_index": 0,
+            "keep_awake": false
+          },
+          {
+            "id": 2,
+            "index": 1,
+            "active": false,
+            "sleeping": false,
+            "sleep_pending": false,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+            "title": "Fixture S2c · Memory Saver",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false,
+            "snapshot_bytes": 0,
+            "history_len": 1,
+            "history_index": 0,
+            "keep_awake": false
+          },
+          {
+            "id": 3,
+            "index": 2,
+            "active": false,
+            "sleeping": false,
+            "sleep_pending": false,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+            "title": "Fixture S2c · Memory Saver",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false,
+            "snapshot_bytes": 0,
+            "history_len": 1,
+            "history_index": 0,
+            "keep_awake": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "rep2: 2 pestañas dormidas (Sleeping) durante la medición",
+      "ok": true,
+      "detail": {
+        "address_active": false,
+        "active_id": 1,
+        "tab_count": 3,
+        "tabs": [
+          {
+            "id": 1,
+            "index": 0,
+            "active": true,
+            "sleeping": false,
+            "sleep_pending": false,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+            "title": "Fixture S2c · Memory Saver",
+            "load": "Complete",
+            "can_back": false,
+            "can_forward": false,
+            "snapshot_bytes": 0,
+            "history_len": 1,
+            "history_index": 0,
+            "keep_awake": false
+          },
+          {
+            "id": 2,
+            "index": 1,
+            "active": false,
+            "sleeping": true,
+            "sleep_pending": false,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+            "title": "Fixture S2c · Memory Saver",
+            "load": "Sleeping",
+            "can_back": false,
+            "can_forward": false,
+            "snapshot_bytes": 255,
+            "history_len": 1,
+            "history_index": 0,
+            "keep_awake": false
+          },
+          {
+            "id": 3,
+            "index": 2,
+            "active": false,
+            "sleeping": true,
+            "sleep_pending": false,
+            "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+            "title": "Fixture S2c · Memory Saver",
+            "load": "Sleeping",
+            "can_back": false,
+            "can_forward": false,
+            "snapshot_bytes": 255,
+            "history_len": 1,
+            "history_index": 0,
+            "keep_awake": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "rep2: título de ventana marca 2 dormidas",
+      "ok": true,
+      "detail": "Jupiter Servo S2 · 2 dormidas"
+    },
+    {
+      "name": "rep2: dormir 2 pestañas reduce PSS y libera hilos (mono) o procesos (mp)",
+      "ok": true,
+      "detail": {
+        "awake": 252.83,
+        "sleeping": 251.26,
+        "delta_pss_mib": -1.57,
+        "threads_awake": 49,
+        "threads_sleeping": 47,
+        "procs_awake": 1,
+        "procs_sleeping": 1
+      }
+    },
+    {
+      "name": "rep2: después de medir, despertar tab 2 restaura input+scroll",
+      "ok": true,
+      "detail": {
+        "saved": {
+          "name": "gato",
+          "scrollY": 1216
+        },
+        "woke": {
+          "name": "gato",
+          "scrollY": 1216
+        },
+        "saved_tab3": {
+          "name": "perro",
+          "scrollY": 760
+        },
+        "sleep_lines": [
+          "S2_EVENT tab_sleep tab=2 url=file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html sleeping=true snapshot=true snapshot_bytes=255 history_len=1 history_index=0 reason=memory_saver",
+          "S2_EVENT tab_sleep tab=3 url=file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html sleeping=true snapshot=true snapshot_bytes=255 history_len=1 history_index=0 reason=memory_saver"
+        ]
+      }
+    },
+    {
+      "name": "rep2: salida limpia Ctrl+Q (código 0)",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "rep2: logs sin S2_ERROR/S2_WARN/errores shields/panics/crashes",
+      "ok": true,
+      "detail": {
+        "errors": [],
+        "panics": [],
+        "crashes": []
+      }
+    },
+    {
+      "name": "rep2: 0 huérfanos",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "failed_checks": [],
+  "checks_total": 16,
+  "checks_ok": 16,
+  "comparison": {
+    "awake": {
+      "process_count": 1,
+      "thread_count": 49,
+      "pss_mib": 251.42,
+      "rss_mib": 280.72,
+      "private_mib": 231.46,
+      "cpu_pct_one_core": 0.0
+    },
+    "sleeping": {
+      "process_count": 1,
+      "thread_count": 47,
+      "pss_mib": 249.84,
+      "rss_mib": 277.3,
+      "private_mib": 230.15,
+      "cpu_pct_one_core": 0.0
+    },
+    "delta": {
+      "process_count": 0,
+      "thread_count": -2,
+      "pss_mib": -1.58,
+      "rss_mib": -3.42,
+      "private_mib": -1.31
+    }
+  }
+}

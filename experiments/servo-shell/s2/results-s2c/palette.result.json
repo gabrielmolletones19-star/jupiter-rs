@@ -1,0 +1,258 @@
+{
+  "scenario": "palette",
+  "mode": "palette",
+  "display": ":86",
+  "ok": true,
+  "exit_code": 0,
+  "runs": [
+    {
+      "run": "run1",
+      "command": [
+        "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+        "--width",
+        "1024",
+        "--height",
+        "768",
+        "--tabs",
+        "2",
+        "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html"
+      ],
+      "pid": 68857,
+      "exit_code": 0,
+      "log_file": "results-s2c/palette.run1.log",
+      "sleeps": [],
+      "wakes": [],
+      "restores": [],
+      "shields_blocks": [],
+      "shields_injects": [],
+      "shields_youtube": [],
+      "palette_actions": [
+        "S2_EVENT palette_action action=activate tab=2 ok=true",
+        "S2_EVENT palette_action action=newtab ok=true",
+        "S2_EVENT palette_action action=bookmarks-bar ok=false reason=sin_barra_marcadores"
+      ],
+      "session_saved": [
+        "S2_EVENT session_saved tabs=1 active=0 path=/tmp/opencode/s2c-home/palette-vtck2_mt/data/JupiterRust/session.txt reason=exit"
+      ],
+      "session_restore": [],
+      "errors": [],
+      "shields_errors": [],
+      "panics": [],
+      "crashes": [],
+      "console_count": 3
+    }
+  ],
+  "xdotool_calls": 22,
+  "orphans": [],
+  "checks": [
+    {
+      "name": "paleta lista pestañas y acciones (TabItem reales)",
+      "ok": true,
+      "detail": {
+        "links": [
+          {
+            "href": "jupiter://palette?action=activate&tab=1",
+            "text": "F Fixture S2c · Memory Saver file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html Anterior",
+            "cls": "item on",
+            "x": 512,
+            "y": 243
+          },
+          {
+            "href": "jupiter://palette?action=activate&tab=2",
+            "text": "F Fixture S2c · Memory Saver file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+            "cls": "item",
+            "x": 512,
+            "y": 303
+          },
+          {
+            "href": "jupiter://palette?action=newtab",
+            "text": "Nueva pestaña Abrir una pestaña nueva Ctrl+T",
+            "cls": "item",
+            "x": 512,
+            "y": 395
+          },
+          {
+            "href": "jupiter://history",
+            "text": "Historial Ver las últimas visitas Ctrl+H",
+            "cls": "item",
+            "x": 512,
+            "y": 455
+          },
+          {
+            "href": "jupiter://bookmarks",
+            "text": "Marcadores Ver y gestionar marcadores Ctrl+Mayús+O",
+            "cls": "item",
+            "x": 512,
+            "y": 514
+          },
+          {
+            "href": "jupiter://shields",
+            "text": "Escudos Bloqueo, allowlist, filtros y cookies",
+            "cls": "item",
+            "x": 512,
+            "y": 574
+          },
+          {
+            "href": "jupiter://settings",
+            "text": "Ajustes Memory Saver, buscador, tema y Escudos Ctrl+,",
+            "cls": "item",
+            "x": 512,
+            "y": 633
+          },
+          {
+            "href": "jupiter://games",
+            "text": "Juegos 2048 y Serpiente offline",
+            "cls": "item",
+            "x": 512,
+            "y": 693
+          }
+        ]
+      }
+    },
+    {
+      "name": "paleta activate cambia a la pestaña 2",
+      "ok": true,
+      "detail": {
+        "state": {
+          "address_active": false,
+          "active_id": 2,
+          "tab_count": 2,
+          "tabs": [
+            {
+              "id": 1,
+              "index": 0,
+              "active": false,
+              "sleeping": false,
+              "sleep_pending": false,
+              "url": "jupiter://palette",
+              "title": "Paleta",
+              "load": "Complete",
+              "can_back": true,
+              "can_forward": false,
+              "snapshot_bytes": 0,
+              "history_len": 2,
+              "history_index": 1,
+              "keep_awake": false
+            },
+            {
+              "id": 2,
+              "index": 1,
+              "active": true,
+              "sleeping": false,
+              "sleep_pending": false,
+              "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+              "title": "Fixture S2c · Memory Saver",
+              "load": "Complete",
+              "can_back": false,
+              "can_forward": false,
+              "snapshot_bytes": 0,
+              "history_len": 1,
+              "history_index": 0,
+              "keep_awake": false
+            }
+          ]
+        },
+        "action_line": "S2_EVENT palette_action action=activate tab=2 ok=true"
+      }
+    },
+    {
+      "name": "paleta newtab abre una pestaña nueva jupiter://newtab",
+      "ok": true,
+      "detail": {
+        "state": {
+          "address_active": false,
+          "active_id": 3,
+          "tab_count": 3,
+          "tabs": [
+            {
+              "id": 1,
+              "index": 0,
+              "active": false,
+              "sleeping": false,
+              "sleep_pending": false,
+              "url": "jupiter://palette",
+              "title": "Paleta",
+              "load": "Complete",
+              "can_back": true,
+              "can_forward": false,
+              "snapshot_bytes": 0,
+              "history_len": 2,
+              "history_index": 1,
+              "keep_awake": false
+            },
+            {
+              "id": 2,
+              "index": 1,
+              "active": false,
+              "sleeping": false,
+              "sleep_pending": false,
+              "url": "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html",
+              "title": "Fixture S2c · Memory Saver",
+              "load": "Complete",
+              "can_back": false,
+              "can_forward": false,
+              "snapshot_bytes": 0,
+              "history_len": 1,
+              "history_index": 0,
+              "keep_awake": false
+            },
+            {
+              "id": 3,
+              "index": 2,
+              "active": true,
+              "sleeping": false,
+              "sleep_pending": false,
+              "url": "jupiter://newtab",
+              "title": "Nueva pestaña",
+              "load": "Complete",
+              "can_back": false,
+              "can_forward": false,
+              "snapshot_bytes": 0,
+              "history_len": 1,
+              "history_index": 0,
+              "keep_awake": false
+            }
+          ]
+        },
+        "page": "newtab",
+        "tab_new": "S2_EVENT tab_new id=3 index=2 url=jupiter://newtab reason=palette_newtab"
+      }
+    },
+    {
+      "name": "paleta bookmarks-bar se registra como no soportada (sin S2B_PALETTE_UNSUPPORTED)",
+      "ok": true,
+      "detail": {
+        "line": "S2_EVENT palette_action action=bookmarks-bar ok=false reason=sin_barra_marcadores",
+        "unsupported": []
+      }
+    },
+    {
+      "name": "salida limpia Ctrl+Q palette (código 0)",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "logs sin S2_ERROR/S2_WARN/errores shields/panics/crashes",
+      "ok": true,
+      "detail": {
+        "errors": [],
+        "panics": [],
+        "crashes": []
+      }
+    },
+    {
+      "name": "0 huérfanos con JUPITER_S2C_TEST=1",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "0 huérfanos finales",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "failed_checks": [],
+  "checks_total": 8,
+  "checks_ok": 8,
+  "tempdir_removed": true
+}

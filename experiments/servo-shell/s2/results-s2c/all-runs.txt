@@ -1,0 +1,14 @@
+== ejecutando escenario s2c ==
+== ejecutando escenario s2c-mp ==
+== ejecutando escenario shields ==
+== ejecutando escenario shields-mp ==
+== ejecutando escenario palette ==
+== ejecutando escenario measure-sleep ==
+== ejecutando escenario measure-sleep-mp ==
+{"scenario": "s2c", "mode": "sleep-restore", "ok": true, "checks_total": 22, "checks_ok": 22, "failed_checks": [], "error": null}
+{"scenario": "s2c-mp", "mode": "sleep-restore", "ok": true, "checks_total": 22, "checks_ok": 22, "failed_checks": [], "error": null}
+{"scenario": "shields", "mode": "shields", "ok": true, "checks_total": 21, "checks_ok": 21, "failed_checks": [], "error": null}
+{"scenario": "shields-mp", "mode": "shields", "ok": true, "checks_total": 21, "checks_ok": 21, "failed_checks": [], "error": null}
+{"scenario": "palette", "mode": "palette", "ok": true, "checks_total": 8, "checks_ok": 8, "failed_checks": [], "error": null}
+{"scenario": "measure-sleep", "mode": "measure-sleep", "ok": true, "checks_total": 16, "checks_ok": 16, "failed_checks": [], "error": null, "comparison": {"awake": {"process_count": 1, "thread_count": 49, "pss_mib": 251.42, "rss_mib": 280.72, "private_mib": 231.46, "cpu_pct_one_core": 0.0}, "sleeping": {"process_count": 1, "thread_count": 47, "pss_mib": 249.84, "rss_mib": 277.3, "private_mib": 230.15, "cpu_pct_one_core": 0.0}, "delta": {"process_count": 0, "thread_count": -2, "pss_mib": -1.58, "rss_mib": -3.42, "private_mib": -1.31}}}
+{"scenario": "measure-sleep-mp", "mode": "measure-sleep", "ok": true, "checks_total": 18, "checks_ok": 18, "failed_checks": [], "error": null, "comparison": {"awake": {"process_count": 4, "thread_count": 84, "pss_mib": 270.32, "rss_mib": 424.66, "private_mib": 198.54, "cpu_pct_one_core": 0.0}, "sleeping": {"process_count": 2, "thread_count": 54, "pss_mib": 248.2, "rss_mib": 296.11, "private_mib": 211.71, "cpu_pct_one_core": 0.33}, "delta": {"process_count": -2, "thread_count": -30, "pss_mib": -22.12, "rss_mib": -128.55, "private_mib": 13.17}}}

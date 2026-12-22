@@ -184,6 +184,57 @@ comandos y salidas reales en
   bloqueo real de Escudos, descargas nativas, `page_state`/Memory Saver, chrome
   persistente/popups/animación y S3 (matriz de webs reales).
 
+## Servo 0.9.0 — S2c Memory Saver y Escudos reales (Linux/Xvfb, 2026-12-21, experimental)
+
+Rama `experiments/servo-shell` (sin merge ni promoción): `s2/` (`servo-s2-shell`) añade
+Memory Saver real con `jupiter_core::page_state` (snapshot JS, cierre de la `WebView` al
+soltar el último handle, recreación con `WebViewBuilder` y `restore_script` tras
+`LoadStatus::Complete`; `--sleep-after-secs`/`--no-sleep` y config de core) y Escudos
+reales con `WebViewDelegate::load_web_resource` + `Shields::should_block` +
+`intercept(...).cancel()`, contadores/allowlist en `jupiter://shields` e inyección
+cosmética/cookies/`YT_ADBLOCK_SCRIPT` al `HeadParsed`. Descargas nativas quedan sin API
+pública en Servo 0.9.0. Detalle, APIs literales y comandos en
+[`experiments/servo-shell/s2/REPORT-S2C.md`](../experiments/servo-shell/s2/REPORT-S2C.md).
+
+Build release `--locked` con clang 18.1.3, `env -i`, 0 warnings: binario **162 175 584 B
+(154,66 MiB)** sha256 `4f670602…ca44`; compilación registrada 6:32,90 tras invalidar
+artefactos release con un `cargo check` previo en el mismo target (no-op posterior 2,03 s).
+Smoke Xvfb aislado (`smoke_s2c.py --scenario all`, marcador `JUPITER_S2C_TEST=1`, Xvfb
+1280×800, ventana 1024×768, fixtures locales): **128/128 checks** (`s2c`/`s2c-mp` 22/22,
+`shields`/`shields-mp` 21/21, `palette` 8/8, `measure-sleep` 16/16, `measure-sleep-mp`
+18/18), 0 huérfanos, 0 crashes, salida 0. Verifica dormir 2 de 3 pestañas y restaurar
+formulario+scroll (`gato`/`1216px`, `perro`/`760px`), sesión con pestañas dormidas y
+`--restore-session --no-sleep`, bloqueo real de `/ads/banner_s2c.js` y
+`/ad-banner-s2c.png` sin hits en el servidor local, allowlist on/off, ocultación de
+`#cookie-banner` y poda de `adPlacements`/`adSlots` por `YT_ADBLOCK_SCRIPT` en fixture.
+
+Medición Memory Saver (mismo protocolo S0/S1/S2: Xvfb 1280×800, Mesa llvmpipe, ventana
+1024×768, release, fixture local con input/scroll, 3 pestañas, 2 repeticiones; 2 s
+despiertas / 3 s con las 2 inactivas dormidas tras 8 s sin actividad):
+
+| Escenario S2c (3 pestañas) | Procs | Hilos | PSS | RSS | Privada | CPU (1 núcleo) |
+|---|---:|---:|---:|---:|---:|---:|
+| Monoproceso, despiertas (rep1 / rep2) | 1 / 1 | 49 / 49 | **251,42 / 252,83 MiB** | 280,72 / 281,96 MiB | 231,46 / 232,88 MiB | 0,0 / 0,0 % |
+| Monoproceso, 2 dormidas (rep1 / rep2) | 1 / 1 | 47 / 47 | **249,84 / 251,26 MiB** | 277,30 / 278,85 MiB | 230,15 / 231,54 MiB | 0,0 / 0,0 % |
+| Δ mono | 0 | **−2** | **−1,58 / −1,57 MiB (−0,63 %)** | −3,42 / −3,11 MiB | −1,31 / −1,34 MiB | — |
+| `--multiprocess`, despiertas (rep1 / rep2) | 4 / 4 | 84 / 84 | **270,32 / 269,03 MiB** | 424,66 / 424,34 MiB | 198,54 / 196,41 MiB | 0,0 / 0,5 % |
+| `--multiprocess`, 2 dormidas (rep1 / rep2) | 2 / 2 | 54 / 54 | **248,20 / 247,01 MiB** | 296,11 / 295,26 MiB | 211,71 / 210,26 MiB | 0,33 / 0,33 % |
+| Δ multiproceso | **−2 (−50 %)** | **−30 (−35,7 %)** | **−22,12 / −22,02 MiB (−8,18 %)** | −128,55 / −129,08 MiB | +13,17 / +13,85 MiB | ruidosa |
+
+- **Mono:** dormir 2 pestañas libera 2 hilos y ~1,6 MiB PSS por repetición; el asignador
+  del proceso único retiene parte de las páginas de una fixture diminuta, así que el
+  ahorro de PSS es modesto. **Multiproceso:** al soltar las 2 `WebView` se cierran sus 2
+  procesos de contenido: 4→2 procesos, 84→54 hilos, PSS −8,2 % y RSS −129 MiB; la privada
+  sube ~+13 MiB porque las páginas compartidas pasan a contabilizarse en menos procesos
+  (PSS reparte la memoria compartida).
+- **Referencia CEF Memory Saver v3 en Xvfb (aportada, no remedida en esta sesión):**
+  9 procesos / 503,7 MiB PSS → 7 procesos / 462,6 MiB (−2 procesos, −41,1 MiB, −8,2 % PSS).
+  Servo multiproceso reproduce el mismo patrón relativo (−2 procesos, −8,2 % PSS) sobre
+  una base mucho menor (4/270 MiB → 2/248 MiB), pero **no es comparable 1:1**: shell
+  mínimo, fixture local diminuta, sin medios/GPU real ni chrome persistente. El script
+  `YT_ADBLOCK_SCRIPT` se probó en fixture local (no contra YouTube real) y las descargas
+  nativas siguen pendientes por falta de API pública en Servo 0.9.0.
+
 ## Servo — build limpio y SpiderMonkey desde fuente (Linux, 2026-12-20, experimental)
 
 Rama `experiments/servo-shell` (`clean-build/`, commits `ff4152f` y `7b82022`, sin merge).

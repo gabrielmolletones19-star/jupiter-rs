@@ -1,0 +1,23 @@
+{
+  "generated_at": "2026-12-22T01:25:16Z",
+  "package": "servo-s2-shell",
+  "servo_version": "=0.9.0",
+  "build": "build limpio normal (env -i, clang 18, mozjs_sys precompilado, target dir propio)",
+  "command": "./scripts/build.sh",
+  "rc": 0,
+  "elapsed_seconds": 392.9,
+  "elapsed_minutes": 6.55,
+  "max_rss_kb": 3991728,
+  "warnings_in_build": 0,
+  "target_dir": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target",
+  "log_file": "results-s2c/build-s2c.log",
+  "note": "S2c: build release --locked sin warnings; 6:32.90 tras invalidar artefactos release con cargo check (no-op posterior en build-verify.log)",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+  "binary_path": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+  "binary_bytes": 162175584,
+  "binary_mib": 154.66,
+  "binary_sha256": "4f670602a1d663603d604672fec0b377a675ea16419a59c092c09cdb60ceca44",
+  "target_size_bytes": 3943648370,
+  "target_size_mib": 3761.0
+}

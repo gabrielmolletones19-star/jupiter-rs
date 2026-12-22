@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Fixture S2c · Memory Saver</title>
+<style>
+html,body{margin:0;padding:0}
+body{padding:18px 24px;font-family:sans-serif;background:linear-gradient(#101824,#1c2b40);color:#e8edf7;min-height:3200px}
+label{display:block;margin:10px 0;font-size:14px}
+input,textarea,select{display:block;margin:6px 0;padding:8px;width:340px;font-size:15px;box-sizing:border-box}
+#events{margin-top:14px;padding:8px 10px;border:1px solid #456;border-radius:6px;width:360px;font-size:13px}
+</style>
+</head>
+<body data-page="s2c-memory">
+<h1>Fixture S2c · Memory Saver</h1>
+<p id="intro">Página larga con formulario y scroll para dormir/despertar pestañas.</p>
+<label>Nombre
+  <input id="name" name="name" data-probe="name" type="text" autocomplete="off">
+</label>
+<label>Notas
+  <textarea id="notes" name="notes" data-probe="notes" rows="3"></textarea>
+</label>
+<label>Opción
+  <select id="choice" name="choice" data-probe="choice">
+    <option value="a">A</option>
+    <option value="b">B</option>
+    <option value="c">C</option>
+  </select>
+</label>
+<label><input id="agree" name="agree" data-probe="agree" type="checkbox"> Aceptar</label>
+<div id="events">eventos input=0 change=0</div>
+<div style="height:2700px"></div>
+<p id="bottom">Final de la página S2c.</p>
+<script>
+window.__s2cPage = 'memory';
+(function () {
+  var n = 0, c = 0;
+  var el = document.getElementById('events');
+  function refresh() { el.textContent = 'eventos input=' + n + ' change=' + c; }
+  ['name', 'notes'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', function () { n++; refresh(); });
+  });
+  document.getElementById('name').addEventListener('change', function () { c++; refresh(); });
+  document.getElementById('choice').addEventListener('change', function () { c++; refresh(); });
+})();
+</script>
+</body>
+</html>

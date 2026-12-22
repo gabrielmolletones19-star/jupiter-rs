@@ -1,0 +1,499 @@
+{
+  "scenario": "shields-mp",
+  "mode": "shields",
+  "display": ":86",
+  "multiprocess": true,
+  "ok": true,
+  "fixture_url": "http://127.0.0.1:39471/s2c-shields-fixture.html",
+  "shields_snapshot": {
+    "probeStyles": {
+      "cookie": {
+        "display": "none",
+        "visibility": "visible",
+        "cookie": "hidden",
+        "w": 0,
+        "h": 0
+      },
+      "ad": {
+        "display": "block",
+        "visibility": "visible",
+        "cookie": "",
+        "w": 448,
+        "h": 42
+      }
+    },
+    "fixtures": {
+      "shieldCss": "#CybotCookiebotDialog{display:none!important}\n#CybotCookiebotDialogBodyUnderlay{display:none!important}\n#cmplz-cookiebanner-container{display:none!important}\n#consent-banner{display:none!important}\n#cookie-banner{display:none!important}\n#cookie-consent{display:none!important}\n#cookie-law-info-bar{display:none!important}\n#cookie-notice{display:none!important}\n#cookieConsent{display:none!important}\n#cookiebanner{display:none!important}\n#cookiebar{display:none!important}\n#cookiescript_badge{display:none!important}\n#cookiescript_injected{display:none!important}\n#didomi-host{display:none!important}\n#gdpr-banner{display:none!important}\n#moove_gdpr_cookie_info_bar{display:none!important}\n#onetrust-banner-sdk{display:none!important}\n#onetrust-consent-sdk{display:none!important}\n#qc-cmp2-container{display:none!important}\n#truste-consent-track{display:none!important}\n#wt-cli-cookie-bar{display:none!important}\n.cli-modal-backdrop{display:none!important}\n.cmplz-cookiebanner{display:none!important}\n.consent-banner{display:none!important}\n.cookie-banner{display:none!important}\n.cookie-bar{display:none!important}\n.cookie-consent{display:none!important}\n.cookie-consent-banner{display:none!important}\n.cookie-law-info-bar{display:none!important}\n.cookie-notice{display:none!important}\n.cookiebanner{display:none!important}\n.didomi-popup-container{display:none!important}\n.gdpr-banner{display:none!important}\n.moove_gdpr_cookie_info_bar{display:none!important}\n.onetrust-pc-dark-filter{display:none!important}\n.qc-cmp2-summary-info{display:none!important}\n.truste_overlay{display:none!important}\n[class*=\"cookie-banner\"]{display:none!important}\n[class*=\"cookie-consent\"]{display:none!important}\n[class*=\"cookie-notice\"]{display:none!important}\n[id*=\"cookie-banner\"]{display:none!important}\n[id*=\"cookie-consent\"]{display:none!important}\n[id*=\"cookie-notice\"]{display:none!important}",
+      "shieldGuard": true,
+      "adScript": false,
+      "s2c": {
+        "adScriptLoaded": false,
+        "cookiePresent": true,
+        "ready": "loading"
+      }
+    }
+  },
+  "shields_blocks_initial": [
+    "S2_EVENT shields_block tab=1 type=image url=http://127.0.0.1:39471/ad-banner-s2c.png site=127.0.0.1 method=GET total=1",
+    "S2_EVENT shields_block tab=1 type=script url=http://127.0.0.1:39471/ads/banner_s2c.js site=127.0.0.1 method=GET total=2",
+    "S2_EVENT shields_block tab=1 type=image url=http://127.0.0.1:39471/ad-banner-s2c.png site=127.0.0.1 method=GET total=3"
+  ],
+  "hits_initial": [
+    "/s2c-shields-fixture.html",
+    "/favicon.ico"
+  ],
+  "blocked_urls": [
+    [
+      "http://127.0.0.1:39471/ad-banner-s2c.png",
+      1
+    ],
+    [
+      "http://127.0.0.1:39471/ads/banner_s2c.js",
+      2
+    ],
+    [
+      "http://127.0.0.1:39471/ad-banner-s2c.png",
+      3
+    ]
+  ],
+  "shields_page_text": "JupiterRUST · SERVOPrivacidadEscudosBloqueo de anuncios y rastreadores con adblock-rust · lista básica integradaReiniciar contadoresSitio actualProtegido127.0.0.13bloqueados en este sitioScripts1Imágenes2Los cambios se aplican al recargar la página del sitio (F5).Resumen globalActivados3bloqueados en totalScripts1Imágenes2Desactivar en este sitioDesactivar Escudos globalmenteEscudos está protegiendo este dominio. Puedes eximirlo con «Desactivar en este sitio».Filtros de páginaFiltros cosméticosOcultar anuncios, huecos y elementos molestos con CSSActivadoDesactivadoScriptletsPequeños JS de las listas para bloquear anuncios y rastreadoresActivadoDesactivadoAvisos de cookiesOcultar banners de consentimiento de cookies (CMP habituales)ActivadoDesactivadoSe aplican al recargar la página del sit",
+  "shields_page_site_count": 3,
+  "allowlist_check": {
+    "probeStyles": {
+      "cookie": {
+        "display": "block",
+        "visibility": "visible",
+        "cookie": "",
+        "w": 448,
+        "h": 42
+      },
+      "ad": {
+        "display": "block",
+        "visibility": "visible",
+        "cookie": "",
+        "w": 448,
+        "h": 42
+      }
+    },
+    "fixtures": {
+      "shieldCss": "",
+      "shieldGuard": false,
+      "adScript": true,
+      "s2c": {
+        "adScriptLoaded": true,
+        "cookiePresent": true,
+        "ready": "loading"
+      }
+    },
+    "new_hits": [
+      "/ads/banner_s2c.js",
+      "/ad-banner-s2c.png",
+      "/ad-banner-s2c.png",
+      "/favicon.ico"
+    ],
+    "new_blocks": []
+  },
+  "block_again_check": {
+    "probeStyles": {
+      "cookie": {
+        "display": "none",
+        "visibility": "visible",
+        "cookie": "hidden",
+        "w": 0,
+        "h": 0
+      },
+      "ad": {
+        "display": "block",
+        "visibility": "visible",
+        "cookie": "",
+        "w": 448,
+        "h": 42
+      }
+    },
+    "fixtures": {
+      "shieldCss": "#CybotCookiebotDialog{display:none!important}\n#CybotCookiebotDialogBodyUnderlay{display:none!important}\n#cmplz-cookiebanner-container{display:none!important}\n#consent-banner{display:none!important}\n#cookie-banner{display:none!important}\n#cookie-consent{display:none!important}\n#cookie-law-info-bar{display:none!important}\n#cookie-notice{display:none!important}\n#cookieConsent{display:none!important}\n#cookiebanner{display:none!important}\n#cookiebar{display:none!important}\n#cookiescript_badge{display:none!important}\n#cookiescript_injected{display:none!important}\n#didomi-host{display:none!important}\n#gdpr-banner{display:none!important}\n#moove_gdpr_cookie_info_bar{display:none!important}\n#onetrust-banner-sdk{display:none!important}\n#onetrust-consent-sdk{display:none!important}\n#qc-cmp2-container{display:none!important}\n#truste-consent-track{display:none!important}\n#wt-cli-cookie-bar{display:none!important}\n.cli-modal-backdrop{display:none!important}\n.cmplz-cookiebanner{display:none!important}\n.consent-banner{display:none!important}\n.cookie-banner{display:none!important}\n.cookie-bar{display:none!important}\n.cookie-consent{display:none!important}\n.cookie-consent-banner{display:none!important}\n.cookie-law-info-bar{display:none!important}\n.cookie-notice{display:none!important}\n.cookiebanner{display:none!important}\n.didomi-popup-container{display:none!important}\n.gdpr-banner{display:none!important}\n.moove_gdpr_cookie_info_bar{display:none!important}\n.onetrust-pc-dark-filter{display:none!important}\n.qc-cmp2-summary-info{display:none!important}\n.truste_overlay{display:none!important}\n[class*=\"cookie-banner\"]{display:none!important}\n[class*=\"cookie-consent\"]{display:none!important}\n[class*=\"cookie-notice\"]{display:none!important}\n[id*=\"cookie-banner\"]{display:none!important}\n[id*=\"cookie-consent\"]{display:none!important}\n[id*=\"cookie-notice\"]{display:none!important}",
+      "shieldGuard": true,
+      "adScript": false,
+      "s2c": {
+        "adScriptLoaded": false,
+        "cookiePresent": true,
+        "ready": "loading"
+      }
+    },
+    "new_hits": [
+      "/favicon.ico"
+    ],
+    "new_blocks": [
+      "S2_EVENT shields_block tab=1 type=image url=http://127.0.0.1:39471/ad-banner-s2c.png site=127.0.0.1 method=GET total=4",
+      "S2_EVENT shields_block tab=1 type=script url=http://127.0.0.1:39471/ads/banner_s2c.js site=127.0.0.1 method=GET total=5",
+      "S2_EVENT shields_block tab=1 type=image url=http://127.0.0.1:39471/ad-banner-s2c.png site=127.0.0.1 method=GET total=6"
+    ]
+  },
+  "exit_code_run1": 0,
+  "yt_check": {
+    "initial": {
+      "formats": [
+        {
+          "itag": 18
+        }
+      ]
+    },
+    "parse": {
+      "formats": [
+        {
+          "itag": 22
+        }
+      ]
+    },
+    "initial_line": "S2_CONSOLE tab=1 level=Log S2C_YT_INITIAL {\"formats\":[{\"itag\":18}]}",
+    "parse_line": "S2_CONSOLE tab=1 level=Log S2C_YT_PARSE {\"formats\":[{\"itag\":22}]}"
+  },
+  "exit_code_yt": 0,
+  "runs": [
+    {
+      "run": "run1",
+      "command": [
+        "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+        "--width",
+        "1024",
+        "--height",
+        "768",
+        "--multiprocess",
+        "http://127.0.0.1:39471/s2c-shields-fixture.html"
+      ],
+      "pid": 68513,
+      "exit_code": 0,
+      "log_file": "results-s2c/shields-mp.run1.log",
+      "sleeps": [],
+      "wakes": [],
+      "restores": [],
+      "shields_blocks": [
+        "S2_EVENT shields_block tab=1 type=image url=http://127.0.0.1:39471/ad-banner-s2c.png site=127.0.0.1 method=GET total=1",
+        "S2_EVENT shields_block tab=1 type=script url=http://127.0.0.1:39471/ads/banner_s2c.js site=127.0.0.1 method=GET total=2",
+        "S2_EVENT shields_block tab=1 type=image url=http://127.0.0.1:39471/ad-banner-s2c.png site=127.0.0.1 method=GET total=3",
+        "S2_EVENT shields_block tab=1 type=image url=http://127.0.0.1:39471/ad-banner-s2c.png site=127.0.0.1 method=GET total=4",
+        "S2_EVENT shields_block tab=1 type=script url=http://127.0.0.1:39471/ads/banner_s2c.js site=127.0.0.1 method=GET total=5",
+        "S2_EVENT shields_block tab=1 type=image url=http://127.0.0.1:39471/ad-banner-s2c.png site=127.0.0.1 method=GET total=6"
+      ],
+      "shields_injects": [
+        "S2_EVENT shields_inject tab=1 url=http://127.0.0.1:39471/s2c-shields-fixture.html bytes=5340 status=HeadParsed engine=basic",
+        "S2_EVENT shields_inject tab=1 url=http://127.0.0.1:39471/s2c-shields-fixture.html bytes=5340 status=HeadParsed engine=basic"
+      ],
+      "shields_youtube": [],
+      "palette_actions": [],
+      "session_saved": [
+        "S2_EVENT session_saved tabs=1 active=0 path=/tmp/opencode/s2c-home/shields-mp-q7fke3xz/data/JupiterRust/session.txt reason=exit"
+      ],
+      "session_restore": [],
+      "errors": [],
+      "shields_errors": [],
+      "panics": [],
+      "crashes": [],
+      "console_count": 2
+    },
+    {
+      "run": "yt",
+      "command": [
+        "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+        "--width",
+        "1024",
+        "--height",
+        "768",
+        "--post-load-js",
+        "(function(){\n(() => {\n  try {\n    if (window.__jrsAdblock) return;\n    window.__jrsAdblock = true;\n    const AD_KEYS = new Set([\n      'adPlacements', 'playerAds', 'adSlots', 'adBreakHeartbeatParams',\n      'adParams', 'adBreakServiceParams', 'adPlacementConfig'\n    ]);\n    const prune = (v, depth) => {\n      if (!v || typeof v !== 'object' || depth > 30) return v;\n      if (Array.isArray(v)) {\n        for (let i = 0; i < v.length; i++) prune(v[i], depth + 1);\n        return v;\n      }\n      for (const k of Object.keys(v)) {\n        if (AD_KEYS.has(k)) {\n          try { delete v[k]; } catch (_) {}\n        } else {\n          prune(v[k], depth + 1);\n        }\n      }\n      return v;\n    };\n    const maybePrune = (obj) => { try { return prune(obj, 0); } catch (_) { return obj; } };\n    const needsPrune = (text) => typeof text === 'string' &&\n      (text.includes('adPlacements') || text.includes('playerAds') || text.includes('adSlots'));\n\n    // ytInitialPlayerResponse / ytInitialData los asigna YouTube en el HTML inicial.\n    for (const prop of ['ytInitialPlayerResponse', 'ytInitialData']) {\n      let val;\n      try {\n        Object.defineProperty(window, prop, {\n          configurable: true,\n          get() { return val; },\n          set(v) { val = maybePrune(v); }\n        });\n      } catch (_) {}\n    }\n\n    // JSON.parse (respuestas que YouTube parsea en JS).\n    const origParse = JSON.parse;\n    JSON.parse = function (text, reviver) {\n      const res = origParse.call(this, text, reviver);\n      try { if (res && typeof res === 'object' && needsPrune(text)) maybePrune(res); } catch (_) {}\n      return res;\n    };\n\n    // fetch a la API interna del reproductor (/youtubei/v1/player, /next, ...).\n    const origFetch = window.fetch;\n    if (origFetch) {\n      window.fetch = async function (...args) {\n        const res = await origFetch.apply(this, args);\n        try {\n          const url = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url) || '';\n          const ct = res.headers.get('content-type') || '';\n          if (url.includes('/youtubei/v1/') && ct.includes('json')) {\n            const text = await res.clone().text();\n            if (needsPrune(text)) {\n              const data = JSON.parse(text);\n              maybePrune(data);\n              return new Response(JSON.stringify(data), {\n                status: res.status,\n                statusText: res.statusText,\n                headers: { 'content-type': 'application/json' }\n              });\n            }\n          }\n        } catch (_) {}\n        return res;\n      };\n    }\n\n    // Ocultar contenedores de anuncios (banner, feed, overlays, companion).\n    const css = '.video-ads.ytp-ad-module, #player-ads, ytd-ad-slot-renderer, ' +\n      'ytd-in-feed-ad-layout-renderer, ytd-display-ad-renderer, ytd-banner-promo-renderer, ' +\n      'ytd-statement-banner-renderer, ytd-companion-slot-renderer, ytd-action-companion-ad-renderer, ' +\n      '.ytp-ad-overlay-container, .ytp-ad-image-overlay, .ytp-ad-message-container, ' +\n      'ytd-merch-shelf-renderer { display: none !important; }';\n    const addCss = () => {\n      try {\n        const s = document.createElement('style');\n        s.textContent = css;\n        (document.head || document.documentElement).appendChild(s);\n      } catch (_) {}\n    };\n    if (document.documentElement) addCss();\n    else document.addEventListener('DOMContentLoaded', addCss, { once: true });\n  } catch (_) {}\n})();\n\ntry{window.ytInitialPlayerResponse={adPlacements:[{x:1}],playerAds:[{y:2}],formats:[{itag:18}]};console.log('S2C_YT_INITIAL '+JSON.stringify(window.ytInitialPlayerResponse));var p=JSON.parse('{\"adPlacements\":[1],\"formats\":[{\"itag\":22}],\"adSlots\":[3]}');console.log('S2C_YT_PARSE '+JSON.stringify(p));}catch(e){console.log('S2C_YT_ERROR '+String(e));}})();",
+        "--multiprocess",
+        "file:///tmp/opencode/wt-servo2/experiments/servo-shell/s2/pages/s2c-memory-fixture.html"
+      ],
+      "pid": 68780,
+      "exit_code": 0,
+      "log_file": "results-s2c/shields-mp.yt.log",
+      "sleeps": [],
+      "wakes": [],
+      "restores": [],
+      "shields_blocks": [],
+      "shields_injects": [],
+      "shields_youtube": [],
+      "palette_actions": [],
+      "session_saved": [
+        "S2_EVENT session_saved tabs=1 active=0 path=/tmp/opencode/s2c-home/shields-mp-yt-q3qayina/data/JupiterRust/session.txt reason=exit"
+      ],
+      "session_restore": [],
+      "errors": [],
+      "shields_errors": [],
+      "panics": [],
+      "crashes": [],
+      "console_count": 2
+    }
+  ],
+  "xdotool_calls": 33,
+  "orphans": [],
+  "checks": [
+    {
+      "name": "fixture local carga con DOM y banner de cookies oculto (cosmético)",
+      "ok": true,
+      "detail": {
+        "probeStyles": {
+          "cookie": {
+            "display": "none",
+            "visibility": "visible",
+            "cookie": "hidden",
+            "w": 0,
+            "h": 0
+          },
+          "ad": {
+            "display": "block",
+            "visibility": "visible",
+            "cookie": "",
+            "w": 448,
+            "h": 42
+          }
+        },
+        "fixtures": {
+          "shieldCss": "#CybotCookiebotDialog{display:none!important}\n#CybotCookiebotDialogBodyUnderlay{display:none!important}\n#cmplz-cookiebanner-container{display:none!important}\n#consent-banner{display:none!important}\n#cookie-banner{display:none!important}\n#cookie-consent{display:none!important}\n#cookie-law-info-bar{display:none!important}\n#cookie-notice{display:none!important}\n#cookieConsent{display:none!important}\n#cookiebanner{display:none!important}\n#cookiebar{display:none!important}\n#cookiescript_badge{display:none!important}\n#cookiescript_injected{display:none!important}\n#didomi-host{display:none!important}\n#gdpr-banner{display:none!important}\n#moove_gdpr_cookie_info_bar{display:none!important}\n#onetrust-banner-sdk{display:none!important}\n#onetrust-consent-sdk{display:none!important}\n#qc-cmp2-container{display:none!important}\n#truste-consent-track{display:none!important}\n#wt-cli-cookie-bar{display:none!important}\n.cli-modal-backdrop{display:none!important}\n.cmplz-cookiebanner{display:none!important}\n.consent-banner{display:none!important}\n.cookie-banner{display:none!important}\n.cookie-bar{display:none!important}\n.cookie-consent{display:none!important}\n.cookie-consent-banner{display:none!important}\n.cookie-law-info-bar{display:none!important}\n.cookie-notice{display:none!important}\n.cookiebanner{display:none!important}\n.didomi-popup-container{display:none!important}\n.gdpr-banner{display:none!important}\n.moove_gdpr_cookie_info_bar{display:none!important}\n.onetrust-pc-dark-filter{display:none!important}\n.qc-cmp2-summary-info{display:none!important}\n.truste_overlay{display:none!important}\n[class*=\"cookie-banner\"]{display:none!important}\n[class*=\"cookie-consent\"]{display:none!important}\n[class*=\"cookie-notice\"]{display:none!important}\n[id*=\"cookie-banner\"]{display:none!important}\n[id*=\"cookie-consent\"]{display:none!important}\n[id*=\"cookie-notice\"]{display:none!important}",
+          "shieldGuard": true,
+          "adScript": false,
+          "s2c": {
+            "adScriptLoaded": false,
+            "cookiePresent": true,
+            "ready": "loading"
+          }
+        }
+      }
+    },
+    {
+      "name": "aviso de cookies con atributo data-jupiter-cookie=hidden",
+      "ok": true,
+      "detail": {
+        "display": "none",
+        "visibility": "visible",
+        "cookie": "hidden",
+        "w": 0,
+        "h": 0
+      }
+    },
+    {
+      "name": "fixture marca que el script de anuncios NO se cargó",
+      "ok": true,
+      "detail": {
+        "shieldCss": "#CybotCookiebotDialog{display:none!important}\n#CybotCookiebotDialogBodyUnderlay{display:none!important}\n#cmplz-cookiebanner-container{display:none!important}\n#consent-banner{display:none!important}\n#cookie-banner{display:none!important}\n#cookie-consent{display:none!important}\n#cookie-law-info-bar{display:none!important}\n#cookie-notice{display:none!important}\n#cookieConsent{display:none!important}\n#cookiebanner{display:none!important}\n#cookiebar{display:none!important}\n#cookiescript_badge{display:none!important}\n#cookiescript_injected{display:none!important}\n#didomi-host{display:none!important}\n#gdpr-banner{display:none!important}\n#moove_gdpr_cookie_info_bar{display:none!important}\n#onetrust-banner-sdk{display:none!important}\n#onetrust-consent-sdk{display:none!important}\n#qc-cmp2-container{display:none!important}\n#truste-consent-track{display:none!important}\n#wt-cli-cookie-bar{display:none!important}\n.cli-modal-backdrop{display:none!important}\n.cmplz-cookiebanner{display:none!important}\n.consent-banner{display:none!important}\n.cookie-banner{display:none!important}\n.cookie-bar{display:none!important}\n.cookie-consent{display:none!important}\n.cookie-consent-banner{display:none!important}\n.cookie-law-info-bar{display:none!important}\n.cookie-notice{display:none!important}\n.cookiebanner{display:none!important}\n.didomi-popup-container{display:none!important}\n.gdpr-banner{display:none!important}\n.moove_gdpr_cookie_info_bar{display:none!important}\n.onetrust-pc-dark-filter{display:none!important}\n.qc-cmp2-summary-info{display:none!important}\n.truste_overlay{display:none!important}\n[class*=\"cookie-banner\"]{display:none!important}\n[class*=\"cookie-consent\"]{display:none!important}\n[class*=\"cookie-notice\"]{display:none!important}\n[id*=\"cookie-banner\"]{display:none!important}\n[id*=\"cookie-consent\"]{display:none!important}\n[id*=\"cookie-notice\"]{display:none!important}",
+        "shieldGuard": true,
+        "adScript": false,
+        "s2c": {
+          "adScriptLoaded": false,
+          "cookiePresent": true,
+          "ready": "loading"
+        }
+      }
+    },
+    {
+      "name": "evento shields_block con site=127.0.0.1 y total (image)",
+      "ok": true,
+      "detail": "S2_EVENT shields_block tab=1 type=image url=http://127.0.0.1:39471/ad-banner-s2c.png site=127.0.0.1 method=GET total=1"
+    },
+    {
+      "name": "evento shields_block con site=127.0.0.1 y total (script)",
+      "ok": true,
+      "detail": "S2_EVENT shields_block tab=1 type=script url=http://127.0.0.1:39471/ads/banner_s2c.js site=127.0.0.1 method=GET total=2"
+    },
+    {
+      "name": "evento shields_block con site=127.0.0.1 y total (image)",
+      "ok": true,
+      "detail": "S2_EVENT shields_block tab=1 type=image url=http://127.0.0.1:39471/ad-banner-s2c.png site=127.0.0.1 method=GET total=3"
+    },
+    {
+      "name": "bloqueo real de red de script (/ads/banner_) e imagen (/ad-banner-)",
+      "ok": true,
+      "detail": {
+        "blocked_types": {
+          "image": 2,
+          "script": 1
+        },
+        "blocked_urls": [
+          [
+            "http://127.0.0.1:39471/ad-banner-s2c.png",
+            1
+          ],
+          [
+            "http://127.0.0.1:39471/ads/banner_s2c.js",
+            2
+          ],
+          [
+            "http://127.0.0.1:39471/ad-banner-s2c.png",
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "name": "el servidor local no recibió las peticiones bloqueadas",
+      "ok": true,
+      "detail": [
+        "/s2c-shields-fixture.html",
+        "/favicon.ico"
+      ]
+    },
+    {
+      "name": "jupiter://shields muestra sitio, contador real (>=2) y desglose",
+      "ok": true,
+      "detail": {
+        "site_count": 3,
+        "blocks": 3,
+        "text": "JupiterRUST · SERVOPrivacidadEscudosBloqueo de anuncios y rastreadores con adblock-rust · lista básica integradaReiniciar contadoresSitio actualProtegido127.0.0.13bloqueados en este sitioScripts1Imágenes2Los cambios se aplican al recargar la página del sitio (F5).Resumen globalActivados3bloqueados en totalScripts1Imágenes2Desactivar en este sitioDesactivar Escudos globalmenteEscudos está protegiendo este dominio. Puedes eximirlo con «Desactivar en este sitio».Filtros de páginaFiltros cosméticosO"
+      }
+    },
+    {
+      "name": "allowlist: config.txt guarda shields_allowlist=127.0.0.1",
+      "ok": true,
+      "detail": [
+        "# shields_allowlist=dominios donde los Escudos estan desactivados (coma)",
+        "shields_allowlist=127.0.0.1"
+      ]
+    },
+    {
+      "name": "allowlist: banner de cookies visible y sin inyección de Escudos",
+      "ok": true,
+      "detail": {
+        "cookie": {
+          "display": "block",
+          "visibility": "visible",
+          "cookie": "",
+          "w": 448,
+          "h": 42
+        },
+        "ad": {
+          "display": "block",
+          "visibility": "visible",
+          "cookie": "",
+          "w": 448,
+          "h": 42
+        }
+      }
+    },
+    {
+      "name": "allowlist: script e imagen de anuncios SÍ llegan al servidor y cargan",
+      "ok": true,
+      "detail": {
+        "hits": [
+          "/ads/banner_s2c.js",
+          "/ad-banner-s2c.png",
+          "/ad-banner-s2c.png",
+          "/favicon.ico"
+        ],
+        "blocks": [],
+        "fixtures": {
+          "shieldCss": "",
+          "shieldGuard": false,
+          "adScript": true,
+          "s2c": {
+            "adScriptLoaded": true,
+            "cookiePresent": true,
+            "ready": "loading"
+          }
+        }
+      }
+    },
+    {
+      "name": "allowlist: quitar 127.0.0.1 deja shields_allowlist vacía",
+      "ok": true,
+      "detail": [
+        "# shields_allowlist=dominios donde los Escudos estan desactivados (coma)",
+        "shields_allowlist="
+      ]
+    },
+    {
+      "name": "quitar allowlist vuelve a bloquear anuncios y ocultar cookies",
+      "ok": true,
+      "detail": {
+        "probeStyles": {
+          "cookie": {
+            "display": "none",
+            "visibility": "visible",
+            "cookie": "hidden",
+            "w": 0,
+            "h": 0
+          },
+          "ad": {
+            "display": "block",
+            "visibility": "visible",
+            "cookie": "",
+            "w": 448,
+            "h": 42
+          }
+        },
+        "fixtures": {
+          "shieldCss": "#CybotCookiebotDialog{display:none!important}\n#CybotCookiebotDialogBodyUnderlay{display:none!important}\n#cmplz-cookiebanner-container{display:none!important}\n#consent-banner{display:none!important}\n#cookie-banner{display:none!important}\n#cookie-consent{display:none!important}\n#cookie-law-info-bar{display:none!important}\n#cookie-notice{display:none!important}\n#cookieConsent{display:none!important}\n#cookiebanner{display:none!important}\n#cookiebar{display:none!important}\n#cookiescript_badge{display:none!important}\n#cookiescript_injected{display:none!important}\n#didomi-host{display:none!important}\n#gdpr-banner{display:none!important}\n#moove_gdpr_cookie_info_bar{display:none!important}\n#onetrust-banner-sdk{display:none!important}\n#onetrust-consent-sdk{display:none!important}\n#qc-cmp2-container{display:none!important}\n#truste-consent-track{display:none!important}\n#wt-cli-cookie-bar{display:none!important}\n.cli-modal-backdrop{display:none!important}\n.cmplz-cookiebanner{display:none!important}\n.consent-banner{display:none!important}\n.cookie-banner{display:none!important}\n.cookie-bar{display:none!important}\n.cookie-consent{display:none!important}\n.cookie-consent-banner{display:none!important}\n.cookie-law-info-bar{display:none!important}\n.cookie-notice{display:none!important}\n.cookiebanner{display:none!important}\n.didomi-popup-container{display:none!important}\n.gdpr-banner{display:none!important}\n.moove_gdpr_cookie_info_bar{display:none!important}\n.onetrust-pc-dark-filter{display:none!important}\n.qc-cmp2-summary-info{display:none!important}\n.truste_overlay{display:none!important}\n[class*=\"cookie-banner\"]{display:none!important}\n[class*=\"cookie-consent\"]{display:none!important}\n[class*=\"cookie-notice\"]{display:none!important}\n[id*=\"cookie-banner\"]{display:none!important}\n[id*=\"cookie-consent\"]{display:none!important}\n[id*=\"cookie-notice\"]{display:none!important}",
+          "shieldGuard": true,
+          "adScript": false,
+          "s2c": {
+            "adScriptLoaded": false,
+            "cookiePresent": true,
+            "ready": "loading"
+          }
+        },
+        "hits": [
+          "/favicon.ico"
+        ],
+        "blocks": [
+          "S2_EVENT shields_block tab=1 type=image url=http://127.0.0.1:39471/ad-banner-s2c.png site=127.0.0.1 method=GET total=4",
+          "S2_EVENT shields_block tab=1 type=script url=http://127.0.0.1:39471/ads/banner_s2c.js site=127.0.0.1 method=GET total=5",
+          "S2_EVENT shields_block tab=1 type=image url=http://127.0.0.1:39471/ad-banner-s2c.png site=127.0.0.1 method=GET total=6"
+        ]
+      }
+    },
+    {
+      "name": "salida limpia Ctrl+Q shields (código 0)",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "youtube::YT_ADBLOCK_SCRIPT poda adPlacements/playerAds en fixture local",
+      "ok": true,
+      "detail": {
+        "formats": [
+          {
+            "itag": 18
+          }
+        ]
+      }
+    },
+    {
+      "name": "youtube::YT_ADBLOCK_SCRIPT poda JSON.parse (adPlacements/adSlots)",
+      "ok": true,
+      "detail": {
+        "formats": [
+          {
+            "itag": 22
+          }
+        ]
+      }
+    },
+    {
+      "name": "salida limpia Ctrl+Q yt (código 0)",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "logs sin S2_ERROR/S2_WARN/errores shields/panics/crashes",
+      "ok": true,
+      "detail": {
+        "errors": [],
+        "panics": [],
+        "crashes": []
+      }
+    },
+    {
+      "name": "0 huérfanos con JUPITER_S2C_TEST=1",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "0 huérfanos finales",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "failed_checks": [],
+  "checks_total": 21,
+  "checks_ok": 21,
+  "tempdir_removed": true
+}

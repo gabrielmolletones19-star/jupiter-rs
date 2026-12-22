@@ -1,23 +1,24 @@
-//! Shell experimental S2b (Jupiter Rust, hito S2) sobre Servo 0.9.0 embebido.
+//! Shell experimental S2c (Jupiter Rust, hito S2) sobre Servo 0.9.0 embebido.
 //!
-//! Evoluciona S2a reutilizando de verdad el núcleo ampliado `jupiter-core`:
-//! - `config` (`load`/`save`, sesión `read_session`/`write_session`);
-//! - páginas internas compartidas servidas en `jupiter://`: `newtab`,
-//!   `settings`, `history`, `bookmarks`, `downloads`, `games`, `palette`,
-//!   `shields`, `passwords`, `profiles` y `updates` (render de `jupiter-core`
-//!   con `page_theme` y marca `RUST · SERVO`);
-//! - persistencia real de config, historial (`history::record`/`update_title`)
-//!   y marcadores (`Ctrl+D` con `bookmarks::toggle`) en el data dir;
-//! - un shim JS común traduce los enlaces/formularios internos
-//!   `https://jupiter.invalid/...` de las páginas de `jupiter-core` al esquema
-//!   `jupiter://` (el submit nativo a esquema propio no dispara el handler en
-//!   Servo 0.9.0);
-//! - el resto de S1/S2a: varias `WebView`/pestañas, barra Ctrl+L en overlay
-//!   `data:` (con `jupiter_core::html::data_url`), atajos, sesión/restore,
-//!   `--multiprocess` y cierre limpio.
-//!
-//! Pendiente para S2c/S3: bloqueo real de Escudos en peticiones, descargas
-//! nativas, `page_state`/Memory Saver, chrome persistente y animación.
+//! Sobre S2b (núcleo ampliado `jupiter-core`, páginas internas `jupiter://`,
+//! config/historial/marcadores/sesión persistentes, shim `jupiter.invalid`):
+//! - **Memory Saver / `page_state` real**: captura con `page_state::snapshot_script`,
+//!   valida con `sanitize_snapshot`, suelta la `WebView` de pestañas inactivas
+//!   (Servo la cierra al soltar el último handle) y la recrea al activarlas
+//!   aplicando `page_state::restore_script` tras `LoadStatus::Complete`;
+//!   conserva URL/título, índice activo, historial global y metadatos de
+//!   navegación por pestaña. Respeta `memory_saver`, `sleep_after_secs`,
+//!   `sleep_never`, `min_free_mb` y `--sleep-after-secs`/`--no-sleep`.
+//! - **Escudos reales**: bloqueo de red en `WebViewDelegate::load_web_resource`
+//!   con `Shields::should_block` + `WebResourceLoad::intercept(...).cancel()`,
+//!   contadores reales, allowlist por sitio, inyección de cosméticos/aviso de
+//!   cookies/scriptlets con `Shields::page_injection` al `HeadParsed` (y
+//!   `YT_ADBLOCK_SCRIPT` en YouTube, también vía `UserContentManager`).
+//! - Acciones de paleta `activate`/`newtab` por puente de consola; se mantiene
+//!   el resto de S1/S2a/S2b (`--multiprocess`, `--restore-session`, cierre limpio).
+//! - Descargas nativas: Servo 0.9.0 no expone callback/API pública de descargas
+//!   (documentado en `REPORT-S2C.md`); la página `jupiter://downloads` sigue
+//!   renderizando `jupiter_core::downloads`.
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
@@ -29,13 +30,14 @@ use std::path::PathBuf;
 use std::pin::Pin;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, OnceLock};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use euclid::Scale;
 use http::header::{CONTENT_TYPE, HeaderValue};
 use jupiter_core::{
-    bookmarks, config as core_config, downloads, games, history, html as core_html, newtab,
-    page_theme, palette, passwords, profiles, settings, shields, shields_page, update,
+    bookmarks, config as core_config, downloads, games, history, html as core_html, memory,
+    newtab, page_state, page_theme, palette, passwords, profiles, settings, shields, shields_page,
+    update, youtube,
 };
 use servo::protocol_handler::{
     DoneChannel, FetchContext, HttpStatus, NetworkError, ProtocolHandler, ProtocolRegistry,
@@ -46,8 +48,8 @@ use servo::{
     InputEvent, JSValue, JavaScriptEvaluationError, Key, KeyState, KeyboardEvent, LoadStatus,
     Location, Modifiers, MouseButton as ServoMouseButton, MouseButtonAction, MouseButtonEvent,
     MouseMoveEvent, NamedKey as ServoNamedKey, Opts, Preferences, RenderingContext, Servo,
-    ServoBuilder, WebView, WebViewBuilder, WebViewDelegate, WheelDelta, WheelEvent, WheelMode,
-    WindowRenderingContext,
+    ServoBuilder, UserContentManager, UserScript, WebResourceLoad, WebResourceResponse, WebView,
+    WebViewBuilder, WebViewDelegate, WheelDelta, WheelEvent, WheelMode, WindowRenderingContext,
 };
 use url::Url;
 use winit::application::ApplicationHandler;
@@ -80,6 +82,69 @@ fn abbrev_url(url: &Url) -> String {
     } else {
         raw.to_owned()
     }
+}
+
+fn abbrev_url_str(raw: &str) -> String {
+    if raw.len() > 140 {
+        let prefix: String = raw.chars().take(120).collect();
+        format!("{prefix}...len={}", raw.len())
+    } else {
+        raw.to_owned()
+    }
+}
+
+/// Descripción de `Destination` que espera `jupiter_core::shields::should_block`.
+fn destination_resource_type(destination: &str) -> &'static str {
+    match destination {
+        "document" => "main_frame",
+        "script" => "script",
+        "image" => "image",
+        "style" => "stylesheet",
+        "frame" | "iframe" => "sub_frame",
+        "audio" | "video" | "track" => "media",
+        "font" => "font_resource",
+        "object" | "embed" => "object",
+        "json" | "report" | "webidentity" | "worker" | "sharedworker" | "serviceworker"
+        | "xslt" => "xhr",
+        _ => "other",
+    }
+}
+
+fn is_youtube_url(raw: &str) -> bool {
+    Url::parse(raw)
+        .ok()
+        .and_then(|url| url.host_str().map(|host| host.to_ascii_lowercase()))
+        .is_some_and(|host| {
+            host == "youtube.com"
+                || host.ends_with(".youtube.com")
+                || host == "youtube-nocookie.com"
+                || host.ends_with(".youtube-nocookie.com")
+        })
+}
+
+/// Script de usuario temprano (`UserContentManager`): ejecuta `YT_ADBLOCK_SCRIPT`
+/// solo en dominios de YouTube. Servo lo inyecta como tarea diferida al enlazar
+/// `<head>` al árbol (antes de `Complete`; no hay garantía absoluta frente a
+/// scripts inline del parser, por eso además se evalúa en `HeadParsed`).
+fn youtube_user_script() -> String {
+    format!(
+        "(function(){{try{{var h=(location.hostname||'').toLowerCase();\nif(!/(^|\\.)(youtube\\.com|youtube-nocookie\\.com)$/.test(h))return;\n{}\n}}catch(e){{}}}})();",
+        youtube::YT_ADBLOCK_SCRIPT
+    )
+}
+
+/// JS que se evalúa para capturar el snapshot de `page_state::snapshot_script()`
+/// sin depender del orden de los mensajes de consola: intercepta `console.log`
+/// y devuelve la cadena JSON como resultado de `evaluate_javascript`.
+fn sleep_snapshot_eval_script() -> String {
+    let snapshot = page_state::snapshot_script();
+    let prefix = page_state::SNAPSHOT_PREFIX;
+    format!(
+        "(function(){{var __s=null;var __o=console.log;console.log=function(){{try{{var m=Array.prototype.slice.call(arguments).join(' ');if(m.indexOf({prefix_lit})===0)__s=m.slice({prefix_len});}}catch(e){{}}}};try{{{snapshot}}}finally{{console.log=__o;}}return __s;}})()",
+        prefix_lit = js_string(prefix),
+        prefix_len = prefix.len(),
+        snapshot = snapshot,
+    )
 }
 
 fn html_escape_attr(value: &str) -> String {
@@ -160,8 +225,7 @@ const PAGE_SHIM_JS: &str = r##"
     'downloads': 'jupiter://downloads',
     'updates': 'jupiter://updates',
     'passwords': 'jupiter://passwords',
-    'profiles': 'jupiter://profiles',
-    'newtab': 'jupiter://newtab'
+    'profiles': 'jupiter://profiles'
   };
   function safeDecode(s) {
     try { return decodeURIComponent(s); } catch (e) { return s; }
@@ -257,14 +321,25 @@ const PAGE_SHIM_JS: &str = r##"
       closePalette();
       return true;
     }
+    if (action === 'activate') {
+      ev.preventDefault();
+      var tabId = getParam(sp.query, 'tab') || '';
+      try { console.log('S2C_PALETTE_ACTION activate ' + tabId); } catch (e) {}
+      return true;
+    }
+    if (action === 'newtab') {
+      ev.preventDefault();
+      try { console.log('S2C_PALETTE_ACTION newtab'); } catch (e) {}
+      return true;
+    }
+    if (action === 'bookmarks-bar') {
+      ev.preventDefault();
+      try { console.log('S2C_PALETTE_ACTION bookmarks-bar'); } catch (e) {}
+      return true;
+    }
     if (PALETTE_MAP[action]) {
       ev.preventDefault();
       location.href = PALETTE_MAP[action];
-      return true;
-    }
-    if (action === 'activate' || action === 'bookmarks-bar') {
-      ev.preventDefault();
-      try { console.log('S2B_PALETTE_UNSUPPORTED ' + action); } catch (e) {}
       return true;
     }
     return false;
@@ -380,6 +455,7 @@ struct RuntimeTab {
     title: String,
     url: String,
     active: bool,
+    sleeping: bool,
 }
 
 #[derive(Default)]
@@ -403,6 +479,15 @@ impl JupiterRuntime {
 }
 
 static SHIELDS: OnceLock<shields::Shields> = OnceLock::new();
+
+/// Inicializa (una vez) el motor de Escudos y sincroniza el estado de `config`.
+fn sync_shields_from_config(cfg: &core_config::Config) -> &'static shields::Shields {
+    let shields = SHIELDS.get_or_init(|| shields::Shields::new(cfg.shields_enabled));
+    shields.set_enabled(cfg.shields_enabled);
+    shields.set_allowlist(&cfg.shields_allowlist);
+    shields.set_page_filters(cfg.cosmetic_filters, cfg.scriptlets, cfg.cookie_notices);
+    shields
+}
 
 /// Handler del esquema interno `jupiter://` registrado en `ServoBuilder`.
 ///
@@ -482,6 +567,7 @@ fn jupiter_response(request: &Request, runtime: &JupiterRuntime) -> Response {
                     saved = persist_config(&cfg, "settings");
                 }
             }
+            sync_shields_from_config(&cfg);
             emit(format!(
                 "S2_EVENT jupiter_page route=settings query={} changed={} saved={} accent={} page_theme={} search_engine={}",
                 !query.is_empty(),
@@ -560,7 +646,7 @@ fn jupiter_response(request: &Request, runtime: &JupiterRuntime) -> Response {
                     title: tab.title,
                     url: tab.url,
                     active: tab.active,
-                    sleeping: false,
+                    sleeping: tab.sleeping,
                 })
                 .collect();
             let marks: Vec<bookmarks::Bookmark> =
@@ -598,7 +684,7 @@ fn jupiter_response(request: &Request, runtime: &JupiterRuntime) -> Response {
         }
         "shields" => {
             let mut cfg = core_config::load();
-            let shields = SHIELDS.get_or_init(|| shields::Shields::new(cfg.shields_enabled));
+            let shields = sync_shields_from_config(&cfg);
             let mut site = String::new();
             if let Some((site_norm, pairs)) =
                 shields_page::parse_action(&format!("https://jupiter.invalid/shields?{query}"))
@@ -626,9 +712,7 @@ fn jupiter_response(request: &Request, runtime: &JupiterRuntime) -> Response {
                     .unwrap_or_default();
                 site = shields::site_of(&active_url);
             }
-            shields.set_enabled(cfg.shields_enabled);
-            shields.set_allowlist(&cfg.shields_allowlist);
-            shields.set_page_filters(cfg.cosmetic_filters, cfg.scriptlets, cfg.cookie_notices);
+            sync_shields_from_config(&cfg);
             let total = shields.total_stats();
             let site_stats = shields.site_stats(&site);
             let site_allowed = shields.is_allowlisted(&site);
@@ -816,6 +900,9 @@ struct Config {
     restore_session: bool,
     exit_after_secs: Option<u64>,
     post_load_js: Option<String>,
+    /// `None` = usar `memory_saver`/`sleep_after_secs` de config.txt;
+    /// `Some(0)` = `--no-sleep`; `Some(n)` = `--sleep-after-secs n`.
+    sleep_override: Option<u64>,
 }
 
 fn print_usage(program: &str) {
@@ -833,6 +920,8 @@ fn print_usage(program: &str) {
            --multiprocess            Activa Opts.multiprocess (proceso de contenido aparte)\n\
            --exit-after-seconds N    Cierra la ventana automáticamente a los N segundos\n\
            --post-load-js SCRIPT     Evalúa SCRIPT al primer Complete de la pestaña activa\n\
+           --sleep-after-secs N      Duerme pestañas inactivas tras N segundos (0 = nunca)\n\
+           --no-sleep                Desactiva Memory Saver en esta sesión\n\
            --help                    Muestra esta ayuda\n\
          \n\
          Páginas internas (esquema ProtocolRegistry, render de jupiter-core):\n\
@@ -884,6 +973,7 @@ fn parse_args() -> Result<Config, String> {
     let mut restore_session = false;
     let mut exit_after_secs = None;
     let mut post_load_js = None;
+    let mut sleep_override = None;
 
     let mut args = env::args().skip(1);
     while let Some(arg) = args.next() {
@@ -929,6 +1019,15 @@ fn parse_args() -> Result<Config, String> {
                         .ok_or_else(|| "falta valor para --post-load-js".to_owned())?,
                 );
             }
+            "--sleep-after-secs" => {
+                let secs: u64 = args
+                    .next()
+                    .ok_or_else(|| "falta valor para --sleep-after-secs".to_owned())?
+                    .parse()
+                    .map_err(|_| "valor inválido para --sleep-after-secs".to_owned())?;
+                sleep_override = Some(secs);
+            }
+            "--no-sleep" => sleep_override = Some(0),
             other if other.starts_with("--") => {
                 return Err(format!("opción desconocida: {other}"));
             }
@@ -962,6 +1061,7 @@ fn parse_args() -> Result<Config, String> {
         restore_session,
         exit_after_secs,
         post_load_js,
+        sleep_override,
     })
 }
 
@@ -1009,6 +1109,8 @@ enum UserEvent {
     AddrSubmit(String),
     AddrCancel,
     AdoptPendingTabs,
+    SleepTick,
+    PaletteAction(String),
 }
 
 struct Waker(EventLoopProxy<UserEvent>);
@@ -1033,13 +1135,63 @@ impl servo::EventLoopWaker for Waker {
 
 struct Tab {
     id: u32,
-    webview: WebView,
+    /// `None` = pestaña dormida (Memory Saver): la `WebView` se soltó y solo
+    /// quedan URL, título, snapshot de `page_state` y metadatos.
+    webview: Option<WebView>,
+    url: Option<Url>,
+    title: String,
+    sleeping: bool,
+    sleep_pending: bool,
+    last_active: Instant,
+    snapshot: Option<String>,
+    restore_pending: Option<String>,
+    suppress_history_once: bool,
+    keep_awake: bool,
+    history_entries: Vec<Url>,
+    history_index: usize,
+    sleep_history: Option<(Vec<Url>, usize)>,
+}
+
+impl Tab {
+    fn new(id: u32, webview: Option<WebView>, url: Option<Url>, keep_awake: bool) -> Self {
+        Self {
+            id,
+            webview,
+            url,
+            title: String::new(),
+            sleeping: false,
+            sleep_pending: false,
+            last_active: Instant::now(),
+            snapshot: None,
+            restore_pending: None,
+            suppress_history_once: false,
+            keep_awake,
+            history_entries: Vec::new(),
+            history_index: 0,
+            sleep_history: None,
+        }
+    }
+
+    fn current_url(&self) -> Option<Url> {
+        self.webview
+            .as_ref()
+            .and_then(|webview| webview.url())
+            .or_else(|| self.url.clone())
+    }
+
+    fn current_title(&self) -> String {
+        self.webview
+            .as_ref()
+            .and_then(|webview| webview.page_title())
+            .unwrap_or_else(|| self.title.clone())
+    }
 }
 
 struct AppState {
     window: Window,
     servo: Servo,
     rendering_context: Rc<WindowRenderingContext>,
+    user_content_manager: Rc<UserContentManager>,
     tabs: RefCell<Vec<Tab>>,
     active: Cell<Option<usize>>,
     address: RefCell<Option<WebView>>,
@@ -1051,35 +1203,49 @@ struct AppState {
     proxy: EventLoopProxy<UserEvent>,
     post_load_done: Cell<bool>,
     runtime: Arc<JupiterRuntime>,
+    window_title: RefCell<String>,
+    sleep_override: Option<u64>,
 }
 
 impl AppState {
     fn sync_runtime_tabs(&self) {
         let active_index = self.active.get();
-        let snapshot: Vec<RuntimeTab> = {
+        let (snapshot, sleeping_count): (Vec<RuntimeTab>, usize) = {
             let tabs = self.tabs.borrow();
-            tabs.iter()
+            let snapshot = tabs
+                .iter()
                 .enumerate()
                 .map(|(index, tab)| RuntimeTab {
                     id: tab.id,
-                    title: tab.webview.page_title().unwrap_or_default(),
+                    title: tab.current_title(),
                     url: tab
-                        .webview
-                        .url()
+                        .current_url()
                         .map(|url| url.to_string())
                         .unwrap_or_default(),
                     active: active_index == Some(index),
+                    sleeping: tab.sleeping,
                 })
-                .collect()
+                .collect();
+            let sleeping = tabs.iter().filter(|tab| tab.sleeping).count();
+            (snapshot, sleeping)
         };
         self.runtime.set_tabs(snapshot);
+        let title = if sleeping_count > 0 {
+            format!("Jupiter Servo S2 · {sleeping_count} dormidas")
+        } else {
+            "Jupiter Servo S2".to_owned()
+        };
+        if *self.window_title.borrow() != title {
+            self.window.set_title(&title);
+            self.window_title.borrow_mut().clone_from(&title);
+        }
     }
 
     fn tab_id(&self, webview: &WebView) -> Option<u32> {
         self.tabs
             .borrow()
             .iter()
-            .find(|tab| &tab.webview == webview)
+            .find(|tab| tab.webview.as_ref().is_some_and(|candidate| candidate == webview))
             .map(|tab| tab.id)
     }
 
@@ -1103,8 +1269,11 @@ impl AppState {
     fn active_tab(&self) -> Option<(u32, usize, WebView)> {
         let index = self.active.get()?;
         let tabs = self.tabs.borrow();
-        tabs.get(index)
-            .map(|tab| (tab.id, index, tab.webview.clone()))
+        tabs.get(index).and_then(|tab| {
+            tab.webview
+                .as_ref()
+                .map(|webview| (tab.id, index, webview.clone()))
+        })
     }
 
     fn visible_webview(&self) -> Option<WebView> {
@@ -1126,30 +1295,64 @@ impl AppState {
 
     fn activate_index(self: &Rc<Self>, index: usize, reason: &str) {
         let old_active = self.active.get();
-        let target = {
+        let (target_id, target_sleeping) = {
             let tabs = self.tabs.borrow();
-            tabs.get(index).map(|tab| (tab.id, tab.webview.clone()))
+            let Some(tab) = tabs.get(index) else {
+                emit(format!(
+                    "S2_WARN activate_index fuera de rango index={index}"
+                ));
+                return;
+            };
+            (tab.id, tab.webview.is_none())
         };
-        let Some((target_id, target_webview)) = target else {
-            emit(format!(
-                "S2_WARN activate_index fuera de rango index={index}"
-            ));
-            return;
-        };
-        if old_active == Some(index) {
+        if old_active == Some(index) && !target_sleeping {
             return;
         }
+        let now = Instant::now();
         let old = old_active.and_then(|old_idx| {
-            let tabs = self.tabs.borrow();
-            tabs.get(old_idx).map(|tab| (tab.id, tab.webview.clone()))
+            let mut tabs = self.tabs.borrow_mut();
+            tabs.get_mut(old_idx).map(|tab| {
+                if old_idx != index {
+                    tab.last_active = now;
+                }
+                (tab.id, tab.webview.clone())
+            })
         });
-        if let Some((_, old_webview)) = &old {
+        if old_active != Some(index)
+            && let Some((_, Some(old_webview))) = &old
+        {
             old_webview.hide();
             old_webview.set_focused(false);
         }
         self.active.set(Some(index));
-        target_webview.show();
-        target_webview.set_focused(true);
+        let pending_cancelled = {
+            let mut tabs = self.tabs.borrow_mut();
+            tabs.get_mut(index).and_then(|tab| {
+                tab.last_active = now;
+                if tab.sleep_pending {
+                    tab.sleep_pending = false;
+                    Some(tab.id)
+                } else {
+                    None
+                }
+            })
+        };
+        if let Some(tab_id) = pending_cancelled {
+            emit(format!(
+                "S2_EVENT tab_sleep_cancel tab={tab_id} reason=activated"
+            ));
+        }
+        if target_sleeping {
+            self.wake_tab(index, reason);
+        }
+        let target_webview = {
+            let tabs = self.tabs.borrow();
+            tabs.get(index).and_then(|tab| tab.webview.clone())
+        };
+        if let Some(webview) = target_webview {
+            webview.show();
+            webview.set_focused(true);
+        }
         let from = old
             .map(|(id, _)| id.to_string())
             .unwrap_or_else(|| "none".to_owned());
@@ -1158,6 +1361,75 @@ impl AppState {
         ));
         self.window.request_redraw();
         self.sync_runtime_tabs();
+    }
+
+    fn build_webview(self: &Rc<Self>, url: Url) -> WebView {
+        let hidpi = Scale::new(self.window.scale_factor() as f32);
+        WebViewBuilder::new(&self.servo, self.rendering_context.clone())
+            .url(url)
+            .hidpi_scale_factor(hidpi)
+            .delegate(self.clone())
+            .user_content_manager(self.user_content_manager.clone())
+            .build()
+    }
+
+    /// Despierta una pestaña dormida recreando su `WebView` con la URL guardada.
+    /// El snapshot de `page_state` queda en `restore_pending` y se aplica en
+    /// `LoadStatus::Complete`; el historial nativo de Servo no se puede inyectar
+    /// por API pública, así que se conservan sus metadatos y se registran.
+    fn wake_tab(self: &Rc<Self>, index: usize, reason: &str) {
+        let (tab_id, url, snapshot, saved_history) = {
+            let tabs = self.tabs.borrow();
+            let Some(tab) = tabs.get(index) else {
+                return;
+            };
+            let history = tab
+                .sleep_history
+                .clone()
+                .or_else(|| {
+                    (!tab.history_entries.is_empty())
+                        .then(|| (tab.history_entries.clone(), tab.history_index))
+                });
+            (tab.id, tab.url.clone(), tab.snapshot.clone(), history)
+        };
+        let url = url.unwrap_or_else(newtab_url);
+        let snapshot_bytes = snapshot.as_ref().map(|value| value.len()).unwrap_or(0);
+        let webview = self.build_webview(url.clone());
+        webview.resize(self.window.inner_size());
+        {
+            let mut tabs = self.tabs.borrow_mut();
+            if let Some(tab) = tabs.get_mut(index) {
+                tab.webview = Some(webview);
+                tab.sleeping = false;
+                tab.sleep_pending = false;
+                tab.restore_pending = snapshot;
+                tab.suppress_history_once = true;
+                tab.last_active = Instant::now();
+                if tab.url.is_none() {
+                    tab.url = Some(url.clone());
+                }
+                if tab.title.is_empty()
+                    && let Some(existing) = tab.webview.as_ref().and_then(|wv| wv.page_title())
+                {
+                    tab.title = existing;
+                }
+                if saved_history.is_some() {
+                    tab.sleep_history = saved_history.clone();
+                }
+            }
+        }
+        let (saved_len, saved_index) = saved_history
+            .as_ref()
+            .map(|(entries, current)| (entries.len(), *current))
+            .unwrap_or((0, 0));
+        emit(format!(
+            "S2_EVENT tab_wake tab={tab_id} url={} reason={reason} snapshot={} snapshot_bytes={} saved_history_len={} saved_history_index={} history_restore=metadata_only",
+            json_escape(&abbrev_url(&url)),
+            snapshot_bytes > 0,
+            snapshot_bytes,
+            saved_len,
+            saved_index
+        ));
     }
 
     fn push_existing_tab(
@@ -1169,16 +1441,14 @@ impl AppState {
     ) {
         let id = self.alloc_tab_id();
         webview.resize(self.window.inner_size());
+        let url_obj = webview.url();
         let url = requested_url
-            .or_else(|| webview.url().map(|u| abbrev_url(&u)))
+            .or_else(|| url_obj.as_ref().map(abbrev_url))
             .unwrap_or_default();
         let index = {
             let mut tabs = self.tabs.borrow_mut();
             let index = tabs.len();
-            tabs.push(Tab {
-                id,
-                webview: webview.clone(),
-            });
+            tabs.push(Tab::new(id, Some(webview.clone()), url_obj, false));
             index
         };
         emit(format!(
@@ -1193,15 +1463,244 @@ impl AppState {
         self.sync_runtime_tabs();
     }
 
-    fn create_tab(self: &Rc<Self>, url: Url, activate: bool, reason: &str) {
-        let hidpi = Scale::new(self.window.scale_factor() as f32);
+    fn create_tab(self: &Rc<Self>, url: Url, activate: bool, reason: &str, keep_awake: bool) {
         let url_for_log = abbrev_url(&url);
-        let webview = WebViewBuilder::new(&self.servo, self.rendering_context.clone())
-            .url(url)
-            .hidpi_scale_factor(hidpi)
-            .delegate(self.clone())
-            .build();
-        self.push_existing_tab(webview, activate, reason, Some(url_for_log));
+        let webview = self.build_webview(url.clone());
+        let id = self.alloc_tab_id();
+        webview.resize(self.window.inner_size());
+        let index = {
+            let mut tabs = self.tabs.borrow_mut();
+            let index = tabs.len();
+            tabs.push(Tab::new(id, Some(webview.clone()), Some(url), keep_awake));
+            index
+        };
+        emit(format!(
+            "S2_EVENT tab_new id={id} index={index} url={url_for_log} reason={reason}"
+        ));
+        if activate {
+            self.activate_index(index, reason);
+        } else {
+            webview.hide();
+            webview.set_focused(false);
+        }
+        self.sync_runtime_tabs();
+    }
+
+    /// Memory Saver: duerme pestañas inactivas por inactividad (`sleep_after_secs`)
+    /// o por presión de memoria (`min_free_mb`, orden LRU). Nunca duerme la activa,
+    /// las páginas internas (`jupiter://`/`data:`), `sleep_never` ni `keep_awake`.
+    fn check_sleep_timers(self: &Rc<Self>) {
+        if self.sleep_override == Some(0) {
+            return;
+        }
+        let cfg = core_config::load();
+        let time_secs = self.sleep_override.unwrap_or(cfg.sleep_after_secs);
+        let enabled = match self.sleep_override {
+            Some(secs) => secs > 0,
+            None => cfg.memory_saver,
+        };
+        if !enabled {
+            return;
+        }
+        let pressure = cfg.min_free_mb > 0
+            && memory::available_mb().is_some_and(|available| available < cfg.min_free_mb);
+        if time_secs == 0 && !pressure {
+            return;
+        }
+        let now = Instant::now();
+        let active = self.active.get();
+        let mut candidates: Vec<(u32, Instant)> = Vec::new();
+        {
+            let tabs = self.tabs.borrow();
+            if tabs.len() <= 1 {
+                return;
+            }
+            for (index, tab) in tabs.iter().enumerate() {
+                if active == Some(index)
+                    || tab.sleeping
+                    || tab.sleep_pending
+                    || tab.keep_awake
+                {
+                    continue;
+                }
+                let Some(webview) = tab.webview.as_ref() else {
+                    continue;
+                };
+                let Some(url) = webview.url() else {
+                    continue;
+                };
+                let raw = url.as_str();
+                if !(raw.starts_with("http://")
+                    || raw.starts_with("https://")
+                    || raw.starts_with("file://"))
+                {
+                    continue;
+                }
+                if core_config::url_in_domains(raw, &cfg.sleep_never) {
+                    continue;
+                }
+                let elapsed = now.saturating_duration_since(tab.last_active);
+                if pressure || (time_secs > 0 && elapsed >= Duration::from_secs(time_secs)) {
+                    candidates.push((tab.id, tab.last_active));
+                }
+            }
+        }
+        if candidates.is_empty() {
+            return;
+        }
+        if pressure {
+            candidates.sort_by_key(|(_, last_active)| *last_active);
+        }
+        for (tab_id, _) in candidates {
+            self.begin_tab_sleep(tab_id);
+        }
+    }
+
+    fn begin_tab_sleep(self: &Rc<Self>, tab_id: u32) {
+        let (webview, url_log) = {
+            let mut tabs = self.tabs.borrow_mut();
+            let Some(tab) = tabs.iter_mut().find(|tab| tab.id == tab_id) else {
+                return;
+            };
+            if tab.sleeping || tab.sleep_pending {
+                return;
+            }
+            let Some(webview) = tab.webview.clone() else {
+                return;
+            };
+            tab.sleep_pending = true;
+            let url_log = tab
+                .current_url()
+                .map(|url| abbrev_url(&url))
+                .unwrap_or_default();
+            (webview, url_log)
+        };
+        emit(format!(
+            "S2_EVENT tab_sleep_begin tab={tab_id} url={}",
+            json_escape(&url_log)
+        ));
+        let weak = Rc::downgrade(self);
+        let script = sleep_snapshot_eval_script();
+        webview.evaluate_javascript(script, move |result| {
+            let snapshot = match result {
+                Ok(JSValue::String(raw)) => page_state::sanitize_snapshot(&raw),
+                _ => None,
+            };
+            if let Some(state) = weak.upgrade() {
+                state.finish_sleep_snapshot(tab_id, snapshot);
+            }
+        });
+    }
+
+    fn finish_sleep_snapshot(self: &Rc<Self>, tab_id: u32, snapshot: Option<String>) {
+        let mut cancelled: Option<&'static str> = None;
+        let mut sleep_info: Option<(Option<Url>, usize, usize, Option<WebView>)> = None;
+        {
+            let mut tabs = self.tabs.borrow_mut();
+            let Some(index) = tabs.iter().position(|tab| tab.id == tab_id) else {
+                return;
+            };
+            let tab = &mut tabs[index];
+            if !tab.sleep_pending {
+                return;
+            }
+            tab.sleep_pending = false;
+            if self.active.get() == Some(index) {
+                cancelled = Some("active");
+            } else if tab.webview.is_none() {
+                cancelled = Some("closed");
+            }
+            if cancelled.is_none() {
+                let url = tab.webview.as_ref().and_then(|webview| webview.url());
+                let title = tab
+                    .webview
+                    .as_ref()
+                    .and_then(|webview| webview.page_title())
+                    .unwrap_or_else(|| tab.title.clone());
+                if let Some(url) = &url {
+                    tab.url = Some(url.clone());
+                }
+                tab.title = title;
+                let history_len = tab.history_entries.len();
+                let history_index = tab.history_index;
+                tab.sleep_history = Some((tab.history_entries.clone(), history_index));
+                tab.snapshot = snapshot.clone();
+                tab.restore_pending = None;
+                tab.sleeping = true;
+                let webview = tab.webview.take();
+                sleep_info = Some((url, history_len, history_index, webview));
+            }
+        }
+        if let Some(reason) = cancelled {
+            emit(format!(
+                "S2_EVENT tab_sleep_cancel tab={tab_id} reason={reason}"
+            ));
+            return;
+        }
+        if let Some((url, history_len, history_index, webview)) = sleep_info {
+            // Soltar el último handle de la WebView dispara CloseWebView/remove_webview.
+            drop(webview);
+            let url_log = url.map(|url| abbrev_url(&url)).unwrap_or_default();
+            let snapshot_bytes = snapshot.as_ref().map(|value| value.len()).unwrap_or(0);
+            emit(format!(
+                "S2_EVENT tab_sleep tab={tab_id} url={} sleeping=true snapshot={} snapshot_bytes={} history_len={} history_index={} reason=memory_saver",
+                json_escape(&url_log),
+                snapshot.is_some(),
+                snapshot_bytes,
+                history_len,
+                history_index
+            ));
+            self.window.request_redraw();
+            self.sync_runtime_tabs();
+        }
+    }
+
+    fn inject_shields(
+        &self,
+        webview: &WebView,
+        tab_id: u32,
+        url: &str,
+        status: LoadStatus,
+    ) {
+        let Some(shields) = SHIELDS.get() else {
+            return;
+        };
+        if let Some(script) = shields.page_injection(url) {
+            let bytes = script.len();
+            emit(format!(
+                "S2_EVENT shields_inject tab={tab_id} url={} bytes={bytes} status={status:?} engine={}",
+                json_escape(&abbrev_url_str(url)),
+                shields.engine_kind()
+            ));
+            webview.evaluate_javascript(script, move |result| {
+                match result {
+                    Ok(_) => emit(format!(
+                        "S2_EVENT shields_inject_done tab={tab_id} bytes={bytes}"
+                    )),
+                    Err(error) => emit(format!(
+                        "S2_EVENT shields_inject_error tab={tab_id} error={error:?}"
+                    )),
+                }
+            });
+        }
+        if is_youtube_url(url) {
+            let script = youtube::YT_ADBLOCK_SCRIPT.to_owned();
+            let bytes = script.len();
+            emit(format!(
+                "S2_EVENT shields_youtube tab={tab_id} url={} bytes={bytes} status={status:?}",
+                json_escape(&abbrev_url_str(url))
+            ));
+            webview.evaluate_javascript(script, move |result| {
+                match result {
+                    Ok(_) => emit(format!(
+                        "S2_EVENT shields_youtube_done tab={tab_id} bytes={bytes}"
+                    )),
+                    Err(error) => emit(format!(
+                        "S2_EVENT shields_youtube_error tab={tab_id} error={error:?}"
+                    )),
+                }
+            });
+        }
     }
 
     fn next_tab(self: &Rc<Self>, delta: isize, reason: &str) {
@@ -1436,7 +1935,7 @@ impl AppState {
         let mut active_included = false;
         let mut before_active: Option<usize> = None;
         for (index, tab) in tabs.iter().enumerate() {
-            let Some(url) = tab.webview.url() else {
+            let Some(url) = tab.current_url() else {
                 continue;
             };
             let raw = url.as_str();
@@ -1456,7 +1955,7 @@ impl AppState {
             }
             session.tabs.push(core_config::SessionTab {
                 url: raw.to_string(),
-                keep_awake: false,
+                keep_awake: tab.keep_awake,
             });
         }
         if !active_included {
@@ -1546,6 +2045,41 @@ impl AppState {
     var brandEls = document.querySelectorAll('.brand .tag, .topbar .pill');
     var h1 = document.querySelector('h1');
     var searchForm = document.querySelector('form.search, #search-form');
+    var probeStyles = {};
+    var styleEls = document.querySelectorAll('[data-probe-style]');
+    for (var ps = 0; ps < styleEls.length; ps++) {
+      var se = styleEls[ps];
+      var scs = getComputedStyle(se);
+      var srect = se.getBoundingClientRect();
+      probeStyles[se.getAttribute('data-probe-style')] = {
+        display: scs.display,
+        visibility: scs.visibility,
+        cookie: se.getAttribute('data-jupiter-cookie') || '',
+        w: Math.round(srect.width),
+        h: Math.round(srect.height)
+      };
+    }
+    var formValues = {};
+    var controls = document.querySelectorAll('input, textarea, select');
+    for (var ctl = 0; ctl < controls.length; ctl++) {
+      var elc = controls[ctl];
+      if (!elc.id) continue;
+      var ctype = (elc.type || '').toLowerCase();
+      if (ctype === 'checkbox' || ctype === 'radio') {
+        formValues[elc.id] = { checked: !!elc.checked };
+      } else if (elc.tagName === 'SELECT') {
+        formValues[elc.id] = { index: elc.selectedIndex, value: elc.value };
+      } else {
+        formValues[elc.id] = { value: elc.value };
+      }
+    }
+    var shieldStyleEl = document.getElementById('jup-shields-cosmetic');
+    var fixtures = {
+      shieldCss: shieldStyleEl ? (shieldStyleEl.textContent || '') : '',
+      shieldGuard: !!window.__jupShieldsUrl,
+      adScript: !!window.__s2cAdScript,
+      s2c: window.__s2cShields || null
+    };
     return JSON.stringify({
       title: document.title,
       url: location.href,
@@ -1570,6 +2104,9 @@ impl AppState {
       entries: entries,
       activeOptions: activeOptions,
       probes: probes,
+      probeStyles: probeStyles,
+      formValues: formValues,
+      fixtures: fixtures,
       forms: forms,
       hooks: {
         widgets: typeof window.__jupiterWidgets,
@@ -1599,26 +2136,56 @@ impl AppState {
         let mut active_id = "null".to_owned();
         for (index, tab) in tabs.iter().enumerate() {
             let url = tab
-                .webview
-                .url()
+                .current_url()
                 .map(|u| abbrev_url(&u))
                 .unwrap_or_default();
-            let title = tab.webview.page_title().unwrap_or_default();
-            let load = format!("{:?}", tab.webview.load_status());
+            let title = tab.current_title();
+            let load = match tab.webview.as_ref() {
+                Some(webview) => format!("{:?}", webview.load_status()),
+                None => "Sleeping".to_owned(),
+            };
+            let can_back = tab
+                .webview
+                .as_ref()
+                .is_some_and(|webview| webview.can_go_back());
+            let can_forward = tab
+                .webview
+                .as_ref()
+                .is_some_and(|webview| webview.can_go_forward());
+            let (history_len, history_index) = if tab.sleeping {
+                tab.sleep_history
+                    .as_ref()
+                    .map(|(entries, current)| (entries.len(), *current))
+                    .unwrap_or((0, 0))
+            } else {
+                (tab.history_entries.len(), tab.history_index)
+            };
+            let snapshot_bytes = tab
+                .snapshot
+                .as_ref()
+                .map(|value| value.len())
+                .or_else(|| tab.restore_pending.as_ref().map(|value| value.len()))
+                .unwrap_or(0);
             let is_active = active_index == Some(index);
             if is_active {
                 active_id = tab.id.to_string();
             }
             items.push(format!(
-                "{{\"id\":{},\"index\":{},\"active\":{},\"url\":\"{}\",\"title\":\"{}\",\"load\":\"{}\",\"can_back\":{},\"can_forward\":{}}}",
+                "{{\"id\":{},\"index\":{},\"active\":{},\"sleeping\":{},\"sleep_pending\":{},\"url\":\"{}\",\"title\":\"{}\",\"load\":\"{}\",\"can_back\":{},\"can_forward\":{},\"snapshot_bytes\":{},\"history_len\":{},\"history_index\":{},\"keep_awake\":{}}}",
                 tab.id,
                 index,
                 is_active,
+                tab.sleeping,
+                tab.sleep_pending,
                 json_escape(&url),
                 json_escape(&title),
                 json_escape(&load),
-                tab.webview.can_go_back(),
-                tab.webview.can_go_forward()
+                can_back,
+                can_forward,
+                snapshot_bytes,
+                history_len,
+                history_index,
+                tab.keep_awake
             ));
         }
         emit(format!(
@@ -1678,7 +2245,7 @@ impl AppState {
                 }
                 PhysicalKey::Code(KeyCode::KeyT) => {
                     emit("S2_EVENT shortcut key=ctrl+t".to_owned());
-                    self.create_tab(newtab_url(), true, "ctrl_t");
+                    self.create_tab(newtab_url(), true, "ctrl_t", false);
                     return true;
                 }
                 PhysicalKey::Code(KeyCode::KeyW) => {
@@ -1799,7 +2366,7 @@ impl AppState {
                     }
                     "t" => {
                         emit("S2_EVENT shortcut key=ctrl+t".to_owned());
-                        self.create_tab(newtab_url(), true, "ctrl_t");
+                        self.create_tab(newtab_url(), true, "ctrl_t", false);
                         return true;
                     }
                     "w" => {
@@ -1868,6 +2435,12 @@ impl WebViewDelegate for AppState {
         let tag = self.webview_tag(&webview);
         emit(format!("S2_EVENT url tab={tag} url={}", abbrev_url(&url)));
         if tag != "addr" {
+            if let Some(tab_id) = self.tab_id(&webview) {
+                let mut tabs = self.tabs.borrow_mut();
+                if let Some(tab) = tabs.iter_mut().find(|tab| tab.id == tab_id) {
+                    tab.url = Some(url);
+                }
+            }
             self.sync_runtime_tabs();
         }
     }
@@ -1895,6 +2468,12 @@ impl WebViewDelegate for AppState {
         let title_text = title.unwrap_or_default();
         if tag != "addr" {
             if let Some(tab_id) = self.tab_id(&webview) {
+                {
+                    let mut tabs = self.tabs.borrow_mut();
+                    if let Some(tab) = tabs.iter_mut().find(|tab| tab.id == tab_id) {
+                        tab.title.clone_from(&title_text);
+                    }
+                }
                 if let Some(url) = webview.url() {
                     let raw = url.as_str();
                     if (raw.starts_with("http://") || raw.starts_with("https://"))
@@ -1928,19 +2507,48 @@ impl WebViewDelegate for AppState {
             self.sync_runtime_tabs();
             return;
         };
+        let url_raw = webview.url().map(|url| url.to_string()).unwrap_or_default();
+        let is_web = url_raw.starts_with("http://") || url_raw.starts_with("https://");
+        let mut restore: Option<String> = None;
+        let mut suppress_history = false;
         if matches!(status, LoadStatus::Complete) {
-            if let Some(url) = webview.url() {
-                let raw = url.as_str();
-                if raw.starts_with("http://") || raw.starts_with("https://") {
-                    let title = webview.page_title().unwrap_or_default();
-                    history::record(raw, &title);
-                    emit(format!(
-                        "S2_EVENT history_record tab={tab_id} url={} title={}",
-                        json_escape(raw),
-                        json_escape(&title)
-                    ));
+            let mut tabs = self.tabs.borrow_mut();
+            if let Some(tab) = tabs.iter_mut().find(|tab| tab.id == tab_id) {
+                suppress_history = std::mem::take(&mut tab.suppress_history_once);
+                if let Some(snapshot) = tab.restore_pending.take() {
+                    restore = Some(snapshot);
+                    tab.snapshot = None;
                 }
             }
+        }
+        if matches!(status, LoadStatus::Complete) {
+            if is_web && !suppress_history {
+                let title = webview.page_title().unwrap_or_default();
+                history::record(&url_raw, &title);
+                emit(format!(
+                    "S2_EVENT history_record tab={tab_id} url={} title={}",
+                    json_escape(&url_raw),
+                    json_escape(&title)
+                ));
+            }
+            if let Some(snapshot) = restore {
+                let script = page_state::restore_script(&snapshot);
+                emit(format!(
+                    "S2_EVENT tab_restore tab={tab_id} url={} snapshot_bytes={} script_bytes={}",
+                    json_escape(&url_raw),
+                    snapshot.len(),
+                    script.len()
+                ));
+                webview.evaluate_javascript(script, move |result| {
+                    emit(format!(
+                        "S2_EVAL tab={tab_id} restore {}",
+                        format_js_result(&result)
+                    ));
+                });
+            }
+        }
+        if matches!(status, LoadStatus::HeadParsed) && is_web {
+            self.inject_shields(&webview, tab_id, &url_raw, status);
         }
         if self.config.post_load_js.is_some()
             && !self.post_load_done.get()
@@ -1957,6 +2565,13 @@ impl WebViewDelegate for AppState {
 
     fn notify_history_changed(&self, webview: WebView, entries: Vec<Url>, current: usize) {
         let tag = self.webview_tag(&webview);
+        if let Some(tab_id) = self.tab_id(&webview) {
+            let mut tabs = self.tabs.borrow_mut();
+            if let Some(tab) = tabs.iter_mut().find(|tab| tab.id == tab_id) {
+                tab.history_entries = entries.clone();
+                tab.history_index = current;
+            }
+        }
         let urls: Vec<String> = entries
             .iter()
             .map(|entry| {
@@ -1996,6 +2611,85 @@ impl WebViewDelegate for AppState {
     fn show_console_message(&self, webview: WebView, level: ConsoleLogLevel, message: String) {
         let tag = self.webview_tag(&webview);
         emit(format!("S2_CONSOLE tab={tag} level={level:?} {message}"));
+        if let Some(payload) = message.strip_prefix("S2C_PALETTE_ACTION ") {
+            let is_palette = webview
+                .url()
+                .is_some_and(|url| url.scheme() == "jupiter" && url.host_str() == Some("palette"));
+            if is_palette {
+                let _ = self
+                    .proxy
+                    .send_event(UserEvent::PaletteAction(payload.trim().to_owned()));
+            }
+            return;
+        }
+        if let Some(payload) = message.strip_prefix("__JUPITER_COSMETIC__:") {
+            let Some(tab_id) = self.tab_id(&webview) else {
+                return;
+            };
+            let Some(shields) = SHIELDS.get() else {
+                return;
+            };
+            let Some(url) = webview.url() else {
+                return;
+            };
+            let Some((classes, ids)) = payload.split_once('|') else {
+                return;
+            };
+            let css = shields.generic_hide_css(url.as_str(), classes, ids);
+            if !css.is_empty() {
+                let bytes = css.len();
+                emit(format!(
+                    "S2_EVENT shields_cosmetic tab={tab_id} css_bytes={bytes}"
+                ));
+                let script = shields::build_apply_css_js("jup-shields-generic", &css);
+                webview.evaluate_javascript(script, move |result| {
+                    if let Err(error) = result {
+                        emit(format!(
+                            "S2_EVENT shields_cosmetic_error tab={tab_id} error={error:?}"
+                        ));
+                    }
+                });
+            }
+        }
+    }
+
+    fn load_web_resource(&self, webview: WebView, load: WebResourceLoad) {
+        let (url, method, source, resource_type) = {
+            let request = load.request();
+            let url = request.url.as_str().to_string();
+            let method = request.method.as_str().to_string();
+            let source = request
+                .referrer_url
+                .as_ref()
+                .map(|referrer| referrer.as_str().to_string())
+                .or_else(|| webview.url().map(|current| current.to_string()))
+                .unwrap_or_default();
+            let destination = format!("{:?}", request.destination).to_ascii_lowercase();
+            (
+                url,
+                method,
+                source,
+                destination_resource_type(&destination),
+            )
+        };
+        let Some(shields) = SHIELDS.get() else {
+            return;
+        };
+        if !shields.should_block(&url, &source, resource_type, &method) {
+            return;
+        }
+        let tag = self.webview_tag(&webview);
+        let site = shields::site_of(&source);
+        emit(format!(
+            "S2_EVENT shields_block tab={tag} type={resource_type} url={} site={} method={method} total={}",
+            json_escape(&abbrev_url_str(&url)),
+            json_escape(&site),
+            shields.total_blocked()
+        ));
+        let response_url = load.request().url.clone().into_url();
+        let _ = load
+            .intercept(WebResourceResponse::new(response_url))
+            .cancel();
     }
 
     fn request_create_new(&self, parent_webview: WebView, request: CreateNewWebViewRequest) {
@@ -2003,6 +2697,7 @@ impl WebViewDelegate for AppState {
         let webview = request
             .builder(self.rendering_context.clone())
             .delegate(parent_webview.delegate())
+            .user_content_manager(self.user_content_manager.clone())
             .hidpi_scale_factor(Scale::new(self.window.scale_factor() as f32))
             .build();
         self.pending_tabs.borrow_mut().push(webview);
@@ -2078,24 +2773,33 @@ impl ApplicationHandler<UserEvent> for App {
                 .build();
             servo.setup_logging();
 
+            let user_content_manager = Rc::new(UserContentManager::new(&servo));
+            user_content_manager.add_script(Rc::new(UserScript::from(youtube_user_script())));
+
             let core_cfg = core_config::load();
+            sync_shields_from_config(&core_cfg);
             emit(format!(
-                "S2_EVENT config_loaded path={} data_dir={} accent={} page_theme={} search_engine={}",
+                "S2_EVENT config_loaded path={} data_dir={} accent={} page_theme={} search_engine={} memory_saver={} sleep_after_secs={} shields_enabled={}",
                 core_config::data_dir().join("config.txt").display(),
                 core_config::data_dir().display(),
                 core_cfg.accent,
                 core_cfg.page_theme,
-                core_cfg.search_engine
+                core_cfg.search_engine,
+                core_cfg.memory_saver,
+                core_cfg.sleep_after_secs,
+                core_cfg.shields_enabled
             ));
 
-            let mut initial_tabs: Vec<(Url, &'static str)> = Vec::new();
+            let mut initial_tabs: Vec<(Url, &'static str, bool)> = Vec::new();
             let mut restore_active = 0usize;
             if config.restore_session {
                 match core_config::read_session() {
                     Some(session) => {
                         for tab in &session.tabs {
                             match Url::parse(&tab.url) {
-                                Ok(url) => initial_tabs.push((url, "restore_session")),
+                                Ok(url) => {
+                                    initial_tabs.push((url, "restore_session", tab.keep_awake))
+                                }
                                 Err(error) => emit(format!(
                                     "S2_WARN session_url_invalid url={} error={}",
                                     json_escape(&tab.url),
@@ -2127,7 +2831,7 @@ impl ApplicationHandler<UserEvent> for App {
             if initial_tabs.is_empty() {
                 let base_url = config.url.clone().unwrap_or_else(newtab_url);
                 for _ in 0..config.tabs {
-                    initial_tabs.push((base_url.clone(), "initial"));
+                    initial_tabs.push((base_url.clone(), "initial", false));
                 }
                 restore_active = 0;
             }
@@ -2138,6 +2842,7 @@ impl ApplicationHandler<UserEvent> for App {
                 window,
                 servo,
                 rendering_context,
+                user_content_manager,
                 tabs: RefCell::new(Vec::new()),
                 active: Cell::new(None),
                 address: RefCell::new(None),
@@ -2149,6 +2854,8 @@ impl ApplicationHandler<UserEvent> for App {
                 proxy,
                 post_load_done: Cell::new(false),
                 runtime,
+                window_title: RefCell::new("Jupiter Servo S2".to_owned()),
+                sleep_override: config.sleep_override,
             });
 
             emit(format!(
@@ -2161,15 +2868,30 @@ impl ApplicationHandler<UserEvent> for App {
                 config.restore_session
             ));
 
-            for (index, (url, reason)) in initial_tabs.into_iter().enumerate() {
-                app_state.create_tab(url, index == restore_active, reason);
+            for (index, (url, reason, keep_awake)) in initial_tabs.into_iter().enumerate() {
+                app_state.create_tab(url, index == restore_active, reason, keep_awake);
             }
 
-            if let Some(seconds) = config.exit_after_secs {
+            if config.exit_after_secs.is_some() || config.sleep_override != Some(0) {
+                let exit_after = config.exit_after_secs;
+                let sleep_timer = config.sleep_override != Some(0);
                 let exit_proxy = app_state.proxy.clone();
                 std::thread::spawn(move || {
-                    std::thread::sleep(Duration::from_secs(seconds));
-                    let _ = exit_proxy.send_event(UserEvent::Exit);
+                    let start = Instant::now();
+                    loop {
+                        std::thread::sleep(Duration::from_millis(250));
+                        if let Some(seconds) = exit_after
+                            && start.elapsed() >= Duration::from_secs(seconds)
+                        {
+                            let _ = exit_proxy.send_event(UserEvent::Exit);
+                            break;
+                        }
+                        if sleep_timer
+                            && exit_proxy.send_event(UserEvent::SleepTick).is_err()
+                        {
+                            break;
+                        }
+                    }
                 });
             }
 
@@ -2192,7 +2914,7 @@ impl ApplicationHandler<UserEvent> for App {
                         let tabs = state.tabs.borrow();
                         tabs.iter()
                             .find(|tab| tab.id == tab_id)
-                            .map(|tab| tab.webview.clone())
+                            .and_then(|tab| tab.webview.clone())
                     };
                     if let Some(webview) = webview {
                         webview.evaluate_javascript(script, move |result| {
@@ -2215,6 +2937,55 @@ impl ApplicationHandler<UserEvent> for App {
                 let pending: Vec<WebView> = state.pending_tabs.borrow_mut().drain(..).collect();
                 for webview in pending {
                     state.push_existing_tab(webview, true, "window_open", None);
+                }
+                state.servo.spin_event_loop();
+            }
+            UserEvent::SleepTick => {
+                state.check_sleep_timers();
+                state.servo.spin_event_loop();
+            }
+            UserEvent::PaletteAction(payload) => {
+                let mut parts = payload.split_whitespace();
+                let action = parts.next().unwrap_or("");
+                match action {
+                    "activate" => {
+                        let tab_id = parts.next().and_then(|value| value.parse::<u32>().ok());
+                        match tab_id {
+                            Some(tab_id) => {
+                                let index = state
+                                    .tabs
+                                    .borrow()
+                                    .iter()
+                                    .position(|tab| tab.id == tab_id);
+                                if let Some(index) = index {
+                                    emit(format!(
+                                        "S2_EVENT palette_action action=activate tab={tab_id} ok=true"
+                                    ));
+                                    state.activate_index(index, "palette_activate");
+                                } else {
+                                    emit(format!(
+                                        "S2_EVENT palette_action action=activate tab={tab_id} ok=false reason=not_found"
+                                    ));
+                                }
+                            }
+                            None => emit(
+                                "S2_EVENT palette_action action=activate ok=false reason=bad_tab"
+                                    .to_owned(),
+                            ),
+                        }
+                    }
+                    "newtab" => {
+                        emit("S2_EVENT palette_action action=newtab ok=true".to_owned());
+                        state.create_tab(newtab_url(), true, "palette_newtab", false);
+                    }
+                    "bookmarks-bar" => emit(
+                        "S2_EVENT palette_action action=bookmarks-bar ok=false reason=sin_barra_marcadores"
+                            .to_owned(),
+                    ),
+                    other => emit(format!(
+                        "S2_EVENT palette_action action={} ok=false reason=unknown",
+                        json_escape(other)
+                    )),
                 }
                 state.servo.spin_event_loop();
             }
@@ -2256,7 +3027,9 @@ impl ApplicationHandler<UserEvent> for App {
                 {
                     let tabs = state.tabs.borrow();
                     for tab in tabs.iter() {
-                        tab.webview.resize(new_size);
+                        if let Some(webview) = tab.webview.as_ref() {
+                            webview.resize(new_size);
+                        }
                     }
                 }
                 if let Some(overlay) = state.address.borrow().as_ref() {
