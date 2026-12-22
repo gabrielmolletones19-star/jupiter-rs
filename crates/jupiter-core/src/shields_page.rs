@@ -408,7 +408,7 @@ pub fn render_page(
     }
     html.push_str("<form class=\"allow-form\" action=\"");
     html.push_str(ACTION_BASE);
-    html.push_str("\" method=\"GET\"><input type=\"text\" name=\"allow_add\" placeholder=\"dominio.com (p. ej. banco.es)\" autocomplete=\"off\"><input type=\"hidden\" name=\"site\" value=\"");
+    html.push_str("\" method=\"GET\"><input type=\"text\" name=\"allow_add\" aria-label=\"Añadir dominio a la allowlist\" placeholder=\"dominio.com (p. ej. banco.es)\" autocomplete=\"off\"><input type=\"hidden\" name=\"site\" value=\"");
     html.push_str(&site_escaped);
     html.push_str("\"><button type=\"submit\">Añadir a allowlist</button></form>");
     html.push_str("<p class=\"note\">La allowlist se guarda en <strong>config.txt</strong> (<code>shields_allowlist</code>) y se aplica al instante en las próximas peticiones.</p></section>");

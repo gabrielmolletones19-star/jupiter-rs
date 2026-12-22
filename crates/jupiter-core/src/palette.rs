@@ -525,7 +525,7 @@ pub fn render_page(
     html.push_str("<header class=\"pal-brand\"><span class=\"orb\"></span><strong>Jupiter</strong><span class=\"tag\">Paleta · Ctrl+K</span></header>");
     html.push_str("<section class=\"pal-box\"><div class=\"pal-search\">");
     html.push_str(crate::page_theme::search_icon());
-    html.push_str("<input id=\"q\" type=\"text\" autocomplete=\"off\" spellcheck=\"false\" autofocus placeholder=\"Buscar pestañas, marcadores, historial o escribe una orden…\"></div>");
+    html.push_str("<input id=\"q\" type=\"text\" autocomplete=\"off\" spellcheck=\"false\" autofocus aria-label=\"Buscar pestañas, marcadores, historial o escribir una orden\" placeholder=\"Buscar pestañas, marcadores, historial o escribe una orden…\"></div>");
     html.push_str("<div id=\"results\" class=\"pal-results\">");
 
     if !tabs.is_empty() {
