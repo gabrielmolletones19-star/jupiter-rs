@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>S4b GPU</title>
+<style>
+  body { margin: 0; padding: 16px; background: #10151c; color: #e6edf3; font-family: DejaVu Sans, sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 8px 0; }
+  canvas { border: 1px solid #3b4a5a; background: #000; display: inline-block; margin: 6px 6px 6px 0; vertical-align: top; }
+  pre { background: #0b1016; border: 1px solid #263241; padding: 10px; font-size: 12px; white-space: pre-wrap; word-break: break-word; max-height: 420px; overflow: hidden; }
+</style>
+</head>
+<body data-page="s4b-gpu">
+<h1>S4b WebGL / WebGL2 / WebGPU probe (draw real + readPixels)</h1>
+<canvas id="gl1" width="160" height="120"></canvas>
+<canvas id="gl2" width="160" height="120"></canvas>
+<canvas id="gpu" width="160" height="120"></canvas>
+<pre id="out" data-probe="gpuout">probando…</pre>
+<script>
+(function () {
+  "use strict";
+  var result = {
+    t_ms: Math.round(performance.now()),
+    userAgent: navigator.userAgent,
+    webglContextType: null,
+    webgl2ContextType: null,
+    webgl: { available: false },
+    webgl2: { available: false },
+    webgpu: { canvasContext: null, navigatorGpuType: typeof navigator.gpu, available: false, adapter: null, error: null, contextRequested: false },
+    webgpuAsyncDone: false,
+    mediaApi: {}
+  };
+
+  (function () {
+    var media = {
+      MediaSourceType: typeof MediaSource,
+      ManagedMediaSourceType: typeof ManagedMediaSource,
+      mediaCapabilitiesType: typeof navigator.mediaCapabilities,
+      canPlayType: {},
+      mediaSourceSupported: {}
+    };
+    var probeVideo = document.createElement("video");
+    function cpt(t) {
+      try { return probeVideo.canPlayType(t); } catch (e) { return "ERR:" + e; }
+    }
+    var codecs = {
+      webm_vp9_opus: 'video/webm; codecs="vp9, opus"',
+      webm_vp8_vorbis: 'video/webm; codecs="vp8, vorbis"',
+      mp4_avc1_base_aac: 'video/mp4; codecs="avc1.42E01E, mp4a.40.2"',
+      mp4_avc1_high_aac: 'video/mp4; codecs="avc1.640028, mp4a.40.2"',
+      mp4_av1_aac: 'video/mp4; codecs="av01.0.08M.08, mp4a.40.2"'
+    };
+    Object.keys(codecs).forEach(function (k) { media.canPlayType[k] = cpt(codecs[k]); });
+    if (typeof MediaSource !== "undefined" && MediaSource.isTypeSupported) {
+      Object.keys(codecs).forEach(function (k) {
+        try { media.mediaSourceSupported[k] = !!MediaSource.isTypeSupported(codecs[k]); }
+        catch (e) { media.mediaSourceSupported[k] = "ERR:" + e; }
+      });
+    }
+    result.mediaApi = media;
+  })();
+
+  function describe(gl) {
+    if (!gl) return { available: false };
+    var ext = gl.getExtension("WEBGL_debug_renderer_info");
+    var info = {
+      available: true,
+      vendor: gl.getParameter(gl.VENDOR),
+      renderer: gl.getParameter(gl.RENDERER),
+      version: gl.getParameter(gl.VERSION),
+      shadingLanguageVersion: gl.getParameter(gl.SHADING_LANGUAGE_VERSION),
+      maxTextureSize: gl.getParameter(gl.MAX_TEXTURE_SIZE),
+      unmaskedVendor: ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : null,
+      unmaskedRenderer: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : null,
+      extensionsCount: (gl.getSupportedExtensions() || []).length
+    };
+    try {
+      gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+      gl.clearColor(0.1, 0.5, 0.9, 1.0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      var px = new Uint8Array(4);
+      gl.readPixels(2, 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      info.clearPixel = Array.prototype.slice.call(px);
+      info.clearPixelHex = "#" + Array.prototype.slice.call(px, 0, 3).map(function (v) {
+        return ("0" + v.toString(16)).slice(-2);
+      }).join("");
+    } catch (e) {
+      info.clearError = String(e);
+    }
+    return info;
+  }
+
+  function drawTriangle(gl, isWebGL2) {
+    var out = { ok: false, errors: [] };
+    try {
+      var vsSrc, fsSrc;
+      if (isWebGL2) {
+        vsSrc = "#version 300 es\nin vec2 aPos;\nvoid main(){ gl_Position = vec4(aPos, 0.0, 1.0); }\n";
+        fsSrc = "#version 300 es\nprecision mediump float;\nout vec4 outColor;\nvoid main(){ outColor = vec4(1.0, 0.0, 0.0, 1.0); }\n";
+      } else {
+        vsSrc = "attribute vec2 aPos;\nvoid main(){ gl_Position = vec4(aPos, 0.0, 1.0); }\n";
+        fsSrc = "precision mediump float;\nvoid main(){ gl_FragColor = vec4(1.0, 0.0, 0.0, 1.0); }\n";
+      }
+      function compile(type, src) {
+        var sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+          var log = gl.getShaderInfoLog(sh);
+          out.errors.push("shader: " + log);
+          return null;
+        }
+        return sh;
+      }
+      var vs = compile(gl.VERTEX_SHADER, vsSrc);
+      var fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+      if (!vs || !fs) return out;
+      var prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        out.errors.push("link: " + gl.getProgramInfoLog(prog));
+        return out;
+      }
+      gl.useProgram(prog);
+      var buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      // Triángulo que cubre el centro del canvas pero no las esquinas.
+      var verts = new Float32Array([0.0, 0.8, -0.8, -0.8, 0.8, -0.8]);
+      gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
+      var loc = gl.getAttribLocation(prog, "aPos");
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+      gl.clearColor(0.1, 0.5, 0.9, 1.0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      var center = new Uint8Array(4);
+      gl.readPixels(gl.canvas.width >> 1, gl.canvas.height >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, center);
+      var corner = new Uint8Array(4);
+      gl.readPixels(2, 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, corner);
+      out.ok = true;
+      out.glError = gl.getError();
+      out.centerPixel = Array.prototype.slice.call(center);
+      out.cornerPixel = Array.prototype.slice.call(corner);
+      out.triangleDrawn = true;
+      gl.finish();
+    } catch (e) {
+      out.errors.push(String(e));
+    }
+    return out;
+  }
+
+  function publish() {
+    result.t_ms = Math.round(performance.now());
+    var text = JSON.stringify(result, null, 1);
+    document.getElementById("out").textContent = text;
+    document.title = "S4BGPU " + JSON.stringify(result);
+  }
+
+  try {
+    var c1 = document.getElementById("gl1");
+    var gl1 = c1.getContext("webgl", { preserveDrawingBuffer: true, antialias: false }) || c1.getContext("experimental-webgl", { preserveDrawingBuffer: true, antialias: false });
+    result.webglContextType = gl1 ? "webgl" : null;
+    result.webgl = describe(gl1);
+    if (gl1) {
+      result.webgl.draw = drawTriangle(gl1, false);
+    }
+  } catch (e) { result.webgl = { available: false, error: String(e) }; }
+
+  try {
+    var c2 = document.getElementById("gl2");
+    var gl2 = c2.getContext("webgl2", { preserveDrawingBuffer: true, antialias: false });
+    result.webgl2ContextType = gl2 ? "webgl2" : null;
+    result.webgl2 = describe(gl2);
+    if (gl2) {
+      result.webgl2.draw = drawTriangle(gl2, true);
+    }
+  } catch (e) { result.webgl2 = { available: false, error: String(e) }; }
+
+  try {
+    var c3 = document.getElementById("gpu");
+    var gctx = c3.getContext("webgpu");
+    result.webgpu.canvasContext = gctx ? "webgpu" : null;
+    result.webgpu.contextRequested = true;
+  } catch (e) { result.webgpu.canvasContextError = String(e); }
+  result.webgpu.navigatorGpuType = typeof navigator.gpu;
+  publish();
+  window.__s4bGpu = result;
+  window.__s4bGpuPublish = publish;
+  window.__s4bGpuState = function () { publish(); return result; };
+
+  if (navigator.gpu && typeof navigator.gpu.requestAdapter === "function") {
+    try {
+      var adapterPromise = navigator.gpu.requestAdapter();
+      if (adapterPromise && typeof adapterPromise.then === "function") {
+        adapterPromise.then(function (adapter) {
+          if (!adapter) {
+            result.webgpu.adapter = null;
+            result.webgpuAsyncDone = true;
+            publish();
+            return;
+          }
+          result.webgpu.available = true;
+          var ai = {};
+          try { ai.isFallbackAdapter = adapter.isFallbackAdapter; } catch (e) {}
+          try {
+            ai.info = adapter.info ? {
+              vendor: adapter.info.vendor,
+              architecture: adapter.info.architecture,
+              device: adapter.info.device,
+              description: adapter.info.description
+            } : null;
+          } catch (e) { ai.infoError = String(e); }
+          result.webgpu.adapter = ai;
+          publish();
+          if (typeof adapter.requestDevice === "function") {
+            try {
+              adapter.requestDevice().then(function (device) {
+                result.webgpu.device = { ok: true, label: device && device.label ? String(device.label) : "" };
+                result.webgpuAsyncDone = true;
+                publish();
+              }, function (e) {
+                result.webgpu.device = { ok: false, error: String(e) };
+                result.webgpuAsyncDone = true;
+                publish();
+              });
+            } catch (e) {
+              result.webgpu.device = { ok: false, error: String(e) };
+              result.webgpuAsyncDone = true;
+              publish();
+            }
+          } else {
+            result.webgpuAsyncDone = true;
+            publish();
+          }
+        }, function (e) {
+          result.webgpu.error = String(e);
+          result.webgpuAsyncDone = true;
+          publish();
+        });
+      } else {
+        result.webgpu.error = "requestAdapter no devolvió promesa";
+        result.webgpuAsyncDone = true;
+        publish();
+      }
+    } catch (e) {
+      result.webgpu.error = String(e);
+      result.webgpuAsyncDone = true;
+      publish();
+    }
+  } else {
+    result.webgpuAsyncDone = true;
+  }
+  setInterval(publish, 1000);
+})();
+</script>
+</body>
+</html>

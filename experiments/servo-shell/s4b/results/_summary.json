@@ -1,0 +1,496 @@
+{
+  "generated_at": "2026-12-22T08:38:54.991114+00:00",
+  "display": ":83",
+  "binary": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+  "binary_size": 182764088,
+  "test_marker": "JUPITER_S4B_TEST=1",
+  "home_base": "/tmp/opencode/s4b-home",
+  "selected": [
+    "control",
+    "gpu",
+    "local-vp9-opus",
+    "local-h264-aac",
+    "local-vp9-unmuted-audio",
+    "remote-progressive",
+    "youtube",
+    "history-s2d",
+    "history-redirect"
+  ],
+  "scenarios": {
+    "control": {
+      "checks_all_ok": true,
+      "checks_core_all_ok": null,
+      "checks": {
+        "window_ready": true,
+        "page_loaded": true,
+        "title_newtab": true
+      },
+      "error": null,
+      "exit_code": 0,
+      "metrics": {
+        "root_pid": 172131,
+        "interval_seconds": 3.015,
+        "process_count": 1,
+        "thread_count": 49,
+        "pss_mib": 275.54,
+        "rss_mib": 303.7,
+        "private_mib": 259.32,
+        "shared_clean_mib": 44.38,
+        "shared_dirty_mib": 0.0,
+        "cpu_delta_ticks": 30,
+        "cpu_pct_one_core": 9.95,
+        "processes": [
+          {
+            "pid": 172131,
+            "ppid": 172126,
+            "comm": "servo-s2-shell",
+            "threads": 49,
+            "pss_mib": 275.54,
+            "rss_mib": 303.7,
+            "private_mib": 259.32,
+            "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --exit-after-seconds 22 --no-sleep --post-load-js (function(){try{var c=document.createElement('canvas');var gl=n"
+          }
+        ]
+      },
+      "audio_probe_playing": null,
+      "gpu": null,
+      "playing": null
+    },
+    "gpu": {
+      "checks_all_ok": true,
+      "checks_core_all_ok": true,
+      "checks": {
+        "webgl_available": true,
+        "webgl_renderer_string": true,
+        "webgl_clear_pixel": true,
+        "webgl_triangle_draw_center_red": true,
+        "webgl_triangle_corner_blue": true,
+        "webgl2_available": true,
+        "webgl2_clear_pixel": true,
+        "webgl2_triangle_draw_center_red": true,
+        "webgl2_triangle_corner_blue": true,
+        "webgpu_navigator_gpu_exists": true,
+        "webgpu_canvas_context": true,
+        "webgpu_adapter_available": true,
+        "webgpu_device_ok": true
+      },
+      "error": null,
+      "exit_code": 0,
+      "metrics": {
+        "root_pid": 172234,
+        "interval_seconds": 3.017,
+        "process_count": 1,
+        "thread_count": 53,
+        "pss_mib": 282.89,
+        "rss_mib": 309.11,
+        "private_mib": 266.48,
+        "shared_clean_mib": 42.59,
+        "shared_dirty_mib": 0.04,
+        "cpu_delta_ticks": 9,
+        "cpu_pct_one_core": 2.98,
+        "processes": [
+          {
+            "pid": 172234,
+            "ppid": 172126,
+            "comm": "servo-s2-shell",
+            "threads": 53,
+            "pss_mib": 282.89,
+            "rss_mib": 309.11,
+            "private_mib": 266.48,
+            "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --exit-after-seconds 24 --no-sleep --post-load-js (function(){try{if(window.__s4bGpuState)window.__s4bGpuState();"
+          }
+        ]
+      },
+      "audio_probe_playing": null,
+      "gpu": {
+        "t_ms": 1909,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Servo/0.9.0 Firefox/153.0",
+        "webglContextType": "webgl",
+        "webgl2ContextType": "webgl2",
+        "webgl": {
+          "available": true,
+          "vendor": "Mozilla/Servo",
+          "renderer": "Mozilla/Servo",
+          "version": "WebGL 1.0",
+          "shadingLanguageVersion": "WebGL GLSL ES 1.0",
+          "maxTextureSize": 16384,
+          "unmaskedVendor": "Mesa",
+          "unmaskedRenderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+          "extensionsCount": 16,
+          "clearPixel": [
+            26,
+            128,
+            230,
+            255
+          ],
+          "clearPixelHex": "#1a80e6",
+          "draw": {
+            "ok": true,
+            "errors": [],
+            "glError": 0,
+            "centerPixel": [
+              255,
+              0,
+              0,
+              255
+            ],
+            "cornerPixel": [
+              26,
+              128,
+              230,
+              255
+            ],
+            "triangleDrawn": true
+          }
+        },
+        "webgl2": {
+          "available": true,
+          "vendor": "Mozilla/Servo",
+          "renderer": "Mozilla/Servo",
+          "version": "WebGL 2.0",
+          "shadingLanguageVersion": "WebGL GLSL ES 3.00",
+          "maxTextureSize": 16384,
+          "unmaskedVendor": "Mesa",
+          "unmaskedRenderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+          "extensionsCount": 4,
+          "clearPixel": [
+            26,
+            128,
+            230,
+            255
+          ],
+          "clearPixelHex": "#1a80e6",
+          "draw": {
+            "ok": true,
+            "errors": [],
+            "glError": 0,
+            "centerPixel": [
+              255,
+              0,
+              0,
+              255
+            ],
+            "cornerPixel": [
+              26,
+              128,
+              230,
+              255
+            ],
+            "triangleDrawn": true
+          }
+        },
+        "webgpu": {
+          "canvasContext": "webgpu",
+          "navigatorGpuType": "object",
+          "available": true,
+          "adapter": {
+            "info": {
+              "vendor": "32902",
+              "architecture": "",
+              "device": "6422",
+              "description": "Intel(R) HD Graphics 520 (SKL GT2)"
+            }
+          },
+          "error": null,
+          "contextRequested": true,
+          "device": {
+            "ok": true,
+            "label": ""
+          }
+        },
+        "webgpuAsyncDone": true,
+        "mediaApi": {
+          "MediaSourceType": "undefined",
+          "ManagedMediaSourceType": "undefined",
+          "mediaCapabilitiesType": "undefined",
+          "canPlayType": {
+            "webm_vp9_opus": "probably",
+            "webm_vp8_vorbis": "probably",
+            "mp4_avc1_base_aac": "probably",
+            "mp4_avc1_high_aac": "probably",
+            "mp4_av1_aac": "probably"
+          },
+          "mediaSourceSupported": {}
+        }
+      },
+      "playing": null
+    },
+    "local-vp9-opus": {
+      "checks_all_ok": true,
+      "checks_core_all_ok": null,
+      "checks": {
+        "video_readyState_ge2": true,
+        "video_readyState_ge3": true,
+        "dimensions_positive": true,
+        "duration_positive": true,
+        "no_media_error": true,
+        "paused_false_final": true,
+        "play_errors_empty": true,
+        "autoplay_time_advancing": true,
+        "final_time_advancing": true
+      },
+      "error": null,
+      "exit_code": 0,
+      "metrics": {
+        "root_pid": 172335,
+        "interval_seconds": 2.021,
+        "process_count": 1,
+        "thread_count": 63,
+        "pss_mib": 277.99,
+        "rss_mib": 305.54,
+        "private_mib": 261.4,
+        "shared_clean_mib": 44.13,
+        "shared_dirty_mib": 0.01,
+        "cpu_delta_ticks": 199,
+        "cpu_pct_one_core": 98.45,
+        "processes": [
+          {
+            "pid": 172335,
+            "ppid": 172126,
+            "comm": "servo-s2-shell",
+            "threads": 63,
+            "pss_mib": 277.99,
+            "rss_mib": 305.54,
+            "private_mib": 261.4,
+            "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --exit-after-seconds 30 --no-sleep --post-load-js (function(){try{var s=(window.__s4State?window.__s4State():null"
+          }
+        ]
+      },
+      "audio_probe_playing": null,
+      "gpu": null,
+      "playing": null
+    },
+    "local-h264-aac": {
+      "checks_all_ok": true,
+      "checks_core_all_ok": null,
+      "checks": {
+        "video_readyState_ge2": true,
+        "video_readyState_ge3": true,
+        "dimensions_positive": true,
+        "duration_positive": true,
+        "no_media_error": true,
+        "paused_false_final": true,
+        "play_errors_empty": true,
+        "autoplay_time_advancing": true,
+        "final_time_advancing": true
+      },
+      "error": null,
+      "exit_code": 0,
+      "metrics": {
+        "root_pid": 172461,
+        "interval_seconds": 2.023,
+        "process_count": 1,
+        "thread_count": 66,
+        "pss_mib": 310.64,
+        "rss_mib": 343.7,
+        "private_mib": 290.64,
+        "shared_clean_mib": 53.05,
+        "shared_dirty_mib": 0.01,
+        "cpu_delta_ticks": 191,
+        "cpu_pct_one_core": 94.43,
+        "processes": [
+          {
+            "pid": 172461,
+            "ppid": 172126,
+            "comm": "servo-s2-shell",
+            "threads": 66,
+            "pss_mib": 310.64,
+            "rss_mib": 343.7,
+            "private_mib": 290.64,
+            "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --exit-after-seconds 30 --no-sleep --post-load-js (function(){try{var s=(window.__s4State?window.__s4State():null"
+          }
+        ]
+      },
+      "audio_probe_playing": null,
+      "gpu": null,
+      "playing": null
+    },
+    "local-vp9-unmuted-audio": {
+      "checks_all_ok": true,
+      "checks_core_all_ok": null,
+      "checks": {
+        "video_readyState_ge2": true,
+        "video_readyState_ge3": true,
+        "dimensions_positive": true,
+        "duration_positive": true,
+        "no_media_error": true,
+        "paused_false_final": true,
+        "play_errors_empty": true,
+        "click_ok": true,
+        "click_registered_by_page": true,
+        "paused_before_click": true,
+        "click_time_advancing": true,
+        "audio_sink_input_present": true
+      },
+      "error": null,
+      "exit_code": 0,
+      "metrics": {
+        "root_pid": 172630,
+        "interval_seconds": 2.015,
+        "process_count": 1,
+        "thread_count": 62,
+        "pss_mib": 273.64,
+        "rss_mib": 300.02,
+        "private_mib": 257.74,
+        "shared_clean_mib": 42.27,
+        "shared_dirty_mib": 0.01,
+        "cpu_delta_ticks": 190,
+        "cpu_pct_one_core": 94.32,
+        "processes": [
+          {
+            "pid": 172630,
+            "ppid": 172126,
+            "comm": "servo-s2-shell",
+            "threads": 62,
+            "pss_mib": 273.64,
+            "rss_mib": 300.02,
+            "private_mib": 257.74,
+            "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --exit-after-seconds 32 --no-sleep --post-load-js (function(){try{var s=(window.__s4State?window.__s4State():null"
+          }
+        ]
+      },
+      "audio_probe_playing": {
+        "t": 35211.379,
+        "pactl_info": "Cadena de servidor: /tmp/opencode/s4b-home/local-vp9-unmuted-audio-50stfnk1/runtime/pulse/native\nVersión de protocolo de biblioteca: 35\nVersión de protocolo de servidor: 35\nEs local: sí\nÍndice de cliente: 46\nTamaño de grupo: 65472\nNombre del usuario: gabriel\nNombre del equipo: gabriel-ThinkPad-X270-W10DG\nNombre del servidor: PulseAudio (on PipeWire 1.0.5)\nVersión del servidor: 15.0.0\nEspecificación de muestra por defecto: float32le 2ch 48000Hz\nMapa de canales por defecto: front-left,front-right\nDestino por defecto: s4b-null-sink\nFuente por defecto: s4b-null-sink.monitor\nCookie: aef0:16c7",
+        "sinks": "16\ts4b-null-sink\tPipeWire\tfloat32le 2ch 48000Hz\tRUNNING",
+        "sink_inputs_short": "41\t16\t35\tPipeWire\ts16le 2ch 48000Hz",
+        "sink_inputs": "Entrada del destino #41\n\tControlador: PipeWire\n\tMódulo propietario: n/d\n\tCliente: 35\n\tDestino: 16\n\tEspecificación de muestra: s16le 2ch 48000Hz\n\tMapa de canales: front-left,front-right\n\tFormato: pcm, format.sample_format = \"\\\"s16le\\\"\"  format.rate = \"48000\"  format.channels = \"2\"  format.channel_map = \"\\\"front-left,front-right\\\"\"\n\tPausado: no\n\tSilenciado: no\n\tVolumen: front-left: 65536 / 100% / 0,00 dB,   front-right: 65536 / 100% / 0,00 dB\n\t        balance 0,00\n\tLatencia de búfer: 0 µs\n\tLatencia del destino: 0 µs\n\tMétodo de remuestreo: PipeWire\n\tPropiedades:\n\t\tclient.api = \"pipewire-pulse\"\n\t\tpulse.server.type = \"unix\"\n\t\tapplication.name = \"servo-s2-shell\"\n\t\tapplication.process.id = \"172630\"\n\t\tapplication.process.user = \"gabriel\"\n\t\tapplication.process.host = \"gabriel-ThinkPad-X270-W10DG\"\n\t\tapplication.process.binary = \"servo-s2-shell\"\n\t\tapplication.language = \"C\"\n\t\twindow.x11.display = \":83\"\n\t\tapplication.process.machine_id = \"4b1ee5518011424cbd5cd755e0dfcc01\"\n\t\tapplication.process.session_id = \"c2\"\n\t\tmedia.name = \"Audio\"\n\t\tnode.rate = \"1/48000\"\n\t\tnode.latency = \"4320/48000\"\n\t\tstream.is-live = \"true\"\n\t\tnode.name = \"servo-s2-shell\"\n\t\tnode.want-driver = \"true\"\n\t\tnode.autoconnect = \"true\"\n\t\tmedia.class = \"Stream/Output/Audio\"\n\t\tadapt.follower.spa-node = \"\"\n\t\tobject.register = \"false\"\n\t\tfactory.id = \"5\"\n\t\tclock.quantum-limit = \"8192\"\n\t\tfactory.mode = \"split\"\n\t\taudio.adapt.follower = \"\"\n\t\tlibrary.name = \"audioconvert/libspa-audioconvert\"\n\t\tclient.id = \"27\"\n\t\tobject.id = \"28\"\n\t\tobject.serial = \"41\"\n\t\tpulse.attr.maxlength = \"4194304\"\n\t\tpulse.attr.tlength = \"21120\"\n\t\tpulse.attr.prebuf = \"0\"\n\t\tpulse.attr.minreq = \"1920\"\n\t\tmedia.title = \"Audio\"\n\t\tmedia.language = \"en\"\n\t\tmodule-stream-restore.id = \"sink-input-by-application-name:servo-s2-shell\""
+      },
+      "gpu": null,
+      "playing": null
+    },
+    "remote-progressive": {
+      "checks_all_ok": true,
+      "checks_core_all_ok": null,
+      "checks": {
+        "video_readyState_ge2": true,
+        "video_readyState_ge3": true,
+        "dimensions_positive": true,
+        "duration_positive": true,
+        "no_media_error": true,
+        "paused_false_final": true,
+        "play_errors_empty": true,
+        "autoplay_time_advancing": true,
+        "final_time_advancing": true
+      },
+      "error": null,
+      "exit_code": 0,
+      "metrics": {
+        "root_pid": 172764,
+        "interval_seconds": 2.019,
+        "process_count": 1,
+        "thread_count": 67,
+        "pss_mib": 349.66,
+        "rss_mib": 382.71,
+        "private_mib": 329.61,
+        "shared_clean_mib": 53.1,
+        "shared_dirty_mib": 0.01,
+        "cpu_delta_ticks": 329,
+        "cpu_pct_one_core": 162.91,
+        "processes": [
+          {
+            "pid": 172764,
+            "ppid": 172126,
+            "comm": "servo-s2-shell",
+            "threads": 67,
+            "pss_mib": 349.66,
+            "rss_mib": 382.71,
+            "private_mib": 329.61,
+            "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --exit-after-seconds 42 --no-sleep --post-load-js (function(){try{var s=(window.__s4State?window.__s4State():null"
+          }
+        ]
+      },
+      "audio_probe_playing": null,
+      "gpu": null,
+      "playing": null
+    },
+    "youtube": {
+      "checks_all_ok": true,
+      "checks_core_all_ok": null,
+      "checks": {
+        "loaded_title": true,
+        "video_elem_present": true,
+        "real_clicks_ok": true,
+        "mediaSource_undefined": true,
+        "ManagedMediaSource_undefined": true,
+        "mediaCapabilities_undefined": true,
+        "state_recorded_literally": true
+      },
+      "error": null,
+      "exit_code": 0,
+      "metrics": {
+        "root_pid": 172897,
+        "interval_seconds": 3.021,
+        "process_count": 1,
+        "thread_count": 79,
+        "pss_mib": 664.12,
+        "rss_mib": 697.78,
+        "private_mib": 643.76,
+        "shared_clean_mib": 54.02,
+        "shared_dirty_mib": 0.0,
+        "cpu_delta_ticks": 4,
+        "cpu_pct_one_core": 1.32,
+        "processes": [
+          {
+            "pid": 172897,
+            "ppid": 172126,
+            "comm": "servo-s2-shell",
+            "threads": 79,
+            "pss_mib": 664.12,
+            "rss_mib": 697.78,
+            "private_mib": 643.76,
+            "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --exit-after-seconds 100 --no-sleep --post-load-js (function(){\nfunction r3(x){return Math.round(x*1000)/1000;}\nw"
+          }
+        ]
+      },
+      "audio_probe_playing": null,
+      "gpu": null,
+      "playing": false
+    },
+    "history-s2d": {
+      "checks_all_ok": true,
+      "checks_core_all_ok": null,
+      "checks": {
+        "A_B_C_stack_len3_index2": true,
+        "back_to_B_before_sleep": true,
+        "forward_to_C_before_sleep": true,
+        "tab1_sleeps_with_own_history": true,
+        "wake_restores_own_stack_and_content": true,
+        "back_to_A_after_wake": true,
+        "forward_to_B_after_wake": true,
+        "forward_to_C_after_wake": true,
+        "exit1_clean_session_and_sidecar": true,
+        "restore_session_restores_own_stack": true,
+        "back_to_A_after_restore_session": true,
+        "forward_to_B_after_restore_session": true,
+        "forward_to_C_after_restore_session": true,
+        "exit2_clean": true
+      },
+      "error": null,
+      "exit_code": 0,
+      "metrics": null,
+      "audio_probe_playing": null,
+      "gpu": null,
+      "playing": null
+    },
+    "history-redirect": {
+      "checks_all_ok": true,
+      "checks_core_all_ok": null,
+      "checks": {
+        "redirect_no_duplicate": true,
+        "back_after_redirect_goes_to_a": true
+      },
+      "error": null,
+      "exit_code": 0,
+      "metrics": null,
+      "audio_probe_playing": null,
+      "gpu": null,
+      "playing": null
+    }
+  },
+  "cleanup": {
+    "xvfb_stopped": true,
+    "killed_leftovers": [],
+    "remaining_marked": []
+  }
+}

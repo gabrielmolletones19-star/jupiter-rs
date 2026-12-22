@@ -1,0 +1,700 @@
+{
+  "scenario": "history-s2d",
+  "category": "s2d",
+  "kind": "history",
+  "url": "http://127.0.0.1:42717/hist/a",
+  "note": "Pila propia A->B->C, atrás/adelante, dormir/despertar y --restore-session con historial.",
+  "binary": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+  "binary_size": 182764088,
+  "command_preview": [],
+  "started_at": "2026-12-22T08:38:33.931134+00:00",
+  "snapshots": {
+    "initial_a": {
+      "url": "http://127.0.0.1:42717/hist/a",
+      "title": "S2d Historial A",
+      "h1": "Historial A",
+      "page": "s4b-history-a"
+    },
+    "navigated_b": {
+      "url": "http://127.0.0.1:42717/hist/b",
+      "title": "S2d Historial B",
+      "h1": "Historial B",
+      "page": "s4b-history-b"
+    },
+    "navigated_c": {
+      "url": "http://127.0.0.1:42717/hist/c",
+      "title": "S2d Historial C",
+      "h1": "Historial C",
+      "page": "s4b-history-c"
+    },
+    "before_sleep_back_b": {
+      "nav": "S2_EVENT nav direction=back tab=1 ok=true source=own_stack can_back=true can_forward=true",
+      "url": "http://127.0.0.1:42717/hist/b",
+      "h1": "Historial B",
+      "page": "s4b-history-b",
+      "tab": {
+        "id": 1,
+        "index": 0,
+        "active": true,
+        "sleeping": false,
+        "sleep_pending": false,
+        "url": "http://127.0.0.1:42717/hist/b",
+        "title": "S2d Historial B",
+        "load": "Complete",
+        "can_back": true,
+        "can_forward": true,
+        "snapshot_bytes": 0,
+        "history_len": 3,
+        "history_index": 1,
+        "own_history_len": 3,
+        "own_history_index": 1,
+        "keep_awake": false
+      }
+    },
+    "before_sleep_forward_c": {
+      "nav": "S2_EVENT nav direction=forward tab=1 ok=true source=own_stack can_back=true can_forward=false",
+      "url": "http://127.0.0.1:42717/hist/c",
+      "h1": "Historial C",
+      "page": "s4b-history-c",
+      "tab": {
+        "id": 1,
+        "index": 0,
+        "active": true,
+        "sleeping": false,
+        "sleep_pending": false,
+        "url": "http://127.0.0.1:42717/hist/c",
+        "title": "S2d Historial C",
+        "load": "Complete",
+        "can_back": true,
+        "can_forward": false,
+        "snapshot_bytes": 0,
+        "history_len": 3,
+        "history_index": 2,
+        "own_history_len": 3,
+        "own_history_index": 2,
+        "keep_awake": false
+      }
+    },
+    "pre_sleep_b": {
+      "nav": "S2_EVENT nav direction=back tab=1 ok=true source=own_stack can_back=true can_forward=true",
+      "url": "http://127.0.0.1:42717/hist/b",
+      "h1": "Historial B",
+      "page": "s4b-history-b",
+      "tab": {
+        "id": 1,
+        "index": 0,
+        "active": true,
+        "sleeping": false,
+        "sleep_pending": false,
+        "url": "http://127.0.0.1:42717/hist/b",
+        "title": "S2d Historial B",
+        "load": "Complete",
+        "can_back": true,
+        "can_forward": true,
+        "snapshot_bytes": 0,
+        "history_len": 3,
+        "history_index": 1,
+        "own_history_len": 3,
+        "own_history_index": 1,
+        "keep_awake": false
+      }
+    },
+    "wake_back_a": {
+      "nav": "S2_EVENT nav direction=back tab=1 ok=true source=own_stack can_back=false can_forward=true",
+      "url": "http://127.0.0.1:42717/hist/a",
+      "h1": "Historial A",
+      "tab": {
+        "id": 1,
+        "index": 0,
+        "active": true,
+        "sleeping": false,
+        "sleep_pending": false,
+        "url": "http://127.0.0.1:42717/hist/a",
+        "title": "S2d Historial A",
+        "load": "Complete",
+        "can_back": false,
+        "can_forward": true,
+        "snapshot_bytes": 0,
+        "history_len": 3,
+        "history_index": 0,
+        "own_history_len": 3,
+        "own_history_index": 0,
+        "keep_awake": false
+      }
+    },
+    "wake_forward_c": {
+      "nav": "S2_EVENT nav direction=forward tab=1 ok=true source=own_stack can_back=true can_forward=false",
+      "url": "http://127.0.0.1:42717/hist/c",
+      "h1": "Historial C",
+      "tab": {
+        "id": 1,
+        "index": 0,
+        "active": true,
+        "sleeping": false,
+        "sleep_pending": false,
+        "url": "http://127.0.0.1:42717/hist/c",
+        "title": "S2d Historial C",
+        "load": "Complete",
+        "can_back": true,
+        "can_forward": false,
+        "snapshot_bytes": 0,
+        "history_len": 3,
+        "history_index": 2,
+        "own_history_len": 3,
+        "own_history_index": 2,
+        "keep_awake": false
+      }
+    },
+    "restore_forward_c": {
+      "nav": "S2_EVENT nav direction=forward tab=1 ok=true source=own_stack can_back=true can_forward=false",
+      "url": "http://127.0.0.1:42717/hist/c",
+      "h1": "Historial C",
+      "tab": {
+        "id": 1,
+        "index": 0,
+        "active": true,
+        "sleeping": false,
+        "sleep_pending": false,
+        "url": "http://127.0.0.1:42717/hist/c",
+        "title": "S2d Historial C",
+        "load": "Complete",
+        "can_back": true,
+        "can_forward": false,
+        "snapshot_bytes": 0,
+        "history_len": 3,
+        "history_index": 2,
+        "own_history_len": 3,
+        "own_history_index": 2,
+        "keep_awake": false
+      }
+    }
+  },
+  "checks": {
+    "A_B_C_stack_len3_index2": true,
+    "back_to_B_before_sleep": true,
+    "forward_to_C_before_sleep": true,
+    "tab1_sleeps_with_own_history": true,
+    "wake_restores_own_stack_and_content": true,
+    "back_to_A_after_wake": true,
+    "forward_to_B_after_wake": true,
+    "forward_to_C_after_wake": true,
+    "exit1_clean_session_and_sidecar": true,
+    "restore_session_restores_own_stack": true,
+    "back_to_A_after_restore_session": true,
+    "forward_to_B_after_restore_session": true,
+    "forward_to_C_after_restore_session": true,
+    "exit2_clean": true
+  },
+  "window_ready_s": 0.18,
+  "own_history_events_run1": [
+    "S2_EVENT own_history tab=1 action=push current=0 len=1 source=complete urls=http://127.0.0.1:42717/hist/a",
+    "S2_EVENT own_history tab=2 action=push current=0 len=1 source=complete urls=jupiter://newtab",
+    "S2_EVENT own_history tab=1 action=push current=1 len=2 source=complete urls=http://127.0.0.1:42717/hist/a,http://127.0.0.1:42717/hist/b",
+    "S2_EVENT own_history tab=1 action=push current=2 len=3 source=complete urls=http://127.0.0.1:42717/hist/a,http://127.0.0.1:42717/hist/b,http://127.0.0.1:42717/hist/c"
+  ],
+  "sleep_line": "S2_EVENT tab_sleep tab=1 url=http://127.0.0.1:42717/hist/b sleeping=true snapshot=true snapshot_bytes=39 history_len=3 history_index=1 reason=memory_saver",
+  "tab_sleep_state": {
+    "id": 1,
+    "index": 0,
+    "active": false,
+    "sleeping": true,
+    "sleep_pending": false,
+    "url": "http://127.0.0.1:42717/hist/b",
+    "title": "S2d Historial B",
+    "load": "Sleeping",
+    "can_back": true,
+    "can_forward": true,
+    "snapshot_bytes": 39,
+    "history_len": 3,
+    "history_index": 1,
+    "own_history_len": 3,
+    "own_history_index": 1,
+    "keep_awake": false
+  },
+  "wake_line": "S2_EVENT tab_wake tab=1 url=http://127.0.0.1:42717/hist/b reason=ctrl_digit snapshot=true snapshot_bytes=39 saved_history_len=3 saved_history_index=1 own_history_len=3 own_history_index=1 history_restore=own_stack",
+  "after_wake": {
+    "wake_line": "S2_EVENT tab_wake tab=1 url=http://127.0.0.1:42717/hist/b reason=ctrl_digit snapshot=true snapshot_bytes=39 saved_history_len=3 saved_history_index=1 own_history_len=3 own_history_index=1 history_restore=own_stack",
+    "snapshot": {
+      "url": "http://127.0.0.1:42717/hist/b",
+      "title": "S2d Historial B",
+      "h1": "Historial B",
+      "page": "s4b-history-b"
+    },
+    "tab": {
+      "id": 1,
+      "index": 0,
+      "active": true,
+      "sleeping": false,
+      "sleep_pending": false,
+      "url": "http://127.0.0.1:42717/hist/b",
+      "title": "S2d Historial B",
+      "load": "Complete",
+      "can_back": true,
+      "can_forward": true,
+      "snapshot_bytes": 0,
+      "history_len": 3,
+      "history_index": 1,
+      "own_history_len": 3,
+      "own_history_index": 1,
+      "keep_awake": false
+    },
+    "native_history_after_wake": [
+      "S2_EVENT history tab=1 current=4 len=5 urls=http://127.0.0.1:42717/hist/a,http://127.0.0.1:42717/hist/b,http://127.0.0.1:42717/hist/c,http://127.0.0.1:42717/hist/b,http://127.0.0.1:42717/hist/c",
+      "S2_EVENT history tab=1 current=5 len=6 urls=http://127.0.0.1:42717/hist/a,http://127.0.0.1:42717/hist/b,http://127.0.0.1:42717/hist/c,http://127.0.0.1:42717/hist/b,http://127.0.0.1:42717/hist/c,http://127.0.0.1:42717/hist/b",
+      "S2_EVENT history tab=1 current=0 len=1 urls=http://127.0.0.1:42717/hist/b"
+    ]
+  },
+  "screenshots": {
+    "after_wake": {
+      "path": "screenshots/history-s2d-after-wake.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 10201,
+      "window_geometry": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 768
+      },
+      "mean_rgb": [
+        254.1,
+        254.1,
+        254.1
+      ],
+      "stddev_rgb": [
+        14.12,
+        14.12,
+        14.12
+      ],
+      "gray_range": [
+        0,
+        255
+      ],
+      "uniform_color": false
+    },
+    "restored": {
+      "path": "screenshots/history-s2d-restored.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 10303,
+      "window_geometry": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 768
+      },
+      "mean_rgb": [
+        254.14,
+        254.14,
+        254.14
+      ],
+      "stddev_rgb": [
+        13.8,
+        13.8,
+        13.8
+      ],
+      "gray_range": [
+        0,
+        255
+      ],
+      "uniform_color": false
+    }
+  },
+  "exit_code_run1": 0,
+  "session_text": "# Jupiter Rust - sesion\nactive=0\ntab=0\thttp://127.0.0.1:42717/hist/b\n",
+  "session_history_text": "# Jupiter Servo S2 - historial propio de sesion\ntab=0\tactive=1\tlen=3\nurl=0\thttp://127.0.0.1:42717/hist/a\nurl=0\thttp://127.0.0.1:42717/hist/b\nurl=0\thttp://127.0.0.1:42717/hist/c\n",
+  "session_saved_lines": [
+    "S2_EVENT session_saved tabs=1 active=0 path=/tmp/opencode/s4b-home/history-s2d-9vfwxtum/data/JupiterRust/session.txt reason=exit",
+    "S2_EVENT session_history_saved tabs=1 entries=3 path=/tmp/opencode/s4b-home/history-s2d-9vfwxtum/data/JupiterRust/session-history.txt reason=exit"
+  ],
+  "restore_run2": {
+    "session_restore": "S2_EVENT session_restore tabs=1 active=0 path=/tmp/opencode/s4b-home/history-s2d-9vfwxtum/data/JupiterRust/session.txt",
+    "session_history_restore": "S2_EVENT session_history_restore tabs=1 entries=3 path=/tmp/opencode/s4b-home/history-s2d-9vfwxtum/data/JupiterRust/session-history.txt",
+    "own_history_restore": "S2_EVENT own_history tab=1 action=restore current=1 len=3 source=restore_session urls=http://127.0.0.1:42717/hist/a,http://127.0.0.1:42717/hist/b,http://127.0.0.1:42717/hist/c",
+    "snapshot": {
+      "url": "http://127.0.0.1:42717/hist/b",
+      "title": "S2d Historial B",
+      "h1": "Historial B",
+      "page": "s4b-history-b"
+    },
+    "tab": {
+      "id": 1,
+      "index": 0,
+      "active": true,
+      "sleeping": false,
+      "sleep_pending": false,
+      "url": "http://127.0.0.1:42717/hist/b",
+      "title": "S2d Historial B",
+      "load": "Complete",
+      "can_back": true,
+      "can_forward": true,
+      "snapshot_bytes": 0,
+      "history_len": 3,
+      "history_index": 1,
+      "own_history_len": 3,
+      "own_history_index": 1,
+      "keep_awake": false
+    }
+  },
+  "own_history_events_run2": [
+    "S2_EVENT own_history tab=1 action=restore current=1 len=3 source=restore_session urls=http://127.0.0.1:42717/hist/a,http://127.0.0.1:42717/hist/b,http://127.0.0.1:42717/hist/c"
+  ],
+  "exit_code_run2": 0,
+  "exit_code": 0,
+  "exit_via": "ctrl_q",
+  "checks_all_ok": true,
+  "load_events": [
+    {
+      "t": 0.172,
+      "tab": 1,
+      "status": "HeadParsed"
+    },
+    {
+      "t": 0.172,
+      "tab": 1,
+      "status": "Complete"
+    },
+    {
+      "t": 0.74,
+      "tab": 1,
+      "status": "Started"
+    },
+    {
+      "t": 0.745,
+      "tab": 1,
+      "status": "HeadParsed"
+    },
+    {
+      "t": 0.745,
+      "tab": 1,
+      "status": "Complete"
+    },
+    {
+      "t": 1.22,
+      "tab": 1,
+      "status": "Started"
+    },
+    {
+      "t": 1.225,
+      "tab": 1,
+      "status": "HeadParsed"
+    },
+    {
+      "t": 1.225,
+      "tab": 1,
+      "status": "Complete"
+    },
+    {
+      "t": 1.695,
+      "tab": 1,
+      "status": "Started"
+    },
+    {
+      "t": 1.699,
+      "tab": 1,
+      "status": "HeadParsed"
+    },
+    {
+      "t": 1.699,
+      "tab": 1,
+      "status": "Complete"
+    }
+  ],
+  "console": {
+    "count": 4,
+    "by_level": {
+      "Log": 4
+    },
+    "error_warn_samples": []
+  },
+  "process_output": {
+    "shell_errors": [],
+    "panics": [],
+    "crashes": [],
+    "shields_blocked_count": 0,
+    "gst_audio_video_lines": [],
+    "gst_autodetect_debug": []
+  },
+  "log_lines": 86,
+  "xdotool_calls": [
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F10"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "alt+Left"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F10"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "alt+Right"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F10"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "alt+Right"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F10"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "ctrl+q"
+      ],
+      "rc": 0,
+      "stderr": ""
+    }
+  ],
+  "log_file": "results/history-s2d.log",
+  "completed_at": "2026-12-22T08:38:50.607989+00:00",
+  "combined_console": {
+    "count": 15,
+    "by_level": {
+      "Log": 15
+    },
+    "error_warn_samples": []
+  },
+  "combined_process_output": {
+    "shell_errors": [],
+    "panics": [],
+    "crashes": [],
+    "shields_blocked_count": 0,
+    "gst_audio_video_lines": [],
+    "gst_autodetect_debug": []
+  }
+}

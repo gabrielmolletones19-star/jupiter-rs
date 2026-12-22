@@ -1,0 +1,261 @@
+{
+  "scenario": "gpu",
+  "category": "gpu",
+  "kind": "gpu",
+  "url": "http://127.0.0.1:33367/gpu",
+  "note": "WebGL/WebGL2 reales (clear+triángulo+readPixels) y WebGPU si existe.",
+  "binary": "/tmp/opencode/servo-s2-shell-s4a-bin",
+  "binary_size": 163257648,
+  "command_preview": [
+    "/tmp/opencode/servo-s2-shell-s4a-bin",
+    "--width",
+    "1024",
+    "--height",
+    "768",
+    "--exit-after-seconds",
+    "24",
+    "--no-sleep",
+    "--post-load-js",
+    "<PROBE_JS>",
+    "http://127.0.0.1:33367/gpu"
+  ],
+  "started_at": "2026-12-22T08:39:13.963794+00:00",
+  "snapshots": {
+    "final": {
+      "title": "S4BGPU {\"t_ms\":1745,\"userAgent\":\"Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Servo/0.9.0 Firefox/153.0\",\"webglContextType\":null,\"webgl2ContextType\":null,\"webgl\":{\"available\":false},\"webgl2\":{\"available\":false},\"webgpu\":{\"canvasContext\":null,\"navigatorGpuType\":\"undefined\",\"available\":false,\"adapter\":null,\"error\":null,\"contextRequested\":true},\"webgpuAsyncDone\":true,\"mediaApi\":{\"MediaSourceType\":\"undefined\",\"ManagedMediaSourceType\":\"undefined\",\"mediaCapabilitiesType\":\"undefined\",\"canPlayType\":{\"webm_vp9_opus\":\"probably\",\"webm_vp8_vorbis\":\"probably\",\"mp4_avc1_base_aac\":\"probably\",\"mp4_avc1_high_aac\":\"probably\",\"mp4_av1_aac\":\"probably\"},\"mediaSourceSupported\":{}}}",
+      "summary_body_len": 777
+    }
+  },
+  "checks": {
+    "webgl_available": false,
+    "webgl_renderer_string": false,
+    "webgl_clear_pixel": false,
+    "webgl_triangle_draw_center_red": false,
+    "webgl_triangle_corner_blue": false,
+    "webgl2_available": false,
+    "webgl2_clear_pixel": false,
+    "webgl2_triangle_draw_center_red": false,
+    "webgl2_triangle_corner_blue": false,
+    "webgpu_navigator_gpu_exists": false,
+    "webgpu_canvas_context": false,
+    "webgpu_adapter_available": false,
+    "webgpu_device_ok": false
+  },
+  "window_ready_s": 0.177,
+  "initial_load_time_s": 0.909,
+  "gpu": {
+    "t_ms": 1745,
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Servo/0.9.0 Firefox/153.0",
+    "webglContextType": null,
+    "webgl2ContextType": null,
+    "webgl": {
+      "available": false
+    },
+    "webgl2": {
+      "available": false
+    },
+    "webgpu": {
+      "canvasContext": null,
+      "navigatorGpuType": "undefined",
+      "available": false,
+      "adapter": null,
+      "error": null,
+      "contextRequested": true
+    },
+    "webgpuAsyncDone": true,
+    "mediaApi": {
+      "MediaSourceType": "undefined",
+      "ManagedMediaSourceType": "undefined",
+      "mediaCapabilitiesType": "undefined",
+      "canPlayType": {
+        "webm_vp9_opus": "probably",
+        "webm_vp8_vorbis": "probably",
+        "mp4_avc1_base_aac": "probably",
+        "mp4_avc1_high_aac": "probably",
+        "mp4_av1_aac": "probably"
+      },
+      "mediaSourceSupported": {}
+    }
+  },
+  "post_load": {
+    "kind": "s4bgpu",
+    "gpu": {
+      "t_ms": 756,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Servo/0.9.0 Firefox/153.0",
+      "webglContextType": null,
+      "webgl2ContextType": null,
+      "webgl": {
+        "available": false
+      },
+      "webgl2": {
+        "available": false
+      },
+      "webgpu": {
+        "canvasContext": null,
+        "navigatorGpuType": "undefined",
+        "available": false,
+        "adapter": null,
+        "error": null,
+        "contextRequested": true
+      },
+      "webgpuAsyncDone": true,
+      "mediaApi": {
+        "MediaSourceType": "undefined",
+        "ManagedMediaSourceType": "undefined",
+        "mediaCapabilitiesType": "undefined",
+        "canPlayType": {
+          "webm_vp9_opus": "probably",
+          "webm_vp8_vorbis": "probably",
+          "mp4_avc1_base_aac": "probably",
+          "mp4_avc1_high_aac": "probably",
+          "mp4_av1_aac": "probably"
+        },
+        "mediaSourceSupported": {}
+      }
+    },
+    "readyStateDoc": "complete",
+    "href": "http://127.0.0.1:33367/gpu",
+    "title": "S4BGPU {\"t_ms\":756,\"userAgent\":\"Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Servo/0.9.0 Firefox/153.0\",\"webglContextType\":",
+    "bodyTextLen": 835
+  },
+  "metrics": {
+    "root_pid": 173659,
+    "interval_seconds": 3.014,
+    "process_count": 1,
+    "thread_count": 48,
+    "pss_mib": 221.88,
+    "rss_mib": 247.51,
+    "private_mib": 205.97,
+    "shared_clean_mib": 41.54,
+    "shared_dirty_mib": 0.0,
+    "cpu_delta_ticks": 10,
+    "cpu_pct_one_core": 3.32,
+    "processes": [
+      {
+        "pid": 173659,
+        "ppid": 173554,
+        "comm": "servo-s2-shell-",
+        "threads": 48,
+        "pss_mib": 221.88,
+        "rss_mib": 247.51,
+        "private_mib": 205.97,
+        "cmdline": "/tmp/opencode/servo-s2-shell-s4a-bin --width 1024 --height 768 --exit-after-seconds 24 --no-sleep --post-load-js (function(){try{if(window.__s4bGpuState)window.__s4bGpuState();else if(window.__s4bGpuPublish)window.__s4bG"
+      }
+    ]
+  },
+  "screenshot": {
+    "path": "screenshots/baseline-gpu.png",
+    "width": 1024,
+    "height": 768,
+    "bytes": 56761,
+    "window_geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 768
+    },
+    "mean_rgb": [
+      16.04,
+      20.75,
+      26.73
+    ],
+    "stddev_rgb": [
+      25.83,
+      26.34,
+      26.83
+    ],
+    "gray_range": [
+      0,
+      236
+    ],
+    "uniform_color": false
+  },
+  "checks_core_all_ok": false,
+  "checks_all_ok": false,
+  "exit_code": 0,
+  "exit_via": "ctrl_q",
+  "load_events": [
+    {
+      "t": 0.169,
+      "tab": 1,
+      "status": "HeadParsed"
+    },
+    {
+      "t": 0.909,
+      "tab": 1,
+      "status": "Complete"
+    }
+  ],
+  "console": {
+    "count": 1,
+    "by_level": {
+      "Log": 1
+    },
+    "error_warn_samples": []
+  },
+  "process_output": {
+    "shell_errors": [],
+    "panics": [],
+    "crashes": [],
+    "shields_blocked_count": 0,
+    "gst_audio_video_lines": [],
+    "gst_autodetect_debug": []
+  },
+  "log_lines": 35,
+  "xdotool_calls": [
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "ctrl+q"
+      ],
+      "rc": 0,
+      "stderr": ""
+    }
+  ],
+  "log_file": "results/baseline-gpu.log",
+  "completed_at": "2026-12-22T08:39:20.061256+00:00"
+}

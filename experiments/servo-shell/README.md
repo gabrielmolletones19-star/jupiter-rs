@@ -1,17 +1,19 @@
 # Laboratorio Servo (`experiments/servo-shell`)
 
 > Rama experimental, **no se mergea a `master`**. Plan general: [`docs/PLAN-RAMAS.md`](../../docs/PLAN-RAMAS.md).
-> Estado: **2026-12-22 — S0, S1, S2a, S2b, S2c, S3 y S4 (medios/GPU, primer slice real
-> y medido) completados con salvedades; build sin warnings validado y `MOZJS_FROM_SOURCE=1`
-> OK con clang-19** (S2 sigue `[ ]`: quedan `EngineBackend`, chrome persistente/popups/
-> animación y descargas nativas sin API de Servo 0.9.0; **S4 con salvedades: playback local
-> GStreamer real; YouTube 1080p bloqueado por MSE, WebGL/WebGPU/VA-API/audio real pendientes**)
+> Estado: **2026-12-22 — S0, S1, S2a, S2b, S2c, S2d (primer slice de historial propio), S3,
+> S4 y S4b (WebGL/WebGPU reales + audio aislado + MSE investigado) completados con
+> salvedades; build sin warnings validado y `MOZJS_FROM_SOURCE=1` OK con clang-19**
+> (S2 sigue `[ ]`: quedan `EngineBackend`, chrome persistente/popups/animación y descargas
+> nativas sin API de Servo 0.9.0; **S4/S4b: playback local y H.264 remoto progresivo real,
+> WebGL1/2 y WebGPU operativos, YouTube 1080p sigue bloqueado porque `MediaSource`/MSE no
+> existe en Servo 0.9.0; VA-API eliminado y audio solo verificado contra sink nulo aislado**)
 > (shell mínimo en [`s0/`](s0/REPORT.md), navegación multitab en [`s1/`](s1/REPORT.md),
 > S2a en [`s2/REPORT.md`](s2/REPORT.md), S2b en [`s2/REPORT-S2B.md`](s2/REPORT-S2B.md),
-> S2c en [`s2/REPORT-S2C.md`](s2/REPORT-S2C.md), S3 en [`s3/REPORT.md`](s3/REPORT.md) y
-> S4 en [`s4/REPORT.md`](s4/REPORT.md); mediciones reales en Xvfb; sin integración con la UI
-> de `master` todavía; build limpio y SpiderMonkey desde fuente en
-> [`clean-build/REPORT.md`](clean-build/REPORT.md)).
+> S2c en [`s2/REPORT-S2C.md`](s2/REPORT-S2C.md), S3 en [`s3/REPORT.md`](s3/REPORT.md),
+> S4 en [`s4/REPORT.md`](s4/REPORT.md) y S4b+S2d en [`s4b/REPORT.md`](s4b/REPORT.md);
+> mediciones reales en Xvfb; sin integración con la UI de `master` todavía; build limpio y
+> SpiderMonkey desde fuente en [`clean-build/REPORT.md`](clean-build/REPORT.md)).
 
 ## Objetivo
 
@@ -443,6 +445,76 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
   comandos en [`s4/REPORT.md`](s4/REPORT.md) y resumen en
   [`docs/BENCHMARK.md`](../../docs/BENCHMARK.md#servo-090--s4-mediosgpu-linuxxvfb-2026-12-22-experimental).
 
+## Hallazgos S4b y S2d (2026-12-22)
+
+- **Features y build:** `s2/Cargo.toml` usa
+  `servo = { version = "=0.9.0", features = ["media-gstreamer", "webgl", "webgpu"] }`
+  (`dom_webgl2_enabled`/`dom_webgpu_enabled=true` en `Preferences`); `Cargo.lock` suma
+  **31 crates únicos nuevos** (`mozangle` 0.7.1, `servo-webgl`/`servo-webgpu` 0.9.0,
+  `wgpu-core/hal/types/naga-*` 30.0.2, `ash`, `spirv`, `khronos-egl`, `gpu-allocator`…).
+  Build release `--locked` clang 18: 24:59,84 de dependencias (RSS máx 4 265,5 MiB) +
+  16,16 s de raíz tras corregir un error de tipos propio = **~25:16**, **0 warnings**;
+  binario **174,30 MiB** (`f2fd3bc3…74dd2`), **+18,60 MiB (+11,95 %)** frente a S4a;
+  `target/` **6,93 GiB** (+1,85 GiB). Detalle: [`s4b/REPORT.md`](s4b/REPORT.md) y
+  [`s4b/results/build.json`](s4b/results/build.json).
+- **WebGL/WebGL2/WebGPU reales (Xvfb `:83`, llvmpipe, `s4b/results/gpu.json`):**
+  `getContext('webgl')` y `getContext('webgl2')` devuelven contexto real;
+  `RENDERER="Mozilla/Servo"`, `UNMASKED_RENDERER_WEBGL="llvmpipe (LLVM 20.1.2, 256 bits)"`
+  (Mesa); clear → `[26,128,230,255]`; triángulo `drawArrays` GLSL ES 1.00/3.00 →
+  centro `[255,0,0,255]`, esquina `[26,128,230,255]`, `glError=0` (el PNG
+  `s4b/screenshots/gpu.png` contiene los canvas dibujados). WebGPU:
+  `navigator.gpu` objeto, `getContext('webgpu')` real, `requestAdapter()` →
+  `Intel(R) HD Graphics 520 (SKL GT2)` y `requestDevice()` OK (solo contexto/adaptador/
+  dispositivo, sin benchmark ni 1080p). Línea base S4a: `null`/`undefined`. Nota:
+  `navigator.gpu` se vio `undefined` en `jupiter://newtab` y objeto en `http://127.0.0.1`.
+- **MSE/YouTube:** investigación en `servo-script-bindings-0.9.0/webidls/HTMLMediaElement.webidl`
+  (`typedef (MediaStream /*or MediaSource */ or Blob)`) y `servo-script-0.9.0`
+  (`queue_dedicated_media_source_failure_steps`, TODO en `htmlmediaelement.rs:1869`):
+  **no existe `MediaSource`, `ManagedMediaSource` ni `MediaCapabilities`**, sin feature/
+  pref/flag que lo active. YouTube real (`watch?v=YE7VzlLtp-4`) sigue igual:
+  `readyState=0`, `src=""`, `error=null`, `play()` pendiente, mensaje «No puedes
+  reproducir este video en tu navegador» tras 2 clics reales y 2 intentos `play()`;
+  18 mensajes consola, 5 bloqueos Escudos. En cambio el **H.264 progresivo remoto**
+  (MDN `flower.mp4`, 960×540, 5,055 s) sí reproduce de verdad (`readyState=4`,
+  `currentTime` 0→3,005 s, 9/9 checks), igual que el playback local VP9+Opus/H.264+AAC.
+  El fallo de YouTube es MSE/API del motor, no de códecs/red.
+- **Audio aislado:** `pulseaudio` no está instalado; sí `pipewire`/`pipewire-pulse`/
+  `wireplumber`/`aplay`/`pactl` y sinks GStreamer `pulsesink`/`pipewiresink`/`alsasink`/
+  `fakesink`. Sin tocar el sink del escritorio, el runner levanta dbus-daemon + PipeWire +
+  pipewire-pulse + WirePlumber en `XDG_RUNTIME_DIR` temporal con un sink nulo
+  `s4b-null-sink` (`s4b/scripts/audio/pipewire-null.conf`). Con el shell unmuted y clic
+  real (`local-vp9-unmuted-audio`, 12/12 checks) hay un `sink-input` activo
+  (`Pausado: no`, 100 %, `Destino: 16=s4b-null-sink RUNNING`, `application.name=servo-s2-shell`):
+  GStreamer conecta y envía audio al sink nulo aislado; **no se verificó sonido audible en
+  altavoces**. Sin servidor, `pulsesink` da `Failed to connect: Conexión rechazada`; ALSA
+  `type null` aislado deja colgado el playback y se descartó.
+- **S2d — historial propio por pestaña:** pila `Vec<String>` + índice por pestaña en
+  `Tab`, actualizada en `notify_url_changed` (SPA/hash con página `Complete`) y
+  `notify_load_status_changed(Complete)` (URL final, sin duplicar redirecciones); atrás/
+  adelante con `WebView::load(url)` y fallback a `go_back`/`go_forward` si la pila está
+  vacía; sync de índice con `notify_history_changed` solo si coincide exactamente; pila
+  conservada al dormir (`history_restore=own_stack`) y persistida en sidecar
+  `<data_dir>/session-history.txt` para `--restore-session`. Pruebas en Xvfb aislado:
+  `history-s2d` **14/14** (A→B→C, atrás/adelante antes y después de dormir/despertar con
+  `--sleep-after-secs 2`, Ctrl+Q, `--restore-session` con pila e índice restaurados) y
+  `history-redirect` **2/2** (302 sin entrada duplicada). Limitación: `jupiter://`/`data:`
+  fuera del sidecar de sesión (como `session.txt`), cargas abortadas no se añaden.
+- **Recursos S4b vs S4a (mismo runner/Xvfb, 9+6 escenarios, 0 crashes/0 huérfanos):**
+  control `jupiter://newtab` 257,41→**275,54 MiB PSS** (+18,13 MiB, +7,04 %), 48→49 hilos,
+  `window_ready` 0,181→0,177 s; `gpu` 221,88→**282,89 MiB** (+61,01), 48→53 hilos;
+  `local-vp9-opus` 271,37→277,99 MiB (+6,62), CPU 98,30→98,45 %; audio 265,27→273,64 MiB
+  (+8,37); `remote-progressive` 340,92→349,66 MiB (+8,74); YouTube carga
+  602,60→649,86 MiB (+47,26, 77→81 hilos) y tras clics 606,57→664,12 MiB (+57,55,
+  75→79 hilos). Regresión: S2b 47/47, S2c-mp 22/22, shields 21/21, palette 8/8 y S2c
+  mono 22/22 en tercer intento (transitorio pre-existente «3 pestañas despiertas al
+  inicio» por la carrera F10/~2 s vs `tab_sleep`/~2,13 s, reproducida con S4a y S4b).
+- **Conclusión S4b/S2d:** slice logrado y medido; **no promocionar** a `master`: MSE/
+  YouTube sigue bloqueado estructuralmente en Servo 0.9.0, WebGL en Xvfb es software y
+  WebGPU sin benchmark/1080p, audio solo contra sink nulo aislado, VA-API eliminado por
+  `servo-media-gstreamer` 0.9.0 y DRM fuera de alcance. Detalle completo, comandos y
+  capturas en [`s4b/REPORT.md`](s4b/REPORT.md) y
+  [`docs/BENCHMARK.md`](../../docs/BENCHMARK.md#servo-090--s4b-y-s2d-webglwebgpu-audio-aislado-e-historial-propio-linuxxvfb-2026-12-22-experimental).
+
 ## Hallazgos build limpio (2026-12-20)
 
 - **Build limpio normal de S0: viable y medido desde `target/` vacío** con el toolchain C++
@@ -540,6 +612,13 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
     consola; descargas nativas bloqueadas por API de Servo 0.9.0 (documentado); smoke
     Xvfb 128/128 checks (mono/mp) y mediciones 3 vs 2 dormidas. Detalle en
     [`s2/REPORT-S2C.md`](s2/REPORT-S2C.md).
+  - [x] **S2d — Historial propio por pestaña (primer slice, `s2/`)**: pila
+    `Vec<String>` + índice por pestaña (actualizada en `notify_url_changed`/`Complete`),
+    atrás/adelante con `WebView::load(url)`, supervivencia a dormir/despertar
+    (`history_restore=own_stack`) y a `--restore-session` mediante sidecar
+    `session-history.txt`; `history-s2d` 14/14 y `history-redirect` 2/2 en Xvfb aislado
+    (`s4b/REPORT.md`). Quedan `EngineBackend`, chrome persistente/popups/animación y
+    descargas nativas sin API de Servo 0.9.0.
   - [ ] Interfaz de motor (`EngineBackend`) fuera de CEF y backend Servo.
 - [x] **S3 — Matriz de compatibilidad** — *2026-12-22, completado con fallos reales
       documentados; hito experimental, sin prometer paridad*
@@ -576,6 +655,28 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
     probar `webgl`/`webgpu`, audio real con Pulse/PipeWire/ALSA, VA-API/GPU hardware,
     1080p/AV1, Windows/Media Foundation y DRM/Widevine (probablemente fuera de alcance).
     **No promocionar** el shell a `master` como sustituto de CEF todavía.
+- [x] **S4b — WebGL/WebGPU reales, audio aislado y MSE investigado** — *2026-12-22,
+  logrado con salvedades; no promocionar*
+  - `servo` con features `media-gstreamer`, `webgl` y `webgpu` (+31 crates únicos,
+    `mozangle`, `wgpu-*` 30) y prefs `dom_webgl2_enabled`/`dom_webgpu_enabled`: build
+    `--locked` ~25:16 con 0 warnings, binario 174,30 MiB (+18,60 MiB, +11,95 %),
+    `target/` 6,93 GiB (+1,85 GiB).
+  - WebGL1/WebGL2 reales en Xvfb/llvmpipe (renderer `Mozilla/Servo` /
+    `UNMASKED_RENDERER_WEBGL=Mesa llvmpipe (LLVM 20.1.2, 256 bits)`, clear+triángulo
+    +`readPixels` con centro rojo/esquina azul y `glError=0`) y WebGPU con
+    `navigator.gpu`/`getContext('webgpu')` reales, adaptador Intel HD 520 y `requestDevice` OK.
+  - MSE sigue ausente en el código/WebIDL de Servo 0.9.0 (sin feature/pref); YouTube
+    Big Buck Bunny sigue sin `src` y con «No puedes reproducir este video en tu navegador»
+    (`play()` pendiente); H.264 progresivo remoto (MDN `flower.mp4`) y playback local
+    VP9/VP8/H.264 OK, delimitando el fallo a MSE/API.
+  - Audio: pila aislada dbus+PipeWire+pipewire-pulse+WirePlumber con sink nulo
+    `s4b-null-sink` (sin tocar el audio del escritorio); el shell unmuted con clic real
+    envía un `sink-input` activo 100 % RUNNING al sink nulo; sin verificación audible real.
+  - Recursos vs S4a: control +18,13 MiB PSS/+1 hilo, `gpu` +61,01 MiB/+5 hilos,
+    medios +6,6–8,7 MiB, YouTube +47–58 MiB/+4 hilos. Regresión S2b 47/47, S2c-mp 22/22,
+    shields 21/21, palette 8/8, S2c mono 22/22 en tercer intento (transitorio
+    pre-existente). Detalle en [`s4b/REPORT.md`](s4b/REPORT.md), `s4b/results/*.json`,
+    `s4b/screenshots/*.png` y `docs/BENCHMARK.md`.
 
 ## Diseño previsto
 
@@ -739,3 +840,23 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
   regresiones; 0 crashes/0 huérfanos. Conclusión: primer slice logrado con salvedades; **no
   promocionar** a `master` como sustituto de CEF. Detalle en
   [`s4/REPORT.md`](s4/REPORT.md) y `docs/BENCHMARK.md`.
+- **2026-12-22 — S4b + S2d (primer slice) ejecutados:** `s2/` activa `webgl` y `webgpu`
+  (prefs `dom_webgl2_enabled`/`dom_webgpu_enabled`) y añade historial propio por pestaña
+  con `WebView::load` y sidecar `session-history.txt`. Build ~25:16 con 0 warnings,
+  binario 174,30 MiB (+18,60 MiB), `target/` 6,93 GiB. En Xvfb aislado (`s4b/scripts/run_s4b.py`,
+  `JUPITER_S4B_TEST=1`, display :83, 9 escenarios S4b + 6 baseline S4a, 0 crashes/0
+  huérfanos): WebGL1/WebGL2 reales con renderer llvmpipe y triángulo/readPixels OK
+  (`[255,0,0,255]`/`[26,128,230,255]`), WebGPU real (`navigator.gpu`, `getContext('webgpu')`,
+  adapter Intel HD 520, device OK); MSE sigue sin existir en Servo 0.9.0 (YouTube sin
+  `src`, `readyState=0`, `play()` pendiente, mensaje de incompatibilidad) pero el H.264
+  progresivo remoto (MDN `flower.mp4`, 960×540) y el playback local VP9/H.264 funcionan;
+  audio aislado con dbus+PipeWire+pipewire-pulse+WirePlumber y sink nulo `s4b-null-sink`
+  muestra un `sink-input` RUNNING al 100 % desde `servo-s2-shell` (sin audio audible real);
+  historial propio 14/14 (A→B→C, atrás/adelante, dormir/despertar `history_restore=own_stack`,
+  `--restore-session` con pila/índice) y redirect 2/2. Recursos vs S4a: control +18,13 MiB
+  PSS/+1 hilo, `gpu` +61,01 MiB/+5 hilos, YouTube +47–58 MiB/+4 hilos. Regresión S2b
+  47/47, S2c-mp 22/22, shields 21/21, palette 8/8, S2c mono 22/22 en tercer intento
+  (transitorio pre-existente). **No promocionar** a `master`: MSE/YouTube bloqueado por
+  el motor, WebGL software en Xvfb, WebGPU sin benchmark/1080p, audio solo contra sink
+  nulo aislado, VA-API eliminado y DRM fuera de alcance. Detalle en
+  [`s4b/REPORT.md`](s4b/REPORT.md) y `docs/BENCHMARK.md`.

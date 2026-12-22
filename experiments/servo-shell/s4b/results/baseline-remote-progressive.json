@@ -1,0 +1,1978 @@
+{
+  "scenario": "remote-progressive",
+  "category": "medios-remoto",
+  "kind": "remote",
+  "url": "http://127.0.0.1:33367/media?src=https%3A%2F%2Finteractive-examples.mdn.mozilla.net%2Fmedia%2Fcc0-videos%2Fflower.mp4&label=MDN+flower.mp4+H.264",
+  "note": "H.264 progresivo remoto (MDN flower.mp4) sin MSE en <video>.",
+  "binary": "/tmp/opencode/servo-s2-shell-s4a-bin",
+  "binary_size": 163257648,
+  "command_preview": [
+    "/tmp/opencode/servo-s2-shell-s4a-bin",
+    "--width",
+    "1024",
+    "--height",
+    "768",
+    "--exit-after-seconds",
+    "42",
+    "--no-sleep",
+    "--post-load-js",
+    "<PROBE_JS>",
+    "http://127.0.0.1:33367/media?src=https%3A%2F%2Finteractive-examples.mdn.mozilla.net%2Fmedia%2Fcc0-videos%2Fflower.mp4&label=MDN+flower.mp4+H.264"
+  ],
+  "started_at": "2026-12-22T08:39:38.600568+00:00",
+  "snapshots": {
+    "before": {
+      "title": "S4STATE {\"t_ms\":3156,\"readyState\":4,\"networkState\":1,\"error\":null,\"paused\":false,\"ended\":false,\"muted\":true,\"autoplay\":true,\"currentTime\":0,\"duration\":5.055,\"videoWidth\":960,\"videoHeight\":540,\"currentSrc\":\"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4\",\"buffered\":[[0,5.055]],\"playCalls\":0,\"playResolved\":0,\"playErrors\":[],\"clicks\":0,\"pauseClicks\":0,\"first\":{\"emptied\":748,\"loadstart\":750,\"progress\":1246,\"suspend\":2671,\"durationchange\":3049,\"loadedmetadata\":3050,\"loadeddata\":3056,\"canplay\":3057,\"canplaythrough\":3057,\"play\":3060,\"playing\":3060},\"eventCount\":16,\"lastEvent\":{\"t\":3060,\"ev\":\"durationchange\",\"rs\":4,\"ns\":1,\"ct\":0,\"paused\":false,\"err\":null}}",
+      "state": {
+        "t_ms": 3156,
+        "readyState": 4,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": 5.055,
+        "videoWidth": 960,
+        "videoHeight": 540,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [
+          [
+            0,
+            5.055
+          ]
+        ],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246,
+          "suspend": 2671,
+          "durationchange": 3049,
+          "loadedmetadata": 3050,
+          "loadeddata": 3056,
+          "canplay": 3057,
+          "canplaythrough": 3057,
+          "play": 3060,
+          "playing": 3060
+        },
+        "eventCount": 16,
+        "lastEvent": {
+          "t": 3060,
+          "ev": "durationchange",
+          "rs": 4,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    "pre_click": {
+      "title": "S4STATE {\"t_ms\":4358,\"readyState\":4,\"networkState\":1,\"error\":null,\"paused\":false,\"ended\":false,\"muted\":true,\"autoplay\":true,\"currentTime\":1.004,\"duration\":5.055,\"videoWidth\":960,\"videoHeight\":540,\"currentSrc\":\"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4\",\"buffered\":[[0,5.055]],\"playCalls\":0,\"playResolved\":0,\"playErrors\":[],\"clicks\":0,\"pauseClicks\":0,\"first\":{\"emptied\":748,\"loadstart\":750,\"progress\":1246,\"suspend\":2671,\"durationchange\":3049,\"loadedmetadata\":3050,\"loadeddata\":3056,\"canplay\":3057,\"canplaythrough\":3057,\"play\":3060,\"playing\":3060},\"eventCount\":16,\"lastEvent\":{\"t\":3060,\"ev\":\"durationchange\",\"rs\":4,\"ns\":1,\"ct\":0,\"paused\":false,\"err\":null}}",
+      "state": {
+        "t_ms": 4358,
+        "readyState": 4,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 1.004,
+        "duration": 5.055,
+        "videoWidth": 960,
+        "videoHeight": 540,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [
+          [
+            0,
+            5.055
+          ]
+        ],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246,
+          "suspend": 2671,
+          "durationchange": 3049,
+          "loadedmetadata": 3050,
+          "loadeddata": 3056,
+          "canplay": 3057,
+          "canplaythrough": 3057,
+          "play": 3060,
+          "playing": 3060
+        },
+        "eventCount": 16,
+        "lastEvent": {
+          "t": 3060,
+          "ev": "durationchange",
+          "rs": 4,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    "final": {
+      "title": "S4STATE {\"t_ms\":6764,\"readyState\":4,\"networkState\":1,\"error\":null,\"paused\":false,\"ended\":false,\"muted\":true,\"autoplay\":true,\"currentTime\":3.507,\"duration\":5.055,\"videoWidth\":960,\"videoHeight\":540,\"currentSrc\":\"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4\",\"buffered\":[[0,5.055]],\"playCalls\":0,\"playResolved\":0,\"playErrors\":[],\"clicks\":0,\"pauseClicks\":0,\"first\":{\"emptied\":748,\"loadstart\":750,\"progress\":1246,\"suspend\":2671,\"durationchange\":3049,\"loadedmetadata\":3050,\"loadeddata\":3056,\"canplay\":3057,\"canplaythrough\":3057,\"play\":3060,\"playing\":3060},\"eventCount\":16,\"lastEvent\":{\"t\":3060,\"ev\":\"durationchange\",\"rs\":4,\"ns\":1,\"ct\":0,\"paused\":false,\"err\":null}}",
+      "state": {
+        "t_ms": 6764,
+        "readyState": 4,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 3.507,
+        "duration": 5.055,
+        "videoWidth": 960,
+        "videoHeight": 540,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [
+          [
+            0,
+            5.055
+          ]
+        ],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246,
+          "suspend": 2671,
+          "durationchange": 3049,
+          "loadedmetadata": 3050,
+          "loadeddata": 3056,
+          "canplay": 3057,
+          "canplaythrough": 3057,
+          "play": 3060,
+          "playing": 3060
+        },
+        "eventCount": 16,
+        "lastEvent": {
+          "t": 3060,
+          "ev": "durationchange",
+          "rs": 4,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    }
+  },
+  "checks": {
+    "video_readyState_ge2": true,
+    "video_readyState_ge3": true,
+    "dimensions_positive": true,
+    "duration_positive": true,
+    "no_media_error": true,
+    "paused_false_final": true,
+    "play_errors_empty": true,
+    "autoplay_time_advancing": true,
+    "final_time_advancing": true
+  },
+  "window_ready_s": 0.177,
+  "initial_load_time_s": 2.787,
+  "screenshots": {
+    "initial": {
+      "path": "screenshots/baseline-remote-progressive.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 305180,
+      "window_geometry": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 768
+      },
+      "mean_rgb": [
+        44.65,
+        44.08,
+        40.61
+      ],
+      "stddev_rgb": [
+        54.22,
+        46.84,
+        38.38
+      ],
+      "gray_range": [
+        0,
+        255
+      ],
+      "uniform_color": false
+    },
+    "final": {
+      "path": "screenshots/baseline-remote-progressive-final.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 307706,
+      "window_geometry": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 768
+      },
+      "mean_rgb": [
+        46.78,
+        42.53,
+        39.47
+      ],
+      "stddev_rgb": [
+        59.71,
+        44.96,
+        38.46
+      ],
+      "gray_range": [
+        0,
+        255
+      ],
+      "uniform_color": false
+    }
+  },
+  "click": {
+    "applicable": false
+  },
+  "metrics": {
+    "root_pid": 174050,
+    "interval_seconds": 2.022,
+    "process_count": 1,
+    "thread_count": 66,
+    "pss_mib": 340.92,
+    "rss_mib": 375.11,
+    "private_mib": 319.8,
+    "shared_clean_mib": 53.25,
+    "shared_dirty_mib": 2.05,
+    "cpu_delta_ticks": 331,
+    "cpu_pct_one_core": 163.72,
+    "processes": [
+      {
+        "pid": 174050,
+        "ppid": 173554,
+        "comm": "servo-s2-shell-",
+        "threads": 66,
+        "pss_mib": 340.92,
+        "rss_mib": 375.11,
+        "private_mib": 319.8,
+        "cmdline": "/tmp/opencode/servo-s2-shell-s4a-bin --width 1024 --height 768 --exit-after-seconds 42 --no-sleep --post-load-js (function(){try{var s=(window.__s4State?window.__s4State():null);if(window.__s4Publish)window.__s4Publish()"
+      }
+    ]
+  },
+  "final_state": {
+    "t_ms": 6764,
+    "readyState": 4,
+    "networkState": 1,
+    "error": null,
+    "paused": false,
+    "ended": false,
+    "muted": true,
+    "autoplay": true,
+    "currentTime": 3.507,
+    "duration": 5.055,
+    "videoWidth": 960,
+    "videoHeight": 540,
+    "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+    "buffered": [
+      [
+        0,
+        5.055
+      ]
+    ],
+    "playCalls": 0,
+    "playResolved": 0,
+    "playErrors": [],
+    "clicks": 0,
+    "pauseClicks": 0,
+    "first": {
+      "emptied": 748,
+      "loadstart": 750,
+      "progress": 1246,
+      "suspend": 2671,
+      "durationchange": 3049,
+      "loadedmetadata": 3050,
+      "loadeddata": 3056,
+      "canplay": 3057,
+      "canplaythrough": 3057,
+      "play": 3060,
+      "playing": 3060
+    },
+    "eventCount": 16,
+    "lastEvent": {
+      "t": 3060,
+      "ev": "durationchange",
+      "rs": 4,
+      "ns": 1,
+      "ct": 0,
+      "paused": false,
+      "err": null
+    }
+  },
+  "state_timeline": [
+    {
+      "t": 0.207,
+      "value": {
+        "t_ms": 23,
+        "readyState": 0,
+        "networkState": 3,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {},
+        "eventCount": 0,
+        "lastEvent": null
+      }
+    },
+    {
+      "t": 0.916,
+      "value": {
+        "t_ms": 748,
+        "readyState": 0,
+        "networkState": 2,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748
+        },
+        "eventCount": 1,
+        "lastEvent": {
+          "t": 748,
+          "ev": "emptied",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 0.917,
+      "value": {
+        "t_ms": 750,
+        "readyState": 0,
+        "networkState": 2,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750
+        },
+        "eventCount": 2,
+        "lastEvent": {
+          "t": 750,
+          "ev": "loadstart",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 2.787,
+      "value": {
+        "t_ms": 751,
+        "readyState": 0,
+        "networkState": 2,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750
+        },
+        "eventCount": 2,
+        "lastEvent": {
+          "t": 750,
+          "ev": "loadstart",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 2.789,
+      "value": {
+        "t_ms": 1151,
+        "readyState": 0,
+        "networkState": 2,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750
+        },
+        "eventCount": 2,
+        "lastEvent": {
+          "t": 750,
+          "ev": "loadstart",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 2.791,
+      "value": {
+        "t_ms": 1246,
+        "readyState": 0,
+        "networkState": 2,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246
+        },
+        "eventCount": 3,
+        "lastEvent": {
+          "t": 1246,
+          "ev": "progress",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 2.792,
+      "value": {
+        "t_ms": 1552,
+        "readyState": 0,
+        "networkState": 2,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246
+        },
+        "eventCount": 3,
+        "lastEvent": {
+          "t": 1246,
+          "ev": "progress",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 2.792,
+      "value": {
+        "t_ms": 1953,
+        "readyState": 0,
+        "networkState": 2,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246
+        },
+        "eventCount": 3,
+        "lastEvent": {
+          "t": 1246,
+          "ev": "progress",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 2.792,
+      "value": {
+        "t_ms": 2353,
+        "readyState": 0,
+        "networkState": 2,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246
+        },
+        "eventCount": 3,
+        "lastEvent": {
+          "t": 1246,
+          "ev": "progress",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 2.812,
+      "value": {
+        "t_ms": 2630,
+        "readyState": 0,
+        "networkState": 2,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246
+        },
+        "eventCount": 3,
+        "lastEvent": {
+          "t": 1246,
+          "ev": "progress",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 2.837,
+      "value": {
+        "t_ms": 2670,
+        "readyState": 0,
+        "networkState": 2,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 2670,
+          "ev": "progress",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 2.838,
+      "value": {
+        "t_ms": 2671,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246,
+          "suspend": 2671
+        },
+        "eventCount": 5,
+        "lastEvent": {
+          "t": 2671,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 2.838,
+      "value": {
+        "t_ms": 2671,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246,
+          "suspend": 2671
+        },
+        "eventCount": 6,
+        "lastEvent": {
+          "t": 2671,
+          "ev": "progress",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 2.921,
+      "value": {
+        "t_ms": 2754,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246,
+          "suspend": 2671
+        },
+        "eventCount": 6,
+        "lastEvent": {
+          "t": 2671,
+          "ev": "progress",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.055,
+      "value": {
+        "t_ms": 2888,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246,
+          "suspend": 2671
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 2888,
+          "ev": "progress",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.059,
+      "value": {
+        "t_ms": 2889,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246,
+          "suspend": 2671
+        },
+        "eventCount": 8,
+        "lastEvent": {
+          "t": 2889,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.219,
+      "value": {
+        "t_ms": 3049,
+        "readyState": 4,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 960,
+        "videoHeight": 540,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246,
+          "suspend": 2671,
+          "durationchange": 3049
+        },
+        "eventCount": 9,
+        "lastEvent": {
+          "t": 3049,
+          "ev": "durationchange",
+          "rs": 4,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.22,
+      "value": {
+        "t_ms": 3050,
+        "readyState": 4,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 960,
+        "videoHeight": 540,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246,
+          "suspend": 2671,
+          "durationchange": 3049,
+          "loadedmetadata": 3050
+        },
+        "eventCount": 10,
+        "lastEvent": {
+          "t": 3050,
+          "ev": "loadedmetadata",
+          "rs": 4,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.225,
+      "value": {
+        "t_ms": 3056,
+        "readyState": 4,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 960,
+        "videoHeight": 540,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [
+          [
+            0,
+            5.055
+          ]
+        ],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246,
+          "suspend": 2671,
+          "durationchange": 3049,
+          "loadedmetadata": 3050,
+          "loadeddata": 3056
+        },
+        "eventCount": 11,
+        "lastEvent": {
+          "t": 3056,
+          "ev": "loadeddata",
+          "rs": 4,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.225,
+      "value": {
+        "t_ms": 3057,
+        "readyState": 4,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 960,
+        "videoHeight": 540,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [
+          [
+            0,
+            5.055
+          ]
+        ],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246,
+          "suspend": 2671,
+          "durationchange": 3049,
+          "loadedmetadata": 3050,
+          "loadeddata": 3056,
+          "canplay": 3057
+        },
+        "eventCount": 12,
+        "lastEvent": {
+          "t": 3057,
+          "ev": "canplay",
+          "rs": 4,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.225,
+      "value": {
+        "t_ms": 3057,
+        "readyState": 4,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 960,
+        "videoHeight": 540,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [
+          [
+            0,
+            5.055
+          ]
+        ],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246,
+          "suspend": 2671,
+          "durationchange": 3049,
+          "loadedmetadata": 3050,
+          "loadeddata": 3056,
+          "canplay": 3057,
+          "canplaythrough": 3057
+        },
+        "eventCount": 13,
+        "lastEvent": {
+          "t": 3057,
+          "ev": "canplaythrough",
+          "rs": 4,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.227,
+      "value": {
+        "t_ms": 3060,
+        "readyState": 4,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 960,
+        "videoHeight": 540,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [
+          [
+            0,
+            5.055
+          ]
+        ],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246,
+          "suspend": 2671,
+          "durationchange": 3049,
+          "loadedmetadata": 3050,
+          "loadeddata": 3056,
+          "canplay": 3057,
+          "canplaythrough": 3057,
+          "play": 3060
+        },
+        "eventCount": 14,
+        "lastEvent": {
+          "t": 3060,
+          "ev": "play",
+          "rs": 4,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.458,
+      "value": {
+        "t_ms": 3060,
+        "readyState": 4,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 960,
+        "videoHeight": 540,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [
+          [
+            0,
+            5.055
+          ]
+        ],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246,
+          "suspend": 2671,
+          "durationchange": 3049,
+          "loadedmetadata": 3050,
+          "loadeddata": 3056,
+          "canplay": 3057,
+          "canplaythrough": 3057,
+          "play": 3060,
+          "playing": 3060
+        },
+        "eventCount": 15,
+        "lastEvent": {
+          "t": 3060,
+          "ev": "playing",
+          "rs": 4,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.461,
+      "value": {
+        "t_ms": 3060,
+        "readyState": 4,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": 5.055,
+        "videoWidth": 960,
+        "videoHeight": 540,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [
+          [
+            0,
+            5.055
+          ]
+        ],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246,
+          "suspend": 2671,
+          "durationchange": 3049,
+          "loadedmetadata": 3050,
+          "loadeddata": 3056,
+          "canplay": 3057,
+          "canplaythrough": 3057,
+          "play": 3060,
+          "playing": 3060
+        },
+        "eventCount": 16,
+        "lastEvent": {
+          "t": 3060,
+          "ev": "durationchange",
+          "rs": 4,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.461,
+      "value": {
+        "t_ms": 3156,
+        "readyState": 4,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": 5.055,
+        "videoWidth": 960,
+        "videoHeight": 540,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [
+          [
+            0,
+            5.055
+          ]
+        ],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246,
+          "suspend": 2671,
+          "durationchange": 3049,
+          "loadedmetadata": 3050,
+          "loadeddata": 3056,
+          "canplay": 3057,
+          "canplaythrough": 3057,
+          "play": 3060,
+          "playing": 3060
+        },
+        "eventCount": 16,
+        "lastEvent": {
+          "t": 3060,
+          "ev": "durationchange",
+          "rs": 4,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.724,
+      "value": {
+        "t_ms": 3557,
+        "readyState": 4,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0.503,
+        "duration": 5.055,
+        "videoWidth": 960,
+        "videoHeight": 540,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [
+          [
+            0,
+            5.055
+          ]
+        ],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246,
+          "suspend": 2671,
+          "durationchange": 3049,
+          "loadedmetadata": 3050,
+          "loadeddata": 3056,
+          "canplay": 3057,
+          "canplaythrough": 3057,
+          "play": 3060,
+          "playing": 3060
+        },
+        "eventCount": 16,
+        "lastEvent": {
+          "t": 3060,
+          "ev": "durationchange",
+          "rs": 4,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 4.137,
+      "value": {
+        "t_ms": 3957,
+        "readyState": 4,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0.503,
+        "duration": 5.055,
+        "videoWidth": 960,
+        "videoHeight": 540,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [
+          [
+            0,
+            5.055
+          ]
+        ],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246,
+          "suspend": 2671,
+          "durationchange": 3049,
+          "loadedmetadata": 3050,
+          "loadeddata": 3056,
+          "canplay": 3057,
+          "canplaythrough": 3057,
+          "play": 3060,
+          "playing": 3060
+        },
+        "eventCount": 16,
+        "lastEvent": {
+          "t": 3060,
+          "ev": "durationchange",
+          "rs": 4,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 4.533,
+      "value": {
+        "t_ms": 4358,
+        "readyState": 4,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 1.004,
+        "duration": 5.055,
+        "videoWidth": 960,
+        "videoHeight": 540,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [
+          [
+            0,
+            5.055
+          ]
+        ],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246,
+          "suspend": 2671,
+          "durationchange": 3049,
+          "loadedmetadata": 3050,
+          "loadeddata": 3056,
+          "canplay": 3057,
+          "canplaythrough": 3057,
+          "play": 3060,
+          "playing": 3060
+        },
+        "eventCount": 16,
+        "lastEvent": {
+          "t": 3060,
+          "ev": "durationchange",
+          "rs": 4,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 4.938,
+      "value": {
+        "t_ms": 4759,
+        "readyState": 4,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 1.505,
+        "duration": 5.055,
+        "videoWidth": 960,
+        "videoHeight": 540,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [
+          [
+            0,
+            5.055
+          ]
+        ],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246,
+          "suspend": 2671,
+          "durationchange": 3049,
+          "loadedmetadata": 3050,
+          "loadeddata": 3056,
+          "canplay": 3057,
+          "canplaythrough": 3057,
+          "play": 3060,
+          "playing": 3060
+        },
+        "eventCount": 16,
+        "lastEvent": {
+          "t": 3060,
+          "ev": "durationchange",
+          "rs": 4,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 5.334,
+      "value": {
+        "t_ms": 5159,
+        "readyState": 4,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 2.005,
+        "duration": 5.055,
+        "videoWidth": 960,
+        "videoHeight": 540,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [
+          [
+            0,
+            5.055
+          ]
+        ],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246,
+          "suspend": 2671,
+          "durationchange": 3049,
+          "loadedmetadata": 3050,
+          "loadeddata": 3056,
+          "canplay": 3057,
+          "canplaythrough": 3057,
+          "play": 3060,
+          "playing": 3060
+        },
+        "eventCount": 16,
+        "lastEvent": {
+          "t": 3060,
+          "ev": "durationchange",
+          "rs": 4,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 5.735,
+      "value": {
+        "t_ms": 5560,
+        "readyState": 4,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 2.505,
+        "duration": 5.055,
+        "videoWidth": 960,
+        "videoHeight": 540,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [
+          [
+            0,
+            5.055
+          ]
+        ],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246,
+          "suspend": 2671,
+          "durationchange": 3049,
+          "loadedmetadata": 3050,
+          "loadeddata": 3056,
+          "canplay": 3057,
+          "canplaythrough": 3057,
+          "play": 3060,
+          "playing": 3060
+        },
+        "eventCount": 16,
+        "lastEvent": {
+          "t": 3060,
+          "ev": "durationchange",
+          "rs": 4,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 6.135,
+      "value": {
+        "t_ms": 5960,
+        "readyState": 4,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 2.505,
+        "duration": 5.055,
+        "videoWidth": 960,
+        "videoHeight": 540,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [
+          [
+            0,
+            5.055
+          ]
+        ],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246,
+          "suspend": 2671,
+          "durationchange": 3049,
+          "loadedmetadata": 3050,
+          "loadeddata": 3056,
+          "canplay": 3057,
+          "canplaythrough": 3057,
+          "play": 3060,
+          "playing": 3060
+        },
+        "eventCount": 16,
+        "lastEvent": {
+          "t": 3060,
+          "ev": "durationchange",
+          "rs": 4,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 6.536,
+      "value": {
+        "t_ms": 6363,
+        "readyState": 4,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 3.006,
+        "duration": 5.055,
+        "videoWidth": 960,
+        "videoHeight": 540,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [
+          [
+            0,
+            5.055
+          ]
+        ],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246,
+          "suspend": 2671,
+          "durationchange": 3049,
+          "loadedmetadata": 3050,
+          "loadeddata": 3056,
+          "canplay": 3057,
+          "canplaythrough": 3057,
+          "play": 3060,
+          "playing": 3060
+        },
+        "eventCount": 16,
+        "lastEvent": {
+          "t": 3060,
+          "ev": "durationchange",
+          "rs": 4,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 6.935,
+      "value": {
+        "t_ms": 6764,
+        "readyState": 4,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 3.507,
+        "duration": 5.055,
+        "videoWidth": 960,
+        "videoHeight": 540,
+        "currentSrc": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "buffered": [
+          [
+            0,
+            5.055
+          ]
+        ],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 748,
+          "loadstart": 750,
+          "progress": 1246,
+          "suspend": 2671,
+          "durationchange": 3049,
+          "loadedmetadata": 3050,
+          "loadeddata": 3056,
+          "canplay": 3057,
+          "canplaythrough": 3057,
+          "play": 3060,
+          "playing": 3060
+        },
+        "eventCount": 16,
+        "lastEvent": {
+          "t": 3060,
+          "ev": "durationchange",
+          "rs": 4,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    }
+  ],
+  "checks_all_ok": true,
+  "exit_code": 0,
+  "exit_via": "ctrl_q",
+  "load_events": [
+    {
+      "t": 0.176,
+      "tab": 1,
+      "status": "HeadParsed"
+    },
+    {
+      "t": 2.787,
+      "tab": 1,
+      "status": "Complete"
+    }
+  ],
+  "console": {
+    "count": 1,
+    "by_level": {
+      "Log": 1
+    },
+    "error_warn_samples": []
+  },
+  "process_output": {
+    "shell_errors": [],
+    "panics": [],
+    "crashes": [],
+    "shields_blocked_count": 0,
+    "gst_audio_video_lines": [
+      "[ALSOFT] (EE) Failed to connect PipeWire event context (errno: 112)",
+      "(servo-s2-shell-s4a-bin:174050): GStreamer-CRITICAL **: 04:39:46.568: gst_bus_set_flushing: assertion 'GST_IS_BUS (bus)' failed"
+    ],
+    "gst_autodetect_debug": []
+  },
+  "log_lines": 102,
+  "xdotool_calls": [
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "ctrl+q"
+      ],
+      "rc": 0,
+      "stderr": ""
+    }
+  ],
+  "log_file": "results/baseline-remote-progressive.log",
+  "completed_at": "2026-12-22T08:39:47.122893+00:00"
+}

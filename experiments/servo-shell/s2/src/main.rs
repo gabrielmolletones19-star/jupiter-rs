@@ -21,7 +21,7 @@
 //!   renderizando `jupiter_core::downloads`.
 
 use std::cell::{Cell, RefCell};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::env;
 use std::error::Error;
 use std::future::{Future, ready};
@@ -487,6 +487,101 @@ fn sync_shields_from_config(cfg: &core_config::Config) -> &'static shields::Shie
     shields.set_allowlist(&cfg.shields_allowlist);
     shields.set_page_filters(cfg.cosmetic_filters, cfg.scriptlets, cfg.cookie_notices);
     shields
+}
+
+/// Esquemas que entran en la pila de historial propio de cada pestaña.
+fn is_own_history_url(raw: &str) -> bool {
+    raw.starts_with("http://")
+        || raw.starts_with("https://")
+        || raw.starts_with("file://")
+        || raw.starts_with("jupiter://")
+}
+
+/// Fichero lateral (propio del shell, fuera del formato de `jupiter-core`)
+/// donde se persiste la pila de historial de cada pestaña al guardar sesión.
+fn session_history_path() -> PathBuf {
+    core_config::data_dir().join("session-history.txt")
+}
+
+fn format_session_history(tabs: &[(usize, Vec<String>, usize)]) -> String {
+    let mut out = String::from("# Jupiter Servo S2 - historial propio de sesion\n");
+    for (tab_index, stack, active) in tabs {
+        if stack.is_empty() {
+            continue;
+        }
+        let active = (*active).min(stack.len() - 1);
+        out.push_str(&format!(
+            "tab={tab_index}\tactive={active}\tlen={}\n",
+            stack.len()
+        ));
+        for url in stack {
+            let clean = url.replace(['\n', '\r', '\t'], "");
+            out.push_str(&format!("url={tab_index}\t{clean}\n"));
+        }
+    }
+    out
+}
+
+fn parse_session_history(text: &str) -> HashMap<usize, (Vec<String>, usize)> {
+    let mut stacks: HashMap<usize, Vec<String>> = HashMap::new();
+    let mut actives: HashMap<usize, usize> = HashMap::new();
+    for line in text.lines() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        if let Some(rest) = line.strip_prefix("tab=") {
+            let mut parts = rest.split('\t');
+            let Some(tab_index) = parts.next().and_then(|v| v.parse::<usize>().ok()) else {
+                continue;
+            };
+            for part in parts {
+                if let Some(value) = part.strip_prefix("active=") {
+                    actives.insert(tab_index, value.trim().parse::<usize>().unwrap_or(0));
+                }
+            }
+            stacks.entry(tab_index).or_default();
+        } else if let Some(rest) = line.strip_prefix("url=") {
+            let Some((tab_index, url)) = rest.split_once('\t') else {
+                continue;
+            };
+            let Ok(tab_index) = tab_index.parse::<usize>() else {
+                continue;
+            };
+            let url = url.trim();
+            if url.is_empty() || !is_own_history_url(url) {
+                continue;
+            }
+            stacks.entry(tab_index).or_default().push(url.to_owned());
+        }
+    }
+    stacks
+        .into_iter()
+        .filter(|(_, stack)| !stack.is_empty())
+        .map(|(tab_index, stack)| {
+            let active = actives.get(&tab_index).copied().unwrap_or(0);
+            (tab_index, (stack, active))
+        })
+        .collect()
+}
+
+/// Lista abreviada de URLs de una pila de historial para los eventos de log.
+fn own_history_urls_log(stack: &[String]) -> String {
+    stack
+        .iter()
+        .map(|raw| match Url::parse(raw) {
+            Ok(url) => abbrev_url(&url),
+            Err(_) => abbrev_url_str(raw),
+        })
+        .map(|url| {
+            if url.contains(',') || url.contains(' ') {
+                format!("<{url}>")
+            } else {
+                url
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(",")
 }
 
 /// Handler del esquema interno `jupiter://` registrado en `ServoBuilder`.
@@ -1147,9 +1242,14 @@ struct Tab {
     restore_pending: Option<String>,
     suppress_history_once: bool,
     keep_awake: bool,
+    /// Metadatos del historial nativo de Servo (solo diagnóstico/log).
     history_entries: Vec<Url>,
     history_index: usize,
     sleep_history: Option<(Vec<Url>, usize)>,
+    /// Historial propio de la pestaña (pila + índice) para atrás/adelante con
+    /// `WebView::load`; sobrevive a dormir/despertar y a `--restore-session`.
+    own_history: Vec<String>,
+    own_index: usize,
 }
 
 impl Tab {
@@ -1169,7 +1269,72 @@ impl Tab {
             history_entries: Vec::new(),
             history_index: 0,
             sleep_history: None,
+            own_history: Vec::new(),
+            own_index: 0,
         }
+    }
+
+    fn own_can_back(&self) -> bool {
+        !self.own_history.is_empty() && self.own_index > 0
+    }
+
+    fn own_can_forward(&self) -> bool {
+        !self.own_history.is_empty() && self.own_index + 1 < self.own_history.len()
+    }
+
+    fn own_current(&self) -> Option<&str> {
+        self.own_history.get(self.own_index).map(String::as_str)
+    }
+
+    /// Registra una navegación nueva en la pila propia: descarta el futuro
+    /// (adelante) y evita duplicados consecutivos. Devuelve `true` si cambió.
+    fn own_record(&mut self, url: &str) -> bool {
+        if url.is_empty() {
+            return false;
+        }
+        if self.own_current() == Some(url) {
+            return false;
+        }
+        if self.own_history.is_empty() {
+            self.own_history.push(url.to_owned());
+            self.own_index = 0;
+            return true;
+        }
+        self.own_history.truncate(self.own_index + 1);
+        if self.own_history.last().map(String::as_str) == Some(url) {
+            self.own_index = self.own_history.len() - 1;
+            return false;
+        }
+        self.own_history.push(url.to_owned());
+        self.own_index = self.own_history.len() - 1;
+        true
+    }
+
+    fn own_init(&mut self, url: &str) {
+        if !url.is_empty() {
+            self.own_history = vec![url.to_owned()];
+            self.own_index = 0;
+        }
+    }
+
+    /// Restaura una pila propia persistida solo si la entrada actual coincide
+    /// con la URL de la pestaña restaurada.
+    fn own_restore(&mut self, entries: Vec<String>, index: usize, expected_url: &str) -> bool {
+        let cleaned: Vec<String> = entries
+            .into_iter()
+            .map(|url| url.replace(['\n', '\r', '\t'], ""))
+            .filter(|url| !url.is_empty())
+            .collect();
+        if cleaned.is_empty() {
+            return false;
+        }
+        let index = index.min(cleaned.len() - 1);
+        if cleaned[index] != expected_url {
+            return false;
+        }
+        self.own_history = cleaned;
+        self.own_index = index;
+        true
     }
 
     fn current_url(&self) -> Option<Url> {
@@ -1375,22 +1540,28 @@ impl AppState {
 
     /// Despierta una pestaña dormida recreando su `WebView` con la URL guardada.
     /// El snapshot de `page_state` queda en `restore_pending` y se aplica en
-    /// `LoadStatus::Complete`; el historial nativo de Servo no se puede inyectar
-    /// por API pública, así que se conservan sus metadatos y se registran.
+    /// `LoadStatus::Complete`; la pila de historial propia (`own_history`) se
+    /// conserva en la pestaña y permite atrás/adelante con `WebView::load`.
     fn wake_tab(self: &Rc<Self>, index: usize, reason: &str) {
-        let (tab_id, url, snapshot, saved_history) = {
+        let (tab_id, url, snapshot, saved_history, own_len, own_index) = {
             let tabs = self.tabs.borrow();
             let Some(tab) = tabs.get(index) else {
                 return;
             };
-            let history = tab
-                .sleep_history
-                .clone()
-                .or_else(|| {
-                    (!tab.history_entries.is_empty())
-                        .then(|| (tab.history_entries.clone(), tab.history_index))
-                });
-            (tab.id, tab.url.clone(), tab.snapshot.clone(), history)
+            let own_len = tab.own_history.len();
+            let own_index = tab.own_index;
+            let history = tab.sleep_history.clone().or_else(|| {
+                (!tab.history_entries.is_empty())
+                    .then(|| (tab.history_entries.clone(), tab.history_index))
+            });
+            (
+                tab.id,
+                tab.url.clone(),
+                tab.snapshot.clone(),
+                history,
+                own_len,
+                own_index,
+            )
         };
         let url = url.unwrap_or_else(newtab_url);
         let snapshot_bytes = snapshot.as_ref().map(|value| value.len()).unwrap_or(0);
@@ -1418,17 +1589,28 @@ impl AppState {
                 }
             }
         }
-        let (saved_len, saved_index) = saved_history
-            .as_ref()
-            .map(|(entries, current)| (entries.len(), *current))
-            .unwrap_or((0, 0));
+        let (saved_len, saved_index) = if own_len > 0 {
+            (own_len, own_index)
+        } else {
+            saved_history
+                .as_ref()
+                .map(|(entries, current)| (entries.len(), *current))
+                .unwrap_or((0, 0))
+        };
+        let restore_kind = if own_len > 0 {
+            "own_stack"
+        } else {
+            "metadata_only"
+        };
         emit(format!(
-            "S2_EVENT tab_wake tab={tab_id} url={} reason={reason} snapshot={} snapshot_bytes={} saved_history_len={} saved_history_index={} history_restore=metadata_only",
+            "S2_EVENT tab_wake tab={tab_id} url={} reason={reason} snapshot={} snapshot_bytes={} saved_history_len={} saved_history_index={} own_history_len={} own_history_index={} history_restore={restore_kind}",
             json_escape(&abbrev_url(&url)),
             snapshot_bytes > 0,
             snapshot_bytes,
             saved_len,
-            saved_index
+            saved_index,
+            own_len,
+            own_index
         ));
     }
 
@@ -1442,13 +1624,18 @@ impl AppState {
         let id = self.alloc_tab_id();
         webview.resize(self.window.inner_size());
         let url_obj = webview.url();
+        let url_raw = url_obj.as_ref().map(|url| url.to_string());
         let url = requested_url
             .or_else(|| url_obj.as_ref().map(abbrev_url))
             .unwrap_or_default();
         let index = {
             let mut tabs = self.tabs.borrow_mut();
             let index = tabs.len();
-            tabs.push(Tab::new(id, Some(webview.clone()), url_obj, false));
+            let mut tab = Tab::new(id, Some(webview.clone()), url_obj, false);
+            if let Some(raw) = url_raw.as_deref() {
+                tab.own_init(raw);
+            }
+            tabs.push(tab);
             index
         };
         emit(format!(
@@ -1464,22 +1651,53 @@ impl AppState {
     }
 
     fn create_tab(self: &Rc<Self>, url: Url, activate: bool, reason: &str, keep_awake: bool) {
+        self.create_tab_with_history(url, activate, reason, keep_awake, None);
+    }
+
+    fn create_tab_with_history(
+        self: &Rc<Self>,
+        url: Url,
+        activate: bool,
+        reason: &str,
+        keep_awake: bool,
+        history: Option<(Vec<String>, usize)>,
+    ) {
         let url_for_log = abbrev_url(&url);
+        let raw_for_history = url.to_string();
         let webview = self.build_webview(url.clone());
         let id = self.alloc_tab_id();
         webview.resize(self.window.inner_size());
+        let mut restored_info: Option<(usize, usize)> = None;
         let index = {
             let mut tabs = self.tabs.borrow_mut();
             let index = tabs.len();
-            tabs.push(Tab::new(id, Some(webview.clone()), Some(url), keep_awake));
+            let mut tab = Tab::new(id, Some(webview.clone()), Some(url), keep_awake);
+            if let Some((entries, active)) = history
+                && tab.own_restore(entries, active, &raw_for_history)
+            {
+                restored_info = Some((tab.own_index, tab.own_history.len()));
+            }
+            tabs.push(tab);
             index
         };
+        if let Some((active, len)) = restored_info {
+            let urls = self
+                .tabs
+                .borrow()
+                .get(index)
+                .map(|tab| own_history_urls_log(&tab.own_history))
+                .unwrap_or_default();
+            emit(format!(
+                "S2_EVENT own_history tab={id} action=restore current={active} len={len} source=restore_session urls={urls}"
+            ));
+        }
         emit(format!(
             "S2_EVENT tab_new id={id} index={index} url={url_for_log} reason={reason}"
         ));
         if activate {
             self.activate_index(index, reason);
-        } else {
+        } else if let Some(webview) = self.tabs.borrow().get(index).and_then(|tab| tab.webview.clone())
+        {
             webview.hide();
             webview.set_focused(false);
         }
@@ -1621,8 +1839,16 @@ impl AppState {
                     tab.url = Some(url.clone());
                 }
                 tab.title = title;
-                let history_len = tab.history_entries.len();
-                let history_index = tab.history_index;
+                let history_len = if tab.own_history.is_empty() {
+                    tab.history_entries.len()
+                } else {
+                    tab.own_history.len()
+                };
+                let history_index = if tab.own_history.is_empty() {
+                    tab.history_index
+                } else {
+                    tab.own_index
+                };
                 tab.sleep_history = Some((tab.history_entries.clone(), history_index));
                 tab.snapshot = snapshot.clone();
                 tab.restore_pending = None;
@@ -1772,27 +1998,83 @@ impl AppState {
         self.servo.spin_event_loop();
     }
 
+    /// Atrás/adelante con la pila propia de la pestaña: recrea la navegación
+    /// con `WebView::load(url)` (funciona aunque la `WebView` sea nueva tras
+    /// dormir/despertar o `--restore-session`, donde el historial nativo de
+    /// Servo solo tiene la entrada actual). Si la pila está vacía, cae al
+    /// historial nativo `go_back`/`go_forward`.
     fn navigate_history(self: &Rc<Self>, forward: bool) {
-        let Some((id, _, webview)) = self.active_tab() else {
+        let Some((id, tab_index, webview)) = self.active_tab() else {
             return;
         };
         let direction = if forward { "forward" } else { "back" };
-        let can = if forward {
-            webview.can_go_forward()
-        } else {
-            webview.can_go_back()
-        };
-        if can {
-            if forward {
-                let _ = webview.go_forward(1);
-            } else {
-                let _ = webview.go_back(1);
+        let mut target_info: Option<(String, usize, usize)> = None;
+        let mut use_native = false;
+        {
+            let mut tabs = self.tabs.borrow_mut();
+            if let Some(tab) = tabs.get_mut(tab_index) {
+                if tab.own_history.is_empty() {
+                    use_native = true;
+                } else {
+                    let next = if forward {
+                        (tab.own_index + 1 < tab.own_history.len()).then_some(tab.own_index + 1)
+                    } else {
+                        (tab.own_index > 0).then_some(tab.own_index - 1)
+                    };
+                    if let Some(next) = next {
+                        let from = tab.own_index;
+                        if let Some(url) = tab.own_history.get(next).cloned() {
+                            if let Ok(parsed) = Url::parse(&url) {
+                                tab.own_index = next;
+                                tab.url = Some(parsed);
+                                target_info = Some((url, from, next));
+                            }
+                        }
+                    }
+                }
             }
         }
+        let mut ok = false;
+        let mut source = "own_stack";
+        if let Some((url, from, to)) = target_info {
+            if let Ok(parsed) = Url::parse(&url) {
+                emit(format!(
+                    "S2_EVENT navigate tab={id} url={} reason=history_{direction} from_index={from} to_index={to}",
+                    abbrev_url(&parsed)
+                ));
+                webview.load(parsed);
+                ok = true;
+            }
+        } else if use_native {
+            source = "native";
+            let can = if forward {
+                webview.can_go_forward()
+            } else {
+                webview.can_go_back()
+            };
+            if can {
+                if forward {
+                    let _ = webview.go_forward(1);
+                } else {
+                    let _ = webview.go_back(1);
+                }
+                ok = true;
+            }
+        }
+        let (can_back, can_forward) = {
+            let tabs = self.tabs.borrow();
+            tabs.get(tab_index)
+                .map(|tab| {
+                    if tab.own_history.is_empty() {
+                        (webview.can_go_back(), webview.can_go_forward())
+                    } else {
+                        (tab.own_can_back(), tab.own_can_forward())
+                    }
+                })
+                .unwrap_or((false, false))
+        };
         emit(format!(
-            "S2_EVENT nav direction={direction} tab={id} ok={can} can_back={} can_forward={}",
-            webview.can_go_back(),
-            webview.can_go_forward()
+            "S2_EVENT nav direction={direction} tab={id} ok={ok} source={source} can_back={can_back} can_forward={can_forward}"
         ));
         self.servo.spin_event_loop();
     }
@@ -1934,6 +2216,7 @@ impl AppState {
         let mut active_mapped = 0usize;
         let mut active_included = false;
         let mut before_active: Option<usize> = None;
+        let mut history_sidecar: Vec<(usize, Vec<String>, usize)> = Vec::new();
         for (index, tab) in tabs.iter().enumerate() {
             let Some(url) = tab.current_url() else {
                 continue;
@@ -1957,6 +2240,15 @@ impl AppState {
                 url: raw.to_string(),
                 keep_awake: tab.keep_awake,
             });
+            // Pila propia de la pestaña si su entrada actual coincide con la URL
+            // guardada; si no (navegación a medias), se guarda solo la actual.
+            let current_matches = tab.own_current() == Some(raw);
+            let (stack, stack_active) = if current_matches {
+                (tab.own_history.clone(), tab.own_index)
+            } else {
+                (vec![raw.to_string()], 0)
+            };
+            history_sidecar.push((new_index, stack, stack_active));
         }
         if !active_included {
             active_mapped = before_active.unwrap_or(0);
@@ -1972,6 +2264,27 @@ impl AppState {
             )),
             Err(error) => emit(format!(
                 "S2_WARN session_save_error error={}",
+                json_escape(&error.to_string())
+            )),
+        }
+        let history_path = session_history_path();
+        let history_text = format_session_history(&history_sidecar);
+        let history_entries: usize = history_sidecar
+            .iter()
+            .map(|(_, stack, _)| stack.len())
+            .sum();
+        match std::fs::create_dir_all(core_config::data_dir())
+            .and_then(|_| std::fs::write(&history_path, history_text))
+        {
+            Ok(()) => emit(format!(
+                "S2_EVENT session_history_saved tabs={} entries={} path={} reason={}",
+                history_sidecar.len(),
+                history_entries,
+                history_path.display(),
+                reason
+            )),
+            Err(error) => emit(format!(
+                "S2_WARN session_history_save_error error={}",
                 json_escape(&error.to_string())
             )),
         }
@@ -2144,15 +2457,21 @@ impl AppState {
                 Some(webview) => format!("{:?}", webview.load_status()),
                 None => "Sleeping".to_owned(),
             };
-            let can_back = tab
-                .webview
-                .as_ref()
-                .is_some_and(|webview| webview.can_go_back());
-            let can_forward = tab
-                .webview
-                .as_ref()
-                .is_some_and(|webview| webview.can_go_forward());
-            let (history_len, history_index) = if tab.sleeping {
+            let (can_back, can_forward) = if tab.own_history.is_empty() {
+                (
+                    tab.webview
+                        .as_ref()
+                        .is_some_and(|webview| webview.can_go_back()),
+                    tab.webview
+                        .as_ref()
+                        .is_some_and(|webview| webview.can_go_forward()),
+                )
+            } else {
+                (tab.own_can_back(), tab.own_can_forward())
+            };
+            let (history_len, history_index) = if !tab.own_history.is_empty() {
+                (tab.own_history.len(), tab.own_index)
+            } else if tab.sleeping {
                 tab.sleep_history
                     .as_ref()
                     .map(|(entries, current)| (entries.len(), *current))
@@ -2160,6 +2479,8 @@ impl AppState {
             } else {
                 (tab.history_entries.len(), tab.history_index)
             };
+            let own_history_len = tab.own_history.len();
+            let own_history_index = tab.own_index;
             let snapshot_bytes = tab
                 .snapshot
                 .as_ref()
@@ -2171,7 +2492,7 @@ impl AppState {
                 active_id = tab.id.to_string();
             }
             items.push(format!(
-                "{{\"id\":{},\"index\":{},\"active\":{},\"sleeping\":{},\"sleep_pending\":{},\"url\":\"{}\",\"title\":\"{}\",\"load\":\"{}\",\"can_back\":{},\"can_forward\":{},\"snapshot_bytes\":{},\"history_len\":{},\"history_index\":{},\"keep_awake\":{}}}",
+                "{{\"id\":{},\"index\":{},\"active\":{},\"sleeping\":{},\"sleep_pending\":{},\"url\":\"{}\",\"title\":\"{}\",\"load\":\"{}\",\"can_back\":{},\"can_forward\":{},\"snapshot_bytes\":{},\"history_len\":{},\"history_index\":{},\"own_history_len\":{},\"own_history_index\":{},\"keep_awake\":{}}}",
                 tab.id,
                 index,
                 is_active,
@@ -2185,6 +2506,8 @@ impl AppState {
                 snapshot_bytes,
                 history_len,
                 history_index,
+                own_history_len,
+                own_history_index,
                 tab.keep_awake
             ));
         }
@@ -2435,11 +2758,33 @@ impl WebViewDelegate for AppState {
         let tag = self.webview_tag(&webview);
         emit(format!("S2_EVENT url tab={tag} url={}", abbrev_url(&url)));
         if tag != "addr" {
+            let complete_now = matches!(webview.load_status(), LoadStatus::Complete);
+            let mut recorded: Option<(usize, usize, String)> = None;
             if let Some(tab_id) = self.tab_id(&webview) {
                 let mut tabs = self.tabs.borrow_mut();
                 if let Some(tab) = tabs.iter_mut().find(|tab| tab.id == tab_id) {
+                    let raw = url.to_string();
                     tab.url = Some(url);
+                    // Durante una carga (redirecciones, recarga) se confirma en
+                    // LoadStatus::Complete; los cambios SPA (pushState/hash) llegan
+                    // con la página ya completa y se registran aquí mismo.
+                    if complete_now
+                        && is_own_history_url(&raw)
+                        && tab.own_record(&raw)
+                    {
+                        recorded = Some((
+                            tab.own_history.len(),
+                            tab.own_index,
+                            own_history_urls_log(&tab.own_history),
+                        ));
+                    }
                 }
+            }
+            if let Some((len, index, urls)) = recorded {
+                let tab_id = self.tab_id(&webview).unwrap_or(0);
+                emit(format!(
+                    "S2_EVENT own_history tab={tab_id} action=push current={index} len={len} source=url_changed urls={urls}"
+                ));
             }
             self.sync_runtime_tabs();
         }
@@ -2522,6 +2867,26 @@ impl WebViewDelegate for AppState {
             }
         }
         if matches!(status, LoadStatus::Complete) {
+            if is_own_history_url(&url_raw) {
+                let mut recorded: Option<(usize, usize, String)> = None;
+                {
+                    let mut tabs = self.tabs.borrow_mut();
+                    if let Some(tab) = tabs.iter_mut().find(|tab| tab.id == tab_id)
+                        && tab.own_record(&url_raw)
+                    {
+                        recorded = Some((
+                            tab.own_history.len(),
+                            tab.own_index,
+                            own_history_urls_log(&tab.own_history),
+                        ));
+                    }
+                }
+                if let Some((len, index, urls)) = recorded {
+                    emit(format!(
+                        "S2_EVENT own_history tab={tab_id} action=push current={index} len={len} source=complete urls={urls}"
+                    ));
+                }
+            }
             if is_web && !suppress_history {
                 let title = webview.page_title().unwrap_or_default();
                 history::record(&url_raw, &title);
@@ -2565,12 +2930,42 @@ impl WebViewDelegate for AppState {
 
     fn notify_history_changed(&self, webview: WebView, entries: Vec<Url>, current: usize) {
         let tag = self.webview_tag(&webview);
+        let mut synced: Option<(usize, usize, String)> = None;
+        let mut tab_id_for_log: Option<u32> = None;
         if let Some(tab_id) = self.tab_id(&webview) {
+            tab_id_for_log = Some(tab_id);
             let mut tabs = self.tabs.borrow_mut();
             if let Some(tab) = tabs.iter_mut().find(|tab| tab.id == tab_id) {
                 tab.history_entries = entries.clone();
                 tab.history_index = current;
+                // Si el historial nativo coincide exactamente con la pila propia
+                // (p. ej. history.back() lanzado por JS en la página), sincronizar
+                // el índice sin crear duplicados. Tras dormir/despertar o
+                // restaurar, el nativo solo tiene la entrada actual y no coincide.
+                let same = tab.own_history.len() == entries.len()
+                    && tab
+                        .own_history
+                        .iter()
+                        .zip(entries.iter())
+                        .all(|(own, native)| own == native.as_str());
+                if same && current < tab.own_history.len() && tab.own_index != current {
+                    tab.own_index = current;
+                    if let Some(native_current) = entries.get(current) {
+                        tab.url = Some(native_current.clone());
+                    }
+                    synced = Some((
+                        tab.own_history.len(),
+                        current,
+                        own_history_urls_log(&tab.own_history),
+                    ));
+                }
             }
+        }
+        if let Some((len, index, urls)) = synced {
+            emit(format!(
+                "S2_EVENT own_history tab={} action=sync current={index} len={len} source=native_history urls={urls}",
+                tab_id_for_log.unwrap_or(0)
+            ));
         }
         let urls: Vec<String> = entries
             .iter()
@@ -2753,6 +3148,11 @@ impl ApplicationHandler<UserEvent> for App {
             let mut preferences = Preferences::default();
             preferences.network_http_proxy_uri = String::new();
             preferences.network_https_proxy_uri = String::new();
+            // S4b: WebGL2 y WebGPU son features de compilación de Servo 0.9.0
+            // con prefs desactivadas por defecto; se activan aquí explícitamente
+            // (WebGL1 no tiene pref y depende solo de la feature `webgl`).
+            preferences.dom_webgl2_enabled = true;
+            preferences.dom_webgpu_enabled = true;
 
             let runtime = Arc::new(JupiterRuntime::default());
             let mut protocols = ProtocolRegistry::with_internal_protocols();
@@ -2790,15 +3190,32 @@ impl ApplicationHandler<UserEvent> for App {
                 core_cfg.shields_enabled
             ));
 
-            let mut initial_tabs: Vec<(Url, &'static str, bool)> = Vec::new();
+            let mut initial_tabs: Vec<(Url, &'static str, bool, Option<(Vec<String>, usize)>)> =
+                Vec::new();
             let mut restore_active = 0usize;
+            let history_path = session_history_path();
+            let restored_history: HashMap<usize, (Vec<String>, usize)> =
+                if config.restore_session {
+                    std::fs::read_to_string(&history_path)
+                        .ok()
+                        .map(|text| parse_session_history(&text))
+                        .unwrap_or_default()
+                } else {
+                    HashMap::new()
+                };
             if config.restore_session {
                 match core_config::read_session() {
                     Some(session) => {
-                        for tab in &session.tabs {
+                        for (session_index, tab) in session.tabs.iter().enumerate() {
                             match Url::parse(&tab.url) {
                                 Ok(url) => {
-                                    initial_tabs.push((url, "restore_session", tab.keep_awake))
+                                    let history = restored_history.get(&session_index).cloned();
+                                    initial_tabs.push((
+                                        url,
+                                        "restore_session",
+                                        tab.keep_awake,
+                                        history,
+                                    ))
                                 }
                                 Err(error) => emit(format!(
                                     "S2_WARN session_url_invalid url={} error={}",
@@ -2827,11 +3244,25 @@ impl ApplicationHandler<UserEvent> for App {
                         core_config::session_file().display()
                     )),
                 }
+                let restored_histories = initial_tabs
+                    .iter()
+                    .filter(|(_, _, _, history)| history.is_some())
+                    .count();
+                let restored_entries: usize = initial_tabs
+                    .iter()
+                    .filter_map(|(_, _, _, history)| history.as_ref().map(|(stack, _)| stack.len()))
+                    .sum();
+                emit(format!(
+                    "S2_EVENT session_history_restore tabs={} entries={} path={}",
+                    restored_histories,
+                    restored_entries,
+                    history_path.display()
+                ));
             }
             if initial_tabs.is_empty() {
                 let base_url = config.url.clone().unwrap_or_else(newtab_url);
                 for _ in 0..config.tabs {
-                    initial_tabs.push((base_url.clone(), "initial", false));
+                    initial_tabs.push((base_url.clone(), "initial", false, None));
                 }
                 restore_active = 0;
             }
@@ -2868,8 +3299,16 @@ impl ApplicationHandler<UserEvent> for App {
                 config.restore_session
             ));
 
-            for (index, (url, reason, keep_awake)) in initial_tabs.into_iter().enumerate() {
-                app_state.create_tab(url, index == restore_active, reason, keep_awake);
+            for (index, (url, reason, keep_awake, history)) in
+                initial_tabs.into_iter().enumerate()
+            {
+                app_state.create_tab_with_history(
+                    url,
+                    index == restore_active,
+                    reason,
+                    keep_awake,
+                    history,
+                );
             }
 
             if config.exit_after_secs.is_some() || config.sleep_override != Some(0) {

@@ -1,0 +1,2931 @@
+{
+  "scenario": "youtube",
+  "category": "medios-remoto",
+  "kind": "youtube",
+  "url": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+  "note": "YouTube Big Buck Bunny (YE7VzlLtp-4): MSE/APIs, estado literal, clics reales y play().",
+  "binary": "/tmp/opencode/servo-s2-shell-s4a-bin",
+  "binary_size": 163257648,
+  "command_preview": [
+    "/tmp/opencode/servo-s2-shell-s4a-bin",
+    "--width",
+    "1024",
+    "--height",
+    "768",
+    "--exit-after-seconds",
+    "100",
+    "--no-sleep",
+    "--post-load-js",
+    "<PROBE_JS>",
+    "https://www.youtube.com/watch?v=YE7VzlLtp-4"
+  ],
+  "started_at": "2026-12-22T08:39:47.125944+00:00",
+  "snapshots": {
+    "before_click": {
+      "title": "S4BYT {\"kind\":\"s4byoutube\",\"t_ms\":10052,\"href\":\"https://www.youtube.com/watch?v=YE7VzlLtp-4\",\"docTitle\":\"Big Buck Bunny - YouTube\",\"bodyText\":\"VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57\",\"videoCount\":1,\"iframeCount\":2,\"playButton\":{\"x\":0,\"y\":0,\"w\":0,\"h\":0},\"playerRect\":{\"x\":24,\"y\":68,\"w\":640,\"h\":360},\"mediaApis\":{\"MediaSourceType\":\"undefined\",\"ManagedMediaSourceType\":\"undefined\",\"mediaCapabilitiesType\":\"undefined\",\"canPlayType\":{\"webm_vp9_opus\":\"probably\",\"webm_vp8_vorbis\":\"probably\",\"mp4_avc1_base_aac\":\"probably\",\"mp4_avc1_high_aac\":\"probably\",\"mp4_av1_aac\":\"probably\"},\"mediaSourceSupported\":{}},\"clicks\":[],\"playAttempts\":[{\"tag\":\"timer_2500\",\"t\":7595,\"result\":\"pending\",\"error\":null,\"before\":{\"readyState\":0,\"currentSrc\":\"\",\"paused\":true,\"error\":null},\"after\":null}],\"events\":[{\"t\":7597,\"ev\":\"play\",\"rs\":0,\"ct\":0,\"paused\":false,\"err\":null},{\"t\":7599,\"ev\":\"waiting\",\"rs\":0,\"ct\":0,\"paused\":false,\"err\":null}],\"video\":{\"readyState\":0,\"networkState\":0,\"error\":null,\"srcAttr\":\"\",\"currentSrc\":\"\",\"paused\":false,\"ended\":false,\"muted\":false,\"autoplay\":false,\"controls\":false,\"currentTime\":0,\"duration\":null,\"videoWidth\":0,\"videoHeight\":0,\"buffered\":[],\"seeking\":false,\"volume\":1,\"playbackRate\":1,\"rect\":{\"x\":24,\"y\":68,\"w\":640,\"h\":360},\"quality\":null}}",
+      "state": {
+        "kind": "s4byoutube",
+        "t_ms": 10052,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "Big Buck Bunny - YouTube",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "mediaApis": {
+          "MediaSourceType": "undefined",
+          "ManagedMediaSourceType": "undefined",
+          "mediaCapabilitiesType": "undefined",
+          "canPlayType": {
+            "webm_vp9_opus": "probably",
+            "webm_vp8_vorbis": "probably",
+            "mp4_avc1_base_aac": "probably",
+            "mp4_avc1_high_aac": "probably",
+            "mp4_av1_aac": "probably"
+          },
+          "mediaSourceSupported": {}
+        },
+        "clicks": [],
+        "playAttempts": [
+          {
+            "tag": "timer_2500",
+            "t": 7595,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": true,
+              "error": null
+            },
+            "after": null
+          }
+        ],
+        "events": [
+          {
+            "t": 7597,
+            "ev": "play",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          },
+          {
+            "t": 7599,
+            "ev": "waiting",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          }
+        ],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": false,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    "after_click1": {
+      "title": "S4BYT {\"kind\":\"s4byoutube\",\"t_ms\":14860,\"href\":\"https://www.youtube.com/watch?v=YE7VzlLtp-4\",\"docTitle\":\"Big Buck Bunny - YouTube\",\"bodyText\":\"VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57\",\"videoCount\":1,\"iframeCount\":2,\"playButton\":{\"x\":0,\"y\":0,\"w\":0,\"h\":0},\"playerRect\":{\"x\":24,\"y\":68,\"w\":640,\"h\":360},\"mediaApis\":{\"MediaSourceType\":\"undefined\",\"ManagedMediaSourceType\":\"undefined\",\"mediaCapabilitiesType\":\"undefined\",\"canPlayType\":{\"webm_vp9_opus\":\"probably\",\"webm_vp8_vorbis\":\"probably\",\"mp4_avc1_base_aac\":\"probably\",\"mp4_avc1_high_aac\":\"probably\",\"mp4_av1_aac\":\"probably\"},\"mediaSourceSupported\":{}},\"clicks\":[{\"t\":13444,\"tag\":\"DIV\",\"id\":\"secondary-info\",\"cls\":\"skeleton-light-border-bottom\"}],\"playAttempts\":[{\"tag\":\"timer_2500\",\"t\":7595,\"result\":\"pending\",\"error\":null,\"before\":{\"readyState\":0,\"currentSrc\":\"\",\"paused\":true,\"error\":null},\"after\":null},{\"tag\":\"timer_7000\",\"t\":12095,\"result\":\"pending\",\"error\":null,\"before\":{\"readyState\":0,\"currentSrc\":\"\",\"paused\":false,\"error\":null},\"after\":null}],\"events\":[{\"t\":7597,\"ev\":\"play\",\"rs\":0,\"ct\":0,\"paused\":false,\"err\":null},{\"t\":7599,\"ev\":\"waiting\",\"rs\":0,\"ct\":0,\"paused\":false,\"err\":null}],\"video\":{\"readyState\":0,\"networkState\":0,\"error\":null,\"srcAttr\":\"\",\"currentSrc\":\"\",\"paused\":false,\"ended\":false,\"muted\":false,\"autoplay\":false,\"controls\":false,\"currentTime\":0,\"duration\":null,\"videoWidth\":0,\"videoHeight\":0,\"buffered\":[],\"seeking\":false,\"volume\":1,\"playbackRate\":1,\"rect\":{\"x\":24,\"y\":68,\"w\":640,\"h\":360},\"quality\":null}}",
+      "state": {
+        "kind": "s4byoutube",
+        "t_ms": 14860,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "Big Buck Bunny - YouTube",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "mediaApis": {
+          "MediaSourceType": "undefined",
+          "ManagedMediaSourceType": "undefined",
+          "mediaCapabilitiesType": "undefined",
+          "canPlayType": {
+            "webm_vp9_opus": "probably",
+            "webm_vp8_vorbis": "probably",
+            "mp4_avc1_base_aac": "probably",
+            "mp4_avc1_high_aac": "probably",
+            "mp4_av1_aac": "probably"
+          },
+          "mediaSourceSupported": {}
+        },
+        "clicks": [
+          {
+            "t": 13444,
+            "tag": "DIV",
+            "id": "secondary-info",
+            "cls": "skeleton-light-border-bottom"
+          }
+        ],
+        "playAttempts": [
+          {
+            "tag": "timer_2500",
+            "t": 7595,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": true,
+              "error": null
+            },
+            "after": null
+          },
+          {
+            "tag": "timer_7000",
+            "t": 12095,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": false,
+              "error": null
+            },
+            "after": null
+          }
+        ],
+        "events": [
+          {
+            "t": 7597,
+            "ev": "play",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          },
+          {
+            "t": 7599,
+            "ev": "waiting",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          }
+        ],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": false,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    "after_click2": {
+      "title": "S4BYT {\"kind\":\"s4byoutube\",\"t_ms\":17264,\"href\":\"https://www.youtube.com/watch?v=YE7VzlLtp-4\",\"docTitle\":\"Big Buck Bunny - YouTube\",\"bodyText\":\"VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57\",\"videoCount\":1,\"iframeCount\":2,\"playButton\":{\"x\":0,\"y\":0,\"w\":0,\"h\":0},\"playerRect\":{\"x\":24,\"y\":68,\"w\":640,\"h\":360},\"mediaApis\":{\"MediaSourceType\":\"undefined\",\"ManagedMediaSourceType\":\"undefined\",\"mediaCapabilitiesType\":\"undefined\",\"canPlayType\":{\"webm_vp9_opus\":\"probably\",\"webm_vp8_vorbis\":\"probably\",\"mp4_avc1_base_aac\":\"probably\",\"mp4_avc1_high_aac\":\"probably\",\"mp4_av1_aac\":\"probably\"},\"mediaSourceSupported\":{}},\"clicks\":[{\"t\":13444,\"tag\":\"DIV\",\"id\":\"secondary-info\",\"cls\":\"skeleton-light-border-bottom\"},{\"t\":15445,\"tag\":\"DIV\",\"id\":\"secondary-info\",\"cls\":\"skeleton-light-border-bottom\"}],\"playAttempts\":[{\"tag\":\"timer_2500\",\"t\":7595,\"result\":\"pending\",\"error\":null,\"before\":{\"readyState\":0,\"currentSrc\":\"\",\"paused\":true,\"error\":null},\"after\":null},{\"tag\":\"timer_7000\",\"t\":12095,\"result\":\"pending\",\"error\":null,\"before\":{\"readyState\":0,\"currentSrc\":\"\",\"paused\":false,\"error\":null},\"after\":null}],\"events\":[{\"t\":7597,\"ev\":\"play\",\"rs\":0,\"ct\":0,\"paused\":false,\"err\":null},{\"t\":7599,\"ev\":\"waiting\",\"rs\":0,\"ct\":0,\"paused\":false,\"err\":null}],\"video\":{\"readyState\":0,\"networkState\":0,\"error\":null,\"srcAttr\":\"\",\"currentSrc\":\"\",\"paused\":false,\"ended\":false,\"muted\":false,\"autoplay\":false,\"controls\":false,\"currentTime\":0,\"duration\":null,\"videoWidth\":0,\"videoHeight\":0,\"buffered\":[],\"seeking\":false,\"volume\":1,\"playbackRate\":1,\"rect\":{\"x\":24,\"y\":68,\"w\":640,\"h\":360},\"quality\":null}}",
+      "state": {
+        "kind": "s4byoutube",
+        "t_ms": 17264,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "Big Buck Bunny - YouTube",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "mediaApis": {
+          "MediaSourceType": "undefined",
+          "ManagedMediaSourceType": "undefined",
+          "mediaCapabilitiesType": "undefined",
+          "canPlayType": {
+            "webm_vp9_opus": "probably",
+            "webm_vp8_vorbis": "probably",
+            "mp4_avc1_base_aac": "probably",
+            "mp4_avc1_high_aac": "probably",
+            "mp4_av1_aac": "probably"
+          },
+          "mediaSourceSupported": {}
+        },
+        "clicks": [
+          {
+            "t": 13444,
+            "tag": "DIV",
+            "id": "secondary-info",
+            "cls": "skeleton-light-border-bottom"
+          },
+          {
+            "t": 15445,
+            "tag": "DIV",
+            "id": "secondary-info",
+            "cls": "skeleton-light-border-bottom"
+          }
+        ],
+        "playAttempts": [
+          {
+            "tag": "timer_2500",
+            "t": 7595,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": true,
+              "error": null
+            },
+            "after": null
+          },
+          {
+            "tag": "timer_7000",
+            "t": 12095,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": false,
+              "error": null
+            },
+            "after": null
+          }
+        ],
+        "events": [
+          {
+            "t": 7597,
+            "ev": "play",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          },
+          {
+            "t": 7599,
+            "ev": "waiting",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          }
+        ],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": false,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    "final": {
+      "title": "S4BYT {\"kind\":\"s4byoutube\",\"t_ms\":19669,\"href\":\"https://www.youtube.com/watch?v=YE7VzlLtp-4\",\"docTitle\":\"Big Buck Bunny - YouTube\",\"bodyText\":\"VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57\",\"videoCount\":1,\"iframeCount\":2,\"playButton\":{\"x\":0,\"y\":0,\"w\":0,\"h\":0},\"playerRect\":{\"x\":24,\"y\":68,\"w\":640,\"h\":360},\"mediaApis\":{\"MediaSourceType\":\"undefined\",\"ManagedMediaSourceType\":\"undefined\",\"mediaCapabilitiesType\":\"undefined\",\"canPlayType\":{\"webm_vp9_opus\":\"probably\",\"webm_vp8_vorbis\":\"probably\",\"mp4_avc1_base_aac\":\"probably\",\"mp4_avc1_high_aac\":\"probably\",\"mp4_av1_aac\":\"probably\"},\"mediaSourceSupported\":{}},\"clicks\":[{\"t\":13444,\"tag\":\"DIV\",\"id\":\"secondary-info\",\"cls\":\"skeleton-light-border-bottom\"},{\"t\":15445,\"tag\":\"DIV\",\"id\":\"secondary-info\",\"cls\":\"skeleton-light-border-bottom\"}],\"playAttempts\":[{\"tag\":\"timer_2500\",\"t\":7595,\"result\":\"pending\",\"error\":null,\"before\":{\"readyState\":0,\"currentSrc\":\"\",\"paused\":true,\"error\":null},\"after\":null},{\"tag\":\"timer_7000\",\"t\":12095,\"result\":\"pending\",\"error\":null,\"before\":{\"readyState\":0,\"currentSrc\":\"\",\"paused\":false,\"error\":null},\"after\":null}],\"events\":[{\"t\":7597,\"ev\":\"play\",\"rs\":0,\"ct\":0,\"paused\":false,\"err\":null},{\"t\":7599,\"ev\":\"waiting\",\"rs\":0,\"ct\":0,\"paused\":false,\"err\":null}],\"video\":{\"readyState\":0,\"networkState\":0,\"error\":null,\"srcAttr\":\"\",\"currentSrc\":\"\",\"paused\":false,\"ended\":false,\"muted\":false,\"autoplay\":false,\"controls\":false,\"currentTime\":0,\"duration\":null,\"videoWidth\":0,\"videoHeight\":0,\"buffered\":[],\"seeking\":false,\"volume\":1,\"playbackRate\":1,\"rect\":{\"x\":24,\"y\":68,\"w\":640,\"h\":360},\"quality\":null}}",
+      "state": {
+        "kind": "s4byoutube",
+        "t_ms": 19669,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "Big Buck Bunny - YouTube",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "mediaApis": {
+          "MediaSourceType": "undefined",
+          "ManagedMediaSourceType": "undefined",
+          "mediaCapabilitiesType": "undefined",
+          "canPlayType": {
+            "webm_vp9_opus": "probably",
+            "webm_vp8_vorbis": "probably",
+            "mp4_avc1_base_aac": "probably",
+            "mp4_avc1_high_aac": "probably",
+            "mp4_av1_aac": "probably"
+          },
+          "mediaSourceSupported": {}
+        },
+        "clicks": [
+          {
+            "t": 13444,
+            "tag": "DIV",
+            "id": "secondary-info",
+            "cls": "skeleton-light-border-bottom"
+          },
+          {
+            "t": 15445,
+            "tag": "DIV",
+            "id": "secondary-info",
+            "cls": "skeleton-light-border-bottom"
+          }
+        ],
+        "playAttempts": [
+          {
+            "tag": "timer_2500",
+            "t": 7595,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": true,
+              "error": null
+            },
+            "after": null
+          },
+          {
+            "tag": "timer_7000",
+            "t": 12095,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": false,
+              "error": null
+            },
+            "after": null
+          }
+        ],
+        "events": [
+          {
+            "t": 7597,
+            "ev": "play",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          },
+          {
+            "t": 7599,
+            "ev": "waiting",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          }
+        ],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": false,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    }
+  },
+  "checks": {
+    "loaded_title": true,
+    "video_elem_present": true,
+    "real_clicks_ok": true,
+    "mediaSource_undefined": true,
+    "ManagedMediaSource_undefined": true,
+    "mediaCapabilities_undefined": true,
+    "state_recorded_literally": true
+  },
+  "window_ready_s": 0.174,
+  "initial_load_time_s": 5.248,
+  "post_load": {
+    "kind": "s4byoutube",
+    "t_ms": 5095,
+    "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+    "docTitle": "Big Buck Bunny - YouTube",
+    "bodyText": "No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+    "videoCount": 1,
+    "iframeCount": 1,
+    "playButton": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0
+    },
+    "playerRect": {
+      "x": 0,
+      "y": 56,
+      "w": 1024,
+      "h": 408
+    },
+    "mediaApis": {
+      "MediaSourceType": "undefined",
+      "ManagedMediaSourceType": "undefined",
+      "mediaCapabilitiesType": "undefined",
+      "canPlayType": {
+        "webm_vp9_opus": "probably",
+        "webm_vp8_vorbis": "probably",
+        "mp4_avc1_base_aac": "probably",
+        "mp4_avc1_high_aac": "probably",
+        "mp4_av1_aac": "probably"
+      },
+      "mediaSourceSupported": {}
+    },
+    "clicks": [],
+    "playAttempts": [],
+    "events": [],
+    "video": {
+      "readyState": 0,
+      "networkState": 0,
+      "error": null,
+      "srcAttr": "",
+      "currentSrc": "",
+      "paused": true,
+      "ended": false,
+      "muted": false,
+      "autoplay": false,
+      "controls": false,
+      "currentTime": 0,
+      "duration": null,
+      "videoWidth": 0,
+      "videoHeight": 0,
+      "buffered": [],
+      "seeking": false,
+      "volume": 1,
+      "playbackRate": 1,
+      "rect": {
+        "x": 24,
+        "y": 80,
+        "w": 550,
+        "h": 309
+      },
+      "quality": null
+    }
+  },
+  "screenshots": {
+    "before_click": {
+      "path": "screenshots/baseline-youtube-before-click.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 29642,
+      "window_geometry": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 768
+      },
+      "mean_rgb": [
+        196.6,
+        196.59,
+        196.62
+      ],
+      "stddev_rgb": [
+        94.75,
+        94.74,
+        94.73
+      ],
+      "gray_range": [
+        0,
+        255
+      ],
+      "uniform_color": false
+    }
+  },
+  "metrics_load": {
+    "root_pid": 174179,
+    "interval_seconds": 3.021,
+    "process_count": 1,
+    "thread_count": 77,
+    "pss_mib": 602.6,
+    "rss_mib": 636.04,
+    "private_mib": 582.5,
+    "shared_clean_mib": 53.54,
+    "shared_dirty_mib": 0.0,
+    "cpu_delta_ticks": 56,
+    "cpu_pct_one_core": 18.53,
+    "processes": [
+      {
+        "pid": 174179,
+        "ppid": 173554,
+        "comm": "servo-s2-shell-",
+        "threads": 77,
+        "pss_mib": 602.6,
+        "rss_mib": 636.04,
+        "private_mib": 582.5,
+        "cmdline": "/tmp/opencode/servo-s2-shell-s4a-bin --width 1024 --height 768 --exit-after-seconds 100 --no-sleep --post-load-js (function(){\nfunction r3(x){return Math.round(x*1000)/1000;}\nwindow.__s4bYtEvents=window.__s4bYtEvents||[]"
+      }
+    ]
+  },
+  "clicks": [
+    {
+      "tag": "click1",
+      "source": "playerRect",
+      "x": 344,
+      "y": 248,
+      "t": 13.565,
+      "ok": true
+    },
+    {
+      "tag": "click2",
+      "source": "video",
+      "x": 344,
+      "y": 248,
+      "t": 15.589,
+      "ok": true
+    }
+  ],
+  "metrics_playback_interval_s": 3.0,
+  "metrics_playback": {
+    "root_pid": 174179,
+    "interval_seconds": 3.021,
+    "process_count": 1,
+    "thread_count": 75,
+    "pss_mib": 606.57,
+    "rss_mib": 640.02,
+    "private_mib": 586.48,
+    "shared_clean_mib": 53.54,
+    "shared_dirty_mib": 0.0,
+    "cpu_delta_ticks": 4,
+    "cpu_pct_one_core": 1.32,
+    "processes": [
+      {
+        "pid": 174179,
+        "ppid": 173554,
+        "comm": "servo-s2-shell-",
+        "threads": 75,
+        "pss_mib": 606.57,
+        "rss_mib": 640.02,
+        "private_mib": 586.48,
+        "cmdline": "/tmp/opencode/servo-s2-shell-s4a-bin --width 1024 --height 768 --exit-after-seconds 100 --no-sleep --post-load-js (function(){\nfunction r3(x){return Math.round(x*1000)/1000;}\nwindow.__s4bYtEvents=window.__s4bYtEvents||[]"
+      }
+    ]
+  },
+  "metrics": {
+    "root_pid": 174179,
+    "interval_seconds": 3.021,
+    "process_count": 1,
+    "thread_count": 75,
+    "pss_mib": 606.57,
+    "rss_mib": 640.02,
+    "private_mib": 586.48,
+    "shared_clean_mib": 53.54,
+    "shared_dirty_mib": 0.0,
+    "cpu_delta_ticks": 4,
+    "cpu_pct_one_core": 1.32,
+    "processes": [
+      {
+        "pid": 174179,
+        "ppid": 173554,
+        "comm": "servo-s2-shell-",
+        "threads": 75,
+        "pss_mib": 606.57,
+        "rss_mib": 640.02,
+        "private_mib": 586.48,
+        "cmdline": "/tmp/opencode/servo-s2-shell-s4a-bin --width 1024 --height 768 --exit-after-seconds 100 --no-sleep --post-load-js (function(){\nfunction r3(x){return Math.round(x*1000)/1000;}\nwindow.__s4bYtEvents=window.__s4bYtEvents||[]"
+      }
+    ]
+  },
+  "final_state": {
+    "kind": "s4byoutube",
+    "t_ms": 19669,
+    "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+    "docTitle": "Big Buck Bunny - YouTube",
+    "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+    "videoCount": 1,
+    "iframeCount": 2,
+    "playButton": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0
+    },
+    "playerRect": {
+      "x": 24,
+      "y": 68,
+      "w": 640,
+      "h": 360
+    },
+    "mediaApis": {
+      "MediaSourceType": "undefined",
+      "ManagedMediaSourceType": "undefined",
+      "mediaCapabilitiesType": "undefined",
+      "canPlayType": {
+        "webm_vp9_opus": "probably",
+        "webm_vp8_vorbis": "probably",
+        "mp4_avc1_base_aac": "probably",
+        "mp4_avc1_high_aac": "probably",
+        "mp4_av1_aac": "probably"
+      },
+      "mediaSourceSupported": {}
+    },
+    "clicks": [
+      {
+        "t": 13444,
+        "tag": "DIV",
+        "id": "secondary-info",
+        "cls": "skeleton-light-border-bottom"
+      },
+      {
+        "t": 15445,
+        "tag": "DIV",
+        "id": "secondary-info",
+        "cls": "skeleton-light-border-bottom"
+      }
+    ],
+    "playAttempts": [
+      {
+        "tag": "timer_2500",
+        "t": 7595,
+        "result": "pending",
+        "error": null,
+        "before": {
+          "readyState": 0,
+          "currentSrc": "",
+          "paused": true,
+          "error": null
+        },
+        "after": null
+      },
+      {
+        "tag": "timer_7000",
+        "t": 12095,
+        "result": "pending",
+        "error": null,
+        "before": {
+          "readyState": 0,
+          "currentSrc": "",
+          "paused": false,
+          "error": null
+        },
+        "after": null
+      }
+    ],
+    "events": [
+      {
+        "t": 7597,
+        "ev": "play",
+        "rs": 0,
+        "ct": 0,
+        "paused": false,
+        "err": null
+      },
+      {
+        "t": 7599,
+        "ev": "waiting",
+        "rs": 0,
+        "ct": 0,
+        "paused": false,
+        "err": null
+      }
+    ],
+    "video": {
+      "readyState": 0,
+      "networkState": 0,
+      "error": null,
+      "srcAttr": "",
+      "currentSrc": "",
+      "paused": false,
+      "ended": false,
+      "muted": false,
+      "autoplay": false,
+      "controls": false,
+      "currentTime": 0,
+      "duration": null,
+      "videoWidth": 0,
+      "videoHeight": 0,
+      "buffered": [],
+      "seeking": false,
+      "volume": 1,
+      "playbackRate": 1,
+      "rect": {
+        "x": 24,
+        "y": 68,
+        "w": 640,
+        "h": 360
+      },
+      "quality": null
+    }
+  },
+  "playing": false,
+  "state_timeline": [
+    {
+      "t": 5.252,
+      "value": {
+        "kind": "s4byoutube",
+        "t_ms": 5094,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "Big Buck Bunny - YouTube",
+        "bodyText": "No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 1,
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "playerRect": {
+          "x": 0,
+          "y": 56,
+          "w": 1024,
+          "h": 408
+        },
+        "mediaApis": {
+          "MediaSourceType": "undefined",
+          "ManagedMediaSourceType": "undefined",
+          "mediaCapabilitiesType": "undefined",
+          "canPlayType": {
+            "webm_vp9_opus": "probably",
+            "webm_vp8_vorbis": "probably",
+            "mp4_avc1_base_aac": "probably",
+            "mp4_avc1_high_aac": "probably",
+            "mp4_av1_aac": "probably"
+          },
+          "mediaSourceSupported": {}
+        },
+        "clicks": [],
+        "playAttempts": [],
+        "events": [],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": true,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 80,
+            "w": 550,
+            "h": 309
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 6.654,
+      "value": {
+        "kind": "s4byoutube",
+        "t_ms": 6444,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "Big Buck Bunny - YouTube",
+        "bodyText": "No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 3,
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "playerRect": {
+          "x": 0,
+          "y": 56,
+          "w": 1024,
+          "h": 408
+        },
+        "mediaApis": {
+          "MediaSourceType": "undefined",
+          "ManagedMediaSourceType": "undefined",
+          "mediaCapabilitiesType": "undefined",
+          "canPlayType": {
+            "webm_vp9_opus": "probably",
+            "webm_vp8_vorbis": "probably",
+            "mp4_avc1_base_aac": "probably",
+            "mp4_avc1_high_aac": "probably",
+            "mp4_av1_aac": "probably"
+          },
+          "mediaSourceSupported": {}
+        },
+        "clicks": [],
+        "playAttempts": [],
+        "events": [],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": true,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 80,
+            "w": 550,
+            "h": 309
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 7.755,
+      "value": {
+        "kind": "s4byoutube",
+        "t_ms": 7597,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "Big Buck Bunny - YouTube",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "mediaApis": {
+          "MediaSourceType": "undefined",
+          "ManagedMediaSourceType": "undefined",
+          "mediaCapabilitiesType": "undefined",
+          "canPlayType": {
+            "webm_vp9_opus": "probably",
+            "webm_vp8_vorbis": "probably",
+            "mp4_avc1_base_aac": "probably",
+            "mp4_avc1_high_aac": "probably",
+            "mp4_av1_aac": "probably"
+          },
+          "mediaSourceSupported": {}
+        },
+        "clicks": [],
+        "playAttempts": [
+          {
+            "tag": "timer_2500",
+            "t": 7595,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": true,
+              "error": null
+            },
+            "after": null
+          }
+        ],
+        "events": [
+          {
+            "t": 7597,
+            "ev": "play",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          }
+        ],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": false,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 7.758,
+      "value": {
+        "kind": "s4byoutube",
+        "t_ms": 7599,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "Big Buck Bunny - YouTube",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "mediaApis": {
+          "MediaSourceType": "undefined",
+          "ManagedMediaSourceType": "undefined",
+          "mediaCapabilitiesType": "undefined",
+          "canPlayType": {
+            "webm_vp9_opus": "probably",
+            "webm_vp8_vorbis": "probably",
+            "mp4_avc1_base_aac": "probably",
+            "mp4_avc1_high_aac": "probably",
+            "mp4_av1_aac": "probably"
+          },
+          "mediaSourceSupported": {}
+        },
+        "clicks": [],
+        "playAttempts": [
+          {
+            "tag": "timer_2500",
+            "t": 7595,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": true,
+              "error": null
+            },
+            "after": null
+          }
+        ],
+        "events": [
+          {
+            "t": 7597,
+            "ev": "play",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          },
+          {
+            "t": 7599,
+            "ev": "waiting",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          }
+        ],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": false,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 7.806,
+      "value": {
+        "kind": "s4byoutube",
+        "t_ms": 7648,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "Big Buck Bunny - YouTube",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "mediaApis": {
+          "MediaSourceType": "undefined",
+          "ManagedMediaSourceType": "undefined",
+          "mediaCapabilitiesType": "undefined",
+          "canPlayType": {
+            "webm_vp9_opus": "probably",
+            "webm_vp8_vorbis": "probably",
+            "mp4_avc1_base_aac": "probably",
+            "mp4_avc1_high_aac": "probably",
+            "mp4_av1_aac": "probably"
+          },
+          "mediaSourceSupported": {}
+        },
+        "clicks": [],
+        "playAttempts": [
+          {
+            "tag": "timer_2500",
+            "t": 7595,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": true,
+              "error": null
+            },
+            "after": null
+          }
+        ],
+        "events": [
+          {
+            "t": 7597,
+            "ev": "play",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          },
+          {
+            "t": 7599,
+            "ev": "waiting",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          }
+        ],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": false,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 9.008,
+      "value": {
+        "kind": "s4byoutube",
+        "t_ms": 8851,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "Big Buck Bunny - YouTube",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "mediaApis": {
+          "MediaSourceType": "undefined",
+          "ManagedMediaSourceType": "undefined",
+          "mediaCapabilitiesType": "undefined",
+          "canPlayType": {
+            "webm_vp9_opus": "probably",
+            "webm_vp8_vorbis": "probably",
+            "mp4_avc1_base_aac": "probably",
+            "mp4_avc1_high_aac": "probably",
+            "mp4_av1_aac": "probably"
+          },
+          "mediaSourceSupported": {}
+        },
+        "clicks": [],
+        "playAttempts": [
+          {
+            "tag": "timer_2500",
+            "t": 7595,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": true,
+              "error": null
+            },
+            "after": null
+          }
+        ],
+        "events": [
+          {
+            "t": 7597,
+            "ev": "play",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          },
+          {
+            "t": 7599,
+            "ev": "waiting",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          }
+        ],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": false,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 10.21,
+      "value": {
+        "kind": "s4byoutube",
+        "t_ms": 10052,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "Big Buck Bunny - YouTube",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "mediaApis": {
+          "MediaSourceType": "undefined",
+          "ManagedMediaSourceType": "undefined",
+          "mediaCapabilitiesType": "undefined",
+          "canPlayType": {
+            "webm_vp9_opus": "probably",
+            "webm_vp8_vorbis": "probably",
+            "mp4_avc1_base_aac": "probably",
+            "mp4_avc1_high_aac": "probably",
+            "mp4_av1_aac": "probably"
+          },
+          "mediaSourceSupported": {}
+        },
+        "clicks": [],
+        "playAttempts": [
+          {
+            "tag": "timer_2500",
+            "t": 7595,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": true,
+              "error": null
+            },
+            "after": null
+          }
+        ],
+        "events": [
+          {
+            "t": 7597,
+            "ev": "play",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          },
+          {
+            "t": 7599,
+            "ev": "waiting",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          }
+        ],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": false,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 11.415,
+      "value": {
+        "kind": "s4byoutube",
+        "t_ms": 11254,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "Big Buck Bunny - YouTube",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "mediaApis": {
+          "MediaSourceType": "undefined",
+          "ManagedMediaSourceType": "undefined",
+          "mediaCapabilitiesType": "undefined",
+          "canPlayType": {
+            "webm_vp9_opus": "probably",
+            "webm_vp8_vorbis": "probably",
+            "mp4_avc1_base_aac": "probably",
+            "mp4_avc1_high_aac": "probably",
+            "mp4_av1_aac": "probably"
+          },
+          "mediaSourceSupported": {}
+        },
+        "clicks": [],
+        "playAttempts": [
+          {
+            "tag": "timer_2500",
+            "t": 7595,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": true,
+              "error": null
+            },
+            "after": null
+          }
+        ],
+        "events": [
+          {
+            "t": 7597,
+            "ev": "play",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          },
+          {
+            "t": 7599,
+            "ev": "waiting",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          }
+        ],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": false,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 12.614,
+      "value": {
+        "kind": "s4byoutube",
+        "t_ms": 12456,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "Big Buck Bunny - YouTube",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "mediaApis": {
+          "MediaSourceType": "undefined",
+          "ManagedMediaSourceType": "undefined",
+          "mediaCapabilitiesType": "undefined",
+          "canPlayType": {
+            "webm_vp9_opus": "probably",
+            "webm_vp8_vorbis": "probably",
+            "mp4_avc1_base_aac": "probably",
+            "mp4_avc1_high_aac": "probably",
+            "mp4_av1_aac": "probably"
+          },
+          "mediaSourceSupported": {}
+        },
+        "clicks": [],
+        "playAttempts": [
+          {
+            "tag": "timer_2500",
+            "t": 7595,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": true,
+              "error": null
+            },
+            "after": null
+          },
+          {
+            "tag": "timer_7000",
+            "t": 12095,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": false,
+              "error": null
+            },
+            "after": null
+          }
+        ],
+        "events": [
+          {
+            "t": 7597,
+            "ev": "play",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          },
+          {
+            "t": 7599,
+            "ev": "waiting",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          }
+        ],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": false,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 13.602,
+      "value": {
+        "kind": "s4byoutube",
+        "t_ms": 13445,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "Big Buck Bunny - YouTube",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "mediaApis": {
+          "MediaSourceType": "undefined",
+          "ManagedMediaSourceType": "undefined",
+          "mediaCapabilitiesType": "undefined",
+          "canPlayType": {
+            "webm_vp9_opus": "probably",
+            "webm_vp8_vorbis": "probably",
+            "mp4_avc1_base_aac": "probably",
+            "mp4_avc1_high_aac": "probably",
+            "mp4_av1_aac": "probably"
+          },
+          "mediaSourceSupported": {}
+        },
+        "clicks": [
+          {
+            "t": 13444,
+            "tag": "DIV",
+            "id": "secondary-info",
+            "cls": "skeleton-light-border-bottom"
+          }
+        ],
+        "playAttempts": [
+          {
+            "tag": "timer_2500",
+            "t": 7595,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": true,
+              "error": null
+            },
+            "after": null
+          },
+          {
+            "tag": "timer_7000",
+            "t": 12095,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": false,
+              "error": null
+            },
+            "after": null
+          }
+        ],
+        "events": [
+          {
+            "t": 7597,
+            "ev": "play",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          },
+          {
+            "t": 7599,
+            "ev": "waiting",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          }
+        ],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": false,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 13.816,
+      "value": {
+        "kind": "s4byoutube",
+        "t_ms": 13658,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "Big Buck Bunny - YouTube",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "mediaApis": {
+          "MediaSourceType": "undefined",
+          "ManagedMediaSourceType": "undefined",
+          "mediaCapabilitiesType": "undefined",
+          "canPlayType": {
+            "webm_vp9_opus": "probably",
+            "webm_vp8_vorbis": "probably",
+            "mp4_avc1_base_aac": "probably",
+            "mp4_avc1_high_aac": "probably",
+            "mp4_av1_aac": "probably"
+          },
+          "mediaSourceSupported": {}
+        },
+        "clicks": [
+          {
+            "t": 13444,
+            "tag": "DIV",
+            "id": "secondary-info",
+            "cls": "skeleton-light-border-bottom"
+          }
+        ],
+        "playAttempts": [
+          {
+            "tag": "timer_2500",
+            "t": 7595,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": true,
+              "error": null
+            },
+            "after": null
+          },
+          {
+            "tag": "timer_7000",
+            "t": 12095,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": false,
+              "error": null
+            },
+            "after": null
+          }
+        ],
+        "events": [
+          {
+            "t": 7597,
+            "ev": "play",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          },
+          {
+            "t": 7599,
+            "ev": "waiting",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          }
+        ],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": false,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 15.018,
+      "value": {
+        "kind": "s4byoutube",
+        "t_ms": 14860,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "Big Buck Bunny - YouTube",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "mediaApis": {
+          "MediaSourceType": "undefined",
+          "ManagedMediaSourceType": "undefined",
+          "mediaCapabilitiesType": "undefined",
+          "canPlayType": {
+            "webm_vp9_opus": "probably",
+            "webm_vp8_vorbis": "probably",
+            "mp4_avc1_base_aac": "probably",
+            "mp4_avc1_high_aac": "probably",
+            "mp4_av1_aac": "probably"
+          },
+          "mediaSourceSupported": {}
+        },
+        "clicks": [
+          {
+            "t": 13444,
+            "tag": "DIV",
+            "id": "secondary-info",
+            "cls": "skeleton-light-border-bottom"
+          }
+        ],
+        "playAttempts": [
+          {
+            "tag": "timer_2500",
+            "t": 7595,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": true,
+              "error": null
+            },
+            "after": null
+          },
+          {
+            "tag": "timer_7000",
+            "t": 12095,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": false,
+              "error": null
+            },
+            "after": null
+          }
+        ],
+        "events": [
+          {
+            "t": 7597,
+            "ev": "play",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          },
+          {
+            "t": 7599,
+            "ev": "waiting",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          }
+        ],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": false,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 15.602,
+      "value": {
+        "kind": "s4byoutube",
+        "t_ms": 15445,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "Big Buck Bunny - YouTube",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "mediaApis": {
+          "MediaSourceType": "undefined",
+          "ManagedMediaSourceType": "undefined",
+          "mediaCapabilitiesType": "undefined",
+          "canPlayType": {
+            "webm_vp9_opus": "probably",
+            "webm_vp8_vorbis": "probably",
+            "mp4_avc1_base_aac": "probably",
+            "mp4_avc1_high_aac": "probably",
+            "mp4_av1_aac": "probably"
+          },
+          "mediaSourceSupported": {}
+        },
+        "clicks": [
+          {
+            "t": 13444,
+            "tag": "DIV",
+            "id": "secondary-info",
+            "cls": "skeleton-light-border-bottom"
+          },
+          {
+            "t": 15445,
+            "tag": "DIV",
+            "id": "secondary-info",
+            "cls": "skeleton-light-border-bottom"
+          }
+        ],
+        "playAttempts": [
+          {
+            "tag": "timer_2500",
+            "t": 7595,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": true,
+              "error": null
+            },
+            "after": null
+          },
+          {
+            "tag": "timer_7000",
+            "t": 12095,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": false,
+              "error": null
+            },
+            "after": null
+          }
+        ],
+        "events": [
+          {
+            "t": 7597,
+            "ev": "play",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          },
+          {
+            "t": 7599,
+            "ev": "waiting",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          }
+        ],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": false,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 16.22,
+      "value": {
+        "kind": "s4byoutube",
+        "t_ms": 16062,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "Big Buck Bunny - YouTube",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "mediaApis": {
+          "MediaSourceType": "undefined",
+          "ManagedMediaSourceType": "undefined",
+          "mediaCapabilitiesType": "undefined",
+          "canPlayType": {
+            "webm_vp9_opus": "probably",
+            "webm_vp8_vorbis": "probably",
+            "mp4_avc1_base_aac": "probably",
+            "mp4_avc1_high_aac": "probably",
+            "mp4_av1_aac": "probably"
+          },
+          "mediaSourceSupported": {}
+        },
+        "clicks": [
+          {
+            "t": 13444,
+            "tag": "DIV",
+            "id": "secondary-info",
+            "cls": "skeleton-light-border-bottom"
+          },
+          {
+            "t": 15445,
+            "tag": "DIV",
+            "id": "secondary-info",
+            "cls": "skeleton-light-border-bottom"
+          }
+        ],
+        "playAttempts": [
+          {
+            "tag": "timer_2500",
+            "t": 7595,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": true,
+              "error": null
+            },
+            "after": null
+          },
+          {
+            "tag": "timer_7000",
+            "t": 12095,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": false,
+              "error": null
+            },
+            "after": null
+          }
+        ],
+        "events": [
+          {
+            "t": 7597,
+            "ev": "play",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          },
+          {
+            "t": 7599,
+            "ev": "waiting",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          }
+        ],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": false,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 17.422,
+      "value": {
+        "kind": "s4byoutube",
+        "t_ms": 17264,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "Big Buck Bunny - YouTube",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "mediaApis": {
+          "MediaSourceType": "undefined",
+          "ManagedMediaSourceType": "undefined",
+          "mediaCapabilitiesType": "undefined",
+          "canPlayType": {
+            "webm_vp9_opus": "probably",
+            "webm_vp8_vorbis": "probably",
+            "mp4_avc1_base_aac": "probably",
+            "mp4_avc1_high_aac": "probably",
+            "mp4_av1_aac": "probably"
+          },
+          "mediaSourceSupported": {}
+        },
+        "clicks": [
+          {
+            "t": 13444,
+            "tag": "DIV",
+            "id": "secondary-info",
+            "cls": "skeleton-light-border-bottom"
+          },
+          {
+            "t": 15445,
+            "tag": "DIV",
+            "id": "secondary-info",
+            "cls": "skeleton-light-border-bottom"
+          }
+        ],
+        "playAttempts": [
+          {
+            "tag": "timer_2500",
+            "t": 7595,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": true,
+              "error": null
+            },
+            "after": null
+          },
+          {
+            "tag": "timer_7000",
+            "t": 12095,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": false,
+              "error": null
+            },
+            "after": null
+          }
+        ],
+        "events": [
+          {
+            "t": 7597,
+            "ev": "play",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          },
+          {
+            "t": 7599,
+            "ev": "waiting",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          }
+        ],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": false,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 18.624,
+      "value": {
+        "kind": "s4byoutube",
+        "t_ms": 18467,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "Big Buck Bunny - YouTube",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "mediaApis": {
+          "MediaSourceType": "undefined",
+          "ManagedMediaSourceType": "undefined",
+          "mediaCapabilitiesType": "undefined",
+          "canPlayType": {
+            "webm_vp9_opus": "probably",
+            "webm_vp8_vorbis": "probably",
+            "mp4_avc1_base_aac": "probably",
+            "mp4_avc1_high_aac": "probably",
+            "mp4_av1_aac": "probably"
+          },
+          "mediaSourceSupported": {}
+        },
+        "clicks": [
+          {
+            "t": 13444,
+            "tag": "DIV",
+            "id": "secondary-info",
+            "cls": "skeleton-light-border-bottom"
+          },
+          {
+            "t": 15445,
+            "tag": "DIV",
+            "id": "secondary-info",
+            "cls": "skeleton-light-border-bottom"
+          }
+        ],
+        "playAttempts": [
+          {
+            "tag": "timer_2500",
+            "t": 7595,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": true,
+              "error": null
+            },
+            "after": null
+          },
+          {
+            "tag": "timer_7000",
+            "t": 12095,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": false,
+              "error": null
+            },
+            "after": null
+          }
+        ],
+        "events": [
+          {
+            "t": 7597,
+            "ev": "play",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          },
+          {
+            "t": 7599,
+            "ev": "waiting",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          }
+        ],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": false,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 19.826,
+      "value": {
+        "kind": "s4byoutube",
+        "t_ms": 19669,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "Big Buck Bunny - YouTube",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "mediaApis": {
+          "MediaSourceType": "undefined",
+          "ManagedMediaSourceType": "undefined",
+          "mediaCapabilitiesType": "undefined",
+          "canPlayType": {
+            "webm_vp9_opus": "probably",
+            "webm_vp8_vorbis": "probably",
+            "mp4_avc1_base_aac": "probably",
+            "mp4_avc1_high_aac": "probably",
+            "mp4_av1_aac": "probably"
+          },
+          "mediaSourceSupported": {}
+        },
+        "clicks": [
+          {
+            "t": 13444,
+            "tag": "DIV",
+            "id": "secondary-info",
+            "cls": "skeleton-light-border-bottom"
+          },
+          {
+            "t": 15445,
+            "tag": "DIV",
+            "id": "secondary-info",
+            "cls": "skeleton-light-border-bottom"
+          }
+        ],
+        "playAttempts": [
+          {
+            "tag": "timer_2500",
+            "t": 7595,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": true,
+              "error": null
+            },
+            "after": null
+          },
+          {
+            "tag": "timer_7000",
+            "t": 12095,
+            "result": "pending",
+            "error": null,
+            "before": {
+              "readyState": 0,
+              "currentSrc": "",
+              "paused": false,
+              "error": null
+            },
+            "after": null
+          }
+        ],
+        "events": [
+          {
+            "t": 7597,
+            "ev": "play",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          },
+          {
+            "t": 7599,
+            "ev": "waiting",
+            "rs": 0,
+            "ct": 0,
+            "paused": false,
+            "err": null
+          }
+        ],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": false,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    }
+  ],
+  "screenshot": {
+    "path": "screenshots/baseline-youtube.png",
+    "width": 1024,
+    "height": 768,
+    "bytes": 29642,
+    "window_geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 768
+    },
+    "mean_rgb": [
+      196.6,
+      196.59,
+      196.62
+    ],
+    "stddev_rgb": [
+      94.75,
+      94.74,
+      94.73
+    ],
+    "gray_range": [
+      0,
+      255
+    ],
+    "uniform_color": false
+  },
+  "checks_all_ok": true,
+  "mse_and_no_src": true,
+  "exit_code": 0,
+  "exit_via": "ctrl_q",
+  "load_events": [
+    {
+      "t": 0.659,
+      "tab": 1,
+      "status": "HeadParsed"
+    },
+    {
+      "t": 5.248,
+      "tab": 1,
+      "status": "Complete"
+    }
+  ],
+  "console": {
+    "count": 18,
+    "by_level": {
+      "Log": 6,
+      "Info": 1,
+      "Error": 11
+    },
+    "error_warn_samples": [
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAAAEAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywE_cVKAlfQDCbs2pPyqMI0Owft1lA/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAAAEAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywE_cVKAlfQDCbs2pPyqMI0Owft1lA/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAAAEAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywE_cVKAlfQDCbs2pPyqMI0Owft1lA/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAAAEAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywE_cVKAlfQDCbs2pPyqMI0Owft1lA/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAAAEAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywE_cVKAlfQDCbs2pPyqMI0Owft1lA/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAAAEAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywE_cVKAlfQDCbs2pPyqMI0Owft1lA/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAAAEAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywE_cVKAlfQDCbs2pPyqMI0Owft1lA/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAAAEAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywE_cVKAlfQDCbs2pPyqMI0Owft1lA/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAAAEAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywE_cVKAlfQDCbs2pPyqMI0Owft1lA/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAAAEAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywE_cVKAlfQDCbs2pPyqMI0Owft1lA/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAAAEAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywE_cVKAlfQDCbs2pPyqMI0Owft1lA/m=late,app:2427:116 ki"
+      }
+    ]
+  },
+  "process_output": {
+    "shell_errors": [],
+    "panics": [],
+    "crashes": [],
+    "shields_blocked_count": 5,
+    "gst_audio_video_lines": [
+      "[ALSOFT] (EE) Failed to connect PipeWire event context (errno: 112)",
+      "(servo-s2-shell-s4a-bin:174179): GStreamer-CRITICAL **: 04:40:07.972: gst_bus_set_flushing: assertion 'GST_IS_BUS (bus)' failed",
+      "(servo-s2-shell-s4a-bin:174179): GStreamer-CRITICAL **: 04:40:07.975: gst_bus_set_flushing: assertion 'GST_IS_BUS (bus)' failed",
+      "(servo-s2-shell-s4a-bin:174179): GStreamer-CRITICAL **: 04:40:07.978: gst_bus_set_flushing: assertion 'GST_IS_BUS (bus)' failed",
+      "(servo-s2-shell-s4a-bin:174179): GStreamer-CRITICAL **: 04:40:07.980: gst_bus_set_flushing: assertion 'GST_IS_BUS (bus)' failed"
+    ],
+    "gst_autodetect_debug": []
+  },
+  "log_lines": 104,
+  "xdotool_calls": [
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "mousemove",
+        "--window",
+        "2097154",
+        "344",
+        "248",
+        "click",
+        "1"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "mousemove",
+        "--window",
+        "2097154",
+        "344",
+        "248",
+        "click",
+        "1"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "ctrl+q"
+      ],
+      "rc": 0,
+      "stderr": ""
+    }
+  ],
+  "log_file": "results/baseline-youtube.log",
+  "completed_at": "2026-12-22T08:40:08.646156+00:00"
+}

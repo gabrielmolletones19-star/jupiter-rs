@@ -1,0 +1,348 @@
+{
+  "scenario": "history-redirect",
+  "category": "s2d",
+  "kind": "history-redirect",
+  "url": "http://127.0.0.1:42717/redirect?to=/hist/b",
+  "note": "Redirección 302 no duplica entradas en la pila propia.",
+  "binary": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+  "binary_size": 182764088,
+  "command_preview": [
+    "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+    "--width",
+    "1024",
+    "--height",
+    "768",
+    "--no-sleep",
+    "--exit-after-seconds",
+    "90",
+    "http://127.0.0.1:42717/hist/a"
+  ],
+  "started_at": "2026-12-22T08:38:50.611217+00:00",
+  "snapshots": {},
+  "checks": {
+    "redirect_no_duplicate": true,
+    "back_after_redirect_goes_to_a": true
+  },
+  "window_ready_s": 0.183,
+  "after_redirect": {
+    "snapshot": {
+      "url": "http://127.0.0.1:42717/hist/b",
+      "title": "S2d Historial B",
+      "page": "s4b-history-b"
+    },
+    "tab": {
+      "id": 1,
+      "index": 0,
+      "active": true,
+      "sleeping": false,
+      "sleep_pending": false,
+      "url": "http://127.0.0.1:42717/hist/b",
+      "title": "S2d Historial B",
+      "load": "Complete",
+      "can_back": true,
+      "can_forward": false,
+      "snapshot_bytes": 0,
+      "history_len": 2,
+      "history_index": 1,
+      "own_history_len": 2,
+      "own_history_index": 1,
+      "keep_awake": false
+    },
+    "own_history_events": [
+      "S2_EVENT own_history tab=1 action=push current=0 len=1 source=complete urls=http://127.0.0.1:42717/hist/a",
+      "S2_EVENT own_history tab=1 action=push current=1 len=2 source=url_changed urls=http://127.0.0.1:42717/hist/a,http://127.0.0.1:42717/hist/b"
+    ]
+  },
+  "after_back": {
+    "snapshot": {
+      "url": "http://127.0.0.1:42717/hist/a",
+      "page": "s4b-history-a"
+    },
+    "tab": {
+      "id": 1,
+      "index": 0,
+      "active": true,
+      "sleeping": false,
+      "sleep_pending": false,
+      "url": "http://127.0.0.1:42717/hist/a",
+      "title": "S2d Historial A",
+      "load": "Complete",
+      "can_back": false,
+      "can_forward": true,
+      "snapshot_bytes": 0,
+      "history_len": 2,
+      "history_index": 0,
+      "own_history_len": 2,
+      "own_history_index": 0,
+      "keep_awake": false
+    }
+  },
+  "checks_all_ok": true,
+  "exit_code": 0,
+  "exit_via": "ctrl_q",
+  "load_events": [
+    {
+      "t": 0.166,
+      "tab": 1,
+      "status": "HeadParsed"
+    },
+    {
+      "t": 0.194,
+      "tab": 1,
+      "status": "Complete"
+    },
+    {
+      "t": 2.307,
+      "tab": 1,
+      "status": "Started"
+    },
+    {
+      "t": 2.307,
+      "tab": 1,
+      "status": "HeadParsed"
+    },
+    {
+      "t": 2.311,
+      "tab": 1,
+      "status": "Complete"
+    },
+    {
+      "t": 2.874,
+      "tab": 1,
+      "status": "Started"
+    },
+    {
+      "t": 2.874,
+      "tab": 1,
+      "status": "HeadParsed"
+    },
+    {
+      "t": 2.877,
+      "tab": 1,
+      "status": "Complete"
+    }
+  ],
+  "console": {
+    "count": 3,
+    "by_level": {
+      "Log": 3
+    },
+    "error_warn_samples": []
+  },
+  "process_output": {
+    "shell_errors": [],
+    "panics": [],
+    "crashes": [],
+    "shields_blocked_count": 0,
+    "gst_audio_video_lines": [],
+    "gst_autodetect_debug": []
+  },
+  "log_lines": 70,
+  "xdotool_calls": [
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "ctrl+l"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "ctrl+a"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--repeat",
+        "120",
+        "--delay",
+        "3",
+        "BackSpace"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "type",
+        "--delay",
+        "20",
+        "http://127.0.0.1:42717/redirect?to=/hist/b"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "Return"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F10"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "alt+Left"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F10"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "ctrl+q"
+      ],
+      "rc": 0,
+      "stderr": ""
+    }
+  ],
+  "log_file": "results/history-redirect.log",
+  "completed_at": "2026-12-22T08:38:54.486145+00:00"
+}

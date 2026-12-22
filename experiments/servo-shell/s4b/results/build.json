@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-22",
+  "features": {
+    "servo": "=0.9.0",
+    "features": [
+      "media-gstreamer",
+      "webgl",
+      "webgpu"
+    ]
+  },
+  "preferences_enabled": [
+    "dom_webgl2_enabled=true",
+    "dom_webgpu_enabled=true"
+  ],
+  "command": "env -i HOME=... PATH=... LANG=C.UTF-8 CC=clang CXX=clang++ LIBCLANG_PATH=/usr/lib/llvm-18/lib PKG_CONFIG=/usr/bin/pkg-config CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target cargo build --release --locked",
+  "toolchain": {
+    "rustc": "1.100.1 (20ddd0176 2026-11-25)",
+    "cargo": "1.100.1 (3acc79c0c 2026-11-05)",
+    "clang": "18.1.3",
+    "libclang": "/usr/lib/llvm-18/lib"
+  },
+  "deps_and_root_attempt1": {
+    "exit_code": 101,
+    "error": "E0308 en wake_tab (Vec<String> vs Vec<Url> en saved_history) tras compilar todas las dependencias",
+    "wall_time": "24:59.84",
+    "wall_seconds": 1499.84,
+    "user_seconds": 2843.8,
+    "sys_seconds": 88.42,
+    "cpu_pct": 195,
+    "max_rss_kb": 4367876,
+    "max_rss_mib": 4265.5,
+    "warnings": 0,
+    "errors": 1,
+    "note": "Compiló mozangle (ANGLE C++), servo-webgl, servo-webgpu, wgpu-core/hal 30, servo-script y servo; solo falló la raíz servo-s2-shell por el error propio corregido."
+  },
+  "final_root_incremental": {
+    "exit_code": 0,
+    "wall_time": "0:16.16",
+    "wall_seconds": 16.16,
+    "user_seconds": 22.0,
+    "sys_seconds": 1.94,
+    "cpu_pct": 148,
+    "max_rss_kb": 1172328,
+    "max_rss_mib": 1144.9,
+    "warnings": 0,
+    "errors": 0
+  },
+  "total_wall_approx": "25:16.00",
+  "cargo_lock": {
+    "orig_packages": 811,
+    "new_packages": 842,
+    "added_unique": 31,
+    "added": {
+      "ash": "0.38.0+1.3.281",
+      "bit-set": "0.10.0",
+      "bit-vec": "0.9.1",
+      "codespan-reporting": "0.13.1",
+      "document-features": "0.2.12",
+      "glutin_wgl_sys": "0.6.1",
+      "gpu-allocator": "0.28.0",
+      "khronos-egl": "6.0.0",
+      "litrs": "1.1.0",
+      "macro_rules_attribute": "0.2.3",
+      "macro_rules_attribute-proc_macro": "0.2.3",
+      "mozangle": "0.7.1",
+      "naga": "30.0.2",
+      "naga-types": "30.0.2",
+      "ordered-float": "5.4.0",
+      "presser": "0.3.1",
+      "range-alloc": "0.1.5",
+      "raw-window-metal": "1.1.0",
+      "servo-script-webgpu": "0.9.0",
+      "servo-webgl": "0.9.0",
+      "servo-webgpu": "0.9.0",
+      "servo-webgpu-traits": "0.9.0",
+      "spirv": "0.4.0+sdk-1.4.341.0",
+      "unicode-width": "0.2.3",
+      "wgpu-core": "30.0.2",
+      "wgpu-core-deps-apple": "30.0.2",
+      "wgpu-core-deps-emscripten": "30.0.2",
+      "wgpu-core-deps-windows-linux-android": "30.0.2",
+      "wgpu-hal": "30.0.2",
+      "wgpu-naga-bridge": "30.0.2",
+      "wgpu-types": "30.0.2"
+    }
+  },
+  "binary": {
+    "path": "s2/target/release/servo-s2-shell",
+    "bytes": 182764088,
+    "mib": 174.3,
+    "sha256": "f2fd3bc3ed386705a4954d4c5cef6da225424ef2e825baabe41506f328b74dd2",
+    "s4a_bytes": 163257648,
+    "s4a_mib": 155.69,
+    "delta_bytes": 19506440,
+    "delta_mib": 18.6,
+    "delta_pct": 11.95
+  },
+  "target": {
+    "bytes": 7438722755,
+    "gib": 6.93,
+    "s4a_bytes": 5450640014,
+    "delta_bytes": 1988082741,
+    "delta_gib": 1.85,
+    "delta_pct": 36.47
+  },
+  "notes": [
+    "La feature webgl trae servo-webgl (GLX/EGL vía surfman/glow ya presentes) y mozangle 0.7.1 (traductor ANGLE compilado con clang++/cc, ~varios cientos de .cpp).",
+    "La feature webgpu trae servo-webgpu, servo-webgpu-traits, servo-script-webgpu y wgpu-core/hal/types 30 + naga/ash/spirv/gpu-allocator/khronos-egl/glutin_wgl_sys.",
+    "Sin warnings en dependencias ni en la raíz; log completo de la primera pasada en /tmp/opencode/s4b-build-attempt1.log (ignorado)."
+  ]
+}

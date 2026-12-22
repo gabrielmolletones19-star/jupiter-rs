@@ -1,0 +1,185 @@
+{
+  "scenario": "control",
+  "category": "control",
+  "kind": "control",
+  "url": "jupiter://newtab",
+  "note": "Control de arranque/reposo jupiter://newtab y métricas S4b vs S4a.",
+  "binary": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+  "binary_size": 182764088,
+  "command_preview": [
+    "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+    "--width",
+    "1024",
+    "--height",
+    "768",
+    "--exit-after-seconds",
+    "22",
+    "--no-sleep",
+    "--post-load-js",
+    "<PROBE_JS>",
+    "jupiter://newtab"
+  ],
+  "started_at": "2026-12-22T08:37:24.962820+00:00",
+  "snapshots": {
+    "final": {
+      "title": "Nueva pestaña",
+      "url": "jupiter://newtab",
+      "bodyText_len": 495,
+      "bodyText_sample": "Jupiter RUST · SERVO Jupiter Navegador en Rust · rápido y ligero Y YouTube youtube.com W Wikipedia es.wikipedia.org G GitHub github.com X X x.com R Reddit reddit.com M MDN developer.mozilla.org RELOJ Hora local 04:37 Martes, 22 de diciembre"
+    }
+  },
+  "checks": {
+    "window_ready": true,
+    "page_loaded": true,
+    "title_newtab": true
+  },
+  "window_ready_s": 0.177,
+  "initial_load_time_s": 0.243,
+  "metrics": {
+    "root_pid": 172131,
+    "interval_seconds": 3.015,
+    "process_count": 1,
+    "thread_count": 49,
+    "pss_mib": 275.54,
+    "rss_mib": 303.7,
+    "private_mib": 259.32,
+    "shared_clean_mib": 44.38,
+    "shared_dirty_mib": 0.0,
+    "cpu_delta_ticks": 30,
+    "cpu_pct_one_core": 9.95,
+    "processes": [
+      {
+        "pid": 172131,
+        "ppid": 172126,
+        "comm": "servo-s2-shell",
+        "threads": 49,
+        "pss_mib": 275.54,
+        "rss_mib": 303.7,
+        "private_mib": 259.32,
+        "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --exit-after-seconds 22 --no-sleep --post-load-js (function(){try{var c=document.createElement('canvas');var gl=n"
+      }
+    ]
+  },
+  "screenshot": {
+    "path": "screenshots/control.png",
+    "width": 1024,
+    "height": 768,
+    "bytes": 191973,
+    "window_geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 768
+    },
+    "mean_rgb": [
+      24.95,
+      26.62,
+      35.05
+    ],
+    "stddev_rgb": [
+      37.63,
+      34.45,
+      36.95
+    ],
+    "gray_range": [
+      0,
+      255
+    ],
+    "uniform_color": false
+  },
+  "post_load": {
+    "kind": "control",
+    "readyState": "complete",
+    "href": "jupiter://newtab",
+    "title": "Nueva pestaña",
+    "bodyTextLen": 497,
+    "videos": 0,
+    "webgl": true,
+    "navigatorGpu": "undefined"
+  },
+  "checks_all_ok": true,
+  "exit_code": 0,
+  "exit_via": "ctrl_q",
+  "load_events": [
+    {
+      "t": 0.21,
+      "tab": 1,
+      "status": "HeadParsed"
+    },
+    {
+      "t": 0.243,
+      "tab": 1,
+      "status": "Complete"
+    }
+  ],
+  "console": {
+    "count": 0,
+    "by_level": {},
+    "error_warn_samples": []
+  },
+  "process_output": {
+    "shell_errors": [],
+    "panics": [],
+    "crashes": [],
+    "shields_blocked_count": 0,
+    "gst_audio_video_lines": [],
+    "gst_autodetect_debug": []
+  },
+  "log_lines": 21,
+  "xdotool_calls": [
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "ctrl+q"
+      ],
+      "rc": 0,
+      "stderr": ""
+    }
+  ],
+  "log_file": "results/control.log",
+  "completed_at": "2026-12-22T08:37:32.811438+00:00"
+}
