@@ -708,7 +708,8 @@ wrap_request_handler! {
                 return 1;
             }
             let internal = if crate::newtab::handle_action(&url) {
-                Some(crate::state::new_tab_url())
+                let incognito = tab_id.is_some_and(crate::browser::tab_is_incognito);
+                Some(crate::state::new_tab_url_for(incognito))
             } else if crate::settings::handle_action(&url) {
                 Some(crate::settings::page_url())
             } else if crate::update::handle_action(&url) {

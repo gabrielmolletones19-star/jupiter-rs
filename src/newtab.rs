@@ -24,6 +24,11 @@ pub fn page_url_for(cfg: &Config) -> String {
     jupiter_core::newtab::page_url(cfg, PAGE_BRAND_TAG)
 }
 
+/// URL `data:` de la página de inicio en modo normal o privado (con aviso de incógnito).
+pub fn page_url_for_mode(cfg: &Config, incognito: bool) -> String {
+    jupiter_core::newtab::page_url_for_mode(cfg, PAGE_BRAND_TAG, incognito)
+}
+
 /// Procesa `https://jupiter.invalid/newtab?...`. Devuelve `true` si era una acción nuestra.
 /// El llamador recarga la pestaña con `state::new_tab_url()` para pintar el fondo nuevo.
 pub fn handle_action(url: &str) -> bool {
