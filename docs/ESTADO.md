@@ -5,6 +5,14 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-22 (PR #114)**: **i18n fase 4: Contraseñas** en es/en/ru: página de la bóveda
+  (crear/desbloquear, añadir, guardadas, entradas con Mostrar/Copiar/Eliminar, subtítulos por
+  estado y pistas), JS vía `js_bundle` (validaciones del maestro, Copiada,
+  Mostrar/Ocultar), avisos de `apply_action_lang`, errores de dominio
+  (`create_lang`/`unlock_lang`/`add_lang`/`remove_lang`/`parse_csv_lang`/`import_csv_*_lang`) y
+  avisos/diálogo/filtros de importación en `src/passwords.rs`; claves `passwords.*` y test en
+  inglés/ruso. **178 tests OK** (14 bin + 164 core), release sin warnings. Pendiente i18n
+  fase 4: Actualizaciones y Juegos.
 - **2026-12-22 (PR #113)**: **i18n fase 4 (Perfiles) y textos para Reddit/Facebook**:
   `profiles.rs` traduce página (subtítulo con activo, tarjeta, badge, carpeta principal,
   Usar/Renombrar/Eliminar con confirmaciones, crear perfil y pista) y avisos/errores de
