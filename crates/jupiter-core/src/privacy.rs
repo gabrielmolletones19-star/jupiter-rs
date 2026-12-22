@@ -69,16 +69,14 @@ pub fn clear_kind_from_url(url: &str) -> Option<ClearKind> {
 
 /// `true` si la URL es la página de privacidad o una de sus acciones de borrado.
 pub fn is_page_action(url: &str) -> bool {
-    if let Some(rest) = url.strip_prefix(OPEN_URL) {
-        if rest.is_empty() || rest.starts_with('?') || rest.starts_with('#') {
+    if let Some(rest) = url.strip_prefix(OPEN_URL)
+        && (rest.is_empty() || rest.starts_with('?') || rest.starts_with('#')) {
             return true;
         }
-    }
-    if let Some(rest) = url.strip_prefix(CLEAR_URL) {
-        if rest.starts_with('?') {
+    if let Some(rest) = url.strip_prefix(CLEAR_URL)
+        && rest.starts_with('?') {
             return true;
         }
-    }
     false
 }
 
@@ -420,8 +418,10 @@ mod tests {
         assert!(html.contains("Limpieza pendiente al reiniciar"));
         assert!(!html.contains("role=\"status\""));
 
-        let mut en_cfg = Config::default();
-        en_cfg.language = "en".to_string();
+        let en_cfg = Config {
+            language: "en".to_string(),
+            ..Config::default()
+        };
         let en = render_page(
             PrivacyStats {
                 history: 3,
@@ -436,8 +436,10 @@ mod tests {
         assert!(en.contains("3 saved visits"));
         assert!(en.contains("Clear history"));
         assert!(en.contains("No downloads recorded in this session."));
-        let mut ru_cfg = Config::default();
-        ru_cfg.language = "ru".to_string();
+        let ru_cfg = Config {
+            language: "ru".to_string(),
+            ..Config::default()
+        };
         let ru = render_page(pending, &ru_cfg, "CEF", None);
         assert!(ru.contains("<title>Приватность</title>"));
         assert!(ru.contains("Очистить историю"));

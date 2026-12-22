@@ -168,30 +168,27 @@ pub fn apply_query_to(cfg: &mut Config, query: &str) -> bool {
                 }
             }
             "sleep_after_secs" => {
-                if let Ok(n) = value.parse::<u64>() {
-                    if cfg.sleep_after_secs != n {
+                if let Ok(n) = value.parse::<u64>()
+                    && cfg.sleep_after_secs != n {
                         cfg.sleep_after_secs = n;
                         changed = true;
                     }
-                }
             }
             "min_free_mb" => {
-                if let Ok(n) = value.parse::<u64>() {
-                    if cfg.min_free_mb != n {
+                if let Ok(n) = value.parse::<u64>()
+                    && cfg.min_free_mb != n {
                         cfg.min_free_mb = n;
                         changed = true;
                     }
-                }
             }
             "sleep_never_add" => {
-                if let Some(domain) = config::normalize_domain(value) {
-                    if !cfg.sleep_never.contains(&domain) {
+                if let Some(domain) = config::normalize_domain(value)
+                    && !cfg.sleep_never.contains(&domain) {
                         cfg.sleep_never.push(domain);
                         cfg.sleep_never.sort();
                         cfg.sleep_never.dedup();
                         changed = true;
                     }
-                }
             }
             "sleep_never_remove" => {
                 if let Some(domain) = config::normalize_domain(value) {
@@ -227,28 +224,25 @@ pub fn apply_query_to(cfg: &mut Config, query: &str) -> bool {
                 }
             }
             "page_theme" => {
-                if let Some(t) = config::normalize_page_theme(value) {
-                    if cfg.page_theme != t {
+                if let Some(t) = config::normalize_page_theme(value)
+                    && cfg.page_theme != t {
                         cfg.page_theme = t;
                         changed = true;
                     }
-                }
             }
             "theme_preset" => {
-                if let Some(p) = config::normalize_theme_preset(value) {
-                    if cfg.theme_preset != p {
+                if let Some(p) = config::normalize_theme_preset(value)
+                    && cfg.theme_preset != p {
                         cfg.theme_preset = p;
                         changed = true;
                     }
-                }
             }
             "accent" => {
-                if let Some(a) = config::normalize_accent(value) {
-                    if cfg.accent != a {
+                if let Some(a) = config::normalize_accent(value)
+                    && cfg.accent != a {
                         cfg.accent = a;
                         changed = true;
                     }
-                }
             }
             "mica" => {
                 let v = matches!(value, "1" | "true" | "on");
@@ -279,12 +273,11 @@ pub fn apply_query_to(cfg: &mut Config, query: &str) -> bool {
                 }
             }
             "language" => {
-                if let Some(lang) = crate::i18n::normalize_preference(value) {
-                    if !cfg.language.eq_ignore_ascii_case(&lang) {
+                if let Some(lang) = crate::i18n::normalize_preference(value)
+                    && !cfg.language.eq_ignore_ascii_case(&lang) {
                         cfg.language = lang;
                         changed = true;
                     }
-                }
             }
             _ => {}
         }
@@ -1006,8 +999,10 @@ mod tests {
         assert!(html.contains("Solo HTTPS (HTTPS-only)"));
         assert!(html.contains("https://jupiter.invalid/set?https_only=1"));
         assert!(html.contains("https://jupiter.invalid/set?https_only=0"));
-        let mut on = Config::default();
-        on.https_only = true;
+        let on = Config {
+            https_only: true,
+            ..Config::default()
+        };
         let html_on = render_page(&on, "CEF");
         assert!(html_on.contains("class=\"opt on\" href=\"https://jupiter.invalid/set?https_only=1\">Activado</a>"));
         let text = config::format_config(&on);
@@ -1016,13 +1011,15 @@ mod tests {
 
     #[test]
     fn import_text_roundtrips_format_and_rejects_garbage() {
-        let mut cfg = Config::default();
-        cfg.search_engine = "bing".to_string();
-        cfg.weather_enabled = true;
-        cfg.weather_place = "Caracas".to_string();
-        cfg.sleep_never = vec!["example.com".to_string(), "otro.test".to_string()];
-        cfg.accent = "amber".to_string();
-        cfg.theme_preset = "obsidiana".to_string();
+        let cfg = Config {
+            search_engine: "bing".to_string(),
+            weather_enabled: true,
+            weather_place: "Caracas".to_string(),
+            sleep_never: vec!["example.com".to_string(), "otro.test".to_string()],
+            accent: "amber".to_string(),
+            theme_preset: "obsidiana".to_string(),
+            ..Config::default()
+        };
         let text = config::format_config(&cfg);
         let parsed = parse_import_text(&text).expect("config propio válido");
         assert_eq!(parsed.search_engine, "bing");
@@ -1052,9 +1049,11 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("jupiter-config.txt");
-        let mut cfg = Config::default();
-        cfg.search_engine = "bing".to_string();
-        cfg.accent = "rose".to_string();
+        let cfg = Config {
+            search_engine: "bing".to_string(),
+            accent: "rose".to_string(),
+            ..Config::default()
+        };
         write_export_file(&path, &cfg).unwrap();
         let loaded = read_import_file(&path).unwrap();
         assert_eq!(loaded.search_engine, "bing");
@@ -1143,13 +1142,15 @@ mod tests {
 
     #[test]
     fn reset_restores_defaults() {
-        let mut cfg = Config::default();
-        cfg.memory_saver = false;
-        cfg.page_theme = "black".to_string();
-        cfg.accent = "rose".to_string();
-        cfg.theme_preset = "bosque".to_string();
-        cfg.mica = true;
-        cfg.sleep_never = vec!["example.com".to_string()];
+        let mut cfg = Config {
+            memory_saver: false,
+            page_theme: "black".to_string(),
+            accent: "rose".to_string(),
+            theme_preset: "bosque".to_string(),
+            mica: true,
+            sleep_never: vec!["example.com".to_string()],
+            ..Config::default()
+        };
         assert!(apply_query_to(&mut cfg, "reset=1"));
         assert!(cfg.memory_saver);
         assert_eq!(cfg.page_theme, "aurora");
@@ -1237,10 +1238,12 @@ mod tests {
 
     #[test]
     fn page_marks_active_options_and_escapes_nothing_dynamic() {
-        let mut cfg = Config::default();
-        cfg.page_theme = "black".to_string();
-        cfg.accent = "rose".to_string();
-        cfg.search_engine = "duckduckgo".to_string();
+        let cfg = Config {
+            page_theme: "black".to_string(),
+            accent: "rose".to_string(),
+            search_engine: "duckduckgo".to_string(),
+            ..Config::default()
+        };
         let html = render_page(&cfg, "Rust · CEF");
         assert!(html.contains("class=\"opt on\" href=\"https://jupiter.invalid/set?page_theme=black\""));
         assert!(html.contains("class=\"opt on\" href=\"https://jupiter.invalid/set?accent=rose\""));
@@ -1276,9 +1279,11 @@ mod tests {
 
     #[test]
     fn page_shows_weather_place_escaped() {
-        let mut cfg = Config::default();
-        cfg.weather_enabled = true;
-        cfg.weather_place = "<x> & \"y\"".to_string();
+        let cfg = Config {
+            weather_enabled: true,
+            weather_place: "<x> & \"y\"".to_string(),
+            ..Config::default()
+        };
         let html = render_page(&cfg, "Rust · CEF");
         assert!(html.contains("value=\"&lt;x&gt; &amp; &quot;y&quot;\""));
         assert!(html.contains("class=\"opt on\" href=\"https://jupiter.invalid/set?weather_enabled=1\""));
@@ -1287,8 +1292,10 @@ mod tests {
 
     #[test]
     fn page_shows_sleep_never_chips_escaped() {
-        let mut cfg = Config::default();
-        cfg.sleep_never = vec!["<x>.com".to_string(), "banco.es".to_string()];
+        let cfg = Config {
+            sleep_never: vec!["<x>.com".to_string(), "banco.es".to_string()],
+            ..Config::default()
+        };
         let html = render_page(&cfg, "Rust · CEF");
         assert!(html.contains("sleep_never_remove=&lt;x&gt;.com"));
         assert!(html.contains("sleep_never_remove=banco.es"));
@@ -1297,8 +1304,10 @@ mod tests {
 
     #[test]
     fn page_brand_is_parameterizable() {
-        let mut cfg = Config::default();
-        cfg.sleep_never = vec!["example.com".to_string()];
+        let cfg = Config {
+            sleep_never: vec!["example.com".to_string()],
+            ..Config::default()
+        };
         let servo = render_page(&cfg, "Servo");
         assert!(servo.contains("Servo"));
         assert!(!servo.contains("Rust · CEF"));

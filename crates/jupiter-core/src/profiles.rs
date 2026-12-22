@@ -437,22 +437,20 @@ pub fn apply_action(query: &str) -> (Option<String>, bool) {
     let mut set = load_from(&base);
     let lang = crate::i18n::active();
     let outcome = apply_query_lang(&mut set, query, lang);
-    if outcome.changed {
-        if let Err(err) = save_to(&base, &set) {
+    if outcome.changed
+        && let Err(err) = save_to(&base, &set) {
             return (
                 Some(crate::i18n::tf(lang, "profiles.save_failed", &[&err])),
                 false,
             );
         }
-    }
-    if let Some(id) = &outcome.removed_id {
-        if id != DEFAULT_ID && valid_id(id) {
+    if let Some(id) = &outcome.removed_id
+        && id != DEFAULT_ID && valid_id(id) {
             let dir = profile_dir(&base, id);
             if dir != base {
                 let _ = std::fs::remove_dir_all(dir);
             }
         }
-    }
     (outcome.notice, outcome.restart)
 }
 
@@ -787,8 +785,10 @@ mod tests {
 
     #[test]
     fn renders_translated_for_english_and_russian() {
-        let mut cfg = Config::default();
-        cfg.language = "en".to_string();
+        let mut cfg = Config {
+            language: "en".to_string(),
+            ..Config::default()
+        };
         let set = ProfileSet {
             active: "default".to_string(),
             list: vec![

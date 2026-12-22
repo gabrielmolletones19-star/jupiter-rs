@@ -633,9 +633,11 @@ mod tests {
 
     #[test]
     fn render_uses_config_theme_and_brand_tag() {
-        let mut cfg = Config::default();
-        cfg.accent = "blue".to_string();
-        cfg.page_theme = "sunset".to_string();
+        let cfg = Config {
+            accent: "blue".to_string(),
+            page_theme: "sunset".to_string(),
+            ..Config::default()
+        };
         let html = render_page(&[], &cfg, "Servo");
         assert!(html.contains("--accent:#3f8cff"));
         assert!(html.contains("--bg:#17100e"));
@@ -749,15 +751,19 @@ mod tests {
 
     #[test]
     fn renders_translated_for_english_and_russian() {
-        let mut cfg = Config::default();
-        cfg.language = "en".to_string();
+        let cfg = Config {
+            language: "en".to_string(),
+            ..Config::default()
+        };
         let html = render_page(&sample(), &cfg, "CEF");
         assert!(html.contains("<title>Bookmarks</title>"));
         assert!(html.contains("Import HTML"));
         assert!(html.contains("Chrome, Edge or Firefox"));
         assert!(html.contains("\"bookmarks.empty_none\":"));
-        let mut ru_cfg = Config::default();
-        ru_cfg.language = "ru".to_string();
+        let ru_cfg = Config {
+            language: "ru".to_string(),
+            ..Config::default()
+        };
         let ru = render_page(&[], &ru_cfg, "CEF");
         assert!(ru.contains("<title>Закладки</title>"));
         assert!(ru.contains("Импорт HTML"));

@@ -26,7 +26,7 @@ pub enum Icon {
 /// Convierte RGBA recto a RGBA premultiplicado (lo que espera `AlphaType::PREMULTIPLIED` de CEF).
 pub fn premultiply_rgba(src: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(src.len());
-    for px in src.chunks_exact(4) {
+    for px in src.as_chunks::<4>().0 {
         let a = px[3] as u32;
         out.push(((px[0] as u32 * a + 127) / 255) as u8);
         out.push(((px[1] as u32 * a + 127) / 255) as u8);
@@ -64,6 +64,7 @@ fn line(buf: &mut [u8], x0: f32, y0: f32, x1: f32, y1: f32, thick: f32, c: [u8; 
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn ring_arc(buf: &mut [u8], cx: f32, cy: f32, r: f32, a0: f32, a1: f32, thick: f32, c: [u8; 3]) {
     let half = thick / 2.0;
     for py in 0..ICON as i32 {

@@ -749,14 +749,12 @@ pub fn apply_action_to(cfg: &mut Config, query: &str) -> bool {
         let Some((key, value)) = pair.split_once('=') else {
             continue;
         };
-        if key == "bg" {
-            if let Some(theme) = config::normalize_page_theme(value) {
-                if cfg.page_theme != theme {
+        if key == "bg"
+            && let Some(theme) = config::normalize_page_theme(value)
+                && cfg.page_theme != theme {
                     cfg.page_theme = theme;
                     changed = true;
                 }
-            }
-        }
     }
     changed
 }
@@ -788,8 +786,10 @@ mod tests {
 
     #[test]
     fn page_contains_widgets_quick_links_and_configured_search() {
-        let mut cfg = Config::default();
-        cfg.search_engine = "duckduckgo".to_string();
+        let cfg = Config {
+            search_engine: "duckduckgo".to_string(),
+            ..Config::default()
+        };
         let html = render_page(&cfg, CEF_BRAND_TAG);
         assert!(html.contains("<title>Nueva pestaña</title>"));
         assert!(html.contains("action=\"https://duckduckgo.com/?q=\""));
@@ -818,9 +818,11 @@ mod tests {
 
     #[test]
     fn weather_widget_is_opt_in_and_escapes_place() {
-        let mut cfg = Config::default();
-        cfg.weather_enabled = true;
-        cfg.weather_place = "San < José & \"Co\"".to_string();
+        let mut cfg = Config {
+            weather_enabled: true,
+            weather_place: "San < José & \"Co\"".to_string(),
+            ..Config::default()
+        };
         let html = render_page(&cfg, CEF_BRAND_TAG);
         assert!(html.contains("class=\"widgets with-weather\""));
         assert!(html.contains("id=\"weather-temp\""));
@@ -838,9 +840,11 @@ mod tests {
 
     #[test]
     fn page_reflects_theme_and_accent_and_marks_active_background() {
-        let mut cfg = Config::default();
-        cfg.page_theme = "ocean".to_string();
-        cfg.accent = "emerald".to_string();
+        let cfg = Config {
+            page_theme: "ocean".to_string(),
+            accent: "emerald".to_string(),
+            ..Config::default()
+        };
         let html = render_page(&cfg, CEF_BRAND_TAG);
         assert!(html.contains("data-theme=\"ocean\""));
         assert!(html.contains("data-accent=\"emerald\""));
@@ -864,8 +868,10 @@ mod tests {
 
     #[test]
     fn configured_engines_render_and_encode_to_data_url() {
-        let mut cfg = Config::default();
-        cfg.search_engine = "bing".to_string();
+        let cfg = Config {
+            search_engine: "bing".to_string(),
+            ..Config::default()
+        };
         let html = render_page(&cfg, CEF_BRAND_TAG);
         assert!(html.contains("action=\"https://www.bing.com/search?q=\""));
         let url = crate::html::data_url(&html);
@@ -888,8 +894,10 @@ mod tests {
 
     #[test]
     fn renders_translated_for_english_and_russian() {
-        let mut cfg = Config::default();
-        cfg.language = "en".to_string();
+        let mut cfg = Config {
+            language: "en".to_string(),
+            ..Config::default()
+        };
         let html = render_page(&cfg, "CEF");
         assert!(html.contains("<title>New tab</title>"));
         assert!(html.contains("Search the web or type a URL"));

@@ -989,9 +989,11 @@ mod tests {
 
     #[test]
     fn render_applies_config_theme_and_brand_tag() {
-        let mut cfg = Config::default();
-        cfg.accent = "blue".to_string();
-        cfg.page_theme = "ocean".to_string();
+        let cfg = Config {
+            accent: "blue".to_string(),
+            page_theme: "ocean".to_string(),
+            ..Config::default()
+        };
         let html = render_page(&cfg, "Rust · Servo");
         assert!(html.contains("Rust · Servo"));
         assert!(!html.contains("Rust · CEF"));
@@ -1001,8 +1003,10 @@ mod tests {
 
     #[test]
     fn renders_translated_for_english_and_russian() {
-        let mut cfg = Config::default();
-        cfg.language = "en".to_string();
+        let mut cfg = Config {
+            language: "en".to_string(),
+            ..Config::default()
+        };
         let html = render_page(&cfg, "CEF");
         assert!(html.contains("<title>Games</title>"));
         assert!(html.contains("New game"));

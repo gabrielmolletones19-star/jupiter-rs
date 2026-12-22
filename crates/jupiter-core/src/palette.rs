@@ -123,9 +123,9 @@ fn parse_query(query: &str) -> Vec<(String, String)> {
     query
         .split('&')
         .filter(|p| !p.is_empty())
-        .filter_map(|pair| {
+        .map(|pair| {
             let (k, v) = pair.split_once('=').unwrap_or((pair, ""));
-            Some((percent_decode(k), percent_decode(v)))
+            (percent_decode(k), percent_decode(v))
         })
         .collect()
 }
@@ -856,9 +856,11 @@ mod tests {
 
     #[test]
     fn render_uses_config_theme_and_keeps_palette_header() {
-        let mut cfg = Config::default();
-        cfg.accent = "amber".to_string();
-        cfg.page_theme = "sunset".to_string();
+        let cfg = Config {
+            accent: "amber".to_string(),
+            page_theme: "sunset".to_string(),
+            ..Config::default()
+        };
         let html = render_page(&[], &[], &[], "Google", &cfg);
         assert!(html.contains("--accent:#e8962a"));
         assert!(html.contains("--bg:#17100e"));
@@ -868,8 +870,10 @@ mod tests {
 
     #[test]
     fn renders_translated_for_english_and_russian() {
-        let mut cfg = Config::default();
-        cfg.language = "en".to_string();
+        let mut cfg = Config {
+            language: "en".to_string(),
+            ..Config::default()
+        };
         let html = render_page(
             &sample_tabs(),
             &sample_marks(),

@@ -170,7 +170,7 @@ pub fn normalize_domain(input: &str) -> Option<String> {
         s = rest.to_string();
     }
     let cut = s
-        .find(|c| matches!(c, '/' | '?' | '#'))
+        .find(['/', '?', '#'])
         .unwrap_or(s.len());
     s.truncate(cut);
     if let Some((host, _port)) = s.split_once(':') {
@@ -403,11 +403,10 @@ pub fn https_upgrade_url(url: &str, enabled: bool) -> Option<String> {
     {
         return None;
     }
-    if let Ok(ip) = host_l.parse::<std::net::Ipv4Addr>() {
-        if ip.is_loopback() || ip.is_private() || ip.is_link_local() || ip.is_unspecified() {
+    if let Ok(ip) = host_l.parse::<std::net::Ipv4Addr>()
+        && (ip.is_loopback() || ip.is_private() || ip.is_link_local() || ip.is_unspecified()) {
             return None;
         }
-    }
     Some(format!("https://{rest}"))
 }
 
@@ -427,11 +426,10 @@ fn resolve_data_dir(
     temp: &Path,
     unix_fallback: bool,
 ) -> PathBuf {
-    if portable {
-        if let Some(dir) = exe_dir {
+    if portable
+        && let Some(dir) = exe_dir {
             return dir.join("data");
         }
-    }
     if let Some(dir) = local_appdata.filter(|d| !d.is_empty()) {
         return PathBuf::from(dir).join("JupiterRust");
     }
@@ -625,11 +623,10 @@ pub fn encode_page_with_state(
 ) -> Vec<u8> {
     let text = format_page_with_state(title, url, history, history_idx, snapshot);
     let mut enc = GzEncoder::new(Vec::new(), Compression::default());
-    if enc.write_all(text.as_bytes()).is_ok() {
-        if let Ok(bytes) = enc.finish() {
+    if enc.write_all(text.as_bytes()).is_ok()
+        && let Ok(bytes) = enc.finish() {
             return bytes;
         }
-    }
     text.into_bytes()
 }
 
@@ -640,10 +637,11 @@ pub fn decode_page(bytes: &[u8]) -> Option<(String, String, Vec<String>, usize)>
     Some((title, url, history, history_idx))
 }
 
+/// Página descifrada/decodificada junto a su snapshot de formularios/scroll.
+pub type PageWithState = (String, String, Vec<String>, usize, Option<String>);
+
 /// Decodifica página + snapshot: acepta gzip (`1f 8b`) o texto plano antiguo.
-pub fn decode_page_with_state(
-    bytes: &[u8],
-) -> Option<(String, String, Vec<String>, usize, Option<String>)> {
+pub fn decode_page_with_state(bytes: &[u8]) -> Option<PageWithState> {
     let text = if bytes.len() >= 2 && bytes[0] == 0x1f && bytes[1] == 0x8b {
         let mut dec = GzDecoder::new(bytes);
         let mut out = String::new();
@@ -671,11 +669,10 @@ fn encode_archive(entries: &HashMap<u32, Vec<u8>>) -> Vec<u8> {
         payload.extend_from_slice(data);
     }
     let mut enc = GzEncoder::new(Vec::new(), Compression::default());
-    if enc.write_all(&payload).is_ok() {
-        if let Ok(bytes) = enc.finish() {
+    if enc.write_all(&payload).is_ok()
+        && let Ok(bytes) = enc.finish() {
             return bytes;
         }
-    }
     payload
 }
 
@@ -762,9 +759,7 @@ pub fn read_page(tab_id: u32) -> Option<(String, String, Vec<String>, usize)> {
 }
 
 /// Lee página + snapshot del archivo único; si no está, prueba `paging/tab-<id>.page`.
-pub fn read_page_with_state(
-    tab_id: u32,
-) -> Option<(String, String, Vec<String>, usize, Option<String>)> {
+pub fn read_page_with_state(tab_id: u32) -> Option<PageWithState> {
     {
         let _guard = paging_lock().lock().ok();
         let entries = read_archive_map();
@@ -1013,8 +1008,10 @@ mod tests {
         assert_eq!(parse_config("language=ru-RU").language, "ru");
         assert_eq!(parse_config("language=auto").language, "auto");
         assert_eq!(parse_config("language=inventado").language, "es");
-        let mut cfg = Config::default();
-        cfg.language = "en".into();
+        let cfg = Config {
+            language: "en".into(),
+            ..Config::default()
+        };
         assert_eq!(cfg.lang().code, "en");
         let roundtrip = parse_config(&format_config(&cfg));
         assert_eq!(roundtrip.language, "en");
@@ -1095,24 +1092,26 @@ mod tests {
 
     #[test]
     fn config_roundtrip_and_validation() {
-        let mut cfg = Config::default();
-        cfg.memory_saver = false;
-        cfg.sleep_after_secs = 120;
-        cfg.min_free_mb = 0;
-        cfg.sleep_never = vec!["banco.es".to_string(), "ejemplo.com".to_string()];
-        cfg.show_bookmarks_bar = false;
-        cfg.search_engine = "duckduckgo".to_string();
-        cfg.shields_enabled = false;
-        cfg.shields_allowlist = vec!["ejemplo.com".to_string(), "banco.es".to_string()];
-        cfg.cosmetic_filters = false;
-        cfg.scriptlets = false;
-        cfg.cookie_notices = false;
-        cfg.accent = "rose".to_string();
-        cfg.page_theme = "sunset".to_string();
-        cfg.theme_preset = "bosque".to_string();
-        cfg.mica = true;
-        cfg.weather_enabled = true;
-        cfg.weather_place = "Santiago de Chile".to_string();
+        let cfg = Config {
+            memory_saver: false,
+            sleep_after_secs: 120,
+            min_free_mb: 0,
+            sleep_never: vec!["banco.es".to_string(), "ejemplo.com".to_string()],
+            show_bookmarks_bar: false,
+            search_engine: "duckduckgo".to_string(),
+            shields_enabled: false,
+            shields_allowlist: vec!["ejemplo.com".to_string(), "banco.es".to_string()],
+            cosmetic_filters: false,
+            scriptlets: false,
+            cookie_notices: false,
+            accent: "rose".to_string(),
+            page_theme: "sunset".to_string(),
+            theme_preset: "bosque".to_string(),
+            mica: true,
+            weather_enabled: true,
+            weather_place: "Santiago de Chile".to_string(),
+            ..Config::default()
+        };
         let parsed = parse_config(&format_config(&cfg));
         assert!(!parsed.memory_saver);
         assert_eq!(parsed.sleep_after_secs, 120);

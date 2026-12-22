@@ -320,13 +320,11 @@ pub fn activate_tab(id: u32) {
         let Some(idx) = st.tab_index(id) else { return };
 
         // La pestaña que deja de estar activa reinicia su contador de inactividad.
-        if let Some(prev) = st.active_id {
-            if prev != id {
-                if let Some(pi) = st.tab_index(prev) {
+        if let Some(prev) = st.active_id
+            && prev != id
+                && let Some(pi) = st.tab_index(prev) {
                     st.tabs[pi].last_active = Instant::now();
                 }
-            }
-        }
         // Si el usuario cambia a una pestaña con sueño pendiente, se cancela (interacción).
         if st.tabs[idx].sleep_pending {
             st.tabs[idx].sleep_pending = false;
@@ -466,7 +464,7 @@ pub fn sleep_tab(id: u32) {
 
 fn request_snapshot(tab_id: u32) -> bool {
     let code = crate::page_state::snapshot_script();
-    crate::engine::backend().execute_script(tab_id, &code, "jupiter://memory/snapshot.js")
+    crate::engine::backend().execute_script(tab_id, code, "jupiter://memory/snapshot.js")
 }
 
 /// Recibe por consola el snapshot de una pestaña que se está durmiendo y completa el sueño.
@@ -629,9 +627,9 @@ pub fn sleep_tick() {
         }
     }
 
-    if min_free_mb > 0 {
-        if let Some(available) = crate::memory::available_mb() {
-            if crate::memory::under_pressure(available, min_free_mb) {
+    if min_free_mb > 0
+        && let Some(available) = crate::memory::available_mb()
+            && crate::memory::under_pressure(available, min_free_mb) {
                 let candidates: Vec<(u32, u64)> = {
                     let st = state().lock().unwrap();
                     st.tabs
@@ -652,8 +650,6 @@ pub fn sleep_tick() {
                     sleep_tab(id);
                 }
             }
-        }
-    }
 }
 
 /// Marca si una pestaña está reproduciendo audio/vídeo (lo reporta el script inyectado).
@@ -677,11 +673,10 @@ pub fn update_tab_media(tab_id: u32, playing: bool) {
 pub fn toggle_keep_awake_active() {
     {
         let mut st = state().lock().unwrap();
-        if let Some(id) = st.active_id {
-            if let Some(i) = st.tab_index(id) {
+        if let Some(id) = st.active_id
+            && let Some(i) = st.tab_index(id) {
                 st.tabs[i].keep_awake = !st.tabs[i].keep_awake;
             }
-        }
     }
     native_ui::refresh_all();
 }
@@ -812,11 +807,10 @@ pub fn print_active() {
             .active_tab()
             .and_then(|tab| tab.browser.clone())
     };
-    if let Some(browser) = browser {
-        if let Some(host) = browser.host() {
+    if let Some(browser) = browser
+        && let Some(host) = browser.host() {
             host.print();
         }
-    }
 }
 
 /// Cierra todos los navegadores (pestañas) al cerrar la ventana.
@@ -1378,14 +1372,13 @@ pub fn tab_browser_created(tab_id: u32, browser: &Browser) {
     st.browser_to_tab.insert(browser_id, tab_id);
     if let Some(idx) = st.tab_index(tab_id) {
         st.tabs[idx].browser = Some(browser.clone());
-        if st.tabs[idx].url.is_empty() || st.tabs[idx].url == "about:blank" {
-            if let Some(frame) = browser.main_frame() {
+        if (st.tabs[idx].url.is_empty() || st.tabs[idx].url == "about:blank")
+            && let Some(frame) = browser.main_frame() {
                 let url = CefString::from(&frame.url()).to_string();
                 if !url.is_empty() {
                     st.tabs[idx].url = url;
                 }
             }
-        }
     }
 }
 

@@ -37,11 +37,10 @@ pub fn new_tab_url_for(incognito: bool) -> String {
     let (key, cfg) = {
         let st = state().lock().unwrap();
         let key = newtab_cache_key(&st.config, incognito);
-        if let Some((cached_key, url)) = &st.newtab_url {
-            if *cached_key == key {
+        if let Some((cached_key, url)) = &st.newtab_url
+            && *cached_key == key {
                 return url.clone();
             }
-        }
         (key, st.config.clone())
     };
     let url = if incognito {

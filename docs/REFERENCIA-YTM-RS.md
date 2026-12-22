@@ -92,7 +92,7 @@ commits). Clonado en `%TEMP%\opencode\refs\ytm-rs` solo para lectura (commit `a9
 | Pacing de animaciones / pausa con ventana oculta | CEF gobierna el paint; las páginas internas ya pausan reloj/sonidos al ocultarse. Mantener como criterio al añadir animaciones | Criterio |
 | Login en webview hijo + `wry` | No aplica como backend (Jupiter ya es navegador); sí la lección de usar proceso hijo para tareas pesadas | No aplica |
 | `keyring`/DPAPI para secretos | Solo si se añade cuenta/sync; las cookies las guarda el perfil CEF | Futuro |
-| CI con clippy `-D warnings` + tests multi-OS | Añadir workflow cuando se quiera; en esta PC validamos a mano con `scripts\build.cmd` | Media/baja |
+| CI con clippy `-D warnings` + tests multi-OS | Hecho en PR #118: CI Windows MSVC + Linux x64 con tests/build y clippy `-D warnings`; acciones actualizadas a checkout/upload-artifact v7 | Hecho |
 
 ### Estado de adopción (actualizado 2026-12-21)
 
@@ -107,7 +107,9 @@ commits). Clonado en `%TEMP%\opencode\refs\ytm-rs` solo para lectura (commit `a9
   misma técnica de `covers` de ytm-rs, resuelta con CSS puro.
 - **Actualizador/instalador e i18n**: hechos en `master` (actualizador nativo PR #69/#75,
   instalador Inno Setup PR #68/#77, release automática PR #90, release v0.2.0 PR #94; i18n
-  es/en/ru completo PR #98–#115). **CI clippy, tray/hotkeys/medios**: pendientes en la tabla.
+  es/en/ru completo PR #98–#115). **CI clippy `-D warnings`**: hecho en PR #118 (0 avisos en
+  todo el workspace y actualización de `actions/checkout`/`upload-artifact` a v7).
+  **Tray/hotkeys/medios**: pendientes en la tabla.
 
 ### Qué no conviene adoptar
 

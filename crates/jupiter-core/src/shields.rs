@@ -160,8 +160,8 @@ impl Shields {
         let mut selectors: Vec<String> = Vec::new();
         let mut injected_script = String::new();
         let mut generic_scan = false;
-        if cosmetic || scriptlets {
-            if let Ok(inner) = self.inner.lock() {
+        if (cosmetic || scriptlets)
+            && let Ok(inner) = self.inner.lock() {
                 let resources = inner.engine.url_cosmetic_resources(url);
                 if cosmetic {
                     selectors.extend(resources.hide_selectors.iter().cloned());
@@ -171,7 +171,6 @@ impl Shields {
                     injected_script = resources.injected_script;
                 }
             }
-        }
         if cookies {
             selectors.extend(COOKIE_NOTICE_SELECTORS.iter().map(|s| (*s).to_string()));
         }

@@ -670,11 +670,10 @@ fn download_asset_to(
         .header("User-Agent", "JupiterRust-updater")
         .call()
         .map_err(|e| tf("update.err_download", &[&e.to_string()]))?;
-    if let Some(len) = res.body().content_length() {
-        if len > MAX_ASSET_BYTES {
+    if let Some(len) = res.body().content_length()
+        && len > MAX_ASSET_BYTES {
             return Err(tr("update.err_too_big").to_string());
         }
-    }
     let mut file = std::fs::File::create(dest)
         .map_err(|_| tr("update.err_create_file").to_string())?;
     let mut reader = res.body_mut().as_reader();
@@ -799,24 +798,22 @@ pub fn parse_update_args(args: impl IntoIterator<Item = String>) -> Option<Apply
     while i < args.len() {
         let arg = &args[i];
         if arg == "--apply-update" {
-            if let Some(value) = args.get(i + 1) {
-                if !value.starts_with("--") {
+            if let Some(value) = args.get(i + 1)
+                && !value.starts_with("--") {
                     path = Some(PathBuf::from(value));
                     i += 1;
                 }
-            }
         } else if let Some(value) = arg.strip_prefix("--apply-update=") {
             if !value.is_empty() {
                 path = Some(PathBuf::from(value));
             }
         } else if let Some(value) = arg.strip_prefix("--after=") {
             after_pid = value.parse::<u32>().ok();
-        } else if arg == "--after" {
-            if let Some(value) = args.get(i + 1) {
+        } else if arg == "--after"
+            && let Some(value) = args.get(i + 1) {
                 after_pid = value.parse::<u32>().ok();
                 i += 1;
             }
-        }
         i += 1;
     }
     path.filter(|p| !p.as_os_str().is_empty())
@@ -1106,8 +1103,10 @@ mod tests {
 
     #[test]
     fn renders_translated_for_english_and_russian() {
-        let mut cfg = Config::default();
-        cfg.language = "en".to_string();
+        let mut cfg = Config {
+            language: "en".to_string(),
+            ..Config::default()
+        };
         let html = render_page("0.2.0", &cfg, "CEF");
         assert!(html.contains("<title>Updates</title>"));
         assert!(html.contains("Check for update"));

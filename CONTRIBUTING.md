@@ -28,8 +28,9 @@ tienen la puerta abierta para aportar cuando quieran; por ahora no han hecho com
   versión/commit, SO, instalación y pasos. Antes mira los límites conocidos de `README.md` y
   `docs/MAPA.md`. **Seguridad**: reporte privado según `SECURITY.md`, nunca en un issue público.
 - **CI**: `.github/workflows/ci.yml` ejecuta tests (`--release --locked`) y build release en
-  **Windows MSVC** (`scripts\build.cmd`) y **Linux x64** (`bash scripts/build.sh`) en cada PR;
-  cualquier PR debe pasar ambos jobs.
+  **Windows MSVC** (`scripts\build.cmd`) y **Linux x64** (`bash scripts/build.sh`) en cada PR,
+  más `cargo clippy --release --locked --all-targets -- -D warnings` en Linux; cualquier PR
+  debe pasar ambos jobs.
 - **Feedback de comunidad**: los issues con etiqueta `bug`/`enhancement` se priorizan según
   impacto; los PRs pequeños con un solo tema se revisan antes. No hace falta ser del equipo para
   proponer o implementar una mejora.

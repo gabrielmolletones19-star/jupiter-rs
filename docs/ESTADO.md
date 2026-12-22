@@ -5,6 +5,19 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-22 (PR #118)**: **CI con clippy `-D warnings` y 0 avisos**: limpieza en todo el
+  workspace (`cargo clippy --release --locked --all-targets -- -D warnings`): ifs colapsados
+  con let-chains, struct update syntax en tests (`..Config::default()`), alias
+  `config::PageWithState`, `filter_map`→`map` en `palette`/`shields_page`, allows puntuales
+  documentados (`too_many_arguments` en el trait de descargas y `ring_arc`, `dead_code` de
+  `pipe_name_for_dir` fuera de Windows) e indentación doc en `passwords.rs`. Se conserva
+  `get_raw() as u32` con `#[allow(clippy::unnecessary_cast)]` en `client.rs` porque
+  `PermissionRequestTypes::get_raw()` devuelve `i32` en Windows MSVC y `u32` en Linux (lo
+  detectó la revisión independiente del subagente). Workflow CI añade job/steps de Clippy en
+  Linux y actualiza `actions/checkout` y `actions/upload-artifact` a `v7` (sin avisos de Node
+  20); release workflow también. **180 tests OK**, `cargo clippy --release --locked
+  --all-targets -- -D warnings` sin avisos, build release sin warnings, `git diff --check`
+  limpio.
 - **2026-12-22 (PR #117)**: **miniaturas ricas de temas en Ajustes**: cada preset (y
   «Ninguno») muestra una mini-ventana CSS con barra de ventana, título, líneas y botón en sus
   colores reales, con fondo/brillo por preset y contraste cuidado también en temas claros
@@ -12,7 +25,7 @@
   `settings.rs`, tarjetas más anchas (238 px) y hover con elevación. Test de render ampliado
   (11 miniaturas, estructura mini-bar/mini-pill). **180 tests OK**, `cargo build --release
   --locked` sin warnings, `git diff --check` limpio. Revisado con captura headless de
-  Ajustes en modo oscuro y con preset Pergamino activo. Pendientes de este carril: CI clippy.
+  Ajustes en modo oscuro y con preset Pergamino activo.
 - **2026-12-22 (PR #116)**: **CI Windows en verde**: el test
   `passwords::tests::query_actions_parse_without_touching_disk` dependía del locale del
   sistema y fallaba en MSVC (resolvía inglés esperando «bloqueada»); fija ahora español e

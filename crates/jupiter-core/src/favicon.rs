@@ -120,7 +120,7 @@ pub fn decode_icon(bytes: &[u8]) -> Option<(Vec<u8>, Vec<u8>)> {
 
 fn premultiply(rgba: &[u8]) -> Vec<u8> {
     let mut out = rgba.to_vec();
-    for px in out.chunks_exact_mut(4) {
+    for px in out.as_chunks_mut::<4>().0 {
         let a = px[3] as u32;
         if a < 255 {
             px[0] = ((px[0] as u32 * a + 127) / 255) as u8;
@@ -134,15 +134,14 @@ fn premultiply(rgba: &[u8]) -> Vec<u8> {
 /// Descarga (con caché por URL principal) el primer candidato que decodifique como icono.
 pub fn fetch(candidates: &[String]) -> Option<Arc<FaviconData>> {
     let key = candidates.first()?.clone();
-    if let Ok(map) = cache().lock() {
-        if let Some(hit) = map.get(&key) {
+    if let Ok(map) = cache().lock()
+        && let Some(hit) = map.get(&key) {
             return hit.clone();
         }
-    }
     let mut found = None;
     for url in candidates {
-        if let Some(bytes) = fetch_bytes(url) {
-            if let Some((px16, px32)) = decode_icon(&bytes) {
+        if let Some(bytes) = fetch_bytes(url)
+            && let Some((px16, px32)) = decode_icon(&bytes) {
                 found = Some(Arc::new(FaviconData {
                     id: NEXT_ID.fetch_add(1, Ordering::Relaxed),
                     px16,
@@ -150,7 +149,6 @@ pub fn fetch(candidates: &[String]) -> Option<Arc<FaviconData>> {
                 }));
                 break;
             }
-        }
     }
     if let Ok(mut map) = cache().lock() {
         map.insert(key, found.clone());
@@ -206,7 +204,7 @@ mod tests {
         let (px16, px32) = decode_icon(&bytes).unwrap();
         assert_eq!(px16.len(), 16 * 16 * 4);
         assert_eq!(px32.len(), 32 * 32 * 4);
-        assert!(px16.chunks_exact(4).any(|p| p[0] > 200 && p[3] == 255));
+        assert!(px16.as_chunks::<4>().0.iter().any(|p| p[0] > 200 && p[3] == 255));
     }
 
     #[test]
