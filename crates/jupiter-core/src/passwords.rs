@@ -323,19 +323,21 @@ fn parse_csv_rows(csv: &str) -> Vec<Vec<String>> {
 /// Parsea un CSV de contraseñas de Chrome/Edge/Firefox. Devuelve `(válidas, filas de datos)`.
 /// Requiere cabecera con columnas `url`, `username` y `password` (y opcional `note`).
 pub fn parse_csv(csv: &str) -> Result<(Vec<Credential>, usize), String> {
+    parse_csv_lang(csv, crate::i18n::spanish())
+}
+
+/// Como [`parse_csv`] con los mensajes de error en el idioma indicado.
+pub fn parse_csv_lang(csv: &str, lang: crate::i18n::Lang) -> Result<(Vec<Credential>, usize), String> {
     let rows = parse_csv_rows(csv);
     let Some(header) = rows.first() else {
-        return Err("el CSV está vacío".to_string());
+        return Err(crate::i18n::t(lang, "passwords.err_csv_empty").to_string());
     };
     let header: Vec<String> = header.iter().map(|h| h.trim().to_lowercase()).collect();
     let col = |name: &str| header.iter().position(|h| h == name);
     let (Some(i_url), Some(i_user), Some(i_pass)) =
         (col("url").or_else(|| col("origin")), col("username"), col("password"))
     else {
-        return Err(
-            "el CSV no tiene columnas url, username y password (exportación de Chrome, Edge o Firefox)"
-                .to_string(),
-        );
+        return Err(crate::i18n::t(lang, "passwords.err_csv_header").to_string());
     };
     let i_note = col("note");
     let data_rows = &rows[1..];
@@ -462,17 +464,27 @@ pub fn status() -> VaultStatus {
 
 /// Crea la bóveda con la contraseña maestra y la deja desbloqueada.
 pub fn create(master: &str) -> Result<(), String> {
+    create_lang(master, crate::i18n::spanish())
+}
+
+/// Como [`create`] con los errores en el idioma indicado.
+pub fn create_lang(master: &str, lang: crate::i18n::Lang) -> Result<(), String> {
     if master.chars().count() < MIN_MASTER_CHARS {
-        return Err(format!(
-            "la contraseña maestra debe tener al menos {MIN_MASTER_CHARS} caracteres"
+        return Err(crate::i18n::tf(
+            lang,
+            "passwords.err_master_short",
+            &[&MIN_MASTER_CHARS.to_string()],
         ));
     }
     if vault_file().is_file() {
-        return Err("ya existe una bóveda; desbloquéala".to_string());
+        return Err(crate::i18n::t(lang, "passwords.err_vault_exists").to_string());
     }
-    let salt: [u8; SALT_LEN] = random_bytes()?;
+    let salt: [u8; SALT_LEN] = random_bytes()
+        .map_err(|_| crate::i18n::t(lang, "passwords.err_random").to_string())?;
     let key = derive_key(master, &salt, DEFAULT_ITERATIONS)?;
-    let mut st = vault_lock().lock().map_err(|_| "bóveda ocupada".to_string())?;
+    let mut st = vault_lock()
+        .lock()
+        .map_err(|_| crate::i18n::t(lang, "passwords.err_vault_busy").to_string())?;
     *st = VaultState {
         unlocked: true,
         key,
@@ -489,18 +501,27 @@ pub fn create(master: &str) -> Result<(), String> {
 
 /// Desbloquea la bóveda existente con la contraseña maestra.
 pub fn unlock(master: &str) -> Result<(), String> {
-    let bytes = std::fs::read(vault_file()).map_err(|_| "no hay ninguna bóveda creada".to_string())?;
+    unlock_lang(master, crate::i18n::spanish())
+}
+
+/// Como [`unlock`] con los errores en el idioma indicado.
+pub fn unlock_lang(master: &str, lang: crate::i18n::Lang) -> Result<(), String> {
+    let bytes = std::fs::read(vault_file())
+        .map_err(|_| crate::i18n::t(lang, "passwords.err_no_vault").to_string())?;
     let header = parse_header(&bytes)
-        .ok_or_else(|| "el archivo de la bóveda está dañado o no es de Jupiter".to_string())?;
+        .ok_or_else(|| crate::i18n::t(lang, "passwords.err_vault_damaged").to_string())?;
     if header.iterations < MIN_ITERATIONS || header.iterations > MAX_ITERATIONS {
-        return Err("cabecera de bóveda no válida".to_string());
+        return Err(crate::i18n::t(lang, "passwords.err_bad_header").to_string());
     }
     let key = derive_key(master, &header.salt, header.iterations)?;
     let plain = open_with_key(&key, &bytes, &header)
-        .map_err(|_| "contraseña maestra incorrecta o bóveda dañada".to_string())?;
-    let text = String::from_utf8(plain).map_err(|_| "bóveda dañada".to_string())?;
+        .map_err(|_| crate::i18n::t(lang, "passwords.err_wrong_master").to_string())?;
+    let text = String::from_utf8(plain)
+        .map_err(|_| crate::i18n::t(lang, "passwords.err_corrupt").to_string())?;
     let entries = parse_credentials(&text);
-    let mut st = vault_lock().lock().map_err(|_| "bóveda ocupada".to_string())?;
+    let mut st = vault_lock()
+        .lock()
+        .map_err(|_| crate::i18n::t(lang, "passwords.err_vault_busy").to_string())?;
     *st = VaultState {
         unlocked: true,
         key,
@@ -533,16 +554,29 @@ pub fn entries() -> Vec<Credential> {
 
 /// Añade o actualiza una credencial (misma pareja sitio+usuario). Requiere bóveda desbloqueada.
 pub fn add(site: &str, username: &str, password: &str, note: &str) -> Result<(), String> {
+    add_lang(site, username, password, note, crate::i18n::spanish())
+}
+
+/// Como [`add`] con los errores en el idioma indicado.
+pub fn add_lang(
+    site: &str,
+    username: &str,
+    password: &str,
+    note: &str,
+    lang: crate::i18n::Lang,
+) -> Result<(), String> {
     let site = normalize_site(site)
-        .ok_or_else(|| "sitio no válido (usa un dominio o URL, p. ej. example.com)".to_string())?;
+        .ok_or_else(|| crate::i18n::t(lang, "passwords.err_bad_site").to_string())?;
     if password.is_empty() {
-        return Err("la contraseña no puede estar vacía".to_string());
+        return Err(crate::i18n::t(lang, "passwords.err_empty_pass").to_string());
     }
     let username = username.trim().to_string();
     let note = note.trim().to_string();
-    let mut st = vault_lock().lock().map_err(|_| "bóveda ocupada".to_string())?;
+    let mut st = vault_lock()
+        .lock()
+        .map_err(|_| crate::i18n::t(lang, "passwords.err_vault_busy").to_string())?;
     if !st.unlocked {
-        return Err("la bóveda está bloqueada".to_string());
+        return Err(crate::i18n::t(lang, "passwords.err_locked").to_string());
     }
     if let Some(existing) = st
         .entries
@@ -553,7 +587,11 @@ pub fn add(site: &str, username: &str, password: &str, note: &str) -> Result<(),
         existing.note = note;
     } else {
         if st.entries.len() >= MAX_ENTRIES {
-            return Err(format!("la bóveda está llena (máximo {MAX_ENTRIES} entradas)"));
+            return Err(crate::i18n::tf(
+                lang,
+                "passwords.err_full",
+                &[&MAX_ENTRIES.to_string()],
+            ));
         }
         st.entries.push(Credential {
             site,
@@ -567,12 +605,19 @@ pub fn add(site: &str, username: &str, password: &str, note: &str) -> Result<(),
 
 /// Elimina la entrada `index` (orden de la lista). Requiere bóveda desbloqueada.
 pub fn remove(index: usize) -> Result<(), String> {
-    let mut st = vault_lock().lock().map_err(|_| "bóveda ocupada".to_string())?;
+    remove_lang(index, crate::i18n::spanish())
+}
+
+/// Como [`remove`] con los errores en el idioma indicado.
+pub fn remove_lang(index: usize, lang: crate::i18n::Lang) -> Result<(), String> {
+    let mut st = vault_lock()
+        .lock()
+        .map_err(|_| crate::i18n::t(lang, "passwords.err_vault_busy").to_string())?;
     if !st.unlocked {
-        return Err("la bóveda está bloqueada".to_string());
+        return Err(crate::i18n::t(lang, "passwords.err_locked").to_string());
     }
     if index >= st.entries.len() {
-        return Err("entrada no encontrada".to_string());
+        return Err(crate::i18n::t(lang, "passwords.err_not_found").to_string());
     }
     st.entries.remove(index);
     save_state(&st)
@@ -580,10 +625,20 @@ pub fn remove(index: usize) -> Result<(), String> {
 
 /// Importa un CSV de contraseñas al estado en memoria y guarda. Devuelve `(añadidas, omitidas)`.
 pub fn import_csv_text(csv: &str) -> Result<(usize, usize), String> {
-    let (incoming, total_rows) = parse_csv(csv)?;
-    let mut st = vault_lock().lock().map_err(|_| "bóveda ocupada".to_string())?;
+    import_csv_text_lang(csv, crate::i18n::spanish())
+}
+
+/// Como [`import_csv_text`] con los errores en el idioma indicado.
+pub fn import_csv_text_lang(
+    csv: &str,
+    lang: crate::i18n::Lang,
+) -> Result<(usize, usize), String> {
+    let (incoming, total_rows) = parse_csv_lang(csv, lang)?;
+    let mut st = vault_lock()
+        .lock()
+        .map_err(|_| crate::i18n::t(lang, "passwords.err_vault_busy").to_string())?;
     if !st.unlocked {
-        return Err("desbloquea la bóveda antes de importar".to_string());
+        return Err(crate::i18n::t(lang, "passwords.err_unlock_before_import").to_string());
     }
     let (added, _dups) = merge_credentials(&mut st.entries, &incoming, MAX_ENTRIES);
     if added > 0 {
@@ -594,13 +649,22 @@ pub fn import_csv_text(csv: &str) -> Result<(usize, usize), String> {
 
 /// Importa un CSV de contraseñas desde un archivo local (máximo 8 MB).
 pub fn import_csv_file(path: &std::path::Path) -> Result<(usize, usize), String> {
-    let meta = std::fs::metadata(path).map_err(|_| "no se pudo abrir el archivo".to_string())?;
+    import_csv_file_lang(path, crate::i18n::spanish())
+}
+
+/// Como [`import_csv_file`] con los errores en el idioma indicado.
+pub fn import_csv_file_lang(
+    path: &std::path::Path,
+    lang: crate::i18n::Lang,
+) -> Result<(usize, usize), String> {
+    let meta = std::fs::metadata(path)
+        .map_err(|_| crate::i18n::t(lang, "passwords.err_open_file").to_string())?;
     if meta.len() > MAX_IMPORT_BYTES {
-        return Err("el archivo supera 8 MB".to_string());
+        return Err(crate::i18n::t(lang, "passwords.err_too_big").to_string());
     }
     let csv = std::fs::read_to_string(path)
-        .map_err(|_| "el archivo no es texto UTF-8 legible".to_string())?;
-    import_csv_text(&csv)
+        .map_err(|_| crate::i18n::t(lang, "passwords.err_not_utf8").to_string())?;
+    import_csv_text_lang(&csv, lang)
 }
 
 // ---------------------------------------------------------------------------
@@ -834,6 +898,13 @@ use crate::html::parse_query;
 /// Aplica una acción `?create=`, `?unlock=`, `?lock=`, `?add=` o `?del=`. Devuelve el aviso a
 /// mostrar (o `None` si la query no es una acción nuestra). No maneja `IMPORT_URL` (diálogo).
 pub fn apply_action(query: &str) -> Option<String> {
+    apply_action_lang(query, crate::i18n::active())
+}
+
+/// Como [`apply_action`] con los avisos en el idioma indicado.
+pub fn apply_action_lang(query: &str, lang: crate::i18n::Lang) -> Option<String> {
+    let tr = |key: &'static str| -> &'static str { crate::i18n::t(lang, key) };
+    let tf = |key: &str, args: &[&str]| crate::i18n::tf(lang, key, args);
     let pairs = parse_query(query);
     let get = |key: &str| {
         pairs
@@ -845,39 +916,41 @@ pub fn apply_action(query: &str) -> Option<String> {
         let master = get("master").unwrap_or("");
         let confirm = get("confirm").unwrap_or("");
         if master != confirm {
-            return Some("Las contraseñas maestras no coinciden.".to_string());
+            return Some(tr("passwords.mismatch").to_string());
         }
-        return Some(match create(master) {
-            Ok(()) => "Bóveda creada y desbloqueada. Añade tu primera contraseña o importa un CSV."
-                .to_string(),
-            Err(err) => format!("No se pudo crear la bóveda: {err}."),
+        return Some(match create_lang(master, lang) {
+            Ok(()) => tr("passwords.created_ok").to_string(),
+            Err(err) => tf("passwords.create_failed", &[&err]),
         });
     }
     if get("unlock").is_some() {
         let master = get("master").unwrap_or("");
-        return Some(match unlock(master) {
-            Ok(()) => "Bóveda desbloqueada.".to_string(),
-            Err(err) => format!("No se pudo desbloquear: {err}."),
+        return Some(match unlock_lang(master, lang) {
+            Ok(()) => tr("passwords.unlocked_ok").to_string(),
+            Err(err) => tf("passwords.unlock_failed", &[&err]),
         });
     }
     if get("lock").is_some() {
         lock();
-        return Some("Bóveda bloqueada. La clave se borró de la memoria.".to_string());
+        return Some(tr("passwords.locked_ok").to_string());
     }
     if get("add").is_some() {
         let site = get("site").unwrap_or("");
         let username = get("user").unwrap_or("");
         let password = get("pass").unwrap_or("");
         let note = get("note").unwrap_or("");
-        return Some(match add(site, username, password, note) {
-            Ok(()) => format!("Guardada la contraseña de {}.", normalize_site(site).unwrap_or_else(|| site.to_string())),
-            Err(err) => format!("No se pudo guardar: {err}."),
+        return Some(match add_lang(site, username, password, note, lang) {
+            Ok(()) => tf(
+                "passwords.saved_ok",
+                &[&normalize_site(site).unwrap_or_else(|| site.to_string())],
+            ),
+            Err(err) => tf("passwords.save_failed", &[&err]),
         });
     }
     if let Some(index) = get("del").and_then(|v| v.parse::<usize>().ok()) {
-        return Some(match remove(index) {
-            Ok(()) => "Entrada eliminada.".to_string(),
-            Err(err) => format!("No se pudo eliminar: {err}."),
+        return Some(match remove_lang(index, lang) {
+            Ok(()) => tr("passwords.deleted_ok").to_string(),
+            Err(err) => tf("passwords.delete_failed", &[&err]),
         });
     }
     None
@@ -944,6 +1017,8 @@ code{font-family:ui-monospace,Consolas,monospace}
 
 const PAGE_SCRIPT: &str = r#"
 (function () {
+  var T = window.__JUPITER_I18N || {};
+  function tx(k, fb) { return T[k] || fb; }
   var form = document.getElementById('vault-form');
   var msg = document.getElementById('form-msg');
   if (form) {
@@ -952,12 +1027,12 @@ const PAGE_SCRIPT: &str = r#"
       var confirm = form.querySelector('input[name="confirm"]');
       if (master && master.value.length < 8) {
         ev.preventDefault();
-        if (msg) msg.textContent = 'La contraseña maestra debe tener al menos 8 caracteres.';
+        if (msg) msg.textContent = tx('passwords.js.master_short', 'La contraseña maestra debe tener al menos 8 caracteres.');
         return;
       }
       if (confirm && master && confirm.value !== master.value) {
         ev.preventDefault();
-        if (msg) msg.textContent = 'Las contraseñas maestras no coinciden.';
+        if (msg) msg.textContent = tx('passwords.js.master_mismatch', 'Las contraseñas maestras no coinciden.');
       }
     });
   }
@@ -966,7 +1041,7 @@ const PAGE_SCRIPT: &str = r#"
   function copyText(text, btn) {
     function done() {
       var prev = btn.textContent;
-      btn.textContent = 'Copiada';
+      btn.textContent = tx('passwords.js.copied', 'Copiada');
       setTimeout(function () { btn.textContent = prev; }, 1200);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -985,7 +1060,7 @@ const PAGE_SCRIPT: &str = r#"
           input.type = 'password';
         }
         done();
-      } catch (e) { btn.textContent = 'Selecciona y copia'; }
+      } catch (e) { btn.textContent = tx('passwords.js.select_copy', 'Selecciona y copia'); }
     }
   }
   list.addEventListener('click', function (ev) {
@@ -995,7 +1070,7 @@ const PAGE_SCRIPT: &str = r#"
     if (btn.hasAttribute('data-toggle') && input) {
       var show = input.type === 'password';
       input.type = show ? 'text' : 'password';
-      btn.textContent = show ? 'Ocultar' : 'Mostrar';
+      btn.textContent = show ? tx('passwords.js.hide', 'Ocultar') : tx('passwords.js.show', 'Mostrar');
     } else if (btn.hasAttribute('data-copy') && input) {
       copyText(input.value, btn);
     }
@@ -1003,10 +1078,21 @@ const PAGE_SCRIPT: &str = r#"
 })();
 "#;
 
-fn render_entry(index: usize, entry: &Credential) -> String {
-    let site = escape_html(&entry.site);
+const PASSWORDS_JS_KEYS: &[&str] = &[
+    "passwords.js.master_short",
+    "passwords.js.master_mismatch",
+    "passwords.js.copied",
+    "passwords.js.select_copy",
+    "passwords.js.hide",
+    "passwords.js.show",
+];
+
+fn render_entry(index: usize, entry: &Credential, lang: crate::i18n::Lang) -> String {
+    let tr = |key: &'static str| -> &'static str { crate::i18n::t(lang, key) };
+    let site_raw = entry.site.as_str();
+    let site = escape_html(site_raw);
     let user = if entry.username.trim().is_empty() {
-        "(sin usuario)".to_string()
+        escape_html(tr("passwords.no_user"))
     } else {
         escape_html(entry.username.trim())
     };
@@ -1016,8 +1102,16 @@ fn render_entry(index: usize, entry: &Credential) -> String {
     } else {
         format!("<span class=\"note\">{}</span>", escape_html(entry.note.trim()))
     };
+    let pass_aria = escape_html(&crate::i18n::tf(
+        lang,
+        "passwords.entry_pass_aria",
+        &[site_raw],
+    ));
     format!(
-        "<li class=\"entry\"><div class=\"entry-main\"><strong>{site}</strong><span class=\"user\">{user}</span>{note}</div><div class=\"entry-pass\"><input class=\"secret\" type=\"password\" readonly value=\"{pass}\" aria-label=\"Contraseña de {site}\"><button type=\"button\" class=\"mini\" data-toggle>Mostrar</button><button type=\"button\" class=\"mini\" data-copy>Copiar</button><a class=\"mini danger\" href=\"{ACTION_PREFIX}del={index}\">Eliminar</a></div></li>"
+        "<li class=\"entry\"><div class=\"entry-main\"><strong>{site}</strong><span class=\"user\">{user}</span>{note}</div><div class=\"entry-pass\"><input class=\"secret\" type=\"password\" readonly value=\"{pass}\" aria-label=\"{pass_aria}\"><button type=\"button\" class=\"mini\" data-toggle>{show}</button><button type=\"button\" class=\"mini\" data-copy>{copy}</button><a class=\"mini danger\" href=\"{ACTION_PREFIX}del={index}\">{del}</a></div></li>",
+        show = escape_html(tr("passwords.show")),
+        copy = escape_html(tr("passwords.copy")),
+        del = escape_html(tr("passwords.delete"))
     )
 }
 
@@ -1029,32 +1123,30 @@ pub fn render_page(
     cfg: &Config,
     brand_tag: &str,
 ) -> String {
+    let lang = cfg.lang();
+    let tr = |key: &'static str| -> &'static str { crate::i18n::t(lang, key) };
+    let tf = |key: &str, args: &[&str]| crate::i18n::tf(lang, key, args);
     let mut html = String::with_capacity(6144);
-    html.push_str(&crate::page_theme::page_start_config(TITLE, PAGE_STYLE, cfg));
+    html.push_str(&crate::page_theme::page_start_config(
+        tr("passwords.title"),
+        PAGE_STYLE,
+        cfg,
+    ));
     html.push_str("<body><main class=\"shell\">");
     html.push_str(&crate::page_theme::brand(brand_tag));
     let subtitle = match status {
-        VaultStatus::Missing => "Crea una bóveda local cifrada para guardar tus contraseñas.",
-        VaultStatus::Locked => "Bóveda bloqueada: escribe tu contraseña maestra para abrirla.",
-        VaultStatus::Unlocked(0) => "Bóveda desbloqueada en esta sesión · aún no hay entradas.",
-        VaultStatus::Unlocked(1) => "Bóveda desbloqueada en esta sesión · 1 entrada guardada.",
-        VaultStatus::Unlocked(n) => {
-            // Solo hay variantes fijas para 0 y 1; el resto se formatea abajo.
-            let _ = n;
-            ""
-        }
+        VaultStatus::Missing => tr("passwords.subtitle_missing").to_string(),
+        VaultStatus::Locked => tr("passwords.subtitle_locked").to_string(),
+        VaultStatus::Unlocked(0) => tr("passwords.subtitle_unlocked_empty").to_string(),
+        VaultStatus::Unlocked(1) => tr("passwords.subtitle_unlocked_one").to_string(),
+        VaultStatus::Unlocked(n) => tf("passwords.subtitle_unlocked_many", &[&n.to_string()]),
     };
-    let count_text = match status {
-        VaultStatus::Unlocked(n) if *n > 1 => {
-            format!("Bóveda desbloqueada en esta sesión · {n} entradas guardadas.")
-        }
-        _ => subtitle.to_string(),
-    };
-    html.push_str("<header class=\"page-head\"><div><p class=\"eyebrow\">Seguridad</p><h1>");
-    html.push_str(TITLE);
-    html.push_str("</h1><p class=\"subtitle\">");
-    html.push_str(&escape_html(&count_text));
-    html.push_str("</p></div></header>");
+    html.push_str(&format!(
+        "<header class=\"page-head\"><div><p class=\"eyebrow\">{}</p><h1>{}</h1><p class=\"subtitle\">{}</p></div></header>",
+        escape_html(tr("passwords.eyebrow")),
+        escape_html(tr("passwords.title")),
+        escape_html(&subtitle)
+    ));
     if let Some(text) = notice.filter(|t| !t.trim().is_empty()) {
         html.push_str("<p class=\"notice\" role=\"status\">");
         html.push_str(&escape_html(text.trim()));
@@ -1063,39 +1155,58 @@ pub fn render_page(
 
     match status {
         VaultStatus::Missing => {
-            html.push_str("<section class=\"card\"><div class=\"card-head\"><span class=\"card-icon\">");
-            html.push_str(ICON_LOCK);
-            html.push_str("</span><h2>Crear bóveda</h2></div><p class=\"lead\">Elige una contraseña maestra para cifrar tus contraseñas en este equipo. No se guarda en disco: si la olvidas, no se pueden recuperar.</p><form id=\"vault-form\" class=\"form\" action=\"");
-            html.push_str(ACTION_BASE);
-            html.push_str("\" method=\"GET\"><input type=\"hidden\" name=\"create\" value=\"1\"><label class=\"field\"><span>Contraseña maestra</span><input type=\"password\" name=\"master\" id=\"master\" minlength=\"8\" required autocomplete=\"new-password\" placeholder=\"Mínimo 8 caracteres\"></label><label class=\"field\"><span>Repite la contraseña maestra</span><input type=\"password\" name=\"confirm\" id=\"confirm\" minlength=\"8\" required autocomplete=\"new-password\"></label><p class=\"form-msg\" id=\"form-msg\" role=\"alert\"></p><div class=\"actions\"><button class=\"btn\" type=\"submit\">Crear bóveda</button></div></form><p class=\"hint-sec\">Cifrado: AES-256-GCM con clave derivada por PBKDF2-HMAC-SHA256 (210 000 iteraciones). El archivo <code>vault.bin</code> se guarda en la carpeta de datos de Jupiter.</p></section>");
+            html.push_str(&format!(
+                "<section class=\"card\"><div class=\"card-head\"><span class=\"card-icon\">{ICON_LOCK}</span><h2>{}</h2></div><p class=\"lead\">{}</p><form id=\"vault-form\" class=\"form\" action=\"{ACTION_BASE}\" method=\"GET\"><input type=\"hidden\" name=\"create\" value=\"1\"><label class=\"field\"><span>{}</span><input type=\"password\" name=\"master\" id=\"master\" minlength=\"8\" required autocomplete=\"new-password\" placeholder=\"{}\"></label><label class=\"field\"><span>{}</span><input type=\"password\" name=\"confirm\" id=\"confirm\" minlength=\"8\" required autocomplete=\"new-password\"></label><p class=\"form-msg\" id=\"form-msg\" role=\"alert\"></p><div class=\"actions\"><button class=\"btn\" type=\"submit\">{}</button></div></form><p class=\"hint-sec\">{}</p></section>",
+                escape_html(tr("passwords.create_card")),
+                escape_html(tr("passwords.create_lead")),
+                escape_html(tr("passwords.master_label")),
+                escape_html(tr("passwords.master_placeholder")),
+                escape_html(tr("passwords.confirm_label")),
+                escape_html(tr("passwords.create_btn")),
+                tr("passwords.create_hint")
+            ));
         }
         VaultStatus::Locked => {
-            html.push_str("<section class=\"card\"><div class=\"card-head\"><span class=\"card-icon\">");
-            html.push_str(ICON_LOCK);
-            html.push_str("</span><h2>Desbloquear</h2></div><p class=\"lead\">La bóveda está cifrada en disco. Escribe tu contraseña maestra para abrirla solo en esta sesión.</p><form id=\"vault-form\" class=\"form\" action=\"");
-            html.push_str(ACTION_BASE);
-            html.push_str("\" method=\"GET\"><input type=\"hidden\" name=\"unlock\" value=\"1\"><label class=\"field\"><span>Contraseña maestra</span><input type=\"password\" name=\"master\" id=\"master\" required autofocus autocomplete=\"current-password\"></label><p class=\"form-msg\" id=\"form-msg\" role=\"alert\"></p><div class=\"actions\"><button class=\"btn\" type=\"submit\">Desbloquear</button></div></form><p class=\"hint-sec\">Al bloquear o cerrar Jupiter la clave se borra de la memoria.</p></section>");
+            html.push_str(&format!(
+                "<section class=\"card\"><div class=\"card-head\"><span class=\"card-icon\">{ICON_LOCK}</span><h2>{}</h2></div><p class=\"lead\">{}</p><form id=\"vault-form\" class=\"form\" action=\"{ACTION_BASE}\" method=\"GET\"><input type=\"hidden\" name=\"unlock\" value=\"1\"><label class=\"field\"><span>{}</span><input type=\"password\" name=\"master\" id=\"master\" required autofocus autocomplete=\"current-password\"></label><p class=\"form-msg\" id=\"form-msg\" role=\"alert\"></p><div class=\"actions\"><button class=\"btn\" type=\"submit\">{}</button></div></form><p class=\"hint-sec\">{}</p></section>",
+                escape_html(tr("passwords.unlock_card")),
+                escape_html(tr("passwords.unlock_lead")),
+                escape_html(tr("passwords.master_label")),
+                escape_html(tr("passwords.unlock_btn")),
+                escape_html(tr("passwords.unlock_hint"))
+            ));
         }
         VaultStatus::Unlocked(_) => {
-            html.push_str("<div class=\"toolbar\"><span class=\"chip\">Bóveda desbloqueada</span><a class=\"btn ghost\" href=\"");
-            html.push_str(ACTION_PREFIX);
-            html.push_str("lock=1\">Bloquear</a><a class=\"btn ghost\" href=\"");
-            html.push_str(IMPORT_URL);
-            html.push_str("\" title=\"Importar contraseñas desde un CSV de Chrome, Edge o Firefox\">Importar CSV</a></div>");
-            html.push_str("<section class=\"card\"><div class=\"card-head\"><span class=\"card-icon\">");
-            html.push_str(ICON_LOCK);
-            html.push_str("</span><h2>Añadir contraseña</h2></div><form class=\"form grid\" action=\"");
-            html.push_str(ACTION_BASE);
-            html.push_str("\" method=\"GET\"><input type=\"hidden\" name=\"add\" value=\"1\"><label class=\"field\"><span>Sitio</span><input type=\"text\" name=\"site\" placeholder=\"example.com\" required autocomplete=\"off\"></label><label class=\"field\"><span>Usuario</span><input type=\"text\" name=\"user\" placeholder=\"tu@correo.com\" autocomplete=\"off\"></label><label class=\"field\"><span>Contraseña</span><input type=\"password\" name=\"pass\" required autocomplete=\"off\"></label><label class=\"field\"><span>Nota (opcional)</span><input type=\"text\" name=\"note\" autocomplete=\"off\"></label><div class=\"actions\"><button class=\"btn\" type=\"submit\">Guardar</button></div></form></section>");
-            html.push_str("<section class=\"card\"><div class=\"card-head\"><span class=\"card-icon\">");
-            html.push_str(ICON_LOCK);
-            html.push_str("</span><h2>Guardadas</h2></div>");
+            html.push_str(&format!(
+                "<div class=\"toolbar\"><span class=\"chip\">{}</span><a class=\"btn ghost\" href=\"{ACTION_PREFIX}lock=1\">{}</a><a class=\"btn ghost\" href=\"{IMPORT_URL}\" title=\"{}\">{}</a></div>",
+                escape_html(tr("passwords.unlocked_chip")),
+                escape_html(tr("passwords.lock_btn")),
+                escape_html(tr("passwords.import_title")),
+                escape_html(tr("passwords.import_csv"))
+            ));
+            html.push_str(&format!(
+                "<section class=\"card\"><div class=\"card-head\"><span class=\"card-icon\">{ICON_LOCK}</span><h2>{}</h2></div><form class=\"form grid\" action=\"{ACTION_BASE}\" method=\"GET\"><input type=\"hidden\" name=\"add\" value=\"1\"><label class=\"field\"><span>{}</span><input type=\"text\" name=\"site\" placeholder=\"example.com\" required autocomplete=\"off\"></label><label class=\"field\"><span>{}</span><input type=\"text\" name=\"user\" placeholder=\"{}\" autocomplete=\"off\"></label><label class=\"field\"><span>{}</span><input type=\"password\" name=\"pass\" required autocomplete=\"off\"></label><label class=\"field\"><span>{}</span><input type=\"text\" name=\"note\" autocomplete=\"off\"></label><div class=\"actions\"><button class=\"btn\" type=\"submit\">{}</button></div></form></section>",
+                escape_html(tr("passwords.add_card")),
+                escape_html(tr("passwords.site_label")),
+                escape_html(tr("passwords.user_label")),
+                escape_html(tr("passwords.user_placeholder")),
+                escape_html(tr("passwords.pass_label")),
+                escape_html(tr("passwords.note_label")),
+                escape_html(tr("passwords.save_btn"))
+            ));
+            html.push_str(&format!(
+                "<section class=\"card\"><div class=\"card-head\"><span class=\"card-icon\">{ICON_LOCK}</span><h2>{}</h2></div>",
+                escape_html(tr("passwords.saved_card"))
+            ));
             if entries.is_empty() {
-                html.push_str("<p class=\"empty\">Aún no hay contraseñas guardadas. Añade una arriba o importa un CSV de Chrome, Edge o Firefox.</p>");
+                html.push_str(&format!(
+                    "<p class=\"empty\">{}</p>",
+                    escape_html(tr("passwords.empty"))
+                ));
             } else {
                 html.push_str("<ul class=\"entries\" id=\"entries\">");
                 for (index, entry) in entries.iter().enumerate() {
-                    html.push_str(&render_entry(index, entry));
+                    html.push_str(&render_entry(index, entry, lang));
                 }
                 html.push_str("</ul>");
             }
@@ -1103,8 +1214,13 @@ pub fn render_page(
         }
     }
 
-    html.push_str("<p class=\"hint-sec\">La bóveda se guarda cifrada en <code>vault.bin</code>; la página no usa la red. Para importar, exporta las contraseñas desde Chrome/Edge (<code>name,url,username,password,note</code>) o Firefox (<code>url,username,password,...</code>) y borra el CSV después de importarlo.</p>");
-    html.push_str("</main><script>");
+    html.push_str(&format!(
+        "<p class=\"hint-sec\">{}</p>",
+        tr("passwords.footer_hint")
+    ));
+    html.push_str("</main>");
+    html.push_str(&crate::i18n::js_bundle(lang, PASSWORDS_JS_KEYS));
+    html.push_str("<script>");
     html.push_str(PAGE_SCRIPT);
     html.push_str("</script></body></html>");
     html
@@ -1313,6 +1429,40 @@ mod tests {
         assert!(!empty.contains("id=\"entries\""));
         let two = render_page(&VaultStatus::Unlocked(2), &entries, None, &cfg, "CEF");
         assert!(two.contains("2 entradas guardadas"));
+    }
+
+    #[test]
+    fn renders_translated_for_english_and_russian() {
+        let mut cfg = Config::default();
+        cfg.language = "en".to_string();
+        let entries = vec![Credential {
+            site: "example.com".to_string(),
+            username: String::new(),
+            password: "x".to_string(),
+            note: String::new(),
+        }];
+        let html = render_page(&VaultStatus::Unlocked(1), &entries, None, &cfg, "CEF");
+        assert!(html.contains("<title>Passwords</title>"));
+        assert!(html.contains("Vault unlocked in this session · 1 saved entry"));
+        assert!(html.contains("(no username)"));
+        assert!(html.contains("Password for example.com"));
+        assert!(html.contains("data-toggle>Show</button>"));
+        assert!(html.contains("\"passwords.js.copied\":\"Copied\""));
+        let out = apply_action_lang("create=1&master=123&confirm=456", crate::i18n::english());
+        assert!(out.unwrap().contains("do not match"));
+        cfg.language = "ru".to_string();
+        let ru = render_page(&VaultStatus::Missing, &[], None, &cfg, "CEF");
+        assert!(ru.contains("<title>Пароли</title>"));
+        assert!(ru.contains("Создать хранилище"));
+        assert!(ru.contains("Мастер-пароль"));
+        let out_ru = apply_action_lang("unlock=1&master=x", crate::i18n::by_code("ru").unwrap());
+        assert!(out_ru.unwrap().contains("Не удалось разблокировать"));
+        for lang in crate::i18n::LANGUAGES {
+            let keys = crate::i18n::catalog_keys(lang.code);
+            for key in PASSWORDS_JS_KEYS {
+                assert!(keys.contains(*key), "falta {key} en {}", lang.code);
+            }
+        }
     }
 
     #[test]

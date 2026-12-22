@@ -238,8 +238,10 @@ Más capturas de cada bloque están en [`docs/capturas/`](docs/capturas) y en
   migra también **Privacidad, Escudos, Historial y Marcadores** (páginas, contadores,
   allowlist/categorías de bloqueo, importación de historial y JS de fecha/búsqueda vacía) y
   sus avisos de borrado. **PR #113** migra **Perfiles** (página y avisos de crear/renombrar/
-  eliminar/cambiar). Las superficies aún no migradas (Contraseñas, Actualizaciones, Juegos)
-  siguen en español por ahora; guía en [`docs/I18N.md`](docs/I18N.md).
+  eliminar/cambiar). **PR #114** migra **Contraseñas** (bóveda: crear/desbloquear/bloquear,
+  añadir/eliminar, mostrar/copiar, importar CSV, avisos, errores y JS). Las superficies aún no
+  migradas (Actualizaciones, Juegos) siguen en español por ahora; guía en
+  [`docs/I18N.md`](docs/I18N.md).
 - **Barra al estilo Brave, menú principal ☰ y Ajustes con barra lateral (PR #101)**:
   - Barra nativa más aireada: pestañas en una franja de 42 px y barra de herramientas de 58 px
     con **6 px de separación** (panel espaciador), `inside_border_horizontal_spacing 14`,
@@ -1021,7 +1023,7 @@ Al enviar un PR aceptas que tu aporte se publique bajo la Jupiter Rust Attributi
   publicada** (setup + portable con digest SHA-256), **importar marcadores HTML**, **bóveda local
   de contraseñas cifrada + importar CSV + autollenado y guardado en webs**, **perfiles múltiples**
   y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **177 tests de `master`** (14 bin + 163 `jupiter-core`; PR #22 tema/historial/marcadores/html, Perfiles en es/en/ru y textos para Reddit/Facebook en PR #113, seguimiento de códecs/DRM y fallback en navegador del sistema en PR #112, i18n fase 3 (Privacidad, Escudos, Historial, Marcadores) y barra más cuidada en PR #102, rediseño de Ajustes con barra lateral/buscador, menú ☰ y más aire entre barras en PR #101, Nueva pestaña y Paleta traducidas (i18n fase 2) en PR #100, identificación como Google Chrome para WhatsApp/Meta en PR #99, idiomas es/en/ru con auto-detección de variantes en PR #98, pausar/reanudar/cancelar descargas en PR #96, nombres accesibles en barra nativa en PR #95, release v0.2.0 publicada y docs en PR #94, autoría/citación en PR #93, licencia de atribución visible JRAL-1.0 en PR #92, versión **0.2.0** + `CHANGELOG.md` en PR #91, release automática en PR #90, plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
+  **178 tests de `master`** (14 bin + 164 `jupiter-core`; PR #22 tema/historial/marcadores/html, Contraseñas en es/en/ru en PR #114, Perfiles en es/en/ru y textos para Reddit/Facebook en PR #113, seguimiento de códecs/DRM y fallback en navegador del sistema en PR #112, i18n fase 3 (Privacidad, Escudos, Historial, Marcadores) y barra más cuidada en PR #102, rediseño de Ajustes con barra lateral/buscador, menú ☰ y más aire entre barras en PR #101, Nueva pestaña y Paleta traducidas (i18n fase 2) en PR #100, identificación como Google Chrome para WhatsApp/Meta en PR #99, idiomas es/en/ru con auto-detección de variantes en PR #98, pausar/reanudar/cancelar descargas en PR #96, nombres accesibles en barra nativa en PR #95, release v0.2.0 publicada y docs en PR #94, autoría/citación en PR #93, licencia de atribución visible JRAL-1.0 en PR #92, versión **0.2.0** + `CHANGELOG.md` en PR #91, release automática en PR #90, plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
@@ -1618,6 +1620,15 @@ Al enviar un PR aceptas que tu aporte se publique bajo la Jupiter Rust Attributi
   textos nuevos en `docs/LANZAMIENTO.md` para **Reddit** (inglés, con consejos de reglas) y
   **Facebook** (español) + checklist de seguridad/ramas. **177 tests** (14 bin + 163 core),
   release sin warnings, `git diff --check` limpio.
+  PR #114 (rama `feat/i18n-contrasenas-gabriel-windows`, 2026-12-22): **Contraseñas** traducido
+  a es/en/ru: página (subtítulos por estado de la bóveda, crear/desbloquear, barra
+  desbloqueada, añadir contraseña, guardadas, entrada con Mostrar/Copiar/Eliminar, pistas),
+  JS con `window.__JUPITER_I18N` (validación de longitud/coincidencia del maestro, Copiada,
+  Mostrar/Ocultar), avisos de acciones (`apply_action_lang`), errores de
+  `create_lang`/`unlock_lang`/`add_lang`/`remove_lang`/`parse_csv_lang`/`import_csv_*_lang`,
+  y avisos/diálogo/filtros de importación en `src/passwords.rs`. Claves `passwords.*` en
+  es/en/ru y test de render JS en inglés/ruso. **178 tests** (14 bin + 164 core), release sin
+  warnings, `git diff --check` limpio. Pendiente i18n fase 4: Actualizaciones y Juegos.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

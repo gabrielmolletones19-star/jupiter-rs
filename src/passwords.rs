@@ -56,12 +56,17 @@ wrap_run_file_dialog_callback! {
             let Some(path) = paths.into_iter().next() else {
                 return;
             };
-            let notice = match jupiter_core::passwords::import_csv_file(std::path::Path::new(&path))
-            {
-                Ok((added, skipped)) => format!(
-                    "Importadas {added} contraseñas nuevas · {skipped} omitidas (duplicadas, vacías o con sitio no válido). Recuerda borrar el CSV."
+            let lang = crate::page_theme::current_config().lang();
+            let notice = match jupiter_core::passwords::import_csv_file_lang(
+                std::path::Path::new(&path),
+                lang,
+            ) {
+                Ok((added, skipped)) => jupiter_core::i18n::tf(
+                    lang,
+                    "passwords.imported",
+                    &[&added.to_string(), &skipped.to_string()],
                 ),
-                Err(err) => format!("No se pudo importar: {err}."),
+                Err(err) => jupiter_core::i18n::tf(lang, "passwords.import_failed", &[&err]),
             };
             crate::engine::backend().navigate(self.tab_id, &page_url_with_notice(&notice));
         }
@@ -73,11 +78,12 @@ pub fn prompt_import(browser: &mut Browser, tab_id: u32) {
     let Some(host) = browser.host() else {
         return;
     };
-    let title = CefString::from("Importar contraseñas CSV (Chrome, Edge, Firefox)");
+    let lang = crate::page_theme::current_config().lang();
+    let title = CefString::from(jupiter_core::i18n::t(lang, "passwords.dialog_title"));
     let mut filters = CefStringList::new();
-    filters.append("Archivos CSV (*.csv)");
+    filters.append(jupiter_core::i18n::t(lang, "passwords.filter_csv"));
     filters.append("*.csv");
-    filters.append("Todos los archivos (*.*)");
+    filters.append(jupiter_core::i18n::t(lang, "passwords.filter_all"));
     filters.append("*.*");
     let mut callback = PasswordImportDialog::new(tab_id);
     host.run_file_dialog(
