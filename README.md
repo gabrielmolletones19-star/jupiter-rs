@@ -1,7 +1,7 @@
 # Jupiter Rust
 
 [![CI](https://github.com/gabrielmolletones19-star/jupiter-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/gabrielmolletones19-star/jupiter-rs/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: Attribution required](https://img.shields.io/badge/License-Attribution%20required-blue.svg)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/gabrielmolletones19-star/jupiter-rs)](https://github.com/gabrielmolletones19-star/jupiter-rs/releases)
 
 Novedades por versión: [`CHANGELOG.md`](CHANGELOG.md).
@@ -724,6 +724,9 @@ Jupiter Rust está abierto a feedback y reportes de errores de la comunidad:
   Linux x64 con cada PR.
 - **¿Un problema de seguridad?** No lo publiques en un issue: sigue [`SECURITY.md`](SECURITY.md)
   (Security → Advisories → Report a vulnerability).
+- **¿Reutilizar código?** La licencia permite uso comercial y derivados, pero exige atribución
+  visible (ver «Licencia» y [`LICENSE`](LICENSE)); incluye tu crédito en «Acerca de»/«Créditos»
+  o en la documentación del producto.
 - **Descargas y versiones**: el instalador y el portable se publican en
   [GitHub Releases](https://github.com/gabrielmolletones19-star/jupiter-rs/releases) (última
   prevista: **v0.2.0**; ver [`CHANGELOG.md`](CHANGELOG.md)). Indica
@@ -732,8 +735,22 @@ Jupiter Rust está abierto a feedback y reportes de errores de la comunidad:
 
 ## Licencia
 
-Jupiter Rust se publica bajo la licencia **MIT**: ver [`LICENSE`](LICENSE). Es un proyecto
-permisivo pensado para que la comunidad lo use, lo pruebe y envíe mejoras.
+Jupiter Rust se publica bajo la **Jupiter Rust Attribution License 1.0 (JRAL-1.0)**: ver
+[`LICENSE`](LICENSE). Permite usar, copiar, modificar, distribuir, integrar y vender el proyecto
+(también con fines de lucro), pero **exige una atribución visible** a Jupiter Rust y a Gabriel
+Molletones en toda copia, obra derivada, producto, servicio, web o material promocional:
+
+> «Basado en Jupiter Rust — © 2026 Gabriel Molletones» (con enlace al repositorio cuando sea
+> razonable).
+
+En aplicaciones con interfaz gráfica el crédito debe verse en una pantalla **«Acerca de»**,
+**«Créditos»** o **«Licencias»** accesible desde el menú o la ayuda (no basta con el código
+fuente); en webs, tiendas o material promocional debe mencionarse en la descripción del producto.
+No se puede ocultar ni quitar el crédito. Si un uso concreto no permite atribución visible
+(white-label, dispositivo sin UI…), hay que pedir permiso previo por escrito por GitHub.
+Es una licencia **personalizada** (no OSI/SPDX): GitHub la mostrará como «Other/View license»;
+el texto completo y las condiciones están en `LICENSE` y el resumen de terceros en
+`THIRD-PARTY-NOTICES.md`.
 
 - El runtime **CEF/Chromium** que se descarga al compilar y se empaqueta en portable/instalador
   tiene licencias propias (**BSD-3-Clause** y terceros de Chromium; se conserva `CREDITS.html`).
@@ -741,13 +758,13 @@ permisivo pensado para que la comunidad lo use, lo pruebe y envíe mejoras.
   excepciones como `adblock` (**MPL-2.0**), `ring`/`rustls` (**ISC/Apache-2.0**) o datos
   **Unicode-3.0**.
 - `crates/jupiter-core/resources/filters.txt` es un subconjunto de reglas de **EasyList**
-  (CC BY-SA 3.0 / GPLv3, conserva su atribución; no se reclama como MIT); la lista completa se
-  descarga en tiempo de ejecución.
+  (CC BY-SA 3.0 / GPLv3, conserva su atribución; no se reclama bajo la licencia del proyecto);
+  la lista completa se descarga en tiempo de ejecución.
 - `sculta-3d` (GPL-3.0) es solo una herramienta opcional de desarrollo para regenerar el icono;
   no se enlaza en el ejecutable.
 
 El resumen completo de terceros está en [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
-Al enviar un PR aceptas que tu aporte se publique bajo la licencia MIT del proyecto.
+Al enviar un PR aceptas que tu aporte se publique bajo la Jupiter Rust Attribution License 1.0.
 
 ## Fallos de CEF/cef-rs ya resueltos (para que no vuelvan a morder)
 
@@ -880,7 +897,8 @@ Al enviar un PR aceptas que tu aporte se publique bajo la licencia MIT del proye
 - **Completar funciones de usuario**: firma de código (certificado; el CI de tests/builds está
   en PR #88 y la release automática para tags `v*` en PR #90), sincronización opcional y
   arrastrar pestañas con el ratón (mover con Ctrl+Mayús+Pág. o desde la paleta ya está). Ya
-  integrados: licencia MIT y comunidad (PR #89), release automática (PR #90),
+  integrados: licencia de atribución visible JRAL-1.0 (PR #92), comunidad (PR #89), versión
+  0.2.0 + CHANGELOG (PR #91), release automática (PR #90),
   CI Windows+Linux, accesibilidad básica (foco visible, `prefers-reduced-motion`
   y `aria-label` en buscadores), exportar/importar ajustes, perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,
   fondos, clima opcional con Open-Meteo), acentos/fondos/Mica, presets de tema JSON, DevTools/
@@ -894,7 +912,7 @@ Al enviar un PR aceptas que tu aporte se publique bajo la licencia MIT del proye
   publicada** (setup + portable con digest SHA-256), **importar marcadores HTML**, **bóveda local
   de contraseñas cifrada + importar CSV + autollenado y guardado en webs**, **perfiles múltiples**
   y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **159 tests de `master`** (14 bin + 145 `jupiter-core`; PR #22 tema/historial/marcadores/html, versión **0.2.0** + `CHANGELOG.md` en PR #91, release automática en PR #90, licencia MIT y plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
+  **159 tests de `master`** (14 bin + 145 `jupiter-core`; PR #22 tema/historial/marcadores/html, licencia de atribución visible JRAL-1.0 en PR #92, versión **0.2.0** + `CHANGELOG.md` en PR #91, release automática en PR #90, plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
@@ -1375,10 +1393,21 @@ Al enviar un PR aceptas que tu aporte se publique bajo la licencia MIT del proye
   `Cargo.toml`, `crates/jupiter-core/Cargo.toml` y `Cargo.lock` pasan a `0.2.0`;
   `installer/jupiter-rs.iss` usa `0.2.0` por defecto; `CHANGELOG.md` con novedades de v0.2.0
   (importar historial, Doom, Privacidad, Descargas, reordenar pestañas, modo incógnito,
-  socket Unix, exportar/importar ajustes, Solo HTTPS, accesibilidad, CI, licencia MIT, release
-  automática) y v0.1.0; badge de release en README. **159 tests** (14 bin + 145 core), build
+  socket Unix, exportar/importar ajustes, Solo HTTPS, accesibilidad, CI, licencia de atribución
+  visible JRAL-1.0 (PR #92), release automática) y v0.1.0; badge de release en README. **159 tests** (14 bin + 145 core), build
   release sin warnings con `--locked`, `git diff --check` limpio; el tag `v0.2.0` dispara el
   workflow de release.
+  PR #92 (rama `feat/licencia-atribucion-gabriel-windows`, 2026-12-22): **Jupiter Rust
+  Attribution License 1.0 (JRAL-1.0)** sustituye a MIT: permite uso comercial y derivados, pero
+  obliga a atribución visible a Jupiter Rust / Gabriel Molletones en «Acerca de»/«Créditos»/
+  documentación/marketing y a conservar avisos; permiso aparte por escrito para usos sin
+  atribución visible. `LICENSE` nuevo (español, 8 secciones), `license-file` en ambos
+  `Cargo.toml` (sin `license = "MIT"`), badge y sección de licencia actualizados en README,
+  `THIRD-PARTY-NOTICES.md` (terceros sin cambios), `CONTRIBUTING.md` y plantilla de PR,
+  `CHANGELOG.md`, `docs/REFERENCIA-YTM-RS.md` y `scripts/package-windows.ps1` (copia `LICENSE` y
+  `THIRD-PARTY-NOTICES.md` al portable/instalador). `cargo metadata --locked` muestra
+  `license_file`; **159 tests** (14 bin + 145 core), release sin warnings, `git diff --check`
+  limpio.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

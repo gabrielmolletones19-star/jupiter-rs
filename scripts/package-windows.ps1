@@ -58,6 +58,8 @@ function Copy-App([string]$dest, [bool]$portableMarker) {
   }
   Copy-Item (Join-Path $target "locales") (Join-Path $dest "locales") -Recurse -Force
   Copy-Item (Join-Path $root "README.md") (Join-Path $dest "README.md") -Force
+  Copy-Item (Join-Path $root "LICENSE") (Join-Path $dest "LICENSE") -Force
+  Copy-Item (Join-Path $root "THIRD-PARTY-NOTICES.md") (Join-Path $dest "THIRD-PARTY-NOTICES.md") -Force
   Copy-Item (Join-Path $root "assets\icon.ico") (Join-Path $dest "icon.ico") -Force
   if ($portableMarker) {
     Set-Content -Path (Join-Path $dest "portable.txt") -Value "" -Encoding ASCII

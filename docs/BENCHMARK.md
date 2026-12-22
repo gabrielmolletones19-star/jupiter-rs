@@ -2128,3 +2128,29 @@ novedades v0.2.0 (PR #78–#90) y v0.1.0; badge de release y enlace al changelog
 `build --release --locked` sin warnings; `git diff --check` limpio. El tag `v0.2.0` dispara
 `.github/workflows/release.yml`; el resultado (run, tiempos, tamaños y `SHA256SUMS.txt`) se
 anotará al publicar.
+
+## Licencia de atribución visible JRAL-1.0 (Windows/Victus, 2026-12-22)
+
+PR #92 (`feat/licencia-atribucion-gabriel-windows`): por decisión de Gabriel, el proyecto pasa de
+MIT a la **Jupiter Rust Attribution License 1.0 (JRAL-1.0)** para que quien use Jupiter Rust
+(incluso con fines de lucro) deba dar crédito/mención visible.
+
+- `LICENSE`: licencia propia en español (8 secciones) basada en permisos amplios (usar, copiar,
+  modificar, distribuir, sublicenciar, vender, uso comercial) con condiciones de **atribución
+  visible** («Basado en Jupiter Rust — © 2026 Gabriel Molletones»; en apps con UI en
+  «Acerca de»/«Créditos»/«Licencias», en webs/marketing en la descripción), conservación de
+  avisos y créditos de terceros, indicación de cambios, permiso aparte por escrito para usos sin
+  atribución visible, marcas, terminación con cura de 30 días y descargo de garantía.
+- `Cargo.toml` y `crates/jupiter-core/Cargo.toml`: `license-file` en lugar de `license = "MIT"`
+  (`cargo metadata --format-version 1 --locked --no-deps` → `license_file`).
+- `scripts/package-windows.ps1` copia `LICENSE` y `THIRD-PARTY-NOTICES.md` al payload/portable
+  (y por tanto al instalador) junto con README/icono.
+- Actualizados README (badge «Attribution required» + sección de licencia y feedback),
+  `THIRD-PARTY-NOTICES.md`, `CONTRIBUTING.md`, `.github/PULL_REQUEST_TEMPLATE.md`,
+  `CHANGELOG.md`, `docs/REFERENCIA-YTM-RS.md` y docs del plan.
+- `scripts\build.cmd test --release --locked`: **159 tests OK** (14 bin + 145 core), release sin
+  warnings, `git diff --check` limpio.
+- Advertencia: es una licencia **personalizada** (no OSI/SPDX; GitHub la clasifica como
+  «Other/View license»); algunas empresas/contribuyentes pueden rechazarla. Si el proyecto crece
+  y se busca adopción estándar, conviene revisarla con asesoría legal o migrar a Apache-2.0 +
+  NOTICE (que exige conservar avisos/NOTICE pero no mención visible en UI).

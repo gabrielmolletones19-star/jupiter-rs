@@ -1,8 +1,11 @@
 # Avisos de terceros (Third-Party Notices)
 
-Jupiter Rust (el código propio de este repositorio) se publica bajo la licencia **MIT** de
-[`LICENSE`](LICENSE). Este documento resume los componentes de terceros que usa o empaqueta y sus
-licencias; **no sustituye** a los textos completos que acompañan a cada componente.
+Jupiter Rust (el código y recursos propios de este repositorio) se publica bajo la
+**Jupiter Rust Attribution License 1.0** de [`LICENSE`](LICENSE): permite uso comercial pero
+exige **atribución visible** a Jupiter Rust / Gabriel Molletones (p. ej. en «Acerca de» o
+«Créditos» de la app, o en la documentación del producto). Este documento resume los componentes
+de terceros que usa o empaqueta y sus licencias; **no sustituye** a los textos completos que
+acompañan a cada componente y esas licencias de terceros no cambian.
 
 ## Runtime CEF / Chromium
 
@@ -53,13 +56,14 @@ o una herramienta como `cargo-license`/`cargo-deny`.
 ## Icono y herramientas de diseño
 
 - El icono (`assets/icon.sculta`, `assets/icon-source.png`, `assets/icon.png`, `assets/icon.ico`)
-  es diseño propio del proyecto (MIT).
+  es diseño propio del proyecto (bajo `LICENSE`, Jupiter Rust Attribution License 1.0).
 - `scripts/render-icon-sculta.mjs` usa opcionalmente el paquete npm `sculta-3d`
   ([Sculta](https://github.com/wrong-nebula/sculta), **GPL-3.0-or-later**) como **herramienta de
   desarrollo** para regenerar el PNG del icono; no es dependencia de Jupiter ni se enlaza en el
   ejecutable. No se ha copiado código de Sculta al repositorio; ver
   [`docs/REFERENCIA-YTM-RS.md`](docs/REFERENCIA-YTM-RS.md).
-- `scripts/make-icon.ps1` y el resto de scripts propios son MIT.
+- `scripts/make-icon.ps1` y el resto de scripts propios están bajo la licencia del proyecto
+  (`LICENSE`, Jupiter Rust Attribution License 1.0).
 
 ## Marcas
 
