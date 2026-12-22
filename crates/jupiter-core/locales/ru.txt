@@ -73,6 +73,7 @@ menu.shields=Щит
 menu.updates=Обновления
 menu.find=Поиск на странице…
 menu.print=Печать…
+menu.open_system=Открыть в системном браузере
 menu.settings=Настройки
 menu.about=О Jupiter Rust
 menu.quit=Выход

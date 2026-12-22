@@ -599,7 +599,9 @@ Más capturas de cada bloque están en [`docs/capturas/`](docs/capturas) y en
   reimplementar funciones concretas de forma nativa (como ya hacemos con Escudos). El puerto CDP
   puede activarse con `JUPITER_CDP_PORT=9222` para automatizar/pruebas con herramientas externas
   (por defecto está apagado).
-- **Códec H.264/AAC**: el build oficial de CEF 158 no los trae (sí VP9, AV1, Opus, MP3).
+- **Códec H.264/AAC**: el build oficial de CEF 158 no los trae (sí VP9, AV1, Opus, MP3). El
+  seguimiento de alternativas (WebView2/Edge, decodificación del SO, builds con códecs, fallback
+  «Abrir en el navegador del sistema» del menú ☰) está en [`docs/CODECS.md`](docs/CODECS.md).
   YouTube va perfecto con AV1/VP9; para MP4 H.264/AAC (X, Instagram, muchas webs) hay que decidir:
   build de CEF con códecs propietarios (compilar desde fuente es muy pesado; hay builds de
   comunidad como `godwinmix-cef`, con riesgo de terceros) o WebView2/Edge en Windows (trae códecs
@@ -1602,6 +1604,13 @@ Al enviar un PR aceptas que tu aporte se publique bajo la Jupiter Rust Attributi
   `privacy.*`, `shields.*`, `history.*`, `bookmarks.*` en es/en/ru y tests de render en los
   tres idiomas. **176 tests** (14 bin + 162 core), release sin warnings, `git diff --check`
   limpio. Pendiente i18n fase 4: Contraseñas, Perfiles, Actualizaciones y Juegos.
+  PR #112 (rama `feat/codecs-followup-fallback-gabriel-windows`, 2026-12-22): **seguimiento de
+  códecs/DRM** con [`docs/CODECS.md`](docs/CODECS.md) (estado actual, WebView2/Edge, propuesta
+  CEF #3559 de decoders del sistema, builds de CEF de terceros con códecs, compilación propia,
+  licencias y rutina de revisión) y **fallback «Abrir en el navegador del sistema»** en el menú
+  ☰ (`menu.open_system`; `browser::open_active_in_system` usa `open_with_system` con la URL
+  activa) para webs que necesitan H.264/AAC o DRM. Claves es/en/ru; **176 tests**,
+  release sin warnings, `git diff --check` limpio; la paridad i18n cubre la clave nueva.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

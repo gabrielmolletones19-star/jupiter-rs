@@ -75,6 +75,7 @@ menu.shields=Escudos
 menu.updates=Actualizaciones
 menu.find=Buscar en la página…
 menu.print=Imprimir…
+menu.open_system=Abrir en el navegador del sistema
 menu.settings=Configuración
 menu.about=Acerca de Jupiter Rust
 menu.quit=Salir

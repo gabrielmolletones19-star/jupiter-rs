@@ -118,6 +118,7 @@ const MENU_PRINT: i32 = 11;
 const MENU_SETTINGS: i32 = 12;
 const MENU_ABOUT: i32 = 13;
 const MENU_QUIT: i32 = 14;
+const MENU_OPEN_SYSTEM: i32 = 15;
 
 fn add_menu_item(model: &MenuModel, id: i32, key: &str, shortcut: &str) {
     let label = if shortcut.is_empty() {
@@ -169,6 +170,7 @@ fn open_app_menu() {
     model.add_separator();
     add_menu_item(&model, MENU_FIND, "menu.find", "Ctrl+F");
     add_menu_item(&model, MENU_PRINT, "menu.print", "");
+    add_menu_item(&model, MENU_OPEN_SYSTEM, "menu.open_system", "");
     model.add_separator();
     add_menu_item(&model, MENU_SETTINGS, "menu.settings", "Ctrl+,");
     add_menu_item(&model, MENU_ABOUT, "menu.about", "");
@@ -203,6 +205,7 @@ fn run_app_menu_command(command_id: i32) {
         }
         MENU_FIND => crate::browser::open_find(),
         MENU_PRINT => crate::browser::print_active(),
+        MENU_OPEN_SYSTEM => crate::browser::open_active_in_system(),
         MENU_SETTINGS => crate::browser::open_settings(),
         MENU_ABOUT => {
             crate::browser::open_tab(

@@ -785,6 +785,24 @@ pub fn reopen_closed_tab() -> bool {
     true
 }
 
+/// Abre la URL de la pestaña activa en el navegador predeterminado del sistema (Edge/Chrome).
+/// Es el fallback de compatibilidad para webs que necesitan H.264/AAC o DRM que el CEF oficial
+/// no trae (ver `docs/CODECS.md`); no cambia de motor ni de perfil.
+pub fn open_active_in_system() {
+    let url = {
+        state()
+            .lock()
+            .unwrap()
+            .active_tab()
+            .map(|tab| tab.url.clone())
+            .unwrap_or_default()
+    };
+    if !(url.starts_with("http://") || url.starts_with("https://")) {
+        return;
+    }
+    let _ = jupiter_core::downloads::open_with_system(std::path::Path::new(&url));
+}
+
 /// Abre el diálogo de impresión de la pestaña activa (menú principal → Imprimir…).
 pub fn print_active() {
     let browser = {
