@@ -30,6 +30,7 @@
 
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
+| `feat/ci-github-actions-gabriel-windows` | feature | PR #88 (2026-12-22) | CI con GitHub Actions (`.github/workflows/ci.yml`): Windows MSVC y Linux x64 con tests y build release, caché por SO, concurrencia y timeout 60 min; run `51122122689` OK en ambos (Windows 2m27s, Linux 4m25s; 145+14 tests y build limpio); valida `cfg(unix)` del PR #83 en Linux; 159 tests en local. |
 | `feat/accesibilidad-basica-gabriel-windows` | feature | PR #87 (2026-12-22) | Accesibilidad básica en páginas internas: `focus-visible` global, `prefers-reduced-motion` y `aria-label` en buscadores (Historial, Marcadores, Nueva pestaña, Paleta) y allowlist de Escudos; +1 test; **159 tests** (14 bin + 145 core); smoke CDP de etiquetas/CSS. |
 | `feat/https-only-gabriel-windows` | feature | PR #86 (2026-12-22) | Solo HTTPS opt-in (`Config::https_only`, `https_upgrade_url` puro, reescritura en `engine::navigate` y `client::on_before_browse`, toggle en Escudos, `https_only=1/0` en `config.txt` y `KNOWN_CONFIG_KEYS`); 2 tests nuevos; **158 tests** (14 bin + 144 core); smoke CDP (`http://example.com`→https, `127.0.0.1` sigue http). |
 | `feat/exportar-importar-ajustes-gabriel-windows` | feature | PR #85 (2026-12-22) | Exportar/importar ajustes con diálogos nativos Guardar/Abrir (`EXPORT_URL`/`IMPORT_URL`, `parse_import_text` ≤32 KB/claves conocidas, `write_export_file`/`read_import_file`, aviso escapado y recarga de Ajustes); 3 tests nuevos; **156 tests** (14 bin + 142 core); smoke CDP con diálogos `#32770` que abren/cierran. |
@@ -55,7 +56,7 @@
 | `fix/click-pestana-cierra-navegador-gabriel-windows` | fix | PR #64 (código `08809cb`, 2026-12-21) | `ActionButton::on_button_pressed` encola `DeferredAction` por `post_task(ThreadId::UI)` (evita destruir el botón pulsado en su evento: fallo CEF Views #22); título de ventana fijo `Jupiter Rust` sin duplicar la pestaña; **98 tests**; release sin warnings; smoke con pulsos directos al HWND. |
 | `feat/theme-conf-gabriel-windows` | feature | PR #63 (código `7465a42`, 2026-12-21) | `theme.conf` opcional (`accent`, `accent_2`, `accent_text`, `bg` `#RRGGBB`) con `ThemeOverride`/`parse_theme_override`/`theme_css_for`/`ui_accent` y derivación de tonos; integrado en `config::load`, `page_start_config`, `native_ui` y nota en Ajustes; **98 tests** (12 bin + 86 core); release sin warnings; smoke visual. |
 | `fix/ventana-redimensionable-gabriel-windows` | fix | PR #62 (código `0af8d90`, 2026-12-21) | `MainWindowDelegate` con `can_resize`/`can_maximize`/`can_minimize` → 1; arregla ventana sin `WS_THICKFRAME`/min/max (fallo cef-rs #21); **96 tests**; release sin warnings; captura `despues-ventana-botones-windows.png`. |
-| `master` | estable | merge de #8-#87 + docs (incluye PR #76 presets JSON, PR #77 instalador Inno Setup + release v0.1.0, PR #78 importar historial, PR #79 Doom offline, PR #80 privacidad/borrar datos + abrir descargas/PDF externo, PR #81 reordenar pestañas, PR #82 modo incógnito, PR #83 socket Unix de instancia única, PR #84 aviso de incógnito en nueva pestaña, PR #85 exportar/importar ajustes, PR #86 Solo HTTPS opt-in, PR #87 accesibilidad básica y S0-S5 en `experiments/servo-shell` congelado en laboratorio) | CEF + UI Rust completa + `jupiter-core` compartido (`config`/`page_state`/`page_theme`/historial/marcadores/Escudos/juegos/paleta/memoria/descargas/privacidad/newtab/settings/favicon/update/youtube/atajos/presets de tema JSON); **159 tests** (14 bin + 145 core) OK en Windows/MSVC; release sin warnings; falta validar socket Unix en Linux, arrastrar pestañas, firma y CI (scope `workflow`). Servo S5: no promocionar. |
+| `master` | estable | merge de #8-#88 + docs (incluye PR #76 presets JSON, PR #77 instalador Inno Setup + release v0.1.0, PR #78 importar historial, PR #79 Doom offline, PR #80 privacidad/borrar datos + abrir descargas/PDF externo, PR #81 reordenar pestañas, PR #82 modo incógnito, PR #83 socket Unix de instancia única, PR #84 aviso de incógnito en nueva pestaña, PR #85 exportar/importar ajustes, PR #86 Solo HTTPS opt-in, PR #87 accesibilidad básica, PR #88 CI GitHub Actions Windows+Linux y S0-S5 en `experiments/servo-shell` congelado en laboratorio) | CEF + UI Rust completa + `jupiter-core` compartido (`config`/`page_state`/`page_theme`/historial/marcadores/Escudos/juegos/paleta/memoria/descargas/privacidad/newtab/settings/favicon/update/youtube/atajos/presets de tema JSON); **159 tests** (14 bin + 145 core) OK en Windows/MSVC y Linux x64 (CI); release sin warnings; faltan prueba GUI del socket Unix en Linux, arrastrar pestañas, firma y publicación automática de releases. Servo S5: no promocionar. |
 | `feat/instancia-unica-urls-gabriel-windows` | feature | PR #61 (código `b0565a9`, 2026-12-21) | `src/single_instance.rs`: named pipe por perfil (`fnv1a` de `data_dir`), forwarding en `main` antes de CEF, servidor Windows en hilo, cola `PENDING` + `FlushPending`, `focus_window()`; URLs de `argv` y de 2.ª instancia; no-op de forwarding en no-Windows; **96 tests** (12 bin + 84 core); release sin warnings; smoke real 2.ª/3.ª instancia y cierre 0 procesos. |
 | `feat/perfil-portable-gabriel-windows` | feature | PR #60 (código `4de0b9c`, 2026-12-21) | `config::data_dir()` portable (`portable.txt` → `<exe>/data`) con `resolve_data_dir` puro y `OnceLock`; perfil CEF en `<datos>/cef` (`cache_path`/`root_cache_path`, `persist_session_cookies=1`); **95 tests** (11 bin + 84 core); release sin warnings; smoke normal/portable y cierre 0 procesos. |
 | `feat/logo-visible-gabriel-windows` | feature | PR #59 (código `2791349`, 2026-12-21) | Logo 3D embebido (`icon-32.rgba`/`icon-64.rgba`) en el botón de nueva pestaña, `Window::set_window_icon` y `WM_SETICON` con `ExtractIconExW` en Windows; `premultiply_rgba` puro con test; **94 tests**; release sin warnings; captura real con logo en titlebar, barra y taskbar. |
@@ -89,10 +90,11 @@
 > PR #77 instalador + release v0.1.0, PR #78 importar historial, PR #79 Doom offline y PR #80
 > privacidad/borrar datos + abrir descargas/PDF externo, PR #81 reordenar pestañas, PR #82
 > modo incógnito real, PR #83 socket Unix de instancia única, PR #84 aviso de incógnito en la
-> nueva pestaña, PR #85 exportar/importar ajustes, PR #86 Solo HTTPS opt-in y PR #87
-> accesibilidad básica (159 tests); próximos focos: firma de código + CI/release automático
-> (token `gh` sin scope `workflow`), H.264/AAC, validar socket Unix en Linux, arrastrar
-> pestañas e i18n/CI.
+> nueva pestaña, PR #85 exportar/importar ajustes, PR #86 Solo HTTPS opt-in, PR #87
+> accesibilidad básica y PR #88 CI GitHub Actions Windows+Linux (159 tests, run
+> `51122122689` OK en ambos); próximos focos: firma de código + publicación automática de
+> releases, H.264/AAC, prueba GUI del socket Unix en Linux, arrastrar pestañas e i18n/CI
+> clippy.
 | `feat/core-paginas-compartidas-gabriel-windows` | feature | PR #22 mergeado | `jupiter-core`: `page_theme`, `history`, `bookmarks` y `html` (`data_url`); `page_start`/`brand(tag)` parametrizables, render con `Config` + etiqueta de motor y fachadas CEF en `src/`; **82 tests** (53+29). |
 | `feat/core-shields-gabriel-windows` | feature | PR #24 mergeado | `jupiter-core`: `shields` + `resources/filters.txt`; reexport `crate::shields`; `adblock`/`base64`/`ureq` en core; sin cambios de API; **82 tests** (49 bin + 33 core). |
 | `feat/core-games-gabriel-windows` | feature | PR #26 mergeado | `jupiter-core`: `games` (2048/Serpiente); `render_page`/`page_url` con `Config` + `brand_tag`; fachada CEF en `src/games.rs`; **83 tests** (47 bin + 36 core). |
@@ -128,9 +130,10 @@
    privacidad/borrar datos + abrir descargas/PDF externo en PR #80 y reordenar pestañas en
    PR #81, modo incógnito real en PR #82, socket Unix de instancia única en PR #83, aviso de
    incógnito en la nueva pestaña en PR #84, exportar/importar ajustes en PR #85, Solo HTTPS
-   opt-in en PR #86 y accesibilidad básica en PR #87; faltan firma de código, CI/release
-   automático (bloqueado por scope `workflow` del token `gh`), validar el socket en Linux y
-   arrastrar pestañas; ideas de ytm-rs en `docs/REFERENCIA-YTM-RS.md`); y **Servo S2b**
+   opt-in en PR #86, accesibilidad básica en PR #87 y CI Windows+Linux en PR #88 (valida el
+   `cfg(unix)` del socket en Linux); faltan firma de código, publicación automática de
+   releases, prueba GUI del socket en Linux y arrastrar pestañas; ideas de ytm-rs en
+   `docs/REFERENCIA-YTM-RS.md`); y **Servo S2b**
    reutilizando el núcleo ya extraído (`page_theme`, `history`, `bookmarks`, `autocomplete` en
    PR #40 mergeado, `html`, `shields`, `shields_page` en PR #42 mergeado, `games`, `palette`,
    `memory`, `downloads`, `newtab` en PR #36 mergeado, `settings` en PR #38 mergeado,
