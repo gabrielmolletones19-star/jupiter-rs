@@ -73,6 +73,7 @@ menu.shields=Shields
 menu.updates=Updates
 menu.find=Find on page…
 menu.print=Print…
+menu.open_system=Open in system browser
 menu.settings=Settings
 menu.about=About Jupiter Rust
 menu.quit=Quit

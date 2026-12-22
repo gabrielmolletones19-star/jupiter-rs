@@ -5,6 +5,13 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-22 (PR #112)**: **seguimiento de códecs/DRM y fallback de navegador del sistema**:
+  `docs/CODECS.md` con el estado (AV1/VP9/Opus/MP3 sí; H.264/AAC/HEVC y DRM no en CEF oficial),
+  impacto por webs y alternativas gratuitas (WebView2/Edge, issue CEF #3559 de decoders del
+  SO, builds de CEF de terceros con códecs, compilación propia y licencias, fallback, Servo) y
+  rutina de revisión. En el menú ☰ se añade **Abrir en el navegador del sistema**
+  (`menu.open_system`, `browser::open_active_in_system`) para abrir la URL activa en Edge/Chrome
+  cuando la web necesite H.264/AAC/DRM. **176 tests OK**, release sin warnings.
 - **2026-12-22 (limpieza de ramas)**: activado **Automatically delete head branches**
   (`delete_branch_on_merge=true`) y borradas en GitHub las **104 ramas de PRs mergeados**;
   quedan solo `master` y las 5 ramas `experiments/*` (trabajo no fusionado: `servo-shell`,

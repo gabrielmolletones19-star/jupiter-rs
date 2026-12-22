@@ -34,6 +34,7 @@
 
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
+| `feat/codecs-followup-fallback-gabriel-windows` | feature | PR #112 (2026-12-22) | `docs/CODECS.md` (seguimiento de H.264/AAC/DRM y alternativas free) y «Abrir en el navegador del sistema» en el menú ☰ (`menu.open_system`, `browser::open_active_in_system`); 176 tests. |
 | `docs/codigo-conducta-gabriel-windows` | docs | PR #111 (2026-12-22) | `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1) enlazado en README/CONTRIBUTING; documentada la seguridad de comunidad activada (reporte privado de vulnerabilidades, Dependabot alerts/security updates, secret scanning/push protection, security policy); Code scanning pendiente. |
 | `docs/lanzamiento-beta-gabriel-windows` | docs | PR #110 (2026-12-22) | Aviso SmartScreen y enlace a Discussions en README, config.yml con Discussions, `docs/LANZAMIENTO.md` (checklist + textos LinkedIn/X/amigos); issues #104–#109 y discusión #103 creados. |
 | `feat/barra-i18n-fase3-gabriel-windows` | feature | PR #102 (2026-12-22) | Barra con 7 px + línea divisoria de 1 px entre pestañas y toolbar; i18n fase 3 (Privacidad, Escudos, Historial, Marcadores y avisos de borrado); 176 tests. |
