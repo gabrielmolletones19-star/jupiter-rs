@@ -32,6 +32,7 @@ pub fn page_url_with_notice(notice: &str) -> String {
 
 /// Aplica `cfg` al estado global, guarda `config.txt` y refresca la barra/tema.
 fn apply_config(cfg: Config) {
+    jupiter_core::i18n::set_active(cfg.lang());
     {
         let mut st = crate::state::state().lock().unwrap();
         st.config = cfg.clone();
@@ -40,6 +41,7 @@ fn apply_config(cfg: Config) {
         st.shields.set_page_filters(cfg.cosmetic_filters, cfg.scriptlets, cfg.cookie_notices);
     }
     let _ = config::save(&cfg);
+    crate::native_ui::refresh_language();
     crate::native_ui::refresh_all();
     crate::native_ui::apply_window_theme();
 }
@@ -71,8 +73,10 @@ pub fn is_import_action(url: &str) -> bool {
 }
 
 fn export_notice(path: &Path) -> String {
-    match write_export_file(path, &crate::page_theme::current_config()) {
-        Ok(()) => format!("Ajustes exportados a {}.", path.display()),
+    let cfg = crate::page_theme::current_config();
+    let lang = cfg.lang();
+    match write_export_file(path, &cfg) {
+        Ok(()) => jupiter_core::i18n::tf(lang, "settings.exported", &[&path.display().to_string()]),
         Err(err) => format!("{err}."),
     }
 }
@@ -81,12 +85,13 @@ fn import_notice(path: &Path) -> String {
     match read_import_file(path) {
         Ok(cfg) => {
             apply_config(cfg);
-            format!(
-                "Ajustes importados desde {} y guardados en config.txt.",
-                path.display()
-            )
+            let lang = crate::page_theme::current_config().lang();
+            jupiter_core::i18n::tf(lang, "settings.imported", &[&path.display().to_string()])
         }
-        Err(err) => format!("No se pudieron importar los ajustes: {err}."),
+        Err(err) => {
+            let lang = crate::page_theme::current_config().lang();
+            jupiter_core::i18n::tf(lang, "settings.import_failed", &[&err])
+        }
     }
 }
 

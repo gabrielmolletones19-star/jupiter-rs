@@ -112,6 +112,10 @@ Linux, documentación y releases.
 - Datos de usuario (`<data_dir>`): `%LOCALAPPDATA%\JupiterRust` en Windows y
   `$XDG_DATA_HOME/JupiterRust` o `~/.local/share/JupiterRust` en Linux/Unix. No usar `/tmp` como
   carpeta principal en Linux.
+- Textos de interfaz (i18n): los catálogos viven en `crates/jupiter-core/locales/<código>.txt`
+  (`es`, `en`, `ru`; formato `clave=texto`, placeholders `{0}`, `{1}`…). Cualquier texto nuevo
+  va con clave en los tres catálogos (o se migra el literal existente); el test de paridad de
+  `i18n` exige las mismas claves y placeholders en todos. Guía en `docs/I18N.md`.
 - Temas predefinidos: `crates/jupiter-core/assets/themes/presets.json` embebido con
   `include_str!` (10 presets propios; validar ids únicos/colores en tests). Selección en
   `config.txt` (`theme_preset=<id>`, vacío = ninguno); precedencia `theme.conf` > preset >

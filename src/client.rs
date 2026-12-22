@@ -277,7 +277,7 @@ wrap_context_menu_handler! {
         ) {
             let Some(model) = model else { return };
             model.add_separator();
-            let label = CefString::from("Inspeccionar elemento");
+            let label = CefString::from(jupiter_core::i18n::ta("menu.inspect"));
             model.add_item(crate::browser::INSPECT_ELEMENT_MENU_ID, Some(&label));
         }
 

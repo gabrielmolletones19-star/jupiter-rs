@@ -39,6 +39,7 @@ const KNOWN_CONFIG_KEYS: &[&str] = &[
     "weather_enabled",
     "weather_place",
     "https_only",
+    "language",
 ];
 
 /// Valida y parsea un `config.txt` importado (función pura). Rechaza archivos enormes,
@@ -277,6 +278,14 @@ pub fn apply_query_to(cfg: &mut Config, query: &str) -> bool {
                     changed = true;
                 }
             }
+            "language" => {
+                if let Some(lang) = crate::i18n::normalize_preference(value) {
+                    if !cfg.language.eq_ignore_ascii_case(&lang) {
+                        cfg.language = lang;
+                        changed = true;
+                    }
+                }
+            }
             _ => {}
         }
     }
@@ -364,68 +373,115 @@ pub fn render_page(cfg: &Config, brand_tag: &str) -> String {
 
 /// Igual que `render_page` pero con un aviso opcional (exportar/importar ajustes).
 pub fn render_page_with_notice(cfg: &Config, brand_tag: &str, notice: Option<&str>) -> String {
+    let lang = cfg.lang();
+    let tr = |key: &'static str| -> &'static str { crate::i18n::t(lang, key) };
+    let tf = |key: &str, args: &[&str]| crate::i18n::tf(lang, key, args);
     let mut html = String::with_capacity(4096);
     html.push_str(&crate::page_theme::page_start_config(
-        "Ajustes",
+        tr("settings.title"),
         PAGE_STYLE,
         cfg,
     ));
     html.push_str("<body><main class=\"shell\">");
     html.push_str(&crate::page_theme::brand(brand_tag));
-    html.push_str("<header class=\"page-head\"><div><p class=\"eyebrow\">Preferencias</p><h1>Ajustes</h1><p class=\"subtitle\">Los cambios se aplican al instante y se guardan en config.txt.</p></div></header>");
+    html.push_str(&format!(
+        "<header class=\"page-head\"><div><p class=\"eyebrow\">{}</p><h1>{}</h1><p class=\"subtitle\">{}</p></div></header>",
+        escape_html(tr("settings.eyebrow")),
+        escape_html(tr("settings.title")),
+        escape_html(tr("settings.subtitle"))
+    ));
     if let Some(text) = notice.filter(|t| !t.trim().is_empty()) {
         html.push_str("<p class=\"notice\" role=\"status\">");
         html.push_str(&escape_html(text.trim()));
         html.push_str("</p>");
     }
 
+    let mut language = String::new();
+    let auto_lang = crate::i18n::resolve("auto", &crate::i18n::system_locale());
+    let auto_label = tf("settings.language_auto_named", &[auto_lang.native_name]);
+    let auto_on = cfg.language.eq_ignore_ascii_case("auto");
+    let mut language_opts = opt(&auto_label, auto_on, "language=auto");
+    for available in crate::i18n::LANGUAGES {
+        language_opts.push_str(&opt(
+            available.native_name,
+            cfg.language.eq_ignore_ascii_case(available.code),
+            &format!("language={}", available.code),
+        ));
+    }
+    language.push_str(&row(
+        tr("settings.language_title"),
+        tr("settings.language_desc"),
+        &language_opts,
+    ));
+    html.push_str(&card(ICON_GLOBE, tr("settings.language_card"), &language));
+
     let mut memory = String::new();
     memory.push_str(&row(
-        "Ahorro de memoria",
-        "Dormir pestañas inactivas para liberar RAM",
+        tr("settings.memory_saving"),
+        tr("settings.memory_saving_desc"),
         &format!(
             "{}{}",
-            opt("Activado", cfg.memory_saver, "memory_saver=1"),
-            opt("Desactivado", !cfg.memory_saver, "memory_saver=0")
+            opt(tr("settings.enabled"), cfg.memory_saver, "memory_saver=1"),
+            opt(tr("settings.disabled"), !cfg.memory_saver, "memory_saver=0")
         ),
     ));
-    let secs = [(60, "1 min"), (300, "5 min"), (900, "15 min"), (1800, "30 min"), (0, "Nunca")];
+    let secs = [
+        (60, "1 min"),
+        (300, "5 min"),
+        (900, "15 min"),
+        (1800, "30 min"),
+        (0, tr("settings.never")),
+    ];
     let sleep_opts: String = secs
         .iter()
         .map(|(n, label)| opt(label, cfg.sleep_after_secs == *n, &format!("sleep_after_secs={n}")))
         .collect();
     memory.push_str(&row(
-        "Dormir tras inactividad",
-        "Tiempo sin usarse antes de paginar a disco",
+        tr("settings.sleep_after"),
+        tr("settings.sleep_after_desc"),
         &sleep_opts,
     ));
-    let ram = [(0, "No"), (256, "256 MB"), (512, "512 MB"), (1024, "1 GB"), (2048, "2 GB")];
+    let ram = [
+        (0, tr("settings.no")),
+        (256, "256 MB"),
+        (512, "512 MB"),
+        (1024, "1 GB"),
+        (2048, "2 GB"),
+    ];
     let ram_opts: String = ram
         .iter()
         .map(|(n, label)| opt(label, cfg.min_free_mb == *n, &format!("min_free_mb={n}")))
         .collect();
     memory.push_str(&row(
-        "Dormir si la RAM libre baja de",
-        "Umbral de presión de memoria (política LRU)",
+        tr("settings.sleep_ram"),
+        tr("settings.sleep_ram_desc"),
         &ram_opts,
     ));
     let never_chips = if cfg.sleep_never.is_empty() {
-        "<span class=\"note\">Ninguno: Memory Saver puede dormir cualquier sitio.</span>"
-            .to_string()
+        format!(
+            "<span class=\"note\">{}</span>",
+            escape_html(tr("settings.never_sleep_empty"))
+        )
     } else {
         cfg.sleep_never
             .iter()
             .map(|domain| {
                 let d = escape_html(domain);
                 format!(
-                    "<a class=\"chip\" href=\"{ACTION_PREFIX}sleep_never_remove={d}\" title=\"Quitar de dominios que nunca se duermen\">{d} ×</a>"
+                    "<a class=\"chip\" href=\"{ACTION_PREFIX}sleep_never_remove={d}\" title=\"{}\">{d} ×</a>",
+                    escape_html(tr("settings.never_sleep_remove"))
                 )
             })
             .collect::<Vec<_>>()
             .join("")
     };
     memory.push_str(&format!(
-        "<div class=\"row\"><span class=\"label\"><strong>Sitios que nunca se duermen</strong><small>Dominios y subdominios exentos del sueño automático (sleep_never)</small></span><span class=\"chips\">{never_chips}</span></div><form class=\"never-form\" action=\"{ACTION_BASE}\" method=\"GET\"><input type=\"text\" name=\"sleep_never_add\" placeholder=\"ejemplo.com\" autocomplete=\"off\" aria-label=\"Añadir dominio a sleep_never\"><button type=\"submit\">Añadir sitio</button></form>"
+        "<div class=\"row\"><span class=\"label\"><strong>{}</strong><small>{}</small></span><span class=\"chips\">{never_chips}</span></div><form class=\"never-form\" action=\"{ACTION_BASE}\" method=\"GET\"><input type=\"text\" name=\"sleep_never_add\" placeholder=\"{}\" autocomplete=\"off\" aria-label=\"{}\"><button type=\"submit\">{}</button></form>",
+        escape_html(tr("settings.never_sleep_sites")),
+        escape_html(tr("settings.never_sleep_sites_desc")),
+        escape_html(tr("settings.never_sleep_placeholder")),
+        escape_html(tr("settings.never_sleep_aria")),
+        escape_html(tr("settings.add_site"))
     ));
     html.push_str(&card(ICON_BOLT, "Memory Saver", &memory));
 
@@ -436,41 +492,49 @@ pub fn render_page_with_notice(cfg: &Config, brand_tag: &str, notice: Option<&st
         .map(|(id, label)| opt(label, cfg.search_engine == *id, &format!("search_engine={id}")))
         .collect();
     nav.push_str(&row(
-        "Buscador de la barra",
-        "Motor usado desde la dirección o la nueva pestaña",
+        tr("settings.search_engine"),
+        tr("settings.search_engine_desc"),
         &engine_opts,
     ));
     nav.push_str(&row(
-        "Barra de marcadores",
-        "Mostrar chips debajo de la barra (Ctrl+Mayús+B)",
+        tr("settings.bookmarks_bar"),
+        tr("settings.bookmarks_bar_desc"),
         &format!(
             "{}{}",
-            opt("Mostrar", cfg.show_bookmarks_bar, "show_bookmarks_bar=1"),
-            opt("Ocultar", !cfg.show_bookmarks_bar, "show_bookmarks_bar=0")
+            opt(tr("settings.show"), cfg.show_bookmarks_bar, "show_bookmarks_bar=1"),
+            opt(tr("settings.hide"), !cfg.show_bookmarks_bar, "show_bookmarks_bar=0")
         ),
     ));
-    html.push_str(&card(ICON_GLOBE, "Navegación", &nav));
+    html.push_str(&card(ICON_GLOBE, tr("settings.navigation"), &nav));
 
     let mut weather = String::new();
     weather.push_str(&row(
-        "Clima en el inicio (opcional)",
-        "Widget con Open-Meteo: solo hace peticiones a la red si lo activas",
+        tr("settings.weather_optional"),
+        tr("settings.weather_optional_desc"),
         &format!(
             "{}{}",
-            opt("Activado", cfg.weather_enabled, "weather_enabled=1"),
-            opt("Desactivado", !cfg.weather_enabled, "weather_enabled=0")
+            opt(tr("settings.enabled"), cfg.weather_enabled, "weather_enabled=1"),
+            opt(tr("settings.disabled"), !cfg.weather_enabled, "weather_enabled=0")
         ),
     ));
     let place_value = escape_html(&cfg.weather_place);
     let place_status = if cfg.weather_place.is_empty() {
-        "<span class=\"note\">Sin ciudad configurada.</span>".to_string()
+        format!(
+            "<span class=\"note\">{}</span>",
+            escape_html(tr("settings.weather_no_city"))
+        )
     } else {
         format!("<span class=\"chip\">{place_value}</span>")
     };
     weather.push_str(&format!(
-        "<div class=\"row\"><span class=\"label\"><strong>Ciudad del clima</strong><small>Se usa en el widget del inicio (p. ej. Madrid, Caracas, Buenos Aires)</small></span><span class=\"chips\">{place_status}</span></div><form class=\"never-form\" action=\"{ACTION_BASE}\" method=\"GET\"><input type=\"text\" name=\"weather_place\" value=\"{place_value}\" placeholder=\"Ciudad\" autocomplete=\"off\" maxlength=\"64\" aria-label=\"Ciudad para el clima\"><button type=\"submit\">Guardar ciudad</button></form>"
+        "<div class=\"row\"><span class=\"label\"><strong>{}</strong><small>{}</small></span><span class=\"chips\">{place_status}</span></div><form class=\"never-form\" action=\"{ACTION_BASE}\" method=\"GET\"><input type=\"text\" name=\"weather_place\" value=\"{place_value}\" placeholder=\"{}\" autocomplete=\"off\" maxlength=\"64\" aria-label=\"{}\"><button type=\"submit\">{}</button></form>",
+        escape_html(tr("settings.weather_city")),
+        escape_html(tr("settings.weather_city_desc")),
+        escape_html(tr("settings.weather_city_placeholder")),
+        escape_html(tr("settings.weather_city_aria")),
+        escape_html(tr("settings.save_city"))
     ));
-    html.push_str(&card(ICON_CLOUD, "Clima", &weather));
+    html.push_str(&card(ICON_CLOUD, tr("settings.weather"), &weather));
 
     let mut look = String::new();
     let accent_opts: String = crate::page_theme::ACCENTS
@@ -478,8 +542,8 @@ pub fn render_page_with_notice(cfg: &Config, brand_tag: &str, notice: Option<&st
         .map(|a| opt(a.label, cfg.accent == a.id, &format!("accent={}", a.id)))
         .collect();
     look.push_str(&row(
-        "Acento de la interfaz",
-        "Color de acentos, botones y detalles de la barra",
+        tr("settings.accent"),
+        tr("settings.accent_desc"),
         &accent_opts,
     ));
     let bg_opts: String = crate::page_theme::BACKGROUNDS
@@ -487,40 +551,46 @@ pub fn render_page_with_notice(cfg: &Config, brand_tag: &str, notice: Option<&st
         .map(|b| opt(b.label, cfg.page_theme == b.id, &format!("page_theme={}", b.id)))
         .collect();
     look.push_str(&row(
-        "Fondo de páginas internas",
-        "Aurora, negro OLED, océano o atardecer",
+        tr("settings.page_theme"),
+        tr("settings.page_theme_desc"),
         &bg_opts,
     ));
     look.push_str(&row(
-        "Mica en el marco (Windows 11)",
-        "Fondo translúcido del sistema (experimental, solo Windows 11; DWM lo acepta, CEF Views lo tapa)",
+        tr("settings.mica_title"),
+        tr("settings.mica_desc"),
         &format!(
             "{}{}",
-            opt("Activado", cfg.mica, "mica=1"),
-            opt("Desactivado", !cfg.mica, "mica=0")
+            opt(tr("settings.enabled"), cfg.mica, "mica=1"),
+            opt(tr("settings.disabled"), !cfg.mica, "mica=0")
         ),
     ));
     if !cfg.theme_override.is_empty() {
-        look.push_str(
-            "<div class=\"row\"><span class=\"label\"><strong>Tema personalizado</strong><small>theme.conf en la carpeta de datos sobrescribe colores (accent, accent_2, accent_text, bg; #RRGGBB)</small></span><span class=\"chips\"><span class=\"chip\">theme.conf</span></span></div>",
-        );
+        look.push_str(&format!(
+            "<div class=\"row\"><span class=\"label\"><strong>{}</strong><small>{}</small></span><span class=\"chips\"><span class=\"chip\">theme.conf</span></span></div>",
+            escape_html(tr("settings.custom_theme")),
+            escape_html(tr("settings.custom_theme_desc"))
+        ));
     }
-    html.push_str(&card(ICON_PALETTE, "Apariencia", &look));
+    html.push_str(&card(ICON_PALETTE, tr("settings.appearance"), &look));
 
     let mut themes = String::new();
     let override_note = if cfg.theme_override.is_empty() {
-        "Cambian acento, fondo y contraste; «Ninguno» usa solo el acento y el fondo elegidos arriba."
+        tr("settings.themes_note_none")
     } else {
-        "Cambian acento, fondo y contraste; theme.conf sigue sobrescribiendo los colores."
+        tr("settings.themes_note_override")
     };
     themes.push_str(&format!(
-        "<p class=\"theme-note\">{override_note}</p><div class=\"theme-grid\">"
+        "<p class=\"theme-note\">{}</p><div class=\"theme-grid\">",
+        escape_html(override_note)
     ));
     let none_on = cfg.theme_preset.is_empty();
     let none_cls = if none_on { "theme-card on" } else { "theme-card" };
     let none_aria = if none_on { " aria-current=\"true\"" } else { "" };
     themes.push_str(&format!(
-        "<a class=\"{none_cls}\" href=\"{ACTION_PREFIX}theme_preset=\"{none_aria} data-preset=\"\" title=\"Usar solo acento y fondo de config.txt\"><span class=\"theme-swatch none\" aria-hidden=\"true\"></span><span class=\"theme-meta\"><strong>Ninguno</strong><small>Sin preset: acento y fondo de arriba</small></span></a>"
+        "<a class=\"{none_cls}\" href=\"{ACTION_PREFIX}theme_preset=\"{none_aria} data-preset=\"\" title=\"{}\"><span class=\"theme-swatch none\" aria-hidden=\"true\"></span><span class=\"theme-meta\"><strong>{}</strong><small>{}</small></span></a>",
+        escape_html(tr("settings.themes_none_title")),
+        escape_html(tr("settings.themes_none")),
+        escape_html(tr("settings.themes_none_desc"))
     ));
     for preset in crate::page_theme::presets() {
         let on = cfg.theme_preset == preset.id;
@@ -538,49 +608,69 @@ pub fn render_page_with_notice(cfg: &Config, brand_tag: &str, notice: Option<&st
         ));
     }
     themes.push_str("</div>");
-    html.push_str(&card(ICON_THEMES, "Temas predefinidos", &themes));
+    html.push_str(&card(ICON_THEMES, tr("settings.themes"), &themes));
 
     let mut shields = row(
-        "Bloqueo de anuncios y rastreadores",
-        "EasyList, EasyPrivacy y filtros de YouTube · excepciones desde el botón Escudos",
+        tr("settings.shields_blocking"),
+        tr("settings.shields_blocking_desc"),
         &format!(
             "{}{}",
-            opt("Activados", cfg.shields_enabled, "shields_enabled=1"),
-            opt("Desactivados", !cfg.shields_enabled, "shields_enabled=0")
+            opt(tr("settings.shields_on"), cfg.shields_enabled, "shields_enabled=1"),
+            opt(tr("settings.shields_off"), !cfg.shields_enabled, "shields_enabled=0")
         ),
     );
     shields.push_str(&row(
-        "Solo HTTPS (HTTPS-only)",
-        "Reescribe las navegaciones http:// de webs públicas a https:// (opt-in; respeta localhost y redes locales)",
+        tr("settings.https_only"),
+        tr("settings.https_only_desc"),
         &format!(
             "{}{}",
-            opt("Activado", cfg.https_only, "https_only=1"),
-            opt("Desactivado", !cfg.https_only, "https_only=0")
+            opt(tr("settings.enabled"), cfg.https_only, "https_only=1"),
+            opt(tr("settings.disabled"), !cfg.https_only, "https_only=0")
         ),
     ));
-    html.push_str(&card(ICON_SHIELD, "Escudos", &shields));
+    html.push_str(&card(ICON_SHIELD, tr("settings.shields"), &shields));
 
     let privacy = format!(
-        "<div class=\"row\"><span class=\"label\"><strong>Borrar datos de navegación</strong><small>Historial, cookies, caché y lista de descargas del perfil activo (no toca marcadores, contraseñas ni ajustes)</small></span><span class=\"chips\"><a class=\"opt\" href=\"{}\">Abrir Privacidad</a></span></div>",
-        crate::privacy::OPEN_URL
+        "<div class=\"row\"><span class=\"label\"><strong>{}</strong><small>{}</small></span><span class=\"chips\"><a class=\"opt\" href=\"{}\">{}</a></span></div>",
+        escape_html(tr("settings.clear_data")),
+        escape_html(tr("settings.clear_data_desc")),
+        crate::privacy::OPEN_URL,
+        escape_html(tr("settings.open_privacy"))
     );
-    html.push_str(&card(ICON_PRIVACY, "Privacidad", &privacy));
+    html.push_str(&card(ICON_PRIVACY, tr("settings.privacy"), &privacy));
 
-    html.push_str("<div class=\"footer\"><p class=\"hint\"><kbd>Ctrl</kbd> + <kbd>,</kbd> abre esta página desde cualquier pestaña. Los cambios se guardan en <kbd>config.txt</kbd>.</p><span class=\"foot-actions\"><a class=\"upd\" href=\"");
+    html.push_str(&format!(
+        "<div class=\"footer\"><p class=\"hint\"><kbd>Ctrl</kbd> + <kbd>,</kbd> {} <kbd>config.txt</kbd>.</p><span class=\"foot-actions\"><a class=\"upd\" href=\"",
+        escape_html(tr("settings.footer_hint"))
+    ));
     html.push_str(crate::privacy::OPEN_URL);
-    html.push_str("\">Privacidad</a><a class=\"upd\" href=\"");
+    html.push_str("\">");
+    html.push_str(&escape_html(tr("settings.link_privacy")));
+    html.push_str("</a><a class=\"upd\" href=\"");
     html.push_str(EXPORT_URL);
-    html.push_str("\">Exportar ajustes</a><a class=\"upd\" href=\"");
+    html.push_str("\">");
+    html.push_str(&escape_html(tr("settings.link_export")));
+    html.push_str("</a><a class=\"upd\" href=\"");
     html.push_str(IMPORT_URL);
-    html.push_str("\">Importar ajustes</a><a class=\"upd\" href=\"");
+    html.push_str("\">");
+    html.push_str(&escape_html(tr("settings.link_import")));
+    html.push_str("</a><a class=\"upd\" href=\"");
     html.push_str(crate::passwords::ACTION_BASE);
-    html.push_str("\">Contraseñas</a><a class=\"upd\" href=\"");
+    html.push_str("\">");
+    html.push_str(&escape_html(tr("settings.link_passwords")));
+    html.push_str("</a><a class=\"upd\" href=\"");
     html.push_str(crate::profiles::ACTION_BASE);
-    html.push_str("\">Perfiles</a><a class=\"upd\" href=\"");
+    html.push_str("\">");
+    html.push_str(&escape_html(tr("settings.link_profiles")));
+    html.push_str("</a><a class=\"upd\" href=\"");
     html.push_str(crate::update::OPEN_URL);
-    html.push_str("\">Actualizaciones</a><a class=\"reset\" href=\"");
+    html.push_str("\">");
+    html.push_str(&escape_html(tr("settings.link_updates")));
+    html.push_str("</a><a class=\"reset\" href=\"");
     html.push_str(ACTION_PREFIX);
-    html.push_str("reset=1\">Restablecer ajustes</a></span></div>");
+    html.push_str("reset=1\">");
+    html.push_str(&escape_html(tr("settings.reset")));
+    html.push_str("</a></span></div>");
     html.push_str("</main></body></html>");
     html
 }
@@ -588,6 +678,32 @@ pub fn render_page_with_notice(cfg: &Config, brand_tag: &str, notice: Option<&st
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn language_query_updates_config_and_renders_in_selected_language() {
+        let mut cfg = Config::default();
+        assert_eq!(cfg.lang().code, "es");
+        assert!(!apply_query_to(&mut cfg, "language=es"));
+        assert!(apply_query_to(&mut cfg, "language=en"));
+        assert_eq!(cfg.language, "en");
+        assert_eq!(cfg.lang().code, "en");
+        let html = render_page(&cfg, "Rust · CEF");
+        assert!(html.contains("<h1>Settings</h1>"));
+        assert!(html.contains("Browser language"));
+        assert!(html.contains("href=\"https://jupiter.invalid/set?language=en\""));
+        assert!(apply_query_to(&mut cfg, "language=ru-RU"));
+        assert_eq!(cfg.language, "ru");
+        let html_ru = render_page(&cfg, "Rust · CEF");
+        assert!(html_ru.contains("<h1>Настройки</h1>"));
+        assert!(html_ru.contains("Язык браузера"));
+        assert!(apply_query_to(&mut cfg, "language=auto"));
+        assert_eq!(cfg.language, "auto");
+        assert!(!apply_query_to(&mut cfg, "language=klingon"));
+        assert_eq!(cfg.language, "auto");
+        let imported = parse_import_text("language=en\nmemory_saver=0").unwrap();
+        assert_eq!(imported.language, "en");
+        assert!(!imported.memory_saver);
+    }
 
     #[test]
     fn https_only_toggle_updates_query_and_renders() {
