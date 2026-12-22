@@ -4,6 +4,8 @@
 //!
 //! Sin servidor ni recursos externos: solo CSS/HTML autocontenido al estilo OpenCode / ytm-rs.
 
+use std::sync::OnceLock;
+
 use crate::config::Config;
 
 /// Acento por defecto (coincide con los tokens base de `BASE_CSS`).
@@ -147,6 +149,152 @@ pub fn background_by_id(id: &str) -> &'static PageBackground {
         .unwrap_or(&BACKGROUNDS[0])
 }
 
+/// JSON embebido con los presets de tema propios de Jupiter (sin red ni FS en runtime).
+const EMBEDDED_PRESETS_JSON: &str = include_str!("../assets/themes/presets.json");
+
+/// Preset de tema embebido: paleta completa validada al cargar.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ThemePreset {
+    pub id: String,
+    pub name: String,
+    pub description: String,
+    /// `true` para fondo oscuro; `false` activa los tokens de esquema claro.
+    pub dark: bool,
+    pub accent: String,
+    pub accent_2: String,
+    pub accent_text: String,
+    pub bg: String,
+}
+
+fn json_required_str(
+    obj: &serde_json::Map<String, serde_json::Value>,
+    key: &str,
+    ctx: &str,
+) -> Result<String, String> {
+    let value = obj
+        .get(key)
+        .ok_or_else(|| format!("{ctx}: falta `{key}`"))?;
+    let text = value
+        .as_str()
+        .ok_or_else(|| format!("{ctx}: `{key}` debe ser texto"))?
+        .trim();
+    if text.is_empty() {
+        return Err(format!("{ctx}: `{key}` no puede estar vacío"));
+    }
+    Ok(text.to_string())
+}
+
+/// Parsea y valida el JSON de presets (función pura para pruebas).
+///
+/// Exige la lista `presets`, ids únicos con caracteres `[a-z0-9-]`, nombres no vacíos,
+/// colores `#RRGGBB` válidos y al menos un preset. `description` es opcional (vacía por
+/// defecto) y `dark` es opcional (verdadero por defecto).
+pub fn parse_theme_presets(json: &str) -> Result<Vec<ThemePreset>, String> {
+    let root: serde_json::Value =
+        serde_json::from_str(json).map_err(|err| format!("JSON inválido: {err}"))?;
+    let list = root
+        .get("presets")
+        .and_then(|value| value.as_array())
+        .ok_or_else(|| "falta la lista `presets`".to_string())?;
+    if list.is_empty() {
+        return Err("la lista `presets` está vacía".to_string());
+    }
+    let mut out = Vec::with_capacity(list.len());
+    let mut seen = std::collections::HashSet::new();
+    for (index, item) in list.iter().enumerate() {
+        let obj = item
+            .as_object()
+            .ok_or_else(|| format!("preset #{index}: debe ser un objeto"))?;
+        let id = json_required_str(obj, "id", &format!("preset #{index}"))?;
+        let ctx = format!("preset `{id}`");
+        if !id
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+            || id.starts_with('-')
+            || id.ends_with('-')
+        {
+            return Err(format!("{ctx}: id inválido (usa [a-z0-9-])"));
+        }
+        if !seen.insert(id.clone()) {
+            return Err(format!("{ctx}: id duplicado"));
+        }
+        let name = json_required_str(obj, "name", &ctx)?;
+        let description = match obj.get("description") {
+            Some(value) => value
+                .as_str()
+                .ok_or_else(|| format!("{ctx}: `description` debe ser texto"))?
+                .trim()
+                .to_string(),
+            None => String::new(),
+        };
+        let dark = match obj.get("dark") {
+            Some(value) => value
+                .as_bool()
+                .ok_or_else(|| format!("{ctx}: `dark` debe ser booleano"))?,
+            None => true,
+        };
+        let color = |key: &str| -> Result<String, String> {
+            let raw = json_required_str(obj, key, &ctx)?;
+            parse_hex_color(&raw)
+                .map(|(hex, _, _)| hex)
+                .ok_or_else(|| format!("{ctx}: `{key}` no es un color #RRGGBB válido"))
+        };
+        let accent = color("accent")?;
+        let accent_2 = color("accent_2")?;
+        let accent_text = color("accent_text")?;
+        let bg = color("bg")?;
+        out.push(ThemePreset {
+            id,
+            name,
+            description,
+            dark,
+            accent,
+            accent_2,
+            accent_text,
+            bg,
+        });
+    }
+    Ok(out)
+}
+
+static PRESETS: OnceLock<Vec<ThemePreset>> = OnceLock::new();
+
+/// Presets embebidos, parseados y validados una sola vez por proceso.
+pub fn presets() -> &'static [ThemePreset] {
+    PRESETS
+        .get_or_init(|| {
+            parse_theme_presets(EMBEDDED_PRESETS_JSON)
+                .unwrap_or_else(|err| panic!("presets de tema embebidos inválidos: {err}"))
+        })
+        .as_slice()
+}
+
+/// Busca un preset por id (sin distinguir mayúsculas ni espacios alrededor).
+pub fn preset_by_id(id: &str) -> Option<&'static ThemePreset> {
+    let id = id.trim();
+    if id.is_empty() {
+        return None;
+    }
+    presets()
+        .iter()
+        .find(|preset| preset.id.eq_ignore_ascii_case(id))
+}
+
+/// Normaliza un id de preset para `config.txt` y Ajustes:
+/// vacío/`none`/`ninguno`/`ninguna` → `Some("")` (sin preset); id conocido → `Some(id)`;
+/// desconocido → `None` (no se aplica ni se sobrescribe lo anterior).
+pub fn normalize_preset_id(input: &str) -> Option<String> {
+    let trimmed = input.trim();
+    if trimmed.is_empty()
+        || trimmed.eq_ignore_ascii_case("none")
+        || trimmed.eq_ignore_ascii_case("ninguno")
+        || trimmed.eq_ignore_ascii_case("ninguna")
+    {
+        return Some(String::new());
+    }
+    preset_by_id(trimmed).map(|preset| preset.id.clone())
+}
+
 /// Sobrescritura opcional de colores del tema definida por el usuario en `theme.conf`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ThemeOverride {
@@ -228,26 +376,74 @@ struct ResolvedTheme {
     accent_text: String,
     ui_rgb: [u8; 3],
     bg: String,
+    bg_rgb: [u8; 3],
     glow_1: String,
     glow_2: String,
+    dark: bool,
 }
 
 fn resolve_theme(cfg: &Config) -> ResolvedTheme {
-    let a = accent_by_id(&cfg.accent);
-    let b = background_by_id(&cfg.page_theme);
     let ov = &cfg.theme_override;
+    let preset = preset_by_id(&cfg.theme_preset);
+
+    // 1) Base: preset seleccionado o acento + fondo de config.txt.
+    let (base_accent, base_accent_2, base_accent_text, base_bg, base_glow_1, base_glow_2, dark) =
+        if let Some(preset) = preset {
+            let accent_rgb = parse_hex_color(&preset.accent)
+                .map(|(_, rgb, _)| rgb)
+                .unwrap_or([0, 0, 0]);
+            let accent_2_rgb = parse_hex_color(&preset.accent_2)
+                .map(|(_, rgb, _)| rgb)
+                .unwrap_or([0, 0, 0]);
+            let (glow_1, glow_2) = if preset.dark {
+                (
+                    format!("rgba({},.18)", rgb_str(accent_rgb)),
+                    format!("rgba({},.10)", rgb_str(accent_2_rgb)),
+                )
+            } else {
+                (
+                    format!("rgba({},.12)", rgb_str(accent_rgb)),
+                    format!("rgba({},.08)", rgb_str(accent_2_rgb)),
+                )
+            };
+            (
+                preset.accent.clone(),
+                preset.accent_2.clone(),
+                preset.accent_text.clone(),
+                preset.bg.clone(),
+                glow_1,
+                glow_2,
+                preset.dark,
+            )
+        } else {
+            let a = accent_by_id(&cfg.accent);
+            let b = background_by_id(&cfg.page_theme);
+            (
+                a.accent.to_string(),
+                a.accent_2.to_string(),
+                a.text.to_string(),
+                b.bg.to_string(),
+                b.glow_1.to_string(),
+                b.glow_2.to_string(),
+                true,
+            )
+        };
+
+    // 2) `theme.conf` del usuario por encima, campo a campo.
     let accent_ov = ov.accent.as_deref().and_then(parse_hex_color);
     let accent_2_ov = ov.accent_2.as_deref().and_then(parse_hex_color);
     let accent_text_ov = ov.accent_text.as_deref().and_then(parse_hex_color);
     let bg_ov = ov.bg.as_deref().and_then(parse_hex_color);
 
-    let base_accent_rgb = parse_hex_color(a.accent).map(|(_, rgb, _)| rgb);
+    let base_accent_rgb = parse_hex_color(&base_accent)
+        .map(|(_, rgb, _)| rgb)
+        .unwrap_or([0, 0, 0]);
     let (accent, accent_rgb, accent_rgb3) = match &accent_ov {
         Some((hex, rgb, rgb_s)) => (hex.clone(), rgb_s.clone(), *rgb),
         None => (
-            a.accent.to_string(),
-            a.accent_rgb.to_string(),
-            base_accent_rgb.unwrap_or([0, 0, 0]),
+            base_accent,
+            rgb_str(base_accent_rgb),
+            base_accent_rgb,
         ),
     };
     let (accent_2, accent_2_rgb) = match &accent_2_ov {
@@ -256,15 +452,12 @@ fn resolve_theme(cfg: &Config) -> ResolvedTheme {
             let rgb = lighten(accent_rgb3, 0.35);
             (hex_str(rgb), rgb_str(rgb))
         }
-        None => (a.accent_2.to_string(), a.accent_2_rgb.to_string()),
-    };
-    let accent_2_for_glow = match &accent_2_ov {
-        Some((_, _, rgb_s)) => rgb_s.clone(),
-        None if accent_ov.is_some() => {
-            let rgb = lighten(accent_rgb3, 0.35);
-            rgb_str(rgb)
+        None => {
+            let rgb = parse_hex_color(&base_accent_2)
+                .map(|(_, rgb, _)| rgb)
+                .unwrap_or([0, 0, 0]);
+            (base_accent_2, rgb_str(rgb))
         }
-        None => a.accent_2_rgb.to_string(),
     };
     let (accent_text, ui_rgb) = match &accent_text_ov {
         Some((hex, rgb, _)) => (hex.clone(), *rgb),
@@ -272,16 +465,39 @@ fn resolve_theme(cfg: &Config) -> ResolvedTheme {
             let rgb = lighten(accent_rgb3, 0.65);
             (hex_str(rgb), rgb)
         }
-        None => (a.text.to_string(), a.rgb),
+        None => {
+            let rgb = parse_hex_color(&base_accent_text)
+                .map(|(_, rgb, _)| rgb)
+                .unwrap_or([0, 0, 0]);
+            (base_accent_text, rgb)
+        }
     };
-    let mut bg = b.bg.to_string();
-    let mut glow_1 = b.glow_1.to_string();
-    let mut glow_2 = b.glow_2.to_string();
-    if let Some((hex, _, _)) = &bg_ov {
-        bg = hex.clone();
-        glow_1 = format!("rgba({accent_rgb},.18)");
-        glow_2 = format!("rgba({accent_2_for_glow},.10)");
-    }
+    let (bg, bg_rgb) = match &bg_ov {
+        Some((hex, rgb, _)) => (hex.clone(), *rgb),
+        None => {
+            let rgb = parse_hex_color(&base_bg)
+                .map(|(_, rgb, _)| rgb)
+                .unwrap_or([0, 0, 0]);
+            (base_bg, rgb)
+        }
+    };
+    // Con preset o bg propio en theme.conf los brillos se derivan del acento efectivo;
+    // sin ellos se conservan los brillos del fondo base (Aurora usa variables CSS).
+    let (glow_1, glow_2) = if bg_ov.is_some() || preset.is_some() {
+        if dark {
+            (
+                format!("rgba({accent_rgb},.18)"),
+                format!("rgba({accent_2_rgb},.10)"),
+            )
+        } else {
+            (
+                format!("rgba({accent_rgb},.12)"),
+                format!("rgba({accent_2_rgb},.08)"),
+            )
+        }
+    } else {
+        (base_glow_1, base_glow_2)
+    };
     ResolvedTheme {
         accent,
         accent_2,
@@ -290,27 +506,47 @@ fn resolve_theme(cfg: &Config) -> ResolvedTheme {
         accent_text,
         ui_rgb,
         bg,
+        bg_rgb,
         glow_1,
         glow_2,
+        dark,
     }
 }
 
-/// CSS de tokens efectivo para la configuración (incluye `theme.conf` si existe).
+fn render_theme_css(theme: &ResolvedTheme) -> String {
+    let mut css = format!(
+        ":root{{--accent:{};--accent-2:{};--accent-rgb:{};--accent-2-rgb:{};--accent-text:{};--accent-text-rgb:{};--accent-soft:rgba({},.14);--bg:{};--bg-glow-1:{};--bg-glow-2:{};",
+        theme.accent,
+        theme.accent_2,
+        theme.accent_rgb,
+        theme.accent_2_rgb,
+        theme.accent_text,
+        rgb_str(theme.ui_rgb),
+        theme.accent_rgb,
+        theme.bg,
+        theme.glow_1,
+        theme.glow_2
+    );
+    if theme.dark {
+        css.push_str("color-scheme:dark;--accent-contrast:#141824;");
+    } else {
+        let surface = lighten(theme.bg_rgb, 0.55);
+        let surface_2 = lighten(theme.bg_rgb, 0.72);
+        let surface_3 = lighten(theme.bg_rgb, 0.88);
+        css.push_str(&format!(
+            "color-scheme:light;--accent-contrast:#ffffff;--surface:{};--surface-2:{};--surface-3:{};--border:rgba(24,28,36,.12);--border-strong:rgba(24,28,36,.22);--text:#232730;--text-strong:#11141a;--muted:#5d6472;--faint:#7b8290;--shadow:0 20px 48px rgba(40,32,18,.14);--success:#1f7a4d;--warning:#8a5a00;--danger:#b3261e;",
+            hex_str(surface),
+            hex_str(surface_2),
+            hex_str(surface_3)
+        ));
+    }
+    css.push('}');
+    css
+}
+
+/// CSS de tokens efectivo para la configuración (preset, `theme.conf` y esquema claro/oscuro).
 pub fn theme_css_for(cfg: &Config) -> String {
-    let t = resolve_theme(cfg);
-    format!(
-        ":root{{--accent:{};--accent-2:{};--accent-rgb:{};--accent-2-rgb:{};--accent-text:{};--accent-text-rgb:{};--accent-soft:rgba({},.14);--bg:{};--bg-glow-1:{};--bg-glow-2:{};}}",
-        t.accent,
-        t.accent_2,
-        t.accent_rgb,
-        t.accent_2_rgb,
-        t.accent_text,
-        rgb_str(t.ui_rgb),
-        t.accent_rgb,
-        t.bg,
-        t.glow_1,
-        t.glow_2
-    )
+    render_theme_css(&resolve_theme(cfg))
 }
 
 /// CSS que sobrescribe los tokens de acento y fondo según el acento/fondo elegidos.
@@ -355,6 +591,7 @@ pub const BASE_CSS: &str = r#"
   --accent-text:#d6d0ff;
   --accent-text-rgb:214,208,255;
   --accent-soft:rgba(124,108,255,.14);
+  --accent-contrast:#141824;
   --success:#7ee2a8;
   --warning:#ffd28a;
   --danger:#ff8b8b;
@@ -386,26 +623,35 @@ a{color:inherit}
 .brand .tag{font-size:10px;letter-spacing:.10em;text-transform:uppercase;color:var(--accent-text);background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.30);padding:4px 9px;border-radius:999px;font-weight:650}
 .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;flex-wrap:wrap;margin-bottom:22px}
 .eyebrow{margin:0 0 7px;color:var(--accent-text);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
-h1{margin:0;font-size:34px;line-height:1.08;letter-spacing:-.025em;background:linear-gradient(120deg,#ffffff 20%,var(--accent-text) 62%,var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{margin:0;font-size:34px;line-height:1.08;letter-spacing:-.025em;background:linear-gradient(120deg,var(--text-strong) 20%,var(--accent-text) 62%,var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .subtitle{margin:8px 0 0;color:var(--muted);font-size:13.5px}
 .search{position:relative;flex:1;min-width:250px;max-width:380px}
 .search svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted);pointer-events:none}
-.search input{width:100%;height:42px;border-radius:13px;border:1px solid var(--border);background:linear-gradient(180deg,rgba(25,29,40,.92),rgba(17,19,27,.92));color:var(--text-strong);font-size:13.5px;padding:0 16px 0 42px;outline:none;box-shadow:0 10px 30px rgba(0,0,0,.22);transition:border-color .15s,box-shadow .15s}
+.search input{width:100%;height:42px;border-radius:13px;border:1px solid var(--border);background:linear-gradient(180deg,var(--surface-2),var(--surface));color:var(--text-strong);font-size:13.5px;padding:0 16px 0 42px;outline:none;box-shadow:0 10px 30px rgba(0,0,0,.22);transition:border-color .15s,box-shadow .15s}
 .search input::placeholder{color:var(--faint)}
 .search input:focus{border-color:rgba(var(--accent-rgb),.85);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.16),0 10px 30px rgba(0,0,0,.28)}
-.card{padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius);background:linear-gradient(180deg,rgba(25,29,40,.90),rgba(17,19,27,.90));box-shadow:var(--shadow)}
+.card{padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius);background:linear-gradient(180deg,var(--surface-2),var(--surface));box-shadow:var(--shadow)}
 .hint{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;margin:0 0 16px}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.045);border:1px solid var(--border);color:#c9cfdd;font-size:11.5px;font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);color:var(--text);font-size:11.5px;font-weight:600}
 .empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:54px 20px;text-align:center;color:var(--muted);font-size:13.5px}
 .empty-icon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--accent-soft);border:1px solid rgba(var(--accent-rgb),.28);color:var(--accent-text)}
 .empty-icon svg{width:20px;height:20px}
 [hidden]{display:none !important}
 "#;
 
-fn page_start_with_css(title: &str, extra_css: &str, theme_css_text: &str) -> String {
+fn page_start_with_css(
+    title: &str,
+    extra_css: &str,
+    theme_css_text: &str,
+    dark: bool,
+) -> String {
     let mut out = String::with_capacity(4096 + extra_css.len());
     out.push_str("<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\">");
-    out.push_str("<meta name=\"color-scheme\" content=\"dark\">");
+    out.push_str(if dark {
+        "<meta name=\"color-scheme\" content=\"dark\">"
+    } else {
+        "<meta name=\"color-scheme\" content=\"light\">"
+    });
     out.push_str("<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">");
     out.push_str("<title>");
     out.push_str(title);
@@ -421,12 +667,13 @@ fn page_start_with_css(title: &str, extra_css: &str, theme_css_text: &str) -> St
 
 /// Abre el documento con estilos base, tokens del tema indicado y CSS de la página.
 pub fn page_start(title: &str, extra_css: &str, accent_id: &str, bg_id: &str) -> String {
-    page_start_with_css(title, extra_css, &theme_css(accent_id, bg_id))
+    page_start_with_css(title, extra_css, &theme_css(accent_id, bg_id), true)
 }
 
-/// Abre el documento con el acento, fondo y `theme.conf` de la configuración indicada.
+/// Abre el documento con el acento, fondo, preset y `theme.conf` de la configuración indicada.
 pub fn page_start_config(title: &str, extra_css: &str, cfg: &Config) -> String {
-    page_start_with_css(title, extra_css, &theme_css_for(cfg))
+    let theme = resolve_theme(cfg);
+    page_start_with_css(title, extra_css, &render_theme_css(&theme), theme.dark)
 }
 
 fn escape_brand_tag(tag: &str) -> String {
@@ -552,5 +799,149 @@ mod tests {
         let servo = brand("Servo & <CEF>");
         assert!(servo.contains("Servo &amp; &lt;CEF&gt;"));
         assert!(!servo.contains("Rust · CEF"));
+    }
+
+    #[test]
+    fn embedded_presets_are_valid_unique_and_varied() {
+        let list = presets();
+        assert!(list.len() >= 8, "se esperaban al menos 8 presets embebidos");
+        for (i, preset) in list.iter().enumerate() {
+            assert!(
+                list.iter().take(i).all(|prev| prev.id != preset.id),
+                "id duplicado {}",
+                preset.id
+            );
+            assert_eq!(
+                preset_by_id(&preset.id).map(|p| p.id.as_str()),
+                Some(preset.id.as_str())
+            );
+            assert!(!preset.name.trim().is_empty());
+            assert!(!preset.description.trim().is_empty());
+            for color in [
+                &preset.accent,
+                &preset.accent_2,
+                &preset.accent_text,
+                &preset.bg,
+            ] {
+                let (norm, _, _) = parse_hex_color(color).expect("color #RRGGBB válido");
+                assert_eq!(&norm, color);
+            }
+        }
+        assert!(list.iter().any(|preset| preset.dark));
+        assert!(list.iter().any(|preset| !preset.dark));
+        for expected in [
+            "obsidiana",
+            "noche-oled",
+            "tierra",
+            "oceano",
+            "bosque",
+            "rosa-cuarzo",
+            "ambar-nocturno",
+            "pergamino",
+            "azul-hielo",
+            "solarizado",
+        ] {
+            assert!(preset_by_id(expected).is_some(), "falta preset {expected}");
+        }
+        assert!(preset_by_id("").is_none());
+        assert!(preset_by_id("no-existe").is_none());
+        assert_eq!(normalize_preset_id(" Bosque "), Some("bosque".to_string()));
+        assert_eq!(normalize_preset_id(""), Some(String::new()));
+        assert_eq!(normalize_preset_id("ninguno"), Some(String::new()));
+        assert_eq!(normalize_preset_id("no-existe"), None);
+    }
+
+    #[test]
+    fn preset_json_validation_rejects_duplicates_invalid_hex_and_ids() {
+        let valid = r##"{"presets":[{"id":"uno","name":"Uno","accent":"#112233","accent_2":"#445566","accent_text":"#ddeeff","bg":"#010203"}]}"##;
+        let parsed = parse_theme_presets(valid).unwrap();
+        assert_eq!(parsed.len(), 1);
+        assert!(parsed[0].dark);
+        assert!(parsed[0].description.is_empty());
+
+        let dup = r##"{"presets":[
+            {"id":"uno","name":"Uno","accent":"#112233","accent_2":"#445566","accent_text":"#ddeeff","bg":"#010203"},
+            {"id":"uno","name":"Dos","accent":"#112233","accent_2":"#445566","accent_text":"#ddeeff","bg":"#010203"}
+        ]}"##;
+        assert!(parse_theme_presets(dup).unwrap_err().contains("duplicado"));
+
+        let bad_hex = r##"{"presets":[{"id":"uno","name":"Uno","accent":"#12345","accent_2":"#445566","accent_text":"#ddeeff","bg":"#010203"}]}"##;
+        assert!(parse_theme_presets(bad_hex).unwrap_err().contains("accent"));
+
+        let bad_id = r##"{"presets":[{"id":"Mal Id","name":"Uno","accent":"#112233","accent_2":"#445566","accent_text":"#ddeeff","bg":"#010203"}]}"##;
+        assert!(parse_theme_presets(bad_id).unwrap_err().contains("id inválido"));
+
+        assert!(parse_theme_presets("{nope").is_err());
+        assert!(parse_theme_presets(r#"{"presets":[]}"#).is_err());
+    }
+
+    #[test]
+    fn preset_changes_theme_and_theme_conf_overrides_it() {
+        let mut cfg = Config::default();
+        let base_css = theme_css_for(&cfg);
+        assert!(base_css.contains("--accent:#7c6cff"));
+        assert!(base_css.contains("--bg:#0b0d12"));
+
+        cfg.accent = "rose".to_string();
+        cfg.page_theme = "ocean".to_string();
+        cfg.theme_preset = "bosque".to_string();
+        let css = theme_css_for(&cfg);
+        assert!(css.contains("--accent:#4caf7d"));
+        assert!(css.contains("--accent-2:#8bdaa9"));
+        assert!(css.contains("--accent-text:#d3f5e0"));
+        assert!(css.contains("--bg:#0c1712"));
+        assert!(css.contains("color-scheme:dark"));
+        assert_eq!(ui_accent(&cfg), ([0xd3, 0xf5, 0xe0], 0xFFD3_F5E0));
+        let html = page_start_config("Prueba", ".x{}", &cfg);
+        assert!(html.contains("--accent:#4caf7d"));
+        assert!(html.contains("--bg:#0c1712"));
+
+        cfg.theme_override = parse_theme_override("bg=#101010\n");
+        let css = theme_css_for(&cfg);
+        assert!(css.contains("--bg:#101010"));
+        assert!(css.contains("--accent:#4caf7d"));
+        assert!(css.contains("--accent-text:#d3f5e0"));
+        assert_eq!(ui_accent(&cfg), ([0xd3, 0xf5, 0xe0], 0xFFD3_F5E0));
+
+        cfg.theme_override = parse_theme_override("accent=#ff7a1a\n");
+        let css = theme_css_for(&cfg);
+        assert!(css.contains("--accent:#ff7a1a"));
+        assert!(!css.contains("--accent:#4caf7d"));
+        assert!(!css.contains("--accent-2:#8bdaa9"));
+        assert!(!css.contains("--accent-text:#d3f5e0"));
+        assert!(css.contains("--bg:#0c1712"));
+
+        cfg.theme_override = parse_theme_override("accent_text=#abcdef\n");
+        let css = theme_css_for(&cfg);
+        assert!(css.contains("--accent:#4caf7d"));
+        assert!(css.contains("--accent-text:#abcdef"));
+        assert_eq!(ui_accent(&cfg), ([0xab, 0xcd, 0xef], 0xFFAB_CDEF));
+
+        cfg.theme_override = ThemeOverride::default();
+        cfg.theme_preset = "no-existe".to_string();
+        let css = theme_css_for(&cfg);
+        assert!(css.contains("--accent:#e65c8e"));
+        assert!(css.contains("--bg:#06111a"));
+        cfg.theme_preset.clear();
+        let css = theme_css_for(&cfg);
+        assert!(css.contains("--accent:#e65c8e"));
+        assert!(css.contains("--bg:#06111a"));
+    }
+
+    #[test]
+    fn light_preset_emits_light_scheme_tokens_and_meta() {
+        let mut cfg = Config::default();
+        cfg.theme_preset = "pergamino".to_string();
+        let css = theme_css_for(&cfg);
+        assert!(css.contains("--accent:#9c3d1c"));
+        assert!(css.contains("--bg:#f4efe4"));
+        assert!(css.contains("color-scheme:light"));
+        assert!(css.contains("--accent-contrast:#ffffff"));
+        assert!(css.contains("--surface:"));
+        assert!(css.contains("--text:#232730"));
+        let html = page_start_config("Prueba", ".x{}", &cfg);
+        assert!(html.contains("<meta name=\"color-scheme\" content=\"light\">"));
+        assert!(html.contains("--surface:"));
+        assert_eq!(ui_accent(&cfg), ([0x6f, 0x2a, 0x12], 0xFF6F_2A12));
     }
 }

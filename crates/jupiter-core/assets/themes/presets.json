@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "presets": [
+    {
+      "id": "obsidiana",
+      "name": "Obsidiana",
+      "description": "Oscura neutra con acentos lavanda",
+      "dark": true,
+      "accent": "#8b7cf6",
+      "accent_2": "#b8adff",
+      "accent_text": "#e4e0ff",
+      "bg": "#0e1016"
+    },
+    {
+      "id": "noche-oled",
+      "name": "Noche OLED",
+      "description": "Negro puro OLED con cian brillante",
+      "dark": true,
+      "accent": "#22d3ee",
+      "accent_2": "#67e8f9",
+      "accent_text": "#cffafe",
+      "bg": "#000000"
+    },
+    {
+      "id": "tierra",
+      "name": "Tierra",
+      "description": "Marrones cálidos y terracota",
+      "dark": true,
+      "accent": "#c2703d",
+      "accent_2": "#e0a373",
+      "accent_text": "#f3d5bd",
+      "bg": "#1a1410"
+    },
+    {
+      "id": "oceano",
+      "name": "Océano",
+      "description": "Azul profundo y turquesa",
+      "dark": true,
+      "accent": "#2aa7c9",
+      "accent_2": "#6fd6e8",
+      "accent_text": "#c9f2f8",
+      "bg": "#07151f"
+    },
+    {
+      "id": "bosque",
+      "name": "Bosque",
+      "description": "Verdes de musgo y jade",
+      "dark": true,
+      "accent": "#4caf7d",
+      "accent_2": "#8bdaa9",
+      "accent_text": "#d3f5e0",
+      "bg": "#0c1712"
+    },
+    {
+      "id": "rosa-cuarzo",
+      "name": "Rosa Cuarzo",
+      "description": "Malva y rosa cuarzo",
+      "dark": true,
+      "accent": "#e56b9a",
+      "accent_2": "#ffa6c8",
+      "accent_text": "#ffdbe9",
+      "bg": "#1a1016"
+    },
+    {
+      "id": "ambar-nocturno",
+      "name": "Ámbar Nocturno",
+      "description": "Ámbar cálido sobre carbón",
+      "dark": true,
+      "accent": "#e69a2e",
+      "accent_2": "#ffc66d",
+      "accent_text": "#ffe7bf",
+      "bg": "#171008"
+    },
+    {
+      "id": "pergamino",
+      "name": "Pergamino",
+      "description": "Papel cálido con tinta terracota",
+      "dark": false,
+      "accent": "#9c3d1c",
+      "accent_2": "#a84824",
+      "accent_text": "#6f2a12",
+      "bg": "#f4efe4"
+    },
+    {
+      "id": "azul-hielo",
+      "name": "Azul Hielo",
+      "description": "Azul sereno sobre fondo claro",
+      "dark": false,
+      "accent": "#1f5fbf",
+      "accent_2": "#2f6fd0",
+      "accent_text": "#164283",
+      "bg": "#eef4fb"
+    },
+    {
+      "id": "solarizado",
+      "name": "Solarizado",
+      "description": "Crema solar con ámbar tostado",
+      "dark": false,
+      "accent": "#8a6400",
+      "accent_2": "#9a7010",
+      "accent_text": "#5f4600",
+      "bg": "#fdf6e3"
+    }
+  ]
+}

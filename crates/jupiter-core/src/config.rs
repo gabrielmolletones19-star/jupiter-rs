@@ -5,7 +5,7 @@
 //!
 //! Tema personalizado opcional: `theme.conf` en la misma carpeta, con líneas `clave=valor`
 //! (`accent`, `accent_2`, `accent_text`, `bg` en `#RRGGBB`); sobrescribe los colores elegidos
-//! en `config.txt` para las páginas internas y la barra nativa.
+//! en `config.txt` (o del preset activo) para las páginas internas y la barra nativa.
 //!
 //! Archivo de configuración: `%LOCALAPPDATA%\JupiterRust\config.txt` (clave=valor):
 //!   memory_saver=1        activa dormir pestañas inactivas
@@ -21,6 +21,7 @@
 //!   cookie_notices=1      ocultar avisos/banners de cookies
 //!   accent=violet         acento de la interfaz: violet | blue | emerald | amber | rose
 //!   page_theme=aurora     fondo de páginas internas: aurora | black | ocean | sunset
+//!   theme_preset=         preset de tema embebido (vacío = ninguno; ver Ajustes)
 //!   mica=0                fondo Mica de Windows 11 (experimental; 0/1, solo Windows)
 //!   weather_enabled=0     widget de clima en el inicio (opt-in; consulta Open-Meteo)
 //!   weather_place=        ciudad del widget de clima (p. ej. Madrid; máx. 64 caracteres)
@@ -61,6 +62,8 @@ pub struct Config {
     pub cookie_notices: bool,
     pub accent: String,
     pub page_theme: String,
+    /// Id de un preset de tema embebido (`""` = ninguno; ver `page_theme::presets`).
+    pub theme_preset: String,
     pub mica: bool,
     pub weather_enabled: bool,
     pub weather_place: String,
@@ -84,6 +87,7 @@ impl Default for Config {
             cookie_notices: true,
             accent: "violet".to_string(),
             page_theme: "aurora".to_string(),
+            theme_preset: String::new(),
             mica: false,
             weather_enabled: false,
             weather_place: String::new(),
@@ -207,6 +211,13 @@ pub fn normalize_page_theme(v: &str) -> Option<String> {
     }
 }
 
+/// Normaliza el id de un preset de tema embebido.
+/// Vacío/`none`/`ninguno`/`ninguna` → `Some("")` (sin preset); id conocido → `Some(id)`;
+/// desconocido → `None` (se ignora al parsear `config.txt` y no cambia nada en Ajustes).
+pub fn normalize_theme_preset(v: &str) -> Option<String> {
+    crate::page_theme::normalize_preset_id(v)
+}
+
 /// Normaliza el identificador de un acento de la interfaz.
 pub fn normalize_accent(v: &str) -> Option<String> {
     match v.trim().to_lowercase().as_str() {
@@ -265,6 +276,11 @@ pub fn parse_config(text: &str) -> Config {
                     cfg.page_theme = t;
                 }
             }
+            "theme_preset" => {
+                if let Some(p) = normalize_theme_preset(v) {
+                    cfg.theme_preset = p;
+                }
+            }
             "mica" => cfg.mica = parse_bool(v),
             "weather_enabled" => cfg.weather_enabled = parse_bool(v),
             "weather_place" => cfg.weather_place = clean_place(v),
@@ -291,6 +307,7 @@ pub fn format_config(cfg: &Config) -> String {
          # cookie_notices=1 ocultar avisos de cookies\n\
          # accent=violet|blue|emerald|amber|rose acento de la interfaz\n\
          # page_theme=aurora|black|ocean|sunset fondo de las paginas internas\n\
+         # theme_preset= preset de tema embebido (vacio = ninguno; ver Ajustes)\n\
          # mica=0 fondo Mica de Windows 11 (experimental, solo Windows)\n\
          # weather_enabled=0/1 widget de clima en el inicio (opt-in, consulta Open-Meteo)\n\
          # weather_place=ciudad del clima (p. ej. Madrid; max. 64 caracteres)\n\
@@ -307,6 +324,7 @@ pub fn format_config(cfg: &Config) -> String {
          cookie_notices={}\n\
          accent={}\n\
          page_theme={}\n\
+         theme_preset={}\n\
          mica={}\n\
          weather_enabled={}\n\
          weather_place={}\n",
@@ -323,6 +341,7 @@ pub fn format_config(cfg: &Config) -> String {
         cfg.cookie_notices as u8,
         cfg.accent,
         cfg.page_theme,
+        cfg.theme_preset,
         cfg.mica as u8,
         cfg.weather_enabled as u8,
         cfg.weather_place
@@ -890,6 +909,38 @@ mod tests {
     }
 
     #[test]
+    fn theme_preset_parse_format_and_normalization() {
+        let mut cfg = Config::default();
+        assert_eq!(cfg.theme_preset, "");
+        cfg.theme_preset = "bosque".to_string();
+        cfg.theme_override = crate::page_theme::parse_theme_override("accent=#112233\n");
+        let formatted = format_config(&cfg);
+        assert!(formatted.contains("\ntheme_preset=bosque\n"));
+        assert_eq!(parse_config(&formatted).theme_preset, "bosque");
+        assert!(!formatted.contains("theme_override"));
+        assert!(!formatted.contains("theme.conf"));
+        assert!(!formatted.contains("#112233"));
+        assert_eq!(
+            parse_config("theme_preset= BOSQUE \n").theme_preset,
+            "bosque"
+        );
+        assert_eq!(parse_config("theme_preset=\n").theme_preset, "");
+        assert_eq!(parse_config("theme_preset=ninguno\n").theme_preset, "");
+        assert_eq!(parse_config("theme_preset=no-existe\n").theme_preset, "");
+        assert_eq!(
+            parse_config("theme_preset=bosque\ntheme_preset=no-existe\n").theme_preset,
+            "bosque"
+        );
+        assert_eq!(
+            normalize_theme_preset("Noche-OLED"),
+            Some("noche-oled".to_string())
+        );
+        assert_eq!(normalize_theme_preset(""), Some(String::new()));
+        assert_eq!(normalize_theme_preset("ninguno"), Some(String::new()));
+        assert_eq!(normalize_theme_preset("nada"), None);
+    }
+
+    #[test]
     fn clean_place_trims_controls_and_limits_length() {
         assert_eq!(clean_place("  Madrid \n"), "Madrid");
         assert_eq!(clean_place("Santiago\tde   Chile"), "Santiago de Chile");
@@ -930,6 +981,7 @@ mod tests {
         cfg.cookie_notices = false;
         cfg.accent = "rose".to_string();
         cfg.page_theme = "sunset".to_string();
+        cfg.theme_preset = "bosque".to_string();
         cfg.mica = true;
         cfg.weather_enabled = true;
         cfg.weather_place = "Santiago de Chile".to_string();
@@ -947,6 +999,7 @@ mod tests {
         assert!(!parsed.cookie_notices);
         assert_eq!(parsed.accent, "rose");
         assert_eq!(parsed.page_theme, "sunset");
+        assert_eq!(parsed.theme_preset, "bosque");
         assert!(parsed.mica);
         assert!(parsed.weather_enabled);
         assert_eq!(parsed.weather_place, "Santiago de Chile");
