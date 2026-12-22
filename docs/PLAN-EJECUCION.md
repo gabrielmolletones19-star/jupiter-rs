@@ -167,7 +167,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | `feat/engine-backend-gabriel-linux` | ✅ PR #15 mergeado | `src/engine.rs` (`EngineBackend` + `CefBackend`), 2 tests nuevos + smoke Xvfb |
 | `feat/engine-events-gabriel-linux` | ✅ PR #16 mergeado | `EngineEvent`/`EngineEventSink`/`CoreEventSink`, callbacks de `client.rs` migrados; 77 tests |
 | `feat/core-compartido-gabriel-linux` | ✅ PR #17 mergeado | `crates/jupiter-core` (`config`, `page_state`), workspace; 77 tests (66+11) |
-| `experiments/servo-shell` | S0 ✅ S1 ✅ build limpio ✅ S2a ✅ S2b ✅ S2c ✅ S3 ✅ S4 ✅ (sin merge) | `45451ab` en origin: S4 medios con GStreamer (playback local VP9/VP8/H264+AAC OK; YouTube sigue bloqueado por MSE; WebGL/WebGPU off; VA-API eliminado por servo-media-gstreamer); 16/16 salidas 0; siguiente S2d/WebGL/MSE |
+| `experiments/servo-shell` | S0–S4b ✅ (sin merge) | `e5457ce` en origin: WebGL1/2 reales (llvmpipe), WebGPU adapter/device Intel HD 520, audio vía sink nulo aislado, historial propio S2d (`14/14`), YouTube sigue sin reproducir por falta de `MediaSource`; no promocionar |
 | `feat/core-normalize-engine-gabriel-linux` | ✅ PR #18 mergeado | helper `normalize_search_engine` público en `jupiter-core` (+ asserts); 77 tests |
 | `feat/core-paginas-compartidas-gabriel-windows` | ✅ PR #22 mergeado | `jupiter-core`: `page_theme`, `history`, `bookmarks`, `html`; tema/marca parametrizables y fachadas CEF en `src/`; 82 tests (53+29) |
 | `feat/core-shields-gabriel-windows` | ✅ PR #24 mergeado | `jupiter-core`: `shields` + `resources/filters.txt`; reexport `crate::shields`; `adblock`/`base64`/`ureq` en core; 82 tests (49+33) |
@@ -190,10 +190,10 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | `feat/...` #8–#18 | mergeadas | se pueden borrar en remoto cuando se quiera |
 
 > No hay subagentes en curso (2026-12-22). La rama `experiments/servo-shell` está en
-> origin en `45451ab` (sin merge a master); el worktree `/tmp/opencode/wt-servo2` conserva el
-> `target/` compilado con `media-gstreamer` (~5,1 GiB). Para S2d/WebGL/MSE usar ese target o
-> recrear el worktree desde la rama remota. GStreamer dev/plugins del sistema 1.24.2
-> instalados.
+> origin en `e5457ce` (sin merge a master); el worktree `/tmp/opencode/wt-servo2` conserva el
+> `target/` compilado con GStreamer+WebGL+WebGPU (~6,9 GiB). GStreamer 1.24.2 dev/plugins
+> instalados; pila PipeWire aislada documentada en `s4b/scripts/audio/`. Siguiente: S5
+> evaluación/puerta o pulir pendientes (chrome/popups, MSE upstream, audio real).
 
 ## 4. Backlog por carriles
 
@@ -355,14 +355,15 @@ ventana/sesión en PR #54 (`03b434d`, rama `feat/engine-window-gabriel-windows`)
 
 ### Carril 2 — Laboratorio Servo (`experiments/servo-shell`, sin merge)
 
-**Estado**: rama `experiments/servo-shell` en origin `45451ab` (sin merge a master;
+**Estado**: rama `experiments/servo-shell` en origin `e5457ce` (sin merge a master;
 `master` 93da9c4 fusionado en `5d292ca`). S0 `34d5fd0`, S1 `c7d0f06`, build limpio
-`ff4152f`/`7b82022`, S2a `0aab5f1`, S2b `4bd3920`, S2c `965e3e2`, S3 `7f4e9a9` y **S4
-`45451ab`**: `media-gstreamer` activado (GStreamer 1.24.2, binario 155,69 MiB, build 17:32);
-playback local real VP9/VP8/H.264+AAC OK (9–11/11 checks), YouTube carga pero no reproduce
-(`MediaSource`/`managedMediaSource`/`mediaCapabilities` undefined), WebGL/WebGPU off y
-`servo-media-gstreamer 0.9.0` elimina VA-API; 16/16 salidas 0; sin promoción. `s4/REPORT.md`;
-worktree `/tmp/opencode/wt-servo2` conservado con target (~5,1 GiB) para S2d/WebGL/MSE.
+`ff4152f`/`7b82022`, S2a `0aab5f1`, S2b `4bd3920`, S2c `965e3e2`, S3 `7f4e9a9`, S4a `45451ab`
+y **S4b/S2d `e5457ce`**: `webgl`+`webgpu` activos (WebGL1/2 reales con llvmpipe, WebGPU
+adapter/device Intel HD 520, +18,60 MiB binario), audio real aislado con PipeWire sink nulo
+(`s4b-null-sink`, sink-input RUNNING), historial propio por pestaña (14/14 checks tras dormir
+y restore); YouTube sigue sin reproducir porque `MediaSource`/MSE no existe en Servo 0.9.0;
+9/9 salidas 0, 0 crashes. `s4b/REPORT.md`; worktree `/tmp/opencode/wt-servo2` con target
+(~6,9 GiB). **No promocionar** todavía.
 
 - [x] **S0 — Entorno y shell mínimo (Linux)** *(completado con salvedades, 2026-12-19)*:
       `servo = "=0.9.0"` con `mozjs_sys` precompilado (sin clang/libclang), shell winit 0.30
@@ -431,10 +432,17 @@ worktree `/tmp/opencode/wt-servo2` conservado con target (~5,1 GiB) para S2d/Web
       WebGL/WebGL2/WebGPU null y `navigator.gpu` undefined; `servo-media-gstreamer 0.9.0`
       elimina plugins `va`/`vaapi` → sin VA-API, CPU 95–98 % de 1 núcleo en 320×240.
       16/16 salidas 0, 0 crashes/huérfanos. **Conclusión: no promocionar** a master.
-- [ ] **Siguientes S2d/S4b**: habilitar/probar `webgl`/`webgpu` y MSE para YouTube, audio real
-      en escritorio, decidir VA-API/DRM/Widevine; chrome/barra de marcadores/popups
-      persistentes, animación/timers, historial nativo, importación nativa y descargas (sin
-      API en Servo 0.9.0).
+- [x] **S4b/S2d — WebGL/WebGPU, audio aislado, historial propio** (`e5457ce`, sin merge):
+      `webgl`+`webgpu` (+31 crates, build 24:59+16 s, 174,30 MiB), WebGL1/2 reales con
+      llvmpipe (draw/píxel verificado), WebGPU adapter/device `Intel HD Graphics 520`, audio
+      aislado PipeWire sink nulo (`sink-input RUNNING`), MSE/YouTube investigado (sin
+      `MediaSource` en Servo 0.9.0, fallo estructural), H.264 progresivo remoto OK; historial
+      propio por pestaña 14/14 checks tras dormir/restore; 9/9 salidas 0, +18–61 MiB PSS según
+      escenario. **No promocionar**. Detalle en `s4b/REPORT.md`.
+- [ ] **S5 — evaluación/promoción y pulido**: documentar la puerta final con datos S0–S4b,
+      pendientes estructurales (MSE/YouTube, DRM/widevine, VA-API, audio audible real,
+      chrome/popups persistentes, descargas sin API, acciones restantes) y decidir si queda
+      laboratorio/modo ligero; opcional S4c upstream/parche MSE o chrome mínimo.
 
 **Puerta para promover**: ≥30 % menos RAM/PSS y procesos que CEF en la misma máquina,
 CPU/1080p no peor, matriz de webs/formularios superada y tamaño/arranque medidos. Si no,
@@ -604,7 +612,11 @@ SO/entornos distintos como si fueran el mismo benchmark.
         reales/paleta, 128/128 checks mono/mp).
   - [x] Servo S3 (matriz de 15 escenarios reales, `7f4e9a9`; 0 crashes; APIs faltantes
         documentadas) → siguiente **S4 medios/GPU**.
-  - [ ] Servo S4 y S2d (medios/GPU/YouTube real, chrome/popups/historial nativo).
+- [x] **S4b/S2d + WebGL/WebGPU** (`e5457ce`): WebGL1/2 reales (llvmpipe), WebGPU
+      adapter/device, audio aislado con sink nulo, MSE/YouTube bloqueado por falta de
+      `MediaSource`, historial propio tras dormir/restore; 9/9 salidas 0; **no promocionar**.
+  - [x] Servo S4 (medios/GPU/YouTube, WebGL/WebGPU, audio aislado, historial) → siguiente
+        **S5 evaluación/puerta** y/o pulir pendientes. 
 - **Fase D**:
   - [ ] Servo S4 medios/GPU y decisión “modo ligero” vs laboratorio.
   - [ ] Funciones de producto restantes (clima/perfil/updater/Doom/H.264) según prioridad.
@@ -1263,12 +1275,25 @@ SO/entornos distintos como si fueran el mismo benchmark.
   0 crashes/huérfanos. **No promocionar**. Worktree `/tmp/opencode/wt-servo2` conservado con
   target (~5,1 GiB); no hay subagentes en curso.
 
+- **Servo S4b/S2d — WebGL/WebGPU, audio aislado e historial propio** (`e5457ce`, rama
+  `experiments/servo-shell` en origin, sin merge): features `webgl`+`webgpu` (+31 crates,
+  build ~25:16, binario 174,30 MiB, target 6,93 GiB); WebGL1/2 reales con `llvmpipe`
+  (clear/triángulo/píxel OK), WebGPU `navigator.gpu`/adaptador `Intel HD Graphics 520`/
+  device OK; MSE/YouTube investigado a fondo: `MediaSource` comentado/ausente en Servo 0.9.0
+  (fallo estructural, no MSE activable); H.264 progresivo remoto reproduce (`readyState=4`,
+  9/9); audio aislado con PipeWire sink nulo (`sink-input RUNNING`, 12/12; audible no
+  verificable); historial propio por pestaña (`own_history`, 14/14 checks tras dormir/restore
+  y redirects 2/2); 9/9 salidas 0, 0 crashes; +18–61 MiB PSS según escenario. **No
+  promocionar**. Worktree `/tmp/opencode/wt-servo2` conservado con target; no hay subagentes
+  en curso.
+
 ### Pendiente inmediato al retomar
 
-- **Servo S4b/S2d** (rama experimental `45451ab`): habilitar/probar `webgl`/`webgpu` y
-  `MediaSource`/MSE para YouTube, audio real en escritorio, VA-API/DRM; chrome/barra de
-  marcadores/popups persistentes, animación/timers, rehidratación de historial nativo e
-  importación nativa; descargas nativas bloqueadas por API en Servo 0.9.0.
+- **Servo S5 — evaluación/puerta y pulido**: cerrar informe de puerta con S0–S4b (CEF vs
+  Servo), pendientes estructurales (MSE/YouTube, DRM/Widevine, VA-API eliminado por
+  `servo-media-gstreamer`, audio audible real, chrome/popups persistentes, descargas sin API
+  en Servo 0.9.0, acciones restantes); decidir laboratorio/modo ligero o seguir S4c
+  upstream/parche MSE + chrome mínimo. Opcional main CEF: presets de tema JSON/i18n/CI.
 - **Núcleo compartido**: `config`/`page_state` (PR #17), `page_theme`/`history`/`bookmarks`/`html`
   (PR #22), `shields` (PR #24), `games` (PR #26), `palette` (PR #28), `memory` (PR #32),
   `downloads` (PR #34 mergeado, `c53c3f4`, `a71a01e`), `newtab` (PR #36 mergeado, `c1f5ad0`, `4b2b040`),

@@ -420,18 +420,19 @@
   - `feat/core-compartido-gabriel-linux`: ✅ PR #17 (`9da5f15`).
   - `feat/engine-backend-gabriel-linux`: ✅ PR #15 (`b0a6801`; 75 tests).
   - `feat/engine-events-gabriel-linux`: ✅ PR #16 (`54a274a`; 77 tests).
-  - `experiments/servo-shell` (`45451ab` en origin, **sin merge**): **S0, S1, build limpio,
-    S2a, S2b, S2c, S3 y S4 completados**. S0 (`34d5fd0`): shell mínimo; S1 (`c7d0f06`):
-    multitab/navegación; build limpio `ff4152f`/`7b82022`; S2a `0aab5f1` (`jupiter://newtab/
-    settings`, sesión); S2b `4bd3920` (`jupiter-core` en 11 rutas `jupiter://`); S2c
-    `965e3e2` (Memory Saver real `page_state`, Escudos reales con bloqueo de red/inyección/
-    YouTube, paleta); S3 `7f4e9a9` (matriz 15 escenarios reales: Wikipedia/HN/ML/OSM/login
-    local OK, GitHub/Google Docs/YouTube/Reddit/AliExpress/Excalidraw parciales, Mastodon
-    falla por `indexedDB`/`IntersectionObserver`); **S4 `45451ab`**: `media-gstreamer` con
-    GStreamer 1.24.2, playback local VP9/VP8/H.264+AAC OK, YouTube bloqueado por MSE/
-    `MediaSource` ausente, WebGL/WebGPU off y `servo-media-gstreamer` sin VA-API; 16/16
-    salidas 0, 0 crashes/huérfanos. `s4/REPORT.md`; worktree `/tmp/opencode/wt-servo2`
-    conservado con target (~5,1 GiB) para S4b/S2d. **No promocionar** todavía.
+  - `experiments/servo-shell` (`e5457ce` en origin, **sin merge**): **S0–S4b completados**. S0
+    `34d5fd0`; S1 `c7d0f06`; build limpio `ff4152f`/`7b82022` (clang 18 25:13, MOZJS source
+    clang-19 46:42); S2a `0aab5f1` (`jupiter://newtab/settings`, sesión); S2b `4bd3920`
+    (`jupiter-core` en 11 rutas `jupiter://`); S2c `965e3e2` (Memory Saver `page_state`,
+    Escudos reales con bloqueo de red/inyección/YouTube, paleta); S3 `7f4e9a9` (matriz 15
+    escenarios reales, 15/15 salidas 0); S4a `45451ab` (`media-gstreamer`, playback local
+    VP9/VP8/H.264+AAC OK); **S4b/S2d `e5457ce`**: `webgl`+`webgpu` activos (WebGL1/2 reales
+    con llvmpipe, WebGPU adapter/device Intel HD 520, +31 crates, binario 174,30 MiB, +18,60),
+    audio aislado PipeWire sink nulo (`sink-input RUNNING`, 12/12; audible no verificable),
+    MSE/YouTube **sin `MediaSource` en Servo 0.9.0** (fallo estructural; H.264 progresivo
+    remoto OK 9/9), historial propio por pestaña 14/14 tras dormir/restore; 9/9 salidas 0,
+    0 crashes; +18–61 MiB PSS según escenario; 2 transitorios preexistentes S2c. **No
+    promocionar**. `s4b/REPORT.md`; worktree `/tmp/opencode/wt-servo2` con target (~6,9 GiB).
   - `experiments/webview2-windows`: ✅ **PoC medida** (`c8e0f45`, sin merge): 409 KB + runtime
     Edge 159; nueva pestaña 7/327 WS vs CEF 5/307; 4K60 AV1 8/1103/844/0,42 núcleo vs CEF
     7/1289/1147/0,24; H.264/AAC + AV1/VP9 HW; **no promocionada** (falla puerta). Próximo si
@@ -450,12 +451,13 @@
   `PKG_CONFIG=/usr/bin/pkg-config`). Worktree `wt-servo-clean` eliminado.
 
 ## Siguiente bloque propuesto
-1. **Servo S4b/S2d** en `experiments/servo-shell` (`45451ab`; worktree
-   `/tmp/opencode/wt-servo2` con target): habilitar/probar `webgl`/`webgpu` y `MediaSource`/
-   MSE para YouTube, audio real en escritorio, VA-API/DRM; chrome/popups persistentes,
-   animación/timers e historial nativo. **S4a ya hecho**: `media-gstreamer` con GStreamer
-   1.24.2, playback local VP9/VP8/H.264+AAC OK; YouTube sin MSE, WebGL/WebGPU off, sin
-   VA-API (eliminado por `servo-media-gstreamer`); **no promocionar**.
+1. **Servo S5 — evaluación/puerta y pulido** en `experiments/servo-shell` (`e5457ce`;
+   worktree `/tmp/opencode/wt-servo2` con target): cerrar informe de puerta con S0–S4b,
+   pendientes estructurales (MSE/YouTube sin `MediaSource`, DRM/Widevine, VA-API eliminado por
+   `servo-media-gstreamer`, audio audible real, chrome/popups, descargas sin API) y decidir
+   laboratorio/modo ligero. **S4b/S2d ya hecho**: WebGL/WebGL2 reales con llvmpipe, WebGPU
+   adapter/device Intel HD 520, audio aislado PipeWire sink nulo, historial propio 14/14 tras
+   dormir/restore; YouTube sigue sin reproducir; **no promocionar**.
 2. **Validar en Windows/Victus** (`gabriel-windows`): ✅ **carril 0 cerrado** el 2026-12-21
    (build/tests 77, workspace `jupiter-core`, widgets/audio/Mica, DevTools, MSv3, descargas,
    Juegos y `EngineBackend`); ✅ **PoC WebView2 medida** (`experiments/webview2-windows`

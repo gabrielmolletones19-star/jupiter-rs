@@ -294,6 +294,66 @@ Build release `--locked` clang 18: **17:32,36**, 0 warnings, `target` 5,08 GiB, 
   DRM/Widevine pendientes. Siguiente: habilitar `webgl`/`webgpu`, investigar MSE/YouTube,
   audio real en escritorio, decidir VA-API y seguir S2d (chrome/popups/historial).
 
+## Servo 0.9.0 — S4b WebGL/WebGPU, audio aislado e historial S2d (Linux/Xvfb, 2026-12-22, experimental)
+
+Rama `experiments/servo-shell` (`s4b/`, commit `e5457ce`, sin merge). Feature
+`servo = { version = "=0.9.0", features = ["media-gstreamer", "webgl", "webgpu"] }` +
+`Preferences` `dom_webgl2_enabled`/`dom_webgpu_enabled`; **+31 crates** (`mozangle 0.7.1`,
+`wgpu-core/hal/types/naga 30.0.2`, `servo-webgl`/`servo-webgpu`/`servo-script-webgpu`, etc.).
+Build `--locked` clang 18: **24:59,84 + 16,16 s** (0 warnings), binario **174,30 MiB**
+(+18,60 MiB, +11,95 % sobre S4a), `target` **6,93 GiB** (+1,85 GiB).
+
+- **WebGL/WebGL2 reales**: contexto creado, `RENDERER="Mozilla/Servo"`,
+  `UNMASKED_RENDERER_WEBGL="llvmpipe (LLVM 20.1.2, 256 bits)"`; clear → `[26,128,230,255]`,
+  triángulo con shaders GLSL ES 1.00/3.00 → centro `[255,0,0,255]`, esquina `[26,128,230,255]`,
+  `glError=0`; captura `s4b/screenshots/gpu.png` (píxel rojo verificado). **WebGPU**:
+  `navigator.gpu` objeto, `canvas.getContext('webgpu')`, `requestAdapter()` →
+  `Intel(R) HD Graphics 520 (SKL GT2)` (vendor 32902/device 6422), `requestDevice()` OK
+  (solo contexto/adaptador/dispositivo; sin benchmark/1080p). Línea base S4a: todo null/undefined.
+- **MSE/YouTube**: en Servo 0.9.0 `MediaSource` está comentado en
+  `HTMLMediaElement.webidl` y `htmlmediaelement.rs` solo tiene
+  `queue_dedicated_media_source_failure_steps("Media source is not supported")` + TODO; **no
+  hay feature/pref/flag para activarlo**. YouTube `YE7VzlLtp-4` carga en 5,252 s pero
+  `<video>` sigue `readyState=0`/0×0/`src=""`, `play()` promesa pendiente; 2 clics reales, 11
+  errores consola, 5 bloqueos de Escudos; mensaje «No puedes reproducir este video…». H.264
+  progresivo remoto (MDN `flower.mp4`, 960×540, 5,055 s) y locales VP9/H.264 **sí reproducen**
+  (`readyState=4`, `currentTime` 0→3,005 s, 9/9 checks): el fallo de YouTube es **MSE/API, no
+  códecs/red**.
+- **Audio aislado**: sin `pulseaudio` de sistema; se levantó pila aislada `dbus-daemon` +
+  `pipewire`/`pipewire-pulse`/`wireplumber` con sink nulo `s4b-null-sink` (sin tocar audio del
+  escritorio). `local-vp9-unmuted-audio` (clic real, `muted=false`) **12/12 checks**,
+  `currentTime=2,964 s`, `sink-input` activo de `servo-s2-shell` (`Destino: 16=s4b-null-sink`,
+  `Pausado: no`, volumen 100 %, sink `RUNNING`). Audio real llega al sink nulo; **sonido
+  audible por altavoces no verificable** en esta sesión.
+- **S2d — historial propio**: `Tab.own_history`/`own_index` actualizado en
+  `notify_url_changed` y `Complete` (sin duplicar redirecciones), atrás/adelante con
+  `WebView::load(url)` y fallback nativo; pila conservada al dormir (`history_restore=own_stack`)
+  y sidecar `session-history.txt` para `--restore-session`. `history-s2d` **14/14 checks**:
+  A→B→C, atrás/adelante antes de dormir, tab dormida con `history_index=1`, despierta y
+  atrás→A/adelante→B→C; `--restore-session` restaura pila/índice; `history-redirect` 2/2 (302
+  sin duplicar). Limitaciones: `jupiter://`/`data:` no entran en el sidecar, cargas abortadas
+  no se registran, la lista nativa diverge tras despertar/restaurar (se ignora).
+- **Recursos (mismo runner/Xvfb, PSS MiB / hilos / CPU)**:
+
+| Escenario | S4a | S4b |
+|---|---|---|
+| `control` (`jupiter://newtab`) | 257,41 / 48 / 0,33 % | 275,54 / 49 / 9,95 % (+18,13) |
+| `gpu` | 221,88 / 48 / 3,32 % | 282,89 / 53 / 2,98 % (+61,01) |
+| `local-vp9-opus` | 271,37 / 62 / 98,30 % | 277,99 / 63 / 98,45 % (+6,62) |
+| `local-vp9-unmuted-audio` | 265,27 / 61 / 92,30 % | 273,64 / 62 / 94,32 % (+8,37) |
+| `remote-progressive` | 340,92 / 66 / 163,72 % | 349,66 / 67 / 162,91 % (+8,74) |
+| `youtube` carga 3 s | 602,60 / 77 / 18,53 % | 649,86 / 81 / 14,55 % (+47,26) |
+| `youtube` tras clics 3 s | 606,57 / 75 / 1,32 % | 664,12 / 79 / 1,32 % (+57,55) |
+
+- `window_ready` 0,181→0,177 s; `local-h264-aac` 310,64 MiB PSS/66 hilos/94,43 % CPU; 9/9
+  salidas 0, 0 crashes, 0 huérfanos. Regresión S2b 47/47; S2c/shields/palette OK (transitorio
+  preexistente de 3 pestañas al inicio en 2 pasadas).
+- **Conclusión: no promocionar** aún: WebGL/WebGPU reales funcionan (software llvmpipe;
+  WebGPU solo adapter/device), pero el coste es real (+18,6 MiB binario, +18–61 MiB PSS,
+  +1,85 GiB target), YouTube sigue bloqueado estructuralmente por falta de MSE, y DRM,
+  VA-API, audio audible de escritorio, chrome/popups y descargas nativas siguen pendientes.
+  Detalle/JSON/capturas en `s4b/` y `s4b/REPORT.md`.
+
 ## ¿Decodifica por hardware?
 
 **No en este equipo, y no es sólo un flag:**
