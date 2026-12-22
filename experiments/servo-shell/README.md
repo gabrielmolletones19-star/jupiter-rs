@@ -1,17 +1,17 @@
 # Laboratorio Servo (`experiments/servo-shell`)
 
 > Rama experimental, **no se mergea a `master`**. Plan general: [`docs/PLAN-RAMAS.md`](../../docs/PLAN-RAMAS.md).
-> Estado: **2026-12-22 — S0, S1, S2a, S2b, S2c, S2d (primer slice de historial propio), S3,
-> S4 y S4b (WebGL/WebGPU reales + audio aislado + MSE investigado) completados con
-> salvedades; build sin warnings validado y `MOZJS_FROM_SOURCE=1` OK con clang-19**
-> (S2 sigue `[ ]`: quedan `EngineBackend`, chrome persistente/popups/animación y descargas
-> nativas sin API de Servo 0.9.0; **S4/S4b: playback local y H.264 remoto progresivo real,
-> WebGL1/2 y WebGPU operativos, YouTube 1080p sigue bloqueado porque `MediaSource`/MSE no
-> existe en Servo 0.9.0; VA-API eliminado y audio solo verificado contra sink nulo aislado**)
+> Estado: **2026-12-22 — S0–S4b y S5 (evaluación/puerta) completados; veredicto: se queda en
+> laboratorio, no se promociona a `master`** (S2 sigue `[ ]`: quedan `EngineBackend`, chrome
+> persistente/popups/animación y descargas nativas sin API de Servo 0.9.0; **S4/S4b: playback
+> local y H.264 remoto progresivo real, WebGL1/2 y WebGPU operativos, YouTube 1080p sigue
+> bloqueado porque `MediaSource`/MSE no existe en Servo 0.9.0; VA-API eliminado y audio solo
+> verificado contra sink nulo aislado**; S5 completo en [`s5/REPORT.md`](s5/REPORT.md)).
 > (shell mínimo en [`s0/`](s0/REPORT.md), navegación multitab en [`s1/`](s1/REPORT.md),
 > S2a en [`s2/REPORT.md`](s2/REPORT.md), S2b en [`s2/REPORT-S2B.md`](s2/REPORT-S2B.md),
 > S2c en [`s2/REPORT-S2C.md`](s2/REPORT-S2C.md), S3 en [`s3/REPORT.md`](s3/REPORT.md),
-> S4 en [`s4/REPORT.md`](s4/REPORT.md) y S4b+S2d en [`s4b/REPORT.md`](s4b/REPORT.md);
+> S4 en [`s4/REPORT.md`](s4/REPORT.md), S4b+S2d en [`s4b/REPORT.md`](s4b/REPORT.md) y
+> S5 en [`s5/REPORT.md`](s5/REPORT.md);
 > mediciones reales en Xvfb; sin integración con la UI de `master` todavía; build limpio y
 > SpiderMonkey desde fuente en [`clean-build/REPORT.md`](clean-build/REPORT.md)).
 
@@ -549,6 +549,36 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
   [`clean-build/results/build-mozjs-src-clang19.json`](clean-build/results/build-mozjs-src-clang19.json),
   [`clean-build/results/mozjs-src/`](clean-build/results/mozjs-src/) y
   [`clean-build/REPORT.md`](clean-build/REPORT.md).
+
+## S5 — Evaluación y puerta de promoción (2026-12-22)
+
+Informe completo: [`s5/REPORT.md`](s5/REPORT.md).
+
+**Veredicto: el laboratorio se queda en `experiments/servo-shell`; no se promociona a
+`master` ni se ofrece como navegador principal o “modo ligero” público con el estado S4b.**
+
+- **A favor**: `jupiter-core` reutilizado de verdad en 11 páginas/rutas `jupiter://`,
+  config/sesión/historial/marcadores/ajustes; memoria y procesos muy por debajo de CEF en
+  shell mínimo (S2b newtab 1 proc/257,02 MiB PSS vs CEF 6/448,8 MiB PSS; S2c Memory Saver mp
+  3 pestañas 270,32→248,20 MiB PSS, −2 procs), WebGL1/2 reales con llvmpipe, WebGPU
+  adapter/device, playback local GStreamer VP9/VP8/H.264+AAC y H.264 progresivo remoto,
+  Escudos con bloqueo de red real, historial propio que sobrevive a dormir/restaurar.
+- **Bloqueos estructurales**: `MediaSource`/MSE y `MediaCapabilities` no existen en Servo
+  0.9.0 → **YouTube 1080p/4K no reproduce** (el fallo es del motor, no de códecs/red);
+  faltan `IntersectionObserver`, `indexedDB`, `ResizeObserver`, `fetchStart` (GitHub, Docs,
+  Reddit, Mastodon, AliExpress parciales/fallo); `servo-media-gstreamer 0.9.0` elimina
+  plugins VA-API en Linux; WebGPU solo adapter/device y WebGL por software; audio solo
+  verificado contra sink nulo (sin altavoces reales); **sin API de descargas nativas**; sin
+  chrome/popups persistentes; DRM/Widevine fuera de alcance; +18,6 MiB binario y +18–61 MiB
+  PSS tras WebGL/WebGPU; API de embedding joven/cambiante y política upstream “No AI”.
+- **Puerta**: no cumple “≥30 % menos recursos **con paridad funcional** + sin empeorar
+  CPU/1080p + matriz de webs/formularios/login”. Los ahorros medidos son de un shell mínimo
+  sin paridad 1:1; el playback local consume 95–98 % de un núcleo por software y YouTube no
+  arranca.
+- **Qué hacer**: congelar S4b como referencia reproducible; revisar releases mensuales de
+  Servo y reabrir solo si aparecen MSE/APIs/medios/VA-API; en `master` seguir con CEF y
+  `jupiter-core` (instalador Windows/ISCC + firma/release, H.264/AAC, presets de tema ya
+  hechos, i18n/CI). WebView2 sigue igual: PoC Windows no promocionada.
 
 ## Hitos
 

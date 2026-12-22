@@ -516,6 +516,25 @@ warnings. Detalle/API/limitaciones en
   CEF** (sin medios/GPU real, shell mínimo). S2b pendiente: `page_theme` compartido,
   historial, marcadores, Escudos, paleta/juegos, `page_state`, chrome persistente/popups.
 
+## Servo 0.9.0 — S5 evaluación y puerta de promoción (2026-12-22, experimental)
+
+Informe completo en
+[`experiments/servo-shell/s5/REPORT.md`](../experiments/servo-shell/s5/REPORT.md).
+**Veredicto: se queda en laboratorio; no se promociona a `master`** (ni como default ni
+“modo ligero” público). A favor: `jupiter-core` reutilizado en 11 páginas `jupiter://`,
+ahorro de RAM/procesos en shell mínimo (S2b 1 proc/257,02 MiB PSS vs CEF 6/448,8 MiB;
+S2c Memory Saver mp 270,32→248,20 MiB), WebGL1/2 y WebGPU adapter/device reales, playback
+local GStreamer y H.264 progresivo remoto, Escudos con bloqueo de red real, historial
+propio persistente. Bloqueos: **MSE/`MediaSource`/`MediaCapabilities` ausentes en Servo
+0.9.0 → YouTube no reproduce** (no es códec/red); faltan `IntersectionObserver`,
+`indexedDB`, `ResizeObserver`, `fetchStart`; VA-API eliminado por
+`servo-media-gstreamer`; WebGPU sin benchmark, WebGL software; audio solo contra sink
+nulo; sin API de descargas; sin chrome/popups persistentes; DRM fuera de alcance; +18,6 MiB
+binario y +18–61 MiB PSS tras WebGL/WebGPU. La puerta (≥30 % menos recursos con paridad
+funcional, CPU/1080p no peor, matriz de webs OK) **no se cumple**. Congelar como
+referencia, revisar releases mensuales de Servo (reabrir si llegan MSE/APIs/medios) y
+mantener CEF + `jupiter-core` como navegador estable.
+
 ## ¿Decodifica por hardware?
 
 **No en este equipo, y no es sólo un flag:**
