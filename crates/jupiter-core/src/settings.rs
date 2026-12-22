@@ -14,6 +14,64 @@ use crate::html::data_url;
 pub const ACTION_PREFIX: &str = "https://jupiter.invalid/set?";
 /// Base para formularios GET (`.../set?clave=valor` lo forma el navegador).
 const ACTION_BASE: &str = "https://jupiter.invalid/set";
+/// Acción que abre el diálogo nativo para exportar los ajustes a un archivo.
+pub const EXPORT_URL: &str = "https://jupiter.invalid/settings/export";
+/// Acción que abre el diálogo nativo para importar ajustes desde un archivo.
+pub const IMPORT_URL: &str = "https://jupiter.invalid/settings/import";
+
+/// Claves de `config.txt` reconocidas por [`config::parse_config`].
+const KNOWN_CONFIG_KEYS: &[&str] = &[
+    "memory_saver",
+    "sleep_after_secs",
+    "min_free_mb",
+    "sleep_never",
+    "show_bookmarks_bar",
+    "search_engine",
+    "shields_enabled",
+    "shields_allowlist",
+    "cosmetic_filters",
+    "scriptlets",
+    "cookie_notices",
+    "accent",
+    "page_theme",
+    "theme_preset",
+    "mica",
+    "weather_enabled",
+    "weather_place",
+];
+
+/// Valida y parsea un `config.txt` importado (función pura). Rechaza archivos enormes,
+/// texto no estructurado como `clave=valor` o sin ninguna clave conocida de Jupiter.
+pub fn parse_import_text(text: &str) -> Result<Config, String> {
+    if text.len() > 32 * 1024 {
+        return Err("El archivo es demasiado grande (máximo 32 KB).".to_string());
+    }
+    if text.contains('\0') {
+        return Err("El archivo no es un config.txt de texto válido.".to_string());
+    }
+    let mut known = 0usize;
+    let mut keys = 0usize;
+    for (idx, line) in text.lines().enumerate() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let Some((key, _)) = line.split_once('=') else {
+            return Err(format!(
+                "Línea {} no válida en config.txt (se esperaba clave=valor).",
+                idx + 1
+            ));
+        };
+        keys += 1;
+        if KNOWN_CONFIG_KEYS.contains(&key.trim()) {
+            known += 1;
+        }
+    }
+    if keys == 0 || known == 0 {
+        return Err("El archivo no parece un config.txt de Jupiter (sin claves conocidas).".to_string());
+    }
+    Ok(config::parse_config(text))
+}
 
 fn escape_html(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
@@ -59,9 +117,31 @@ fn percent_decode(input: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
+/// Escribe la configuración en `path` como `config.txt` exportado.
+pub fn write_export_file(path: &std::path::Path, cfg: &Config) -> Result<(), String> {
+    std::fs::write(path, config::format_config(cfg))
+        .map_err(|e| format!("No se pudieron exportar los ajustes: {e}"))
+}
+
+/// Lee y valida un `config.txt` importado desde `path` (máximo 32 KB).
+pub fn read_import_file(path: &std::path::Path) -> Result<Config, String> {
+    let meta = std::fs::metadata(path).map_err(|e| format!("No se pudo leer el archivo: {e}"))?;
+    if meta.len() > 32 * 1024 {
+        return Err("El archivo es demasiado grande (máximo 32 KB).".to_string());
+    }
+    let text = std::fs::read_to_string(path)
+        .map_err(|e| format!("No se pudo leer el archivo: {e}"))?;
+    parse_import_text(&text)
+}
+
 /// URI `data:` de la página de ajustes para la config y la marca indicadas.
 pub fn page_url(cfg: &Config, brand_tag: &str) -> String {
     data_url(&render_page(cfg, brand_tag))
+}
+
+/// URI `data:` de la página de ajustes con un aviso opcional (p. ej. exportar/importar).
+pub fn page_url_with_notice(cfg: &Config, brand_tag: &str, notice: Option<&str>) -> String {
+    data_url(&render_page_with_notice(cfg, brand_tag, notice))
 }
 
 /// Aplica los parámetros (`clave=valor&...`) a la config. Devuelve si cambió algo.
@@ -251,6 +331,7 @@ h2{margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:v
 .upd{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:11px;font-size:12.5px;font-weight:650;text-decoration:none;color:var(--accent-text);background:rgba(var(--accent-rgb),.10);border:1px solid rgba(var(--accent-rgb),.30);transition:background .15s,border-color .15s}
 .upd:hover{background:rgba(var(--accent-rgb),.16);border-color:rgba(var(--accent-rgb),.5)}
 .foot-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.notice{margin:0 0 14px;padding:11px 14px;border-radius:12px;border:1px solid rgba(126,226,168,.28);background:rgba(126,226,168,.08);color:#c9f3da;font-size:12.5px;font-weight:600}
 .hint{color:var(--muted);font-size:12px;margin:0}
 kbd{font:inherit;font-size:11px;font-weight:650;color:var(--text);padding:2px 6px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border)}
 .theme-note{color:var(--muted);font-size:12px;margin:8px 0 0}
@@ -270,6 +351,11 @@ kbd{font:inherit;font-size:11px;font-weight:650;color:var(--text);padding:2px 6p
 
 /// Genera el HTML de ajustes a partir de la config y la marca del motor (función pura para pruebas).
 pub fn render_page(cfg: &Config, brand_tag: &str) -> String {
+    render_page_with_notice(cfg, brand_tag, None)
+}
+
+/// Igual que `render_page` pero con un aviso opcional (exportar/importar ajustes).
+pub fn render_page_with_notice(cfg: &Config, brand_tag: &str, notice: Option<&str>) -> String {
     let mut html = String::with_capacity(4096);
     html.push_str(&crate::page_theme::page_start_config(
         "Ajustes",
@@ -279,6 +365,11 @@ pub fn render_page(cfg: &Config, brand_tag: &str) -> String {
     html.push_str("<body><main class=\"shell\">");
     html.push_str(&crate::page_theme::brand(brand_tag));
     html.push_str("<header class=\"page-head\"><div><p class=\"eyebrow\">Preferencias</p><h1>Ajustes</h1><p class=\"subtitle\">Los cambios se aplican al instante y se guardan en config.txt.</p></div></header>");
+    if let Some(text) = notice.filter(|t| !t.trim().is_empty()) {
+        html.push_str("<p class=\"notice\" role=\"status\">");
+        html.push_str(&escape_html(text.trim()));
+        html.push_str("</p>");
+    }
 
     let mut memory = String::new();
     memory.push_str(&row(
@@ -461,6 +552,10 @@ pub fn render_page(cfg: &Config, brand_tag: &str) -> String {
     html.push_str("<div class=\"footer\"><p class=\"hint\"><kbd>Ctrl</kbd> + <kbd>,</kbd> abre esta página desde cualquier pestaña. Los cambios se guardan en <kbd>config.txt</kbd>.</p><span class=\"foot-actions\"><a class=\"upd\" href=\"");
     html.push_str(crate::privacy::OPEN_URL);
     html.push_str("\">Privacidad</a><a class=\"upd\" href=\"");
+    html.push_str(EXPORT_URL);
+    html.push_str("\">Exportar ajustes</a><a class=\"upd\" href=\"");
+    html.push_str(IMPORT_URL);
+    html.push_str("\">Importar ajustes</a><a class=\"upd\" href=\"");
     html.push_str(crate::passwords::ACTION_BASE);
     html.push_str("\">Contraseñas</a><a class=\"upd\" href=\"");
     html.push_str(crate::profiles::ACTION_BASE);
@@ -476,6 +571,88 @@ pub fn render_page(cfg: &Config, brand_tag: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn import_text_roundtrips_format_and_rejects_garbage() {
+        let mut cfg = Config::default();
+        cfg.search_engine = "bing".to_string();
+        cfg.weather_enabled = true;
+        cfg.weather_place = "Caracas".to_string();
+        cfg.sleep_never = vec!["example.com".to_string(), "otro.test".to_string()];
+        cfg.accent = "amber".to_string();
+        cfg.theme_preset = "obsidiana".to_string();
+        let text = config::format_config(&cfg);
+        let parsed = parse_import_text(&text).expect("config propio válido");
+        assert_eq!(parsed.search_engine, "bing");
+        assert!(parsed.weather_enabled);
+        assert_eq!(parsed.weather_place, "Caracas");
+        assert_eq!(parsed.sleep_never, vec!["example.com", "otro.test"]);
+        assert_eq!(parsed.accent, "amber");
+        assert_eq!(parsed.theme_preset, "obsidiana");
+
+        // Un archivo mínimo con una sola clave conocida también vale (resto por defecto).
+        let partial = parse_import_text("# comentario\nsearch_engine=duckduckgo\n").unwrap();
+        assert_eq!(partial.search_engine, "duckduckgo");
+        assert_eq!(partial.accent, Config::default().accent);
+
+        assert!(parse_import_text("").is_err());
+        assert!(parse_import_text("hola mundo").is_err());
+        assert!(parse_import_text("hola mundo\nfoo=bar").is_err());
+        assert!(parse_import_text("clave=valor").is_err());
+        assert!(parse_import_text("search_engine=bing\nlinea sin igual").is_err());
+        assert!(parse_import_text("search_engine=bing\0").is_err());
+        assert!(parse_import_text(&"x".repeat(33 * 1024)).is_err());
+    }
+
+    #[test]
+    fn export_and_import_files_roundtrip_and_reject_bad_input() {
+        let dir = std::env::temp_dir().join(format!("jupiter-settings-io-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("jupiter-config.txt");
+        let mut cfg = Config::default();
+        cfg.search_engine = "bing".to_string();
+        cfg.accent = "rose".to_string();
+        write_export_file(&path, &cfg).unwrap();
+        let loaded = read_import_file(&path).unwrap();
+        assert_eq!(loaded.search_engine, "bing");
+        assert_eq!(loaded.accent, "rose");
+
+        let bad = dir.join("malo.txt");
+        std::fs::write(&bad, "no es config").unwrap();
+        assert!(read_import_file(&bad).err().unwrap().contains("no válida"));
+
+        let big = dir.join("grande.txt");
+        std::fs::write(&big, "x".repeat(33 * 1024)).unwrap();
+        assert!(read_import_file(&big)
+            .err()
+            .unwrap()
+            .contains("demasiado grande"));
+
+        let missing = dir.join("no-existe.txt");
+        assert!(read_import_file(&missing)
+            .err()
+            .unwrap()
+            .contains("No se pudo leer"));
+        assert!(write_export_file(&dir.join("sub").join("no.txt"), &cfg).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn page_links_export_and_import_and_escapes_notice() {
+        let html = render_page_with_notice(
+            &Config::default(),
+            "CEF",
+            Some("Ajustes importados desde <ruta> & 1"),
+        );
+        assert!(html.contains(EXPORT_URL));
+        assert!(html.contains(IMPORT_URL));
+        assert!(html.contains("Exportar ajustes"));
+        assert!(html.contains("Importar ajustes"));
+        assert!(html.contains("Ajustes importados desde &lt;ruta&gt; &amp; 1"));
+        assert!(!html.contains("Ajustes importados desde <ruta>"));
+        assert!(!render_page(&Config::default(), "CEF").contains("role=\"status\""));
+    }
 
     #[test]
     fn query_updates_valid_fields_only() {

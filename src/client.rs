@@ -694,6 +694,18 @@ wrap_request_handler! {
                     return 1;
                 }
             }
+            // Ajustes: «Exportar ajustes» / «Importar ajustes» abren un diálogo nativo; al
+            // elegir archivo se escribe/lee config.txt y se recarga Ajustes con el aviso.
+            if crate::settings::is_export_action(&url) || crate::settings::is_import_action(&url) {
+                if let (Some(b), Some(id)) = (browser, tab_id) {
+                    if crate::settings::is_export_action(&url) {
+                        crate::settings::prompt_export(b, id);
+                    } else {
+                        crate::settings::prompt_import(b, id);
+                    }
+                }
+                return 1;
+            }
             // Marcadores y contraseñas: los botones «Importar HTML» / «Importar CSV» abren el
             // diálogo nativo de archivo; al elegir el archivo se importa y se recarga la página
             // con el aviso de resultado.
