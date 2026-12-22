@@ -43,6 +43,7 @@ Leyenda: ✅ hecho y probado · 🟡 en curso / parcial · ⬜ pendiente · 🔒
 | 8a-19. Tema personalizado `theme.conf` (2026-12-21) | `page_theme`: `ThemeOverride`, `parse_theme_override` (`accent`/`accent_2`/`accent_text`/`bg` `#RRGGBB`), `theme_css_for(&Config)`, `ui_accent(&Config)` y derivación de tonos si solo hay `accent`; `config::load` lee `theme.conf` (no se guarda en `config.txt`); `page_start_config` y `native_ui` usan el tema efectivo; Ajustes muestra nota "Tema personalizado". | ✅ PR #63 (`7465a42`, rama `feat/theme-conf-gabriel-windows`): **98 tests OK** (12 bin + 86 core; +2), release sin warnings, `git diff --check` limpio; smoke visual Windows/Victus con `accent=#ff7a1a`, `bg=#140d0a` (barra e inicio con naranja cálido y fondo cálido). |
 | 8a-20. Clic en pestaña/× sin crash y título de ventana fijo (2026-12-21) | `native_ui.rs`: `ActionButton::on_button_pressed` encola `DeferredAction` con `post_task(ThreadId::UI)` (no destruir el `LabelButton` pulsado dentro de su evento de clic: fallo CEF Views #22); `browser.rs`/`client.rs`: título de ventana fijo `Jupiter Rust` (se retira `window_title_for`; `on_window_created` lo fija; `update_tab_title` ya no toca la ventana). | ✅ PR #64 (`08809cb`, rama `fix/click-pestana-cierra-navegador-gabriel-windows`): **98 tests OK** (sin cambio), release sin warnings, `git diff --check` limpio; smoke con pulsos directos al HWND: título `Jupiter Rust` estable y proceso vivo tras clics en títulos/X de pestañas (en el build previo el pulso tumbaba el proceso). |
 | 8a-21. Barra de título sin texto (2026-12-21) | `client.rs::on_window_created`: `set_window_title("")`; la barra de título solo muestra logo + — □ ✕; taskbar/alt-tab mantienen icono y `ProductName`. | ✅ PR #65 (`fix/barra-titulo-sin-texto-gabriel-windows`): **98 tests OK** (sin cambio), release sin warnings, `git diff --check` limpio; `GetWindowText` vacío y captura `docs/capturas/despues-barra-sin-titulo-windows.png`. |
+| 8a-32. Importar historial de Chrome/Edge/Brave/Firefox (2026-12-22) | `jupiter-core/src/history_import.rs`: `Browser`, `unix_from_chromium_time`/`unix_from_firefox_time`, `search_roots`/`find_history_file_in` (perfil más reciente en Windows/Linux), lectura `rusqlite` en solo lectura o copia temporal con `-wal`, `urls`/`moz_places`, `read_any_history`, `import_from_path`/`import_from_browser`, acciones `?browser=` y `/file`. `history.rs`: `merge_history` (por URL la visita más reciente, tope 500), `import_entries`, `OPEN_URL`/`is_page_action`, panel «Importar historial de otro navegador» y aviso. Fachada `src/history.rs` con diálogo nativo «Elegir archivo…» e intercepción en `client.rs`; `rusqlite 0.44` bundled en `jupiter-core` (`Cargo.lock` +82; exe 9,19 → 10,98 MB). | ✅ PR #78 (`feat/importar-historial-gabriel-windows`): **142 tests OK** (13 bin + 129 core; +7), release sin warnings, `git diff --check` limpio; smoke real con `LOCALAPPDATA`/`APPDATA` temporales y DBs `node:sqlite`: Chrome 2 nuevas, Firefox 1 nueva + 1 existente, Edge sin base avisa, `history.txt` con 3 visitas y timestamps correctos, diálogo nativo de archivo abre/cierra; captura `docs/despues-historial-importar-windows.png`. |
 | 8a-31. Instalador Inno Setup compilado/probado + primera release v0.1.0 (2026-12-22) | Inno Setup 6.7.3 instalado con winget (`%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe`); `scripts/package-windows.ps1 -SkipBuild -Installer` genera `dist\JupiterRust-setup-0.1.0.exe` (143 879 582 B; compilación 152,4 s, LZMA2/ultra) y `dist\JupiterRust-0.1.0-portable.zip` (197 743 476 B); `scripts\release-windows.ps1 -Tag v0.1.0 -NotesFile … -SkipPackage` publica la release con ambos assets; Madify analizado en `REFERENCIA-YTM-RS.md` y carril 6. | ✅ PR #77 (`feat/instalador-release-v0.1.0-gabriel-windows`): instalador probado en carpeta temporal (`/VERYSILENT /NOICONS /DIR=…`: exit 0, 238 archivos/433,6 MB, exe instalado arranca y crea `config.txt`, desinstalador sin restos); **release v0.1.0 publicada** (https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.1.0) con digests `sha256:bad94eaf…` (setup) y `sha256:a03a8907…` (portable) iguales a `Get-FileHash` local; smoke real con GitHub: Actualizaciones «Estás al día (0.1.0 = v0.1.0)» y aplicador «ya tienes la última versión»; **135 tests OK** (13 bin + 122 core), release sin warnings, `git diff --check` limpio. Falta solo firma de código (certificado). |
 | 8a-30. Presets de tema JSON embebidos (2026-12-22, otra sesión) | 10 presets propios en `assets/themes/presets.json` (`include_str!`/`serde_json`/`OnceLock`), `theme_preset` en `config.txt`, tarjeta en Ajustes, precedencia `theme.conf` > preset > base; 135 tests (122 core + 13 bin). | ✅ PR #76 (`feat/temas-presets-json-gabriel-linux`, `0530be1`). |
 | 8a-29. Aplicador nativo de actualizaciones + script de release (2026-12-21) | `jupiter-core/src/update.rs`: `INSTALL_URL`, `parse_release` (`serde_json`), `is_newer_version` (semver), `preferred_asset`/`is_trusted_asset_url` (solo GitHub https; loopback con `JUPITER_UPDATE_API`), `safe_asset_name`, `sha256_hex`/`verify_digest` (`ring`), `download_asset_to`/`download_latest` (streaming, límite 400 MB, borra si el digest no coincide), `parse_update_args`, páginas de progreso/resultado y botón «Instalar automáticamente». `src/update.rs`/`main.rs`: hilo + tarea UI, helper `--apply-update <ruta> --after=<pid>` antes de CEF (espera con Win32 o `/proc`, ejecuta `.exe /SILENT /NORESTART` o `.cmd/.bat/.ps1/.sh`, `apply.log`). `scripts/release-windows.ps1` (`gh release create`, `-DryRun`). | ✅ PR #75 (`feat/aplicador-actualizaciones-gabriel-windows`): **128 tests OK** (13 bin + 115 core; +5), release sin warnings, `git diff --check` limpio; smoke local con `JUPITER_UPDATE_API` (release v9.9.9 + `.cmd` con digest válido → descarga, SHA-256 OK, helper espera al pid, cierra la app y ejecuta el `.cmd`; digest incorrecto → error en página, archivo borrado y app viva); `release-windows.ps1 -DryRun` OK. Pendiente: ISCC/instalador, firma y pública la primera release real. |
@@ -77,7 +78,7 @@ De los 12 módulos propios de `mi-navegador` (Jupiter Electron), el estado actua
 - **⬜ Pendiente: 0**.
 - **🔒 No se puede migrar: 1** (`extensions.ts`).
 
-En porcentaje ponderado: **11 de los 12 módulos propios (92 %) ya tienen su equivalente en Rust** (7 completos + 4 parciales) y **1 es imposible en CEF 158** (`extensions.ts`). Además del mapa de módulos, todo el núcleo compartido (`crates/jupiter-core`), la barra nativa y las páginas internas son Rust puro (**135 tests OK**, 13 bin + 122 core; 2026-12-22). Lo que **no** está en Rust es el motor web de terceros (Chromium/CEF en C++), los widgets CEF Views y los drivers/códecs del sistema: en la sección 3 se detalla qué sí podemos optimizar de cada uno sin migrarlo.
+En porcentaje ponderado: **11 de los 12 módulos propios (92 %) ya tienen su equivalente en Rust** (7 completos + 4 parciales) y **1 es imposible en CEF 158** (`extensions.ts`). Además del mapa de módulos, todo el núcleo compartido (`crates/jupiter-core`), la barra nativa y las páginas internas son Rust puro (**142 tests OK**, 13 bin + 129 core; 2026-12-22). Lo que **no** está en Rust es el motor web de terceros (Chromium/CEF en C++), los widgets CEF Views y los drivers/códecs del sistema: en la sección 3 se detalla qué sí podemos optimizar de cada uno sin migrarlo.
 
 Mapeo directo módulo a módulo:
 
@@ -85,7 +86,7 @@ Mapeo directo módulo a módulo:
 |---|---|---|---|
 | `src/main/index.ts` | Ventana, pestañas, atajos | `browser.rs`, `client.rs`, `shortcuts.rs` | ✅ ventana (redimensionable/minimizable, barra de título solo con logo, PR #62/#65), pestañas (clicar/cerrar sin crash, acciones diferidas PR #64), instancia única y URLs por `argv` (Windows, PR #61), atajos |
 | `src/main/store.ts` | Ajustes/sesión/fondos/marcadores en disco | `config.rs` + `bookmarks.rs` + `settings.rs` + `page_theme.rs` | ✅ `config.txt`, `session.txt`, `bookmarks.txt`, ajustes, acentos/fondos, **clima opcional** (PR #57), **tema personalizado `theme.conf`** (PR #63), **perfil CEF aislado y modo portable** (`portable.txt` → `<exe>/data`, PR #60), **perfiles múltiples** (PR #73) y **bóveda de contraseñas cifrada + importar CSV + autollenado/guardado en webs** (PR #72/#74) |
-| `src/main/history.ts` | Historial + sugerencias | `history.rs` + `autocomplete.rs` | ✅ historial en disco + página `Ctrl+H` + sugerencias en dirección |
+| `src/main/history.ts` | Historial + sugerencias | `history.rs` + `history_import.rs` + `autocomplete.rs` | ✅ historial en disco + página `Ctrl+H` + sugerencias en dirección + **importar historial de Chrome/Chromium/Edge/Brave/Firefox (SQLite)** con diálogo «Elegir archivo…» (PR #78) |
 | `src/main/adblock.ts` (Ghostery) | Escudos: listas, allowlist, cookies, stats | `crates/jupiter-core/src/shields.rs` + `shields_page.rs` (`adblock-rust`, fachada CEF `src/shields_page.rs`) | ✅ red + YouTube + allowlist + stats por sitio/tipo + cosméticos + scriptlets + avisos de cookies |
 | `src/main/extensions.ts` | Extensiones Chrome descomprimidas | CEF `RequestContext::LoadExtension` | 🔒 API eliminada en Chromium M128; CEF 158 no trae LoadExtension ni CefExtensionHandler (tampoco Chrome Web Store). Alternativa: reimplementar funciones concretas de forma nativa |
 | `src/main/updater.ts` | Auto-update GitHub Releases | `update.rs` + aplicador nativo + `scripts/release-windows.ps1` | ✅ **página Actualizaciones** (PR #69) + **aplicador nativo** (PR #75) + **instalador Inno Setup compilado/probado y release v0.1.0 publicada** con setup y portable (PR #77): consulta GitHub Releases, compara semver, descarga con Rust en `<datos>/updates/`, verifica SHA-256 contra el digest de GitHub, lanza el instalador con `--apply-update`/`--after`; smoke real con GitHub («Estás al día»); falta solo firma de código (certificado) y CI/release automático |
@@ -102,7 +103,7 @@ Mapeo directo módulo a módulo:
 2. **Doom offline** en la página de Juegos (2048 y Serpiente ya están).
 3. **Socket Unix para instancia única en Linux** (en Windows ya funciona por named pipe desde PR #61).
 4. **Decisión H.264/AAC** (sección 3).
-5. Opcional: presets de tema JSON embebidos con miniaturas, i18n Fluent, CI con clippy `-D warnings` (ideas en `docs/REFERENCIA-YTM-RS.md`).
+5. Opcional: miniaturas ricas de los presets de tema JSON (ya embebidos en PR #76), i18n Fluent, CI con clippy `-D warnings` (ideas en `docs/REFERENCIA-YTM-RS.md`) y sincronización entre dispositivos.
 
 ### 2.3 Navegador para «usuario promedio»: medición honesta (2026-12-21)
 
@@ -118,31 +119,31 @@ Peso y nota por bloque (0–100 % dentro del bloque; el % final es la suma ponde
 | 3. Privacidad y Escudos | 10 % | Escudos con EasyList/EasyPrivacy/uBO + YouTube, allowlist, cosméticos, scriptlets, avisos de cookies, contadores; perfil CEF aislado y cookies persistentes | Modo incógnito, borrar datos de navegación desde la UI, HTTPS-only/bloqueo de huella/proxy | 82 % | 8,2 |
 | 4. Ajustes y apariencia | 8 % | Memory Saver configurable/`sleep_never`, buscador, barra de marcadores, 5 acentos, 4 fondos, `theme.conf`, clima opt-in, Mica experimental, reset | Más idiomas (hoy solo español), exportar/importar ajustes | 88 % | 7,0 |
 | 5. Descargas | 5 % | Guardado automático en Descargas, nombre saneado/único, botón nativo con progreso, página interna, múltiples descargas | Pausar/reanudar (hoy solo cancelar), abrir carpeta/archivo desde la página | 85 % | 4,3 |
-| 6. Datos personales y migración | 15 % | La sesión de cada web persiste (cookies/`localStorage` del perfil aislado); **importar marcadores HTML** (PR #71); **bóveda local de contraseñas cifrada + importar CSV de Chrome/Edge/Firefox** con mostrar/copiar (PR #72); **perfiles múltiples con UI** (PR #73); **autollenado y guardado de contraseñas en formularios de login** (PR #74) | Importar historial, sincronización entre dispositivos | 90 % | 13,5 |
+| 6. Datos personales y migración | 15 % | La sesión de cada web persiste (cookies/`localStorage` del perfil aislado); **importar marcadores HTML** (PR #71); **bóveda local de contraseñas cifrada + importar CSV de Chrome/Edge/Firefox** con mostrar/copiar (PR #72); **perfiles múltiples con UI** (PR #73); **autollenado y guardado de contraseñas en formularios de login** (PR #74); **importar historial de Chrome/Chromium/Edge/Brave/Firefox** (SQLite, PR #78) | Sincronización entre dispositivos (opcional) | 98 % | 14,7 |
 | 7. Distribución y actualización | 10 % | Portable `.zip` validado (188,6 MB), página Actualizaciones, **aplicador nativo** (descarga con Rust + SHA-256 contra el digest de GitHub + helper `--apply-update`/`--after` que instala en silencio; PR #75), **instalador Inno Setup 6.7.3 compilado (137,2 MB) y probado** y **release `v0.1.0` publicada** con setup + portable y digests verificados (PR #77) | Firma de código (SmartScreen; requiere certificado) y CI/release automático | 95 % | 9,5 |
 | 8. Extensiones y ecosistema | 5 % | Funciones nativas que cubren casos típicos: Escudos, clima, juegos offline, tema | Extensiones de Chrome (🔒 imposibles en CEF 158), temas de Chrome | 15 % | 0,8 |
 | 9. UX, atajos y accesibilidad | 7 % | Atajos completos, paleta `Ctrl+K`, barra nativa pulida, acciones de botones estables | Reordenar/arrastrar pestañas, menú completo, accesibilidad (lector de pantalla/foco en widgets nativos) sin auditar | 70 % | 4,9 |
 
-**Resultado: ~80 % (rango honesto 77–83 %)** tras importar marcadores HTML (PR #71), la bóveda
+**Resultado: ~81 % (rango honesto 78–84 %)** tras importar marcadores HTML (PR #71), la bóveda
 local de contraseñas cifrada + importar CSV (PR #72), los perfiles múltiples con UI (PR #73), el
 autollenado/guardado de contraseñas en webs (PR #74), el aplicador nativo de actualizaciones +
-script de release (PR #75) y el instalador Inno Setup compilado/probado + release `v0.1.0`
-publicada (PR #77). Hoy Jupiter Rust es un **navegador diario para un usuario técnico/
-aventurero** (si acepta no tener streaming con DRM ni videos H.264), pero **todavía no se puede
-presentar sin peros como el navegador de un usuario promedio**. El ~20 % que falta está sobre
-todo en compatibilidad multimedia/DRM (bloque 2: H.264/AAC y Widevine) y en la firma de código
-(SmartScreen), más historial/sync (bloque 6).
+script de release (PR #75), el instalador Inno Setup compilado/probado + release `v0.1.0`
+publicada (PR #77) e importar historial de Chrome/Edge/Brave/Firefox (PR #78). Hoy Jupiter Rust
+es un **navegador diario para un usuario técnico/aventurero** (si acepta no tener streaming con
+DRM ni videos H.264), pero **todavía no se puede presentar sin peros como el navegador de un
+usuario promedio**. El ~19 % que falta está sobre todo en compatibilidad multimedia/DRM
+(bloque 2: H.264/AAC y Widevine) y en la firma de código (SmartScreen).
 
 **Cuánto sube cada bloque (estimación con los pesos de arriba):**
 
 | Paso | Bloques | Nota objetivo | Total acumulado |
 |---|---|---|---|
-| Estado actual (2026-12-22) | — | — | **~80 %** |
-| A. Firma de código (certificado) y CI/release automático (instalador, release v0.1.0 y aplicador ya en PR #75/#77) | 7 al ~100 % | +0,5 pt | ~80 % |
-| B. Importar historial (+ sync opcional) (marcadores, bóveda CSV, perfiles y autollenado ya en PR #71–#74) | 6 al ~98 % | +1 pt | ~81 % |
+| Estado actual (2026-12-22) | — | — | **~81 %** |
+| A. Firma de código (certificado) y CI/release automático (instalador, release v0.1.0 y aplicador ya en PR #75/#77) | 7 al ~100 % | +0,5 pt | ~81 % |
+| B. Sincronización entre dispositivos (opcional; marcadores, contraseñas, perfiles, autollenado e historial ya en PR #71–#74/#78) | 6 al ~100 % | +0,3 pt | ~82 % |
 | C. H.264/AAC (build de CEF con códecs, rama experimental) | 2 al ~85 % | +5 pts | ~86 % |
 | D. DRM/Widevine (realista solo con WebView2/Edge; en CEF no se redistribuye fácil) | 2 al ~95 % | +2 pts | ~88 % |
-| E. Incógnito + borrar datos + reordenar pestañas + PDF externo + mínimo de accesibilidad | 3/4/9 | +4–5 pts | **~92–93 %** |
+| E. Incógnito + borrar datos + reordenar pestañas + PDF externo + mínimo de accesibilidad | 3/4/9 | +4–5 pts | **~93 %** |
 
 **Lectura y prioridad recomendada:** A y B son baratos y son los que más frenan a alguien que se
 cambia de Chrome; C/D son la decisión de producto pendiente (códecs propietarios en un build propio o
@@ -216,8 +217,8 @@ checklist de recuperación están en **[docs/PLAN-EJECUCION.md](PLAN-EJECUCION.m
   Descargas ya está en `jupiter-core` (PR #34 mergeado, `c53c3f4`, `a71a01e`; 85 tests = 38 bin + 47 core).
   Nueva pestaña ya está en `jupiter-core` (PR #36 mergeado, `c1f5ad0`, `4b2b040`; 86 tests = 34 bin + 52 core).
   Ajustes, autocompletado, página de Escudos y Favicons ya están en `jupiter-core`
-  (PR #38/#40/#42/#44/#46/#48/#50/#52/#53/#54/#55/#56/#57/#58/#59/#60/#61/#62/#63/#64/#65/#66/#67/#68/#69/#70/#71/#72/#73/#74/#75/#76/#77; **135 tests** = 13 bin
-  + 122 core, `master`; PR #56: caché de nueva pestaña y `data_url` ~15× más rápida; PR #57:
+  (PR #38/#40/#42/#44/#46/#48/#50/#52/#53/#54/#55/#56/#57/#58/#59/#60/#61/#62/#63/#64/#65/#66/#67/#68/#69/#70/#71/#72/#73/#74/#75/#76/#77/#78; **142 tests** = 13 bin
+  + 129 core, `master`; PR #56: caché de nueva pestaña y `data_url` ~15× más rápida; PR #57:
   clima opcional con Open-Meteo en el inicio; PR #58: icono 3D, manifest `SegmentHeap` y modo
   GUI sin consola en Windows; PR #59: logo visible en ventana/barra; PR #60: perfil aislado y
   modo portable; PR #61: instancia única y URLs por argv; PR #62: ventana redimensionable y

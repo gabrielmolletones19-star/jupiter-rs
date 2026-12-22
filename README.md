@@ -184,6 +184,16 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   (pestaña activa, estrella de marcador y Escudos). Historial
   (`Ctrl+H`) y marcadores (`Ctrl+Mayús+O`) con búsqueda instantánea.
   El historial persiste en `history.txt` (últimas 500 visitas) y los marcadores en `bookmarks.txt`.
+  **Importar historial de otros navegadores** (PR #78): desde la página Historial (`Ctrl+H` o
+  `https://jupiter.invalid/history`) el panel «Importar historial de otro navegador» ofrece botones
+  para **Chrome/Chromium, Edge, Brave y Firefox** (busca la base `History` o `places.sqlite` más
+  reciente en los perfiles estándar de `%LOCALAPPDATA%`/`%APPDATA%` o `~/.config`/`~/.mozilla`) y
+  **Elegir archivo…** (diálogo nativo de CEF para perfiles personalizados). La lectura es SQLite
+  en solo lectura (`rusqlite` con SQLite bundled; si el navegador está abierto se copia la base a
+  temp con su `-wal`), convierte los timestamps (Chromium: µs desde 1601; Firefox: µs Unix), solo
+  importa `http`/`https` y fusiona por URL quedándose con la visita más reciente y su título
+  (`merge_history`, tope 500), sin tocar nada del otro navegador; la página muestra el aviso de
+  visitas nuevas y ya existentes.
   La estrella de la barra (o Ctrl+D) añade/quita el marcador de la pestaña activa; los marcadores
   aparecen como chips clicables en la **barra de marcadores nativa** (Ctrl+Mayús+B la alterna y la
   preferencia se guarda en `config.txt`). **Importar marcadores**: el botón «Importar HTML» de la
@@ -216,7 +226,7 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   `passwords::save_from_login`), que añade la credencial o actualiza la existente de ese
   (sitio, usuario) sin duplicar. Si la bóveda está bloqueada no se inyecta nada y no se guarda
   nada. El script nunca recibe credenciales de otros sitios (el filtrado se hace en Rust antes de
-  inyectar). Pendiente: importar historial/sync.
+  inyectar). Pendiente: sincronización.
 - **Perfiles múltiples** (`crates/jupiter-core/src/profiles.rs`, fachada CEF `src/profiles.rs`):
   página interna (**Ctrl+K → Perfiles** o enlace en el pie de Ajustes) para crear, renombrar,
   eliminar y cambiar de perfil. `profiles.txt` (en la carpeta de datos base) guarda el activo y
@@ -719,23 +729,24 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   MSE/YouTube, APIs web, VA-API, audio audible, chrome/popups, descargas sin API y DRM
   pendientes). Revisar releases mensuales de Servo y reabrir solo si cambia el balance;
   hitos S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
-- **Completar funciones de usuario**: firma de código (certificado), CI/release automático y Doom
-  offline. Ya
+- **Completar funciones de usuario**: firma de código (certificado), CI/release automático, Doom
+  offline, socket Unix para instancia única en Linux y sincronización opcional. Ya
   integrados: perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,
   fondos, clima opcional con Open-Meteo), acentos/fondos/Mica, presets de tema JSON, DevTools/
-  inspección, juegos offline 2048/Serpiente, descargas nativas, página **Actualizaciones** +
+  inspección, juegos offline 2048/Serpiente, descargas nativas, **importar historial de
+  Chrome/Edge/Brave/Firefox**, página **Actualizaciones** +
   **aplicador nativo** (descarga con Rust, SHA-256, `--apply-update`/`--after`) +
   `scripts/release-windows.ps1` + **instalador Inno Setup compilado/probado** + **release v0.1.0
   publicada** (setup + portable con digest SHA-256), **importar marcadores HTML**, **bóveda local
   de contraseñas cifrada + importar CSV + autollenado y guardado en webs**, **perfiles múltiples**
   y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **135 tests de `master`** (13 bin + 122 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  **142 tests de `master`** (13 bin + 129 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
   vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend`, PR #56 caché de
-  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML, PR #72 bóveda local de contraseñas, PR #73 perfiles múltiples, PR #74 autollenado de contraseñas, PR #75 aplicador nativo de actualizaciones + script de release, PR #76 presets de tema JSON y PR #77 instalador Inno Setup + release v0.1.0 mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
+  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML, PR #72 bóveda local de contraseñas, PR #73 perfiles múltiples, PR #74 autollenado de contraseñas, PR #75 aplicador nativo de actualizaciones + script de release, PR #76 presets de tema JSON, PR #77 instalador Inno Setup + release v0.1.0 y PR #78 importar historial mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -1019,6 +1030,20 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   en el aplicador nativo («ya tienes la última versión»); análisis de **Madify** añadido a
   `docs/REFERENCIA-YTM-RS.md` y carril 6 (shell Rust + WebView2 del sistema, fuente MIT en
   `Madify-Source`, no se prueba como backend).
+  PR #78 (rama `feat/importar-historial-gabriel-windows`, 2026-12-22): **importar historial de
+  Chrome, Chromium, Edge, Brave y Firefox**: `crates/jupiter-core/src/history_import.rs` (rutas
+  Windows/Linux, base más reciente por navegador, SQLite en solo lectura o copia temporal con
+  `-wal`, tablas `urls`/`moz_places`, conversión de timestamps, filtro http/https) +
+  `history::{merge_history, import_entries}` + página Historial con panel desplegable y aviso +
+  `OPEN_URL` `https://jupiter.invalid/history` + fachada `src/history.rs` con diálogo nativo
+  «Elegir archivo…» e intercepción en `client.rs`; `rusqlite` 0.44 con `libsqlite3-sys` bundled
+  como dependencia directa de `jupiter-core` (`Cargo.lock` +82 líneas; exe release 9,19 → 10,98
+  MB). 7 tests nuevos. **142 tests** (13 bin + 129 core; +7), release sin warnings, `git diff
+  --check` limpio; smoke real con bases SQLite de prueba (`node:sqlite`): Chrome importa 2
+  visitas nuevas, Firefox 1 nueva + 1 existente, Edge sin base avisa «No se pudo importar: no se
+  encontró el historial de Edge en este equipo»; `history.txt` con las 3 visitas y timestamps
+  correctos; diálogo «Elegir archivo…» abre con título correcto y `WM_CLOSE` lo cierra; captura
+  `docs/capturas/despues-historial-importar-windows.png`.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la
