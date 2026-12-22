@@ -2,6 +2,9 @@
 
 [![CI](https://github.com/gabrielmolletones19-star/jupiter-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/gabrielmolletones19-star/jupiter-rs/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/gabrielmolletones19-star/jupiter-rs)](https://github.com/gabrielmolletones19-star/jupiter-rs/releases)
+
+Novedades por versión: [`CHANGELOG.md`](CHANGELOG.md).
 
 Navegador hecho en **Rust + CEF (Chromium Embedded Framework)** con **interfaz nativa en Rust**
 (widgets de CEF Views): sin React, sin Electron, sin Node, sin servidor HTTP local y sin capa IPC
@@ -10,6 +13,17 @@ compatibilidad para un usuario promedio y con adblock (incluido YouTube).
 
 Proyecto entre amigos: la rama principal es **Chromium (CEF)**; las ideas experimentales de motor
 se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
+
+## Capturas
+
+| Inicio con widgets | Modo incógnito |
+|---|---|
+| <img src="docs/capturas/despues-clima-inicio-windows.png" alt="Inicio de Jupiter Rust con widgets" width="420"> | <img src="docs/capturas/despues-incognito-aviso-windows.png" alt="Nueva pestaña en modo incógnito" width="420"> |
+| **Juegos (Doom raycaster)** | **Privacidad y borrado de datos** |
+| <img src="docs/capturas/despues-juegos-doom-windows.png" alt="Doom offline en la página Juegos" width="420"> | <img src="docs/capturas/despues-privacidad-borrar-datos-windows.png" alt="Página Privacidad" width="420"> |
+
+Más capturas de cada bloque están en [`docs/capturas/`](docs/capturas) y en
+[`docs/BENCHMARK.md`](docs/BENCHMARK.md).
 
 ## Qué hace hoy
 
@@ -639,7 +653,26 @@ Ambos jobs usan Rust stable (`dtolnay/rust-toolchain@stable`), caché de Cargo (
 con clave por SO), `timeout-minutes: 60`, permisos de solo lectura y cancelación del run
 anterior. Resultado medido en el PR #88: **Windows 2m27s, Linux 4m25s, 145 + 14 tests OK en los
 dos y build release limpio** (la primera ejecución en frío de Windows tardó 7m0s). La
-publicación automática de releases y la firma de código siguen pendientes.
+publicación automática de releases está en el workflow de release y la firma de código sigue
+pendiente.
+
+## Release automática
+
+`.github/workflows/release.yml` (PR #90) publica una release en **tags `v*`** (y manualmente con
+`workflow_dispatch`):
+
+- Valida que el tag `vX.Y.Z` coincide con la versión de `Cargo.toml` (si no, falla).
+- Ejecuta tests y build release (`scripts\build.cmd test/build --release --locked`), instala
+  Inno Setup 6 con Chocolatey y empaqueta con `scripts\package-windows.ps1 -SkipBuild -Installer`
+  (portable `.zip` + instalador `.exe`; falla si no se generó el instalador).
+- Genera `dist\SHA256SUMS.txt` con los hashes de ambos paquetes, los muestra en el resumen del
+  job y sube los tres archivos como artifact de GitHub Actions (14 días).
+- Si el evento es un tag `v*` (o `workflow_dispatch` con `publish=true`), crea la
+  [GitHub Release](https://github.com/gabrielmolletones19-star/jupiter-rs/releases) con
+  `gh release create <tag> ... --generate-notes` y `GITHUB_TOKEN` (`contents: write`).
+- `workflow_dispatch` con `tag` vacío y `publish=false` hace un **dry-run** (compila, empaqueta,
+  hashea y sube artifact sin publicar release). El script manual `scripts/release-windows.ps1`
+  sigue disponible como alternativa local.
 
 ## Distribución Windows (portable e instalador)
 
@@ -692,7 +725,8 @@ Jupiter Rust está abierto a feedback y reportes de errores de la comunidad:
 - **¿Un problema de seguridad?** No lo publiques en un issue: sigue [`SECURITY.md`](SECURITY.md)
   (Security → Advisories → Report a vulnerability).
 - **Descargas y versiones**: el instalador y el portable se publican en
-  [GitHub Releases](https://github.com/gabrielmolletones19-star/jupiter-rs/releases). Indica
+  [GitHub Releases](https://github.com/gabrielmolletones19-star/jupiter-rs/releases) (última
+  prevista: **v0.2.0**; ver [`CHANGELOG.md`](CHANGELOG.md)). Indica
   siempre la versión o commit que probaste; `master` es la rama estable CEF y los experimentos
   viven en ramas `experiments/*`.
 
@@ -843,9 +877,10 @@ Al enviar un PR aceptas que tu aporte se publique bajo la licencia MIT del proye
   MSE/YouTube, APIs web, VA-API, audio audible, chrome/popups, descargas sin API y DRM
   pendientes). Revisar releases mensuales de Servo y reabrir solo si cambia el balance;
   hitos S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
-- **Completar funciones de usuario**: firma de código (certificado), publicación automática de
-  releases (el CI de tests/builds ya está en PR #88), sincronización opcional y arrastrar
-  pestañas con el ratón (mover con Ctrl+Mayús+Pág. o desde la paleta ya está). Ya integrados:
+- **Completar funciones de usuario**: firma de código (certificado; el CI de tests/builds está
+  en PR #88 y la release automática para tags `v*` en PR #90), sincronización opcional y
+  arrastrar pestañas con el ratón (mover con Ctrl+Mayús+Pág. o desde la paleta ya está). Ya
+  integrados: licencia MIT y comunidad (PR #89), release automática (PR #90),
   CI Windows+Linux, accesibilidad básica (foco visible, `prefers-reduced-motion`
   y `aria-label` en buscadores), exportar/importar ajustes, perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,
   fondos, clima opcional con Open-Meteo), acentos/fondos/Mica, presets de tema JSON, DevTools/
@@ -859,7 +894,7 @@ Al enviar un PR aceptas que tu aporte se publique bajo la licencia MIT del proye
   publicada** (setup + portable con digest SHA-256), **importar marcadores HTML**, **bóveda local
   de contraseñas cifrada + importar CSV + autollenado y guardado en webs**, **perfiles múltiples**
   y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **159 tests de `master`** (14 bin + 145 `jupiter-core`; PR #22 tema/historial/marcadores/html, licencia MIT y plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
+  **159 tests de `master`** (14 bin + 145 `jupiter-core`; PR #22 tema/historial/marcadores/html, versión **0.2.0** + `CHANGELOG.md` en PR #91, release automática en PR #90, licencia MIT y plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
@@ -1325,6 +1360,25 @@ Al enviar un PR aceptas que tu aporte se publique bajo la licencia MIT del proye
   comunidad» y «Licencia» en el README, y `docs/REFERENCIA-YTM-RS.md` actualizado (ya no dice
   «sin licencia»). Sin cambios de código Rust: **159 tests** (14 bin + 145 core), release sin
   warnings, `git diff --check` limpio.
+  PR #90 (rama `feat/release-automatica-gabriel-windows`, 2026-12-22): **workflow de release
+  automática** (`.github/workflows/release.yml`): se dispara con tags `v*` o
+  `workflow_dispatch` (`tag` opcional, `publish` booleano por defecto `false`), valida que
+  `v<Cargo.toml version>` coincida con el tag, ejecuta tests + build release, instala Inno
+  Setup 6 con Chocolatey y empaqueta portable `.zip` + instalador `.exe` (falla si no sale el
+  instalador), genera `dist\SHA256SUMS.txt` (resumen del job) y sube los 3 archivos como
+  artifact (`actions/upload-artifact@v4`, 14 días); si `publish=true` crea la GitHub Release
+  con `gh release create <tag> ... --generate-notes` y `GITHUB_TOKEN` (`contents: write`).
+  `workflow_dispatch` sin tag ni publish sirve de dry-run. Sin cambios de código Rust:
+  **159 tests** (14 bin + 145 core), `git diff --check` limpio; validación dry-run en
+  `docs/BENCHMARK.md`.
+  PR #91 (rama `release/v0.2.0-gabriel-windows`, 2026-12-22): **versión 0.2.0 y CHANGELOG**:
+  `Cargo.toml`, `crates/jupiter-core/Cargo.toml` y `Cargo.lock` pasan a `0.2.0`;
+  `installer/jupiter-rs.iss` usa `0.2.0` por defecto; `CHANGELOG.md` con novedades de v0.2.0
+  (importar historial, Doom, Privacidad, Descargas, reordenar pestañas, modo incógnito,
+  socket Unix, exportar/importar ajustes, Solo HTTPS, accesibilidad, CI, licencia MIT, release
+  automática) y v0.1.0; badge de release en README. **159 tests** (14 bin + 145 core), build
+  release sin warnings con `--locked`, `git diff --check` limpio; el tag `v0.2.0` dispara el
+  workflow de release.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la
