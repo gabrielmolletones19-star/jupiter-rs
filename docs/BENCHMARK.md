@@ -1834,3 +1834,48 @@ dependencias nuevas; CPU solo mientras el juego está en su pestaña activa y la
   recorta la ventana al 125 %; el script fija PerMonitorV2 antes de leer el rect (el manifest
   del exe ya declara `PerMonitorV2`, `SegmentHeap` y la ventana física real es 1600×1075 px al
   125 %).
+
+## Privacidad/borrar datos + abrir descargas y PDF externo (Windows/Victus, 2026-12-22)
+
+PR #80 (`feat/privacidad-borrar-datos-gabriel-windows`): página interna **Privacidad**
+(`https://jupiter.invalid/privacy`, tarjeta en Ajustes y comando `Ctrl+K → Privacidad`) y
+acciones en la página **Descargas** (`Abrir` / `Abrir PDF` con el visor del sistema, `Abrir
+carpeta` y `Vaciar lista`). Sin dependencias ni procesos nuevos; no añade red ni assets.
+
+- `scripts\build.cmd test --release --locked`: **149 tests OK** (13 bin + 136 `jupiter-core`;
+  +7: 4 de privacidad —flag de caché, parseo estricto de `?what=`, acciones de página y render
+  con contadores/escape/pendiente— y 3 de descargas —`parse_action`/`is_page_action`, extensión
+  PDF y botones/aviso de la página—), `build --release --locked` sin warnings y
+  `git diff --check` limpio.
+- Smoke real con CDP, `JUPITER_CDP_PORT=9334`, `LOCALAPPDATA`/`APPDATA`/`USERPROFILE`
+  temporales (para no tocar Descargas reales), `history.txt` con 2 visitas y
+  `cef/cache/blob.bin` de prueba, y servidor HTTP local `127.0.0.1:9457` con `/informe.pdf`
+  (`Content-Disposition: attachment; filename="informe-doom.pdf"`, 85 B):
+  - `https://jupiter.invalid/privacy` como URL inicial: página Privacidad con «2 visitas
+    guardadas» y los 5 enlaces (`all`, `history`, `cookies`, `cache`, `downloads`).
+  - `clear?what=history`: aviso «Historial borrado (4 visitas).», «No hay visitas guardadas.»
+    y `history.txt` desaparece del perfil temporal.
+  - cookies: `document.cookie='jup=1; path=/'` en `127.0.0.1` → `clear?what=cookies` → aviso
+    «Cookies borradas.» → volver a `127.0.0.1` con `document.cookie` vacío.
+  - descarga desde el enlace local: archivo `informe-doom.pdf` de 85 B en el `USERPROFILE`
+    temporal; `https://jupiter.invalid/downloads` muestra «COMPLETADA», «Abrir PDF»
+    (`/downloads/open?id=1`), «Abrir carpeta» (`/downloads/folder?id=1`), `dir` y `clear`.
+  - borrar el archivo y abrir `open?id=1` → «El archivo ya no existe en disco: …» (sin lanzar
+    ninguna app externa); `clear` → «Lista vaciada: 1 registro quitado de esta sesión (el
+    archivo sigue en disco).» y estado vacío.
+  - `clear?what=cache`: aviso «Caché borrada (limpieza de disco pendiente para el próximo
+    arranque).», chip «Limpieza pendiente al reiniciar» en la tarjeta de caché y archivo
+    `<datos>\clear-cache.flag` presente.
+  - `clear?what=all`: aviso combinado («Historial borrado (1 visita) · cookies borradas · caché
+    borrada (limpieza de disco pendiente para el próximo arranque) · lista de descargas vaciada
+    (0 registros; los archivos siguen en disco).»).
+  - reinicio con el mismo `LOCALAPPDATA`: desaparecen `clear-cache.flag` y
+    `cef/cache/blob.bin` (la carpeta `cef/cache` se recrea vacía al arrancar CEF), historial
+    vacío y sin chip pendiente.
+  - capturas `docs/capturas/despues-privacidad-borrar-datos-windows.png` y
+    `docs/capturas/despues-descargas-abrir-windows.png`.
+- Límites: no es modo incógnito (no hay ventana privada con `RequestContext` en memoria); el
+  borrado de cookies usa el gestor global y el de caché combina `clear_http_cache` en caliente
+  con el borrado de la carpeta en el próximo arranque; los archivos ya descargados no se borran
+  del disco (solo la lista de la sesión); «Abrir» lanza la app predeterminada del sistema
+  (`ShellExecuteW`/`xdg-open`/`open`) y los PDF se abren en su visor externo.

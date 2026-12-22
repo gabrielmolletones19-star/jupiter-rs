@@ -30,6 +30,7 @@
 
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
+| `feat/privacidad-borrar-datos-gabriel-windows` | feature | PR #80 (2026-12-22) | Privacidad/borrar datos (`privacy.rs` + fachada CEF): página `https://jupiter.invalid/privacy` en Ajustes y paleta; borra historial, cookies CEF, caché (en caliente + `clear-cache.flag` antes de CEF al arrancar) y lista de descargas, con «Borrar todo»; Descargas con `Abrir`/`Abrir PDF` externo/`Abrir carpeta`/`Vaciar lista` (`DownloadAction`, `completed_path`, `is_pdf_path`, `open_with_system`, avisos); **149 tests** (13 bin + 136 core; +7); smoke CDP real con servidor local y capturas `despues-privacidad-borrar-datos-windows.png` / `despues-descargas-abrir-windows.png`. |
 | `feat/doom-offline-gabriel-windows` | feature | PR #79 (2026-12-22) | Doom offline en Juegos (raycaster propio en canvas, mapa 16×16, 5 demonios con IA, disparo con línea de visión, HUD, minimapa, pausa/reinicio, hooks `__jupiterDoom`); paleta «2048, Serpiente y Doom offline»; **142 tests** (sin cambio de conteo); smoke CDP y captura `despues-juegos-doom-windows.png`. |
 | `feat/importar-historial-gabriel-windows` | feature | PR #78 (2026-12-22) | Importar historial de Chrome/Chromium/Edge/Brave/Firefox (SQLite con `rusqlite` bundled, copia temp con `-wal`, `urls`/`moz_places`, fusión por URL, panel en Historial + diálogo nativo «Elegir archivo…», `OPEN_URL` `/history`); 7 tests nuevos; **142 tests** (13 bin + 129 core); smoke real con `node:sqlite` y captura `despues-historial-importar-windows.png`. |
 | `feat/instalador-release-v0.1.0-gabriel-windows` | release/docs | PR #77 (2026-12-22) | Inno Setup 6.7.3 instalado vía winget, `JupiterRust-setup-0.1.0.exe` compilado (137,2 MB) y probado en carpeta temporal, release `v0.1.0` publicada con setup + portable (digests SHA-256 verificados) y Madify documentado en `REFERENCIA-YTM-RS.md`/carril 6; sin cambios de código Rust (135 tests). |
@@ -47,7 +48,7 @@
 | `fix/click-pestana-cierra-navegador-gabriel-windows` | fix | PR #64 (código `08809cb`, 2026-12-21) | `ActionButton::on_button_pressed` encola `DeferredAction` por `post_task(ThreadId::UI)` (evita destruir el botón pulsado en su evento: fallo CEF Views #22); título de ventana fijo `Jupiter Rust` sin duplicar la pestaña; **98 tests**; release sin warnings; smoke con pulsos directos al HWND. |
 | `feat/theme-conf-gabriel-windows` | feature | PR #63 (código `7465a42`, 2026-12-21) | `theme.conf` opcional (`accent`, `accent_2`, `accent_text`, `bg` `#RRGGBB`) con `ThemeOverride`/`parse_theme_override`/`theme_css_for`/`ui_accent` y derivación de tonos; integrado en `config::load`, `page_start_config`, `native_ui` y nota en Ajustes; **98 tests** (12 bin + 86 core); release sin warnings; smoke visual. |
 | `fix/ventana-redimensionable-gabriel-windows` | fix | PR #62 (código `0af8d90`, 2026-12-21) | `MainWindowDelegate` con `can_resize`/`can_maximize`/`can_minimize` → 1; arregla ventana sin `WS_THICKFRAME`/min/max (fallo cef-rs #21); **96 tests**; release sin warnings; captura `despues-ventana-botones-windows.png`. |
-| `master` | estable | merge de #8-#79 + docs (incluye PR #76 presets JSON, PR #77 instalador Inno Setup + release v0.1.0, PR #78 importar historial, PR #79 Doom offline y S0-S5 en `experiments/servo-shell` congelado en laboratorio) | CEF + UI Rust completa + `jupiter-core` compartido (`config`/`page_state`/`page_theme`/historial/marcadores/Escudos/juegos/paleta/memoria/descargas/newtab/settings/favicon/update/youtube/atajos/presets de tema JSON); **135 tests** (13 bin + 122 core) OK en Linux, release sin warnings nuevos; Windows/MSVC validado para #8–#18. Servo S5: no promocionar. |
+| `master` | estable | merge de #8-#80 + docs (incluye PR #76 presets JSON, PR #77 instalador Inno Setup + release v0.1.0, PR #78 importar historial, PR #79 Doom offline, PR #80 privacidad/borrar datos + abrir descargas/PDF externo y S0-S5 en `experiments/servo-shell` congelado en laboratorio) | CEF + UI Rust completa + `jupiter-core` compartido (`config`/`page_state`/`page_theme`/historial/marcadores/Escudos/juegos/paleta/memoria/descargas/privacidad/newtab/settings/favicon/update/youtube/atajos/presets de tema JSON); **149 tests** (13 bin + 136 core) OK en Windows/MSVC; Windows/Linux release sin warnings; falta modo incógnito real y socket Unix. Servo S5: no promocionar. |
 | `feat/instancia-unica-urls-gabriel-windows` | feature | PR #61 (código `b0565a9`, 2026-12-21) | `src/single_instance.rs`: named pipe por perfil (`fnv1a` de `data_dir`), forwarding en `main` antes de CEF, servidor Windows en hilo, cola `PENDING` + `FlushPending`, `focus_window()`; URLs de `argv` y de 2.ª instancia; no-op de forwarding en no-Windows; **96 tests** (12 bin + 84 core); release sin warnings; smoke real 2.ª/3.ª instancia y cierre 0 procesos. |
 | `feat/perfil-portable-gabriel-windows` | feature | PR #60 (código `4de0b9c`, 2026-12-21) | `config::data_dir()` portable (`portable.txt` → `<exe>/data`) con `resolve_data_dir` puro y `OnceLock`; perfil CEF en `<datos>/cef` (`cache_path`/`root_cache_path`, `persist_session_cookies=1`); **95 tests** (11 bin + 84 core); release sin warnings; smoke normal/portable y cierre 0 procesos. |
 | `feat/logo-visible-gabriel-windows` | feature | PR #59 (código `2791349`, 2026-12-21) | Logo 3D embebido (`icon-32.rgba`/`icon-64.rgba`) en el botón de nueva pestaña, `Window::set_window_icon` y `WM_SETICON` con `ExtractIconExW` en Windows; `premultiply_rgba` puro con test; **94 tests**; release sin warnings; captura real con logo en titlebar, barra y taskbar. |
@@ -77,8 +78,10 @@
 > No hay subagentes en curso (2026-12-22). La rama `experiments/servo-shell` está en
 > origin en `1558324` (S5 evaluación/puerta: **se queda en laboratorio, no promocionar**);
 > el worktree `/tmp/opencode/wt-servo2` conserva el `target/` compilado con
-> GStreamer+WebGL+WebGPU (~6,9 GiB). En `master`: CEF + `jupiter-core`, presets JSON PR #76
-> (135 tests); próximos focos: instalador Windows/ISCC + firma/release, H.264/AAC, i18n/CI.
+> GStreamer+WebGL+WebGPU (~6,9 GiB). En `master`: CEF + `jupiter-core`, PR #76 presets JSON,
+> PR #77 instalador + release v0.1.0, PR #78 importar historial, PR #79 Doom offline y PR #80
+> privacidad/borrar datos + abrir descargas/PDF externo (149 tests); próximos focos: firma de
+> código + CI/release automático, H.264/AAC, modo incógnito real, i18n/CI y socket Unix.
 | `feat/core-paginas-compartidas-gabriel-windows` | feature | PR #22 mergeado | `jupiter-core`: `page_theme`, `history`, `bookmarks` y `html` (`data_url`); `page_start`/`brand(tag)` parametrizables, render con `Config` + etiqueta de motor y fachadas CEF en `src/`; **82 tests** (53+29). |
 | `feat/core-shields-gabriel-windows` | feature | PR #24 mergeado | `jupiter-core`: `shields` + `resources/filters.txt`; reexport `crate::shields`; `adblock`/`base64`/`ureq` en core; sin cambios de API; **82 tests** (49 bin + 33 core). |
 | `feat/core-games-gabriel-windows` | feature | PR #26 mergeado | `jupiter-core`: `games` (2048/Serpiente); `render_page`/`page_url` con `Config` + `brand_tag`; fachada CEF en `src/games.rs`; **83 tests** (47 bin + 36 core). |
@@ -110,8 +113,9 @@
    contraseñas cifrada + importar CSV en PR #72, perfiles múltiples con UI en PR #73 y
    autollenado/guardado de contraseñas en webs en PR #74 y aplicador nativo de actualizaciones +
    release en PR #75, presets JSON en PR #76 e instalador Inno Setup compilado/probado + release
-   v0.1.0 publicada en PR #77, importar historial en PR #78 y Doom offline en PR #79; faltan
-   firma de código y CI/release automático; ideas de ytm-rs en `docs/REFERENCIA-YTM-RS.md`); y **Servo S2b**
+   v0.1.0 publicada en PR #77, importar historial en PR #78, Doom offline en PR #79 y
+   privacidad/borrar datos + abrir descargas/PDF externo en PR #80; faltan firma de código,
+   CI/release automático y modo incógnito real; ideas de ytm-rs en `docs/REFERENCIA-YTM-RS.md`); y **Servo S2b**
    reutilizando el núcleo ya extraído (`page_theme`, `history`, `bookmarks`, `autocomplete` en
    PR #40 mergeado, `html`, `shields`, `shields_page` en PR #42 mergeado, `games`, `palette`,
    `memory`, `downloads`, `newtab` en PR #36 mergeado, `settings` en PR #38 mergeado,

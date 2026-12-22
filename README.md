@@ -172,9 +172,25 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   repetidas (ver fallos CEF #18 y #19). Las operaciones neutrales `begin_download`/`update_download`
   y el permiso `allow_permission` pasan por `EngineBackend` (`TabDownloadHandler` y
   `TabPermissionHandler` reciben el `tab_id` desde `TabClient`; `CefBackend` delega en la
-  fachada `src/downloads.rs` y acepta solo `multiple_downloads`).
+  fachada `src/downloads.rs` y acepta solo `multiple_downloads`). **PR #80**: la página
+  Descargas añade **Abrir** / **Abrir PDF** (abre el archivo completado con la aplicación del
+  sistema, y los PDF con su visor externo), **Abrir carpeta** (la del archivo o la carpeta de
+  Descargas) y **Vaciar lista** (limpia los registros de la sesión sin borrar archivos del
+  disco); las acciones `https://jupiter.invalid/downloads/{open,folder,dir,clear}` y la URL
+  `https://jupiter.invalid/downloads` se interceptan en `RequestHandler::on_before_browse`.
+  En Linux/macOS usa `xdg-open`/`open`; en Windows `ShellExecuteW("open")`.
+- **Privacidad y borrado de datos (PR #80)** (`crates/jupiter-core/src/privacy.rs`, fachada CEF
+  en `src/privacy.rs`): página interna `https://jupiter.invalid/privacy` (también en **Ctrl+K →
+  Privacidad** y botón en Ajustes) con contadores del perfil activo y botones para **borrar
+  historial** (`history.txt`), **cookies** (gestor global de CEF con URL y nombre vacíos, todas
+  las webs), **caché** (`RequestContext::clear_http_cache` en caliente + marcador
+  `clear-cache.flag` que borra `<datos>/cef/cache` antes de inicializar CEF en el próximo
+  arranque) y **vaciar la lista de descargas**, más **Borrar todo**. No toca marcadores,
+  contraseñas de la bóveda, perfiles, ajustes, tema, sesión de pestañas ni archivos ya
+  descargados en disco; avisos con el resultado y estado «Limpieza pendiente al reiniciar» si
+  hay marcador. El modo incógnito real (ventana privada) sigue pendiente.
 - **Páginas internas y tema común** (`src/history.rs`, `src/bookmarks.rs`, `src/settings.rs`,
-  `src/shields_page.rs`, `src/palette.rs`, `src/games.rs`, `src/downloads.rs`, `src/newtab.rs`,
+  `src/shields_page.rs`, `src/palette.rs`, `src/games.rs`, `src/downloads.rs`, `src/privacy.rs`, `src/newtab.rs`,
   `src/update.rs`):
   HTML autocontenido con el rediseño oscuro tipo OpenCode/ytm-rs, tarjetas redondeadas, pills,
   badges, búsqueda instantánea y estados vacíos cuidados. El tema, el historial, los marcadores,
@@ -249,7 +265,7 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
 - **Paleta de comandos (`Ctrl+K`)** (`crates/jupiter-core/src/palette.rs`, fachada CEF en `src/palette.rs`): página interna HTML autocontenida con
   pestañas abiertas (incluidas las dormidas, que despiertan al elegirlas), acciones (nueva
   pestaña, historial, marcadores, Escudos, ajustes, **Juegos**, **Descargas**, **Actualizaciones**,
-  **Contraseñas**, **Perfiles**, alternar barra de marcadores, cerrar),
+  **Contraseñas**, **Perfiles**, **Privacidad**, alternar barra de marcadores, cerrar),
   marcadores e historial reciente. Filtro instantáneo sin acentos, navegación con ↑/↓, Enter y
   Escape, y fila dinámica «Abrir URL» / «Buscar en el buscador configurado» (normaliza con
   `state::normalize_input`). Las acciones (`https://jupiter.invalid/palette?...`) se interceptan
@@ -546,8 +562,9 @@ jupiter-rs/
 │  ├─ shortcuts.rs         fachada CEF de atajos (`handle`/`run`; `Command`/`command_for` y sus tests puros en `crates/jupiter-core/src/shortcuts.rs`)
 │  ├─ page_theme.rs        fachada CEF del tema común (`crates/jupiter-core`: tokens, acentos, fondos, marca)
 │  ├─ newtab.rs            fachada CEF del inicio con widgets (`crates/jupiter-core`: reloj, Pomodoro, sonidos, accesos, fondos; marca `RUST · CEF VIEWS` y acción sobre `STATE`)
-│  ├─ games.rs             fachada CEF de juegos (`crates/jupiter-core`: 2048 y Serpiente en página interna)
-│  ├─ downloads.rs         fachada CEF de descargas nativas (`crates/jupiter-core`: carpeta Descargas, nombre único, página y botón ↓ N)
+│  ├─ games.rs             fachada CEF de juegos (`crates/jupiter-core`: 2048, Serpiente y Doom raycaster en página interna)
+│  ├─ downloads.rs         fachada CEF de descargas nativas (`crates/jupiter-core`: carpeta Descargas, nombre único, página con Abrir/PDF/carpeta/vaciar lista y botón ↓ N)
+│  ├─ privacy.rs           fachada CEF de Privacidad: borra historial, cookies y caché CEF (en caliente y al arrancar) y vacía la lista de descargas
 │  ├─ palette.rs           fachada CEF de la paleta de comandos Ctrl+K (`crates/jupiter-core`: pestañas, acciones, marcadores, historial)
 │  ├─ win_chrome.rs        DWM en Windows: título oscuro, esquinas Win11, marco y Mica opcional
 │  ├─ settings.rs          fachada CEF de Ajustes Ctrl+, (`crates/jupiter-core`: render, opciones y `apply_query_to`)
@@ -569,8 +586,9 @@ jupiter-rs/
 │  ├─ bookmarks.rs        marcadores en disco y página interna Ctrl+Mayús+O
 │  ├─ shields.rs         motor adblock-rust, allowlist, stats, cosméticos, scriptlets y cookies
 │  ├─ shields_page.rs    página interna de Escudos (sitio actual, stats, filtros, allowlist) con render, `parse_action` y `apply_action_to` puros y marca parametrizable
-│  ├─ games.rs           juegos offline (2048 y Serpiente) en página interna
-│  ├─ downloads.rs       descargas nativas (carpeta Descargas, nombre único, página `Descargas` y estado/indicador)
+│  ├─ games.rs           juegos offline (2048, Serpiente y Doom raycaster) en página interna
+│  ├─ downloads.rs       descargas nativas (carpeta Descargas, nombre único, página `Descargas` con abrir/PDF/carpeta/vaciar lista y estado/indicador)
+│  ├─ privacy.rs         página interna de Privacidad (borrar datos del perfil) y limpieza diferida de caché CEF (`clear-cache.flag`)
 │  ├─ shortcuts.rs       `Command` y `command_for`: traducción pura de tecla + modificadores a orden (10 tests)
 │  ├─ youtube.rs         script `YT_ADBLOCK_SCRIPT` de bloqueo de anuncios de YouTube (inyección temprana)
 │  └─ html.rs             generador de URLs `data:` autocontenidas
@@ -737,23 +755,24 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   pendientes). Revisar releases mensuales de Servo y reabrir solo si cambia el balance;
   hitos S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
 - **Completar funciones de usuario**: firma de código (certificado), CI/release automático,
-  socket Unix para instancia única en Linux y sincronización opcional. Ya
+  socket Unix para instancia única en Linux, sincronización opcional y modo incógnito real. Ya
   integrados: perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,
   fondos, clima opcional con Open-Meteo), acentos/fondos/Mica, presets de tema JSON, DevTools/
-  inspección, juegos offline 2048/Serpiente/Doom, descargas nativas, **importar historial de
+  inspección, juegos offline 2048/Serpiente/Doom, descargas nativas con abrir/PDF/carpeta,
+  **borrar datos de navegación (historial, cookies, caché, descargas)**, **importar historial de
   Chrome/Edge/Brave/Firefox**, página **Actualizaciones** +
   **aplicador nativo** (descarga con Rust, SHA-256, `--apply-update`/`--after`) +
   `scripts/release-windows.ps1` + **instalador Inno Setup compilado/probado** + **release v0.1.0
   publicada** (setup + portable con digest SHA-256), **importar marcadores HTML**, **bóveda local
   de contraseñas cifrada + importar CSV + autollenado y guardado en webs**, **perfiles múltiples**
   y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **142 tests de `master`** (13 bin + 129 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  **149 tests de `master`** (13 bin + 136 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
   vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend`, PR #56 caché de
-  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML, PR #72 bóveda local de contraseñas, PR #73 perfiles múltiples, PR #74 autollenado de contraseñas, PR #75 aplicador nativo de actualizaciones + script de release, PR #76 presets de tema JSON, PR #77 instalador Inno Setup + release v0.1.0, PR #78 importar historial y PR #79 Doom offline mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
+  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML, PR #72 bóveda local de contraseñas, PR #73 perfiles múltiples, PR #74 autollenado de contraseñas, PR #75 aplicador nativo de actualizaciones + script de release, PR #76 presets de tema JSON, PR #77 instalador Inno Setup + release v0.1.0, PR #78 importar historial, PR #79 Doom offline y PR #80 privacidad/borrar datos + abrir descargas/PDF externo mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -1065,6 +1084,31 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   daño; reset + 2 disparos con 400 ms matan al primer demonio: 100 puntos, 38 de munición, 4
   vivos, vida 100; pausa congela el frame y reanudar vuelve a correr); captura
   `docs/capturas/despues-juegos-doom-windows.png`.
+  PR #80 (rama `feat/privacidad-borrar-datos-gabriel-windows`, 2026-12-22): **Privacidad y
+  borrado de datos** + **abrir descargas y PDF externo**. `crates/jupiter-core/src/privacy.rs`
+  (nuevo: página `https://jupiter.invalid/privacy`, `ClearKind`, `clear_kind_from_url`,
+  `is_page_action`, `PrivacyStats`, `render_page`, `page_url`, marcador `clear-cache.flag` y
+  `apply_startup_cleanup_in`) y fachada CEF `src/privacy.rs` (borra historial con
+  `history::clear`, cookies con `cookie_manager_get_global_manager` + `delete_cookies("", "")`,
+  caché con `request_context_get_global_context().clear_http_cache` + marcador, y lista de
+  descargas con `downloads::clear_records`; `wrap_delete_cookies_callback!` y
+  `wrap_completion_callback!`; `main.rs` aplica la limpieza de caché antes de `CefInitialize`).
+  `downloads.rs`: `DownloadAction`/`parse_action`/`is_page_action`, `completed_path`,
+  `is_pdf_path`, `open_with_system` (`ShellExecuteW`/`xdg-open`/`open`), `clear_records`,
+  botones «Abrir»/«Abrir PDF»/«Abrir carpeta»/«Vaciar lista» y avisos en la página de Descargas
+  (`render_page_with_notice`/`page_url_with_notice`); `src/downloads.rs` ejecuta las acciones y
+  `client.rs` intercepta `/downloads` y `/downloads/...`. Ajustes suma tarjeta **Privacidad** y
+  enlace en el pie; la paleta suma `Privacidad` (`action=privacy`). Páginas internas
+  `page_url_with_notice` en el core. 7 tests nuevos. **149 tests** (13 bin + 136 core), release
+  sin warnings, `git diff --check` limpio; smoke real CDP con perfil temporal y servidor local:
+  página con «2 visitas guardadas», borrar historial (aviso «Historial borrado (4 visitas)» y
+  `history.txt` eliminado), cookie `jup=1` borrada (`document.cookie` vacío al volver), descarga
+  `informe-doom.pdf` (85 B) con botones «Abrir PDF»/«Abrir carpeta», abrir archivo borrado avisa
+  «El archivo ya no existe en disco…», «Vaciar lista» deja estado vacío, borrar caché crea
+  `clear-cache.flag` (y «Limpieza pendiente al reiniciar»), «Borrar todo» avisa de los 4, y al
+  reiniciar con el mismo perfil desaparecen el marcador y `cef/cache/blob.bin`; capturas
+  `docs/capturas/despues-privacidad-borrar-datos-windows.png` y
+  `docs/capturas/despues-descargas-abrir-windows.png`.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la
