@@ -63,7 +63,7 @@
 | `feat/engine-backend-gabriel-linux` | feature | PR #15 mergeado | Primer slice de `EngineBackend` + `CefBackend` (`src/engine.rs`), navegación/foco/zoom/búsqueda/snapshot migrados; 75 tests. |
 | `feat/engine-events-gabriel-linux` | feature | PR #16 mergeado | Eventos neutrales (`EngineEvent`/`EngineEventSink`/`CoreEventSink`), callbacks de `client.rs` migrados; 77 tests. |
 | `feat/core-compartido-gabriel-linux` | feature | PR #17 mergeado | Crate `crates/jupiter-core` (workspace, `config`+`page_state` puros sin CEF); `jupiter-rs` depende por path; 77 tests (66+11). |
-| `experiments/servo-shell` | experimento | S0 ✅ S1 ✅ build limpio ✅ S2a ✅ S2b ✅ S2c ✅ (sin merge) | `965e3e2` en origin: Memory Saver real `page_state` + Escudos reales (bloqueo de red/inyección/YouTube) + paleta; 128/128 checks mono/mp; sin API de descargas Servo 0.9; siguiente **S2d/S3**. |
+| `experiments/servo-shell` | experimento | S0 ✅ S1 ✅ build limpio ✅ S2a ✅ S2b ✅ S2c ✅ S3 ✅ (sin merge) | `7f4e9a9` en origin: matriz S3 15 escenarios reales (15/15 salidas 0, 0 crashes; Wikipedia/HN/ML/OSM/local-login OK; GitHub/Google Docs/YouTube/Reddit/AliExpress/Excalidraw parciales; Mastodon falla por `indexedDB`/`IntersectionObserver`); siguiente **S4 medios/GPU**. |
 | `experiments/webview2-windows` | experimento | ✅ medida, sin merge ni promoción (`c8e0f45`) | PoC `jupiter-webview2-poc` (409 KB, `webview2-com 0.39.1` + `windows 0.62.2`, runtime Edge 159): nueva pestaña 7 procs/327 MiB WS/159 priv vs CEF 5/307/198; 4K60 AV1 8/1103/844/0,42 núcleo vs CEF 7/1289/1147/0,24; H.264/AAC y AV1/VP9 HW; arranque 608 vs 1663 ms; falla la puerta de RAM/procesos → laboratorio Windows / modo ligero opcional. |
 | `experiments/cef-flags-gabriel-linux` | experimento | medido, sin merge | `9cc7431`: benchmark flags CEF (SitePerProcess off / renderer limit=2 / combo) contra baseline; ninguno promocionado, `app.rs` intacto. |
 | `feat/core-normalize-engine-gabriel-linux` | feature | PR #18 mergeado | `normalize_search_engine` público en `jupiter-core` (+ asserts); 77 tests. |
@@ -110,12 +110,12 @@
    **WebView2 en Windows** (`experiments/webview2-windows`, `c8e0f45`) ya está medido como PoC:
    gana distribución/arranque/códecs (H.264/AAC + AV1/VP9 HW), pero no cumple RAM/procesos
    ni CPU 4K → no se promociona; sigue como laboratorio / posible modo ligero Windows.
-4. **En paralelo**: **`experiments/servo-shell`** tiene S0, S1, build limpio, S2a, S2b y
-   **S2c** validados (`965e3e2`, sin merge; incluye Memory Saver real `page_state`, Escudos
-   reales con bloqueo de red/inyección/YouTube, páginas `jupiter://` con `jupiter-core` y
-   128/128 checks Xvfb mono/mp); siguiente **S2d/S3**: chrome/popups persistentes, historial
-   nativo y matriz de webs reales + YouTube, S4 medios/GPU; sin merge a `master` hasta pasar
-   puertas. Detalle en [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md).
+4. **En paralelo**: **`experiments/servo-shell`** tiene S0, S1, build limpio, S2a, S2b, S2c y
+   **S3** validados (`7f4e9a9`, sin merge; incluye Memory Saver/Escudos reales, 128/128
+   checks y matriz S3 de 15 escenarios reales con 0 crashes: Wikipedia/HN/ML/OSM/local-login
+   OK, GitHub/Google Docs/YouTube/Reddit/AliExpress/Excalidraw parciales, Mastodon falla por
+   APIs faltantes); siguiente **S4 medios/GPU** y S2d (chrome/popups/historial nativo); sin
+   merge a `master` hasta pasar puertas. Detalle en `docs/PLAN-EJECUCION.md`.
 
 ## 3. Línea main (CEF): reducir recursos ya
 
@@ -234,12 +234,17 @@
   `EngineBackend` (backends WebView2/Servo; ciclo de vida de vista/pestaña en PR #53,
   ventana/sesión en PR #54, cargas internas en PR #55, inyección/snapshot en PR #46,
   descargas/permisos en PR #48 y DevTools/inspección en PR #30 ya hechos), rendimiento real y producto.
-- **S3 — Matriz de compatibilidad**: local/Wikipedia/GitHub/Hacker News/Google Docs/YouTube
-  1080p/formularios/login; registrar fallos y trabajo necesario. Sin esta matriz no hay
-  promoción.
-- **S4 — Medios/GPU**: GStreamer/FFmpeg/VA-API (Linux) y Media Foundation/DXVA (Windows),
-  H.264/AAC, DRM/Widevine. Documentar qué no se puede y evaluar si solo sirve para un
-  **modo ligero** (lector/docs/local) o puede aspirar a más.
+- **S3 — Matriz de compatibilidad**: ✅ **hecho** (`7f4e9a9`, `s3/`): 15 escenarios en Xvfb
+  aislado, 15/15 salidas 0, 0 crashes/huérfanos. OK: control `jupiter://newtab`, local-heavy
+  (y mp), login local real (POST/303/HttpOnly cookie/welcome), Wikipedia ES, Hacker News,
+  MercadoLibre (con salvedades), OpenStreetMap (Leaflet real). Parciales: GitHub (timeout 30 s,
+  `IntersectionObserver`), Google Docs (login), YouTube (página ok, `<video>` readyState 0
+  sin `src`: binario sin `media-gstreamer`), AliExpress (`fetchStart` ausente), Reddit
+  (feed real), Excalidraw (`indexedDB`). Fallo: Mastodon (`indexedDB`/`IntersectionObserver`).
+- **S4 — Medios/GPU**: pendiente recompilar con `media-gstreamer`/FFmpeg, probar YouTube
+  1080p/4K (VP9/AV1/H.264-AAC), VA-API/GPU y `WebGL`/`WebGPU`, `readyState`/`videoWidth`/
+  audio reales, DRM; decidir “modo ligero”/laboratorio. Antes, S2d: chrome/popups
+  persistentes, animación/timers e historial nativo.
 - **Puerta a modo ligero**: pasa subconjunto de webs de lectura/docs + recursos claramente
   menores que CEF en la misma máquina (objetivo orientativo: ≥30 % menos PSS/RAM y procesos
   sin empeorar CPU en 1080p).

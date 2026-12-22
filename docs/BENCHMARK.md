@@ -228,6 +228,41 @@ bloquea peticiones antes de red; `UserContentManager`/`UserScript` inyectan al e
   nativas (sin API en Servo 0.9.0), rehidratación de historial nativo, importación nativa de
   marcadores/CSV, matriz **S3** de webs reales y prueba YouTube real.
 
+## Servo 0.9.0 — S3 matriz de webs reales (Linux/Xvfb, 2026-12-22, experimental)
+
+Rama `experiments/servo-shell` (`s3/`, commit `7f4e9a9`, sin merge). Xvfb aislado `:85`,
+`JUPITER_S3_TEST=1`, 15 escenarios, 15/15 salidas 0, **0 crashes, 0 huérfanos**. Scripts
+reproducibles `s3/scripts/matrix.py`/`fixture_server.py`/`measure.py`, JSON en
+`s3/results/` y 15 capturas en `s3/screenshots/`. Detalle y causas en `s3/REPORT.md`.
+
+| Escenario S3 | Resultado | Complete | PSS (1 pestaña) | Notas |
+|---|---|---:|---:|---|
+| `jupiter://newtab` control | ✅ OK | 0,204 s | 255,75 MiB | 1 proc / 47 hilos |
+| `local-heavy` (1200 nodos, canvas, fetch) | ✅ OK | 0,302 s | 241,50 MiB | 0 errores; mp 2 procs/254,49 MiB |
+| `local-login` (form real, cookie) | ✅ OK | 0,160 + 2,915 s | 241,77 MiB | 303 + Set-Cookie HttpOnly, `/welcome` OK, fetch cookie no visible |
+| Wikipedia ES `/wiki/Rust` | ✅ OK | 2,167 s | 288,93 MiB | 107 enlaces; warns `IntersectionObserver` |
+| GitHub | ⚠️ parcial | timeout 30 s | 461,01 MiB | solo `HeadParsed`, hero en blanco, `IntersectionObserver` ausente |
+| Hacker News | ✅ OK | 2,509 s | 230,11 MiB | 199 enlaces, 0 errores |
+| Google Docs | ⚠️ parcial | 4,059 s | 340,87 MiB | redirige a login público y renderiza; editor sin probar |
+| YouTube `YE7VzlLtp-4` | ⚠️ parcial | 8,145 s | 566,95 MiB | página carga; `<video>` `readyState=0`, sin `src`, reproductor «No puedes reproducir…»: binario S2 sin `media-gstreamer`; 5 bloqueos de Escudos |
+| MercadoLibre AR | ✅ OK* | 5,381 s | 549,47 MiB | portada completa sin captcha; `IntersectionObserver`/`ResizeObserver` |
+| AliExpress | ⚠️ parcial | 7,548 s | 581,68 MiB | redirige a `es.aliexpress.com`; imágenes en hueco; 132 `fetchStart has not been implemented` |
+| Reddit | ⚠️ parcial | 0,536 / 3,639 s | 340,88 MiB | challenge JS resuelto, feed real; 15 `IntersectionObserver` |
+| Mastodon | ❌ fallo | 1,996 s | 309,38 MiB | pantalla de incompatibilidad: falta `indexedDB`/`IntersectionObserver` |
+| OpenStreetMap | ✅ OK | 1,140 / 2,906 s | 338,23 MiB | mapa Leaflet con teselas reales; 2 errores Turbo `IntersectionObserver` |
+| Excalidraw | ⚠️ parcial | 3,953 s | 340,35 MiB | UI + 2 canvas cargan; sin `indexedDB`, persistencia local rota |
+
+- APIs ausentes en Servo 0.9.0 que explican la mayoría de fallos: `IntersectionObserver`,
+  `indexedDB`, `ResizeObserver`, `PerformanceNavigationTiming.fetchStart`. Sin fallos de
+  DNS/TLS ni crashes; `MercadoLibre` cargó con UA de Servo aunque `curl` recibía 403.
+- Login local validado de verdad con `xdotool`/HTTP: `POST` exacto, 303 a `/welcome`,
+  `Set-Cookie s3_session=…; HttpOnly; SameSite=Lax`, petición autorizada, cookie no visible
+  desde JS; YouTube carga página pero **no reproduce** por falta de `media-gstreamer`.
+- Limitaciones: Xvfb/llvmpipe sin GPU/medios reales, una pasada por escenario, sin cuentas
+  reales ni pruebas funcionales profundas; no comparable 1:1 con CEF. Siguiente: **S4
+  medios/GPU** (recompilar con `media-gstreamer`/FFmpeg, probar 1080p/4K y VA-API) y S2d
+  chrome/popups.
+
 ## ¿Decodifica por hardware?
 
 **No en este equipo, y no es sólo un flag:**

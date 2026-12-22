@@ -167,7 +167,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | `feat/engine-backend-gabriel-linux` | ✅ PR #15 mergeado | `src/engine.rs` (`EngineBackend` + `CefBackend`), 2 tests nuevos + smoke Xvfb |
 | `feat/engine-events-gabriel-linux` | ✅ PR #16 mergeado | `EngineEvent`/`EngineEventSink`/`CoreEventSink`, callbacks de `client.rs` migrados; 77 tests |
 | `feat/core-compartido-gabriel-linux` | ✅ PR #17 mergeado | `crates/jupiter-core` (`config`, `page_state`), workspace; 77 tests (66+11) |
-| `experiments/servo-shell` | S0 ✅ S1 ✅ build limpio ✅ S2a ✅ S2b ✅ S2c ✅ (sin merge) | `965e3e2` en origin: Memory Saver `page_state` real + Escudos con bloqueo de red/inyección + paleta activate/newtab; 128/128 checks mono/mp; sin API de descargas en Servo 0.9; siguiente chrome/S3 |
+| `experiments/servo-shell` | S0 ✅ S1 ✅ build limpio ✅ S2a ✅ S2b ✅ S2c ✅ S3 ✅ (sin merge) | `7f4e9a9` en origin: matriz S3 15 escenarios (Wikipedia/HN/OSM/Excalidraw/local-login OK; GitHub/YouTube/Google Docs/Reddit/ML/AliExpress parciales; Mastodon falla por indexedDB); siguiente S4 medios/GPU |
 | `feat/core-normalize-engine-gabriel-linux` | ✅ PR #18 mergeado | helper `normalize_search_engine` público en `jupiter-core` (+ asserts); 77 tests |
 | `feat/core-paginas-compartidas-gabriel-windows` | ✅ PR #22 mergeado | `jupiter-core`: `page_theme`, `history`, `bookmarks`, `html`; tema/marca parametrizables y fachadas CEF en `src/`; 82 tests (53+29) |
 | `feat/core-shields-gabriel-windows` | ✅ PR #24 mergeado | `jupiter-core`: `shields` + `resources/filters.txt`; reexport `crate::shields`; `adblock`/`base64`/`ureq` en core; 82 tests (49+33) |
@@ -189,11 +189,11 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | `experiments/egui-shell` | archivada/descartada | spike egui + CEF OSR descartado |
 | `feat/...` #8–#18 | mergeadas | se pueden borrar en remoto cuando se quiera |
 
-> No hay subagentes en curso (2026-12-21). La rama `experiments/servo-shell` está en
-> origin en `965e3e2` (sin merge a master); el worktree `/tmp/opencode/wt-servo2` conserva el
-> `target/` compilado de S2c (~3,1 GiB). Para S2d/S3 usar ese target o recrear el worktree
-> desde la rama remota. Build limpio normal validado (~25–35 min) y `MOZJS_FROM_SOURCE=1` con
-> clang 19 (46:42).
+> No hay subagentes en curso (2026-12-22). La rama `experiments/servo-shell` está en
+> origin en `7f4e9a9` (sin merge a master); el worktree `/tmp/opencode/wt-servo2` conserva el
+> `target/` compilado (~3,1 GiB). Para S4 usar ese target (activando features de medios) o
+> recrear el worktree desde la rama remota; build limpio normal validado (~25–35 min) y
+> `MOZJS_FROM_SOURCE=1` con clang 19 (46:42).
 
 ## 4. Backlog por carriles
 
@@ -355,14 +355,14 @@ ventana/sesión en PR #54 (`03b434d`, rama `feat/engine-window-gabriel-windows`)
 
 ### Carril 2 — Laboratorio Servo (`experiments/servo-shell`, sin merge)
 
-**Estado**: rama `experiments/servo-shell` en origin `965e3e2` (sin merge a master;
+**Estado**: rama `experiments/servo-shell` en origin `7f4e9a9` (sin merge a master;
 `master` 93da9c4 fusionado en `5d292ca`). S0 `34d5fd0`, S1 `c7d0f06`, build limpio
-`ff4152f`/`7b82022`, S2a `0aab5f1`, S2b `4bd3920` y **S2c `965e3e2`**: `jupiter_core` en
-`jupiter://newtab/settings/history/bookmarks/downloads/games/palette/shields/passwords/
-profiles/updates`, **Memory Saver real** (`page_state`), **Escudos reales** (bloqueo de red
-+ cosméticos/scriptlets/YouTube) y paleta `activate/newtab`; 128/128 checks Xvfb mono/mp,
-0 huérfanos. `s2/REPORT.md`, `REPORT-S2B.md` y `REPORT-S2C.md`; worktree
-`/tmp/opencode/wt-servo2` conservado con target para S3.
+`ff4152f`/`7b82022`, S2a `0aab5f1`, S2b `4bd3920`, S2c `965e3e2` y **S3 `7f4e9a9`** (matriz
+de 15 escenarios reales: 15/15 salidas 0, 0 crashes/huérfanos; Wikipedia/HN/OSM/Excalidraw/
+local-login OK; GitHub/Google Docs/YouTube/Reddit/ML/AliExpress parciales; Mastodon falla
+por APIs ausentes `indexedDB`/`IntersectionObserver`; YouTube no reproduce por binario S2 sin
+`media-gstreamer`). `s3/REPORT.md`, resultados y capturas; worktree `/tmp/opencode/wt-servo2`
+conservado con target para **S4**.
 
 - [x] **S0 — Entorno y shell mínimo (Linux)** *(completado con salvedades, 2026-12-19)*:
       `servo = "=0.9.0"` con `mozjs_sys` precompilado (sin clang/libclang), shell winit 0.30
@@ -414,11 +414,20 @@ profiles/updates`, **Memory Saver real** (`page_state`), **Escudos reales** (blo
       rehidratación de historial nativo, importación nativa de marcadores/CSV, **matriz S3 de
       webs reales** (Wikipedia, GitHub, Hacker News, Google Docs, YouTube 1080p/4K,
       formularios/login) y prueba YouTube real.
-- [ ] **S3 — Matriz de compatibilidad**: 10 webs reales representativas (noticias, docs,
-      GitHub, Wikipedia, vídeo, login/formulario, comercio, redes, web app JS, página
-      pesada local), formularios/login, cookies/sesión, teclado/scroll; registrar fallos.
-- [ ] **S4 — Medios/GPU y evaluación**: YouTube 1080p (y 4K si aplica), códecs/GPU,
-      consumo; decidir si sirve como “modo ligero”/lector o sigue laboratorio.
+- [x] **S3 — Matriz de compatibilidad** (`7f4e9a9`, `s3/`): 15 escenarios en Xvfb aislado,
+      15/15 salidas 0, 0 crashes/huérfanos. OK: control `jupiter://newtab`, `local-heavy`
+      (y mp), `local-login` real (POST/303/HttpOnly cookie/welcome/fetch), Wikipedia ES,
+      Hacker News, MercadoLibre (salvedades), OpenStreetMap (Leaflet real). Parciales: GitHub
+      (timeout 30 s, `IntersectionObserver`), Google Docs (login), YouTube (página carga,
+      `<video>` readyState=0 sin `src` → binario sin `media-gstreamer`), AliExpress (imágenes,
+      132 `fetchStart`), Reddit (feed real, `IntersectionObserver`), Excalidraw (`indexedDB`).
+      Fallo: Mastodon (pantalla incompatibilidad, `indexedDB`/`IntersectionObserver`). Scripts/
+      JSON/15 capturas en `s3/`; detalle y causas en `s3/REPORT.md`.
+- [ ] **S4 — Medios/GPU y evaluación**: recompilar con `media-gstreamer`/FFmpeg, probar
+      YouTube 1080p y 4K (VP9/AV1/H.264-AAC), VA-API/GPU, `WebGL`/`WebGPU`, `readyState`/
+      `videoWidth`/audio reales; después decidir modo ligero vs laboratorio. Pendientes S2d:
+      chrome/barra de marcadores/popups persistentes, animación/timers, historial nativo,
+      importación nativa y descargas (sin API en Servo 0.9.0).
 
 **Puerta para promover**: ≥30 % menos RAM/PSS y procesos que CEF en la misma máquina,
 CPU/1080p no peor, matriz de webs/formularios superada y tamaño/arranque medidos. Si no,
@@ -586,7 +595,9 @@ SO/entornos distintos como si fueran el mismo benchmark.
       y validar matriz amplia); ver carril 3 y `docs/BENCHMARK.md`.
   - [x] Servo S2a (`0aab5f1`), S2b (`4bd3920`) y **S2c** (`965e3e2`: Memory Saver/Escudos
         reales/paleta, 128/128 checks mono/mp).
-  - [ ] Servo S2d/S3 (chrome/popups, matriz de webs reales y YouTube).
+  - [x] Servo S3 (matriz de 15 escenarios reales, `7f4e9a9`; 0 crashes; APIs faltantes
+        documentadas) → siguiente **S4 medios/GPU**.
+  - [ ] Servo S4 y S2d (medios/GPU/YouTube real, chrome/popups/historial nativo).
 - **Fase D**:
   - [ ] Servo S4 medios/GPU y decisión “modo ligero” vs laboratorio.
   - [ ] Funciones de producto restantes (clima/perfil/updater/Doom/H.264) según prioridad.
@@ -1224,14 +1235,24 @@ SO/entornos distintos como si fueran el mismo benchmark.
   pestañas: mono 251,42→249,84 MiB PSS (−1,58; −2 hilos); mp 270,32→248,20 MiB (−22,1,
   −2 procs, −30 hilos; +13 privada); referencia CEF MSv3 −41,1 MiB (no 1:1). Worktree
   `/tmp/opencode/wt-servo2` conservado con target; no hay subagentes en curso.
+- **Servo S3 — matriz de webs reales** (`7f4e9a9`, rama `experiments/servo-shell` en
+  origin, sin merge): 15 escenarios en Xvfb aislado `:85`, 15/15 salidas 0, **0 crashes/0
+  huérfanos**. OK: control `jupiter://newtab`, `local-heavy` y mp, `local-login` real (POST/
+  303/HttpOnly cookie/welcome/fetch), Wikipedia ES, Hacker News, MercadoLibre (salvedades),
+  OpenStreetMap (Leaflet real). Parciales: GitHub (timeout 30 s), Google Docs (login),
+  YouTube (página ok, `<video>` readyState=0 sin `src` porque S2 no incluye
+  `media-gstreamer`), AliExpress (imágenes, 132 `fetchStart`), Reddit (feed real), Excalidraw
+  (`indexedDB`). Fallo: Mastodon (`indexedDB`/`IntersectionObserver` ausentes). APIs
+  faltantes documentadas; scripts/JSON/15 capturas en `s3/`, detalle en `s3/REPORT.md`.
 
 ### Pendiente inmediato al retomar
 
-- **Servo S2d/S3** (rama experimental `965e3e2`): chrome/barra de marcadores y popups
-  persistentes, animación/timers, rehidratación de historial nativo, importación nativa de
-  marcadores/CSV, **matriz S3 de webs reales** (Wikipedia, GitHub, Hacker News, Google Docs,
-  YouTube 1080p/4K, formularios/login) y prueba YouTube real; descargas nativas bloqueadas
-  por API en Servo 0.9.0. Después S4 medios/GPU y puerta de promoción.
+- **Servo S4 — medios/GPU** (rama experimental `7f4e9a9`): recompilar con
+  `media-gstreamer`/FFmpeg, probar YouTube 1080p/4K (VP9/AV1/H.264-AAC), VA-API/GPU,
+  `WebGL`/`WebGPU`, `readyState`/`videoWidth`/audio reales y decidir modo ligero vs
+  laboratorio. Después S2d: chrome/barra de marcadores/popups persistentes, animación/timers,
+  rehidratación de historial nativo e importación nativa; descargas nativas bloqueadas por
+  API en Servo 0.9.0.
 - **Núcleo compartido**: `config`/`page_state` (PR #17), `page_theme`/`history`/`bookmarks`/`html`
   (PR #22), `shields` (PR #24), `games` (PR #26), `palette` (PR #28), `memory` (PR #32),
   `downloads` (PR #34 mergeado, `c53c3f4`, `a71a01e`), `newtab` (PR #36 mergeado, `c1f5ad0`, `4b2b040`),

@@ -679,7 +679,7 @@ Inno Setup 6 para el `.exe`) y `scripts\release-windows.ps1 -Tag v0.1.0 -Notes "
   con PR #38 mergeado, `126b993`, `d67c2e5`; PR #40 mergeado, `2e191ea`, `13e4907`, Autocompletado extraído
   a `jupiter-core`; PoC WebView2 medida y no promocionada); laboratorio
   paralelo: `experiments/servo-shell` (Servo, sin merge hasta pasar benchmarks/matriz;
-  **S0/S1/build limpio/S2a/S2b/S2c validados**, siguiente S2d/S3).
+  **S0/S1/build limpio/S2a/S2b/S2c/S3 validados**, siguiente S4 medios/GPU).
 - **Memory Saver v3**: hecho e integrado (política `sleep_never`, `paging.bin` único, snapshot
   de formularios/scroll e indicador de RAM liberada); validado en Linux y en Windows/Victus
   (2026-12-21).
@@ -689,14 +689,15 @@ Inno Setup 6 para el `.exe`) y `scripts\release-windows.ps1 -Tag v0.1.0 -Notes "
 - **Investigación CPU/GPU en vídeo 4K**: comparativa formal contra Firefox/Chromium/Electron en
   la misma máquina (Linux ya medido; Windows/Victus confirmó AV1 por hardware en `BENCHMARK.md`).
 - **Track experimental Servo** (`experiments/servo-shell`, rama sin merge; Verso quedó archivado):
-  **S0, S1, build limpio, S2a, S2b y S2c validados** (`965e3e2`, sin merge): shell mínimo,
+  **S0, S1, build limpio, S2a, S2b, S2c y S3 validados** (`7f4e9a9`, sin merge): shell mínimo,
   navegación multitab + barra de dirección, mediciones Xvfb, build limpio normal 25:13 /
-  `MOZJS_FROM_SOURCE=1` clang-19 46:42, y **S2c**: Memory Saver real con `page_state`
-  (3 pestañas mp 270,32→248,20 MiB PSS, −2 procs; mono 251,42→249,84 MiB, −2 hilos), Escudos
-  reales (bloqueo de red/inyección/YouTube) + paleta; smoke **128/128 checks** mono/mp, 0
-  huérfanos; sin API de descargas nativas en Servo 0.9. Siguiente hito: **S2d/S3** (chrome/
-  popups persistentes, historial nativo y matriz de webs reales/YouTube); hitos S0–S4 y
-  puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
+  `MOZJS_FROM_SOURCE=1` clang-19 46:42, **S2c** (Memory Saver real `page_state` + Escudos
+  reales con bloqueo de red/inyección/YouTube + paleta; 128/128 checks) y **S3** (matriz de
+  15 escenarios reales, 15/15 salidas 0, 0 crashes: Wikipedia ES/HN/ML/OSM/login local OK;
+  GitHub/Google Docs/YouTube/Reddit/AliExpress/Excalidraw parciales; Mastodon falla por
+  `indexedDB`/`IntersectionObserver`; YouTube no reproduce sin `media-gstreamer`). Siguiente
+  hito: **S4 medios/GPU** (GStreamer/FFmpeg, YouTube 1080p/4K, VA-API, WebGL) y S2d
+  chrome/popups; hitos S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
 - **Completar funciones de usuario**: instalador compilado con ISCC, firma de código, publicar la
   primera release con assets y Doom offline. Ya
   integrados: perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,
