@@ -30,6 +30,7 @@
 
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
+| `feat/descargas-pausar-reanudar-cancelar-gabriel-windows` | feature | PR #96 (2026-12-22) | Descargas: pausar/reanudar/cancelar desde la página (`DownloadState::Paused`, `DownloadAction::{Pause,Resume,Cancel}`, `DownloadItemCallback` CEF por id en thread_local, `update_download(..., paused)`, `mark_paused`/`mark_canceled`, botones Pausar/Cancelar y Reanudar/Cancelar, tooltip con pausadas); 160 tests; smoke CDP con descarga lenta real (pausa congela, reanudar crece, cancelar borra parcial). |
 | `feat/accesibilidad-barra-nativa-gabriel-windows` | feature | PR #95 (2026-12-22) | Nombres accesibles UIA (`set_accessible_name`) en botones nativos, pestañas/cerrar, marcadores y resultados dinámicos; smoke UIA 14 botones; 159 tests; GPU HW confirmada en Victus (CDP SystemInfo ANGLE D3D11 AMD). |
 | `feat/autoria-citacion-gabriel-windows` | docs | PR #93 (2026-12-22) | `AUTHORS.md`, `CITATION.cff` (CFF 1.2.0) y línea de autor en README; sin código Rust (159 tests). |
 | `feat/licencia-atribucion-gabriel-windows` | feature/docs | PR #92 (2026-12-22) | Jupiter Rust Attribution License 1.0 (JRAL-1.0): permite comercial/derivados con atribución visible obligatoria; `LICENSE`, `license-file` en Cargo.toml, README/badge/secciones, THIRD-PARTY-NOTICES, CONTRIBUTING, PR template, CHANGELOG, REFERENCIA y `package-windows.ps1` copia LICENSE+THIRD-PARTY-NOTICES; 159 tests; licencia personalizada no OSI/SPDX. |

@@ -234,7 +234,7 @@ wrap_download_handler! {
             &self,
             _browser: Option<&mut Browser>,
             download_item: Option<&mut DownloadItem>,
-            _callback: Option<&mut DownloadItemCallback>,
+            callback: Option<&mut DownloadItemCallback>,
         ) {
             let Some(item) = download_item else { return };
             let id = item.id();
@@ -246,9 +246,17 @@ wrap_download_handler! {
             let complete = item.is_complete() != 0;
             let canceled = item.is_canceled() != 0;
             let interrupted = item.is_interrupted() != 0;
+            let paused = item.is_paused() != 0;
+            if let Some(cb) = callback {
+                if complete || canceled || interrupted {
+                    crate::downloads::unregister_download_control(id);
+                } else {
+                    crate::downloads::register_download_control(id, cb);
+                }
+            }
             engine::backend().update_download(
                 self.tab_id, id, &url, &name, received, total, percent, complete, canceled,
-                interrupted,
+                interrupted, paused,
             );
             crate::native_ui::refresh_downloads_indicator();
         }
