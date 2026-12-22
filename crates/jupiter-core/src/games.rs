@@ -64,6 +64,13 @@ const PAGE_CSS: &str = r#"
 const SCRIPT: &str = r#"
 (function () {
   'use strict';
+  var T = window.__JUPITER_I18N || {};
+  function tx(k, fb) { return T[k] || fb; }
+  function tf(k, fb, args) {
+    var s = tx(k, fb);
+    for (var i = 0; i < args.length; i++) s = s.split('{' + i + '}').join(String(args[i]));
+    return s;
+  }
   var $ = function (id) { return document.getElementById(id); };
   var activeGame = '2048';
 
@@ -124,7 +131,7 @@ const SCRIPT: &str = r#"
     addRandomTile();
     addRandomTile();
     render2048();
-    setStatus2048('Desliza con flechas o WASD para unir números iguales.');
+    setStatus2048(tx('games.js.start_2048', 'Desliza con flechas o WASD para unir números iguales.'));
   }
   function slideLine(line) {
     var nums = [];
@@ -188,11 +195,11 @@ const SCRIPT: &str = r#"
     if (score2048 > best2048) best2048 = score2048;
     if (!won2048 && board.indexOf(2048) !== -1) {
       won2048 = true;
-      setStatus2048('¡Llegaste a 2048! Puedes seguir jugando.', 'win');
+      setStatus2048(tx('games.js.win_2048', '¡Llegaste a 2048! Puedes seguir jugando.'), 'win');
     }
     addRandomTile();
     over2048 = !hasMoves2048();
-    if (over2048) setStatus2048('Sin movimientos posibles. Pulsa «Nuevo juego».', 'over');
+    if (over2048) setStatus2048(tx('games.js.over_2048', 'Sin movimientos posibles. Pulsa «Nuevo juego».'), 'over');
     render2048();
     return true;
   }
@@ -259,10 +266,10 @@ const SCRIPT: &str = r#"
     var s = $('score-snake'), b = $('best-snake'), btn = $('snake-toggle'), st = $('status-snake');
     if (s) s.textContent = String(snake.score);
     if (b) b.textContent = String(snake.best);
-    if (btn) btn.textContent = snake.running ? 'Pausar' : (snake.over ? 'Reiniciar' : (snake.paused ? 'Reanudar' : 'Iniciar'));
+    if (btn) btn.textContent = snake.running ? tx('games.pause', 'Pausar') : (snake.over ? tx('games.restart', 'Reiniciar') : (snake.paused ? tx('games.resume', 'Reanudar') : tx('games.start', 'Iniciar')));
     if (st) {
-      var text = snake.over ? 'Fin de la partida. Pulsa Reiniciar o Espacio.' : (snake.running ? 'En marcha' : (snake.paused ? 'En pausa' : 'Pulsa Iniciar o Espacio'));
-      if (snake.won) text = '¡Serpiente completa! Increíble.';
+      var text = snake.over ? tx('games.js.snake_over', 'Fin de la partida. Pulsa Reiniciar o Espacio.') : (snake.running ? tx('games.js.snake_running', 'En marcha') : (snake.paused ? tx('games.js.snake_paused', 'En pausa') : tx('games.js.snake_idle', 'Pulsa Iniciar o Espacio')));
+      if (snake.won) text = tx('games.js.snake_won', '¡Serpiente completa! Increíble.');
       st.textContent = text;
       st.className = 'status' + (snake.over ? ' over' : (snake.won ? ' win' : ''));
     }
@@ -434,10 +441,10 @@ const SCRIPT: &str = r#"
     for (var i = 0; i < DOOM_STARTS.length; i++) {
       doom.enemies.push({ x: DOOM_STARTS[i][0], y: DOOM_STARTS[i][1], hp: 100, alive: true, hit: 0 });
     }
-    doomSetStatus('Elimina a los 5 demonios del laberinto.', '');
+    doomSetStatus(tx('games.doom_initial', 'Elimina a los 5 demonios del laberinto.'), '');
     doomHud();
     var tb = $('doom-toggle');
-    if (tb) tb.textContent = 'Pausar';
+    if (tb) tb.textContent = tx('games.pause', 'Pausar');
     if (doom.ctx) doomRender();
     if (doomActive()) doomResume();
   }
@@ -458,16 +465,16 @@ const SCRIPT: &str = r#"
     if (doom.over || doom.won) { doomReset(); return; }
     if (doom.paused) {
       doom.paused = false;
-      doomSetStatus('¡A por ellos!', '');
+      doomSetStatus(tx('games.js.doom_dodge', '¡A por ellos!'), '');
       var tb = $('doom-toggle');
-      if (tb) tb.textContent = 'Pausar';
+      if (tb) tb.textContent = tx('games.pause', 'Pausar');
       doomResume();
     } else {
       doom.paused = true;
       doomStopLoop();
-      doomSetStatus('En pausa.', '');
+      doomSetStatus(tx('games.js.doom_paused', 'En pausa.'), '');
       var tb2 = $('doom-toggle');
-      if (tb2) tb2.textContent = 'Continuar';
+      if (tb2) tb2.textContent = tx('games.continue', 'Continuar');
     }
   }
   function doomKey(e, down) {
@@ -486,7 +493,7 @@ const SCRIPT: &str = r#"
   function doomShoot() {
     if (!doomActive() || doom.paused || doom.over || doom.won) return false;
     if (doom.fireCooldown > 0) return false;
-    if (doom.ammo <= 0) { doomSetStatus('Sin munición. Pulsa Reiniciar.', 'over'); return false; }
+    if (doom.ammo <= 0) { doomSetStatus(tx('games.js.doom_no_ammo', 'Sin munición. Pulsa Reiniciar.'), 'over'); return false; }
     doom.ammo--;
     doom.fireCooldown = 0.32;
     doom.flash = 0.12;
@@ -513,7 +520,7 @@ const SCRIPT: &str = r#"
         for (var j = 0; j < doom.enemies.length; j++) if (doom.enemies[j].alive) left++;
         if (left === 0) {
           doom.won = true;
-          doomSetStatus('¡Zona despejada! Puntos: ' + doom.score, 'win');
+          doomSetStatus(tf('games.js.doom_win', '¡Zona despejada! Puntos: {0}', [doom.score]), 'win');
           doomStopLoop();
         }
       }
@@ -559,7 +566,7 @@ const SCRIPT: &str = r#"
           if (doom.health <= 0) {
             doom.health = 0;
             doom.over = true;
-            doomSetStatus('Has caído. Pulsa Reiniciar para intentarlo otra vez.', 'over');
+            doomSetStatus(tx('games.js.doom_dead', 'Has caído. Pulsa Reiniciar para intentarlo otra vez.'), 'over');
             doomStopLoop();
           }
           doomHud();
@@ -677,10 +684,10 @@ const SCRIPT: &str = r#"
       ctx.textAlign = 'center';
       ctx.fillStyle = doom.won ? '#7ee2a8' : '#ff8b8b';
       ctx.font = 'bold 26px Segoe UI, sans-serif';
-      ctx.fillText(doom.won ? '¡Zona despejada!' : 'Has caído…', W / 2, H / 2 - 8);
+      ctx.fillText(doom.won ? tx('games.js.doom_overlay_win', '¡Zona despejada!') : tx('games.js.doom_overlay_dead', 'Has caído…'), W / 2, H / 2 - 8);
       ctx.fillStyle = '#e7e9f2';
       ctx.font = '13px Segoe UI, sans-serif';
-      ctx.fillText(doom.won ? 'Puntos: ' + doom.score : 'Pulsa Reiniciar para intentarlo otra vez', W / 2, H / 2 + 20);
+      ctx.fillText(doom.won ? tf('games.js.doom_overlay_score', 'Puntos: {0}', [doom.score]) : tx('games.js.doom_overlay_retry', 'Pulsa Reiniciar para intentarlo otra vez'), W / 2, H / 2 + 20);
       ctx.textAlign = 'start';
     }
     doom.frame++;
@@ -843,23 +850,97 @@ const SCRIPT: &str = r#"
 })();
 "#;
 
+const GAMES_JS_KEYS: &[&str] = &[
+    "games.js.start_2048",
+    "games.js.win_2048",
+    "games.js.over_2048",
+    "games.pause",
+    "games.restart",
+    "games.resume",
+    "games.start",
+    "games.js.snake_over",
+    "games.js.snake_running",
+    "games.js.snake_paused",
+    "games.js.snake_idle",
+    "games.js.snake_won",
+    "games.doom_initial",
+    "games.continue",
+    "games.js.doom_dodge",
+    "games.js.doom_paused",
+    "games.js.doom_no_ammo",
+    "games.js.doom_win",
+    "games.js.doom_dead",
+    "games.js.doom_overlay_win",
+    "games.js.doom_overlay_dead",
+    "games.js.doom_overlay_score",
+    "games.js.doom_overlay_retry",
+];
+
 /// Genera el HTML de la página de juegos (función pura para pruebas).
 pub fn render_page(cfg: &Config, brand_tag: &str) -> String {
+    let lang = cfg.lang();
+    let tr = |key: &'static str| -> &'static str { crate::i18n::t(lang, key) };
     let mut html = String::with_capacity(16_000);
-    html.push_str(&crate::page_theme::page_start_config(TITLE, PAGE_CSS, cfg));
+    html.push_str(&crate::page_theme::page_start_config(
+        tr("games.title"),
+        PAGE_CSS,
+        cfg,
+    ));
     html.push_str("<body><main class=\"shell\">");
     html.push_str(&crate::page_theme::brand(brand_tag));
-    html.push_str("<header class=\"games-head\"><div><p class=\"eyebrow\">Arcade offline</p><h1>Juegos</h1><p class=\"subtitle\">2048, Serpiente y Doom · sin red, sin instalar nada</p></div></header>");
-    html.push_str("<div class=\"tabs\" role=\"tablist\" aria-label=\"Juegos\"><button type=\"button\" class=\"tab on\" data-game=\"2048\" role=\"tab\" aria-selected=\"true\">2048</button><button type=\"button\" class=\"tab\" data-game=\"snake\" role=\"tab\" aria-selected=\"false\">Serpiente</button><button type=\"button\" class=\"tab\" data-game=\"doom\" role=\"tab\" aria-selected=\"false\">Doom</button></div>");
+    html.push_str(&format!(
+        "<header class=\"games-head\"><div><p class=\"eyebrow\">{}</p><h1>{}</h1><p class=\"subtitle\">{}</p></div></header>",
+        tr("games.eyebrow"),
+        tr("games.title"),
+        tr("games.subtitle")
+    ));
+    html.push_str(&format!(
+        "<div class=\"tabs\" role=\"tablist\" aria-label=\"{}\"><button type=\"button\" class=\"tab on\" data-game=\"2048\" role=\"tab\" aria-selected=\"true\">2048</button><button type=\"button\" class=\"tab\" data-game=\"snake\" role=\"tab\" aria-selected=\"false\">{}</button><button type=\"button\" class=\"tab\" data-game=\"doom\" role=\"tab\" aria-selected=\"false\">Doom</button></div>",
+        tr("games.tabs_aria"),
+        tr("games.tab_snake")
+    ));
 
-    html.push_str("<section class=\"play-card panel on\" id=\"game-2048\" role=\"tabpanel\" aria-label=\"2048\"><div class=\"game-top\"><div class=\"scores\"><div class=\"score\"><span>Puntos</span><strong id=\"score-2048\">0</strong></div><div class=\"score\"><span>Récord</span><strong id=\"best-2048\">0</strong></div></div><div class=\"actions\"><button type=\"button\" class=\"btn primary\" id=\"new-2048\">Nuevo juego</button></div></div><div class=\"game-area\"><div class=\"board2048\" id=\"board-2048\" aria-label=\"Tablero 2048\"></div><aside class=\"side\"><p class=\"status\" id=\"status-2048\">Cargando…</p><p class=\"hints-game\"><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> o <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> para deslizar. Junta números iguales hasta llegar a 2048.</p></aside></div></section>");
+    html.push_str(&format!(
+        "<section class=\"play-card panel on\" id=\"game-2048\" role=\"tabpanel\" aria-label=\"2048\"><div class=\"game-top\"><div class=\"scores\"><div class=\"score\"><span>{pts}</span><strong id=\"score-2048\">0</strong></div><div class=\"score\"><span>{best}</span><strong id=\"best-2048\">0</strong></div></div><div class=\"actions\"><button type=\"button\" class=\"btn primary\" id=\"new-2048\">{new_game}</button></div></div><div class=\"game-area\"><div class=\"board2048\" id=\"board-2048\" aria-label=\"{board}\"></div><aside class=\"side\"><p class=\"status\" id=\"status-2048\">{loading}</p><p class=\"hints-game\">{hints}</p></aside></div></section>",
+        pts = tr("games.points"),
+        best = tr("games.best"),
+        new_game = tr("games.new_game"),
+        board = tr("games.board_2048_aria"),
+        loading = tr("games.loading"),
+        hints = tr("games.hints_2048")
+    ));
 
-    html.push_str("<section class=\"play-card panel\" id=\"game-snake\" role=\"tabpanel\" aria-label=\"Serpiente\"><div class=\"game-top\"><div class=\"scores\"><div class=\"score\"><span>Puntos</span><strong id=\"score-snake\">0</strong></div><div class=\"score\"><span>Récord</span><strong id=\"best-snake\">0</strong></div></div><div class=\"actions\"><button type=\"button\" class=\"btn primary\" id=\"snake-toggle\">Iniciar</button><button type=\"button\" class=\"btn\" id=\"snake-reset\">Reiniciar</button></div></div><div class=\"game-area\"><canvas id=\"snake-canvas\" width=\"420\" height=\"420\" aria-label=\"Tablero Serpiente\"></canvas><aside class=\"side\"><p class=\"status\" id=\"status-snake\">Pulsa Iniciar o Espacio</p><p class=\"hints-game\"><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> o <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> para girar. <kbd>Espacio</kbd> para pausar o continuar.</p></aside></div></section>");
+    html.push_str(&format!(
+        "<section class=\"play-card panel\" id=\"game-snake\" role=\"tabpanel\" aria-label=\"{snake}\"><div class=\"game-top\"><div class=\"scores\"><div class=\"score\"><span>{pts}</span><strong id=\"score-snake\">0</strong></div><div class=\"score\"><span>{best}</span><strong id=\"best-snake\">0</strong></div></div><div class=\"actions\"><button type=\"button\" class=\"btn primary\" id=\"snake-toggle\">{start}</button><button type=\"button\" class=\"btn\" id=\"snake-reset\">{restart}</button></div></div><div class=\"game-area\"><canvas id=\"snake-canvas\" width=\"420\" height=\"420\" aria-label=\"{board}\"></canvas><aside class=\"side\"><p class=\"status\" id=\"status-snake\">{initial}</p><p class=\"hints-game\">{hints}</p></aside></div></section>",
+        snake = tr("games.tab_snake"),
+        pts = tr("games.points"),
+        best = tr("games.best"),
+        start = tr("games.start"),
+        restart = tr("games.restart"),
+        board = tr("games.board_snake_aria"),
+        initial = tr("games.snake_initial"),
+        hints = tr("games.hints_snake")
+    ));
 
-    html.push_str("<section class=\"play-card panel\" id=\"game-doom\" role=\"tabpanel\" aria-label=\"Doom\"><div class=\"game-top\"><div class=\"scores\"><div class=\"score\"><span>Vida</span><strong id=\"doom-health\">100</strong></div><div class=\"score\"><span>Munición</span><strong id=\"doom-ammo\">40</strong></div><div class=\"score\"><span>Puntos</span><strong id=\"doom-score\">0</strong></div></div><div class=\"actions\"><button type=\"button\" class=\"btn primary\" id=\"doom-toggle\">Pausar</button><button type=\"button\" class=\"btn\" id=\"doom-reset\">Reiniciar</button></div></div><div class=\"game-area\"><canvas id=\"doom-canvas\" width=\"480\" height=\"300\" aria-label=\"Doom: laberinto en primera persona\"></canvas><aside class=\"side\"><p class=\"status\" id=\"status-doom\">Elimina a los 5 demonios del laberinto.</p><p class=\"hints-game\"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o flechas para moverte y girar. <kbd>Espacio</kbd> o clic en el visor para disparar. El botón <kbd>Pausar</kbd>/<kbd>Reiniciar</kbd> controla la partida. Motor raycasting propio, sin assets externos.</p></aside></div></section>");
+    html.push_str(&format!(
+        "<section class=\"play-card panel\" id=\"game-doom\" role=\"tabpanel\" aria-label=\"Doom\"><div class=\"game-top\"><div class=\"scores\"><div class=\"score\"><span>{health}</span><strong id=\"doom-health\">100</strong></div><div class=\"score\"><span>{ammo}</span><strong id=\"doom-ammo\">40</strong></div><div class=\"score\"><span>{pts}</span><strong id=\"doom-score\">0</strong></div></div><div class=\"actions\"><button type=\"button\" class=\"btn primary\" id=\"doom-toggle\">{pause}</button><button type=\"button\" class=\"btn\" id=\"doom-reset\">{restart}</button></div></div><div class=\"game-area\"><canvas id=\"doom-canvas\" width=\"480\" height=\"300\" aria-label=\"{canvas}\"></canvas><aside class=\"side\"><p class=\"status\" id=\"status-doom\">{initial}</p><p class=\"hints-game\">{hints}</p></aside></div></section>",
+        health = tr("games.health"),
+        ammo = tr("games.ammo"),
+        pts = tr("games.points"),
+        pause = tr("games.pause"),
+        restart = tr("games.restart"),
+        canvas = tr("games.doom_canvas_aria"),
+        initial = tr("games.doom_initial"),
+        hints = tr("games.hints_doom")
+    ));
 
-    html.push_str("<p class=\"offline-note\">Todo corre localmente en esta pestaña: sin conexión, sin recursos externos y sin procesos extra. Abre esta página con <kbd>Ctrl</kbd>+<kbd>K</kbd> → Juegos.</p>");
-    html.push_str("</main><script>");
+    html.push_str(&format!(
+        "<p class=\"offline-note\">{}</p>",
+        tr("games.offline_note")
+    ));
+    html.push_str("</main>");
+    html.push_str(&crate::i18n::js_bundle(lang, GAMES_JS_KEYS));
+    html.push_str("<script>");
     html.push_str(SCRIPT);
     html.push_str("</script></body></html>");
     html
@@ -916,5 +997,28 @@ mod tests {
         assert!(!html.contains("Rust · CEF"));
         assert!(html.contains(&crate::page_theme::accent_by_id("blue").accent.to_string()));
         assert!(html.contains("#06111a"));
+    }
+
+    #[test]
+    fn renders_translated_for_english_and_russian() {
+        let mut cfg = Config::default();
+        cfg.language = "en".to_string();
+        let html = render_page(&cfg, "CEF");
+        assert!(html.contains("<title>Games</title>"));
+        assert!(html.contains("New game"));
+        assert!(html.contains("Offline arcade"));
+        assert!(html.contains("\"games.js.snake_won\":\"Snake complete! Amazing.\""));
+        assert!(html.contains("\"games.pause\":\"Pause\""));
+        cfg.language = "ru".to_string();
+        let ru = render_page(&cfg, "CEF");
+        assert!(ru.contains("<title>Игры</title>"));
+        assert!(ru.contains("Новая игра"));
+        assert!(ru.contains("\"games.js.doom_no_ammo\":\"Нет патронов. Нажмите «Заново».\""));
+        for lang in crate::i18n::LANGUAGES {
+            let keys = crate::i18n::catalog_keys(lang.code);
+            for key in GAMES_JS_KEYS {
+                assert!(keys.contains(*key), "falta {key} en {}", lang.code);
+            }
+        }
     }
 }
