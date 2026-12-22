@@ -1,6 +1,15 @@
 //! Recursos de Windows: icono, metadatos y manifest con SegmentHeap.
 
 fn main() {
+    // Linux: libcef debe quedar antes que libc en DT_NEEDED. Algunas dependencias nativas
+    // (p. ej. `libc` que entra con `ring`/`getrandom`) emiten `#[link]` con -lc/-lm/-lrt/
+    // -lpthread; si esos argumentos preceden a -lcef, `CefInitialize` falla al arrancar con
+    // «close symbol missing» porque `scoped_file_linux.cc` resuelve `dlsym(RTLD_NEXT, "close")`
+    // y no encuentra libc detrás de libcef. Adelantar -lcef aquí evita depender del orden de
+    // las dependencias.
+    #[cfg(target_os = "linux")]
+    println!("cargo:rustc-link-lib=dylib=cef");
+
     #[cfg(target_os = "windows")]
     {
         println!("cargo:rerun-if-changed=assets/icon.ico");

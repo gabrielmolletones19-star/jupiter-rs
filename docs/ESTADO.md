@@ -5,6 +5,20 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-22 (PR #119)**: **fix crítico de arranque en Linux con `ring` (y prueba GUI real
+  del socket Unix)**. `ring` (bóveda de contraseñas, PR #72) mete `libc` como dependencia
+  nativa; sus atributos `#[link]` emiten `-lc -lm -lrt -lpthread` antes de `-lcef` y dejan
+  `libc.so.6` delante de `libcef.so` en `DT_NEEDED`. Entonces `CefInitialize` aborta con
+  «close symbol missing» (`scoped_file_linux.cc` hace `dlsym(RTLD_NEXT, "close")` y no
+  encuentra libc detrás de libcef); afectaba a cualquier build Linux de `master` desde #72
+  (no lo detectaban los tests unitarios ni el CI). `build.rs` emite ahora
+  `cargo:rustc-link-lib=dylib=cef` en Linux para que `libcef.so` sea el primer NEEDED, y el
+  CI Linux comprueba el orden con `readelf`. Verificado en Xvfb aislado con release normal:
+  arranca, socket Unix `jupiter-rs-<hash>.sock` con permisos `600`, 1 pestaña inicial, segundo
+  proceso `jupiter-rs <url>` sale con rc=0 y la instancia viva abre la pestaña «Segunda
+  Instancia» (2 páginas CDP) con 11 procesos hijos; limpieza sin huérfanos. **180 tests OK**,
+  clippy `-D warnings` sin avisos, build release sin warnings, `git diff --check` limpio.
+- **2026-12-22 (PR #118)**: **CI con clippy `-D warnings` y 0 avisos**: limpieza en todo el
 - **2026-12-22 (PR #118)**: **CI con clippy `-D warnings` y 0 avisos**: limpieza en todo el
   workspace (`cargo clippy --release --locked --all-targets -- -D warnings`): ifs colapsados
   con let-chains, struct update syntax en tests (`..Config::default()`), alias

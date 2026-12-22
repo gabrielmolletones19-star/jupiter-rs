@@ -640,6 +640,9 @@ LD_LIBRARY_PATH=target/release ./target/release/jupiter-rs
 
 Para desarrollo (`cargo run`) Cargo ya pone la ruta de `libcef.so`. Al ejecutar el binario
 directamente hay que pasar `LD_LIBRARY_PATH` como arriba (o copiarlo junto al runtime de CEF).
+`build.rs` fuerza en Linux que `libcef.so` sea el primer `DT_NEEDED` (antes que `libc.so.6`);
+si no, CEF 158 aborta al arrancar con «close symbol missing» cuando una dependencia nativa
+como `ring` adelanta `-lc` en el enlazado.
 
 La primera compilación descarga CEF 158.1.1 (~1 GB descomprimido) y compila el wrapper C++:
 ~5–6 min; después, segundos. Cerrar la app antes de recompilar en release (Windows bloquea el .exe).
@@ -715,8 +718,10 @@ jupiter-rs/
 - **Windows MSVC** (`windows-latest`): `scripts\build.cmd test --release --locked` y
   `scripts\build.cmd build --release --locked`.
 - **Linux x64** (`ubuntu-latest`): instala `cmake`, `ninja-build`, `gcc`, `g++` y `clang`, y
-  ejecuta `bash scripts/build.sh test --release --locked` y
-  `bash scripts/build.sh build --release --locked`.
+  ejecuta `cargo clippy --release --locked --all-targets -- -D warnings`,
+  `bash scripts/build.sh test --release --locked`,
+  `bash scripts/build.sh build --release --locked` y comprueba con `readelf` que
+  `libcef.so` precede a `libc.so.6` en `DT_NEEDED`.
 
 Ambos jobs usan Rust stable (`dtolnay/rust-toolchain@stable`), caché de Cargo (`Swatinem/rust-cache@v2`
 con clave por SO), `timeout-minutes: 60`, permisos de solo lectura y cancelación del run
