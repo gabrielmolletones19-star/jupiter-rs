@@ -264,11 +264,11 @@ const ACTIONS: &[(&str, &str, &str, &str, &str, &str)] = &[
     ),
     (
         "Juegos",
-        "2048 y Serpiente offline",
+        "2048, Serpiente y Doom offline",
         "games",
         "",
         IC_GAME,
-        "juegos games 2048 serpiente snake arcade offline",
+        "juegos games 2048 serpiente snake doom arcade offline",
     ),
     (
         "Descargas",
