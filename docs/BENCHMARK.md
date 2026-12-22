@@ -2118,3 +2118,13 @@ publica releases Windows al empujar un tag `v*` (o manualmente con `workflow_dis
   `## Release automática`.
 - Estado: pendiente de validar con dry-run tras el merge y de publicar v0.2.0 con el trigger real
   de tag (se anotarán aquí run, tiempos y digests SHA-256 de los assets).
+
+## Versión 0.2.0 y CHANGELOG (Windows/Victus, 2026-12-22)
+
+PR #91 (`release/v0.2.0-gabriel-windows`): bump de versión a `0.2.0` en ambos `Cargo.toml`,
+`Cargo.lock` (`jupiter-rs` y `jupiter-core`) e `installer/jupiter-rs.iss`; `CHANGELOG.md` con las
+novedades v0.2.0 (PR #78–#90) y v0.1.0; badge de release y enlace al changelog en README.
+`scripts\build.cmd test --release --locked`: **159 tests OK** (14 bin + 145 core);
+`build --release --locked` sin warnings; `git diff --check` limpio. El tag `v0.2.0` dispara
+`.github/workflows/release.yml`; el resultado (run, tiempos, tamaños y `SHA256SUMS.txt`) se
+anotará al publicar.

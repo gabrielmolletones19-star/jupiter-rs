@@ -2,6 +2,9 @@
 
 [![CI](https://github.com/gabrielmolletones19-star/jupiter-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/gabrielmolletones19-star/jupiter-rs/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/gabrielmolletones19-star/jupiter-rs)](https://github.com/gabrielmolletones19-star/jupiter-rs/releases)
+
+Novedades por versión: [`CHANGELOG.md`](CHANGELOG.md).
 
 Navegador hecho en **Rust + CEF (Chromium Embedded Framework)** con **interfaz nativa en Rust**
 (widgets de CEF Views): sin React, sin Electron, sin Node, sin servidor HTTP local y sin capa IPC
@@ -722,7 +725,8 @@ Jupiter Rust está abierto a feedback y reportes de errores de la comunidad:
 - **¿Un problema de seguridad?** No lo publiques en un issue: sigue [`SECURITY.md`](SECURITY.md)
   (Security → Advisories → Report a vulnerability).
 - **Descargas y versiones**: el instalador y el portable se publican en
-  [GitHub Releases](https://github.com/gabrielmolletones19-star/jupiter-rs/releases). Indica
+  [GitHub Releases](https://github.com/gabrielmolletones19-star/jupiter-rs/releases) (última
+  prevista: **v0.2.0**; ver [`CHANGELOG.md`](CHANGELOG.md)). Indica
   siempre la versión o commit que probaste; `master` es la rama estable CEF y los experimentos
   viven en ramas `experiments/*`.
 
@@ -890,7 +894,7 @@ Al enviar un PR aceptas que tu aporte se publique bajo la licencia MIT del proye
   publicada** (setup + portable con digest SHA-256), **importar marcadores HTML**, **bóveda local
   de contraseñas cifrada + importar CSV + autollenado y guardado en webs**, **perfiles múltiples**
   y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **159 tests de `master`** (14 bin + 145 `jupiter-core`; PR #22 tema/historial/marcadores/html, release automática en PR #90, licencia MIT y plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
+  **159 tests de `master`** (14 bin + 145 `jupiter-core`; PR #22 tema/historial/marcadores/html, versión **0.2.0** + `CHANGELOG.md` en PR #91, release automática en PR #90, licencia MIT y plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
@@ -1367,6 +1371,14 @@ Al enviar un PR aceptas que tu aporte se publique bajo la licencia MIT del proye
   `workflow_dispatch` sin tag ni publish sirve de dry-run. Sin cambios de código Rust:
   **159 tests** (14 bin + 145 core), `git diff --check` limpio; validación dry-run en
   `docs/BENCHMARK.md`.
+  PR #91 (rama `release/v0.2.0-gabriel-windows`, 2026-12-22): **versión 0.2.0 y CHANGELOG**:
+  `Cargo.toml`, `crates/jupiter-core/Cargo.toml` y `Cargo.lock` pasan a `0.2.0`;
+  `installer/jupiter-rs.iss` usa `0.2.0` por defecto; `CHANGELOG.md` con novedades de v0.2.0
+  (importar historial, Doom, Privacidad, Descargas, reordenar pestañas, modo incógnito,
+  socket Unix, exportar/importar ajustes, Solo HTTPS, accesibilidad, CI, licencia MIT, release
+  automática) y v0.1.0; badge de release en README. **159 tests** (14 bin + 145 core), build
+  release sin warnings con `--locked`, `git diff --check` limpio; el tag `v0.2.0` dispara el
+  workflow de release.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la
