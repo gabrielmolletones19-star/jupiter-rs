@@ -577,6 +577,17 @@ Más capturas de cada bloque están en [`docs/capturas/`](docs/capturas) y en
   build de CEF con códecs propietarios (compilar desde fuente es muy pesado; hay builds de
   comunidad como `godwinmix-cef`, con riesgo de terceros) o WebView2/Edge en Windows (trae códecs
   y runtime compartido, pero sin extensiones Chrome y solo Windows).
+- **Identificación como Google Chrome (WhatsApp/Meta)**: CEF 158 ya envía un `User-Agent` de
+  Chrome puro (`Chrome/158.0.0.0`), pero su `Sec-CH-UA` y `navigator.userAgentData.brands` de
+  build Chromium no incluyen «Google Chrome» (solo «Chromium» y «Not.A/Brand»). Algunos inicios
+  de sesión (p. ej. WhatsApp Web de Meta) rechazan eso como navegador no reconocido. Jupiter
+  completa `Sec-CH-UA` (y `Sec-CH-UA-Full-Version-List` si el sitio la pide) en
+  `ResourceRequestHandler::on_before_resource_load` (`client.rs`) y redefine
+  `navigator.userAgentData` antes de los scripts de la página (`app.rs`, `on_context_created`)
+  con la marca **Google Chrome** y la versión real del UA. Validado el 2026-12-22: WhatsApp Web
+  carga la pantalla de login (`Scan to log in`, `Log in with phone number`) sin aviso de
+  navegador no compatible (no se probó un login real con cuenta). El detalle está en el fallo
+  CEF #23.
 
 ## Compilar y ejecutar
 
@@ -898,6 +909,17 @@ Al enviar un PR aceptas que tu aporte se publique bajo la Jupiter Rust Attributi
     su evento de clic tumbaba el proceso. Las acciones de `ActionButton` se despachan ahora con
     `post_task(ThreadId::UI, DeferredAction)` para ejecutarse en el siguiente ciclo del hilo UI
     (PR #64).
+23. **Client Hints de CEF sin «Google Chrome» (WhatsApp/Meta, PR #99)**: `cef-rs 158` envía
+    `Sec-CH-UA: "Not.A/Brand";v="24", "Chromium";v="158"` y
+    `navigator.userAgentData.brands` sin la marca «Google Chrome» (aunque el `User-Agent` ya es
+    `Chrome/158.0.0.0`). Meta/WhatsApp puede leer eso como navegador no reconocido (en Electron
+    pasa algo parecido con su token `Electron/`). Se reescriben `Sec-CH-UA` y
+    `Sec-CH-UA-Full-Version-List` en `AdblockHandler::on_before_resource_load` (`client.rs`,
+    `set_header_by_name` solo si la cabecera ya existe) con la marca Google Chrome y se inyecta
+    `CHROME_UA_DATA_SCRIPT` en `on_context_created` (`app.rs`) para sobrescribir
+    `navigator.userAgentData` (brands, platform, mobile, `getHighEntropyValues`/`toJSON`) usando
+    la versión del `User-Agent`. La constante `CHROME_MAJOR` de `client.rs` se actualiza junto
+    con el major de `cef` en `Cargo.toml`.
 
 ## Qué falta (siguientes fases)
 
@@ -955,7 +977,7 @@ Al enviar un PR aceptas que tu aporte se publique bajo la Jupiter Rust Attributi
   publicada** (setup + portable con digest SHA-256), **importar marcadores HTML**, **bóveda local
   de contraseñas cifrada + importar CSV + autollenado y guardado en webs**, **perfiles múltiples**
   y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **167 tests de `master`** (14 bin + 153 `jupiter-core`; PR #22 tema/historial/marcadores/html, idiomas es/en/ru con auto-detección de variantes en PR #98, pausar/reanudar/cancelar descargas en PR #96, nombres accesibles en barra nativa en PR #95, release v0.2.0 publicada y docs en PR #94, autoría/citación en PR #93, licencia de atribución visible JRAL-1.0 en PR #92, versión **0.2.0** + `CHANGELOG.md` en PR #91, release automática en PR #90, plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
+  **167 tests de `master`** (14 bin + 153 `jupiter-core`; PR #22 tema/historial/marcadores/html, identificación como Google Chrome para WhatsApp/Meta en PR #99, idiomas es/en/ru con auto-detección de variantes en PR #98, pausar/reanudar/cancelar descargas en PR #96, nombres accesibles en barra nativa en PR #95, release v0.2.0 publicada y docs en PR #94, autoría/citación en PR #93, licencia de atribución visible JRAL-1.0 en PR #92, versión **0.2.0** + `CHANGELOG.md` en PR #91, release automática en PR #90, plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,

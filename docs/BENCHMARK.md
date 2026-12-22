@@ -2238,3 +2238,27 @@ Smoke real con el exe release, perfil temporal y `JUPITER_CDP_PORT=9346` (CDP + 
 `config.txt` del perfil temporal terminó con `language=es` tras volver al idioma base. Las
 páginas aún no migradas (Nueva pestaña, Paleta, Historial, Marcadores, Escudos, Privacidad,
 Contraseñas, Perfiles, Actualizaciones, Juegos) siguen en español por diseño de esta fase.
+
+## Identificación como Google Chrome (Windows/Victus, 2026-12-22)
+
+PR #99 (`feat/identificacion-chrome-whatsapp-gabriel-windows`): CEF 158 envía `User-Agent`
+`Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)
+Chrome/158.0.0.0 Safari/537.36`, pero `Sec-CH-UA` y `navigator.userAgentData.brands` decían solo
+`Not.A/Brand 24` y `Chromium 158` (sin `Google Chrome`). `src/client.rs` reescribe `Sec-CH-UA`
+(y `Sec-CH-UA-Full-Version-List` si ya existe) en `ResourceRequestHandler::on_before_resource_load`
+y `src/app.rs` inyecta `CHROME_UA_DATA_SCRIPT` en `on_context_created` para redefinir
+`navigator.userAgentData`. **167 tests OK** (14 bin + 153 core), release sin warnings,
+`git diff --check` limpio.
+
+Smoke con servidor HTTP local de eco de cabeceras y CDP (perfil temporal):
+
+- `sec-ch-ua` recibido: `"Google Chrome";v="158", "Chromium";v="158", "Not_A Brand";v="24"`.
+- `user-agent`: `… Chrome/158.0.0.0 Safari/537.36` (sin tokens CEF/Electron).
+- `navigator.userAgentData.brands`: `Google Chrome 158`, `Chromium 158`, `Not_A Brand 24`;
+  `getHighEntropyValues(['uaFullVersion','fullVersionList','platformVersion'])` →
+  `uaFullVersion: 158.0.0.0`, `platformVersion: 10.0.0`.
+- `https://web.whatsapp.com/` (espera 25 s): título `WhatsApp`, texto de login completo
+  (`Scan to log in`, `Link with phone number instead`, `Log in with phone number`,
+  `Get started`), `#app` con 29 280 caracteres de HTML; sin mensaje de navegador no compatible.
+  Único error de consola: `[storage] storage bucket persistence denied`, no bloqueante. No se
+  probó un inicio de sesión real con cuenta.

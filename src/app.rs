@@ -5,6 +5,83 @@ use cef::*;
 
 use crate::youtube::YT_ADBLOCK_SCRIPT;
 
+/// Identificación como Google Chrome en JavaScript: CEF/Chromium expone
+/// `navigator.userAgentData.brands` con «Chromium» y «Not.A/Brand» (sin «Google Chrome»),
+/// lo que algunos sitios (p. ej. el inicio de sesión de WhatsApp/Meta) tratan como
+/// navegador no reconocido. El `User-Agent` de CEF ya es un Chrome puro; aquí se
+/// completa la API de Client Hints de baja y alta entropía con la marca Google Chrome
+/// usando la versión real del `User-Agent` (así sigue funcionando al actualizar CEF).
+/// Se evalúa en `on_context_created`, antes de los scripts de la página.
+const CHROME_UA_DATA_SCRIPT: &str = r#"(function(){
+try {
+  var nav = window.navigator;
+  if (!nav) return;
+  var ua = String(nav.userAgent || '');
+  var m = ua.match(/Chrome\/(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:\.(\d+))?/);
+  var major = m && m[1] ? m[1] : '158';
+  var full = m ? [m[1] || '158', m[2] || '0', m[3] || '0', m[4] || '0'].join('.') : '158.0.0.0';
+  var platform = /Windows/i.test(ua) ? 'Windows'
+    : /Mac OS X|Macintosh/i.test(ua) ? 'macOS'
+    : /Android/i.test(ua) ? 'Android'
+    : /Linux/i.test(ua) ? 'Linux' : 'Windows';
+  var mobile = /Mobile|Android|iPhone|iPad/i.test(ua);
+  var brands = [
+    { brand: 'Google Chrome', version: major },
+    { brand: 'Chromium', version: major },
+    { brand: 'Not_A Brand', version: '24' }
+  ];
+  var fullList = [
+    { brand: 'Google Chrome', version: full },
+    { brand: 'Chromium', version: full },
+    { brand: 'Not_A Brand', version: '24.0.0.0' }
+  ];
+  var data = {
+    brands: brands,
+    mobile: mobile,
+    platform: platform,
+    getHighEntropyValues: function(hints){
+      var out = {
+        brands: brands,
+        mobile: mobile,
+        platform: platform,
+        architecture: 'x86',
+        bitness: '64',
+        formFactors: ['Desktop'],
+        model: '',
+        platformVersion: platform === 'Windows' ? '10.0.0' : platform === 'macOS' ? '14.0.0' : '6.0.0',
+        uaFullVersion: full,
+        fullVersionList: fullList,
+        wow64: false
+      };
+      if (Array.isArray(hints)) {
+        var picked = { brands: brands, mobile: mobile, platform: platform };
+        for (var i = 0; i < hints.length; i++) {
+          if (hints[i] in out) picked[hints[i]] = out[hints[i]];
+        }
+        return Promise.resolve(picked);
+      }
+      return Promise.resolve(out);
+    },
+    toJSON: function(){ return { brands: brands, mobile: mobile, platform: platform }; }
+  };
+  try {
+    Object.defineProperty(Navigator.prototype, 'userAgentData', {
+      get: function(){ return data; },
+      configurable: true,
+      enumerable: true
+    });
+  } catch (e) {}
+  try {
+    if (nav.userAgentData !== data) {
+      Object.defineProperty(nav, 'userAgentData', {
+        get: function(){ return data; },
+        configurable: true
+      });
+    }
+  } catch (e) {}
+} catch (e) {}
+})();"#;
+
 /// Script mínimo inyectado en cada página (marco principal) para saber si reproduce
 /// audio/vídeo. No hay Message Router: avisa por `console.log` con un prefijo que
 /// `TabDisplayHandler::on_console_message` convierte en un `EngineEvent` neutral.
@@ -52,19 +129,30 @@ wrap_render_process_handler! {
             frame: Option<&mut Frame>,
             context: Option<&mut V8Context>,
         ) {
+            let Some(ctx) = context.as_ref() else { return };
+            let mut retval: Option<V8Value> = None;
+            let mut exception: Option<V8Exception> = None;
+            // Identificación como Google Chrome (navigator.userAgentData) en todos los marcos,
+            // antes de que corran los scripts de la página.
+            let ua_code = CefString::from(CHROME_UA_DATA_SCRIPT);
+            let ua_url = CefString::from("jupiter://ua/chrome.js");
+            let _ = ctx.eval(
+                Some(&ua_code),
+                Some(&ua_url),
+                0,
+                Some(&mut retval),
+                Some(&mut exception),
+            );
             // Bloqueo de anuncios de YouTube: ejecutar el script en el contexto recién creado
             // (antes de que corran los scripts de la página) solo en el marco principal.
             let is_main = frame.as_ref().map(|f| (**f).is_main() != 0).unwrap_or(false);
             if !is_main {
                 return;
             }
-            let Some(ctx) = context.as_ref() else { return };
             let url = frame
                 .as_ref()
                 .map(|f| CefString::from(&(**f).url()).to_string())
                 .unwrap_or_default();
-            let mut retval: Option<V8Value> = None;
-            let mut exception: Option<V8Exception> = None;
             if url.contains("youtube.com/") || url.contains("youtube-nocookie.com/") {
                 let code = CefString::from(YT_ADBLOCK_SCRIPT);
                 let script_url = CefString::from("jupiter://adblock/youtube.js");

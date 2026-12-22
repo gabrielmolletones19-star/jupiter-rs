@@ -798,6 +798,7 @@ wrap_resource_request_handler! {
             _callback: Option<&mut Callback>,
         ) -> ReturnValue {
             let Some(req) = request else { return ReturnValue::CONTINUE };
+            apply_chrome_client_hints(req);
             let url = CefString::from(&req.url()).to_string();
             let method = CefString::from(&req.method()).to_string();
             let kind = resource_type_str(req.resource_type());
@@ -819,6 +820,42 @@ wrap_resource_request_handler! {
             } else {
                 ReturnValue::CONTINUE
             }
+        }
+    }
+}
+
+/// Versión mayor de Chromium de CEF 158 (actualizar junto con `cef` en `Cargo.toml`).
+const CHROME_MAJOR: &str = "158";
+
+/// Identificación como Google Chrome en las Client Hints HTTP: CEF/Chromium envía
+/// `Sec-CH-UA` con las marcas «Chromium» y «Not.A/Brand» (sin «Google Chrome»), lo que
+/// algunos sitios (p. ej. el inicio de sesión de WhatsApp/Meta) rechazan como navegador no
+/// reconocido. El `User-Agent` ya es un Chrome puro; aquí se completan `Sec-CH-UA` y
+/// `Sec-CH-UA-Full-Version-List` (si el sitio ya las pidió) con la marca Google Chrome.
+/// El equivalente en JavaScript (`navigator.userAgentData`) se inyecta en `app.rs`.
+fn apply_chrome_client_hints(req: &Request) {
+    let major = CHROME_MAJOR;
+    let full = format!("{major}.0.0.0");
+    let hints = [
+        (
+            "Sec-CH-UA",
+            format!(
+                "\"Google Chrome\";v=\"{major}\", \"Chromium\";v=\"{major}\", \"Not_A Brand\";v=\"24\""
+            ),
+        ),
+        (
+            "Sec-CH-UA-Full-Version-List",
+            format!(
+                "\"Google Chrome\";v=\"{full}\", \"Chromium\";v=\"{full}\", \"Not_A Brand\";v=\"24.0.0.0\""
+            ),
+        ),
+    ];
+    for (name, value) in hints {
+        let cname = CefString::from(name);
+        let existing = CefString::from(&req.header_by_name(Some(&cname))).to_string();
+        if !existing.is_empty() {
+            let cvalue = CefString::from(value.as_str());
+            req.set_header_by_name(Some(&cname), Some(&cvalue), 1);
         }
     }
 }
