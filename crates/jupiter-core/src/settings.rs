@@ -371,31 +371,269 @@ pub fn render_page(cfg: &Config, brand_tag: &str) -> String {
     render_page_with_notice(cfg, brand_tag, None)
 }
 
+/// Secciones de la página de Ajustes (barra lateral).
+pub const SECTIONS: &[&str] = &[
+    "inicio",
+    "apariencia",
+    "navegacion",
+    "memoria",
+    "escudos",
+    "privacidad",
+    "idioma",
+];
+
+/// Normaliza el nombre de una sección de Ajustes (`#view=...`). Devuelve `None` si no es
+/// una sección conocida.
+pub fn normalize_section(value: &str) -> Option<&'static str> {
+    let v = value.trim().to_ascii_lowercase();
+    SECTIONS.iter().copied().find(|s| *s == v)
+}
+
+const ICON_HOME: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 3.8l8 6.7V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9.5z"/></svg>"#;
+const ICON_LANGUAGE: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.3 4 5.2 4 8.5s-1.4 6.2-4 8.5c-2.6-2.3-4-5.2-4-8.5s1.4-6.2 4-8.5z"/></svg>"#;
+const ICON_SEARCH_S: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.6-3.6"/></svg>"#;
+
+const SETTINGS_LAYOUT_CSS: &str = r#"
+[hidden]{display:none!important}
+body.settings{min-height:100vh;margin:0}
+.set-shell{display:flex;min-height:100vh;align-items:stretch}
+.set-side{width:252px;flex:0 0 252px;box-sizing:border-box;padding:20px 14px 16px;background:rgba(9,11,18,.62);border-right:1px solid var(--border);display:flex;flex-direction:column;gap:4px;position:sticky;top:0;align-self:flex-start;min-height:100vh}
+.set-brand{display:flex;align-items:center;gap:9px;padding:2px 10px 12px;color:var(--text-strong);font-size:14px}
+.set-brand .tag{font-size:10px;padding:3px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+.set-brand .orb{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd39a,#f39a3d 52%,#a95a1c);box-shadow:0 0 16px rgba(255,170,90,.35)}
+.set-side .eyebrow{margin:6px 10px 0;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.set-side h1{margin:2px 10px 14px;font-size:23px;letter-spacing:-.02em;color:var(--text-strong);font-weight:750}
+.set-nav{display:flex;flex-direction:column;gap:3px}
+.set-tab{appearance:none;display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:620;padding:10px 11px;border-radius:11px;cursor:pointer;transition:background .15s,color .15s}
+.set-tab:hover{background:rgba(255,255,255,.055);color:var(--text-strong)}
+.set-tab.on{background:rgba(var(--accent-rgb),.16);color:var(--accent-text)}
+.set-tab:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px}
+.set-tab .ico{display:grid;place-items:center;width:18px;height:18px;flex:0 0 auto}
+.set-tab .ico svg{width:17px;height:17px}
+.set-main{flex:1;min-width:0;box-sizing:border-box;padding:22px clamp(16px,3.4vw,54px) 44px}
+.set-top{max-width:860px;margin:0 auto 16px}
+.set-search{position:relative;display:flex;align-items:center;width:100%}
+.set-search svg{position:absolute;left:14px;width:17px;height:17px;color:var(--muted);pointer-events:none}
+.set-search input{appearance:none;width:100%;height:44px;box-sizing:border-box;padding:0 14px 0 42px;border-radius:12px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text-strong);font:inherit;font-size:13.5px;outline:none;transition:border-color .15s,box-shadow .15s}
+.set-search input::placeholder{color:var(--muted)}
+.set-search input:focus{border-color:rgba(var(--accent-rgb),.85);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.16)}
+.set-content{max-width:860px;margin:0 auto}
+.set-section .card{margin-bottom:14px}
+.set-section .card-head{margin-top:14px}
+.set-hint{margin:14px 4px 0}
+.set-no-results{padding:26px 6px;color:var(--muted);font-size:13px}
+@media (max-width:840px){
+.set-shell{flex-direction:column}
+.set-side{width:auto;flex:none;min-height:0;position:static;border-right:0;border-bottom:1px solid var(--border);padding:14px 12px 10px}
+.set-side h1{font-size:19px;margin:0 8px 8px}
+.set-side .eyebrow{margin:2px 8px 0}
+.set-brand{padding:0 8px 6px}
+.set-nav{flex-direction:row;overflow-x:auto;gap:4px;padding:2px 2px 4px}
+.set-tab{width:auto;white-space:nowrap;padding:8px 10px}
+.set-main{padding:14px 12px 30px}
+}
+"#;
+
+const SETTINGS_SCRIPT: &str = r#"
+(function () {
+  'use strict';
+  var T = window.__JUPITER_I18N || {};
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.set-tab'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('.set-section'));
+  var search = document.getElementById('set-search');
+  var noResults = document.getElementById('set-no-results');
+  var active = document.body.getAttribute('data-section') || 'inicio';
+  function norm(s) {
+    return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+  function restoreItems() {
+    Array.prototype.slice.call(document.querySelectorAll('.set-section .row, .set-section .theme-card')).forEach(function (el) {
+      el.hidden = false;
+    });
+    Array.prototype.slice.call(document.querySelectorAll('.set-section .never-form')).forEach(function (f) {
+      f.hidden = false;
+    });
+  }
+  function setTab(name) {
+    active = name;
+    document.body.setAttribute('data-section', name);
+    tabs.forEach(function (t) { t.classList.toggle('on', t.getAttribute('data-tab') === name); });
+    sections.forEach(function (s) { s.hidden = s.getAttribute('data-section') !== name; });
+    if (search) search.value = '';
+    restoreItems();
+    if (noResults) noResults.hidden = true;
+  }
+  function applySearch() {
+    var tokens = norm(search.value.trim()).split(/\s+/).filter(Boolean);
+    if (!tokens.length) {
+      setTab(active);
+      return;
+    }
+    tabs.forEach(function (t) { t.classList.remove('on'); });
+    var anyMatch = false;
+    sections.forEach(function (s) {
+      var local = Array.prototype.slice.call(s.querySelectorAll('.row, .theme-card'));
+      var visibleHere = false;
+      local.forEach(function (el) {
+        var hay = norm(el.textContent || '');
+        var hit = tokens.every(function (t) { return hay.indexOf(t) !== -1; });
+        el.hidden = !hit;
+        if (hit) visibleHere = true;
+      });
+      Array.prototype.slice.call(s.querySelectorAll('.never-form')).forEach(function (f) {
+        var card = f.closest('.card');
+        var any = card && Array.prototype.slice.call(card.querySelectorAll('.row')).some(function (r) { return !r.hidden; });
+        f.hidden = !any;
+      });
+      s.hidden = !visibleHere;
+      if (visibleHere) anyMatch = true;
+    });
+    if (noResults) noResults.hidden = anyMatch;
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { setTab(t.getAttribute('data-tab')); });
+  });
+  if (search) search.addEventListener('input', applySearch);
+  document.addEventListener('click', function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[href^="https://jupiter.invalid/set"]') : null;
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (href.indexOf('#') === -1) a.setAttribute('href', href + '#view=' + encodeURIComponent(active));
+  }, true);
+  setTab(active);
+})();
+"#;
+
+const SETTINGS_JS_KEYS: &[&str] = &["settings.search_no_results"];
+
 /// Igual que `render_page` pero con un aviso opcional (exportar/importar ajustes).
 pub fn render_page_with_notice(cfg: &Config, brand_tag: &str, notice: Option<&str>) -> String {
+    render_page_with_section(cfg, brand_tag, notice, "inicio")
+}
+
+/// URI `data:` de la página de ajustes con un aviso y una sección inicial.
+pub fn page_url_with_section(
+    cfg: &Config,
+    brand_tag: &str,
+    notice: Option<&str>,
+    section: &str,
+) -> String {
+    data_url(&render_page_with_section(cfg, brand_tag, notice, section))
+}
+
+/// Genera la página de Ajustes mostrando inicialmente la sección indicada (`inicio`,
+/// `apariencia`, `navegacion`, `memoria`, `escudos`, `privacidad` o `idioma`). La barra
+/// lateral y el buscador filtran las secciones/filas en el navegador; las acciones de
+/// ajustes recuerdan la sección activa con `#view=<sección>`.
+pub fn render_page_with_section(
+    cfg: &Config,
+    brand_tag: &str,
+    notice: Option<&str>,
+    section: &str,
+) -> String {
     let lang = cfg.lang();
     let tr = |key: &'static str| -> &'static str { crate::i18n::t(lang, key) };
     let tf = |key: &str, args: &[&str]| crate::i18n::tf(lang, key, args);
-    let mut html = String::with_capacity(4096);
+    let active = normalize_section(section).unwrap_or("inicio");
+    let css = format!("{PAGE_STYLE}{SETTINGS_LAYOUT_CSS}");
+    let mut html = String::with_capacity(8192);
     html.push_str(&crate::page_theme::page_start_config(
         tr("settings.title"),
-        PAGE_STYLE,
+        &css,
         cfg,
     ));
-    html.push_str("<body><main class=\"shell\">");
-    html.push_str(&crate::page_theme::brand(brand_tag));
     html.push_str(&format!(
-        "<header class=\"page-head\"><div><p class=\"eyebrow\">{}</p><h1>{}</h1><p class=\"subtitle\">{}</p></div></header>",
-        escape_html(tr("settings.eyebrow")),
-        escape_html(tr("settings.title")),
-        escape_html(tr("settings.subtitle"))
+        "<body class=\"settings\" data-section=\"{active}\"><div class=\"set-shell\">"
     ));
+
+    // ---- Barra lateral ----
+    html.push_str("<aside class=\"set-side\">");
+    html.push_str(&format!(
+        "<div class=\"set-brand\"><span class=\"orb\"></span><strong>Jupiter</strong><span class=\"tag\">{}</span></div>",
+        escape_html(brand_tag)
+    ));
+    html.push_str(&format!(
+        "<p class=\"eyebrow\">{}</p><h1>{}</h1>",
+        escape_html(tr("settings.eyebrow")),
+        escape_html(tr("settings.title"))
+    ));
+    html.push_str(&format!(
+        "<nav class=\"set-nav\" aria-label=\"{}\">",
+        escape_html(tr("settings.nav_aria"))
+    ));
+    let nav_items = [
+        ("inicio", ICON_HOME, "settings.nav_inicio"),
+        ("apariencia", ICON_PALETTE, "settings.nav_apariencia"),
+        ("navegacion", ICON_GLOBE, "settings.nav_navegacion"),
+        ("memoria", ICON_BOLT, "settings.nav_memoria"),
+        ("escudos", ICON_SHIELD, "settings.nav_escudos"),
+        ("privacidad", ICON_PRIVACY, "settings.nav_privacidad"),
+        ("idioma", ICON_LANGUAGE, "settings.nav_idioma"),
+    ];
+    for (id, icon, key) in nav_items {
+        let cls = if id == active { "set-tab on" } else { "set-tab" };
+        html.push_str(&format!(
+            "<button type=\"button\" class=\"{cls}\" data-tab=\"{id}\"><span class=\"ico\">{icon}</span><span>{}</span></button>",
+            escape_html(tr(key))
+        ));
+    }
+    html.push_str("</nav></aside>");
+
+    // ---- Contenido principal ----
+    html.push_str("<div class=\"set-main\">");
+    html.push_str(&format!(
+        "<header class=\"set-top\"><label class=\"set-search\">{ICON_SEARCH_S}<input id=\"set-search\" type=\"search\" autocomplete=\"off\" spellcheck=\"false\" aria-label=\"{}\" placeholder=\"{}\"></label></header>",
+        escape_html(tr("settings.search_aria")),
+        escape_html(tr("settings.search_placeholder"))
+    ));
+    html.push_str("<div class=\"set-content\">");
     if let Some(text) = notice.filter(|t| !t.trim().is_empty()) {
         html.push_str("<p class=\"notice\" role=\"status\">");
         html.push_str(&escape_html(text.trim()));
         html.push_str("</p>");
     }
+    let open_section = |id: &str| -> String {
+        if id == active {
+            format!("<section class=\"set-section\" data-section=\"{id}\">")
+        } else {
+            format!("<section class=\"set-section\" data-section=\"{id}\" hidden>")
+        }
+    };
 
+    // ---- Inicio: accesos rápidos + reset + pista de config.txt ----
+    let quick_links = [
+        (crate::privacy::OPEN_URL, tr("settings.link_privacy")),
+        (EXPORT_URL, tr("settings.link_export")),
+        (IMPORT_URL, tr("settings.link_import")),
+        (crate::passwords::ACTION_BASE, tr("settings.link_passwords")),
+        (crate::profiles::ACTION_BASE, tr("settings.link_profiles")),
+        (crate::update::OPEN_URL, tr("settings.link_updates")),
+    ]
+    .iter()
+    .map(|(href, label)| {
+        format!(
+            "<a class=\"upd\" href=\"{href}\">{}</a>",
+            escape_html(label)
+        )
+    })
+    .collect::<String>();
+    let reset_link = format!(
+        "<a class=\"reset\" href=\"{ACTION_PREFIX}reset=1\">{}</a>",
+        escape_html(tr("settings.reset"))
+    );
+    let inicio_body = format!(
+        "<div class=\"row\"><span class=\"label\"><strong>{}</strong><small>{}</small></span><span class=\"foot-actions\">{quick_links}</span></div><div class=\"row\"><span class=\"label\"><strong>{}</strong><small>{}</small></span><span class=\"opts\">{reset_link}</span></div><p class=\"hint set-hint\"><kbd>Ctrl</kbd> + <kbd>,</kbd> {} <kbd>config.txt</kbd>.</p>",
+        escape_html(tr("settings.quick_access")),
+        escape_html(tr("settings.quick_access_desc")),
+        escape_html(tr("settings.reset_title")),
+        escape_html(tr("settings.reset_desc")),
+        escape_html(tr("settings.footer_hint"))
+    );
+    html.push_str(&open_section("inicio"));
+    html.push_str(&card(ICON_HOME, tr("settings.nav_inicio"), &inicio_body));
+    html.push_str("</section>");
+
+    // ---- Idioma ----
     let mut language = String::new();
     let auto_lang = crate::i18n::resolve("auto", &crate::i18n::system_locale());
     let auto_label = tf("settings.language_auto_named", &[auto_lang.native_name]);
@@ -413,8 +651,156 @@ pub fn render_page_with_notice(cfg: &Config, brand_tag: &str, notice: Option<&st
         tr("settings.language_desc"),
         &language_opts,
     ));
-    html.push_str(&card(ICON_GLOBE, tr("settings.language_card"), &language));
+    html.push_str(&open_section("idioma"));
+    html.push_str(&card(
+        ICON_LANGUAGE,
+        tr("settings.language_card"),
+        &language,
+    ));
+    html.push_str("</section>");
 
+    // ---- Apariencia ----
+    let mut look = String::new();
+    let accent_opts: String = crate::page_theme::ACCENTS
+        .iter()
+        .map(|a| {
+            opt(
+                &crate::page_theme::accent_label(lang, a.id),
+                cfg.accent == a.id,
+                &format!("accent={}", a.id),
+            )
+        })
+        .collect();
+    look.push_str(&row(
+        tr("settings.accent"),
+        tr("settings.accent_desc"),
+        &accent_opts,
+    ));
+    let bg_opts: String = crate::page_theme::BACKGROUNDS
+        .iter()
+        .map(|b| {
+            opt(
+                &crate::page_theme::background_label(lang, b.id),
+                cfg.page_theme == b.id,
+                &format!("page_theme={}", b.id),
+            )
+        })
+        .collect();
+    look.push_str(&row(
+        tr("settings.page_theme"),
+        tr("settings.page_theme_desc"),
+        &bg_opts,
+    ));
+    look.push_str(&row(
+        tr("settings.mica_title"),
+        tr("settings.mica_desc"),
+        &format!(
+            "{}{}",
+            opt(tr("settings.enabled"), cfg.mica, "mica=1"),
+            opt(tr("settings.disabled"), !cfg.mica, "mica=0")
+        ),
+    ));
+    if !cfg.theme_override.is_empty() {
+        look.push_str(&format!(
+            "<div class=\"row\"><span class=\"label\"><strong>{}</strong><small>{}</small></span><span class=\"chips\"><span class=\"chip\">theme.conf</span></span></div>",
+            escape_html(tr("settings.custom_theme")),
+            escape_html(tr("settings.custom_theme_desc"))
+        ));
+    }
+    let mut themes = String::new();
+    let override_note = if cfg.theme_override.is_empty() {
+        tr("settings.themes_note_none")
+    } else {
+        tr("settings.themes_note_override")
+    };
+    themes.push_str(&format!(
+        "<p class=\"theme-note\">{}</p><div class=\"theme-grid\">",
+        escape_html(override_note)
+    ));
+    let none_on = cfg.theme_preset.is_empty();
+    let none_cls = if none_on { "theme-card on" } else { "theme-card" };
+    let none_aria = if none_on { " aria-current=\"true\"" } else { "" };
+    themes.push_str(&format!(
+        "<a class=\"{none_cls}\" href=\"{ACTION_PREFIX}theme_preset=\"{none_aria} data-preset=\"\" title=\"{}\"><span class=\"theme-swatch none\" aria-hidden=\"true\"></span><span class=\"theme-meta\"><strong>{}</strong><small>{}</small></span></a>",
+        escape_html(tr("settings.themes_none_title")),
+        escape_html(tr("settings.themes_none")),
+        escape_html(tr("settings.themes_none_desc"))
+    ));
+    for preset in crate::page_theme::presets() {
+        let on = cfg.theme_preset == preset.id;
+        let cls = if on { "theme-card on" } else { "theme-card" };
+        let aria = if on { " aria-current=\"true\"" } else { "" };
+        let id = escape_html(&preset.id);
+        let name = escape_html(&preset.name);
+        let desc = escape_html(&preset.description);
+        let accent = escape_html(&preset.accent);
+        let accent_2 = escape_html(&preset.accent_2);
+        let bg = escape_html(&preset.bg);
+        let accent_text = escape_html(&preset.accent_text);
+        themes.push_str(&format!(
+            "<a class=\"{cls}\" href=\"{ACTION_PREFIX}theme_preset={id}\"{aria} data-preset=\"{id}\" title=\"{name}\"><span class=\"theme-swatch\" style=\"--sw-accent:{accent};--sw-accent-2:{accent_2};--sw-bg:{bg};--sw-text:{accent_text}\" aria-hidden=\"true\"></span><span class=\"theme-meta\"><strong>{name}</strong><small>{desc}</small></span></a>"
+        ));
+    }
+    themes.push_str("</div>");
+    html.push_str(&open_section("apariencia"));
+    html.push_str(&card(ICON_PALETTE, tr("settings.appearance"), &look));
+    html.push_str(&card(ICON_THEMES, tr("settings.themes"), &themes));
+    html.push_str("</section>");
+
+    // ---- Navegación ----
+    let mut nav = String::new();
+    let engines = [("google", "Google"), ("duckduckgo", "DuckDuckGo"), ("bing", "Bing")];
+    let engine_opts: String = engines
+        .iter()
+        .map(|(id, label)| opt(label, cfg.search_engine == *id, &format!("search_engine={id}")))
+        .collect();
+    nav.push_str(&row(
+        tr("settings.search_engine"),
+        tr("settings.search_engine_desc"),
+        &engine_opts,
+    ));
+    nav.push_str(&row(
+        tr("settings.bookmarks_bar"),
+        tr("settings.bookmarks_bar_desc"),
+        &format!(
+            "{}{}",
+            opt(tr("settings.show"), cfg.show_bookmarks_bar, "show_bookmarks_bar=1"),
+            opt(tr("settings.hide"), !cfg.show_bookmarks_bar, "show_bookmarks_bar=0")
+        ),
+    ));
+    let mut weather = String::new();
+    weather.push_str(&row(
+        tr("settings.weather_optional"),
+        tr("settings.weather_optional_desc"),
+        &format!(
+            "{}{}",
+            opt(tr("settings.enabled"), cfg.weather_enabled, "weather_enabled=1"),
+            opt(tr("settings.disabled"), !cfg.weather_enabled, "weather_enabled=0")
+        ),
+    ));
+    let place_value = escape_html(&cfg.weather_place);
+    let place_status = if cfg.weather_place.is_empty() {
+        format!(
+            "<span class=\"note\">{}</span>",
+            escape_html(tr("settings.weather_no_city"))
+        )
+    } else {
+        format!("<span class=\"chip\">{place_value}</span>")
+    };
+    weather.push_str(&format!(
+        "<div class=\"row\"><span class=\"label\"><strong>{}</strong><small>{}</small></span><span class=\"chips\">{place_status}</span></div><form class=\"never-form\" action=\"{ACTION_BASE}\" method=\"GET\"><input type=\"text\" name=\"weather_place\" value=\"{place_value}\" placeholder=\"{}\" autocomplete=\"off\" maxlength=\"64\" aria-label=\"{}\"><button type=\"submit\">{}</button></form>",
+        escape_html(tr("settings.weather_city")),
+        escape_html(tr("settings.weather_city_desc")),
+        escape_html(tr("settings.weather_city_placeholder")),
+        escape_html(tr("settings.weather_city_aria")),
+        escape_html(tr("settings.save_city"))
+    ));
+    html.push_str(&open_section("navegacion"));
+    html.push_str(&card(ICON_GLOBE, tr("settings.navigation"), &nav));
+    html.push_str(&card(ICON_CLOUD, tr("settings.weather"), &weather));
+    html.push_str("</section>");
+
+    // ---- Memory Saver ----
     let mut memory = String::new();
     memory.push_str(&row(
         tr("settings.memory_saving"),
@@ -483,145 +869,11 @@ pub fn render_page_with_notice(cfg: &Config, brand_tag: &str, notice: Option<&st
         escape_html(tr("settings.never_sleep_aria")),
         escape_html(tr("settings.add_site"))
     ));
+    html.push_str(&open_section("memoria"));
     html.push_str(&card(ICON_BOLT, "Memory Saver", &memory));
+    html.push_str("</section>");
 
-    let mut nav = String::new();
-    let engines = [("google", "Google"), ("duckduckgo", "DuckDuckGo"), ("bing", "Bing")];
-    let engine_opts: String = engines
-        .iter()
-        .map(|(id, label)| opt(label, cfg.search_engine == *id, &format!("search_engine={id}")))
-        .collect();
-    nav.push_str(&row(
-        tr("settings.search_engine"),
-        tr("settings.search_engine_desc"),
-        &engine_opts,
-    ));
-    nav.push_str(&row(
-        tr("settings.bookmarks_bar"),
-        tr("settings.bookmarks_bar_desc"),
-        &format!(
-            "{}{}",
-            opt(tr("settings.show"), cfg.show_bookmarks_bar, "show_bookmarks_bar=1"),
-            opt(tr("settings.hide"), !cfg.show_bookmarks_bar, "show_bookmarks_bar=0")
-        ),
-    ));
-    html.push_str(&card(ICON_GLOBE, tr("settings.navigation"), &nav));
-
-    let mut weather = String::new();
-    weather.push_str(&row(
-        tr("settings.weather_optional"),
-        tr("settings.weather_optional_desc"),
-        &format!(
-            "{}{}",
-            opt(tr("settings.enabled"), cfg.weather_enabled, "weather_enabled=1"),
-            opt(tr("settings.disabled"), !cfg.weather_enabled, "weather_enabled=0")
-        ),
-    ));
-    let place_value = escape_html(&cfg.weather_place);
-    let place_status = if cfg.weather_place.is_empty() {
-        format!(
-            "<span class=\"note\">{}</span>",
-            escape_html(tr("settings.weather_no_city"))
-        )
-    } else {
-        format!("<span class=\"chip\">{place_value}</span>")
-    };
-    weather.push_str(&format!(
-        "<div class=\"row\"><span class=\"label\"><strong>{}</strong><small>{}</small></span><span class=\"chips\">{place_status}</span></div><form class=\"never-form\" action=\"{ACTION_BASE}\" method=\"GET\"><input type=\"text\" name=\"weather_place\" value=\"{place_value}\" placeholder=\"{}\" autocomplete=\"off\" maxlength=\"64\" aria-label=\"{}\"><button type=\"submit\">{}</button></form>",
-        escape_html(tr("settings.weather_city")),
-        escape_html(tr("settings.weather_city_desc")),
-        escape_html(tr("settings.weather_city_placeholder")),
-        escape_html(tr("settings.weather_city_aria")),
-        escape_html(tr("settings.save_city"))
-    ));
-    html.push_str(&card(ICON_CLOUD, tr("settings.weather"), &weather));
-
-    let mut look = String::new();
-    let accent_opts: String = crate::page_theme::ACCENTS
-        .iter()
-        .map(|a| {
-            opt(
-                &crate::page_theme::accent_label(lang, a.id),
-                cfg.accent == a.id,
-                &format!("accent={}", a.id),
-            )
-        })
-        .collect();
-    look.push_str(&row(
-        tr("settings.accent"),
-        tr("settings.accent_desc"),
-        &accent_opts,
-    ));
-    let bg_opts: String = crate::page_theme::BACKGROUNDS
-        .iter()
-        .map(|b| {
-            opt(
-                &crate::page_theme::background_label(lang, b.id),
-                cfg.page_theme == b.id,
-                &format!("page_theme={}", b.id),
-            )
-        })
-        .collect();
-    look.push_str(&row(
-        tr("settings.page_theme"),
-        tr("settings.page_theme_desc"),
-        &bg_opts,
-    ));
-    look.push_str(&row(
-        tr("settings.mica_title"),
-        tr("settings.mica_desc"),
-        &format!(
-            "{}{}",
-            opt(tr("settings.enabled"), cfg.mica, "mica=1"),
-            opt(tr("settings.disabled"), !cfg.mica, "mica=0")
-        ),
-    ));
-    if !cfg.theme_override.is_empty() {
-        look.push_str(&format!(
-            "<div class=\"row\"><span class=\"label\"><strong>{}</strong><small>{}</small></span><span class=\"chips\"><span class=\"chip\">theme.conf</span></span></div>",
-            escape_html(tr("settings.custom_theme")),
-            escape_html(tr("settings.custom_theme_desc"))
-        ));
-    }
-    html.push_str(&card(ICON_PALETTE, tr("settings.appearance"), &look));
-
-    let mut themes = String::new();
-    let override_note = if cfg.theme_override.is_empty() {
-        tr("settings.themes_note_none")
-    } else {
-        tr("settings.themes_note_override")
-    };
-    themes.push_str(&format!(
-        "<p class=\"theme-note\">{}</p><div class=\"theme-grid\">",
-        escape_html(override_note)
-    ));
-    let none_on = cfg.theme_preset.is_empty();
-    let none_cls = if none_on { "theme-card on" } else { "theme-card" };
-    let none_aria = if none_on { " aria-current=\"true\"" } else { "" };
-    themes.push_str(&format!(
-        "<a class=\"{none_cls}\" href=\"{ACTION_PREFIX}theme_preset=\"{none_aria} data-preset=\"\" title=\"{}\"><span class=\"theme-swatch none\" aria-hidden=\"true\"></span><span class=\"theme-meta\"><strong>{}</strong><small>{}</small></span></a>",
-        escape_html(tr("settings.themes_none_title")),
-        escape_html(tr("settings.themes_none")),
-        escape_html(tr("settings.themes_none_desc"))
-    ));
-    for preset in crate::page_theme::presets() {
-        let on = cfg.theme_preset == preset.id;
-        let cls = if on { "theme-card on" } else { "theme-card" };
-        let aria = if on { " aria-current=\"true\"" } else { "" };
-        let id = escape_html(&preset.id);
-        let name = escape_html(&preset.name);
-        let desc = escape_html(&preset.description);
-        let accent = escape_html(&preset.accent);
-        let accent_2 = escape_html(&preset.accent_2);
-        let bg = escape_html(&preset.bg);
-        let accent_text = escape_html(&preset.accent_text);
-        themes.push_str(&format!(
-            "<a class=\"{cls}\" href=\"{ACTION_PREFIX}theme_preset={id}\"{aria} data-preset=\"{id}\" title=\"{name}\"><span class=\"theme-swatch\" style=\"--sw-accent:{accent};--sw-accent-2:{accent_2};--sw-bg:{bg};--sw-text:{accent_text}\" aria-hidden=\"true\"></span><span class=\"theme-meta\"><strong>{name}</strong><small>{desc}</small></span></a>"
-        ));
-    }
-    themes.push_str("</div>");
-    html.push_str(&card(ICON_THEMES, tr("settings.themes"), &themes));
-
+    // ---- Escudos ----
     let mut shields = row(
         tr("settings.shields_blocking"),
         tr("settings.shields_blocking_desc"),
@@ -640,8 +892,11 @@ pub fn render_page_with_notice(cfg: &Config, brand_tag: &str, notice: Option<&st
             opt(tr("settings.disabled"), !cfg.https_only, "https_only=0")
         ),
     ));
+    html.push_str(&open_section("escudos"));
     html.push_str(&card(ICON_SHIELD, tr("settings.shields"), &shields));
+    html.push_str("</section>");
 
+    // ---- Privacidad ----
     let privacy = format!(
         "<div class=\"row\"><span class=\"label\"><strong>{}</strong><small>{}</small></span><span class=\"chips\"><a class=\"opt\" href=\"{}\">{}</a></span></div>",
         escape_html(tr("settings.clear_data")),
@@ -649,47 +904,57 @@ pub fn render_page_with_notice(cfg: &Config, brand_tag: &str, notice: Option<&st
         crate::privacy::OPEN_URL,
         escape_html(tr("settings.open_privacy"))
     );
+    html.push_str(&open_section("privacidad"));
     html.push_str(&card(ICON_PRIVACY, tr("settings.privacy"), &privacy));
+    html.push_str("</section>");
 
     html.push_str(&format!(
-        "<div class=\"footer\"><p class=\"hint\"><kbd>Ctrl</kbd> + <kbd>,</kbd> {} <kbd>config.txt</kbd>.</p><span class=\"foot-actions\"><a class=\"upd\" href=\"",
-        escape_html(tr("settings.footer_hint"))
+        "<div id=\"set-no-results\" class=\"set-no-results\" hidden>{}</div>",
+        escape_html(tr("settings.search_no_results"))
     ));
-    html.push_str(crate::privacy::OPEN_URL);
-    html.push_str("\">");
-    html.push_str(&escape_html(tr("settings.link_privacy")));
-    html.push_str("</a><a class=\"upd\" href=\"");
-    html.push_str(EXPORT_URL);
-    html.push_str("\">");
-    html.push_str(&escape_html(tr("settings.link_export")));
-    html.push_str("</a><a class=\"upd\" href=\"");
-    html.push_str(IMPORT_URL);
-    html.push_str("\">");
-    html.push_str(&escape_html(tr("settings.link_import")));
-    html.push_str("</a><a class=\"upd\" href=\"");
-    html.push_str(crate::passwords::ACTION_BASE);
-    html.push_str("\">");
-    html.push_str(&escape_html(tr("settings.link_passwords")));
-    html.push_str("</a><a class=\"upd\" href=\"");
-    html.push_str(crate::profiles::ACTION_BASE);
-    html.push_str("\">");
-    html.push_str(&escape_html(tr("settings.link_profiles")));
-    html.push_str("</a><a class=\"upd\" href=\"");
-    html.push_str(crate::update::OPEN_URL);
-    html.push_str("\">");
-    html.push_str(&escape_html(tr("settings.link_updates")));
-    html.push_str("</a><a class=\"reset\" href=\"");
-    html.push_str(ACTION_PREFIX);
-    html.push_str("reset=1\">");
-    html.push_str(&escape_html(tr("settings.reset")));
-    html.push_str("</a></span></div>");
-    html.push_str("</main></body></html>");
+    html.push_str("</div></div></div>");
+    html.push_str(&crate::i18n::js_bundle(lang, SETTINGS_JS_KEYS));
+    html.push_str("<script>");
+    html.push_str(SETTINGS_SCRIPT);
+    html.push_str("</script></body></html>");
     html
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sidebar_sections_search_and_active_section() {
+        let mut cfg = Config::default();
+        let html = render_page_with_section(&cfg, "CEF", None, "apariencia");
+        assert!(html.contains("<body class=\"settings\" data-section=\"apariencia\">"));
+        assert!(html.contains("<section class=\"set-section\" data-section=\"apariencia\">"));
+        assert!(html.contains("<section class=\"set-section\" data-section=\"memoria\" hidden>"));
+        assert!(html.contains("class=\"set-tab on\" data-tab=\"apariencia\""));
+        assert!(html.contains("id=\"set-search\""));
+        assert!(html.contains("id=\"set-no-results\""));
+        assert!(html.contains("\"settings.search_no_results\""));
+        for section in SECTIONS {
+            assert!(html.contains(&format!("data-tab=\"{section}\"")));
+            assert!(html.contains(&format!("data-section=\"{section}\"")));
+        }
+        assert_eq!(normalize_section("apariencia"), Some("apariencia"));
+        assert_eq!(normalize_section(" navegacion "), Some("navegacion"));
+        assert_eq!(normalize_section("otra"), None);
+        // El idioma cambia los rótulos del sidebar y de la sección activa.
+        cfg.language = "en".to_string();
+        let en = render_page_with_section(&cfg, "CEF", None, "idioma");
+        assert!(en.contains(">Language</span>"));
+        assert!(en.contains("class=\"set-tab on\" data-tab=\"idioma\""));
+        assert!(en.contains("Search settings…"));
+        for lang in crate::i18n::LANGUAGES {
+            let keys = crate::i18n::catalog_keys(lang.code);
+            for key in SETTINGS_JS_KEYS {
+                assert!(keys.contains(*key), "falta {key} en {}", lang.code);
+            }
+        }
+    }
 
     #[test]
     fn language_query_updates_config_and_renders_in_selected_language() {

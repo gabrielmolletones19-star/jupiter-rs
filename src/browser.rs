@@ -785,6 +785,22 @@ pub fn reopen_closed_tab() -> bool {
     true
 }
 
+/// Abre el diálogo de impresión de la pestaña activa (menú principal → Imprimir…).
+pub fn print_active() {
+    let browser = {
+        state()
+            .lock()
+            .unwrap()
+            .active_tab()
+            .and_then(|tab| tab.browser.clone())
+    };
+    if let Some(browser) = browser {
+        if let Some(host) = browser.host() {
+            host.print();
+        }
+    }
+}
+
 /// Cierra todos los navegadores (pestañas) al cerrar la ventana.
 pub fn close_all_browsers() {
     save_session();

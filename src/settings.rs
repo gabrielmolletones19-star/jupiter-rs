@@ -6,27 +6,53 @@
 //! se abren los diálogos nativos para exportar/importar `config.txt`.
 
 use std::path::Path;
+use std::sync::{Mutex, OnceLock};
 
 use cef::*;
 use jupiter_core::config::{self, Config};
 use jupiter_core::settings::{
-    ACTION_PREFIX, EXPORT_URL, IMPORT_URL, apply_query_to, read_import_file, write_export_file,
+    ACTION_PREFIX, EXPORT_URL, IMPORT_URL, apply_query_to, normalize_section, page_url_with_section,
+    read_import_file, write_export_file,
 };
+
+/// Última sección de Ajustes mostrada (barra lateral). Las acciones de la página añaden
+/// `#view=<sección>` al enlace y aquí se recuerda para recargar en la misma sección.
+static LAST_VIEW: OnceLock<Mutex<String>> = OnceLock::new();
+
+fn last_view() -> String {
+    LAST_VIEW
+        .get_or_init(|| Mutex::new("inicio".to_string()))
+        .lock()
+        .map(|guard| guard.clone())
+        .unwrap_or_else(|_| "inicio".to_string())
+}
+
+fn remember_view(section: &'static str) {
+    if let Ok(mut guard) = LAST_VIEW
+        .get_or_init(|| Mutex::new("inicio".to_string()))
+        .lock()
+    {
+        *guard = section.to_string();
+    }
+}
 
 /// URL `data:` de la página de ajustes con el tema y la marca CEF activos.
 pub fn page_url() -> String {
-    jupiter_core::settings::page_url(
+    page_url_with_section(
         &crate::page_theme::current_config(),
         crate::page_theme::BRAND_TAG,
+        None,
+        &last_view(),
     )
 }
 
 /// URL `data:` de la página de ajustes con un aviso de resultado.
 pub fn page_url_with_notice(notice: &str) -> String {
-    jupiter_core::settings::page_url_with_notice(
+    page_url_with_section(
         &crate::page_theme::current_config(),
         crate::page_theme::BRAND_TAG,
         Some(notice),
+        &last_view(),
     )
 }
 
@@ -48,9 +74,21 @@ fn apply_config(cfg: Config) {
 
 /// Aplica una acción `https://jupiter.invalid/set?...`. Devuelve `true` si era nuestra.
 pub fn handle_action(url: &str) -> bool {
-    let Some(query) = url.strip_prefix(ACTION_PREFIX) else {
+    let Some(rest) = url.strip_prefix(ACTION_PREFIX) else {
         return false;
     };
+    let (query, view) = match rest.split_once('#') {
+        Some((query, fragment)) => {
+            let section = fragment
+                .strip_prefix("view=")
+                .and_then(normalize_section);
+            (query, section)
+        }
+        None => (rest, None),
+    };
+    if let Some(section) = view {
+        remember_view(section);
+    }
     let mut cfg = crate::page_theme::current_config();
     if apply_query_to(&mut cfg, query) {
         apply_config(cfg);

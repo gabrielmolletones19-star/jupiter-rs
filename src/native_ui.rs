@@ -68,6 +68,7 @@ enum Action {
     ActivateTab(u32),
     OpenSettings,
     OpenDownloads,
+    OpenAppMenu,
     AcceptSuggestion(usize),
     FindPrev,
     FindNext,
@@ -89,6 +90,135 @@ wrap_task! {
         }
     }
 }
+
+// Acción del menú principal (botón ☰) ejecutada en el siguiente ciclo del hilo UI, ya con
+// el menú nativo cerrado.
+wrap_task! {
+    struct DeferredMenuAction {
+        command_id: i32,
+    }
+    impl Task {
+        fn execute(&self) {
+            run_app_menu_command(self.command_id);
+        }
+    }
+}
+
+const MENU_NEW_TAB: i32 = 1;
+const MENU_NEW_PRIVATE: i32 = 2;
+const MENU_HISTORY: i32 = 3;
+const MENU_BOOKMARKS: i32 = 4;
+const MENU_DOWNLOADS: i32 = 5;
+const MENU_PASSWORDS: i32 = 6;
+const MENU_PROFILES: i32 = 7;
+const MENU_SHIELDS: i32 = 8;
+const MENU_UPDATES: i32 = 9;
+const MENU_FIND: i32 = 10;
+const MENU_PRINT: i32 = 11;
+const MENU_SETTINGS: i32 = 12;
+const MENU_ABOUT: i32 = 13;
+const MENU_QUIT: i32 = 14;
+
+fn add_menu_item(model: &MenuModel, id: i32, key: &str, shortcut: &str) {
+    let label = if shortcut.is_empty() {
+        jupiter_core::i18n::ta(key).to_string()
+    } else {
+        format!("{} ({})", jupiter_core::i18n::ta(key), shortcut)
+    };
+    let text = CefString::from(label.as_str());
+    model.add_item(id, Some(&text));
+}
+
+fn open_app_menu() {
+    wrap_menu_model_delegate! {
+        struct AppMenuDelegate;
+        impl MenuModelDelegate {
+            fn execute_command(
+                &self,
+                _menu_model: Option<&mut MenuModel>,
+                command_id: i32,
+                _event_flags: EventFlags,
+            ) {
+                let mut task = DeferredMenuAction::new(command_id);
+                post_task(ThreadId::UI, Some(&mut task));
+            }
+        }
+    }
+    let (window, win_rect) = {
+        let st = state().lock().unwrap();
+        let Some(window) = st.window.clone() else { return };
+        let rect = window.bounds();
+        (window, rect)
+    };
+    let mut delegate = AppMenuDelegate::new();
+    let Some(mut model) = menu_model_create(Some(&mut delegate)) else {
+        return;
+    };
+    let sc_private = tr("menu.sc_private");
+    let sc_bookmarks = tr("menu.sc_bookmarks");
+    add_menu_item(&model, MENU_NEW_TAB, "menu.new_tab", "Ctrl+T");
+    add_menu_item(&model, MENU_NEW_PRIVATE, "menu.new_private", sc_private);
+    model.add_separator();
+    add_menu_item(&model, MENU_HISTORY, "menu.history", "Ctrl+H");
+    add_menu_item(&model, MENU_BOOKMARKS, "menu.bookmarks", sc_bookmarks);
+    add_menu_item(&model, MENU_DOWNLOADS, "menu.downloads", "");
+    add_menu_item(&model, MENU_PASSWORDS, "menu.passwords", "");
+    add_menu_item(&model, MENU_PROFILES, "menu.profiles", "");
+    add_menu_item(&model, MENU_SHIELDS, "menu.shields", "");
+    add_menu_item(&model, MENU_UPDATES, "menu.updates", "");
+    model.add_separator();
+    add_menu_item(&model, MENU_FIND, "menu.find", "Ctrl+F");
+    add_menu_item(&model, MENU_PRINT, "menu.print", "");
+    model.add_separator();
+    add_menu_item(&model, MENU_SETTINGS, "menu.settings", "Ctrl+,");
+    add_menu_item(&model, MENU_ABOUT, "menu.about", "");
+    add_menu_item(&model, MENU_QUIT, "menu.quit", "");
+    // Bajo la barra, alineado con el borde derecho de la ventana (esquina superior derecha
+    // del menú anclada a ese punto).
+    let pt = Point {
+        x: win_rect.x + win_rect.width - 14,
+        y: win_rect.y + 106,
+    };
+    window.show_menu(Some(&mut model), Some(&pt), MenuAnchorPosition::TOPRIGHT);
+}
+
+fn run_app_menu_command(command_id: i32) {
+    match command_id {
+        MENU_NEW_TAB => crate::browser::new_tab(),
+        MENU_NEW_PRIVATE => {
+            crate::browser::open_private_tab();
+        }
+        MENU_HISTORY => crate::browser::open_history(),
+        MENU_BOOKMARKS => crate::browser::open_bookmarks(),
+        MENU_DOWNLOADS => crate::browser::open_downloads(),
+        MENU_PASSWORDS => {
+            crate::browser::open_tab(crate::passwords::page_url(), true);
+        }
+        MENU_PROFILES => {
+            crate::browser::open_tab(crate::profiles::page_url(), true);
+        }
+        MENU_SHIELDS => crate::browser::open_shields(),
+        MENU_UPDATES => {
+            crate::browser::open_tab(crate::update::page_url(), true);
+        }
+        MENU_FIND => crate::browser::open_find(),
+        MENU_PRINT => crate::browser::print_active(),
+        MENU_SETTINGS => crate::browser::open_settings(),
+        MENU_ABOUT => {
+            crate::browser::open_tab(
+                "https://github.com/gabrielmolletones19-star/jupiter-rs#readme".to_string(),
+                true,
+            );
+        }
+        MENU_QUIT => {
+            crate::browser::close_all_browsers();
+            crate::engine::backend().quit();
+        }
+        _ => {}
+    }
+}
+
+
 
 wrap_button_delegate! {
     struct ActionButton {
@@ -453,15 +583,15 @@ fn apply_window_icon(window: &Window) {
 /// Construye la interfaz nativa dentro de la ventana (llamado desde `on_window_created`).
 pub fn build(window: &Window) {
     apply_window_icon(window);
-    // ---- Barra de pestañas (44 px) ----
-    let mut tabs_delegate = BarDelegate::new(44, BG_TABSTRIP);
+    // ---- Barra de pestañas (42 px), separada de la barra de herramientas ----
+    let mut tabs_delegate = BarDelegate::new(42, BG_TABSTRIP);
     let tabstrip = panel_create(Some(&mut tabs_delegate)).expect("panel de pestañas");
     View::from(&tabstrip).set_background_color(BG_TABSTRIP);
     let _ = tabstrip.set_to_box_layout(Some(&BoxLayoutSettings {
         horizontal: 1,
         cross_axis_alignment: AxisAlignment::CENTER,
-        between_child_spacing: 4,
-        inside_border_horizontal_spacing: 8,
+        between_child_spacing: 6,
+        inside_border_horizontal_spacing: 10,
         ..Default::default()
     }));
 
@@ -490,15 +620,16 @@ pub fn build(window: &Window) {
         tabstrip.add_child_view(Some(&mut v));
     }
 
-    // ---- Barra de herramientas (56 px) ----
-    let mut bar_delegate = BarDelegate::new(56, BG_TOOLBAR);
+    // ---- Barra de herramientas (58 px): más aire lateral y vertical que antes ----
+    let mut bar_delegate = BarDelegate::new(58, BG_TOOLBAR);
     let toolbar = panel_create(Some(&mut bar_delegate)).expect("panel de barra");
     View::from(&toolbar).set_background_color(BG_TOOLBAR);
     let toolbar_layout = toolbar.set_to_box_layout(Some(&BoxLayoutSettings {
         horizontal: 1,
         cross_axis_alignment: AxisAlignment::CENTER,
-        between_child_spacing: 7,
-        inside_border_horizontal_spacing: 10,
+        between_child_spacing: 8,
+        inside_border_horizontal_spacing: 14,
+        inside_border_vertical_spacing: 7,
         ..Default::default()
     }));
 
@@ -632,6 +763,19 @@ pub fn build(window: &Window) {
     settings_btn.set_tooltip_text(Some(&CefString::from(tr("nav.settings"))));
     settings_btn.set_accessible_name(Some(&CefString::from(tr("nav.settings"))));
 
+    // Botón de menú principal (☰), al estilo del menú hamburguesa de Brave/Chrome.
+    let menu_btn = make_icon_button(
+        Action::OpenAppMenu,
+        Icon::Menu,
+        RGB_ICON,
+        None,
+        34,
+        34,
+        BG_NAV,
+    );
+    menu_btn.set_tooltip_text(Some(&CefString::from(tr("menu.button_tip"))));
+    menu_btn.set_accessible_name(Some(&CefString::from(tr("menu.button_name"))));
+
     for mut child in [
         View::from(&back_btn),
         View::from(&forward_btn),
@@ -644,6 +788,7 @@ pub fn build(window: &Window) {
         View::from(&downloads_btn),
         View::from(&shields_btn),
         View::from(&settings_btn),
+        View::from(&menu_btn),
     ] {
         toolbar.add_child_view(Some(&mut child));
     }
@@ -731,6 +876,15 @@ pub fn build(window: &Window) {
         let mut v = View::from(&tabstrip);
         window.add_child_view(Some(&mut v));
     }
+    // Franja de separación entre las pestañas y la barra de URL (aire tipo Brave).
+    {
+        let mut gap_delegate = BarDelegate::new(6, BG_WINDOW);
+        if let Some(gap) = panel_create(Some(&mut gap_delegate)) {
+            View::from(&gap).set_background_color(BG_WINDOW);
+            let mut v = View::from(&gap);
+            window.add_child_view(Some(&mut v));
+        }
+    }
     {
         let mut v = View::from(&toolbar);
         window.add_child_view(Some(&mut v));
@@ -768,6 +922,7 @@ pub fn build(window: &Window) {
             shields_btn,
             plus_btn,
             settings_btn,
+            menu_btn,
             suggest_panel,
             suggest_buttons: Vec::new(),
             suggest_height,
@@ -828,6 +983,7 @@ fn on_action(action: Action) {
         Action::ActivateTab(id) => crate::browser::activate_tab(id),
         Action::OpenSettings => crate::browser::open_settings(),
         Action::OpenDownloads => crate::browser::open_downloads(),
+        Action::OpenAppMenu => open_app_menu(),
         Action::AcceptSuggestion(index) => crate::browser::accept_suggestion(index),
         Action::FindPrev => crate::browser::find_next(false),
         Action::FindNext => crate::browser::find_next(true),
@@ -1579,6 +1735,10 @@ pub fn refresh_language() {
         .set_tooltip_text(Some(&CefString::from(tr("nav.settings"))));
     ui.settings_btn
         .set_accessible_name(Some(&CefString::from(tr("nav.settings"))));
+    ui.menu_btn
+        .set_tooltip_text(Some(&CefString::from(tr("menu.button_tip"))));
+    ui.menu_btn
+        .set_accessible_name(Some(&CefString::from(tr("menu.button_name"))));
     ui.find_input
         .set_placeholder_text(Some(&CefString::from(tr("nav.find_placeholder"))));
     ui.find_input

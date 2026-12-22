@@ -238,6 +238,27 @@ Más capturas de cada bloque están en [`docs/capturas/`](docs/capturas) y en
   superficies aún no migradas (Historial, Marcadores, Escudos, Privacidad, Contraseñas,
   Perfiles, Actualizaciones, Juegos) siguen en español por ahora; guía en
   [`docs/I18N.md`](docs/I18N.md).
+- **Barra al estilo Brave, menú principal ☰ y Ajustes con barra lateral (PR #101)**:
+  - Barra nativa más aireada: pestañas en una franja de 42 px y barra de herramientas de 58 px
+    con **6 px de separación** (panel espaciador), `inside_border_horizontal_spacing 14`,
+    `inside_border_vertical_spacing 7` y `between_child_spacing 8`; la barra de URL ya no queda
+    pegada a las pestañas.
+  - Botón **☰** al final de la barra (`Icon::Menu`) que abre un **menú nativo** (CEF
+    `MenuModel` + `Window::show_menu`, anclado bajo la barra a la derecha) con Nueva pestaña
+    (Ctrl+T), Nueva pestaña privada (Ctrl+Mayús+N), Historial (Ctrl+H), Marcadores
+    (Ctrl+Mayús+O), Descargas, Contraseñas, Perfiles, Escudos, Actualizaciones, Buscar en la
+    página (Ctrl+F), Imprimir… (`BrowserHost::print`), Configuración (Ctrl+,), Acerca de
+    Jupiter Rust y Salir; los comandos se despachan en el siguiente ciclo del hilo UI
+    (`DeferredMenuAction`) y el menú se reconstruye con el idioma activo.
+  - **Ajustes rediseñados** (`crates/jupiter-core/src/settings.rs`): barra lateral con
+    **Inicio, Apariencia, Navegación, Memory Saver, Escudos, Privacidad e Idioma**, buscador
+    superior que filtra filas/tarjetas y muestra «Sin resultados» si no hay coincidencias, y
+    solo la sección activa visible (nada de una columna larga con todo apilado). Inicio reúne
+    accesos rápidos (Privacidad, Exportar/Importar ajustes, Contraseñas, Perfiles,
+    Actualizaciones) y Restablecer ajustes. Las acciones recuerdan la sección con
+    `#view=<sección>` (el JS lo añade al enlace) y `src/settings.rs` la guarda para recargar en
+    la misma sección, también al cambiar de idioma. Responsive por debajo de 840 px (la barra
+    lateral pasa a pestañas horizontales).
 - **Privacidad y borrado de datos (PR #80)** (`crates/jupiter-core/src/privacy.rs`, fachada CEF
   en `src/privacy.rs`): página interna `https://jupiter.invalid/privacy` (también en **Ctrl+K →
   Privacidad** y botón en Ajustes) con contadores del perfil activo y botones para **borrar
@@ -981,7 +1002,7 @@ Al enviar un PR aceptas que tu aporte se publique bajo la Jupiter Rust Attributi
   publicada** (setup + portable con digest SHA-256), **importar marcadores HTML**, **bóveda local
   de contraseñas cifrada + importar CSV + autollenado y guardado en webs**, **perfiles múltiples**
   y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **172 tests de `master`** (14 bin + 158 `jupiter-core`; PR #22 tema/historial/marcadores/html, Nueva pestaña y Paleta traducidas (i18n fase 2) en PR #100, identificación como Google Chrome para WhatsApp/Meta en PR #99, idiomas es/en/ru con auto-detección de variantes en PR #98, pausar/reanudar/cancelar descargas en PR #96, nombres accesibles en barra nativa en PR #95, release v0.2.0 publicada y docs en PR #94, autoría/citación en PR #93, licencia de atribución visible JRAL-1.0 en PR #92, versión **0.2.0** + `CHANGELOG.md` en PR #91, release automática en PR #90, plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
+  **173 tests de `master`** (14 bin + 159 `jupiter-core`; PR #22 tema/historial/marcadores/html, rediseño de Ajustes con barra lateral/buscador, menú ☰ y más aire entre barras en PR #101, Nueva pestaña y Paleta traducidas (i18n fase 2) en PR #100, identificación como Google Chrome para WhatsApp/Meta en PR #99, idiomas es/en/ru con auto-detección de variantes en PR #98, pausar/reanudar/cancelar descargas en PR #96, nombres accesibles en barra nativa en PR #95, release v0.2.0 publicada y docs en PR #94, autoría/citación en PR #93, licencia de atribución visible JRAL-1.0 en PR #92, versión **0.2.0** + `CHANGELOG.md` en PR #91, release automática en PR #90, plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
@@ -1535,6 +1556,22 @@ Al enviar un PR aceptas que tu aporte se publique bajo la Jupiter Rust Attributi
   black`) y ruso (`Новая вкладка`, `Браузер на Rust · быстрый и лёгкий`, `Фокус 25`, `Начать`,
   `Дождь`, `Вторник, 22 декабря 2026 г.`), con `pomo-start`/`sound-status`/tooltip del reloj
   traducidos por el JS.
+  PR #101 (rama `feat/menu-ajustes-barra-gabriel-windows`, 2026-12-22): **barra tipo Brave,
+  menú principal ☰ y Ajustes con barra lateral y buscador**. `native_ui.rs`: franja de
+  pestañas de 42 px, separador de 6 px, barra de herramientas de 58 px con padding 14/7 y
+  spacing 8; botón ☰ (`Icon::Menu`) que abre un `MenuModel` nativo (`Window::show_menu`) con
+  acciones traducidas (Nueva pestaña, privada, Historial, Marcadores, Descargas, Contraseñas,
+  Perfiles, Escudos, Actualizaciones, Buscar, Imprimir…, Configuración, Acerca de, Salir)
+  ejecutadas vía `DeferredMenuAction`; `browser::print_active()`. `settings.rs` (core): layout
+  con sidebar (Inicio, Apariencia, Navegación, Memory Saver, Escudos, Privacidad, Idioma),
+  buscador que filtra `.row`/`.theme-card`, sección activa, `render_page_with_section`/
+  `page_url_with_section`/`normalize_section`, JS que añade `#view=<sección>` a las acciones,
+  y `src/settings.rs` recuerda la sección (`LAST_VIEW`) al aplicar cambios; claves i18n
+  nuevas en es/en/ru. **173 tests** (14 bin + 159 core), release sin warnings, `git diff
+  --check` limpio; smoke CDP: sidebar y sección activa, cambio a Idioma + clic en English
+  recarga en `Settings`/`Language` (sección `idioma` recordada), búsqueda `https` deja solo
+  Escudos, `zzzz` muestra «Sin resultados», vuelta a `Ajustes`/`Inicio`; capturas revisadas de
+  barra, menú ☰ y Ajustes.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

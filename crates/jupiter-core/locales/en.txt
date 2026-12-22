@@ -58,13 +58,46 @@ nav.shields_tip_disabled=Shields disabled globally\n{0}: {1} blocked on this sit
 nav.shields_tip_allowed=Shields disabled on {0} (allowlist)\n{1} blocked in total\nClick to open the Shields panel
 nav.shields_tip_protecting=Shields protecting {0}\n{1} blocked on this site · {2} total\nClick to open the Shields panel
 
-# --- Context menu ---
+# --- Context menu and main menu (☰ button) ---
 menu.inspect=Inspect element
+menu.button_tip=Jupiter menu
+menu.button_name=Jupiter menu
+menu.new_tab=New tab
+menu.new_private=New private tab
+menu.history=History
+menu.bookmarks=Bookmarks
+menu.downloads=Downloads
+menu.passwords=Passwords
+menu.profiles=Profiles
+menu.shields=Shields
+menu.updates=Updates
+menu.find=Find on page…
+menu.print=Print…
+menu.settings=Settings
+menu.about=About Jupiter Rust
+menu.quit=Quit
+menu.sc_private=Ctrl+Shift+N
+menu.sc_bookmarks=Ctrl+Shift+O
 
 # --- Settings page ---
 settings.title=Settings
 settings.eyebrow=Preferences
 settings.subtitle=Changes apply instantly and are saved to config.txt.
+settings.nav_aria=Settings sections
+settings.nav_inicio=Start
+settings.nav_apariencia=Appearance
+settings.nav_navegacion=Navigation
+settings.nav_memoria=Memory Saver
+settings.nav_escudos=Shields
+settings.nav_privacidad=Privacy
+settings.nav_idioma=Language
+settings.search_aria=Search settings
+settings.search_placeholder=Search settings…
+settings.search_no_results=No results. Try another search.
+settings.quick_access=Quick access
+settings.quick_access_desc=Privacy, export/import settings, passwords, profiles and updates
+settings.reset_title=Restore defaults
+settings.reset_desc=Reset all options to their default values (the current config.txt is lost)
 settings.language_card=Language
 settings.language_title=Browser language
 settings.language_desc=Applies instantly to the toolbar and translated pages; “Automatic” detects the system language (Spanish, English or Russian).
