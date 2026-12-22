@@ -1961,3 +1961,24 @@ named pipe de Windows (`urls` por línea + `__SHOW__`).
   porque el token de `gh` no tiene el scope `workflow` (`gist, read:org, repo`); la rama se
   descartó. Para activar CI hace falta `gh auth refresh -h github.com -s workflow` o crear el
   workflow desde la web.
+
+## Aviso de modo incógnito en la nueva pestaña (Windows/Victus, 2026-12-22)
+
+PR #84 (`feat/aviso-incognito-nueva-pestana-gabriel-windows`): la página de nueva pestaña en
+modo incógnito muestra un banner `.private-banner` («Modo incógnito · Esta pestaña no guarda
+historial, cookies ni sesión al cerrarla. Las descargas sí se guardan en disco.»); el modo
+normal no lo muestra. `new_tab_url_for(incognito)` incluye `priv`/`normal` en la clave de
+caché; `open_private_tab`, `Action::NewTab` en pestañas privadas y la recarga por cambio de
+fondo usan la variante correcta.
+
+- `scripts\build.cmd test --release --locked`: **153 tests OK** (14 bin + 139 `jupiter-core`;
+  +1 test nuevo `private_mode_adds_incognito_banner_only_when_requested` y ampliado
+  `newtab_cache_key_tracks_render_inputs`), `build --release --locked` sin warnings,
+  `git diff --check` limpio.
+- Smoke CDP con perfil temporal y arranque `https://jupiter.invalid/palette?action=private`:
+  2 pestañas nuevas; la privada devuelve `banner:true` con texto «MODO INCÓGNITO / Esta
+  pestaña no guarda historial, cookies ni sesión al cerrarla. …» y la normal `banner:false`.
+- Captura `docs/capturas/despues-incognito-aviso-windows.png` (barra: `○ Nueva pestaña`,
+  `◐ Nueva pestaña privada` activa; banner arriba y widgets debajo).
+- Límite: el aviso solo aparece en la página de nueva pestaña privada; en webs visitadas se
+  mantiene la marca `◐` y el tooltip de la pestaña.
