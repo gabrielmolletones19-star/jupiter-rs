@@ -1982,3 +1982,28 @@ fondo usan la variante correcta.
   `◐ Nueva pestaña privada` activa; banner arriba y widgets debajo).
 - Límite: el aviso solo aparece en la página de nueva pestaña privada; en webs visitadas se
   mantiene la marca `◐` y el tooltip de la pestaña.
+
+## Exportar e importar ajustes (Windows/Victus, 2026-12-22)
+
+PR #85 (`feat/exportar-importar-ajustes-gabriel-windows`): botones **Exportar ajustes** e
+**Importar ajustes** en el pie de Ajustes; diálogos nativos Guardar/Abrir (`#32770`) y aviso de
+resultado en la propia página. `parse_import_text` valida archivos ≤32 KB, texto sin NUL,
+líneas `clave=valor` y al menos una clave conocida; `write_export_file`/`read_import_file`
+hacen la E/S; al importar se aplica la config, se guarda `config.txt` y se refrescan barra/tema.
+
+- `scripts\build.cmd test --release --locked`: **156 tests OK** (14 bin + 142 `jupiter-core`;
+  +3: ida/vuelta de archivo y rechazo de basura/línea inválida/>32 KB/inexistente, ida/vuelta de
+  `parse_import_text` con `format_config` y rechazos, y enlaces/aviso escapado en el HTML),
+  `build --release --locked` sin warnings, `git diff --check` limpio.
+- Smoke CDP con perfil temporal (`Documents`/`Desktop`/`Downloads` creados en el `USERPROFILE`
+  temporal) y arranque `palette?action=settings`: pie con enlaces `privacy`,
+  `settings/export`, `settings/import`, `passwords`, `profiles`, `update`, `set?reset=1`;
+  `location.href='https://jupiter.invalid/settings/export'` abre el diálogo nativo
+  `#32770` «Exportar ajustes (config.txt)» (ruta por defecto
+  `<Descargas>/jupiter-config.txt`) y `WM_CLOSE` lo cierra dejando `h1=Ajustes` y la app viva
+  (6 procesos); `settings/import` abre «Importar ajustes (config.txt)» y se cierra igual; ya
+  no aparece el aviso «Ubicación no disponible» tras dar ruta completa por defecto y crear
+  `Documents`/`Desktop` en el perfil temporal.
+- Límite: no se automatizó la selección de archivo en el diálogo moderno de Windows (misma
+  limitación que en importar marcadores/contraseñas/historial); la lógica de ida/vuelta y
+  validación está cubierta por tests puros.
