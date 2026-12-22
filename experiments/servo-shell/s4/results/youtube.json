@@ -1,0 +1,1538 @@
+{
+  "scenario": "youtube",
+  "category": "medios-remoto",
+  "kind": "youtube",
+  "url": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+  "note": "YouTube Big Buck Bunny (YE7VzlLtp-4): sonda realidad <video>, clic real y CPU 10 s.",
+  "binary": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+  "binary_size": 163257648,
+  "command_preview": [
+    "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+    "--width",
+    "1024",
+    "--height",
+    "768",
+    "--exit-after-seconds",
+    "100",
+    "--no-sleep",
+    "--post-load-js",
+    "<PROBE_JS>",
+    "https://www.youtube.com/watch?v=YE7VzlLtp-4"
+  ],
+  "started_at": "2026-12-22T05:40:49.818387+00:00",
+  "snapshots": {
+    "before_click": {
+      "summary": {
+        "title": "S4YT {\"kind\":\"s4youtube\",\"t_ms\":10275,\"href\":\"https://www.youtube.com/watch?v=YE7VzlLtp-4\",\"docTitle\":\"\",\"bodyText\":\"VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57\",\"videoCount\":1,\"",
+        "url": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "bodyText_len": 105,
+        "bodyText_sample": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "probe_coords": {},
+        "scrollY": 0
+      },
+      "state": {
+        "kind": "s4youtube",
+        "t_ms": 10275,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "events": [],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": true,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    "after_click1": {
+      "summary": {
+        "title": "S4YT {\"kind\":\"s4youtube\",\"t_ms\":15084,\"href\":\"https://www.youtube.com/watch?v=YE7VzlLtp-4\",\"docTitle\":\"\",\"bodyText\":\"VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57\",\"videoCount\":1,\"",
+        "url": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "bodyText_len": 105,
+        "bodyText_sample": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "probe_coords": {},
+        "scrollY": 0
+      },
+      "state": {
+        "kind": "s4youtube",
+        "t_ms": 15084,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "events": [],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": true,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    "after_click2": {
+      "summary": {
+        "title": "S4YT {\"kind\":\"s4youtube\",\"t_ms\":17488,\"href\":\"https://www.youtube.com/watch?v=YE7VzlLtp-4\",\"docTitle\":\"\",\"bodyText\":\"VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57\",\"videoCount\":1,\"",
+        "url": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "bodyText_len": 105,
+        "bodyText_sample": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "probe_coords": {},
+        "scrollY": 0
+      },
+      "state": {
+        "kind": "s4youtube",
+        "t_ms": 17488,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "events": [],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": true,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    "final": {
+      "summary": {
+        "title": "S4YT {\"kind\":\"s4youtube\",\"t_ms\":19891,\"href\":\"https://www.youtube.com/watch?v=YE7VzlLtp-4\",\"docTitle\":\"\",\"bodyText\":\"VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57\",\"videoCount\":1,\"",
+        "url": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "bodyText_len": 105,
+        "bodyText_sample": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "probe_coords": {},
+        "scrollY": 0
+      },
+      "state": {
+        "kind": "s4youtube",
+        "t_ms": 19891,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "events": [],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": true,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    }
+  },
+  "xdotool_calls": [
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "mousemove",
+        "--window",
+        "2097154",
+        "344",
+        "248",
+        "click",
+        "1"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "mousemove",
+        "--window",
+        "2097154",
+        "344",
+        "248",
+        "click",
+        "1"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "ctrl+q"
+      ],
+      "rc": 0,
+      "stderr": ""
+    }
+  ],
+  "window_ready": true,
+  "window_ready_s": 0.123,
+  "initial_load_found": true,
+  "initial_load_time_s": 5.445,
+  "timeout": false,
+  "post_load": {
+    "kind": "s4youtube",
+    "t_ms": 5290,
+    "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+    "docTitle": "",
+    "bodyText": "No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+    "videoCount": 1,
+    "iframeCount": 1,
+    "playerRect": {
+      "x": 0,
+      "y": 56,
+      "w": 1024,
+      "h": 408
+    },
+    "playButton": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0
+    },
+    "events": [],
+    "video": {
+      "readyState": 0,
+      "networkState": 0,
+      "error": null,
+      "srcAttr": "",
+      "currentSrc": "",
+      "paused": true,
+      "ended": false,
+      "muted": false,
+      "autoplay": false,
+      "controls": false,
+      "currentTime": 0,
+      "duration": null,
+      "videoWidth": 0,
+      "videoHeight": 0,
+      "buffered": [],
+      "seeking": false,
+      "volume": 1,
+      "playbackRate": 1,
+      "rect": {
+        "x": 24,
+        "y": 80,
+        "w": 550,
+        "h": 309
+      },
+      "quality": null
+    }
+  },
+  "screenshots": {
+    "before_click": {
+      "path": "screenshots/youtube-before-click.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 29642,
+      "window_geometry": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 768
+      },
+      "mean_rgb": [
+        196.6,
+        196.59,
+        196.62
+      ],
+      "stddev_rgb": [
+        94.75,
+        94.74,
+        94.73
+      ],
+      "gray_range": [
+        0,
+        255
+      ],
+      "uniform_color": false
+    }
+  },
+  "metrics_load": {
+    "root_pid": 131773,
+    "interval_seconds": 3.021,
+    "process_count": 1,
+    "thread_count": 78,
+    "pss_mib": 614.3,
+    "rss_mib": 647.72,
+    "private_mib": 595.51,
+    "shared_clean_mib": 52.21,
+    "shared_dirty_mib": 0.0,
+    "cpu_delta_ticks": 56,
+    "cpu_pct_one_core": 18.54,
+    "processes": [
+      {
+        "pid": 131773,
+        "ppid": 130855,
+        "comm": "servo-s2-shell",
+        "threads": 78,
+        "pss_mib": 614.3,
+        "rss_mib": 647.72,
+        "private_mib": 595.51,
+        "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --exit-after-seconds 100 --no-sleep --post-load-js (function(){\nfunction r3(x){return Math.round(x*1000)/1000;}\nf"
+      }
+    ]
+  },
+  "clicks": [
+    {
+      "tag": "click1",
+      "source": "playerRect",
+      "x": 344,
+      "y": 248,
+      "t": 13.79,
+      "ok": true
+    },
+    {
+      "tag": "click2",
+      "source": "video",
+      "x": 344,
+      "y": 248,
+      "t": 15.817,
+      "ok": true
+    }
+  ],
+  "metrics_playback_interval_s": 3.0,
+  "metrics_playback": {
+    "root_pid": 131773,
+    "interval_seconds": 3.021,
+    "process_count": 1,
+    "thread_count": 76,
+    "pss_mib": 620.75,
+    "rss_mib": 654.17,
+    "private_mib": 601.96,
+    "shared_clean_mib": 52.21,
+    "shared_dirty_mib": 0.0,
+    "cpu_delta_ticks": 5,
+    "cpu_pct_one_core": 1.65,
+    "processes": [
+      {
+        "pid": 131773,
+        "ppid": 130855,
+        "comm": "servo-s2-shell",
+        "threads": 76,
+        "pss_mib": 620.75,
+        "rss_mib": 654.17,
+        "private_mib": 601.96,
+        "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --exit-after-seconds 100 --no-sleep --post-load-js (function(){\nfunction r3(x){return Math.round(x*1000)/1000;}\nf"
+      }
+    ]
+  },
+  "metrics": {
+    "root_pid": 131773,
+    "interval_seconds": 3.021,
+    "process_count": 1,
+    "thread_count": 76,
+    "pss_mib": 620.75,
+    "rss_mib": 654.17,
+    "private_mib": 601.96,
+    "shared_clean_mib": 52.21,
+    "shared_dirty_mib": 0.0,
+    "cpu_delta_ticks": 5,
+    "cpu_pct_one_core": 1.65,
+    "processes": [
+      {
+        "pid": 131773,
+        "ppid": 130855,
+        "comm": "servo-s2-shell",
+        "threads": 76,
+        "pss_mib": 620.75,
+        "rss_mib": 654.17,
+        "private_mib": 601.96,
+        "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --exit-after-seconds 100 --no-sleep --post-load-js (function(){\nfunction r3(x){return Math.round(x*1000)/1000;}\nf"
+      }
+    ]
+  },
+  "final_state": {
+    "kind": "s4youtube",
+    "t_ms": 19891,
+    "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+    "docTitle": "",
+    "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+    "videoCount": 1,
+    "iframeCount": 2,
+    "playerRect": {
+      "x": 24,
+      "y": 68,
+      "w": 640,
+      "h": 360
+    },
+    "playButton": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0
+    },
+    "events": [],
+    "video": {
+      "readyState": 0,
+      "networkState": 0,
+      "error": null,
+      "srcAttr": "",
+      "currentSrc": "",
+      "paused": true,
+      "ended": false,
+      "muted": false,
+      "autoplay": false,
+      "controls": false,
+      "currentTime": 0,
+      "duration": null,
+      "videoWidth": 0,
+      "videoHeight": 0,
+      "buffered": [],
+      "seeking": false,
+      "volume": 1,
+      "playbackRate": 1,
+      "rect": {
+        "x": 24,
+        "y": 68,
+        "w": 640,
+        "h": 360
+      },
+      "quality": null
+    }
+  },
+  "playing": false,
+  "state_timeline": [
+    {
+      "t": 5.45,
+      "value": {
+        "kind": "s4youtube",
+        "t_ms": 5289,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "Big Buck Bunny - YouTube",
+        "bodyText": "No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 1,
+        "playerRect": {
+          "x": 0,
+          "y": 56,
+          "w": 1024,
+          "h": 408
+        },
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "events": [],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": true,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 80,
+            "w": 550,
+            "h": 309
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 6.908,
+      "value": {
+        "kind": "s4youtube",
+        "t_ms": 6668,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "",
+        "bodyText": "No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 3,
+        "playerRect": {
+          "x": 0,
+          "y": 56,
+          "w": 1024,
+          "h": 408
+        },
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "events": [],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": true,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 80,
+            "w": 550,
+            "h": 309
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 8.031,
+      "value": {
+        "kind": "s4youtube",
+        "t_ms": 7872,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "events": [],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": true,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 9.233,
+      "value": {
+        "kind": "s4youtube",
+        "t_ms": 9073,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "events": [],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": true,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 10.436,
+      "value": {
+        "kind": "s4youtube",
+        "t_ms": 10275,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "events": [],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": true,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 11.641,
+      "value": {
+        "kind": "s4youtube",
+        "t_ms": 11478,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "events": [],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": true,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 12.84,
+      "value": {
+        "kind": "s4youtube",
+        "t_ms": 12680,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "events": [],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": true,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 14.041,
+      "value": {
+        "kind": "s4youtube",
+        "t_ms": 13882,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "events": [],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": true,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 15.243,
+      "value": {
+        "kind": "s4youtube",
+        "t_ms": 15084,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "events": [],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": true,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 16.445,
+      "value": {
+        "kind": "s4youtube",
+        "t_ms": 16286,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "events": [],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": true,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 17.648,
+      "value": {
+        "kind": "s4youtube",
+        "t_ms": 17488,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "events": [],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": true,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 18.849,
+      "value": {
+        "kind": "s4youtube",
+        "t_ms": 18690,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "events": [],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": true,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    },
+    {
+      "t": 20.051,
+      "value": {
+        "kind": "s4youtube",
+        "t_ms": 19891,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "",
+        "bodyText": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 2,
+        "playerRect": {
+          "x": 24,
+          "y": 68,
+          "w": 640,
+          "h": 360
+        },
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "events": [],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": true,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 68,
+            "w": 640,
+            "h": 360
+          },
+          "quality": null
+        }
+      }
+    }
+  ],
+  "screenshot": {
+    "path": "screenshots/youtube.png",
+    "width": 1024,
+    "height": 768,
+    "bytes": 29642,
+    "window_geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 768
+    },
+    "mean_rgb": [
+      196.6,
+      196.59,
+      196.62
+    ],
+    "stddev_rgb": [
+      94.75,
+      94.74,
+      94.73
+    ],
+    "gray_range": [
+      0,
+      255
+    ],
+    "uniform_color": false
+  },
+  "load_events": [
+    {
+      "t": 0.673,
+      "tab": 1,
+      "status": "HeadParsed"
+    },
+    {
+      "t": 5.445,
+      "tab": 1,
+      "status": "Complete"
+    }
+  ],
+  "post_load_all": [
+    {
+      "t": 5.45,
+      "value": {
+        "kind": "s4youtube",
+        "t_ms": 5290,
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "docTitle": "",
+        "bodyText": "No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "videoCount": 1,
+        "iframeCount": 1,
+        "playerRect": {
+          "x": 0,
+          "y": 56,
+          "w": 1024,
+          "h": 408
+        },
+        "playButton": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "events": [],
+        "video": {
+          "readyState": 0,
+          "networkState": 0,
+          "error": null,
+          "srcAttr": "",
+          "currentSrc": "",
+          "paused": true,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": false,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "buffered": [],
+          "seeking": false,
+          "volume": 1,
+          "playbackRate": 1,
+          "rect": {
+            "x": 24,
+            "y": 80,
+            "w": 550,
+            "h": 309
+          },
+          "quality": null
+        }
+      }
+    }
+  ],
+  "exit_code": 0,
+  "exit_via": "ctrl_q",
+  "console": {
+    "count": 17,
+    "by_level": {
+      "Log": 5,
+      "Info": 1,
+      "Error": 11
+    },
+    "error_warn_samples": [
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAAABAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHaWsUx3sXVbxwDo1dfr6v-Alf0Gw/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAAABAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHaWsUx3sXVbxwDo1dfr6v-Alf0Gw/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAAABAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHaWsUx3sXVbxwDo1dfr6v-Alf0Gw/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAAABAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHaWsUx3sXVbxwDo1dfr6v-Alf0Gw/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAAABAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHaWsUx3sXVbxwDo1dfr6v-Alf0Gw/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAAABAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHaWsUx3sXVbxwDo1dfr6v-Alf0Gw/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAAABAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHaWsUx3sXVbxwDo1dfr6v-Alf0Gw/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAAABAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHaWsUx3sXVbxwDo1dfr6v-Alf0Gw/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAAABAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHaWsUx3sXVbxwDo1dfr6v-Alf0Gw/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAAABAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHaWsUx3sXVbxwDo1dfr6v-Alf0Gw/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAAABAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHaWsUx3sXVbxwDo1dfr6v-Alf0Gw/m=late,app:2427:116 ki"
+      }
+    ]
+  },
+  "process_output": {
+    "shell_errors": [],
+    "panics": [],
+    "crashes": [],
+    "shields_blocked_count": 5,
+    "gst_audio_video_lines": [
+      "[ALSOFT] (EE) Failed to connect PipeWire event context (errno: 112)",
+      "(servo-s2-shell:131773): GStreamer-CRITICAL **: 01:41:10.892: gst_bus_set_flushing: assertion 'GST_IS_BUS (bus)' failed",
+      "(servo-s2-shell:131773): GStreamer-CRITICAL **: 01:41:10.896: gst_bus_set_flushing: assertion 'GST_IS_BUS (bus)' failed",
+      "(servo-s2-shell:131773): GStreamer-CRITICAL **: 01:41:10.898: gst_bus_set_flushing: assertion 'GST_IS_BUS (bus)' failed",
+      "(servo-s2-shell:131773): GStreamer-CRITICAL **: 01:41:10.901: gst_bus_set_flushing: assertion 'GST_IS_BUS (bus)' failed"
+    ]
+  },
+  "log_lines": 95,
+  "log_file": "results/youtube.log",
+  "completed_at": "2026-12-22T05:41:11.867063+00:00"
+}

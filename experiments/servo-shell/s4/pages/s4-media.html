@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>S4 Media</title>
+<style>
+  html, body { margin: 0; padding: 16px; background: #10151c; color: #e6edf3; font-family: DejaVu Sans, sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 8px 0; }
+  #meta { color: #9fb0c2; margin-bottom: 10px; font-size: 13px; }
+  video { display: block; width: 640px; max-width: 95vw; background: #000; border: 2px solid #3b4a5a; }
+  .row { margin: 10px 0; display: flex; gap: 12px; }
+  button { font-size: 16px; padding: 9px 18px; background: #2563eb; color: #fff; border: 0; border-radius: 5px; cursor: pointer; }
+  button#pause { background: #475569; }
+  pre { background: #0b1016; border: 1px solid #263241; padding: 10px; font-size: 12px; line-height: 1.35; white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow: hidden; }
+</style>
+</head>
+<body data-page="s4-media">
+<h1>S4 media playback fixture</h1>
+<div id="meta">cargando…</div>
+<video id="video" data-probe="video" controls autoplay muted playsinline preload="auto"></video>
+<div class="row">
+  <button id="play" data-probe="play">Reproducir</button>
+  <button id="pause" data-probe="pause">Pausa</button>
+</div>
+<pre id="status" data-probe="status">esperando…</pre>
+<script>
+(function () {
+  "use strict";
+  var q = new URLSearchParams(location.search);
+  var src = q.get("src") || "/fixtures/vp9-opus.webm";
+  var label = q.get("label") || src;
+  var autoplayWanted = q.get("autoplay") !== "0";
+  var mutedWanted = q.get("muted") !== "0";
+  var v = document.getElementById("video");
+  var meta = document.getElementById("meta");
+  var status = document.getElementById("status");
+  var playBtn = document.getElementById("play");
+  var pauseBtn = document.getElementById("pause");
+  document.getElementById("meta") && (meta.textContent = label + " · autoplay=" + autoplayWanted + " muted=" + mutedWanted);
+
+  var events = [];
+  var clicks = 0;
+  var pauseClicks = 0;
+  var playCalls = 0;
+  var playResolved = 0;
+  var playErrors = [];
+  var first = {};
+  var lastPublish = "";
+
+  function r3(x) { return Math.round(x * 1000) / 1000; }
+  function tms() { return Math.round(performance.now()); }
+  function summarizeErr(e) {
+    return e ? { code: e.code, message: String(e.message || "") } : null;
+  }
+  function push(name, extra) {
+    if (!first[name]) { first[name] = tms(); }
+    if (events.length < 200) {
+      events.push({ t: tms(), ev: name, rs: v.readyState, ns: v.networkState, ct: r3(v.currentTime || 0), paused: !!v.paused, err: v.error ? v.error.code : null });
+    }
+    if (extra) { events[events.length - 1].extra = extra; }
+    publish();
+  }
+  function state() {
+    var ranges = [];
+    try {
+      var b = v.buffered;
+      for (var i = 0; i < b.length; i++) { ranges.push([r3(b.start(i)), r3(b.end(i))]); }
+    } catch (e) {}
+    var qality = null;
+    try {
+      if (v.getVideoPlaybackQuality) {
+        var pq = v.getVideoPlaybackQuality();
+        qality = { total: pq.totalVideoFrames, dropped: pq.droppedVideoFrames, corrupted: pq.corruptedVideoFrames };
+      }
+    } catch (e) {}
+    return {
+      t_ms: tms(),
+      src: src,
+      label: label,
+      readyState: v.readyState,
+      networkState: v.networkState,
+      error: summarizeErr(v.error),
+      srcAttr: String(v.getAttribute("src") || "").slice(0, 160),
+      currentSrc: String(v.currentSrc || "").slice(0, 240),
+      paused: !!v.paused,
+      ended: !!v.ended,
+      muted: !!v.muted,
+      autoplay: !!v.autoplay,
+      controls: !!v.controls,
+      currentTime: r3(v.currentTime || 0),
+      duration: (typeof v.duration === "number" && isFinite(v.duration)) ? r3(v.duration) : null,
+      videoWidth: v.videoWidth || 0,
+      videoHeight: v.videoHeight || 0,
+      seeking: !!v.seeking,
+      playbackRate: v.playbackRate,
+      volume: v.volume,
+      buffered: ranges,
+      playCalls: playCalls,
+      playResolved: playResolved,
+      playErrors: playErrors,
+      clicks: clicks,
+      pauseClicks: pauseClicks,
+      first: first,
+      eventCount: events.length,
+      quality: qality,
+      events: events.slice(-30)
+    };
+  }
+  function compact(s) {
+    return {
+      t_ms: s.t_ms, readyState: s.readyState, networkState: s.networkState, error: s.error,
+      paused: s.paused, ended: s.ended, muted: s.muted, autoplay: s.autoplay,
+      currentTime: s.currentTime, duration: s.duration, videoWidth: s.videoWidth, videoHeight: s.videoHeight,
+      currentSrc: s.currentSrc.slice(0, 120), buffered: s.buffered,
+      playCalls: s.playCalls, playResolved: s.playResolved, playErrors: s.playErrors,
+      clicks: s.clicks, pauseClicks: s.pauseClicks,
+      first: s.first, eventCount: s.eventCount,
+      lastEvent: s.events.length ? s.events[s.events.length - 1] : null
+    };
+  }
+  function publish() {
+    try {
+      var s = state();
+      status.textContent = JSON.stringify(s, null, 1);
+      var title = "S4STATE " + JSON.stringify(compact(s));
+      if (title !== lastPublish) {
+        lastPublish = title;
+        document.title = title;
+      }
+    } catch (e) {}
+  }
+
+  ["loadstart", "progress", "loadedmetadata", "loadeddata", "canplay", "canplaythrough",
+   "play", "playing", "pause", "waiting", "stalled", "seeking", "seeked", "ended",
+   "error", "emptied", "abort", "durationchange", "ratechange", "volumechange", "suspend"].forEach(function (name) {
+    v.addEventListener(name, function () { push(name); });
+  });
+
+  playBtn.addEventListener("click", function () {
+    clicks++;
+    try { if (v.ended) { v.currentTime = 0; } } catch (e) {}
+    playCalls++;
+    push("button_play_click");
+    var p;
+    try { p = v.play(); } catch (e) { playErrors.push(String(e)); push("play_throw", String(e)); return; }
+    if (p && typeof p.then === "function") {
+      p.then(function () { playResolved++; push("play_resolved"); },
+             function (e) { playErrors.push(String(e)); push("play_rejected", String(e)); });
+    } else {
+      playResolved++; push("play_returned");
+    }
+  });
+  pauseBtn.addEventListener("click", function () {
+    pauseClicks++;
+    v.pause();
+    push("button_pause_click");
+  });
+
+  v.muted = mutedWanted;
+  v.autoplay = autoplayWanted;
+  if (!autoplayWanted) { v.removeAttribute("autoplay"); }
+  if (!mutedWanted) { v.removeAttribute("muted"); }
+  v.src = src;
+  v.load();
+  window.__s4State = state;
+  window.__s4Publish = publish;
+  publish();
+  setInterval(publish, 400);
+})();
+</script>
+</body>
+</html>

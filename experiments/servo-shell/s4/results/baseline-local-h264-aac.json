@@ -1,0 +1,2326 @@
+{
+  "scenario": "local-h264-aac",
+  "category": "medios-local",
+  "kind": "local",
+  "url": "http://127.0.0.1:40467/media?src=/fixtures/h264-aac.mp4&label=H.264%2BAAC%20MP4",
+  "note": "MP4 H.264 Constrained Baseline+AAC, <video controls autoplay muted>.",
+  "binary": "/tmp/opencode/servo-s2-shell-s3-bin",
+  "binary_size": 162175584,
+  "command_preview": [
+    "/tmp/opencode/servo-s2-shell-s3-bin",
+    "--width",
+    "1024",
+    "--height",
+    "768",
+    "--exit-after-seconds",
+    "30",
+    "--no-sleep",
+    "--post-load-js",
+    "<PROBE_JS>",
+    "http://127.0.0.1:40467/media?src=/fixtures/h264-aac.mp4&label=H.264%2BAAC%20MP4"
+  ],
+  "started_at": "2026-12-22T05:20:14.458365+00:00",
+  "snapshots": {
+    "before_click": {
+      "summary": {
+        "title": "S4STATE {\"t_ms\":3245,\"readyState\":0,\"networkState\":1,\"error\":null,\"paused\":true,\"ended\":false,\"muted\":true,\"autoplay\":true,\"currentTime\":0,\"duration\":null,\"videoWidth\":0,\"videoHeight\":0,\"currentSrc\":\"http://127.0.0.1:40467/fixtures/h264-aac",
+        "url": "http://127.0.0.1:40467/media?src=/fixtures/h264-aac.mp4&label=H.264%2BAAC%20MP4",
+        "bodyText_len": 1084,
+        "bodyText_sample": "S4 media playback fixture H.264+AAC MP4 · autoplay=true muted=true Reproducir Pausa { \"t_ms\": 3245, \"src\": \"/fixtures/h264-aac.mp4\", \"label\": \"H.264+AAC MP4\", \"readyState\": 0, \"networkState\": 1, \"error\": null, \"srcAttr\": \"/fixtures/h264-aac.mp4\", \"currentSrc\": \"http://127.0.0.1:40467/fixtures/h264-aac.mp4\", \"paused\": true, \"ended\": false, \"muted\": true, \"aut",
+        "probe_coords": {
+          "video": {
+            "x": 354,
+            "y": 165,
+            "w": 644,
+            "h": 154
+          },
+          "play": {
+            "x": 92,
+            "y": 272,
+            "w": 121,
+            "h": 40
+          },
+          "pause": {
+            "x": 206,
+            "y": 272,
+            "w": 82,
+            "h": 40
+          },
+          "status": {
+            "x": 512,
+            "y": 425,
+            "w": 960,
+            "h": 242
+          }
+        },
+        "scrollY": 0
+      },
+      "state": {
+        "t_ms": 3245,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 86,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    "pre_click_advance": {
+      "summary": {
+        "title": "S4STATE {\"t_ms\":6848,\"readyState\":0,\"networkState\":1,\"error\":null,\"paused\":true,\"ended\":false,\"muted\":true,\"autoplay\":true,\"currentTime\":0,\"duration\":null,\"videoWidth\":0,\"videoHeight\":0,\"currentSrc\":\"http://127.0.0.1:40467/fixtures/h264-aac",
+        "url": "http://127.0.0.1:40467/media?src=/fixtures/h264-aac.mp4&label=H.264%2BAAC%20MP4",
+        "bodyText_len": 1084,
+        "bodyText_sample": "S4 media playback fixture H.264+AAC MP4 · autoplay=true muted=true Reproducir Pausa { \"t_ms\": 6848, \"src\": \"/fixtures/h264-aac.mp4\", \"label\": \"H.264+AAC MP4\", \"readyState\": 0, \"networkState\": 1, \"error\": null, \"srcAttr\": \"/fixtures/h264-aac.mp4\", \"currentSrc\": \"http://127.0.0.1:40467/fixtures/h264-aac.mp4\", \"paused\": true, \"ended\": false, \"muted\": true, \"aut",
+        "probe_coords": {
+          "video": {
+            "x": 354,
+            "y": 165,
+            "w": 644,
+            "h": 154
+          },
+          "play": {
+            "x": 92,
+            "y": 272,
+            "w": 121,
+            "h": 40
+          },
+          "pause": {
+            "x": 206,
+            "y": 272,
+            "w": 82,
+            "h": 40
+          },
+          "status": {
+            "x": 512,
+            "y": 425,
+            "w": 960,
+            "h": 242
+          }
+        },
+        "scrollY": 0
+      },
+      "state": {
+        "t_ms": 6848,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 86,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    "after_click": {
+      "summary": {
+        "title": "S4STATE {\"t_ms\":7649,\"readyState\":0,\"networkState\":1,\"error\":null,\"paused\":false,\"ended\":false,\"muted\":true,\"autoplay\":true,\"currentTime\":0,\"duration\":null,\"videoWidth\":0,\"videoHeight\":0,\"currentSrc\":\"http://127.0.0.1:40467/fixtures/h264-aa",
+        "url": "http://127.0.0.1:40467/media?src=/fixtures/h264-aac.mp4&label=H.264%2BAAC%20MP4",
+        "bodyText_len": 1400,
+        "bodyText_sample": "S4 media playback fixture H.264+AAC MP4 · autoplay=true muted=true Reproducir Pausa { \"t_ms\": 7649, \"src\": \"/fixtures/h264-aac.mp4\", \"label\": \"H.264+AAC MP4\", \"readyState\": 0, \"networkState\": 1, \"error\": null, \"srcAttr\": \"/fixtures/h264-aac.mp4\", \"currentSrc\": \"http://127.0.0.1:40467/fixtures/h264-aac.mp4\", \"paused\": false, \"ended\": false, \"muted\": true, \"au",
+        "probe_coords": {
+          "video": {
+            "x": 354,
+            "y": 165,
+            "w": 644,
+            "h": 154
+          },
+          "play": {
+            "x": 92,
+            "y": 272,
+            "w": 121,
+            "h": 40
+          },
+          "pause": {
+            "x": 206,
+            "y": 272,
+            "w": 82,
+            "h": 40
+          },
+          "status": {
+            "x": 512,
+            "y": 425,
+            "w": 960,
+            "h": 242
+          }
+        },
+        "scrollY": 0
+      },
+      "state": {
+        "t_ms": 7649,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86,
+          "button_play_click": 6975,
+          "play": 6978,
+          "waiting": 6979
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 6979,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    "final": {
+      "summary": {
+        "title": "S4STATE {\"t_ms\":10052,\"readyState\":0,\"networkState\":1,\"error\":null,\"paused\":false,\"ended\":false,\"muted\":true,\"autoplay\":true,\"currentTime\":0,\"duration\":null,\"videoWidth\":0,\"videoHeight\":0,\"currentSrc\":\"http://127.0.0.1:40467/fixtures/h264-a",
+        "url": "http://127.0.0.1:40467/media?src=/fixtures/h264-aac.mp4&label=H.264%2BAAC%20MP4",
+        "bodyText_len": 1400,
+        "bodyText_sample": "S4 media playback fixture H.264+AAC MP4 · autoplay=true muted=true Reproducir Pausa { \"t_ms\": 10052, \"src\": \"/fixtures/h264-aac.mp4\", \"label\": \"H.264+AAC MP4\", \"readyState\": 0, \"networkState\": 1, \"error\": null, \"srcAttr\": \"/fixtures/h264-aac.mp4\", \"currentSrc\": \"http://127.0.0.1:40467/fixtures/h264-aac.mp4\", \"paused\": false, \"ended\": false, \"muted\": true, \"a",
+        "probe_coords": {
+          "video": {
+            "x": 354,
+            "y": 165,
+            "w": 644,
+            "h": 154
+          },
+          "play": {
+            "x": 92,
+            "y": 272,
+            "w": 121,
+            "h": 40
+          },
+          "pause": {
+            "x": 206,
+            "y": 272,
+            "w": 82,
+            "h": 40
+          },
+          "status": {
+            "x": 512,
+            "y": 425,
+            "w": 960,
+            "h": 242
+          }
+        },
+        "scrollY": 0
+      },
+      "state": {
+        "t_ms": 10052,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86,
+          "button_play_click": 6975,
+          "play": 6978,
+          "waiting": 6979
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 6979,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    }
+  },
+  "xdotool_calls": [
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "mousemove",
+        "--window",
+        "2097154",
+        "92",
+        "272",
+        "click",
+        "1"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "ctrl+q"
+      ],
+      "rc": 0,
+      "stderr": ""
+    }
+  ],
+  "window_ready": true,
+  "window_ready_s": 0.169,
+  "initial_load_found": true,
+  "initial_load_time_s": 0.293,
+  "timeout": false,
+  "screenshots": {
+    "initial": {
+      "path": "screenshots/baseline-local-h264-aac.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 36467,
+      "window_geometry": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 768
+      },
+      "mean_rgb": [
+        15.9,
+        20.73,
+        27.45
+      ],
+      "stddev_rgb": [
+        20.09,
+        21.61,
+        26.92
+      ],
+      "gray_range": [
+        0,
+        255
+      ],
+      "uniform_color": false
+    },
+    "after_click": {
+      "path": "screenshots/baseline-local-h264-aac-after-click.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 36290,
+      "window_geometry": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 768
+      },
+      "mean_rgb": [
+        15.9,
+        20.74,
+        27.46
+      ],
+      "stddev_rgb": [
+        20.12,
+        21.64,
+        26.94
+      ],
+      "gray_range": [
+        0,
+        255
+      ],
+      "uniform_color": false
+    }
+  },
+  "click": {
+    "probe": {
+      "x": 92,
+      "y": 272,
+      "w": 121,
+      "h": 40
+    },
+    "x": 92,
+    "y": 272,
+    "t": 7.153,
+    "ok": true
+  },
+  "metrics": {
+    "root_pid": 120082,
+    "interval_seconds": 2.024,
+    "process_count": 1,
+    "thread_count": 47,
+    "pss_mib": 250.72,
+    "rss_mib": 279.77,
+    "private_mib": 230.3,
+    "shared_clean_mib": 49.46,
+    "shared_dirty_mib": 0.0,
+    "cpu_delta_ticks": 14,
+    "cpu_pct_one_core": 6.92,
+    "processes": [
+      {
+        "pid": 120082,
+        "ppid": 119435,
+        "comm": "servo-s2-shell-",
+        "threads": 47,
+        "pss_mib": 250.72,
+        "rss_mib": 279.77,
+        "private_mib": 230.3,
+        "cmdline": "/tmp/opencode/servo-s2-shell-s3-bin --width 1024 --height 768 --exit-after-seconds 30 --no-sleep --post-load-js (function(){try{var s=(window.__s4State?window.__s4State():null);if(window.__s4Publish)window.__s4Publish();"
+      }
+    ]
+  },
+  "final_state": {
+    "t_ms": 10052,
+    "readyState": 0,
+    "networkState": 1,
+    "error": null,
+    "paused": false,
+    "ended": false,
+    "muted": true,
+    "autoplay": true,
+    "currentTime": 0,
+    "duration": null,
+    "videoWidth": 0,
+    "videoHeight": 0,
+    "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+    "buffered": [],
+    "playCalls": 1,
+    "playResolved": 0,
+    "playErrors": [],
+    "clicks": 1,
+    "pauseClicks": 0,
+    "first": {
+      "emptied": 81,
+      "loadstart": 82,
+      "progress": 83,
+      "suspend": 86,
+      "button_play_click": 6975,
+      "play": 6978,
+      "waiting": 6979
+    },
+    "eventCount": 7,
+    "lastEvent": {
+      "t": 6979,
+      "ev": "waiting",
+      "rs": 0,
+      "ns": 1,
+      "ct": 0,
+      "paused": false,
+      "err": null
+    }
+  },
+  "state_timeline": [
+    {
+      "t": 0.271,
+      "value": {
+        "t_ms": 37,
+        "readyState": 0,
+        "networkState": 3,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {},
+        "eventCount": 0,
+        "lastEvent": null
+      }
+    },
+    {
+      "t": 0.289,
+      "value": {
+        "t_ms": 81,
+        "readyState": 0,
+        "networkState": 2,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81
+        },
+        "eventCount": 1,
+        "lastEvent": {
+          "t": 81,
+          "ev": "emptied",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 0.29,
+      "value": {
+        "t_ms": 82,
+        "readyState": 0,
+        "networkState": 2,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82
+        },
+        "eventCount": 2,
+        "lastEvent": {
+          "t": 82,
+          "ev": "loadstart",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 0.291,
+      "value": {
+        "t_ms": 83,
+        "readyState": 0,
+        "networkState": 2,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83
+        },
+        "eventCount": 3,
+        "lastEvent": {
+          "t": 83,
+          "ev": "progress",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 0.293,
+      "value": {
+        "t_ms": 86,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 86,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 2.903,
+      "value": {
+        "t_ms": 93,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 86,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 2.904,
+      "value": {
+        "t_ms": 441,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 86,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 2.904,
+      "value": {
+        "t_ms": 841,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 86,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 2.904,
+      "value": {
+        "t_ms": 1242,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 86,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 2.904,
+      "value": {
+        "t_ms": 1642,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 86,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 2.904,
+      "value": {
+        "t_ms": 2043,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 86,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 2.905,
+      "value": {
+        "t_ms": 2444,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 86,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.052,
+      "value": {
+        "t_ms": 2844,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 86,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.452,
+      "value": {
+        "t_ms": 3245,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 86,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.853,
+      "value": {
+        "t_ms": 3645,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 86,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 4.253,
+      "value": {
+        "t_ms": 4046,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 86,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 4.654,
+      "value": {
+        "t_ms": 4446,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 86,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 5.054,
+      "value": {
+        "t_ms": 4846,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 86,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 5.456,
+      "value": {
+        "t_ms": 5247,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 86,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 5.855,
+      "value": {
+        "t_ms": 5647,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 86,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 6.255,
+      "value": {
+        "t_ms": 6048,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 86,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 6.656,
+      "value": {
+        "t_ms": 6448,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 86,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 7.056,
+      "value": {
+        "t_ms": 6848,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 86,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 7.183,
+      "value": {
+        "t_ms": 6975,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86,
+          "button_play_click": 6975
+        },
+        "eventCount": 5,
+        "lastEvent": {
+          "t": 6975,
+          "ev": "button_play_click",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 7.186,
+      "value": {
+        "t_ms": 6978,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86,
+          "button_play_click": 6975,
+          "play": 6978
+        },
+        "eventCount": 6,
+        "lastEvent": {
+          "t": 6978,
+          "ev": "play",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 7.186,
+      "value": {
+        "t_ms": 6979,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86,
+          "button_play_click": 6975,
+          "play": 6978,
+          "waiting": 6979
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 6979,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 7.456,
+      "value": {
+        "t_ms": 7249,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86,
+          "button_play_click": 6975,
+          "play": 6978,
+          "waiting": 6979
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 6979,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 7.857,
+      "value": {
+        "t_ms": 7649,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86,
+          "button_play_click": 6975,
+          "play": 6978,
+          "waiting": 6979
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 6979,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 8.258,
+      "value": {
+        "t_ms": 8050,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86,
+          "button_play_click": 6975,
+          "play": 6978,
+          "waiting": 6979
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 6979,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 8.658,
+      "value": {
+        "t_ms": 8450,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86,
+          "button_play_click": 6975,
+          "play": 6978,
+          "waiting": 6979
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 6979,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 9.058,
+      "value": {
+        "t_ms": 8850,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86,
+          "button_play_click": 6975,
+          "play": 6978,
+          "waiting": 6979
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 6979,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 9.459,
+      "value": {
+        "t_ms": 9251,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86,
+          "button_play_click": 6975,
+          "play": 6978,
+          "waiting": 6979
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 6979,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 9.859,
+      "value": {
+        "t_ms": 9651,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86,
+          "button_play_click": 6975,
+          "play": 6978,
+          "waiting": 6979
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 6979,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 10.261,
+      "value": {
+        "t_ms": 10052,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 81,
+          "loadstart": 82,
+          "progress": 83,
+          "suspend": 86,
+          "button_play_click": 6975,
+          "play": 6978,
+          "waiting": 6979
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 6979,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    }
+  ],
+  "checks": {
+    "click_ok": true,
+    "click_registered_by_page": true,
+    "video_readyState_ge2": false,
+    "video_readyState_ge3": false,
+    "dimensions_positive": false,
+    "duration_positive": false,
+    "no_media_error": true,
+    "paused_false_final": true,
+    "play_errors_empty": true,
+    "autoplay_time_advancing": false,
+    "click_time_advancing": false
+  },
+  "checks_all_ok": false,
+  "load_events": [
+    {
+      "t": 0.226,
+      "tab": 1,
+      "status": "HeadParsed"
+    },
+    {
+      "t": 0.293,
+      "tab": 1,
+      "status": "Complete"
+    }
+  ],
+  "post_load_all": [
+    {
+      "t": 2.902,
+      "value": {
+        "kind": "s4media",
+        "state": {
+          "t_ms": 93,
+          "src": "/fixtures/h264-aac.mp4",
+          "label": "H.264+AAC MP4",
+          "readyState": 0,
+          "networkState": 1,
+          "error": null,
+          "srcAttr": "/fixtures/h264-aac.mp4",
+          "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+          "paused": true,
+          "ended": false,
+          "muted": true,
+          "autoplay": true,
+          "controls": true,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "seeking": false,
+          "playbackRate": 1,
+          "volume": 1,
+          "buffered": [],
+          "playCalls": 0,
+          "playResolved": 0,
+          "playErrors": [],
+          "clicks": 0,
+          "pauseClicks": 0,
+          "first": {
+            "emptied": 81,
+            "loadstart": 82,
+            "progress": 83,
+            "suspend": 86
+          },
+          "eventCount": 4,
+          "quality": null,
+          "events": [
+            {
+              "t": 81,
+              "ev": "emptied",
+              "rs": 0,
+              "ns": 2,
+              "ct": 0,
+              "paused": true,
+              "err": null
+            },
+            {
+              "t": 82,
+              "ev": "loadstart",
+              "rs": 0,
+              "ns": 2,
+              "ct": 0,
+              "paused": true,
+              "err": null
+            },
+            {
+              "t": 83,
+              "ev": "progress",
+              "rs": 0,
+              "ns": 2,
+              "ct": 0,
+              "paused": true,
+              "err": null
+            },
+            {
+              "t": 86,
+              "ev": "suspend",
+              "rs": 0,
+              "ns": 1,
+              "ct": 0,
+              "paused": true,
+              "err": null
+            }
+          ]
+        },
+        "videoCount": 1,
+        "readyStateDoc": "interactive",
+        "href": "http://127.0.0.1:40467/media?src=/fixtures/h264-aac.mp4&label=H.264%2BAAC%20MP4",
+        "title": "S4STATE {\"t_ms\":93,\"readyState\":0,\"networkState\":1,\"error\":null,\"paused\":true,\"ended\":false,\"muted\":true,\"autoplay\":true"
+      }
+    }
+  ],
+  "post_load": {
+    "kind": "s4media",
+    "state": {
+      "t_ms": 93,
+      "src": "/fixtures/h264-aac.mp4",
+      "label": "H.264+AAC MP4",
+      "readyState": 0,
+      "networkState": 1,
+      "error": null,
+      "srcAttr": "/fixtures/h264-aac.mp4",
+      "currentSrc": "http://127.0.0.1:40467/fixtures/h264-aac.mp4",
+      "paused": true,
+      "ended": false,
+      "muted": true,
+      "autoplay": true,
+      "controls": true,
+      "currentTime": 0,
+      "duration": null,
+      "videoWidth": 0,
+      "videoHeight": 0,
+      "seeking": false,
+      "playbackRate": 1,
+      "volume": 1,
+      "buffered": [],
+      "playCalls": 0,
+      "playResolved": 0,
+      "playErrors": [],
+      "clicks": 0,
+      "pauseClicks": 0,
+      "first": {
+        "emptied": 81,
+        "loadstart": 82,
+        "progress": 83,
+        "suspend": 86
+      },
+      "eventCount": 4,
+      "quality": null,
+      "events": [
+        {
+          "t": 81,
+          "ev": "emptied",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        },
+        {
+          "t": 82,
+          "ev": "loadstart",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        },
+        {
+          "t": 83,
+          "ev": "progress",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        },
+        {
+          "t": 86,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      ]
+    },
+    "videoCount": 1,
+    "readyStateDoc": "interactive",
+    "href": "http://127.0.0.1:40467/media?src=/fixtures/h264-aac.mp4&label=H.264%2BAAC%20MP4",
+    "title": "S4STATE {\"t_ms\":93,\"readyState\":0,\"networkState\":1,\"error\":null,\"paused\":true,\"ended\":false,\"muted\":true,\"autoplay\":true"
+  },
+  "exit_code": 0,
+  "exit_via": "ctrl_q",
+  "console": {
+    "count": 1,
+    "by_level": {
+      "Log": 1
+    },
+    "error_warn_samples": []
+  },
+  "process_output": {
+    "shell_errors": [],
+    "panics": [],
+    "crashes": [],
+    "shields_blocked_count": 0,
+    "gst_audio_video_lines": []
+  },
+  "log_lines": 107,
+  "server": {
+    "request_count": 3,
+    "path_counts": {
+      "/media": 1,
+      "/fixtures/h264-aac.mp4": 1,
+      "/favicon.ico": 1
+    },
+    "range_requests": 1,
+    "sample_requests": [
+      {
+        "method": "GET",
+        "path": "/media",
+        "query": "src=/fixtures/h264-aac.mp4&label=H.264%2BAAC%20MP4",
+        "range": null,
+        "status": 200,
+        "bytes": 6428,
+        "user_agent": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Servo/0.9.0 Firefox/153.0"
+      },
+      {
+        "method": "GET",
+        "path": "/fixtures/h264-aac.mp4",
+        "query": "",
+        "range": "bytes=0-",
+        "status": 206,
+        "bytes": 173187,
+        "user_agent": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Servo/0.9.0 Firefox/153.0"
+      },
+      {
+        "method": "GET",
+        "path": "/favicon.ico",
+        "query": "",
+        "range": null,
+        "status": 404,
+        "bytes": 10,
+        "user_agent": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Servo/0.9.0 Firefox/153.0"
+      }
+    ]
+  },
+  "log_file": "results/baseline-local-h264-aac.log",
+  "completed_at": "2026-12-22T05:20:26.146904+00:00"
+}

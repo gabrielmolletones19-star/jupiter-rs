@@ -1,0 +1,2327 @@
+{
+  "scenario": "local-vp8-vorbis",
+  "category": "medios-local",
+  "kind": "local",
+  "url": "http://127.0.0.1:40467/media?src=/fixtures/vp8-vorbis.webm&label=VP8%2BVorbis%20WebM",
+  "note": "WebM VP8+Vorbis, <video controls autoplay muted>.",
+  "binary": "/tmp/opencode/servo-s2-shell-s3-bin",
+  "binary_size": 162175584,
+  "command_preview": [
+    "/tmp/opencode/servo-s2-shell-s3-bin",
+    "--width",
+    "1024",
+    "--height",
+    "768",
+    "--exit-after-seconds",
+    "30",
+    "--no-sleep",
+    "--post-load-js",
+    "<PROBE_JS>",
+    "http://127.0.0.1:40467/media?src=/fixtures/vp8-vorbis.webm&label=VP8%2BVorbis%20WebM"
+  ],
+  "started_at": "2026-12-22T05:20:02.611021+00:00",
+  "snapshots": {
+    "before_click": {
+      "summary": {
+        "title": "S4STATE {\"t_ms\":3252,\"readyState\":0,\"networkState\":1,\"error\":null,\"paused\":true,\"ended\":false,\"muted\":true,\"autoplay\":true,\"currentTime\":0,\"duration\":null,\"videoWidth\":0,\"videoHeight\":0,\"currentSrc\":\"http://127.0.0.1:40467/fixtures/vp8-vorb",
+        "url": "http://127.0.0.1:40467/media?src=/fixtures/vp8-vorbis.webm&label=VP8%2BVorbis%20WebM",
+        "bodyText_len": 1097,
+        "bodyText_sample": "S4 media playback fixture VP8+Vorbis WebM · autoplay=true muted=true Reproducir Pausa { \"t_ms\": 3252, \"src\": \"/fixtures/vp8-vorbis.webm\", \"label\": \"VP8+Vorbis WebM\", \"readyState\": 0, \"networkState\": 1, \"error\": null, \"srcAttr\": \"/fixtures/vp8-vorbis.webm\", \"currentSrc\": \"http://127.0.0.1:40467/fixtures/vp8-vorbis.webm\", \"paused\": true, \"ended\": false, \"muted",
+        "probe_coords": {
+          "video": {
+            "x": 354,
+            "y": 165,
+            "w": 644,
+            "h": 154
+          },
+          "play": {
+            "x": 92,
+            "y": 272,
+            "w": 121,
+            "h": 40
+          },
+          "pause": {
+            "x": 206,
+            "y": 272,
+            "w": 82,
+            "h": 40
+          },
+          "status": {
+            "x": 512,
+            "y": 425,
+            "w": 960,
+            "h": 242
+          }
+        },
+        "scrollY": 0
+      },
+      "state": {
+        "t_ms": 3252,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 78,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    "pre_click_advance": {
+      "summary": {
+        "title": "S4STATE {\"t_ms\":6856,\"readyState\":0,\"networkState\":1,\"error\":null,\"paused\":true,\"ended\":false,\"muted\":true,\"autoplay\":true,\"currentTime\":0,\"duration\":null,\"videoWidth\":0,\"videoHeight\":0,\"currentSrc\":\"http://127.0.0.1:40467/fixtures/vp8-vorb",
+        "url": "http://127.0.0.1:40467/media?src=/fixtures/vp8-vorbis.webm&label=VP8%2BVorbis%20WebM",
+        "bodyText_len": 1097,
+        "bodyText_sample": "S4 media playback fixture VP8+Vorbis WebM · autoplay=true muted=true Reproducir Pausa { \"t_ms\": 6856, \"src\": \"/fixtures/vp8-vorbis.webm\", \"label\": \"VP8+Vorbis WebM\", \"readyState\": 0, \"networkState\": 1, \"error\": null, \"srcAttr\": \"/fixtures/vp8-vorbis.webm\", \"currentSrc\": \"http://127.0.0.1:40467/fixtures/vp8-vorbis.webm\", \"paused\": true, \"ended\": false, \"muted",
+        "probe_coords": {
+          "video": {
+            "x": 354,
+            "y": 165,
+            "w": 644,
+            "h": 154
+          },
+          "play": {
+            "x": 92,
+            "y": 272,
+            "w": 121,
+            "h": 40
+          },
+          "pause": {
+            "x": 206,
+            "y": 272,
+            "w": 82,
+            "h": 40
+          },
+          "status": {
+            "x": 512,
+            "y": 425,
+            "w": 960,
+            "h": 242
+          }
+        },
+        "scrollY": 0
+      },
+      "state": {
+        "t_ms": 6856,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 78,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    "after_click": {
+      "summary": {
+        "title": "S4STATE {\"t_ms\":8057,\"readyState\":0,\"networkState\":1,\"error\":null,\"paused\":false,\"ended\":false,\"muted\":true,\"autoplay\":true,\"currentTime\":0,\"duration\":null,\"videoWidth\":0,\"videoHeight\":0,\"currentSrc\":\"http://127.0.0.1:40467/fixtures/vp8-vor",
+        "url": "http://127.0.0.1:40467/media?src=/fixtures/vp8-vorbis.webm&label=VP8%2BVorbis%20WebM",
+        "bodyText_len": 1400,
+        "bodyText_sample": "S4 media playback fixture VP8+Vorbis WebM · autoplay=true muted=true Reproducir Pausa { \"t_ms\": 8057, \"src\": \"/fixtures/vp8-vorbis.webm\", \"label\": \"VP8+Vorbis WebM\", \"readyState\": 0, \"networkState\": 1, \"error\": null, \"srcAttr\": \"/fixtures/vp8-vorbis.webm\", \"currentSrc\": \"http://127.0.0.1:40467/fixtures/vp8-vorbis.webm\", \"paused\": false, \"ended\": false, \"mute",
+        "probe_coords": {
+          "video": {
+            "x": 354,
+            "y": 165,
+            "w": 644,
+            "h": 154
+          },
+          "play": {
+            "x": 92,
+            "y": 272,
+            "w": 121,
+            "h": 40
+          },
+          "pause": {
+            "x": 206,
+            "y": 272,
+            "w": 82,
+            "h": 40
+          },
+          "status": {
+            "x": 512,
+            "y": 425,
+            "w": 960,
+            "h": 242
+          }
+        },
+        "scrollY": 0
+      },
+      "state": {
+        "t_ms": 8057,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78,
+          "button_play_click": 7104,
+          "play": 7110,
+          "waiting": 7110
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 7110,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    "final": {
+      "summary": {
+        "title": "S4STATE {\"t_ms\":10459,\"readyState\":0,\"networkState\":1,\"error\":null,\"paused\":false,\"ended\":false,\"muted\":true,\"autoplay\":true,\"currentTime\":0,\"duration\":null,\"videoWidth\":0,\"videoHeight\":0,\"currentSrc\":\"http://127.0.0.1:40467/fixtures/vp8-vo",
+        "url": "http://127.0.0.1:40467/media?src=/fixtures/vp8-vorbis.webm&label=VP8%2BVorbis%20WebM",
+        "bodyText_len": 1400,
+        "bodyText_sample": "S4 media playback fixture VP8+Vorbis WebM · autoplay=true muted=true Reproducir Pausa { \"t_ms\": 10459, \"src\": \"/fixtures/vp8-vorbis.webm\", \"label\": \"VP8+Vorbis WebM\", \"readyState\": 0, \"networkState\": 1, \"error\": null, \"srcAttr\": \"/fixtures/vp8-vorbis.webm\", \"currentSrc\": \"http://127.0.0.1:40467/fixtures/vp8-vorbis.webm\", \"paused\": false, \"ended\": false, \"mut",
+        "probe_coords": {
+          "video": {
+            "x": 354,
+            "y": 165,
+            "w": 644,
+            "h": 154
+          },
+          "play": {
+            "x": 92,
+            "y": 272,
+            "w": 121,
+            "h": 40
+          },
+          "pause": {
+            "x": 206,
+            "y": 272,
+            "w": 82,
+            "h": 40
+          },
+          "status": {
+            "x": 512,
+            "y": 425,
+            "w": 960,
+            "h": 242
+          }
+        },
+        "scrollY": 0
+      },
+      "state": {
+        "t_ms": 10459,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78,
+          "button_play_click": 7104,
+          "play": 7110,
+          "waiting": 7110
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 7110,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    }
+  },
+  "xdotool_calls": [
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "mousemove",
+        "--window",
+        "2097154",
+        "92",
+        "272",
+        "click",
+        "1"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "ctrl+q"
+      ],
+      "rc": 0,
+      "stderr": ""
+    }
+  ],
+  "window_ready": true,
+  "window_ready_s": 0.161,
+  "initial_load_found": true,
+  "initial_load_time_s": 0.281,
+  "timeout": false,
+  "screenshots": {
+    "initial": {
+      "path": "screenshots/baseline-local-vp8-vorbis.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 37563,
+      "window_geometry": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 768
+      },
+      "mean_rgb": [
+        15.95,
+        20.79,
+        27.5
+      ],
+      "stddev_rgb": [
+        20.27,
+        21.79,
+        27.07
+      ],
+      "gray_range": [
+        0,
+        255
+      ],
+      "uniform_color": false
+    },
+    "after_click": {
+      "path": "screenshots/baseline-local-vp8-vorbis-after-click.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 37645,
+      "window_geometry": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 768
+      },
+      "mean_rgb": [
+        15.96,
+        20.8,
+        27.51
+      ],
+      "stddev_rgb": [
+        20.3,
+        21.82,
+        27.09
+      ],
+      "gray_range": [
+        0,
+        255
+      ],
+      "uniform_color": false
+    }
+  },
+  "click": {
+    "probe": {
+      "x": 92,
+      "y": 272,
+      "w": 121,
+      "h": 40
+    },
+    "x": 92,
+    "y": 272,
+    "t": 7.301,
+    "ok": true
+  },
+  "metrics": {
+    "root_pid": 119923,
+    "interval_seconds": 2.028,
+    "process_count": 1,
+    "thread_count": 47,
+    "pss_mib": 252.58,
+    "rss_mib": 281.51,
+    "private_mib": 232.18,
+    "shared_clean_mib": 49.32,
+    "shared_dirty_mib": 0.0,
+    "cpu_delta_ticks": 14,
+    "cpu_pct_one_core": 6.9,
+    "processes": [
+      {
+        "pid": 119923,
+        "ppid": 119435,
+        "comm": "servo-s2-shell-",
+        "threads": 47,
+        "pss_mib": 252.58,
+        "rss_mib": 281.51,
+        "private_mib": 232.18,
+        "cmdline": "/tmp/opencode/servo-s2-shell-s3-bin --width 1024 --height 768 --exit-after-seconds 30 --no-sleep --post-load-js (function(){try{var s=(window.__s4State?window.__s4State():null);if(window.__s4Publish)window.__s4Publish();"
+      }
+    ]
+  },
+  "final_state": {
+    "t_ms": 10459,
+    "readyState": 0,
+    "networkState": 1,
+    "error": null,
+    "paused": false,
+    "ended": false,
+    "muted": true,
+    "autoplay": true,
+    "currentTime": 0,
+    "duration": null,
+    "videoWidth": 0,
+    "videoHeight": 0,
+    "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+    "buffered": [],
+    "playCalls": 1,
+    "playResolved": 0,
+    "playErrors": [],
+    "clicks": 1,
+    "pauseClicks": 0,
+    "first": {
+      "emptied": 69,
+      "loadstart": 70,
+      "progress": 77,
+      "suspend": 78,
+      "button_play_click": 7104,
+      "play": 7110,
+      "waiting": 7110
+    },
+    "eventCount": 7,
+    "lastEvent": {
+      "t": 7110,
+      "ev": "waiting",
+      "rs": 0,
+      "ns": 1,
+      "ct": 0,
+      "paused": false,
+      "err": null
+    }
+  },
+  "state_timeline": [
+    {
+      "t": 0.271,
+      "value": {
+        "t_ms": 40,
+        "readyState": 0,
+        "networkState": 3,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {},
+        "eventCount": 0,
+        "lastEvent": null
+      }
+    },
+    {
+      "t": 0.281,
+      "value": {
+        "t_ms": 69,
+        "readyState": 0,
+        "networkState": 2,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69
+        },
+        "eventCount": 1,
+        "lastEvent": {
+          "t": 69,
+          "ev": "emptied",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 0.281,
+      "value": {
+        "t_ms": 70,
+        "readyState": 0,
+        "networkState": 2,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70
+        },
+        "eventCount": 2,
+        "lastEvent": {
+          "t": 70,
+          "ev": "loadstart",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 0.285,
+      "value": {
+        "t_ms": 76,
+        "readyState": 0,
+        "networkState": 2,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70
+        },
+        "eventCount": 2,
+        "lastEvent": {
+          "t": 70,
+          "ev": "loadstart",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 0.287,
+      "value": {
+        "t_ms": 77,
+        "readyState": 0,
+        "networkState": 2,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77
+        },
+        "eventCount": 3,
+        "lastEvent": {
+          "t": 77,
+          "ev": "progress",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 0.288,
+      "value": {
+        "t_ms": 78,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 78,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.069,
+      "value": {
+        "t_ms": 444,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 78,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.07,
+      "value": {
+        "t_ms": 844,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 78,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.07,
+      "value": {
+        "t_ms": 1245,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 78,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.071,
+      "value": {
+        "t_ms": 1645,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 78,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.071,
+      "value": {
+        "t_ms": 2046,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 78,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.071,
+      "value": {
+        "t_ms": 2447,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 78,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.071,
+      "value": {
+        "t_ms": 2851,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 78,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.462,
+      "value": {
+        "t_ms": 3252,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 78,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.861,
+      "value": {
+        "t_ms": 3652,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 78,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 4.263,
+      "value": {
+        "t_ms": 4053,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 78,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 4.664,
+      "value": {
+        "t_ms": 4453,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 78,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 5.063,
+      "value": {
+        "t_ms": 4854,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 78,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 5.465,
+      "value": {
+        "t_ms": 5254,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 78,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 5.863,
+      "value": {
+        "t_ms": 5654,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 78,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 6.264,
+      "value": {
+        "t_ms": 6055,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 78,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 6.666,
+      "value": {
+        "t_ms": 6455,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 78,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 7.065,
+      "value": {
+        "t_ms": 6856,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 78,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 7.313,
+      "value": {
+        "t_ms": 7104,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78,
+          "button_play_click": 7104
+        },
+        "eventCount": 5,
+        "lastEvent": {
+          "t": 7104,
+          "ev": "button_play_click",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 7.326,
+      "value": {
+        "t_ms": 7110,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78,
+          "button_play_click": 7104,
+          "play": 7110
+        },
+        "eventCount": 6,
+        "lastEvent": {
+          "t": 7110,
+          "ev": "play",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 7.329,
+      "value": {
+        "t_ms": 7110,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78,
+          "button_play_click": 7104,
+          "play": 7110,
+          "waiting": 7110
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 7110,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 7.466,
+      "value": {
+        "t_ms": 7256,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78,
+          "button_play_click": 7104,
+          "play": 7110,
+          "waiting": 7110
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 7110,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 7.866,
+      "value": {
+        "t_ms": 7656,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78,
+          "button_play_click": 7104,
+          "play": 7110,
+          "waiting": 7110
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 7110,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 8.267,
+      "value": {
+        "t_ms": 8057,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78,
+          "button_play_click": 7104,
+          "play": 7110,
+          "waiting": 7110
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 7110,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 8.667,
+      "value": {
+        "t_ms": 8457,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78,
+          "button_play_click": 7104,
+          "play": 7110,
+          "waiting": 7110
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 7110,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 9.068,
+      "value": {
+        "t_ms": 8858,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78,
+          "button_play_click": 7104,
+          "play": 7110,
+          "waiting": 7110
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 7110,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 9.467,
+      "value": {
+        "t_ms": 9258,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78,
+          "button_play_click": 7104,
+          "play": 7110,
+          "waiting": 7110
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 7110,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 9.868,
+      "value": {
+        "t_ms": 9659,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78,
+          "button_play_click": 7104,
+          "play": 7110,
+          "waiting": 7110
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 7110,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 10.268,
+      "value": {
+        "t_ms": 10059,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78,
+          "button_play_click": 7104,
+          "play": 7110,
+          "waiting": 7110
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 7110,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 10.669,
+      "value": {
+        "t_ms": 10459,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": true,
+        "autoplay": true,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 69,
+          "loadstart": 70,
+          "progress": 77,
+          "suspend": 78,
+          "button_play_click": 7104,
+          "play": 7110,
+          "waiting": 7110
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 7110,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    }
+  ],
+  "checks": {
+    "click_ok": true,
+    "click_registered_by_page": true,
+    "video_readyState_ge2": false,
+    "video_readyState_ge3": false,
+    "dimensions_positive": false,
+    "duration_positive": false,
+    "no_media_error": true,
+    "paused_false_final": true,
+    "play_errors_empty": true,
+    "autoplay_time_advancing": false,
+    "click_time_advancing": false
+  },
+  "checks_all_ok": false,
+  "load_events": [
+    {
+      "t": 0.227,
+      "tab": 1,
+      "status": "HeadParsed"
+    },
+    {
+      "t": 0.281,
+      "tab": 1,
+      "status": "Complete"
+    }
+  ],
+  "post_load_all": [
+    {
+      "t": 0.285,
+      "value": {
+        "kind": "s4media",
+        "state": {
+          "t_ms": 75,
+          "src": "/fixtures/vp8-vorbis.webm",
+          "label": "VP8+Vorbis WebM",
+          "readyState": 0,
+          "networkState": 2,
+          "error": null,
+          "srcAttr": "/fixtures/vp8-vorbis.webm",
+          "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+          "paused": true,
+          "ended": false,
+          "muted": true,
+          "autoplay": true,
+          "controls": true,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "seeking": false,
+          "playbackRate": 1,
+          "volume": 1,
+          "buffered": [],
+          "playCalls": 0,
+          "playResolved": 0,
+          "playErrors": [],
+          "clicks": 0,
+          "pauseClicks": 0,
+          "first": {
+            "emptied": 69,
+            "loadstart": 70
+          },
+          "eventCount": 2,
+          "quality": null,
+          "events": [
+            {
+              "t": 69,
+              "ev": "emptied",
+              "rs": 0,
+              "ns": 2,
+              "ct": 0,
+              "paused": true,
+              "err": null
+            },
+            {
+              "t": 70,
+              "ev": "loadstart",
+              "rs": 0,
+              "ns": 2,
+              "ct": 0,
+              "paused": true,
+              "err": null
+            }
+          ]
+        },
+        "videoCount": 1,
+        "readyStateDoc": "interactive",
+        "href": "http://127.0.0.1:40467/media?src=/fixtures/vp8-vorbis.webm&label=VP8%2BVorbis%20WebM",
+        "title": "S4STATE {\"t_ms\":76,\"readyState\":0,\"networkState\":2,\"error\":null,\"paused\":true,\"ended\":false,\"muted\":true,\"autoplay\":true"
+      }
+    }
+  ],
+  "post_load": {
+    "kind": "s4media",
+    "state": {
+      "t_ms": 75,
+      "src": "/fixtures/vp8-vorbis.webm",
+      "label": "VP8+Vorbis WebM",
+      "readyState": 0,
+      "networkState": 2,
+      "error": null,
+      "srcAttr": "/fixtures/vp8-vorbis.webm",
+      "currentSrc": "http://127.0.0.1:40467/fixtures/vp8-vorbis.webm",
+      "paused": true,
+      "ended": false,
+      "muted": true,
+      "autoplay": true,
+      "controls": true,
+      "currentTime": 0,
+      "duration": null,
+      "videoWidth": 0,
+      "videoHeight": 0,
+      "seeking": false,
+      "playbackRate": 1,
+      "volume": 1,
+      "buffered": [],
+      "playCalls": 0,
+      "playResolved": 0,
+      "playErrors": [],
+      "clicks": 0,
+      "pauseClicks": 0,
+      "first": {
+        "emptied": 69,
+        "loadstart": 70
+      },
+      "eventCount": 2,
+      "quality": null,
+      "events": [
+        {
+          "t": 69,
+          "ev": "emptied",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        },
+        {
+          "t": 70,
+          "ev": "loadstart",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      ]
+    },
+    "videoCount": 1,
+    "readyStateDoc": "interactive",
+    "href": "http://127.0.0.1:40467/media?src=/fixtures/vp8-vorbis.webm&label=VP8%2BVorbis%20WebM",
+    "title": "S4STATE {\"t_ms\":76,\"readyState\":0,\"networkState\":2,\"error\":null,\"paused\":true,\"ended\":false,\"muted\":true,\"autoplay\":true"
+  },
+  "exit_code": 0,
+  "exit_via": "ctrl_q",
+  "console": {
+    "count": 1,
+    "by_level": {
+      "Log": 1
+    },
+    "error_warn_samples": []
+  },
+  "process_output": {
+    "shell_errors": [],
+    "panics": [],
+    "crashes": [],
+    "shields_blocked_count": 0,
+    "gst_audio_video_lines": []
+  },
+  "log_lines": 107,
+  "server": {
+    "request_count": 3,
+    "path_counts": {
+      "/media": 1,
+      "/fixtures/vp8-vorbis.webm": 1,
+      "/favicon.ico": 1
+    },
+    "range_requests": 1,
+    "sample_requests": [
+      {
+        "method": "GET",
+        "path": "/media",
+        "query": "src=/fixtures/vp8-vorbis.webm&label=VP8%2BVorbis%20WebM",
+        "range": null,
+        "status": 200,
+        "bytes": 6428,
+        "user_agent": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Servo/0.9.0 Firefox/153.0"
+      },
+      {
+        "method": "GET",
+        "path": "/fixtures/vp8-vorbis.webm",
+        "query": "",
+        "range": "bytes=0-",
+        "status": 206,
+        "bytes": 148761,
+        "user_agent": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Servo/0.9.0 Firefox/153.0"
+      },
+      {
+        "method": "GET",
+        "path": "/favicon.ico",
+        "query": "",
+        "range": null,
+        "status": 404,
+        "bytes": 10,
+        "user_agent": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Servo/0.9.0 Firefox/153.0"
+      }
+    ]
+  },
+  "log_file": "results/baseline-local-vp8-vorbis.log",
+  "completed_at": "2026-12-22T05:20:14.452057+00:00"
+}

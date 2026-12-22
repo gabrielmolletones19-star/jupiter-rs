@@ -297,6 +297,84 @@ timeout de GitHub se repitió con 30 s (mismo resultado: solo `HeadParsed`).
   WebGL/WebGPU, APIs faltantes y DRM fuera de alcance) y después S2d (chrome persistente,
   popups/animación, `EngineBackend`, descargas sin API).
 
+## Servo 0.9.0 — S4 medios/GPU (Linux/Xvfb, 2026-12-22, experimental)
+
+Rama `experiments/servo-shell` (sin merge ni push): `s2/` habilita
+`servo = { version = "=0.9.0", features = ["media-gstreamer"] }` conservando defaults;
+`Cargo.lock` suma 39 crates (`gstreamer` 0.25.4, `glib` 0.22.11,
+`servo-media-gstreamer{,-render,-render-unix}` 0.9.0, `system-deps`, etc.). Build release
+`--locked` con clang 18 (`env -i`, `CC=clang`, `CXX=clang++`,
+`PKG_CONFIG=/usr/bin/pkg-config`, jobs=2, target existente): **17:32.36**, RSS máx
+3 893 652 kB, **0 warnings/0 errores**; binario **163 257 648 B (155,69 MiB)**, sha256
+`4b5c26b9…a41f63`, **+1,03 MiB (+0,67 %)** frente a S2c (162 175 584 B / 154,66 MiB);
+`s2/target` 5,08 GiB (+1,5 GB). GStreamer del sistema **1.24.2** con plugins
+base/good/bad/ugly/libav. Detalle, comandos y limitaciones en
+[`experiments/servo-shell/s4/REPORT.md`](../experiments/servo-shell/s4/REPORT.md),
+`results/build.json` y `s4/results/*.json`.
+
+**Playback local real** (clips deterministas 320×240@15, 4 s, HTTP Range/206; Xvfb aislado
+:84, `JUPITER_S4_TEST=1`, `HOME`/XDG bajo `/tmp/opencode/s4-home`, 8 escenarios S4 + 8 de
+línea base, 0 crashes/0 huérfanos/16 salidas 0):
+
+| Escenario local | Códec/contenedor | Modo | `readyState` | `videoW×H` | `duration` | `currentTime` (s) | Checks | PSS / privada / hilos / CPU 2 s |
+|---|---|---|---:|---|---:|---|---|---|---|
+| `local-vp9-opus` | WebM VP9+Opus | autoplay muted | 4 | 320×240 | 4,017 s | 0 → 1,003 → 3,509 | 9/9 OK | 276,04 MiB / 259,37 / 63 / **98,44 %** |
+| `local-vp8-vorbis` | WebM VP8+Vorbis | autoplay muted | 4 | 320×240 | 4,011 s | 0 → 1,003 → 3,507 | 9/9 OK | 273,92 MiB / 257,22 / 65 / **97,21 %** |
+| `local-h264-aac` | MP4 H.264 Constrained Baseline+AAC | autoplay muted | 4 | 320×240 | 4,032 s | 0,502 → 1,002 → 3,507 | 9/9 OK | 308,73 MiB / 290,12 / 66 / **96,81 %** |
+| `local-vp8-click` | WebM VP8+Vorbis | clic real, muted | 4 | 320×240 | 4,011 s | 0 pausado → 0,502 → 3,008 | 11/11 OK | 272,98 MiB / 256,30 / 65 / **95,25 %** |
+| `local-vp9-unmuted` | WebM VP9+Opus | clic real, `muted=false` | 4 | 320×240 | 4,017 s | 0 pausado → 0,503 → 3,008 | 11/11 OK | 273,23 MiB / 256,56 / 63 / **95,19 %** |
+
+- Todos con `error=null`, `paused=false`, `playErrors=[]`, eventos
+  `loadedmetadata/loadeddata/canplay/canplaythrough/playing`, capturas con barras SMPTE
+  reales (`s4/screenshots/local-*.png`). Línea base S3 sin medios: `readyState=0`,
+  `duration=null`, 0×0, `currentTime=0`, sin avance. `local-vp8-click` y
+  `local-vp9-unmuted` parten de `paused=true,currentTime=0` y un clic real `xdotool` sobre
+  `[data-probe="play"]` deja `clicks=1`, `playResolved=1` y `currentTime` avanzando.
+- **Audio:** en Xvfb sin Pulse/ALSA el shell registra
+  `[ALSOFT] (EE) Failed to connect PipeWire event context (errno: 112)` y al cerrar
+  `GStreamer-CRITICAL ... gst_bus_set_flushing ...` (no fatal); `gst-launch` muestra
+  `Failed to connect: Connection refused` de `pulsesink` y cae a `fake-audio-sink`;
+  `GST_AUDIO_SINK=fakesink` no evita el intento de Pulse. `muted=false` reproduce sin error
+  en el shell, pero **no hay audio audible verificable** en Xvfb.
+- **YouTube real (`watch?v=YE7VzlLtp-4`):** `Complete` en 5,445 s (base 8,327 s); `<video>`
+  sigue con `readyState=0`, `networkState=0`, `error=null`, `src=""`, `paused=true`,
+  `currentTime=0`, `duration=null`, 0×0 antes y tras **2 clics reales** en `(344,248)`;
+  texto literal «No puedes reproducir este video en tu navegador. Más información 0:00 /
+  9:57»; 18 mensajes consola (5 Log, 1 Info, 11 Error repetidos de
+  `base_module_set:2427:116 ki`), 5 bloqueos de Escudos; captura
+  `s4/screenshots/youtube.png`. `MediaSource`, `ManagedMediaSource` y
+  `navigator.mediaCapabilities` son `undefined`; `canPlayType` devuelve `"probably"` para
+  VP9/VP8/H.264/AV1+AAC. Los códecs locales funcionan, pero el player no elige fallback
+  progresivo y no recibe `src`: bloqueo por MSE/API del motor (sin error de `<video>` ni
+  evidencia de DRM). Recursos del intento: 614,30 MiB PSS / 78 hilos / 18,54 % CPU (3 s de
+  carga) y 620,75 MiB PSS / 76 hilos / 1,65 % (3 s tras clic; no hubo 10 s de reproducción
+  porque no arrancó), frente a 570,16 MiB / 53 hilos / 21,43 % y 576,18 MiB / 52 hilos /
+  1,98 % del binario sin medios.
+- **WebGL/WebGPU/GPU y VA-API:** `canvas.getContext("webgl"|"webgl2"|"webgpu")` devuelve
+  `null`; `navigator.gpu` es `undefined` (features `webgl`/`webgpu` de `servo` 0.9.0 no
+  activadas en los defaults; S4 solo añadió `media-gstreamer`). Xvfb usa llvmpipe (software).
+  Además `servo-media-gstreamer` 0.9.0 elimina explícitamente los plugins `va`/`vaapi` en
+  Linux (`registry.remove_plugin`), por lo que **VA-API no se expone**; la CPU de ~95–98 %
+  de un núcleo en playback 320×240@15 confirma software. No se asume aceleración por
+  hardware ni se midió 1080p/GPU real.
+- **Coste antes/después (mismo runner/Xvfb):** `jupiter://newtab` 253,75 → 258,42 MiB PSS
+  (+4,67 MiB, +1,84 %), 47→48 hilos, carga 0,358→0,237 s y `window_ready` 0,220→0,141 s;
+  `gpu` 210,36→215,44 MiB PSS (48 hilos); `local-*` sin medios ~250,72–253,50 MiB PSS /
+  47 hilos / CPU 6,9–7,4 % → con playback 272,98–276,04 MiB (VP8/VP9) y 308,73 MiB
+  (H.264+AAC), 63–66 hilos y 95,19–98,44 % de 1 núcleo en ventana de 2 s. `Complete` de la
+  página de medios ~2,8 s (vs ~0,26 s; incluye init/escaneo GStreamer y precarga; varió
+  0,95–3,10 s en pasadas exploratorias). `gpu` S4 crea un `<video>` para `canPlayType` y
+  suma ~0,6 s de inicialización en esa página.
+- **Regresión y conclusión:** `smoke_s2b.py` 47/47 ×2; `smoke_s2c.py` s2c-mp 22/22,
+  shields 21/21 ×2, shields-mp 21/21, palette 8/8, s2c mono 22/22 en reintento (1 check
+  transitorio en la primera pasada); 0 crashes/0 huérfanos. `smoke.py` S2a espera el título
+  viejo y falla igual con el binario S3 (pre-existente). **S4 = primer slice logrado con
+  salvedades; no promocionar** el shell a `master` como sustituto de CEF: YouTube 1080p
+  bloqueado por MSE/API, WebGL/WebGPU no habilitados, VA-API desactivado por
+  `servo-media-gstreamer` 0.9.0, audio real/DRM pendientes. Próximos pasos: habilitar y
+  probar `webgl`/`webgpu`, resolver `MediaSource`/MSE para YouTube, audio real en escritorio,
+  decidir VA-API y seguir S2d.
+
 ## Servo — build limpio y SpiderMonkey desde fuente (Linux, 2026-12-20, experimental)
 
 Rama `experiments/servo-shell` (`clean-build/`, commits `ff4152f` y `7b82022`, sin merge).

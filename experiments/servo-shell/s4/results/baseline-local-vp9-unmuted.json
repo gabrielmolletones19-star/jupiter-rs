@@ -1,0 +1,2330 @@
+{
+  "scenario": "local-vp9-unmuted",
+  "category": "medios-local",
+  "kind": "local",
+  "url": "http://127.0.0.1:40467/media?src=/fixtures/vp9-opus.webm&label=VP9%2BOpus%20unmuted&autoplay=0&muted=0",
+  "note": "WebM VP9+Opus con muted=false y clic real (sink de audio en Xvfb sin Pulse/ALSA).",
+  "binary": "/tmp/opencode/servo-s2-shell-s3-bin",
+  "binary_size": 162175584,
+  "command_preview": [
+    "/tmp/opencode/servo-s2-shell-s3-bin",
+    "--width",
+    "1024",
+    "--height",
+    "768",
+    "--exit-after-seconds",
+    "30",
+    "--no-sleep",
+    "--post-load-js",
+    "<PROBE_JS>",
+    "http://127.0.0.1:40467/media?src=/fixtures/vp9-opus.webm&label=VP9%2BOpus%20unmuted&autoplay=0&muted=0"
+  ],
+  "started_at": "2026-12-22T05:20:37.643676+00:00",
+  "snapshots": {
+    "before_click": {
+      "summary": {
+        "title": "S4STATE {\"t_ms\":2833,\"readyState\":0,\"networkState\":1,\"error\":null,\"paused\":true,\"ended\":false,\"muted\":false,\"autoplay\":false,\"currentTime\":0,\"duration\":null,\"videoWidth\":0,\"videoHeight\":0,\"currentSrc\":\"http://127.0.0.1:40467/fixtures/vp9-op",
+        "url": "http://127.0.0.1:40467/media?src=/fixtures/vp9-opus.webm&label=VP9%2BOpus%20unmuted&autoplay=0&muted=0",
+        "bodyText_len": 1097,
+        "bodyText_sample": "S4 media playback fixture VP9+Opus unmuted · autoplay=false muted=false Reproducir Pausa { \"t_ms\": 2833, \"src\": \"/fixtures/vp9-opus.webm\", \"label\": \"VP9+Opus unmuted\", \"readyState\": 0, \"networkState\": 1, \"error\": null, \"srcAttr\": \"/fixtures/vp9-opus.webm\", \"currentSrc\": \"http://127.0.0.1:40467/fixtures/vp9-opus.webm\", \"paused\": true, \"ended\": false, \"muted\":",
+        "probe_coords": {
+          "video": {
+            "x": 354,
+            "y": 165,
+            "w": 644,
+            "h": 154
+          },
+          "play": {
+            "x": 92,
+            "y": 272,
+            "w": 121,
+            "h": 40
+          },
+          "pause": {
+            "x": 206,
+            "y": 272,
+            "w": 82,
+            "h": 40
+          },
+          "status": {
+            "x": 512,
+            "y": 425,
+            "w": 960,
+            "h": 242
+          }
+        },
+        "scrollY": 0
+      },
+      "state": {
+        "t_ms": 2833,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 70,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    "pre_click_advance": {
+      "summary": {
+        "title": "S4STATE {\"t_ms\":6438,\"readyState\":0,\"networkState\":1,\"error\":null,\"paused\":true,\"ended\":false,\"muted\":false,\"autoplay\":false,\"currentTime\":0,\"duration\":null,\"videoWidth\":0,\"videoHeight\":0,\"currentSrc\":\"http://127.0.0.1:40467/fixtures/vp9-op",
+        "url": "http://127.0.0.1:40467/media?src=/fixtures/vp9-opus.webm&label=VP9%2BOpus%20unmuted&autoplay=0&muted=0",
+        "bodyText_len": 1097,
+        "bodyText_sample": "S4 media playback fixture VP9+Opus unmuted · autoplay=false muted=false Reproducir Pausa { \"t_ms\": 6438, \"src\": \"/fixtures/vp9-opus.webm\", \"label\": \"VP9+Opus unmuted\", \"readyState\": 0, \"networkState\": 1, \"error\": null, \"srcAttr\": \"/fixtures/vp9-opus.webm\", \"currentSrc\": \"http://127.0.0.1:40467/fixtures/vp9-opus.webm\", \"paused\": true, \"ended\": false, \"muted\":",
+        "probe_coords": {
+          "video": {
+            "x": 354,
+            "y": 165,
+            "w": 644,
+            "h": 154
+          },
+          "play": {
+            "x": 92,
+            "y": 272,
+            "w": 121,
+            "h": 40
+          },
+          "pause": {
+            "x": 206,
+            "y": 272,
+            "w": 82,
+            "h": 40
+          },
+          "status": {
+            "x": 512,
+            "y": 425,
+            "w": 960,
+            "h": 242
+          }
+        },
+        "scrollY": 0
+      },
+      "state": {
+        "t_ms": 6438,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 70,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    "after_click": {
+      "summary": {
+        "title": "S4STATE {\"t_ms\":7641,\"readyState\":0,\"networkState\":1,\"error\":null,\"paused\":false,\"ended\":false,\"muted\":false,\"autoplay\":false,\"currentTime\":0,\"duration\":null,\"videoWidth\":0,\"videoHeight\":0,\"currentSrc\":\"http://127.0.0.1:40467/fixtures/vp9-o",
+        "url": "http://127.0.0.1:40467/media?src=/fixtures/vp9-opus.webm&label=VP9%2BOpus%20unmuted&autoplay=0&muted=0",
+        "bodyText_len": 1400,
+        "bodyText_sample": "S4 media playback fixture VP9+Opus unmuted · autoplay=false muted=false Reproducir Pausa { \"t_ms\": 7641, \"src\": \"/fixtures/vp9-opus.webm\", \"label\": \"VP9+Opus unmuted\", \"readyState\": 0, \"networkState\": 1, \"error\": null, \"srcAttr\": \"/fixtures/vp9-opus.webm\", \"currentSrc\": \"http://127.0.0.1:40467/fixtures/vp9-opus.webm\", \"paused\": false, \"ended\": false, \"muted\"",
+        "probe_coords": {
+          "video": {
+            "x": 354,
+            "y": 165,
+            "w": 644,
+            "h": 154
+          },
+          "play": {
+            "x": 92,
+            "y": 272,
+            "w": 121,
+            "h": 40
+          },
+          "pause": {
+            "x": 206,
+            "y": 272,
+            "w": 82,
+            "h": 40
+          },
+          "status": {
+            "x": 512,
+            "y": 425,
+            "w": 960,
+            "h": 242
+          }
+        },
+        "scrollY": 0
+      },
+      "state": {
+        "t_ms": 7641,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70,
+          "button_play_click": 6755,
+          "play": 6757,
+          "waiting": 6757
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 6757,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    "final": {
+      "summary": {
+        "title": "S4STATE {\"t_ms\":10044,\"readyState\":0,\"networkState\":1,\"error\":null,\"paused\":false,\"ended\":false,\"muted\":false,\"autoplay\":false,\"currentTime\":0,\"duration\":null,\"videoWidth\":0,\"videoHeight\":0,\"currentSrc\":\"http://127.0.0.1:40467/fixtures/vp9-",
+        "url": "http://127.0.0.1:40467/media?src=/fixtures/vp9-opus.webm&label=VP9%2BOpus%20unmuted&autoplay=0&muted=0",
+        "bodyText_len": 1400,
+        "bodyText_sample": "S4 media playback fixture VP9+Opus unmuted · autoplay=false muted=false Reproducir Pausa { \"t_ms\": 10044, \"src\": \"/fixtures/vp9-opus.webm\", \"label\": \"VP9+Opus unmuted\", \"readyState\": 0, \"networkState\": 1, \"error\": null, \"srcAttr\": \"/fixtures/vp9-opus.webm\", \"currentSrc\": \"http://127.0.0.1:40467/fixtures/vp9-opus.webm\", \"paused\": false, \"ended\": false, \"muted",
+        "probe_coords": {
+          "video": {
+            "x": 354,
+            "y": 165,
+            "w": 644,
+            "h": 154
+          },
+          "play": {
+            "x": 92,
+            "y": 272,
+            "w": 121,
+            "h": 40
+          },
+          "pause": {
+            "x": 206,
+            "y": 272,
+            "w": 82,
+            "h": 40
+          },
+          "status": {
+            "x": 512,
+            "y": 425,
+            "w": 960,
+            "h": 242
+          }
+        },
+        "scrollY": 0
+      },
+      "state": {
+        "t_ms": 10044,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70,
+          "button_play_click": 6755,
+          "play": 6757,
+          "waiting": 6757
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 6757,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    }
+  },
+  "xdotool_calls": [
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "mousemove",
+        "--window",
+        "2097154",
+        "92",
+        "272",
+        "click",
+        "1"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "ctrl+q"
+      ],
+      "rc": 0,
+      "stderr": ""
+    }
+  ],
+  "window_ready": true,
+  "window_ready_s": 0.142,
+  "initial_load_found": true,
+  "initial_load_time_s": 0.254,
+  "timeout": false,
+  "screenshots": {
+    "initial": {
+      "path": "screenshots/baseline-local-vp9-unmuted-before.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 37552,
+      "window_geometry": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 768
+      },
+      "mean_rgb": [
+        16.02,
+        20.86,
+        27.57
+      ],
+      "stddev_rgb": [
+        20.64,
+        22.13,
+        27.32
+      ],
+      "gray_range": [
+        0,
+        255
+      ],
+      "uniform_color": false
+    },
+    "after_click": {
+      "path": "screenshots/baseline-local-vp9-unmuted-after-click.png",
+      "width": 1024,
+      "height": 768,
+      "bytes": 37290,
+      "window_geometry": {
+        "x": 0,
+        "y": 0,
+        "width": 1024,
+        "height": 768
+      },
+      "mean_rgb": [
+        16.02,
+        20.86,
+        27.58
+      ],
+      "stddev_rgb": [
+        20.66,
+        22.15,
+        27.34
+      ],
+      "gray_range": [
+        0,
+        255
+      ],
+      "uniform_color": false
+    }
+  },
+  "click": {
+    "probe": {
+      "x": 92,
+      "y": 272,
+      "w": 121,
+      "h": 40
+    },
+    "x": 92,
+    "y": 272,
+    "t": 6.903,
+    "ok": true
+  },
+  "metrics": {
+    "root_pid": 120544,
+    "interval_seconds": 2.024,
+    "process_count": 1,
+    "thread_count": 48,
+    "pss_mib": 253.5,
+    "rss_mib": 282.48,
+    "private_mib": 233.11,
+    "shared_clean_mib": 49.37,
+    "shared_dirty_mib": 0.0,
+    "cpu_delta_ticks": 14,
+    "cpu_pct_one_core": 6.92,
+    "processes": [
+      {
+        "pid": 120544,
+        "ppid": 119435,
+        "comm": "servo-s2-shell-",
+        "threads": 48,
+        "pss_mib": 253.5,
+        "rss_mib": 282.48,
+        "private_mib": 233.11,
+        "cmdline": "/tmp/opencode/servo-s2-shell-s3-bin --width 1024 --height 768 --exit-after-seconds 30 --no-sleep --post-load-js (function(){try{var s=(window.__s4State?window.__s4State():null);if(window.__s4Publish)window.__s4Publish();"
+      }
+    ]
+  },
+  "final_state": {
+    "t_ms": 10044,
+    "readyState": 0,
+    "networkState": 1,
+    "error": null,
+    "paused": false,
+    "ended": false,
+    "muted": false,
+    "autoplay": false,
+    "currentTime": 0,
+    "duration": null,
+    "videoWidth": 0,
+    "videoHeight": 0,
+    "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+    "buffered": [],
+    "playCalls": 1,
+    "playResolved": 0,
+    "playErrors": [],
+    "clicks": 1,
+    "pauseClicks": 0,
+    "first": {
+      "emptied": 64,
+      "loadstart": 67,
+      "progress": 69,
+      "suspend": 70,
+      "button_play_click": 6755,
+      "play": 6757,
+      "waiting": 6757
+    },
+    "eventCount": 7,
+    "lastEvent": {
+      "t": 6757,
+      "ev": "waiting",
+      "rs": 0,
+      "ns": 1,
+      "ct": 0,
+      "paused": false,
+      "err": null
+    }
+  },
+  "state_timeline": [
+    {
+      "t": 0.237,
+      "value": {
+        "t_ms": 24,
+        "readyState": 0,
+        "networkState": 3,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {},
+        "eventCount": 0,
+        "lastEvent": null
+      }
+    },
+    {
+      "t": 0.251,
+      "value": {
+        "t_ms": 66,
+        "readyState": 0,
+        "networkState": 2,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64
+        },
+        "eventCount": 1,
+        "lastEvent": {
+          "t": 64,
+          "ev": "emptied",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 0.251,
+      "value": {
+        "t_ms": 67,
+        "readyState": 0,
+        "networkState": 2,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67
+        },
+        "eventCount": 2,
+        "lastEvent": {
+          "t": 67,
+          "ev": "loadstart",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 0.253,
+      "value": {
+        "t_ms": 69,
+        "readyState": 0,
+        "networkState": 2,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69
+        },
+        "eventCount": 3,
+        "lastEvent": {
+          "t": 69,
+          "ev": "progress",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 0.254,
+      "value": {
+        "t_ms": 70,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 70,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 2.623,
+      "value": {
+        "t_ms": 82,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 70,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 2.627,
+      "value": {
+        "t_ms": 425,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 70,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 2.627,
+      "value": {
+        "t_ms": 826,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 70,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 2.627,
+      "value": {
+        "t_ms": 1229,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 70,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 2.627,
+      "value": {
+        "t_ms": 1629,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 70,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 2.627,
+      "value": {
+        "t_ms": 2030,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 70,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 2.627,
+      "value": {
+        "t_ms": 2433,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 70,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.017,
+      "value": {
+        "t_ms": 2833,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 70,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.419,
+      "value": {
+        "t_ms": 3234,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 70,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 3.819,
+      "value": {
+        "t_ms": 3635,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 70,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 4.221,
+      "value": {
+        "t_ms": 4035,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 70,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 4.62,
+      "value": {
+        "t_ms": 4436,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 70,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 5.021,
+      "value": {
+        "t_ms": 4836,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 70,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 5.423,
+      "value": {
+        "t_ms": 5237,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 70,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 5.821,
+      "value": {
+        "t_ms": 5637,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 70,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 6.223,
+      "value": {
+        "t_ms": 6037,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 70,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 6.625,
+      "value": {
+        "t_ms": 6438,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 0,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 0,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70
+        },
+        "eventCount": 4,
+        "lastEvent": {
+          "t": 70,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 6.939,
+      "value": {
+        "t_ms": 6755,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": true,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70,
+          "button_play_click": 6755
+        },
+        "eventCount": 5,
+        "lastEvent": {
+          "t": 6755,
+          "ev": "button_play_click",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 6.942,
+      "value": {
+        "t_ms": 6757,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70,
+          "button_play_click": 6755,
+          "play": 6757
+        },
+        "eventCount": 6,
+        "lastEvent": {
+          "t": 6757,
+          "ev": "play",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 6.942,
+      "value": {
+        "t_ms": 6757,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70,
+          "button_play_click": 6755,
+          "play": 6757,
+          "waiting": 6757
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 6757,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 7.028,
+      "value": {
+        "t_ms": 6840,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70,
+          "button_play_click": 6755,
+          "play": 6757,
+          "waiting": 6757
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 6757,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 7.424,
+      "value": {
+        "t_ms": 7240,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70,
+          "button_play_click": 6755,
+          "play": 6757,
+          "waiting": 6757
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 6757,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 7.826,
+      "value": {
+        "t_ms": 7641,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70,
+          "button_play_click": 6755,
+          "play": 6757,
+          "waiting": 6757
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 6757,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 8.227,
+      "value": {
+        "t_ms": 8041,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70,
+          "button_play_click": 6755,
+          "play": 6757,
+          "waiting": 6757
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 6757,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 8.626,
+      "value": {
+        "t_ms": 8442,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70,
+          "button_play_click": 6755,
+          "play": 6757,
+          "waiting": 6757
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 6757,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 9.026,
+      "value": {
+        "t_ms": 8842,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70,
+          "button_play_click": 6755,
+          "play": 6757,
+          "waiting": 6757
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 6757,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 9.43,
+      "value": {
+        "t_ms": 9243,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70,
+          "button_play_click": 6755,
+          "play": 6757,
+          "waiting": 6757
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 6757,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 9.829,
+      "value": {
+        "t_ms": 9643,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70,
+          "button_play_click": 6755,
+          "play": 6757,
+          "waiting": 6757
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 6757,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    },
+    {
+      "t": 10.228,
+      "value": {
+        "t_ms": 10044,
+        "readyState": 0,
+        "networkState": 1,
+        "error": null,
+        "paused": false,
+        "ended": false,
+        "muted": false,
+        "autoplay": false,
+        "currentTime": 0,
+        "duration": null,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+        "buffered": [],
+        "playCalls": 1,
+        "playResolved": 0,
+        "playErrors": [],
+        "clicks": 1,
+        "pauseClicks": 0,
+        "first": {
+          "emptied": 64,
+          "loadstart": 67,
+          "progress": 69,
+          "suspend": 70,
+          "button_play_click": 6755,
+          "play": 6757,
+          "waiting": 6757
+        },
+        "eventCount": 7,
+        "lastEvent": {
+          "t": 6757,
+          "ev": "waiting",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": false,
+          "err": null
+        }
+      }
+    }
+  ],
+  "checks": {
+    "click_ok": true,
+    "click_registered_by_page": true,
+    "video_readyState_ge2": false,
+    "video_readyState_ge3": false,
+    "dimensions_positive": false,
+    "duration_positive": false,
+    "no_media_error": true,
+    "paused_false_final": true,
+    "play_errors_empty": true,
+    "autoplay_time_advancing": false,
+    "click_time_advancing": false,
+    "paused_before_click": true
+  },
+  "checks_all_ok": false,
+  "load_events": [
+    {
+      "t": 0.195,
+      "tab": 1,
+      "status": "HeadParsed"
+    },
+    {
+      "t": 0.254,
+      "tab": 1,
+      "status": "Complete"
+    }
+  ],
+  "post_load_all": [
+    {
+      "t": 2.623,
+      "value": {
+        "kind": "s4media",
+        "state": {
+          "t_ms": 81,
+          "src": "/fixtures/vp9-opus.webm",
+          "label": "VP9+Opus unmuted",
+          "readyState": 0,
+          "networkState": 1,
+          "error": null,
+          "srcAttr": "/fixtures/vp9-opus.webm",
+          "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+          "paused": true,
+          "ended": false,
+          "muted": false,
+          "autoplay": false,
+          "controls": true,
+          "currentTime": 0,
+          "duration": null,
+          "videoWidth": 0,
+          "videoHeight": 0,
+          "seeking": false,
+          "playbackRate": 1,
+          "volume": 1,
+          "buffered": [],
+          "playCalls": 0,
+          "playResolved": 0,
+          "playErrors": [],
+          "clicks": 0,
+          "pauseClicks": 0,
+          "first": {
+            "emptied": 64,
+            "loadstart": 67,
+            "progress": 69,
+            "suspend": 70
+          },
+          "eventCount": 4,
+          "quality": null,
+          "events": [
+            {
+              "t": 64,
+              "ev": "emptied",
+              "rs": 0,
+              "ns": 2,
+              "ct": 0,
+              "paused": true,
+              "err": null
+            },
+            {
+              "t": 67,
+              "ev": "loadstart",
+              "rs": 0,
+              "ns": 2,
+              "ct": 0,
+              "paused": true,
+              "err": null
+            },
+            {
+              "t": 69,
+              "ev": "progress",
+              "rs": 0,
+              "ns": 2,
+              "ct": 0,
+              "paused": true,
+              "err": null
+            },
+            {
+              "t": 70,
+              "ev": "suspend",
+              "rs": 0,
+              "ns": 1,
+              "ct": 0,
+              "paused": true,
+              "err": null
+            }
+          ]
+        },
+        "videoCount": 1,
+        "readyStateDoc": "interactive",
+        "href": "http://127.0.0.1:40467/media?src=/fixtures/vp9-opus.webm&label=VP9%2BOpus%20unmuted&autoplay=0&muted=0",
+        "title": "S4STATE {\"t_ms\":82,\"readyState\":0,\"networkState\":1,\"error\":null,\"paused\":true,\"ended\":false,\"muted\":false,\"autoplay\":fal"
+      }
+    }
+  ],
+  "post_load": {
+    "kind": "s4media",
+    "state": {
+      "t_ms": 81,
+      "src": "/fixtures/vp9-opus.webm",
+      "label": "VP9+Opus unmuted",
+      "readyState": 0,
+      "networkState": 1,
+      "error": null,
+      "srcAttr": "/fixtures/vp9-opus.webm",
+      "currentSrc": "http://127.0.0.1:40467/fixtures/vp9-opus.webm",
+      "paused": true,
+      "ended": false,
+      "muted": false,
+      "autoplay": false,
+      "controls": true,
+      "currentTime": 0,
+      "duration": null,
+      "videoWidth": 0,
+      "videoHeight": 0,
+      "seeking": false,
+      "playbackRate": 1,
+      "volume": 1,
+      "buffered": [],
+      "playCalls": 0,
+      "playResolved": 0,
+      "playErrors": [],
+      "clicks": 0,
+      "pauseClicks": 0,
+      "first": {
+        "emptied": 64,
+        "loadstart": 67,
+        "progress": 69,
+        "suspend": 70
+      },
+      "eventCount": 4,
+      "quality": null,
+      "events": [
+        {
+          "t": 64,
+          "ev": "emptied",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        },
+        {
+          "t": 67,
+          "ev": "loadstart",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        },
+        {
+          "t": 69,
+          "ev": "progress",
+          "rs": 0,
+          "ns": 2,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        },
+        {
+          "t": 70,
+          "ev": "suspend",
+          "rs": 0,
+          "ns": 1,
+          "ct": 0,
+          "paused": true,
+          "err": null
+        }
+      ]
+    },
+    "videoCount": 1,
+    "readyStateDoc": "interactive",
+    "href": "http://127.0.0.1:40467/media?src=/fixtures/vp9-opus.webm&label=VP9%2BOpus%20unmuted&autoplay=0&muted=0",
+    "title": "S4STATE {\"t_ms\":82,\"readyState\":0,\"networkState\":1,\"error\":null,\"paused\":true,\"ended\":false,\"muted\":false,\"autoplay\":fal"
+  },
+  "exit_code": 0,
+  "exit_via": "ctrl_q",
+  "console": {
+    "count": 1,
+    "by_level": {
+      "Log": 1
+    },
+    "error_warn_samples": []
+  },
+  "process_output": {
+    "shell_errors": [],
+    "panics": [],
+    "crashes": [],
+    "shields_blocked_count": 0,
+    "gst_audio_video_lines": []
+  },
+  "log_lines": 105,
+  "server": {
+    "request_count": 3,
+    "path_counts": {
+      "/media": 1,
+      "/fixtures/vp9-opus.webm": 1,
+      "/favicon.ico": 1
+    },
+    "range_requests": 1,
+    "sample_requests": [
+      {
+        "method": "GET",
+        "path": "/media",
+        "query": "src=/fixtures/vp9-opus.webm&label=VP9%2BOpus%20unmuted&autoplay=0&muted=0",
+        "range": null,
+        "status": 200,
+        "bytes": 6428,
+        "user_agent": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Servo/0.9.0 Firefox/153.0"
+      },
+      {
+        "method": "GET",
+        "path": "/fixtures/vp9-opus.webm",
+        "query": "",
+        "range": "bytes=0-",
+        "status": 206,
+        "bytes": 122841,
+        "user_agent": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Servo/0.9.0 Firefox/153.0"
+      },
+      {
+        "method": "GET",
+        "path": "/favicon.ico",
+        "query": "",
+        "range": null,
+        "status": 404,
+        "bytes": 10,
+        "user_agent": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Servo/0.9.0 Firefox/153.0"
+      }
+    ]
+  },
+  "log_file": "results/baseline-local-vp9-unmuted.log",
+  "completed_at": "2026-12-22T05:20:49.070700+00:00"
+}

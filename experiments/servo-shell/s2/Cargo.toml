@@ -10,7 +10,7 @@ publish = false
 
 [dependencies]
 # Misma versión fijada que S0/S1 (release 2026-12-10).
-servo = "=0.9.0"
+servo = { version = "=0.9.0", features = ["media-gstreamer"] }
 euclid = "0.22.14"
 winit = "0.30.13"
 url = "2.5.9"

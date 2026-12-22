@@ -1,0 +1,327 @@
+{
+  "scenario": "jupiter-control",
+  "category": "control",
+  "kind": "control",
+  "url": "jupiter://newtab",
+  "note": "Control de arranque/reposo de jupiter://newtab.",
+  "binary": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+  "binary_size": 163257648,
+  "command_preview": [
+    "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+    "--width",
+    "1024",
+    "--height",
+    "768",
+    "--exit-after-seconds",
+    "22",
+    "--no-sleep",
+    "--post-load-js",
+    "<PROBE_JS>",
+    "jupiter://newtab"
+  ],
+  "started_at": "2026-12-22T05:39:53.468307+00:00",
+  "snapshots": {
+    "final": {
+      "summary": {
+        "title": "Nueva pestaña",
+        "url": "jupiter://newtab",
+        "bodyText_len": 495,
+        "bodyText_sample": "Jupiter RUST · SERVO Jupiter Navegador en Rust · rápido y ligero Y YouTube youtube.com W Wikipedia es.wikipedia.org G GitHub github.com X X x.com R Reddit reddit.com M MDN developer.mozilla.org RELOJ Hora local 01:39 Martes, 22 de diciembre de 2026 POMODORO Listo 25:00 Enfoque 25 Descanso 5 Largo 15 Iniciar Reiniciar SONIDOS Silencio Lluvia Ruido marrón Olea",
+        "probe_coords": {},
+        "scrollY": 0
+      },
+      "state": {
+        "title": "Nueva pestaña",
+        "url": "jupiter://newtab",
+        "page": "newtab",
+        "accent": "violet",
+        "pageTheme": "aurora",
+        "searchEngine": "google",
+        "searchBase": "https://www.google.com/search?q=",
+        "h1": "Jupiter",
+        "brandTag": "RUST · SERVO",
+        "bodyText": "Jupiter RUST · SERVO Jupiter Navegador en Rust · rápido y ligero Y YouTube youtube.com W Wikipedia es.wikipedia.org G GitHub github.com X X x.com R Reddit reddit.com M MDN developer.mozilla.org RELOJ Hora local 01:39 Martes, 22 de diciembre de 2026 POMODORO Listo 25:00 Enfoque 25 Descanso 5 Largo 15 Iniciar Reiniciar SONIDOS Silencio Lluvia Ruido marrón Oleaje Viento Volumen 55 % Detener Fondo Aurora Negro OLED Océano Atardecer Ajustes Ctrl + K paleta Ctrl + T nueva pestaña Ctrl + , ajustes",
+        "text": "JupiterRUST · SERVOJupiterNavegador en Rust · rápido y ligeroYYouTubeyoutube.comWWikipediaes.wikipedia.orgGGitHubgithub.comXXx.comRRedditreddit.comMMDNdeveloper.mozilla.orgRelojHora local01:39Martes, 22 de diciembre de 2026PomodoroListo25:00Enfoque 25Descanso 5Largo 15IniciarReiniciarSonidosSilencioLluviaRuido marrónOleajeVientoVolumen55 %DetenerFondoAuroraNegro OLEDOcéanoAtardecerAjustesCtrl+K paletaCtrl+T nueva pestañaCtrl+, ajustes (function () { 'use strict'; var $ = function (id) { return document.getElementById(id); }; function pad(n) { return n < 10 ? '0' + n : '' + n; } /* ---------- Reloj (minutos; clic para mostrar segundos) ---------- */ var clockTime = $('clock-time'); var clockDate = $('clock-date'); var clockDay = ''; var clockWithSeconds = false; var clockTimer = null; function renderClock() { var now = new Date(); if (clockTime) { var timeText = pad(now.getHours()) + ':' + pad(now.getMinutes()); if (clockWithSeconds) timeText += ':' + pad(now.getSeconds()); if (clockTime.textContent !== timeText) clockTime.textContent = timeText; clockTime.title = clockWithSeconds ? 'Clic para ocultar segundos' : 'Clic para mostrar segundos'; } if (clockDate) { var dayKey = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate(); if (dayKey !== clockDay) { clockDay = dayKey; var dateText = now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); clockDate.textContent = dateText.charAt(0).toUpperCase() + dateText.slice(1); } } return now; } function scheduleClock() { clearTimeout(clockTimer); var now = renderClock(); var delay = clockWithSeconds ? 1000 : (60000 - now.getSeconds() * 1000 - now.getMilliseconds()); clockTimer = setTimeout(scheduleClock, Math.max(250, delay)); } if (clockTime) { clockTime.addEventListener('click', function () { clockWithSeconds = !clockWithSeconds; scheduleClock(); }); } scheduleClock(); /* ---------- Audio compartido (Pomodoro + sonidos) ---------- */ var sound = { ctx: null, master: null, current: null, volume: 0.55 }; function ensureAudio() { var Ctor = window.AudioContext || window.webkitAudioContext; if (!Ctor) throw new Error('Web Audio no disponible'); if (!sound.ctx) { sound.ctx = new Ctor(); sound.master = sound.ctx.createGain(); sound.master.gain.value = sound.volume; sound.master.connect(sound.ctx.destination); } if (sound.ctx.state === 'suspended' && sound.ctx.resume) { sound.ctx.resume().catch(function () {}); } return sound.ctx; } function makeNoise(ctx, kind) { var len = Math.floor(ctx.sampleRate * 2.5); var buf = ctx.createBuffer(1, len, ctx.sampleRate); var data = buf.getChannelData(0); var last = 0; for (var i = 0; i < len; i++) { var white = Math.random() * 2 - 1; if (kind === 'brown') { last = (last + 0.02 * white) / 1.02; data[i] = last * 3.5; } else { data[i] = white; } } return buf; } function chime() { var ctx = ensureAudio(); var now = ctx.currentTime; [523.25, 659.25, 783.99].forEach(function (freq, i) { var osc = ctx.createOscillator(); var g = ctx.createGain(); osc.type = 'sine'; osc.frequency.value = freq; var t = now + i * 0.12; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 0.5); osc.connect(g); g.connect(ctx.destination); osc.start(t); osc.stop(t + 0.55); }); } /* ---------- Pomodoro ---------- */ var POMO_TOTAL = { focus: 25 * 60, short: 5 * 60, long: 15 * 60 }; var POMO_LABEL = { focus: 'Enfoque', short: 'Descanso', long: 'Descanso largo' }; var pomo = { mode: 'focus', remaining: POMO_TOTAL.focus, running: false, endAt: 0, sessions: 0 }; var pomoTime = $('pomo-time'); var pomoBar = $('pomo-bar'); var pomoStatus = $('pomo-status'); var pomoStart = $('pomo-start'); function fmtClock(sec) { sec = Math.max(0, Math.ceil(sec)); return pad(Math.floor(sec / 60)) + ':' + pad(sec % 60); } function renderPomo() { if (pomoTime) { pomoTime.textContent = fmtClock(pomo.remaining); pomoTime.dataset.remaining = String(Math.max(0, Math.ceil(pomo.remai",
+        "bg": "rgb(11, 13, 18)",
+        "bgToken": "#0b0d12",
+        "accentColor": "#7c6cff",
+        "scrollY": 0,
+        "hasSearchInput": true,
+        "hasSettingsForm": false,
+        "hasShim": true,
+        "checked": {},
+        "links": [
+          {
+            "href": "https://www.youtube.com/",
+            "text": "Y YouTube youtube.com",
+            "cls": "yt",
+            "x": 103,
+            "y": 392
+          },
+          {
+            "href": "https://es.wikipedia.org/",
+            "text": "W Wikipedia es.wikipedia.org",
+            "cls": "wiki",
+            "x": 267,
+            "y": 392
+          },
+          {
+            "href": "https://github.com/",
+            "text": "G GitHub github.com",
+            "cls": "gh",
+            "x": 430,
+            "y": 392
+          },
+          {
+            "href": "https://x.com/",
+            "text": "X X x.com",
+            "cls": "x",
+            "x": 594,
+            "y": 392
+          },
+          {
+            "href": "https://www.reddit.com/",
+            "text": "R Reddit reddit.com",
+            "cls": "reddit",
+            "x": 758,
+            "y": 392
+          },
+          {
+            "href": "https://developer.mozilla.org/",
+            "text": "M MDN developer.mozilla.org",
+            "cls": "mdn",
+            "x": 921,
+            "y": 392
+          },
+          {
+            "href": "jupiter://newtab?bg=aurora",
+            "text": "Aurora",
+            "cls": "bg-chip on",
+            "x": 105,
+            "y": 708
+          },
+          {
+            "href": "jupiter://newtab?bg=black",
+            "text": "Negro OLED",
+            "cls": "bg-chip",
+            "x": 200,
+            "y": 708
+          },
+          {
+            "href": "jupiter://newtab?bg=ocean",
+            "text": "Océano",
+            "cls": "bg-chip",
+            "x": 297,
+            "y": 708
+          },
+          {
+            "href": "jupiter://newtab?bg=sunset",
+            "text": "Atardecer",
+            "cls": "bg-chip",
+            "x": 389,
+            "y": 708
+          },
+          {
+            "href": "jupiter://settings",
+            "text": "Ajustes",
+            "cls": "bg-settings",
+            "x": 469,
+            "y": 708
+          }
+        ],
+        "entries": [],
+        "activeOptions": [],
+        "probes": {},
+        "probeStyles": {},
+        "formValues": {
+          "sound-volume": {
+            "value": "55"
+          }
+        },
+        "fixtures": {
+          "shieldCss": "",
+          "shieldGuard": false,
+          "adScript": false,
+          "s2c": null
+        },
+        "forms": [
+          {
+            "id": "",
+            "action": "https://www.google.com/search?q=",
+            "method": "get"
+          }
+        ],
+        "hooks": {
+          "widgets": "object",
+          "games": "undefined"
+        }
+      }
+    }
+  },
+  "xdotool_calls": [
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "F9"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "windowfocus",
+        "--sync",
+        "2097154"
+      ],
+      "rc": 0,
+      "stderr": ""
+    },
+    {
+      "args": [
+        "xdotool",
+        "key",
+        "--delay",
+        "50",
+        "ctrl+q"
+      ],
+      "rc": 0,
+      "stderr": ""
+    }
+  ],
+  "window_ready": true,
+  "window_ready_s": 0.141,
+  "initial_load_found": true,
+  "initial_load_time_s": 0.237,
+  "timeout": false,
+  "gpu_state": null,
+  "post_load": {
+    "kind": "control",
+    "readyState": "complete",
+    "href": "jupiter://newtab",
+    "title": "Nueva pestaña",
+    "bodyTextLen": 497,
+    "videos": 0,
+    "webgl": false,
+    "navigatorGpu": "undefined"
+  },
+  "metrics": {
+    "root_pid": 130864,
+    "interval_seconds": 3.017,
+    "process_count": 1,
+    "thread_count": 48,
+    "pss_mib": 258.42,
+    "rss_mib": 288.02,
+    "private_mib": 241.99,
+    "shared_clean_mib": 46.02,
+    "shared_dirty_mib": 0.0,
+    "cpu_delta_ticks": 16,
+    "cpu_pct_one_core": 5.3,
+    "processes": [
+      {
+        "pid": 130864,
+        "ppid": 130855,
+        "comm": "servo-s2-shell",
+        "threads": 48,
+        "pss_mib": 258.42,
+        "rss_mib": 288.02,
+        "private_mib": 241.99,
+        "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --exit-after-seconds 22 --no-sleep --post-load-js (function(){try{var c=document.createElement('canvas');var gl=n"
+      }
+    ]
+  },
+  "screenshot": {
+    "path": "screenshots/jupiter-control.png",
+    "width": 1024,
+    "height": 768,
+    "bytes": 191081,
+    "window_geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 768
+    },
+    "mean_rgb": [
+      24.95,
+      26.63,
+      35.06
+    ],
+    "stddev_rgb": [
+      37.64,
+      34.46,
+      36.96
+    ],
+    "gray_range": [
+      0,
+      255
+    ],
+    "uniform_color": false
+  },
+  "load_events": [
+    {
+      "t": 0.204,
+      "tab": 1,
+      "status": "HeadParsed"
+    },
+    {
+      "t": 0.237,
+      "tab": 1,
+      "status": "Complete"
+    }
+  ],
+  "post_load_all": [
+    {
+      "t": 0.239,
+      "value": {
+        "kind": "control",
+        "readyState": "complete",
+        "href": "jupiter://newtab",
+        "title": "Nueva pestaña",
+        "bodyTextLen": 497,
+        "videos": 0,
+        "webgl": false,
+        "navigatorGpu": "undefined"
+      }
+    }
+  ],
+  "exit_code": 0,
+  "exit_via": "ctrl_q",
+  "console": {
+    "count": 0,
+    "by_level": {},
+    "error_warn_samples": []
+  },
+  "process_output": {
+    "shell_errors": [],
+    "panics": [],
+    "crashes": [],
+    "shields_blocked_count": 0,
+    "gst_audio_video_lines": []
+  },
+  "log_lines": 19,
+  "log_file": "results/jupiter-control.log",
+  "completed_at": "2026-12-22T05:40:01.901305+00:00"
+}
