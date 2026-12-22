@@ -679,7 +679,7 @@ Inno Setup 6 para el `.exe`) y `scripts\release-windows.ps1 -Tag v0.1.0 -Notes "
   con PR #38 mergeado, `126b993`, `d67c2e5`; PR #40 mergeado, `2e191ea`, `13e4907`, Autocompletado extraído
   a `jupiter-core`; PoC WebView2 medida y no promocionada); laboratorio
   paralelo: `experiments/servo-shell` (Servo, sin merge hasta pasar benchmarks/matriz;
-  **S0/S1, build limpio y S2a validados**, siguiente S2b).
+  **S0/S1/build limpio/S2a/S2b validados**, siguiente S2c).
 - **Memory Saver v3**: hecho e integrado (política `sleep_never`, `paging.bin` único, snapshot
   de formularios/scroll e indicador de RAM liberada); validado en Linux y en Windows/Victus
   (2026-12-21).
@@ -689,17 +689,16 @@ Inno Setup 6 para el `.exe`) y `scripts\release-windows.ps1 -Tag v0.1.0 -Notes "
 - **Investigación CPU/GPU en vídeo 4K**: comparativa formal contra Firefox/Chromium/Electron en
   la misma máquina (Linux ya medido; Windows/Victus confirmó AV1 por hardware en `BENCHMARK.md`).
 - **Track experimental Servo** (`experiments/servo-shell`, rama sin merge; Verso quedó archivado):
-  **S0, S1, build limpio y S2a validados** (`0aab5f1`): shell mínimo, navegación multitab +
-  barra de dirección, mediciones Xvfb (S1: 1 pestaña 236,78 MiB PSS; 3 pestañas 243,63 MiB en
-  1 proceso; multiproceso 261,02 MiB/4 procs), build limpio normal 25:13 / `MOZJS_FROM_SOURCE=1`
-  clang-19 46:42, y **S2a**: `jupiter-core` compartido + `jupiter://newtab`/`settings`
-  (config persistida) + sesión/`--restore-session` (27/27 checks, newtab 241,02 MiB PSS).
-  Siguiente hito: **S2b** (tema, historial, marcadores, autocompletado, Escudos y página de
-  Escudos, juegos, paleta, Memoria, Descargas, Nueva pestaña, Ajustes, favicons, `youtube`,
-  la lógica pura de `shortcuts` y `page_state` ya están
-  extraídos en `jupiter-core` —PR #22/#24/#26/#28, #32, #34, #36, #38, #40, #42, #44 y #50—, pendientes
-  de reutilizar en Servo; faltan además chrome persistente/popups y animación/timers); hitos
-  S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
+  **S0, S1, build limpio, S2a y S2b validados** (`4bd3920`, sync master `5d292ca`): shell
+  mínimo, navegación multitab + barra de dirección, mediciones Xvfb (S1: 1 pestaña 236,78 MiB
+  PSS; 3 pestañas 243,63 MiB en 1 proceso; multiproceso 261,02 MiB/4 procs), build limpio
+  normal 25:13 / `MOZJS_FROM_SOURCE=1` clang-19 46:42, y **S2b**: `jupiter-core` reutilizado en
+  `jupiter://newtab`, `settings`, `history` (`history.txt`), `bookmarks` (`bookmarks.txt`),
+  `downloads`, `games`, `palette` y `shields`/`passwords`/`profiles`/`updates` (render/config),
+  sesión/`--restore-session`; build 34:37 (154,33 MiB), smoke **47/47 checks** mono/mp, newtab
+  257,02 MiB PSS (+~16 MiB vs S2a). Siguiente hito: **S2c** (bloqueo real de Escudos, descargas
+  nativas, `page_state`/Memory Saver, chrome/popups persistentes y acciones restantes de
+  paleta); hitos S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
 - **Completar funciones de usuario**: instalador compilado con ISCC, firma de código, publicar la
   primera release con assets y Doom offline. Ya
   integrados: perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,

@@ -151,6 +151,39 @@ warnings. Detalle/API/limitaciones en
   CEF** (sin medios/GPU real, shell mínimo). S2b pendiente: `page_theme` compartido,
   historial, marcadores, Escudos, paleta/juegos, `page_state`, chrome persistente/popups.
 
+## Servo 0.9.0 — S2b núcleo compartido en páginas `jupiter://` (Linux/Xvfb, 2026-12-21, experimental)
+
+Rama `experiments/servo-shell` (`s2/`, commit `4bd3920` sobre merge `5d292ca` con master
+`93da9c4`; sin merge). `servo-s2-shell` reutiliza `jupiter-core`: `newtab`, `settings`
+(`apply_query_to` + `config::save`), `history` (`render_page` + `record`/`update_title`),
+`bookmarks` (`render_page` + `toggle`/`update_title`), `downloads`, `games`, `palette`
+(`TabItem` reales), `page_theme`, `html::data_url` (overlay Ctrl+L), y páginas
+`shields`/`passwords`/`profiles`/`updates` (escudos solo render/config; bloqueo de red
+pendiente). Shim JS común traduce `https://jupiter.invalid/...` → `jupiter://...`; marca
+`RUST · SERVO`; persistencia real en `config.txt`, `history.txt`, `bookmarks.txt` y
+`session.txt`. Nuevos atajos Ctrl+D/H/Mayús+O/K/,. Detalle en
+[`experiments/servo-shell/s2/REPORT-S2B.md`](../experiments/servo-shell/s2/REPORT-S2B.md).
+
+| Estrategia S2b (1 pestaña `jupiter://newtab`, 2 reps) | Procs | Hilos | PSS | Privada | CPU | Arranque |
+|---|---:|---:|---:|---:|---:|---:|
+| Mono | 1 | 47 | 257,02 / 254,87 MiB | 236,25 / 234,12 MiB | 0,0 % | 0,175 / 0,225 s |
+| `--multiprocess` | 2 | 54 | 261,40 / 261,44 MiB | 224,27 / 224,88 MiB | 0–3,98 %* | 0,180 / 0,240 s |
+
+- Build limpio normal (clang 18, `env -i`, `PKG_CONFIG=/usr/bin/pkg-config`, 2 jobs):
+  **34:37,37**, target 3,13 GiB, binario `servo-s2-shell` **154,33 MiB**, 0 warnings.
+- Smoke real Xvfb aislado con `xdotool`: **47/47 checks** en `s2b` y `s2b-mp`, 144 llamadas
+  `xdotool`, código 0, 0 huérfanos. Verifica settings (blue/ocean/duckduckgo persistidos),
+  HTTP → `history.txt` → `jupiter://history`, Ctrl+D marcador → `bookmarks.txt` →
+  `jupiter://bookmarks`, `games/downloads/shields/passwords/profiles`, paleta con 3 pestañas
+  y clic a Historial, 3 pestañas + `session.txt` + `--restore-session` con config/historial/
+  marcadores persistidos.
+- Frente a S2a: **+16,0 MiB PSS mono / +16,4 mp** (~+6,6–6,7 %), mismos procesos/hilos;
+  atribuible al núcleo ampliado enlazado y newtab compartida más rica. PSS Xvfb ruidoso;
+  **no comparable 1:1 con CEF** (sin medios/GPU real, sin bloqueo real de Escudos ni
+  descargas nativas todavía).
+- Pendiente S2c: bloqueo real de Escudos, descargas nativas, `page_state`/Memory Saver,
+  chrome/popups persistentes, acciones restantes de paleta y luego S3 matriz de webs.
+
 ## ¿Decodifica por hardware?
 
 **No en este equipo, y no es sólo un flag:**

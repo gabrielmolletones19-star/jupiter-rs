@@ -167,7 +167,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | `feat/engine-backend-gabriel-linux` | ✅ PR #15 mergeado | `src/engine.rs` (`EngineBackend` + `CefBackend`), 2 tests nuevos + smoke Xvfb |
 | `feat/engine-events-gabriel-linux` | ✅ PR #16 mergeado | `EngineEvent`/`EngineEventSink`/`CoreEventSink`, callbacks de `client.rs` migrados; 77 tests |
 | `feat/core-compartido-gabriel-linux` | ✅ PR #17 mergeado | `crates/jupiter-core` (`config`, `page_state`), workspace; 77 tests (66+11) |
-| `experiments/servo-shell` | S0 ✅ S1 ✅ build limpio ✅ S2a ✅ (sin merge) | `0aab5f1` en origin: S0/S1 + clean-build + `s2/` (`jupiter-core`, `jupiter://newtab/settings`, sesión/restore); siguiente S2b |
+| `experiments/servo-shell` | S0 ✅ S1 ✅ build limpio ✅ S2a ✅ S2b ✅ (sin merge) | `4bd3920` en origin (sync master `5d292ca`): `s2/` usa `jupiter-core` (newtab/settings/history/bookmarks/downloads/games/palette/shields/passwords/profiles/updates), 47/47 checks mono/mp; siguiente S2c |
 | `feat/core-normalize-engine-gabriel-linux` | ✅ PR #18 mergeado | helper `normalize_search_engine` público en `jupiter-core` (+ asserts); 77 tests |
 | `feat/core-paginas-compartidas-gabriel-windows` | ✅ PR #22 mergeado | `jupiter-core`: `page_theme`, `history`, `bookmarks`, `html`; tema/marca parametrizables y fachadas CEF en `src/`; 82 tests (53+29) |
 | `feat/core-shields-gabriel-windows` | ✅ PR #24 mergeado | `jupiter-core`: `shields` + `resources/filters.txt`; reexport `crate::shields`; `adblock`/`base64`/`ureq` en core; 82 tests (49+33) |
@@ -189,13 +189,13 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | `experiments/egui-shell` | archivada/descartada | spike egui + CEF OSR descartado |
 | `feat/...` #8–#18 | mergeadas | se pueden borrar en remoto cuando se quiera |
 
-> No hay subagentes en curso (2026-12-20). La rama `experiments/servo-shell` está en
-> origin en `0aab5f1`; el worktree `/tmp/opencode/wt-servo2` conserva el `target/`
-> compilado de S2a (~3,1 GiB, útil para reanudar S2b sin reconstruir). Si `/tmp` se limpia,
-> recrear con `git worktree add` desde la rama remota. Build limpio normal con clang 18
-> validado (24–25 min) y `MOZJS_FROM_SOURCE=1` con clang 19 (46:42); usar
-> `clean-build/scripts/build-clean.sh` con `CLEAN_PKG_CONFIG=/usr/bin/pkg-config` y, para
-> fuente, `CC=clang-19 CXX=clang++-19 LIBCLANG_PATH=/usr/lib/llvm-19/lib`.
+> No hay subagentes en curso (2026-12-21). La rama `experiments/servo-shell` está en
+> origin en `4bd3920` (merge master `5d292ca`, sin merge a master); el worktree
+> `/tmp/opencode/wt-servo2` conserva el `target/` compilado de S2b (~3,1 GiB, útil para
+> reanudar S2c sin reconstruir). Si `/tmp` se limpia, recrear con `git worktree add` desde
+> la rama remota. Build limpio normal validado (~25–35 min) y `MOZJS_FROM_SOURCE=1` con
+> clang 19 (46:42); usar `clean-build/scripts/build-clean.sh` con
+> `CLEAN_PKG_CONFIG=/usr/bin/pkg-config`.
 
 ## 4. Backlog por carriles
 
@@ -357,12 +357,13 @@ ventana/sesión en PR #54 (`03b434d`, rama `feat/engine-window-gabriel-windows`)
 
 ### Carril 2 — Laboratorio Servo (`experiments/servo-shell`, sin merge)
 
-**Estado**: rama `experiments/servo-shell` en origin `0aab5f1` (sincronizada con `master` y
-subida, sin merge). S0 `34d5fd0`, S1 `c7d0f06`, build limpio `ff4152f`/`7b82022`, **S2a
-`0aab5f1`** (`s2/` crate `servo-s2-shell`: depende de `jupiter-core`, `jupiter://newtab` y
-`jupiter://settings` con `ProtocolRegistry`/`ProtocolHandler`, config persistida, sesión y
-`--restore-session`, smoke 27/27 en mono y multiprocess). README con hallazgos y `s2/REPORT.md`;
-WORKTREE `/tmp/opencode/wt-servo2` conservado con target compilado (~3,1 GiB) para S2b.
+**Estado**: rama `experiments/servo-shell` en origin `4bd3920` (sincronizada con `master`
+`93da9c4` vía merge `5d292ca`, sin merge a master). S0 `34d5fd0`, S1 `c7d0f06`, build limpio
+`ff4152f`/`7b82022`, **S2a `0aab5f1`** y **S2b `4bd3920`** (`s2/` `servo-s2-shell`:
+`jupiter_core` en `jupiter://newtab/settings/history/bookmarks/downloads/games/palette/
+shields/passwords/profiles/updates`, persistencia real y `--restore-session`, 47/47 checks
+mono/mp). `s2/REPORT.md` (S2a) y `s2/REPORT-S2B.md`; worktree `/tmp/opencode/wt-servo2`
+conservado con target (~3,1 GiB) para S2c.
 
 - [x] **S0 — Entorno y shell mínimo (Linux)** *(completado con salvedades, 2026-12-19)*:
       `servo = "=0.9.0"` con `mozjs_sys` precompilado (sin clang/libclang), shell winit 0.30
@@ -393,14 +394,17 @@ WORKTREE `/tmp/opencode/wt-servo2` conservado con target compilado (~3,1 GiB) pa
       checks en mono y multiprocess, 0 huérfanos; newtab 241,02 MiB PSS/227,59 privada (mp
       244,99/215,18). **Hallazgo**: submit GET nativo a `jupiter://` no disparaba el handler;
       se resolvió con `location.href` desde JS al endpoint GET. Detalle en `s2/REPORT.md`.
-- [ ] **S2b — completar núcleo compartido**: `page_theme`, `history`, `bookmarks`,
-      `shields`, `shields_page` (PR #42 mergeado), `games`, `palette`, `memory`, `downloads`,
-      `newtab` (PR #36 mergeado), `settings` (PR #38 mergeado), `autocomplete` (PR #40
-      mergeado), `favicon` (PR #44 mergeado), `youtube` y la lógica pura de `shortcuts` (PR #50
-      abierto) ya están extraídos en `jupiter-core` (PR #22/#24/#26/#28/#32, #34, #36, #38,
-      #40, #42, #44 y #50); faltan
-      por reutilizar en Servo junto con `page_state`; `ProtocolHandler` `jupiter://` ampliado,
-      cierre/popups persistentes, chrome mínimo persistente y animación/timers.
+- [x] **S2b — `jupiter-core` en páginas `jupiter://`** (`4bd3920`, sync master `5d292ca`):
+      `newtab`, `settings` (`apply_query_to`+`save`), `history` (`record`/`update_title`),
+      `bookmarks` (`toggle`), `downloads`, `games`, `palette` (`TabItem` reales),
+      `page_theme`/`html::data_url`, y `shields`/`passwords`/`profiles`/`updates` (render/
+      config); shim `jupiter.invalid`→`jupiter://`; Ctrl+D/H/Mayús+O/K/,; persistencia real.
+      Build 34:37 (154,33 MiB, 0 warnings); smoke Xvfb **47/47 checks** mono/mp, 0 huérfanos;
+      newtab 257,02 MiB PSS mono (mp 261,40), +~16 MiB vs S2a. Detalle en `s2/REPORT-S2B.md`.
+- [ ] **S2c — restante para paridad de laboratorio**: bloqueo real de Escudos (red/
+      subrecursos), descargas nativas, `page_state`/Memory Saver, chrome/popups persistentes,
+      acciones restantes de paleta (`activate`/`newtab`/`bookmarks-bar`), importar CSV/
+      marcadores, perfiles relanzados y aplicador de updates; luego S3 matriz de webs.
 - [ ] **S3 — Matriz de compatibilidad**: 10 webs reales representativas (noticias, docs,
       GitHub, Wikipedia, vídeo, login/formulario, comercio, redes, web app JS, página
       pesada local), formularios/login, cookies/sesión, teclado/scroll; registrar fallos.
@@ -571,8 +575,9 @@ SO/entornos distintos como si fueran el mismo benchmark.
   - [x] PoC WebView2 en Windows con benchmark (`c8e0f45`, rama `experiments/webview2-windows`,
       sin merge ni promoción; falta opcionalmente integrarla en `EngineBackend`, medir flags
       y validar matriz amplia); ver carril 3 y `docs/BENCHMARK.md`.
-  - [x] Servo S2a (`jupiter-core` + `jupiter://` + sesión, `0aab5f1`, 27/27 checks).
-  - [ ] Servo S2b (page_theme/history/bookmarks/shields/games/palette/memory/downloads/newtab/settings ya extraídos en `jupiter-core`; faltan reutilizarlos en Servo y `page_state`) y matriz S3.
+  - [x] Servo S2a (`0aab5f1`) y **S2b** (`4bd3920`: `jupiter-core` en `jupiter://`, 47/47
+        checks mono/mp, backend Servo aún por implementar).
+  - [ ] Servo S2c/S3 (Escudos reales, descargas, `page_state`, chrome/popups y matriz de webs).
 - **Fase D**:
   - [ ] Servo S4 medios/GPU y decisión “modo ligero” vs laboratorio.
   - [ ] Funciones de producto restantes (clima/perfil/updater/Doom/H.264) según prioridad.
@@ -1187,15 +1192,24 @@ SO/entornos distintos como si fueran el mismo benchmark.
     (ytm-rs), reutilizar núcleo en Servo S2b, backends WebView2/Servo, más rendimiento real y
     producto restante (H.264-AAC; ideas de ytm-rs en `docs/REFERENCIA-YTM-RS.md`).
 
+- **Servo S2b — `jupiter-core` en páginas `jupiter://`** (`4bd3920`, rama
+  `experiments/servo-shell` en origin, sincronizada con master `93da9c4` vía merge
+  `5d292ca`, sin merge): `servo-s2-shell` reutiliza `newtab`, `settings`, `history`,
+  `bookmarks`, `downloads`, `games`, `palette`, `page_theme`/`html::data_url` y páginas
+  `shields`/`passwords`/`profiles`/`updates`; shim `jupiter.invalid`→`jupiter://`; Ctrl+D/H/
+  Mayús+O/K/,; persistencia real `config/history/bookmarks/session`. Build 34:37 (154,33
+  MiB, 0 warnings); smoke Xvfb **47/47 checks** en `s2b`/`s2b-mp`, 0 huérfanos; newtab
+  257,02 MiB PSS mono / 261,40 mp (+~16 MiB vs S2a). Worktree `/tmp/opencode/wt-servo2`
+  conservado con target (~3,1 GiB). Siguiente: **S2c** (Escudos con bloqueo real, descargas
+  nativas, `page_state`/Memory Saver, chrome/popups persistentes y acciones restantes). No
+  hay subagentes en curso.
+
 ### Pendiente inmediato al retomar
 
-- **Servo S2b** (rama experimental, `0aab5f1`): ya puede reutilizar de `jupiter-core` el tema,
-  historial, marcadores, autocompletado (PR #40 mergeado), generador `data:`, Escudos, página de
-  Escudos (PR #42 mergeado), juegos, paleta, Memoria, Descargas, Nueva pestaña, Ajustes,
-  favicons (PR #22/#24/#26/#28/#32/#34, #36, #38, #42 y #44), `youtube` y la lógica pura de
-  `shortcuts` (PR #50 mergeado, `15b951c`, `6d66cc7`; extracción hecha, uso en Servo pendiente);
-  faltan reutilizar `page_state`, ampliar `jupiter://`, cierre/popups persistentes, chrome mínimo
-  persistente y animación/timers.
+- **Servo S2c** (rama experimental `4bd3920`): bloqueo real de Escudos (red/subrecursos),
+  descargas nativas, `page_state`/Memory Saver, chrome/popups persistentes, acciones
+  restantes de paleta (`activate`/`newtab`/`bookmarks-bar`), importar CSV/marcadores,
+  perfiles relanzados y aplicador de updates; luego S3 matriz de webs.
 - **Núcleo compartido**: `config`/`page_state` (PR #17), `page_theme`/`history`/`bookmarks`/`html`
   (PR #22), `shields` (PR #24), `games` (PR #26), `palette` (PR #28), `memory` (PR #32),
   `downloads` (PR #34 mergeado, `c53c3f4`, `a71a01e`), `newtab` (PR #36 mergeado, `c1f5ad0`, `4b2b040`),
