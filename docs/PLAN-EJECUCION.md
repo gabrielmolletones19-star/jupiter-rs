@@ -4,7 +4,7 @@
 > **Si retomas en una sesión nueva, lee primero este archivo, `docs/ESTADO.md` y
 > `docs/PLAN-RAMAS.md`**, y después `README.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`,
 > `CONTRIBUTING.md`, `git status`, `git branch -a` y `git worktree list`.
-> Última actualización: **2026-12-22** (Licencia de atribución visible JRAL-1.0, PR #92 en `feat/licencia-atribucion-gabriel-windows`; antes Versión 0.2.0 PR #91, Release automática PR #90, Licencia MIT y comunidad PR #89, CI GitHub Actions PR #88, Accesibilidad básica PR #87, Solo HTTPS opt-in PR #86, Exportar/importar ajustes PR #85, Aviso de incógnito PR #84, Socket Unix PR #83, Modo incógnito real PR #82, Reordenar pestañas PR #81, Privacidad/borrar datos + abrir descargas y PDF externo PR #80, Doom offline PR #79, importar historial de Chrome/Edge/Brave/Firefox PR #78, instalador Inno Setup compilado/probado + release v0.1.0 publicada + análisis Madify PR #77, presets de tema JSON PR #76 en `feat/temas-presets-json-gabriel-linux`, aplicador nativo de actualizaciones + script de release PR #75, autollenado y guardado de contraseñas en webs PR #74, perfiles múltiples con UI PR #73, bóveda local de contraseñas cifrada + importar CSV PR #72, importar marcadores HTML PR #71, docs cobertura usuario promedio PR #70, página de Actualizaciones PR #69, empaquetado portable e instalador PR #68, reabrir pestaña cerrada PR #67 `aeaa61f`, mapa de migración/optimización PR #66 `69904a4`, barra de título sin texto PR #65, botones diferidos/título fijo PR #64 `08809cb`, tema `theme.conf` PR #63 `7465a42`, ventana redimensionable/minimizable PR #62 `0af8d90`, instancia única/URLs PR #61 `b0565a9`, perfil/portable PR #60 `4de0b9c`, logo visible PR #59 `2791349`, icono/SegmentHeap/GUI PR #58 `3776a31`, clima opcional PR #57 `dd3731f`, rendimiento de nueva pestaña/`data:` PR #56 `b08c29c`, cargas internas PR #55 `b931ecc`, ventana/sesión PR #54 `03b434d`, ciclo de vida de vista/pestaña PR #53 `45b622c`, barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
+> Última actualización: **2026-12-22** (Release v0.2.0 publicada y docs, PR #94 en `docs/release-v0.2.0-gabriel-windows`; antes Autoría/citación PR #93, Licencia JRAL-1.0 PR #92, Versión 0.2.0 PR #91, Release automática PR #90, Comunidad PR #89, CI PR #88, Accesibilidad básica PR #87, Solo HTTPS opt-in PR #86, Exportar/importar ajustes PR #85, Aviso de incógnito PR #84, Socket Unix PR #83, Modo incógnito real PR #82, Reordenar pestañas PR #81, Privacidad/borrar datos + abrir descargas y PDF externo PR #80, Doom offline PR #79, importar historial de Chrome/Edge/Brave/Firefox PR #78, instalador Inno Setup compilado/probado + release v0.1.0 publicada + análisis Madify PR #77, presets de tema JSON PR #76 en `feat/temas-presets-json-gabriel-linux`, aplicador nativo de actualizaciones + script de release PR #75, autollenado y guardado de contraseñas en webs PR #74, perfiles múltiples con UI PR #73, bóveda local de contraseñas cifrada + importar CSV PR #72, importar marcadores HTML PR #71, docs cobertura usuario promedio PR #70, página de Actualizaciones PR #69, empaquetado portable e instalador PR #68, reabrir pestaña cerrada PR #67 `aeaa61f`, mapa de migración/optimización PR #66 `69904a4`, barra de título sin texto PR #65, botones diferidos/título fijo PR #64 `08809cb`, tema `theme.conf` PR #63 `7465a42`, ventana redimensionable/minimizable PR #62 `0af8d90`, instancia única/URLs PR #61 `b0565a9`, perfil/portable PR #60 `4de0b9c`, logo visible PR #59 `2791349`, icono/SegmentHeap/GUI PR #58 `3776a31`, clima opcional PR #57 `dd3731f`, rendimiento de nueva pestaña/`data:` PR #56 `b08c29c`, cargas internas PR #55 `b931ecc`, ventana/sesión PR #54 `03b434d`, ciclo de vida de vista/pestaña PR #53 `45b622c`, barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
 
 ## 1. Cómo retomar en 60 segundos
 
@@ -22,7 +22,8 @@
   terceros, seguridad, plantillas de issues/PR y secciones de comunidad) + PR #90 (workflow
   de release automática para tags `v*` + capturas en README) + PR #91 (versión 0.2.0 +
   CHANGELOG) + PR #92 (Jupiter Rust Attribution License 1.0 con atribución visible
-  obligatoria; 159 tests OK)**. `experiments/servo-shell` =
+  obligatoria) + PR #93 (AUTHORS/CITATION) + PR #94 (release **v0.2.0 publicada** con run
+  `51131407741`, 6m24s; 159 tests OK)**. `experiments/servo-shell` =
   **`1558324` (S5 evaluación/puerta: se queda en laboratorio, no promocionar)**. Todo subido a
   origin.
 
@@ -43,7 +44,7 @@
   #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42, #44, #46, #48, #50, #52, #53, #54,
   #55, #56, #57, #58, #59, #60, #61, #62, #63, #64, #65, #66, #67, #68, #69, #70, #71, #72, #73,
   #74, #75, #76, #77, #78, #79, #80, #81, #82, #83, #84, #85, #86, #87, #88, #89, #90, #91 y
-  #92 y #93; limpio y subido.
+  #92, #93 y #94; limpio y subido.
   **159 tests OK** (14 bin + 145 core) en local y en CI; release sin warnings en Windows/MSVC
   y Linux x64.
 - **No tocar** `mi-navegador/`, `Documentos/jupiter`, ventanas reales del escritorio ni
@@ -162,6 +163,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | Rama | Estado | Contenido |
 |---|---|---|
 | `master` | estable, PR #75 | CEF completo + #8-#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas/Nueva pestaña/Ajustes/Autocompletado/Página de Escudos/Favicons/YouTube/atajos puros/Actualizaciones + aplicador nativo/importar marcadores HTML/contraseñas/perfiles/autollenado + `EngineBackend` (DevTools/inspección, inyección de Escudos, snapshot, descargas y permisos, ciclo de vida de vista/pestaña, ventana/sesión y cargas internas) + barra nativa renovada + `new_tab_url` cacheada/`data_url` rápida + clima opcional + icono/SegmentHeap/GUI/logo visible + perfil aislado/portable + instancia única/URLs + ventana redimensionable/minimizable + tema `theme.conf` + botones diferidos/título sin texto + reabrir pestaña cerrada + empaquetado portable/instalador + página de Actualizaciones; 103 tests (13+90) |
+| `docs/release-v0.2.0-gabriel-windows` | 🔄 PR #94 mergeado (2026-12-22) | Docs de release v0.2.0 publicada: dry-run `51128072629` (14m51s) y tag `v0.2.0`/run `51131407741` (6m24s), assets y SHA-256 verificados (`bc244b82…`, `af7a18fb…`), README/CHANGELOG/ESTADO/PLAN/MAPA/BENCHMARK; limpieza de CONTRIBUTING/CODEOWNERS/MAPA (mantenimiento actual: solo Gabriel; sin dueños Yeison/Tarek; se quita `@tbarreto` de CODEOWNERS). |
 | `feat/autoria-citacion-gabriel-windows` | 🔄 PR #93 mergeado (2026-12-22) | `AUTHORS.md`, `CITATION.cff` (CFF 1.2.0) y línea de autor en README para portafolio/citación; sin código Rust (159 tests). |
 | `feat/licencia-atribucion-gabriel-windows` | 🔄 PR #92 mergeado (2026-12-22) | Jupiter Rust Attribution License 1.0 (JRAL-1.0) con atribución visible obligatoria en lugar de MIT; `LICENSE` nuevo, `license-file` en ambos Cargo.toml, README/badge/secciones, `THIRD-PARTY-NOTICES.md`, `CONTRIBUTING.md`, plantilla PR, CHANGELOG, REFERENCIA y `package-windows.ps1` copia `LICENSE`+`THIRD-PARTY-NOTICES.md`; 159 tests. |
 | `release/v0.2.0-gabriel-windows` | 🔄 PR #91 mergeado (2026-12-22) | Versión **0.2.0** en `Cargo.toml`, `crates/jupiter-core/Cargo.toml`, `Cargo.lock` e instalador; `CHANGELOG.md` (v0.2.0 y v0.1.0); badge de release en README; tests 159 (14 bin + 145 core); tag `v0.2.0` dispara `release.yml`. |
@@ -1405,11 +1407,12 @@ SO/entornos distintos como si fueran el mismo benchmark.
   opt-in (PR #86), accesibilidad básica (PR #87), **CI GitHub Actions Windows+Linux (PR #88,
   run `51122122689` OK)**, **comunidad (PR #89)**, **release automática para
   tags `v*` (PR #90)**, **versión 0.2.0 + CHANGELOG (PR #91)** y **licencia de atribución
-  visible JRAL-1.0 (PR #92)**; `master` está listo para lanzarse a la comunidad y recibir
-  feedback/errores. Siguiente paso inmediato: validar dry-run/v0.2.0 y tag `v0.2.0` para
-  publicar la release automática. Después: **firma de código** (certificado, para SmartScreen),
-  **decisión H.264/AAC**, prueba GUI del socket Unix en Linux, i18n/CI clippy, miniaturas ricas
-  de temas y arrastrar pestañas con el ratón.
+  visible JRAL-1.0 (PR #92)**, **autoría/citación (PR #93)** y **release v0.2.0 publicada
+  (PR #94, run `51131407741`)**: https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.0
+  con portable, instalador y `SHA256SUMS.txt`. `master` está listo para lanzarse a la
+  comunidad y recibir feedback/errores. Siguientes focos: **firma de código** (certificado,
+  para SmartScreen), **decisión H.264/AAC**, prueba GUI del socket Unix en Linux, i18n/CI
+  clippy, miniaturas ricas de temas y arrastrar pestañas con el ratón.
 - Histórico S5: **evaluación/puerta** →`s5/REPORT.md`; no cumple recursos con paridad +
   CPU/1080p no peor + matriz; bloqueos MSE/YouTube, APIs web, VA-API, audio audible, chrome/
   popups y descargas sin API.

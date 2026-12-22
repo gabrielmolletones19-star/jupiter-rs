@@ -1,6 +1,6 @@
 # Mapa del proyecto (story time) — Jupiter Rust
 
-Documento vivo para el equipo (Gabriel, Yeison, Musul…). Se amplía en cada fase.
+Documento vivo del proyecto (mantenido por Gabriel Molletones; abierto a contribuciones de la comunidad). Se amplía en cada fase.
 Leyenda: ✅ hecho y probado · 🟡 en curso / parcial · ⬜ pendiente · 🔒 no se puede en Rust (o no depende de nosotros)
 
 ## 1. La historia hasta hoy
@@ -286,9 +286,10 @@ El contrato completo del equipo (dueños por área, flujo git, issues, PRs, defi
 a quién preguntar según el fallo y convenciones técnicas) está en **[CONTRIBUTING.md](../CONTRIBUTING.md)**.
 Resumen:
 
-- **Dueños**: Gabriel (`@gabrielmolletones19-star`) = núcleo, UI nativa, Escudos, Memory Saver y build Windows;
-  Yeison (usuario pendiente) = build Linux, VA-API y benchmark CPU/GPU; Tarek (`@tbarreto`) = áreas por asignar (avisar para anotarlas);
-  documentación = Gabriel con PRs de todos. La tabla de dueños vive en `CONTRIBUTING.md` y se actualiza con PR.
+- **Mantenimiento**: por ahora **solo Gabriel** (`@gabrielmolletones19-star`) mantiene todo el
+  proyecto (núcleo, UI nativa, Escudos, Memory Saver, builds Windows/Linux, documentación y
+  releases); no hay otros dueños de área asignados. La comunidad puede abrir issues y PRs según
+  `CONTRIBUTING.md`; si alguien se suma de forma estable, se anota con un PR.
 - **Flujo**: `git pull --rebase` → rama `feat/...` o `fix/...` → commits chicos en español → PR a `master` con qué/cómo se probó/medición; issues con etiqueta de área; `master` siempre compila en Windows y Linux.
 - **Cada feature** se mide en RAM/CPU/GPU antes de entrar, se documenta en este mapa/README y no reintroduce un renderer permanente para la barra.
 - `scripts/build.cmd` (Windows) / `scripts/build.sh` (Linux). Cerrar la app antes de recompilar en release en Windows.

@@ -1,9 +1,14 @@
-# Contrato de trabajo del equipo — Jupiter Rust
+# Contribuir a Jupiter Rust
 
 Repositorio público: https://github.com/gabrielmolletones19-star/jupiter-rs
 Objetivo común: un navegador **completo y real** escrito en Rust (shell + lógica) usando CEF/Chromium
 como motor, **Windows y Linux**, con foco obsesivo en **RAM, CPU y GPU**, buena experiencia de
-usuario, adblock incluido y código mantenible por varias personas.
+usuario, adblock incluido y código mantenible.
+
+Mantenimiento actual: **por ahora el proyecto lo mantiene solo Gabriel Molletones**
+([@gabrielmolletones19-star](https://github.com/gabrielmolletones19-star)); no hay otros dueños de
+área asignados. Cualquier persona puede abrir issues o PRs siguiendo esta guía; si alguien se suma
+de forma estable y toma un área, se anota aquí con un PR.
 
 > Este archivo es el trato entre nosotros. Si algo no está claro, se discute en un issue, se acuerda
 > y se actualiza este documento. Todos los cambios a las reglas van por PR.
@@ -27,32 +32,21 @@ usuario, adblock incluido y código mantenible por varias personas.
   impacto; los PRs pequeños con un solo tema se revisan antes. No hace falta ser del equipo para
   proponer o implementar una mejora.
 
-## 1. Quién hace qué (dueños por área)
+## 1. Mantenimiento y áreas
 
-Cada área tiene un **dueño** (quien responde y revisa) y un **archivo de referencia**. Si algo falla,
-se pregunta primero al dueño del área; si no está disponible, se abre un issue con la etiqueta del
-área. Al tomar una tarea, el dueño actual se actualiza en esta tabla con un PR.
+Por ahora **todo el proyecto lo mantiene Gabriel** (`@gabrielmolletones19-star`): núcleo, interfaz
+nativa, Escudos, `jupiter-core`, Memory Saver, descargas, historial/marcadores, builds Windows y
+Linux, documentación y releases. No hay otros dueños de área ni colaboradores activos con commits
+en el repositorio.
 
-| Área | Archivos principales | Dueño | A quién preguntar |
-|---|---|---|---|
-| Núcleo: ventana, pestañas, navegación, cierre, capa de motor | `src/browser.rs`, `src/client.rs`, `src/engine.rs`, `src/main.rs`, `src/app.rs` | Gabriel (`@gabrielmolletones19-star`) | Gabriel |
-| Interfaz nativa Rust (CEF Views), iconos y atajos | `src/native_ui.rs`, `src/icons.rs`, `src/shortcuts.rs`, `src/state.rs` | Gabriel | Gabriel |
-| Escudos / adblock / bloqueo YouTube | `src/shields.rs`, `src/youtube.rs`, `resources/filters.txt` | Gabriel | Gabriel |
-| Núcleo compartido sin CEF (`jupiter-core`) | `crates/jupiter-core/` (`config`, `page_state`; futuros `page_theme`, historial, marcadores, Escudos) | Gabriel | Gabriel |
-| Memory Saver / paginación a disco / config | `src/browser.rs`, `src/config.rs` (re-export), `crates/jupiter-core/src/config.rs`, `src/state.rs`, `src/memory.rs`, `src/page_state.rs` (re-export) | Gabriel | Gabriel |
-| Descargas nativas (carpeta, nombres, página, botón `↓ N`) | `src/downloads.rs`, `src/client.rs` (handlers de descarga/permiso), `src/native_ui.rs`, `src/palette.rs` | Gabriel | Gabriel |
-| Historial / marcadores / sesión persistente | `src/history.rs`, `src/bookmarks.rs`, `src/config.rs` (sesión), `src/browser.rs` (guardar/restaurar) | Gabriel | Gabriel |
-| Build Windows (MSVC + CMake + Ninja) | `scripts/build.cmd` | Gabriel | Gabriel |
-| Build Linux, VA-API, medición CPU/GPU en Linux | `scripts/build.sh`, flags Linux en `src/app.rs` | **Yeison** (usuario GitHub pendiente) | Yeison |
-| Funciones por asignar (extensiones, updater, historial/marcadores, ajustes…) | según fase en `docs/MAPA.md` | por definir | Gabriel por ahora |
-| Documentación y roadmap | `docs/MAPA.md`, `docs/PLAN-EJECUCION.md`, `docs/PLAN-RAMAS.md`, `README.md`, `CONTRIBUTING.md` | Gabriel (todos proponen con PR) | Gabriel |
-
-- **Gabriel** (`@gabrielmolletones19-star`): mantiene `master`, integra PRs y decide prioridades. Trabaja en Windows y Linux con **dos identidades de commit/reporte**:
-  - **`gabriel-linux`**: sesión de esta máquina Linux (build, pruebas y mediciones Linux).
-  - **`gabriel-windows`**: sesión de la Victus (build Windows y mediciones Windows).
-  Cada commit/reporte indica desde qué equipo se hizo; no mezclar mediciones de un SO con el otro.
-- **Tarek** (`@tbarreto`): colaborador con permiso de escritura; irá tomando áreas de la tabla (avisar cuál para anotarlo). Usará su identidad cuando acepte la invitación.
-- **Yeison**: Linux + rendimiento/VA-API + benchmarking; cuando acepte la invitación se le anota arriba. Usará su identidad cuando acepte la invitación.
+- **Gabriel** (`@gabrielmolletones19-star`): mantiene `master`, revisa/integra PRs y decide
+  prioridades. Trabaja en Windows y Linux con dos identidades de commit/reporte (`gabriel-windows`
+  y `gabriel-linux`); no mezclar mediciones de un SO con las del otro.
+- **Comunidad**: cualquier persona puede abrir un issue (plantilla de bug/idea) o un PR. Si en el
+  futuro alguien colabora de forma estable y quiere ser dueño de un área, se añade aquí y en
+  `.github/CODEOWNERS` mediante un PR.
+- Los permisos de escritura en GitHub no implican autoría ni propiedad del proyecto; la autoría
+  histórica está en el historial de commits/PRs y en `AUTHORS.md`.
 
 ## 2. Reglas de oro del proyecto (no negociables)
 
@@ -71,7 +65,7 @@ se pregunta primero al dueño del área; si no está disponible, se abre un issu
 ## 3. Cómo se trabaja (git, issues, PRs)
 
 1. **Pull antes de tocar**: `git pull --rebase origin master`.
-2. **Una rama por tarea**: `feat/<tema>-<tu-nombre>` o `fix/<tema>-<tu-nombre>` (ej. `feat/atajos-tarek`).
+2. **Una rama por tarea**: `feat/<tema>-<tu-nombre>` o `fix/<tema>-<tu-nombre>` (ej. `feat/atajos-comunidad`).
 3. **Commits chicos y seguidos**, en español e imperativo: `Añade atajos Ctrl+T/W/L en páginas`.
    No mezcles refactors grandes con features en el mismo PR.
 4. **Push a tu rama** y **Pull Request** a `master` (excepto cambios triviales de docs del propio
@@ -89,12 +83,12 @@ se pregunta primero al dueño del área; si no está disponible, se abre un issu
 
 ## 4. Si algo falla, ¿a quién le pregunto?
 
-1. Mira `docs/MAPA.md` y esta tabla de dueños.
-2. Si el fallo es de **Linux/VA-API/rendimiento de vídeo** → Yeison (o issue `linux`).
-3. **Ventana, pestañas, UI nativa, Escudos, Memory Saver, build Windows** → Gabriel.
-4. **Área asignada a Tarek** (cuando elija) → Tarek (`@tbarreto`).
-5. Si no se sabe de quién es: abre issue describiendo el fallo con pasos y SO; el dueño lo reclama.
-   No arregles código de otra área sin avisar en el issue/PR.
+1. Mira `docs/MAPA.md` y los límites conocidos del README.
+2. Abre un **issue** con la plantilla de bug (pasos, SO, versión/commit, instalación); por ahora
+   responde y revisa Gabriel (`@gabrielmolletones19-star`).
+3. Si es un **problema de seguridad**, no abras issue público: usa `SECURITY.md`.
+4. Si quieres arreglarlo tú: abre o comenta un PR pequeño y enfocado; nadie más está tocando el
+   código ahora mismo, así que no hay áreas bloqueadas.
 
 ## 5. Convenciones técnicas
 

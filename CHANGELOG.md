@@ -6,7 +6,14 @@ Todas las versiones relevantes de Jupiter Rust. Formato basado en
 
 ## [0.2.0] — 2026-12-22
 
-Segunda release pública; `master` estable CEF con las funciones añadidas desde v0.1.0:
+Segunda release pública (publicada con el workflow de release automática, run `51131407741`):
+https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.0
+
+- `JupiterRust-setup-0.2.0.exe`: 144 636 186 B — SHA-256 `af7a18fb597e854c65d8a44a8c85ed16d167da8fa1de482f116eb47033bf0b95`
+- `JupiterRust-0.2.0-portable.zip`: 198 751 295 B — SHA-256 `bc244b820e5f95b1efa3c4621b08e132b6552f5f6f09fc306ff4d3120d231c37`
+- `SHA256SUMS.txt`: hashes verificados contra los digests de GitHub.
+
+`master` estable CEF con las funciones añadidas desde v0.1.0:
 
 ### Añadido
 
