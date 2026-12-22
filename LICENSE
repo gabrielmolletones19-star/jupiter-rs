@@ -1,21 +1,85 @@
-MIT License
+Jupiter Rust Attribution License 1.0 (JRAL-1.0)
 
 Copyright (c) 2026 Gabriel Molletones
+https://github.com/gabrielmolletones19-star/jupiter-rs
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Esta licencia se aplica al código fuente, documentación, textos, iconos y demás recursos
+propios de Jupiter Rust (el "Software"). Los componentes de terceros (CEF/Chromium, crates de
+Rust, filtros de EasyList/uBlock, etc.) se rigen por sus propias licencias; ver
+THIRD-PARTY-NOTICES.md.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. PERMISO
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Se concede permiso, libre de cargo, a cualquier persona que obtenga una copia del Software
+para usarlo, copiarlo, modificarlo, fusionarlo, publicarlo, distribuirlo, sublicenciarlo,
+vender copias o integrarlo en productos o servicios comerciales o no comerciales, incluido
+el uso con fines de lucro, siempre que se cumplan las condiciones de las secciones 2 y 3.
+
+2. ATRIBUCIÓN VISIBLE OBLIGATORIA
+
+2.1. Toda copia, redistribución, obra derivada, producto, servicio, sitio web o material
+promocional que use total o parcialmente el Software, con o sin fines de lucro, debe mostrar
+de forma clara y visible a los usuarios finales o destinatarios un crédito a Jupiter Rust y a
+Gabriel Molletones. Crédito de ejemplo:
+
+    «Basado en Jupiter Rust — © 2026 Gabriel Molletones»
+    (en inglés: "Based on Jupiter Rust — © 2026 Gabriel Molletones")
+
+    Incluyendo, cuando sea razonable, un enlace a
+    https://github.com/gabrielmolletones19-star/jupiter-rs
+
+2.2. En aplicaciones con interfaz gráfica, el crédito debe aparecer en una pantalla
+«Acerca de», «Créditos», «Licencias» o sección equivalente accesible desde el menú o la
+ayuda; no basta con incluirlo solo en el código fuente. En bibliotecas o software sin
+interfaz debe incluirse en la documentación, README o avisos de distribución. En productos
+comerciales o materiales promocionales debe mencionarse en la descripción del producto o en
+esos materiales.
+
+2.3. No se puede eliminar, ocultar ni sustituir el crédito por otro que sugiera una autoría
+distinta. Si el Software se combina o empaqueta con otro software, el crédito debe seguir
+siendo visible para el usuario final.
+
+3. CONSERVACIÓN DE AVISOS, CAMBIOS Y TERCEROS
+
+3.1. Se debe conservar el aviso de copyright, esta licencia y el crédito en todas las copias
+y porciones sustanciales del Software.
+
+3.2. Las modificaciones deben indicar claramente que son versiones modificadas de Jupiter
+Rust y la fecha de modificación, sin implicar que Gabriel Molletones respalda la versión
+modificada.
+
+3.3. Si se distribuye el Software empaquetado con CEF/Chromium u otros componentes de
+terceros, deben mantenerse sus licencias, avisos y archivos de créditos (por ejemplo
+CREDITS.html y THIRD-PARTY-NOTICES.md).
+
+4. PERMISO APARTE PARA CASOS SIN ATRIBUCIÓN VISIBLE
+
+Si un uso concreto no permite mostrar la atribución visible (por ejemplo, un producto
+white-label o un dispositivo sin interfaz visible), se necesita autorización previa por
+escrito del titular de los derechos. Se puede solicitar a través del repositorio de GitHub
+del proyecto.
+
+5. MARCAS
+
+Esta licencia no concede derechos sobre marcas, nombres comerciales o logos de terceros ni
+autoriza a sugerir que Jupiter Rust o Gabriel Molletones patrocinan, respaldan o son
+responsables de un producto. Solo autoriza el uso veraz de los nombres para cumplir la
+atribución de la sección 2.
+
+6. TERMINACIÓN
+
+Los permisos de esta licencia terminan automáticamente si se incumple cualquier condición.
+Si se corrige el incumplimiento en un plazo de 30 días desde la notificación por escrito,
+los permisos se restablecen.
+
+7. GARANTÍA Y RESPONSABILIDAD
+
+EL SOFTWARE SE ENTREGA "TAL CUAL", SIN GARANTÍAS DE NINGÚN TIPO, EXPRESAS O IMPLÍCITAS,
+INCLUIDAS, ENTRE OTRAS, LAS GARANTÍAS DE COMERCIABILIDAD, IDONEIDAD PARA UN FIN DETERMINADO Y
+NO INFRACCIÓN. EN NINGÚN CASO EL AUTOR O LOS TITULARES DE LOS DERECHOS SERÁN RESPONSABLES DE
+RECLAMACIONES, DAÑOS U OTRA RESPONSABILIDAD, YA SEA EN UNA ACCIÓN CONTRACTUAL, EXTRACONTRACTUAL
+O DE OTRO TIPO, DERIVADA DEL SOFTWARE O DE SU USO U OTROS TRATOS CON EL SOFTWARE.
+
+8. ACEPTACIÓN
+
+Al usar, copiar, modificar o distribuir el Software se aceptan los términos de esta licencia.

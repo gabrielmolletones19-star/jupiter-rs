@@ -10,10 +10,13 @@ usuario, adblock incluido y código mantenible por varias personas.
 
 ## 0. Comunidad, licencia y feedback
 
-- **Licencia**: Jupiter Rust es **MIT** (`LICENSE`). Al contribuir con un PR aceptas que tu aporte
-  se publique bajo MIT. Los avisos de terceros (CEF/Chromium BSD-3-Clause, crates, filtros de
-  EasyList, herramienta opcional Sculta) están en `THIRD-PARTY-NOTICES.md`. No se copia código
-  GPL-3.0 (ytm-rs, Sculta, etc.).
+- **Licencia**: Jupiter Rust usa la **Jupiter Rust Attribution License 1.0** (`LICENSE`): permite
+  uso comercial y derivados, pero exige atribución visible a Jupiter Rust / Gabriel Molletones
+  («Basado en Jupiter Rust — © 2026 Gabriel Molletones» en «Acerca de»/«Créditos», docs o
+  marketing). Al contribuir con un PR aceptas que tu aporte se publique bajo esa licencia y que
+  el mantenedor pueda redistribuirlo bajo ella. Los avisos de terceros (CEF/Chromium BSD-3-Clause,
+  crates, filtros de EasyList, herramienta opcional Sculta) están en `THIRD-PARTY-NOTICES.md`.
+  No se copia código GPL-3.0 (ytm-rs, Sculta, etc.).
 - **Bugs e ideas**: usa las plantillas de `.github/ISSUE_TEMPLATE/` (error o propuesta) con
   versión/commit, SO, instalación y pasos. Antes mira los límites conocidos de `README.md` y
   `docs/MAPA.md`. **Seguridad**: reporte privado según `SECURITY.md`, nunca en un issue público.

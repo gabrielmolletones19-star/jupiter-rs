@@ -28,8 +28,9 @@ Segunda release pública; `master` estable CEF con las funciones añadidas desde
 - **Accesibilidad básica**: foco visible global, `prefers-reduced-motion` y `aria-label` en
   buscadores (PR #87).
 - **CI GitHub Actions** para Windows MSVC y Linux x64 con tests y build release (PR #88).
-- **Licencia MIT**, avisos de terceros, política de seguridad, plantillas de issues/PR y
-  documentación de comunidad (PR #89).
+- **Jupiter Rust Attribution License 1.0**: uso comercial y derivados permitidos con
+  **atribución visible obligatoria** a Jupiter Rust / Gabriel Molletones; avisos de terceros,
+  política de seguridad, plantillas de issues/PR y documentación de comunidad (PR #89 y #92).
 - **Release automática** para tags `v*`: tests, build, Inno Setup, portable + instalador,
   `SHA256SUMS.txt`, artifact y GitHub Release (PR #90).
 

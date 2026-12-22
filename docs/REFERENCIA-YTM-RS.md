@@ -1,8 +1,9 @@
 # Referencia externa: ytm-rs (Aeri) y Sculta
 
 Notas de lectura de dos proyectos Rust ajenos que sirven como inspiración de producto, empaquetado
-y diseño. **Ninguno se copia al repo**: ambos son GPL-3.0 y `jupiter-rs` se publica bajo
-licencia **MIT** (ver `LICENSE` y `THIRD-PARTY-NOTICES.md`); por tanto aquí solo se recogen ideas,
+y diseño. **Ninguno se copia al repo**: ambos son GPL-3.0 y `jupiter-rs` se publica bajo la
+**Jupiter Rust Attribution License 1.0** (atribución visible obligatoria; ver `LICENSE` y
+`THIRD-PARTY-NOTICES.md`); por tanto aquí solo se recogen ideas,
 patrones y mediciones propias. Cualquier dependencia que se añada debe entrar con su licencia
 compatible y justificada (p. ej. `winresource`, MIT/Apache-2.0).
 
