@@ -70,9 +70,11 @@ Más capturas de cada bloque están en [`docs/capturas/`](docs/capturas) y en
   `page_theme.rs`, `settings.rs`): 10 presets propios (obsidiana, noche-oled, tierra, océano,
   bosque, rosa-cuarzo, ámbar-nocturno, pergamino, azul-hielo, solarizado) con JSON embebido y
   validado una sola vez (sin red/FS). Ajustes muestra tarjeta «Temas predefinidos» con
-  swatches; se persiste `theme_preset=<id>` en `config.txt`. Precedencia: `theme.conf` >
-  preset > `accent`/`page_theme` base; los presets claros/oscuros afectan páginas internas,
-  `color-scheme` y barra nativa (`ui_accent`). PR #76, **135 tests OK** (122 core + 13 bin).
+  **miniaturas ricas de ventana/página** dibujadas solo con CSS (barra, líneas, pastilla y
+  acentos del preset, sin imágenes ni bytes extra); se persiste `theme_preset=<id>` en
+  `config.txt`. Precedencia: `theme.conf` > preset > `accent`/`page_theme` base; los presets
+  claros/oscuros afectan páginas internas, `color-scheme` y barra nativa (`ui_accent`).
+  Presets en PR #76 y miniaturas ricas en PR #117.
 - **Tema personalizado (`theme.conf`)**: archivo opcional en la carpeta de datos
   (`%LOCALAPPDATA%\JupiterRust\theme.conf` o `<exe>\data\theme.conf`) con líneas
   `accent=#RRGGBB`, `accent_2`, `accent_text` y `bg`; sobrescribe los colores de las páginas

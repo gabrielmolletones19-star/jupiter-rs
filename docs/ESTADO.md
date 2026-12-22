@@ -5,6 +5,18 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-22 (PR #117)**: **miniaturas ricas de temas en Ajustes**: cada preset (y
+  «Ninguno») muestra una mini-ventana CSS con barra de ventana, título, líneas y botón en sus
+  colores reales, con fondo/brillo por preset y contraste cuidado también en temas claros
+  (Pergamino, Azul Hielo, Solarizado). Cero imágenes/bytes extra, `THEME_MINI` + CSS en
+  `settings.rs`, tarjetas más anchas (238 px) y hover con elevación. Test de render ampliado
+  (11 miniaturas, estructura mini-bar/mini-pill). **180 tests OK**, `cargo build --release
+  --locked` sin warnings, `git diff --check` limpio. Revisado con captura headless de
+  Ajustes en modo oscuro y con preset Pergamino activo. Pendientes de este carril: CI clippy.
+- **2026-12-22 (PR #116)**: **CI Windows en verde**: el test
+  `passwords::tests::query_actions_parse_without_touching_disk` dependía del locale del
+  sistema y fallaba en MSVC (resolvía inglés esperando «bloqueada»); fija ahora español e
+  inglés con `apply_action_lang`. Runs de CI Linux+Windows OK.
 - **2026-12-22 (PR #115)**: **i18n fase 4 completada: Actualizaciones y Juegos** en es/en/ru.
   Actualizaciones: página (cabecera, tarjetas, pista), JS vía `js_bundle` (búsqueda,
   resultados, descarga/instalar, SHA-256/certutil, errores), páginas de progreso/resultado,

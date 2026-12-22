@@ -101,9 +101,13 @@ commits). Clonado en `%TEMP%\opencode\refs\ytm-rs` solo para lectura (commit `a9
   Windows; falta socket Unix para paridad Linux).
 - **Tema personalizable**: `theme.conf` hecho en PR #63 (`7465a42`) y **presets JSON
   embebidos** hechos en PR #76 (`545f9be`: 10 presets propios, `theme_preset` en
-  `config.txt`, tarjeta en Ajustes, precedencia `theme.conf` > preset > base, 135 tests;
-  quedan miniaturas ricas).
-- **Actualizador/instalador, i18n, CI clippy, tray/hotkeys/medios**: pendientes en la tabla.
+  `config.txt`, tarjeta en Ajustes, precedencia `theme.conf` > preset > base). **Miniaturas
+  ricas** en PR #117: vista previa CSS de ventana/página por preset (barra, título, líneas y
+  botón con sus colores reales, también en presets claros), sin `covers/*.jpg` ni peso extra;
+  misma técnica de `covers` de ytm-rs, resuelta con CSS puro.
+- **Actualizador/instalador e i18n**: hechos en `master` (actualizador nativo PR #69/#75,
+  instalador Inno Setup PR #68/#77, release automática PR #90, release v0.2.0 PR #94; i18n
+  es/en/ru completo PR #98–#115). **CI clippy, tray/hotkeys/medios**: pendientes en la tabla.
 
 ### Qué no conviene adoptar
 

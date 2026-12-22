@@ -318,6 +318,9 @@ fn card(icon: &str, title: &str, body: &str) -> String {
     )
 }
 
+/// Miniatura ligera de ventana/página para las tarjetas de temas (sin imágenes ni red).
+const THEME_MINI: &str = r#"<span class="theme-mini"><span class="theme-mini-bar"><i></i><i></i><i></i></span><span class="theme-mini-body"><span class="theme-mini-title"></span><span class="theme-mini-line"></span><span class="theme-mini-line short"></span><span class="theme-mini-pill"></span></span></span>"#;
+
 const PAGE_STYLE: &str = r#"
 .shell{max-width:920px}
 .card{padding:20px 22px;margin-bottom:14px}
@@ -352,15 +355,22 @@ h2{margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:v
 .hint{color:var(--muted);font-size:12px;margin:0}
 kbd{font:inherit;font-size:11px;font-weight:650;color:var(--text);padding:2px 6px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border)}
 .theme-note{color:var(--muted);font-size:12px;margin:8px 0 0}
-.theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;padding-top:12px}
-.theme-card{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);text-decoration:none;color:var(--text);transition:border-color .15s,background .15s,box-shadow .15s}
-.theme-card:hover{border-color:rgba(var(--accent-rgb),.55);background:var(--surface-3)}
+.theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:12px;padding-top:12px}
+.theme-card{display:flex;align-items:center;gap:12px;padding:10px 11px;border-radius:13px;border:1px solid var(--border);background:var(--surface-2);text-decoration:none;color:var(--text);transition:border-color .15s,background .15s,box-shadow .15s,transform .15s}
+.theme-card:hover{border-color:rgba(var(--accent-rgb),.55);background:var(--surface-3);transform:translateY(-1px)}
 .theme-card.on{border-color:rgba(var(--accent-rgb),.85);background:rgba(var(--accent-rgb),.10);box-shadow:0 0 0 2px rgba(var(--accent-rgb),.18)}
-.theme-swatch{position:relative;width:42px;height:32px;border-radius:9px;flex:0 0 auto;border:1px solid var(--border-strong);overflow:hidden;background:linear-gradient(135deg,var(--sw-accent),var(--sw-accent-2) 48%,var(--sw-bg) 50%)}
-.theme-swatch::after{content:"";position:absolute;right:5px;bottom:5px;width:13px;height:4px;border-radius:999px;background:var(--sw-text)}
-.theme-swatch.none{background:linear-gradient(135deg,var(--accent),var(--accent-2) 48%,var(--bg) 50%)}
-.theme-swatch.none::after{background:var(--accent-text)}
-.theme-meta{display:flex;flex-direction:column;gap:1px;min-width:0}
+.theme-swatch{position:relative;width:88px;height:62px;border-radius:12px;flex:0 0 auto;border:1px solid var(--border-strong);overflow:hidden;background:var(--sw-bg);background:radial-gradient(120% 95% at 0% 0%,color-mix(in srgb,var(--sw-accent) 55%,transparent),transparent 58%),radial-gradient(90% 85% at 100% 100%,color-mix(in srgb,var(--sw-accent-2) 42%,transparent),transparent 62%),var(--sw-bg);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.theme-swatch.none{--sw-accent:var(--accent);--sw-accent-2:var(--accent-2);--sw-bg:var(--bg);--sw-text:var(--accent-text)}
+.theme-mini{position:absolute;left:7px;right:7px;top:8px;bottom:-5px;display:flex;flex-direction:column;border-radius:8px 8px 0 0;overflow:hidden;border:1px solid color-mix(in srgb,var(--sw-text) 20%,transparent);background:var(--sw-bg);background:color-mix(in srgb,var(--sw-bg) 88%,var(--sw-text) 12%);box-shadow:0 8px 18px rgba(0,0,0,.28)}
+.theme-mini-bar{display:flex;align-items:center;gap:3px;height:11px;padding:0 5px;flex:0 0 auto;background:color-mix(in srgb,var(--sw-bg) 78%,var(--sw-text) 22%)}
+.theme-mini-bar i{display:block;width:3px;height:3px;border-radius:50%;background:color-mix(in srgb,var(--sw-text) 50%,transparent)}
+.theme-mini-bar i:first-child{background:var(--sw-accent)}
+.theme-mini-body{display:flex;flex-direction:column;gap:3px;padding:5px 6px 0;flex:1}
+.theme-mini-title{display:block;width:52%;height:4px;border-radius:999px;background:linear-gradient(90deg,var(--sw-accent),var(--sw-accent-2))}
+.theme-mini-line{display:block;width:92%;height:3px;border-radius:999px;background:color-mix(in srgb,var(--sw-text) 38%,transparent)}
+.theme-mini-line.short{width:64%}
+.theme-mini-pill{display:block;width:32px;height:8px;margin-top:1px;border-radius:999px;background:linear-gradient(135deg,var(--sw-accent),var(--sw-accent-2));box-shadow:0 2px 6px color-mix(in srgb,var(--sw-accent) 45%,transparent)}
+.theme-meta{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
 .theme-meta strong{font-size:12.5px;font-weight:700;color:var(--text-strong)}
 .theme-meta small{font-size:10.8px;line-height:1.3;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .theme-card.on .theme-meta strong{color:var(--accent-text)}
@@ -721,7 +731,7 @@ pub fn render_page_with_section(
     let none_cls = if none_on { "theme-card on" } else { "theme-card" };
     let none_aria = if none_on { " aria-current=\"true\"" } else { "" };
     themes.push_str(&format!(
-        "<a class=\"{none_cls}\" href=\"{ACTION_PREFIX}theme_preset=\"{none_aria} data-preset=\"\" title=\"{}\"><span class=\"theme-swatch none\" aria-hidden=\"true\"></span><span class=\"theme-meta\"><strong>{}</strong><small>{}</small></span></a>",
+        "<a class=\"{none_cls}\" href=\"{ACTION_PREFIX}theme_preset=\"{none_aria} data-preset=\"\" title=\"{}\"><span class=\"theme-swatch none\" aria-hidden=\"true\">{THEME_MINI}</span><span class=\"theme-meta\"><strong>{}</strong><small>{}</small></span></a>",
         escape_html(tr("settings.themes_none_title")),
         escape_html(tr("settings.themes_none")),
         escape_html(tr("settings.themes_none_desc"))
@@ -738,7 +748,7 @@ pub fn render_page_with_section(
         let bg = escape_html(&preset.bg);
         let accent_text = escape_html(&preset.accent_text);
         themes.push_str(&format!(
-            "<a class=\"{cls}\" href=\"{ACTION_PREFIX}theme_preset={id}\"{aria} data-preset=\"{id}\" title=\"{name}\"><span class=\"theme-swatch\" style=\"--sw-accent:{accent};--sw-accent-2:{accent_2};--sw-bg:{bg};--sw-text:{accent_text}\" aria-hidden=\"true\"></span><span class=\"theme-meta\"><strong>{name}</strong><small>{desc}</small></span></a>"
+            "<a class=\"{cls}\" href=\"{ACTION_PREFIX}theme_preset={id}\"{aria} data-preset=\"{id}\" title=\"{name}\"><span class=\"theme-swatch\" style=\"--sw-accent:{accent};--sw-accent-2:{accent_2};--sw-bg:{bg};--sw-text:{accent_text}\" aria-hidden=\"true\">{THEME_MINI}</span><span class=\"theme-meta\"><strong>{name}</strong><small>{desc}</small></span></a>"
         ));
     }
     themes.push_str("</div>");
@@ -1204,6 +1214,10 @@ mod tests {
             );
             assert!(html.contains(&swatch), "falta swatch {}", preset.id);
         }
+        assert_eq!(html.matches("class=\"theme-mini\"").count(), crate::page_theme::presets().len() + 1);
+        assert!(html.contains("class=\"theme-mini-bar\""));
+        assert!(html.contains("class=\"theme-mini-pill\""));
+        assert!(html.contains("class=\"theme-swatch none\""));
         assert!(!html.contains(
             "class=\"theme-card on\" href=\"https://jupiter.invalid/set?theme_preset=bosque\""
         ));
