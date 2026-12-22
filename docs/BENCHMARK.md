@@ -2100,3 +2100,21 @@ seguridad, plantillas de issues/PR y secciones de comunidad/licencia en README y
 - Decisión tomada para lanzar `master`: licencia **MIT** (simple y permisiva); si más adelante se
   quiere adopción corporativa se puede pasar a doble MIT OR Apache-2.0, pero requiere acuerdo de
   contribuyentes y revisar los avisos de terceros.
+
+## Release automática para tags `v*` (Windows/Victus, 2026-12-22)
+
+PR #90 (`feat/release-automatica-gabriel-windows`): `.github/workflows/release.yml` empaqueta y
+publica releases Windows al empujar un tag `v*` (o manualmente con `workflow_dispatch`).
+
+- Validación inicial: tag `v<X.Y.Z>` debe coincidir con la versión de `Cargo.toml` (si se indica)
+  y no se puede publicar sin tag; `workflow_dispatch` con `tag` vacío y `publish=false` funciona
+  como dry-run (sube artifact sin crear release).
+- Pasos: tests y build release (`scripts\build.cmd`), `choco install innosetup --no-progress -y`,
+  `scripts\package-windows.ps1 -SkipBuild -Installer` (falla si no aparece
+  `dist\JupiterRust-setup-<version>.exe`), `dist\SHA256SUMS.txt` con ambos hashes, resumen en el
+  job, artefactos con `actions/upload-artifact@v4` (14 días) y, si `publish=true`,
+  `gh release create <tag> ... --generate-notes` con `GITHUB_TOKEN` (`contents: write`).
+- README: sección `## Capturas` (inicio con widgets, modo incógnito, Doom, Privacidad) y
+  `## Release automática`.
+- Estado: pendiente de validar con dry-run tras el merge y de publicar v0.2.0 con el trigger real
+  de tag (se anotarán aquí run, tiempos y digests SHA-256 de los assets).
