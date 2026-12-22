@@ -26,6 +26,7 @@ mod newtab;
 mod page_theme;
 mod palette;
 mod passwords;
+mod privacy;
 mod profiles;
 mod settings;
 mod shields_page;
@@ -84,6 +85,9 @@ fn main() -> Result<(), &'static str> {
     // portable con `portable.txt`): separa cookies/caché/almacenamiento del usuario del
     // `CEF\User Data` global y persiste cookies de sesión entre reinicios.
     let data_dir = config::data_dir();
+    // Limpieza de privacidad pedida desde la página Privacidad: si hay marcador, se borra la
+    // caché de disco antes de que CEF la abra (no se puede borrar con CEF en marcha).
+    jupiter_core::privacy::apply_startup_cleanup_in(&data_dir);
     let cef_dir = data_dir.join("cef");
     let cache_dir = cef_dir.join("cache");
     let _ = std::fs::create_dir_all(&cache_dir);

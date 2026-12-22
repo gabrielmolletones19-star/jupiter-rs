@@ -15,6 +15,54 @@ use crate::config::Config;
 /// Título de la página interna (también el de la pestaña).
 pub const TITLE: &str = "Descargas";
 
+/// URL interna que abre la página de Descargas.
+pub const OPEN_URL: &str = "https://jupiter.invalid/downloads";
+/// Base de las acciones de la página de Descargas (`open?id=N`, `folder?id=N`, `dir`, `clear`).
+pub const ACTION_PREFIX: &str = "https://jupiter.invalid/downloads/";
+
+/// `true` si la URL es la página de Descargas (no sus acciones `/open`, `/clear`...).
+pub fn is_page_action(url: &str) -> bool {
+    let Some(rest) = url.strip_prefix(OPEN_URL) else {
+        return false;
+    };
+    rest.is_empty() || rest.starts_with('?') || rest.starts_with('#')
+}
+
+/// Acción pedida desde la página de Descargas (se intercepta en `on_before_browse`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DownloadAction {
+    /// Abre el archivo completado con la aplicación del sistema (los PDF con su visor externo).
+    Open(u32),
+    /// Abre la carpeta que contiene el archivo completado.
+    OpenFolder(u32),
+    /// Abre la carpeta de Descargas del usuario.
+    OpenDir,
+    /// Vacía la lista de descargas de la sesión (no borra archivos del disco).
+    Clear,
+}
+
+/// Interpreta `https://jupiter.invalid/downloads/...`. Devuelve `None` si no es una acción.
+pub fn parse_action(url: &str) -> Option<DownloadAction> {
+    let rest = url.strip_prefix(ACTION_PREFIX)?;
+    if rest == "clear" {
+        return Some(DownloadAction::Clear);
+    }
+    if rest == "dir" {
+        return Some(DownloadAction::OpenDir);
+    }
+    let (path, query) = rest.split_once('?')?;
+    let id = query
+        .split('&')
+        .find_map(|pair| pair.strip_prefix("id="))?
+        .parse::<u32>()
+        .ok()?;
+    match path {
+        "open" => Some(DownloadAction::Open(id)),
+        "folder" => Some(DownloadAction::OpenFolder(id)),
+        _ => None,
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DownloadState {
     InProgress,
@@ -241,6 +289,83 @@ pub fn update_download(
     }
 }
 
+/// Vacía la lista de descargas registradas en esta sesión (no borra los archivos del disco).
+/// Devuelve cuántos registros había. Conserva la reserva de nombres únicos ya usados.
+pub fn clear_records() -> usize {
+    let Ok(mut records) = records_lock().lock() else {
+        return 0;
+    };
+    let count = records.len();
+    records.clear();
+    count
+}
+
+/// Ruta final de una descarga completada (para abrirla con el visor del sistema).
+pub fn completed_path(id: u32) -> Option<PathBuf> {
+    let records = records_lock().lock().ok()?;
+    let rec = records.iter().find(|r| r.id == id)?;
+    if rec.state != DownloadState::Complete || rec.path.trim().is_empty() {
+        return None;
+    }
+    Some(PathBuf::from(&rec.path))
+}
+
+/// `true` si la ruta corresponde a un PDF (extensión `.pdf`, sin distinguir mayúsculas).
+pub fn is_pdf_path(path: &std::path::Path) -> bool {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .map(|ext| ext.eq_ignore_ascii_case("pdf"))
+        .unwrap_or(false)
+}
+
+/// Abre un archivo con la aplicación predeterminada del sistema (visor PDF para `.pdf`).
+/// En Windows usa `ShellExecuteW("open")`; en Linux/macOS `xdg-open`/`open`.
+#[cfg(target_os = "windows")]
+pub fn open_with_system(path: &std::path::Path) -> bool {
+    use std::os::windows::ffi::OsStrExt;
+    let wide: Vec<u16> = path
+        .as_os_str()
+        .encode_wide()
+        .chain(std::iter::once(0))
+        .collect();
+    let op: Vec<u16> = "open".encode_utf16().chain(std::iter::once(0)).collect();
+    #[link(name = "shell32")]
+    unsafe extern "system" {
+        fn ShellExecuteW(
+            hwnd: *mut std::ffi::c_void,
+            operation: *const u16,
+            file: *const u16,
+            parameters: *const u16,
+            directory: *const u16,
+            show_cmd: i32,
+        ) -> *mut std::ffi::c_void;
+    }
+    let result = unsafe {
+        ShellExecuteW(
+            std::ptr::null_mut(),
+            op.as_ptr(),
+            wide.as_ptr(),
+            std::ptr::null(),
+            std::ptr::null(),
+            1,
+        )
+    };
+    (result as isize) > 32
+}
+
+/// Abre un archivo con la aplicación predeterminada del sistema (Linux/macOS).
+#[cfg(not(target_os = "windows"))]
+pub fn open_with_system(path: &std::path::Path) -> bool {
+    #[cfg(target_os = "macos")]
+    let opener = "open";
+    #[cfg(not(target_os = "macos"))]
+    let opener = "xdg-open";
+    std::process::Command::new(opener)
+        .arg(path)
+        .spawn()
+        .is_ok()
+}
+
 /// Descargas de esta sesión (de la más reciente a la más antigua).
 pub fn list() -> Vec<DownloadRecord> {
     let Ok(records) = records_lock().lock() else {
@@ -326,11 +451,29 @@ const PAGE_CSS: &str = r#"
 .dl-meta{font-size:12px;color:var(--muted);word-break:break-all}
 .dl-progress{height:7px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
 .dl-progress span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#7c6cff,#9fb8ff)}
+.dl-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:2px}
+.dl-btn{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:9px;font-size:11.5px;font-weight:700;text-decoration:none;color:var(--accent-text);background:rgba(var(--accent-rgb),.10);border:1px solid rgba(var(--accent-rgb),.32);transition:background .15s,border-color .15s}
+.dl-btn:hover{background:rgba(var(--accent-rgb),.16);border-color:rgba(var(--accent-rgb),.5)}
+.dl-btn.ghost{color:var(--muted);background:var(--surface-2);border-color:var(--border)}
+.dl-btn.ghost:hover{color:var(--text-strong)}
+.dl-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.notice{margin:0 0 14px;padding:11px 14px;border-radius:12px;border:1px solid rgba(126,226,168,.28);background:rgba(126,226,168,.08);color:#c9f3da;font-size:12.5px;font-weight:600}
 .note{color:var(--muted);font-size:12px;margin:0 0 14px}
 "#;
 
 /// Genera el HTML de la página de Descargas (función pura para pruebas).
 pub fn render_page(records: &[DownloadRecord], dir: &str, cfg: &Config, brand_tag: &str) -> String {
+    render_page_with_notice(records, dir, cfg, brand_tag, None)
+}
+
+/// Igual que `render_page` pero con un aviso opcional (p. ej. resultado de abrir o vaciar).
+pub fn render_page_with_notice(
+    records: &[DownloadRecord],
+    dir: &str,
+    cfg: &Config,
+    brand_tag: &str,
+    notice: Option<&str>,
+) -> String {
     let mut html = String::with_capacity(4096);
     html.push_str(&crate::page_theme::page_start_config(TITLE, PAGE_CSS, cfg));
     html.push_str("<body><main class=\"shell\">");
@@ -338,8 +481,18 @@ pub fn render_page(records: &[DownloadRecord], dir: &str, cfg: &Config, brand_ta
     html.push_str("<header class=\"page-head\"><div><p class=\"eyebrow\">Archivos</p><h1>Descargas</h1><p class=\"subtitle\">Se guardan automáticamente en <strong>");
     html.push_str(&escape_html(dir));
     html.push_str("</strong> con nombre único.</p></div></header>");
+    if let Some(text) = notice.filter(|t| !t.trim().is_empty()) {
+        html.push_str("<p class=\"notice\" role=\"status\">");
+        html.push_str(&escape_html(text.trim()));
+        html.push_str("</p>");
+    }
     if records.is_empty() {
-        html.push_str("<section class=\"card\"><div class=\"empty\"><span class=\"empty-icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 4v11\"/><path d=\"m7.5 11 4.5 4.5L16.5 11\"/><path d=\"M4.5 19.5h15\"/></svg></span><span>Aún no hay descargas en esta sesión. Los enlaces de descarga se guardarán aquí.</span></div></section>");
+        html.push_str("<section class=\"card\"><div class=\"empty\"><span class=\"empty-icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 4v11\"/><path d=\"m7.5 11 4.5 4.5L16.5 11\"/><path d=\"M4.5 19.5h15\"/></svg></span><span>Aún no hay descargas en esta sesión. Los enlaces de descarga se guardarán aquí.</span></div>");
+        html.push_str(&format!(
+            "<div class=\"dl-tools\"><span class=\"dl-meta\">Carpeta: {}</span><a class=\"dl-btn ghost\" href=\"{}dir\">Abrir carpeta de descargas</a></div></section>",
+            escape_html(dir),
+            ACTION_PREFIX
+        ));
     } else {
         html.push_str("<section class=\"card\"><ul class=\"dl-list\">");
         for rec in records {
@@ -372,11 +525,26 @@ pub fn render_page(records: &[DownloadRecord], dir: &str, cfg: &Config, brand_ta
             if !bytes.is_empty() {
                 html.push_str(&format!("<span class=\"dl-meta\">{}</span>", escape_html(&bytes)));
             }
+            if rec.state == DownloadState::Complete {
+                let open_label = if is_pdf_path(Path::new(&rec.path)) {
+                    "Abrir PDF"
+                } else {
+                    "Abrir"
+                };
+                html.push_str(&format!(
+                    "<div class=\"dl-actions\"><a class=\"dl-btn\" href=\"{}open?id={}\">{}</a><a class=\"dl-btn ghost\" href=\"{}folder?id={}\">Abrir carpeta</a></div>",
+                    ACTION_PREFIX, rec.id, open_label, ACTION_PREFIX, rec.id
+                ));
+            }
             html.push_str("</li>");
         }
-        html.push_str("</ul></section>");
+        html.push_str("</ul><div class=\"dl-tools\"><span class=\"dl-meta\">Los botones «Abrir» usan la aplicación del sistema (los PDF se abren en su visor externo).</span><span class=\"dl-actions\"><a class=\"dl-btn ghost\" href=\"");
+        html.push_str(ACTION_PREFIX);
+        html.push_str("dir\">Abrir carpeta</a><a class=\"dl-btn ghost\" href=\"");
+        html.push_str(ACTION_PREFIX);
+        html.push_str("clear\">Vaciar lista</a></span></div></section>");
     }
-    html.push_str("<p class=\"note\">El botón <strong>↓ N</strong> de la barra abre esta página; también puedes usar <strong>Ctrl+K → Descargas</strong>.</p>");
+    html.push_str("<p class=\"note\">El botón <strong>↓ N</strong> de la barra abre esta página; también puedes usar <strong>Ctrl+K → Descargas</strong>. «Vaciar lista» no borra los archivos del disco.</p>");
     html.push_str("</main></body></html>");
     html
 }
@@ -385,6 +553,18 @@ pub fn render_page(records: &[DownloadRecord], dir: &str, cfg: &Config, brand_ta
 pub fn page_url(cfg: &Config, brand_tag: &str) -> String {
     let dir = download_dir().to_string_lossy().into_owned();
     crate::html::data_url(&render_page(&list(), &dir, cfg, brand_tag))
+}
+
+/// URL `data:` de la página de Descargas con un aviso.
+pub fn page_url_with_notice(notice: &str, cfg: &Config, brand_tag: &str) -> String {
+    let dir = download_dir().to_string_lossy().into_owned();
+    crate::html::data_url(&render_page_with_notice(
+        &list(),
+        &dir,
+        cfg,
+        brand_tag,
+        Some(notice),
+    ))
 }
 
 #[cfg(test)]
@@ -459,5 +639,93 @@ mod tests {
         assert!(html.contains("--bg:#17100e"));
         assert!(html.contains("<span class=\"tag\">Servo</span>"));
         assert!(!html.contains("Rust · CEF"));
+    }
+
+    #[test]
+    fn parse_action_reads_open_folder_dir_and_clear() {
+        assert_eq!(
+            parse_action("https://jupiter.invalid/downloads/open?id=7"),
+            Some(DownloadAction::Open(7))
+        );
+        assert_eq!(
+            parse_action("https://jupiter.invalid/downloads/folder?id=12"),
+            Some(DownloadAction::OpenFolder(12))
+        );
+        assert_eq!(
+            parse_action("https://jupiter.invalid/downloads/dir"),
+            Some(DownloadAction::OpenDir)
+        );
+        assert_eq!(
+            parse_action("https://jupiter.invalid/downloads/clear"),
+            Some(DownloadAction::Clear)
+        );
+        assert_eq!(
+            parse_action("https://jupiter.invalid/downloads/open?id=7&x=1"),
+            Some(DownloadAction::Open(7))
+        );
+        assert_eq!(parse_action("https://jupiter.invalid/downloads/open?id=x"), None);
+        assert_eq!(parse_action("https://jupiter.invalid/downloads/open"), None);
+        assert_eq!(parse_action("https://jupiter.invalid/downloads/other?id=1"), None);
+        assert_eq!(parse_action("https://jupiter.invalid/downloads/clear?x=1"), None);
+        assert_eq!(parse_action("https://example.com/downloads/clear"), None);
+        assert!(is_page_action("https://jupiter.invalid/downloads"));
+        assert!(is_page_action("https://jupiter.invalid/downloads?x=1"));
+        assert!(is_page_action("https://jupiter.invalid/downloads#lista"));
+        assert!(!is_page_action("https://jupiter.invalid/downloads/clear"));
+        assert!(!is_page_action("https://jupiter.invalid/downloads/open?id=1"));
+        assert!(!is_page_action("https://jupiter.invalid/downloadsx"));
+        assert!(!is_page_action("https://example.com/downloads"));
+    }
+
+    #[test]
+    fn is_pdf_path_checks_extension_case_insensitively() {
+        assert!(is_pdf_path(Path::new("/a/Informe.PDF")));
+        assert!(is_pdf_path(Path::new("C:\\x\\doc.pdf")));
+        assert!(!is_pdf_path(Path::new("/a/doc.pdf.txt")));
+        assert!(!is_pdf_path(Path::new("/a/pdf")));
+        assert!(!is_pdf_path(Path::new("")));
+    }
+
+    #[test]
+    fn page_shows_open_buttons_for_completed_and_escapes_notice() {
+        let done_pdf = DownloadRecord {
+            id: 3,
+            name: "informe.pdf".to_string(),
+            url: "https://e.test/informe.pdf".to_string(),
+            path: "/tmp/Descargas/informe.pdf".to_string(),
+            received: 10,
+            total: 10,
+            percent: 100,
+            state: DownloadState::Complete,
+        };
+        let running = DownloadRecord {
+            id: 4,
+            name: "video.mp4".to_string(),
+            url: "https://e.test/video.mp4".to_string(),
+            path: "/tmp/Descargas/video.mp4".to_string(),
+            received: 5,
+            total: 100,
+            percent: 5,
+            state: DownloadState::InProgress,
+        };
+        let html = render_page_with_notice(
+            &[done_pdf, running],
+            "/tmp/Descargas",
+            &Config::default(),
+            "CEF",
+            Some("Aviso <raro> & 1"),
+        );
+        assert!(html.contains("href=\"https://jupiter.invalid/downloads/open?id=3\">Abrir PDF</a>"));
+        assert!(html.contains("href=\"https://jupiter.invalid/downloads/folder?id=3\">Abrir carpeta</a>"));
+        assert!(!html.contains("https://jupiter.invalid/downloads/open?id=4"));
+        assert!(!html.contains("https://jupiter.invalid/downloads/folder?id=4"));
+        assert!(html.contains("href=\"https://jupiter.invalid/downloads/dir\""));
+        assert!(html.contains("href=\"https://jupiter.invalid/downloads/clear\""));
+        assert!(html.contains("Aviso &lt;raro&gt; &amp; 1"));
+        assert!(!html.contains("Aviso <raro>"));
+
+        let empty = render_page(&[], "/tmp/Descargas", &Config::default(), "CEF");
+        assert!(empty.contains("href=\"https://jupiter.invalid/downloads/dir\""));
+        assert!(!empty.contains("https://jupiter.invalid/downloads/clear"));
     }
 }

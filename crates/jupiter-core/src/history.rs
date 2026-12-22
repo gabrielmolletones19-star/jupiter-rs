@@ -138,6 +138,17 @@ pub fn import_entries(imported: Vec<HistoryEntry>) -> (usize, usize) {
     result
 }
 
+/// Borra todo el historial (memoria y `history.txt`). Devuelve cuántas visitas había.
+pub fn clear() -> usize {
+    let Ok(mut entries) = entries_lock().lock() else {
+        return 0;
+    };
+    let count = entries.len();
+    entries.clear();
+    let _ = std::fs::remove_file(history_file());
+    count
+}
+
 /// Entradas más recientes primero.
 pub fn recent() -> Vec<HistoryEntry> {
     let Ok(mut entries) = entries_lock().lock() else {

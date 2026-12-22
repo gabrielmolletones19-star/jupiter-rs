@@ -213,6 +213,8 @@ const ICON_PALETTE: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="curre
 const ICON_CLOUD: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.5a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.5 1.4A3.3 3.3 0 0 1 17.2 16.5H7z"/><path d="M8 19.8h8"/></svg>"#;
 const ICON_THEMES: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg>"#;
 
+const ICON_PRIVACY: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 5 6v5.6c0 4.2 2.9 7.4 7 9.2 4.1-1.8 7-5 7-9.2V6l-7-2.8Z"/><path d="m9.2 12 2 2 3.6-3.8"/></svg>"#;
+
 fn card(icon: &str, title: &str, body: &str) -> String {
     format!(
         "<section class=\"card\"><div class=\"card-head\"><span class=\"card-icon\">{icon}</span><h2>{title}</h2></div>{body}</section>"
@@ -450,7 +452,15 @@ pub fn render_page(cfg: &Config, brand_tag: &str) -> String {
     );
     html.push_str(&card(ICON_SHIELD, "Escudos", &shields));
 
+    let privacy = format!(
+        "<div class=\"row\"><span class=\"label\"><strong>Borrar datos de navegación</strong><small>Historial, cookies, caché y lista de descargas del perfil activo (no toca marcadores, contraseñas ni ajustes)</small></span><span class=\"chips\"><a class=\"opt\" href=\"{}\">Abrir Privacidad</a></span></div>",
+        crate::privacy::OPEN_URL
+    );
+    html.push_str(&card(ICON_PRIVACY, "Privacidad", &privacy));
+
     html.push_str("<div class=\"footer\"><p class=\"hint\"><kbd>Ctrl</kbd> + <kbd>,</kbd> abre esta página desde cualquier pestaña. Los cambios se guardan en <kbd>config.txt</kbd>.</p><span class=\"foot-actions\"><a class=\"upd\" href=\"");
+    html.push_str(crate::privacy::OPEN_URL);
+    html.push_str("\">Privacidad</a><a class=\"upd\" href=\"");
     html.push_str(crate::passwords::ACTION_BASE);
     html.push_str("\">Contraseñas</a><a class=\"upd\" href=\"");
     html.push_str(crate::profiles::ACTION_BASE);
