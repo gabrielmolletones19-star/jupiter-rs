@@ -2189,3 +2189,29 @@ AV1/VP9/4K ya estaba medida en `docs/BENCHMARK.md` (~0,24–0,25 de un núcleo, 
 perdidos). En Linux se pasan `AcceleratedVideoDecodeLinuxGL`, `VaapiIgnoreDriverChecks` e
 `ignore-gpu-blocklist`, pero el ThinkPad (HD 520) no ofrece perfiles VA-API VP9/AV1 y CEF
 oficial no incluye H.264/AAC, por eso allí cae a software en YouTube 4K.
+
+## Descargas: pausar, reanudar y cancelar (Windows/Victus, 2026-12-22)
+
+PR #96 (`feat/descargas-pausar-reanudar-cancelar-gabriel-windows`): la página Descargas añade
+botones **Pausar** y **Cancelar** para descargas en curso y **Reanudar** y **Cancelar** para
+pausadas, con estado `Pausada` (`.dl-state.pause`), barra de progreso congelada y aviso tras
+cada acción. `crates/jupiter-core/src/downloads.rs` incorpora `DownloadState::Paused`,
+`DownloadAction::{Pause,Resume,Cancel}`, `mark_paused`/`mark_canceled` y `update_download(...,
+paused)`; `src/downloads.rs` guarda el `DownloadItemCallback` de CEF por id en un
+`thread_local` (hilo UI) y ejecuta `pause()`/`resume()`/`cancel()`; `src/client.rs` lo
+registra/suelta y pasa `item.is_paused()`; `src/engine.rs` amplía `update_download` con
+`paused`. `scripts\build.cmd test --release --locked`: **160 tests OK** (14 bin + 146 core),
+release sin warnings, `git diff --check` limpio.
+
+Smoke real con la app release, perfil temporal, servidor HTTP local (`127.0.0.1:8765`) sirviendo
+`grande.bin` de 24 MB a 64 KB/100 ms con `Content-Disposition: attachment`, y CDP:
+
+| Paso | Estado en la página | Archivo en `Downloads` |
+|---|---|---|
+| Inicio | DESCARGANDO · 15 % · Pausar / Cancelar | 5 570 560 B |
+| Pausar | PAUSADA · 20 % · aviso «Descarga pausada: grande.bin» · Reanudar / Cancelar | 5 570 560 B (sin crecer tras 1,2 s) |
+| Reanudar | DESCARGANDO · 22 % · aviso «Descarga reanudada: grande.bin» · Pausar / Cancelar | 9 043 968 B (crece) |
+| Cancelar | CANCELADA · aviso «Descarga cancelada: grande.bin» · sin botones de pausa/reanudar | borrado (archivo parcial eliminado) |
+
+El servidor local y el navegador se cerraron al terminar el smoke; no quedaron procesos del
+perfil de prueba.

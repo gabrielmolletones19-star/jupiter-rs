@@ -215,6 +215,12 @@ Más capturas de cada bloque están en [`docs/capturas/`](docs/capturas) y en
   disco); las acciones `https://jupiter.invalid/downloads/{open,folder,dir,clear}` y la URL
   `https://jupiter.invalid/downloads` se interceptan en `RequestHandler::on_before_browse`.
   En Linux/macOS usa `xdg-open`/`open`; en Windows `ShellExecuteW("open")`.
+  **PR #96**: las descargas en curso se pueden **pausar**, **reanudar** y **cancelar** desde la
+  página Descargas (`.../downloads/{pause,resume,cancel}?id=N`, estado `Pausada` y botones
+  Reanudar/Cancelar; barra de progreso congelada al pausar). El `DownloadItemCallback` de CEF se
+  guarda por id en un `thread_local` de `src/downloads.rs` (hilo UI de CEF) y se suelta al
+  completar, interrumpir o cancelar; `update_download` recibe `paused` (`is_paused()`), que se
+  refleja en el estado y en el tooltip (pausadas aparte de «en curso»).
 - **Privacidad y borrado de datos (PR #80)** (`crates/jupiter-core/src/privacy.rs`, fachada CEF
   en `src/privacy.rs`): página interna `https://jupiter.invalid/privacy` (también en **Ctrl+K →
   Privacidad** y botón en Ajustes) con contadores del perfil activo y botones para **borrar
@@ -612,7 +618,7 @@ jupiter-rs/
 │  ├─ page_theme.rs        fachada CEF del tema común (`crates/jupiter-core`: tokens, acentos, fondos, marca)
 │  ├─ newtab.rs            fachada CEF del inicio con widgets (`crates/jupiter-core`: reloj, Pomodoro, sonidos, accesos, fondos; marca `RUST · CEF VIEWS` y acción sobre `STATE`)
 │  ├─ games.rs             fachada CEF de juegos (`crates/jupiter-core`: 2048, Serpiente y Doom raycaster en página interna)
-│  ├─ downloads.rs         fachada CEF de descargas nativas (`crates/jupiter-core`: carpeta Descargas, nombre único, página con Abrir/PDF/carpeta/vaciar lista y botón ↓ N)
+│  ├─ downloads.rs         fachada CEF de descargas nativas (`crates/jupiter-core`: carpeta Descargas, nombre único, página con Abrir/PDF/carpeta/pausar/reanudar/cancelar/vaciar lista y botón ↓ N)
 │  ├─ privacy.rs           fachada CEF de Privacidad: borra historial, cookies y caché CEF (en caliente y al arrancar) y vacía la lista de descargas
 │  ├─ palette.rs           fachada CEF de la paleta de comandos Ctrl+K (`crates/jupiter-core`: pestañas, acciones, marcadores, historial)
 │  ├─ win_chrome.rs        DWM en Windows: título oscuro, esquinas Win11, marco y Mica opcional
@@ -636,7 +642,7 @@ jupiter-rs/
 │  ├─ shields.rs         motor adblock-rust, allowlist, stats, cosméticos, scriptlets y cookies
 │  ├─ shields_page.rs    página interna de Escudos (sitio actual, stats, filtros, allowlist) con render, `parse_action` y `apply_action_to` puros y marca parametrizable
 │  ├─ games.rs           juegos offline (2048, Serpiente y Doom raycaster) en página interna
-│  ├─ downloads.rs       descargas nativas (carpeta Descargas, nombre único, página `Descargas` con abrir/PDF/carpeta/vaciar lista y estado/indicador)
+│  ├─ downloads.rs       descargas nativas (carpeta Descargas, nombre único, página `Descargas` con abrir/PDF/carpeta/pausar/reanudar/cancelar/vaciar lista y estado/indicador)
 │  ├─ privacy.rs         página interna de Privacidad (borrar datos del perfil) y limpieza diferida de caché CEF (`clear-cache.flag`)
 │  ├─ shortcuts.rs       `Command` y `command_for`: traducción pura de tecla + modificadores a orden (12 tests)
 │  ├─ youtube.rs         script `YT_ADBLOCK_SCRIPT` de bloqueo de anuncios de YouTube (inyección temprana)
@@ -935,7 +941,7 @@ Al enviar un PR aceptas que tu aporte se publique bajo la Jupiter Rust Attributi
   publicada** (setup + portable con digest SHA-256), **importar marcadores HTML**, **bóveda local
   de contraseñas cifrada + importar CSV + autollenado y guardado en webs**, **perfiles múltiples**
   y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **159 tests de `master`** (14 bin + 145 `jupiter-core`; PR #22 tema/historial/marcadores/html, nombres accesibles en barra nativa en PR #95, release v0.2.0 publicada y docs en PR #94, autoría/citación en PR #93, licencia de atribución visible JRAL-1.0 en PR #92, versión **0.2.0** + `CHANGELOG.md` en PR #91, release automática en PR #90, plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
+  **160 tests de `master`** (14 bin + 146 `jupiter-core`; PR #22 tema/historial/marcadores/html, pausar/reanudar/cancelar descargas en PR #96, nombres accesibles en barra nativa en PR #95, release v0.2.0 publicada y docs en PR #94, autoría/citación en PR #93, licencia de atribución visible JRAL-1.0 en PR #92, versión **0.2.0** + `CHANGELOG.md` en PR #91, release automática en PR #90, plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
@@ -1452,6 +1458,16 @@ Al enviar un PR aceptas que tu aporte se publique bajo la Jupiter Rust Attributi
   (Windows): la ventana expone 14 botones con nombre legible (`Atrás (Alt+Izquierda)`,
   `Recargar página (F5 / Ctrl+R)`, `Memory Saver: 0 pestañas dormidas, ~0 MB liberados (abrir
   Ajustes)`, `Descargas: 0 en esta sesión (abrir página de Descargas)`, etc.).
+  PR #96 (rama `feat/descargas-pausar-reanudar-cancelar-gabriel-windows`, 2026-12-22):
+  **pausar/reanudar/cancelar descargas** desde la página Descargas: `DownloadState::Paused`
+  (`Pausada`), acciones `pause`/`resume`/`cancel` en `parse_action`, botones Pausar/Cancelar
+  en curso y Reanudar/Cancelar en pausa, `mark_paused`/`mark_canceled` para reflejar el cambio
+  al instante, `update_download(..., paused)` con `DownloadItem::is_paused()` y
+  `DownloadItemCallback` guardado por id en un `thread_local` de `src/downloads.rs` (hilo UI
+  de CEF) y liberado al terminar/interrumpir/cancelar. **160 tests** (14 bin + 146 core),
+  release sin warnings, `git diff --check` limpio; smoke real con servidor HTTP local lento
+  (24 MB) y CDP: pausada sin crecer (5 570 560 → 5 570 560 B), reanudada crece (→ 9 043 968 B),
+  cancelada deja estado `CANCELADA` sin botones de pausa y borra el archivo parcial.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

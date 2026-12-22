@@ -96,6 +96,7 @@ pub trait EngineBackend {
         complete: bool,
         canceled: bool,
         interrupted: bool,
+        paused: bool,
     );
 
     /// Decide si se concede un permiso neutral (`"multiple_downloads"` por ahora) a la
@@ -388,9 +389,10 @@ impl EngineBackend for CefBackend {
         complete: bool,
         canceled: bool,
         interrupted: bool,
+        paused: bool,
     ) {
         crate::downloads::update_download(
-            id, url, suggested, received, total, percent, complete, canceled, interrupted,
+            id, url, suggested, received, total, percent, complete, canceled, interrupted, paused,
         )
     }
 
@@ -780,7 +782,7 @@ mod tests {
         InjectPasswordHelper(u32),
         RestoreSnapshot(u32),
         BeginDownload(u32, u32, String, String),
-        UpdateDownload(u32, u32, String, String, i64, i64, i32, bool, bool, bool),
+        UpdateDownload(u32, u32, String, String, i64, i64, i32, bool, bool, bool, bool),
         AllowPermission(u32, String),
         AttachView(u32, String),
         ShowView(u32),
@@ -897,6 +899,7 @@ mod tests {
             complete: bool,
             canceled: bool,
             interrupted: bool,
+            paused: bool,
         ) {
             self.calls.borrow_mut().push(Call::UpdateDownload(
                 tab_id,
@@ -909,6 +912,7 @@ mod tests {
                 complete,
                 canceled,
                 interrupted,
+                paused,
             ));
         }
 
@@ -985,6 +989,7 @@ mod tests {
             false,
             false,
             false,
+            true,
         );
         assert!(engine.allow_permission(7, "multiple_downloads"));
         assert!(!engine.allow_permission(7, "geolocation"));
@@ -1032,6 +1037,7 @@ mod tests {
                     false,
                     false,
                     false,
+                    true,
                 ),
                 Call::AllowPermission(7, "multiple_downloads".into()),
                 Call::AllowPermission(7, "geolocation".into()),

@@ -39,6 +39,12 @@ pub enum DownloadAction {
     OpenDir,
     /// Vacía la lista de descargas de la sesión (no borra archivos del disco).
     Clear,
+    /// Pausa una descarga en curso.
+    Pause(u32),
+    /// Reanuda una descarga pausada.
+    Resume(u32),
+    /// Cancela una descarga en curso o pausada.
+    Cancel(u32),
 }
 
 /// Interpreta `https://jupiter.invalid/downloads/...`. Devuelve `None` si no es una acción.
@@ -59,6 +65,9 @@ pub fn parse_action(url: &str) -> Option<DownloadAction> {
     match path {
         "open" => Some(DownloadAction::Open(id)),
         "folder" => Some(DownloadAction::OpenFolder(id)),
+        "pause" => Some(DownloadAction::Pause(id)),
+        "resume" => Some(DownloadAction::Resume(id)),
+        "cancel" => Some(DownloadAction::Cancel(id)),
         _ => None,
     }
 }
@@ -66,6 +75,7 @@ pub fn parse_action(url: &str) -> Option<DownloadAction> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DownloadState {
     InProgress,
+    Paused,
     Complete,
     Canceled,
     Interrupted,
@@ -75,6 +85,7 @@ impl DownloadState {
     pub fn label(&self) -> &'static str {
         match self {
             DownloadState::InProgress => "Descargando",
+            DownloadState::Paused => "Pausada",
             DownloadState::Complete => "Completada",
             DownloadState::Canceled => "Cancelada",
             DownloadState::Interrupted => "Interrumpida",
@@ -255,6 +266,7 @@ pub fn update_download(
     complete: bool,
     canceled: bool,
     interrupted: bool,
+    paused: bool,
 ) {
     let state = if complete {
         DownloadState::Complete
@@ -262,6 +274,8 @@ pub fn update_download(
         DownloadState::Canceled
     } else if interrupted {
         DownloadState::Interrupted
+    } else if paused {
+        DownloadState::Paused
     } else {
         DownloadState::InProgress
     };
@@ -298,6 +312,43 @@ pub fn clear_records() -> usize {
     let count = records.len();
     records.clear();
     count
+}
+
+/// Nombre visible de una descarga registrada.
+pub fn download_name(id: u32) -> Option<String> {
+    let records = records_lock().lock().ok()?;
+    records
+        .iter()
+        .find(|r| r.id == id)
+        .map(|r| r.name.clone())
+}
+
+/// Refleja de inmediato la pausa/reanudación local de una descarga en curso (o pausada).
+/// Devuelve el nombre si la transición es válida; `on_download_updated` confirmará el estado
+/// real que reporte CEF.
+pub fn mark_paused(id: u32, paused: bool) -> Option<String> {
+    let mut records = records_lock().lock().ok()?;
+    let rec = records.iter_mut().find(|r| r.id == id)?;
+    if !matches!(rec.state, DownloadState::InProgress | DownloadState::Paused) {
+        return None;
+    }
+    rec.state = if paused {
+        DownloadState::Paused
+    } else {
+        DownloadState::InProgress
+    };
+    Some(rec.name.clone())
+}
+
+/// Refleja de inmediato la cancelación local de una descarga en curso o pausada.
+pub fn mark_canceled(id: u32) -> Option<String> {
+    let mut records = records_lock().lock().ok()?;
+    let rec = records.iter_mut().find(|r| r.id == id)?;
+    if !matches!(rec.state, DownloadState::InProgress | DownloadState::Paused) {
+        return None;
+    }
+    rec.state = DownloadState::Canceled;
+    Some(rec.name.clone())
 }
 
 /// Ruta final de una descarga completada (para abrirla con el visor del sistema).
@@ -404,9 +455,18 @@ pub fn tooltip_text() -> String {
         .iter()
         .filter(|r| r.state == DownloadState::InProgress)
         .count();
+    let paused = records
+        .iter()
+        .filter(|r| r.state == DownloadState::Paused)
+        .count();
+    let paused_note = if paused > 0 {
+        format!(" · {paused} pausada(s)")
+    } else {
+        String::new()
+    };
     let last = records.first().map(|r| r.name.as_str()).unwrap_or("");
     format!(
-        "Descargas: {total} en esta sesión · {active} en curso\nÚltima: {last}\nCarpeta: {}\nClic para abrir Descargas",
+        "Descargas: {total} en esta sesión · {active} en curso{paused_note}\nÚltima: {last}\nCarpeta: {}\nClic para abrir Descargas",
         download_dir().to_string_lossy()
     )
 }
@@ -447,6 +507,7 @@ const PAGE_CSS: &str = r#"
 .dl-state{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;border:1px solid var(--border);color:var(--muted);background:rgba(255,255,255,.04)}
 .dl-state.ok{color:#9ff0c6;background:rgba(126,226,168,.10);border-color:rgba(126,226,168,.28)}
 .dl-state.run{color:#cfc8ff;background:rgba(124,108,255,.14);border-color:rgba(124,108,255,.34)}
+.dl-state.pause{color:#ffe3a3;background:rgba(255,196,84,.12);border-color:rgba(255,196,84,.32)}
 .dl-state.bad{color:#ffd0d0;background:rgba(255,139,139,.10);border-color:rgba(255,139,139,.28)}
 .dl-meta{font-size:12px;color:var(--muted);word-break:break-all}
 .dl-progress{height:7px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
@@ -456,6 +517,8 @@ const PAGE_CSS: &str = r#"
 .dl-btn:hover{background:rgba(var(--accent-rgb),.16);border-color:rgba(var(--accent-rgb),.5)}
 .dl-btn.ghost{color:var(--muted);background:var(--surface-2);border-color:var(--border)}
 .dl-btn.ghost:hover{color:var(--text-strong)}
+.dl-btn.danger{color:#ffd0d0;background:rgba(255,139,139,.08);border-color:rgba(255,139,139,.28)}
+.dl-btn.danger:hover{background:rgba(255,139,139,.14);border-color:rgba(255,139,139,.45)}
 .dl-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
 .notice{margin:0 0 14px;padding:11px 14px;border-radius:12px;border:1px solid rgba(126,226,168,.28);background:rgba(126,226,168,.08);color:#c9f3da;font-size:12.5px;font-weight:600}
 .note{color:var(--muted);font-size:12px;margin:0 0 14px}
@@ -499,6 +562,7 @@ pub fn render_page_with_notice(
             let (cls, state_label) = match rec.state {
                 DownloadState::Complete => ("dl-state ok", rec.state.label()),
                 DownloadState::InProgress => ("dl-state run", rec.state.label()),
+                DownloadState::Paused => ("dl-state pause", rec.state.label()),
                 _ => ("dl-state bad", rec.state.label()),
             };
             let bytes = if rec.total > 0 {
@@ -516,7 +580,7 @@ pub fn render_page_with_notice(
                 escape_html(&rec.url),
                 escape_html(&rec.path)
             ));
-            if rec.state == DownloadState::InProgress {
+            if matches!(rec.state, DownloadState::InProgress | DownloadState::Paused) {
                 html.push_str(&format!(
                     "<div class=\"dl-progress\"><span style=\"width:{}%\"></span></div>",
                     rec.percent.clamp(0, 100)
@@ -525,16 +589,31 @@ pub fn render_page_with_notice(
             if !bytes.is_empty() {
                 html.push_str(&format!("<span class=\"dl-meta\">{}</span>", escape_html(&bytes)));
             }
-            if rec.state == DownloadState::Complete {
-                let open_label = if is_pdf_path(Path::new(&rec.path)) {
-                    "Abrir PDF"
-                } else {
-                    "Abrir"
-                };
-                html.push_str(&format!(
-                    "<div class=\"dl-actions\"><a class=\"dl-btn\" href=\"{}open?id={}\">{}</a><a class=\"dl-btn ghost\" href=\"{}folder?id={}\">Abrir carpeta</a></div>",
-                    ACTION_PREFIX, rec.id, open_label, ACTION_PREFIX, rec.id
-                ));
+            match rec.state {
+                DownloadState::InProgress => {
+                    html.push_str(&format!(
+                        "<div class=\"dl-actions\"><a class=\"dl-btn ghost\" href=\"{}pause?id={}\">Pausar</a><a class=\"dl-btn danger\" href=\"{}cancel?id={}\">Cancelar</a></div>",
+                        ACTION_PREFIX, rec.id, ACTION_PREFIX, rec.id
+                    ));
+                }
+                DownloadState::Paused => {
+                    html.push_str(&format!(
+                        "<div class=\"dl-actions\"><a class=\"dl-btn\" href=\"{}resume?id={}\">Reanudar</a><a class=\"dl-btn danger\" href=\"{}cancel?id={}\">Cancelar</a></div>",
+                        ACTION_PREFIX, rec.id, ACTION_PREFIX, rec.id
+                    ));
+                }
+                DownloadState::Complete => {
+                    let open_label = if is_pdf_path(Path::new(&rec.path)) {
+                        "Abrir PDF"
+                    } else {
+                        "Abrir"
+                    };
+                    html.push_str(&format!(
+                        "<div class=\"dl-actions\"><a class=\"dl-btn\" href=\"{}open?id={}\">{}</a><a class=\"dl-btn ghost\" href=\"{}folder?id={}\">Abrir carpeta</a></div>",
+                        ACTION_PREFIX, rec.id, open_label, ACTION_PREFIX, rec.id
+                    ));
+                }
+                DownloadState::Canceled | DownloadState::Interrupted => {}
             }
             html.push_str("</li>");
         }
@@ -544,7 +623,7 @@ pub fn render_page_with_notice(
         html.push_str(ACTION_PREFIX);
         html.push_str("clear\">Vaciar lista</a></span></div></section>");
     }
-    html.push_str("<p class=\"note\">El botón <strong>↓ N</strong> de la barra abre esta página; también puedes usar <strong>Ctrl+K → Descargas</strong>. «Vaciar lista» no borra los archivos del disco.</p>");
+    html.push_str("<p class=\"note\">El botón <strong>↓ N</strong> de la barra abre esta página; también puedes usar <strong>Ctrl+K → Descargas</strong>. Las descargas en curso se pueden pausar, reanudar o cancelar; «Vaciar lista» no borra los archivos del disco.</p>");
     html.push_str("</main></body></html>");
     html
 }
@@ -660,6 +739,21 @@ mod tests {
             Some(DownloadAction::Clear)
         );
         assert_eq!(
+            parse_action("https://jupiter.invalid/downloads/pause?id=7"),
+            Some(DownloadAction::Pause(7))
+        );
+        assert_eq!(
+            parse_action("https://jupiter.invalid/downloads/resume?id=7"),
+            Some(DownloadAction::Resume(7))
+        );
+        assert_eq!(
+            parse_action("https://jupiter.invalid/downloads/cancel?id=12"),
+            Some(DownloadAction::Cancel(12))
+        );
+        assert_eq!(parse_action("https://jupiter.invalid/downloads/pause"), None);
+        assert_eq!(parse_action("https://jupiter.invalid/downloads/pause?id=x"), None);
+        assert_eq!(parse_action("https://jupiter.invalid/downloads/cancel?x=1"), None);
+        assert_eq!(
             parse_action("https://jupiter.invalid/downloads/open?id=7&x=1"),
             Some(DownloadAction::Open(7))
         );
@@ -708,8 +802,18 @@ mod tests {
             percent: 5,
             state: DownloadState::InProgress,
         };
+        let paused = DownloadRecord {
+            id: 5,
+            name: "grande.zip".to_string(),
+            url: "https://e.test/grande.zip".to_string(),
+            path: "/tmp/Descargas/grande.zip".to_string(),
+            received: 42,
+            total: 100,
+            percent: 42,
+            state: DownloadState::Paused,
+        };
         let html = render_page_with_notice(
-            &[done_pdf, running],
+            &[done_pdf, running, paused],
             "/tmp/Descargas",
             &Config::default(),
             "CEF",
@@ -719,6 +823,13 @@ mod tests {
         assert!(html.contains("href=\"https://jupiter.invalid/downloads/folder?id=3\">Abrir carpeta</a>"));
         assert!(!html.contains("https://jupiter.invalid/downloads/open?id=4"));
         assert!(!html.contains("https://jupiter.invalid/downloads/folder?id=4"));
+        assert!(html.contains("href=\"https://jupiter.invalid/downloads/pause?id=4\">Pausar</a>"));
+        assert!(html.contains("href=\"https://jupiter.invalid/downloads/cancel?id=4\">Cancelar</a>"));
+        assert!(html.contains("href=\"https://jupiter.invalid/downloads/resume?id=5\">Reanudar</a>"));
+        assert!(html.contains("href=\"https://jupiter.invalid/downloads/cancel?id=5\">Cancelar</a>"));
+        assert!(html.contains("dl-state pause\">Pausada</span>"));
+        assert!(!html.contains("pause?id=3"));
+        assert!(!html.contains("cancel?id=3"));
         assert!(html.contains("href=\"https://jupiter.invalid/downloads/dir\""));
         assert!(html.contains("href=\"https://jupiter.invalid/downloads/clear\""));
         assert!(html.contains("Aviso &lt;raro&gt; &amp; 1"));
@@ -727,5 +838,30 @@ mod tests {
         let empty = render_page(&[], "/tmp/Descargas", &Config::default(), "CEF");
         assert!(empty.contains("href=\"https://jupiter.invalid/downloads/dir\""));
         assert!(!empty.contains("https://jupiter.invalid/downloads/clear"));
+    }
+
+    #[test]
+    fn update_and_local_transitions_pause_resume_and_cancel() {
+        let id = 9_999_991;
+        update_download(id, "https://e.test/a.bin", "a.bin", 10, 100, 10, false, false, false, true);
+        let rec = list().into_iter().find(|r| r.id == id).expect("registro");
+        assert_eq!(rec.state, DownloadState::Paused);
+        assert_eq!(download_name(id).as_deref(), Some("a.bin"));
+        assert_eq!(split_name("a.bin"), ("a".into(), ".bin".into()));
+
+        assert_eq!(mark_paused(id, false).as_deref(), Some("a.bin"));
+        let rec = list().into_iter().find(|r| r.id == id).expect("registro");
+        assert_eq!(rec.state, DownloadState::InProgress);
+
+        assert_eq!(mark_paused(id, true).as_deref(), Some("a.bin"));
+        assert_eq!(mark_canceled(id).as_deref(), Some("a.bin"));
+        let rec = list().into_iter().find(|r| r.id == id).expect("registro");
+        assert_eq!(rec.state, DownloadState::Canceled);
+
+        // Una descarga ya cancelada no se puede pausar ni cancelar otra vez.
+        assert_eq!(mark_paused(id, true), None);
+        assert_eq!(mark_canceled(id), None);
+        assert_eq!(download_name(id + 1), None);
+        clear_records();
     }
 }
