@@ -1720,6 +1720,42 @@ en reposo; durante una actualización solo existe un hilo/descarga temporal y el
   SHA-256 pero no se puede comparar (`digest_verified=false`); el instalador `.exe` se ejecuta con
   `/SILENT /NORESTART` y `CloseApplications=yes`; en `.zip` solo se descarga/verifica y se indica
   la ruta; falta firmar el código (SmartScreen) y probar el instalador Inno Setup compilado.
+
+## Instalador Inno Setup 6.7.3 + primera release v0.1.0 (Windows/Victus, 2026-12-22)
+
+PR #77 (`feat/instalador-release-v0.1.0-gabriel-windows`): sin cambios de código Rust (135 tests
+sin cambios). Inno Setup **6.7.3** instalado con winget
+(`%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe`), build de master `f95da6f` (PR #76 incluido) y
+release publicada.
+
+- Paquetes (`scripts\package-windows.ps1 -SkipBuild -Installer`):
+  - `dist\JupiterRust-0.1.0-portable.zip`: **197 743 476 B (188,6 MB)**, digest GitHub
+    `sha256:a03a8907609ae1ef01b6887850809aa61a237bc4834cc112aff639e4108341be` (igual a
+    `Get-FileHash` local).
+  - `dist\JupiterRust-setup-0.1.0.exe`: **143 879 582 B (137,2 MB)**, compilación ISCC
+    **152,438 s** (LZMA2/ultra), digest GitHub
+    `sha256:bad94eafdf28076c4f959687e0a4204627c50e4832c7f5fec259551e85c817d1` (igual a
+    `Get-FileHash` local). Instalado ocupa **433,6 MB / 238 archivos** (incluye `libcef.dll`
+    302,5 MB, `locales/`, `icon.ico`, `README.md`, `unins000.exe` 4,5 MB).
+- Prueba del instalador en carpeta temporal (`%TEMP%\opencode\install-test`) con
+  `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /NOICONS /DIR=…`: exit **0**; el `jupiter-rs.exe`
+  instalado arranca con `LOCALAPPDATA` temporal (6 procesos, ventana viva) y crea `config.txt`;
+  `unins000.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART` exit **0** y la carpeta desaparece.
+- Release publicada con `scripts\release-windows.ps1 -Tag v0.1.0 -NotesFile … -SkipPackage`:
+  https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.1.0 (no draft, no
+  prerelease; assets setup + portable con los digests de arriba).
+- Smoke real contra GitHub (sin `JUPITER_UPDATE_API`, perfil temporal, CDP):
+  - página **Actualizaciones**: «Estás al día · Tienes la versión 0.1.0 y la última publicada es
+    v0.1.0 · Ver notas en GitHub» (fetch real a `releases/latest`);
+  - acción del **aplicador nativo** (`update/install`): «ya tienes la última versión (0.1.0); la
+    última publicada es v0.1.0» (no descarga).
+- Nota de seguridad/estado: el instalador no está firmado con certificado de código; SmartScreen
+  puede avisar («editor desconocido»). Pendiente: firma y CI/release automático.
+- **Madify** (revisado por recomendación de Gabriel): ver `docs/REFERENCIA-YTM-RS.md` y carril 6
+  de `docs/PLAN-EJECUCION.md` — repo `madriztra/Madify` solo de releases (`language: null`, sin
+  código), fuente MIT en `madriztra/Madify-Source` (Rust + Win32/GDI+ con **WebView2** del
+  sistema); misma stack que `experiments/webview2-windows`, Windows-only; no se prueba como
+  backend.
   `https://jupiter.invalid/passwords?...` (no sale a la red y la URL se intercepta antes de
   navegar, pero queda como limitación de las páginas `data:` sin IPC); el importado CSV deja el
   archivo original en disco (la página avisa de borrarlo); no hay autollenado en webs ni perfiles

@@ -130,3 +130,27 @@ Jupiter.
 - El render CLI de Sculta sirve para iterar rápido (`npx -y -p sculta-3d sculta render --scene
   --view iso --size 512 --out preview.png assets/icon.sculta`), pero deja fondo gris y etiqueta
   «ISO»; para el icono final conviene la API JS transparente.
+
+## Madify (madriztra/Madify + madriztra/Madify-Source, MIT) — shell Rust + WebView2
+
+Revisado el 2026-12-22 por recomendación de Gabriel. Datos públicos de GitHub:
+
+- `madriztra/Madify` es el repo de **releases/README/CHANGELOG**, no de código (`language: null`,
+  sin licencia, ~307★, creado el 21-dic-2026); publica `Madify-Setup.exe` (~1,5 MB) y anuncia
+  «written in Rust, under 1 MB». El código real está en `madriztra/Madify-Source` (**MIT**, Rust
+  ~434 KB + PowerShell de build, `webview2-com 0.39` + `windows 0.62`).
+- **La trampa**: el tamaño mínimo es porque **no embute motor web**: las páginas las renderiza
+  **Microsoft WebView2 (Chromium del sistema, ya incluido en Windows 11)**; la app nativa
+  (ventana, pestañas, menús, ajustes, inicio) es Rust con Win32 + GDI+ dibujada a mano (~1,4 MB).
+  Es Windows 10/11 only y depende del runtime Edge WebView2. No es un motor propio ni CEF/Servo.
+- **Relación con Jupiter**: es el mismo stack de nuestra PoC `experiments/webview2-windows`
+  (`webview2-com` + `windows`), pero llevado a producto Windows-only; nuestra PoC ya midió más
+  RAM/procesos y +75 % CPU en 4K que CEF, así que **no se cambia de motor** ni se prueba como
+  backend. La sesión Linux no lo tenía anotado; queda aquí y en `docs/PLAN-EJECUCION.md`
+  (carril 6).
+- **Ideas aprovechables** (sin copiar su código, aunque sea MIT): extensiones CRX3 de Chrome Web
+  Store sobre WebView2 (`src/crx.rs`, `src/ext.rs`), updater con SHA-256 (`src/update.rs`),
+  DNS cifrado/DoH, pestañas privadas temporizadas, reader mode, pestañas verticales/grupos,
+  importar marcadores, 4 idiomas con tabla `lang.txt`. Varias ya tienen equivalente en CEF/CEF
+  Views (updater, importar marcadores, temas); las de extensiones/reader mode/verticales son
+  ideas de producto a futuro.
