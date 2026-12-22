@@ -53,7 +53,7 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   `accent=#RRGGBB`, `accent_2`, `accent_text` y `bg`; sobrescribe los colores de las páginas
   internas y de la barra nativa (si solo se define `accent`, los tonos secundario y de texto
   se derivan de él). Ajustes muestra una nota cuando `theme.conf` está activo.
-- **Atajos de teclado** (`src/shortcuts.rs`, fachada CEF; `Command` y `command_for` puros en `crates/jupiter-core/src/shortcuts.rs`): Ctrl+T nueva pestaña, Ctrl+Mayús+T reabrir la última pestaña web cerrada (pila de hasta 16 en memoria; las páginas internas no se apilan), Ctrl+W cerrar, Ctrl+L foco en la
+- **Atajos de teclado** (`src/shortcuts.rs`, fachada CEF; `Command` y `command_for` puros en `crates/jupiter-core/src/shortcuts.rs`): Ctrl+T nueva pestaña, **Ctrl+Mayús+N nueva pestaña privada (incógnito)**, Ctrl+Mayús+T reabrir la última pestaña web cerrada (pila de hasta 16 en memoria; las páginas internas no se apilan), Ctrl+W cerrar, Ctrl+L foco en la
   barra de direcciones (Escape restaura la URL y Enter devuelve el foco a la página), Ctrl+R / F5
   recargar, Ctrl+Tab / Ctrl+Mayús+Tab (y Ctrl+Pág.Arriba/Abajo) cambiar de pestaña,
   **Ctrl+Mayús+Pág.Arriba/Abajo mover la pestaña activa a izquierda/derecha** (PR #81; también
@@ -191,7 +191,16 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   arranque) y **vaciar la lista de descargas**, más **Borrar todo**. No toca marcadores,
   contraseñas de la bóveda, perfiles, ajustes, tema, sesión de pestañas ni archivos ya
   descargados en disco; avisos con el resultado y estado «Limpieza pendiente al reiniciar» si
-  hay marcador. El modo incógnito real (ventana privada) sigue pendiente.
+  hay marcador.
+- **Modo incógnito (PR #82)** (`src/browser.rs`, `src/engine.rs`, `src/state.rs`): **Ctrl+Mayús+N**
+  o **Ctrl+K → Nueva pestaña privada** abre una pestaña incógnito con su propio
+  `RequestContext` CEF **en memoria** (sin `cache_path` ni cookies persistentes, compartido por
+  las pestañas privadas y soltado al cerrar la última para empezar limpio). No guarda historial
+  (`history.txt`), no entra en `session.txt` ni en la pila de Ctrl+Mayús+T, Memory Saver no la
+  duerme a disco, no inyecta el autollenado/guardado de contraseñas y los popups abiertos desde
+  ella nacen privados. En la barra se marca con **◐** (y tooltip «Pestaña privada»); la página
+  de nueva pestaña se titula «Nueva pestaña privada». Las cookies/`localStorage` de una pestaña
+  privada no se ven desde las normales y desaparecen al cerrar la última privada.
 - **Páginas internas y tema común** (`src/history.rs`, `src/bookmarks.rs`, `src/settings.rs`,
   `src/shields_page.rs`, `src/palette.rs`, `src/games.rs`, `src/downloads.rs`, `src/privacy.rs`, `src/newtab.rs`,
   `src/update.rs`):
@@ -267,7 +276,7 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   va por `data_dir`, dos perfiles distintos pueden convivir abiertos.
 - **Paleta de comandos (`Ctrl+K`)** (`crates/jupiter-core/src/palette.rs`, fachada CEF en `src/palette.rs`): página interna HTML autocontenida con
   pestañas abiertas (incluidas las dormidas, que despiertan al elegirlas), acciones (nueva
-  pestaña, historial, marcadores, Escudos, ajustes, **Juegos**, **Descargas**, **Actualizaciones**,
+  pestaña, **nueva pestaña privada (incógnito)**, historial, marcadores, Escudos, ajustes, **Juegos**, **Descargas**, **Actualizaciones**,
   **Contraseñas**, **Perfiles**, **Privacidad**, mover pestaña a la izquierda/derecha,
   alternar barra de marcadores, cerrar),
   marcadores e historial reciente. Filtro instantáneo sin acentos, navegación con ↑/↓, Enter y
@@ -593,7 +602,7 @@ jupiter-rs/
 │  ├─ games.rs           juegos offline (2048, Serpiente y Doom raycaster) en página interna
 │  ├─ downloads.rs       descargas nativas (carpeta Descargas, nombre único, página `Descargas` con abrir/PDF/carpeta/vaciar lista y estado/indicador)
 │  ├─ privacy.rs         página interna de Privacidad (borrar datos del perfil) y limpieza diferida de caché CEF (`clear-cache.flag`)
-│  ├─ shortcuts.rs       `Command` y `command_for`: traducción pura de tecla + modificadores a orden (11 tests)
+│  ├─ shortcuts.rs       `Command` y `command_for`: traducción pura de tecla + modificadores a orden (12 tests)
 │  ├─ youtube.rs         script `YT_ADBLOCK_SCRIPT` de bloqueo de anuncios de YouTube (inyección temprana)
 │  └─ html.rs             generador de URLs `data:` autocontenidas
 ```
@@ -759,25 +768,25 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   pendientes). Revisar releases mensuales de Servo y reabrir solo si cambia el balance;
   hitos S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
 - **Completar funciones de usuario**: firma de código (certificado), CI/release automático,
-  socket Unix para instancia única en Linux, sincronización opcional, modo incógnito real y
-  arrastrar pestañas con el ratón (mover con Ctrl+Mayús+Pág. o desde la paleta ya está). Ya
-  integrados: perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,
+  socket Unix para instancia única en Linux, sincronización opcional y arrastrar pestañas con
+  el ratón (mover con Ctrl+Mayús+Pág. o desde la paleta ya está). Ya integrados: perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,
   fondos, clima opcional con Open-Meteo), acentos/fondos/Mica, presets de tema JSON, DevTools/
   inspección, juegos offline 2048/Serpiente/Doom, descargas nativas con abrir/PDF/carpeta,
-  **borrar datos de navegación (historial, cookies, caché, descargas)**, **importar historial de
+  **borrar datos de navegación (historial, cookies, caché, descargas)**, **modo incógnito**
+  (Ctrl+Mayús+N, `RequestContext` en memoria), **importar historial de
   Chrome/Edge/Brave/Firefox**, página **Actualizaciones** +
   **aplicador nativo** (descarga con Rust, SHA-256, `--apply-update`/`--after`) +
   `scripts/release-windows.ps1` + **instalador Inno Setup compilado/probado** + **release v0.1.0
   publicada** (setup + portable con digest SHA-256), **importar marcadores HTML**, **bóveda local
   de contraseñas cifrada + importar CSV + autollenado y guardado en webs**, **perfiles múltiples**
   y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **150 tests de `master`** (13 bin + 137 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  **151 tests de `master`** (13 bin + 138 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
   vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend`, PR #56 caché de
-  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML, PR #72 bóveda local de contraseñas, PR #73 perfiles múltiples, PR #74 autollenado de contraseñas, PR #75 aplicador nativo de actualizaciones + script de release, PR #76 presets de tema JSON, PR #77 instalador Inno Setup + release v0.1.0, PR #78 importar historial, PR #79 Doom offline, PR #80 privacidad/borrar datos + abrir descargas/PDF externo y PR #81 reordenar pestañas (teclado/paleta) mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
+  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML, PR #72 bóveda local de contraseñas, PR #73 perfiles múltiples, PR #74 autollenado de contraseñas, PR #75 aplicador nativo de actualizaciones + script de release, PR #76 presets de tema JSON, PR #77 instalador Inno Setup + release v0.1.0, PR #78 importar historial, PR #79 Doom offline, PR #80 privacidad/borrar datos + abrir descargas/PDF externo, PR #81 reordenar pestañas (teclado/paleta) y PR #82 modo incógnito mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -1124,6 +1133,27 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   CDP con 3 pestañas locales: `session.txt` inicial `page,page2,page3 active=2` → `move-tab-left`
   → `page,page3,page2 active=1` → `move-tab-right` → vuelve al orden original → `move-tab-left`
   y captura `docs/capturas/despues-reordenar-pestanas-windows.png`.
+  PR #82 (rama `feat/modo-incognito-gabriel-windows`, 2026-12-22): **modo incógnito real**
+  con `RequestContext` CEF en memoria. `state.rs`: `Tab.incognito` y
+  `AppState.incognito_ctx: Option<RequestContext>`; `engine.rs::attach_view` crea con
+  `request_context_create_context` un contexto con `cache_path` vacío y
+  `persist_session_cookies=0` compartido por las pestañas privadas y lo pasa a
+  `browser_view_create`; `browser.rs`: `open_tab_with`/`open_private_tab`/`tab_is_incognito`,
+  `close_tab` suelta el contexto al cerrar la última privada (y no apila las privadas para
+  Ctrl+Mayús+T), `session_snapshot` las excluye, `sleep_tick`/`sleep_active` no las duermen a
+  disco, `update_tab_title`/`update_tab_url` no escriben historial/marcadores,
+  `inject_password_helper` se salta la bóveda en privadas, popups (`on_before_popup` →
+  `EngineEvent::NewTabRequested { incognito }`) heredan el modo. `shortcuts.rs`:
+  `Command::NewPrivateTab` (Ctrl+Mayús+N) + test; paleta: `Action::PrivateTab` (`?action=private`,
+  fila «Nueva pestaña privada»); `native_ui.rs`: marca **◐** en la pestaña, etiqueta «Nueva
+  pestaña privada» y tooltip «Pestaña privada (incógnito)». **151 tests** (13 bin + 138 core;
+  +1), release sin warnings, `git diff --check` limpio; smoke CDP real con perfil temporal y
+  servidor local: `palette?action=private` abre pestaña privada junto a la normal; cookie y
+  `localStorage` puestos en una no se ven en la otra (contextos separados); `history.txt` y
+  `session.txt` solo registran la normal (la privada visitó `/page2` y `/page` y no aparecen
+  nuevas entradas suyas); la cookie privada persiste dentro de su pestaña al navegar; cerrar la
+  última privada y abrir otra nueva da `document.cookie` vacío y `localStorage` nulo (contexto
+  recreado limpio); captura `docs/capturas/despues-incognito-windows.png`.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la
