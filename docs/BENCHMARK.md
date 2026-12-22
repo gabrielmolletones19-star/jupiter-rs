@@ -2154,3 +2154,11 @@ MIT a la **Jupiter Rust Attribution License 1.0 (JRAL-1.0)** para que quien use 
   «Other/View license»); algunas empresas/contribuyentes pueden rechazarla. Si el proyecto crece
   y se busca adopción estándar, conviene revisarla con asesoría legal o migrar a Apache-2.0 +
   NOTICE (que exige conservar avisos/NOTICE pero no mención visible en UI).
+
+## Autoría y citación (Windows/Victus, 2026-12-22)
+
+PR #93 (`feat/autoria-citacion-gabriel-windows`): `AUTHORS.md`, `CITATION.cff` (CFF 1.2.0 con
+autor, versión 0.2.0, repositorio y `license-url`) y línea de autor con enlaces en README. Sirve
+como prueba pública de autoría/portafolio (junto con el historial de commits, PRs, CI y
+releases bajo `@gabrielmolletones19-star`) y para que GitHub muestre «Cite this repository».
+Sin cambios de código Rust: **159 tests OK** (14 bin + 145 core), `git diff --check` limpio.

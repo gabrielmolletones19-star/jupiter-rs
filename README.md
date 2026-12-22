@@ -6,6 +6,11 @@
 
 Novedades por versión: [`CHANGELOG.md`](CHANGELOG.md).
 
+**Autor:** [Gabriel Molletones](https://github.com/gabrielmolletones19-star)
+([@gabrielmolletones19-star](https://github.com/gabrielmolletones19-star)) — ver
+[`AUTHORS.md`](AUTHORS.md) y [`CITATION.cff`](CITATION.cff) para citar o dar crédito al
+proyecto.
+
 Navegador hecho en **Rust + CEF (Chromium Embedded Framework)** con **interfaz nativa en Rust**
 (widgets de CEF Views): sin React, sin Electron, sin Node, sin servidor HTTP local y sin capa IPC
 para la barra. Meta: ser el navegador más optimizado posible (RAM/CPU/GPU) sin renunciar a
@@ -912,7 +917,7 @@ Al enviar un PR aceptas que tu aporte se publique bajo la Jupiter Rust Attributi
   publicada** (setup + portable con digest SHA-256), **importar marcadores HTML**, **bóveda local
   de contraseñas cifrada + importar CSV + autollenado y guardado en webs**, **perfiles múltiples**
   y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **159 tests de `master`** (14 bin + 145 `jupiter-core`; PR #22 tema/historial/marcadores/html, licencia de atribución visible JRAL-1.0 en PR #92, versión **0.2.0** + `CHANGELOG.md` en PR #91, release automática en PR #90, plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
+  **159 tests de `master`** (14 bin + 145 `jupiter-core`; PR #22 tema/historial/marcadores/html, autoría/citación en PR #93, licencia de atribución visible JRAL-1.0 en PR #92, versión **0.2.0** + `CHANGELOG.md` en PR #91, release automática en PR #90, plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
@@ -1408,6 +1413,10 @@ Al enviar un PR aceptas que tu aporte se publique bajo la Jupiter Rust Attributi
   `THIRD-PARTY-NOTICES.md` al portable/instalador). `cargo metadata --locked` muestra
   `license_file`; **159 tests** (14 bin + 145 core), release sin warnings, `git diff --check`
   limpio.
+  PR #93 (rama `feat/autoria-citacion-gabriel-windows`, 2026-12-22): **autoría y citación**:
+  `AUTHORS.md` (Gabriel Molletones, GitHub y enlace al repo), `CITATION.cff` (CFF 1.2.0 para
+  «Cite this repository» de GitHub) y línea de autor en el README. Sin cambios de código Rust:
+  **159 tests** (14 bin + 145 core), `git diff --check` limpio.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la
