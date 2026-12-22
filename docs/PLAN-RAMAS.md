@@ -30,6 +30,7 @@
 
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
+| `feat/i18n-fase2-newtab-paleta-gabriel-windows` | feature | PR #100 (2026-12-22) | i18n fase 2: Nueva pestaña y Paleta en es/en/ru (HTML + JS vía `window.__JUPITER_I18N`), etiquetas de acentos/fondos traducidas, tests de claves JS/acciones; 172 tests; smoke CDP de Nueva pestaña en inglés y ruso. |
 | `feat/identificacion-chrome-whatsapp-gabriel-windows` | feature | PR #99 (2026-12-22) | Identificación como Google Chrome para WhatsApp/Meta: reescritura de `Sec-CH-UA`/`Sec-CH-UA-Full-Version-List` en `on_before_resource_load` y override temprano de `navigator.userAgentData` en `on_context_created`; smoke con eco de cabeceras y pantalla de login de WhatsApp Web; 167 tests. |
 | `feat/i18n-es-en-ru-gabriel-windows` | feature | PR #98 (2026-12-22) | i18n escalable es/en/ru: motor `i18n.rs` + catálogos `locales/*.txt` con paridad testeada, `match_locale`/`resolve` por variantes del SO, `language=auto|es|en|ru` y selector en Ajustes, refresco de barra nativa; traducidos barra, menú contextual, Ajustes y Descargas; `docs/I18N.md`; 167 tests; smoke CDP+UIA en/ru/es. |
 | `docs/bienvenida-colaboradores-gabriel-windows` | docs | PR #97 (2026-12-22) | Corrige el tono de mantenimiento del PR #94: puerta abierta a Yeison (`@Omegaiso`, colaborador con write) y Tarek (`@tbarreto`) como amigos del proyecto bienvenidos a aportar; `CONTRIBUTING`, `CODEOWNERS`, `MAPA` y `AUTHORS`. Sin código Rust. |

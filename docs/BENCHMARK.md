@@ -2262,3 +2262,23 @@ Smoke con servidor HTTP local de eco de cabeceras y CDP (perfil temporal):
   `Get started`), `#app` con 29 280 caracteres de HTML; sin mensaje de navegador no compatible.
   Único error de consola: `[storage] storage bucket persistence denied`, no bloqueante. No se
   probó un inicio de sesión real con cuenta.
+
+## i18n fase 2: Nueva pestaña y Paleta (Windows/Victus, 2026-12-22)
+
+PR #100 (`feat/i18n-fase2-newtab-paleta-gabriel-windows`): la Nueva pestaña y la Paleta se
+traducen a es/en/ru, incluidos los textos dinámicos de JavaScript mediante
+`window.__JUPITER_I18N` (`i18n::js_bundle`), y las etiquetas de acentos/fondos vía
+`page_theme::accent_label`/`background_label`. `scripts\build.cmd test --release --locked`:
+**172 tests OK** (14 bin + 158 core), release sin warnings, `git diff --check` limpio.
+
+Smoke real con el exe release, perfil temporal con `config.txt` → `language=en` o `language=ru`
+y `JUPITER_CDP_PORT=9348` (la app arranca en Nueva pestaña):
+
+| Idioma | `document.title` | Texto y controles (CDP) |
+|---|---|---|
+| `en` | `New tab` | `Browser in Rust · fast and light`, `CLOCK`/`Local time`, `POMODORO`/`Ready`/`Focus 25`/`Short break 5`/`Long break 15`/`Start`/`Reset`, `SOUNDS`/`Silence`/`Rain`/`Brown noise`/`Ocean waves`/`Wind`, fondo `Aurora`/`OLED black`/`Ocean`/`Sunset`, atajos `palette`/`new tab`/`settings`; `clock-time.title = Click to show seconds`, `pomo-start = Start`, `sound-status = Silence` (actualizados por el JS) |
+| `ru` | `Новая вкладка` | `Браузер на Rust · быстрый и лёгкий`, `ЧАСЫ`/`Местное время`, `POMODORO`/`Готово`/`Фокус 25`/`Короткий перерыв 5`/`Длинный перерыв 15`/`Начать`/`Сбросить`, `ЗВУКИ`/`Тишина`/`Дождь`/`Коричневый шум`/`Прибой`/`Ветер`, fondo `Аврора`/`Чёрный OLED`/`Океан`/`Закат`, atajos `палитра`/`новая вкладка`/`настройки`; fecha localizada `Вторник, 22 декабря 2026 г.` |
+
+La Paleta no tiene URL interna directa (se abre con `Ctrl+K`); su traducción se cubre con los
+tests unitarios de `palette.rs` (`renders_translated_for_english_and_russian` y
+`js_keys_and_actions_exist_in_every_catalog`).

@@ -269,6 +269,46 @@ pub fn tfa(key: &str, args: &[&str]) -> String {
     tf(active(), key, args)
 }
 
+/// Escapa una cadena como literal JavaScript entre comillas dobles (también escapa `<`,
+/// `>` y `&` como `\uXXXX` para que el texto no pueda cerrar un `<script>`).
+pub fn js_string(value: &str) -> String {
+    let mut out = String::with_capacity(value.len() + 2);
+    out.push('"');
+    for ch in value.chars() {
+        match ch {
+            '\\' => out.push_str("\\\\"),
+            '"' => out.push_str("\\\""),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            '<' => out.push_str("\\u003c"),
+            '>' => out.push_str("\\u003e"),
+            '&' => out.push_str("\\u0026"),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// Genera un `<script>` que define `window.__JUPITER_I18N` con las claves indicadas
+/// (clave de catálogo = propiedad JS) traducidas al idioma activo. Así las páginas con
+/// JavaScript propio (Nueva pestaña, Paleta…) reciben sus textos sin duplicar literales.
+pub fn js_bundle(lang: Lang, keys: &[&str]) -> String {
+    let mut out = String::from("<script>window.__JUPITER_I18N={");
+    for (index, key) in keys.iter().enumerate() {
+        if index > 0 {
+            out.push(',');
+        }
+        out.push_str(&js_string(key));
+        out.push(':');
+        out.push_str(&js_string(t(lang, key)));
+    }
+    out.push_str("};</script>");
+    out
+}
+
 /// Claves de un catálogo (para tests de paridad y herramientas de contribución).
 pub fn catalog_keys(code: &str) -> BTreeSet<&'static str> {
     catalogs()
@@ -381,5 +421,15 @@ mod tests {
         // Interpolación con varios argumentos.
         assert!(tf(en, "nav.memory_name_n", &["2", "148"]).contains("2"));
         assert!(tf(en, "nav.memory_name_n", &["2", "148"]).contains("148"));
+    }
+
+    #[test]
+    fn js_bundle_escapes_and_translates() {
+        assert_eq!(js_string("a\"b\\c</script>"), "\"a\\\"b\\\\c\\u003c/script\\u003e\"");
+        let bundle = js_bundle(english(), &["newtab.title", "nav.shields_label"]);
+        assert!(bundle.starts_with("<script>window.__JUPITER_I18N={"));
+        assert!(bundle.contains("\"newtab.title\":\"New tab\""));
+        assert!(bundle.contains("\"nav.shields_label\":\"Shields · {0}\""));
+        assert!(bundle.ends_with("};</script>"));
     }
 }

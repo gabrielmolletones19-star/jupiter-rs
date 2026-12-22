@@ -549,6 +549,32 @@ pub fn theme_css_for(cfg: &Config) -> String {
     render_theme_css(&resolve_theme(cfg))
 }
 
+/// Etiqueta traducida de un acento por su id (`violet`, `blue`, …); si no hay clave,
+/// devuelve el propio id.
+pub fn accent_label(lang: crate::i18n::Lang, id: &str) -> String {
+    let key = match id {
+        "violet" => "theme.accent.violet",
+        "blue" => "theme.accent.blue",
+        "emerald" => "theme.accent.emerald",
+        "amber" => "theme.accent.amber",
+        "rose" => "theme.accent.rose",
+        _ => return id.to_string(),
+    };
+    crate::i18n::t(lang, key).to_string()
+}
+
+/// Etiqueta traducida de un fondo de páginas internas por su id (`aurora`, `black`, …).
+pub fn background_label(lang: crate::i18n::Lang, id: &str) -> String {
+    let key = match id {
+        "aurora" => "theme.bg.aurora",
+        "black" => "theme.bg.black",
+        "ocean" => "theme.bg.ocean",
+        "sunset" => "theme.bg.sunset",
+        _ => return id.to_string(),
+    };
+    crate::i18n::t(lang, key).to_string()
+}
+
 /// CSS que sobrescribe los tokens de acento y fondo según el acento/fondo elegidos.
 pub fn theme_css(accent_id: &str, bg_id: &str) -> String {
     let cfg = Config {
