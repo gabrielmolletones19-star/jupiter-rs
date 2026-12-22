@@ -25,6 +25,7 @@ const VK_I: i32 = 0x49;
 const VK_J: i32 = 0x4A;
 const VK_K: i32 = 0x4B;
 const VK_L: i32 = 0x4C;
+const VK_N: i32 = 0x4E;
 const VK_O: i32 = 0x4F;
 const VK_R: i32 = 0x52;
 const VK_T: i32 = 0x54;
@@ -42,6 +43,7 @@ const VK_OEM_MINUS: i32 = 0xBD;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Command {
     NewTab,
+    NewPrivateTab,
     ReopenClosedTab,
     CloseTab,
     FocusAddress,
@@ -103,6 +105,7 @@ pub fn command_for(key_code: i32, modifiers: u32) -> Option<Command> {
         VK_OEM_MINUS | VK_SUBTRACT if ctrl && !alt => Some(Command::ZoomOut),
         VK_0 if ctrl && !alt => Some(Command::ZoomReset),
         VK_T if ctrl && !alt && !shift => Some(Command::NewTab),
+        VK_N if ctrl && shift && !alt => Some(Command::NewPrivateTab),
         VK_T if ctrl && shift && !alt => Some(Command::ReopenClosedTab),
         VK_W if ctrl && !alt && !shift => Some(Command::CloseTab),
         VK_L if ctrl && !alt => Some(Command::FocusAddress),
@@ -175,6 +178,18 @@ mod tests {
         );
         assert_eq!(command_for(VK_PAGEDOWN, MOD_CTRL), Some(Command::NextTab));
         assert_eq!(command_for(VK_PAGEUP, MOD_CTRL), Some(Command::PreviousTab));
+    }
+
+    #[test]
+    fn new_private_tab_shortcut() {
+        assert_eq!(
+            command_for(VK_N, MOD_CTRL | MOD_SHIFT),
+            Some(Command::NewPrivateTab)
+        );
+        assert_eq!(command_for(VK_N, MOD_CTRL), None);
+        assert_eq!(command_for(VK_N, MOD_SHIFT), None);
+        assert_eq!(command_for(VK_N, 0), None);
+        assert_eq!(command_for(VK_N, MOD_CTRL | MOD_SHIFT | MOD_ALT), None);
     }
 
     #[test]

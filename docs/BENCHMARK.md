@@ -1903,3 +1903,36 @@ instante. Sin procesos, memoria ni CPU apreciable (solo un `swap` y repintado de
 - Límites: no hay arrastre con ratón (queda pendiente); mover en el extremo izquierdo/derecho
   no hace nada; las páginas internas `data:` no se guardan en `session.txt`, así que su orden
   relativo solo persiste mientras dure la sesión.
+
+## Modo incógnito real con RequestContext en memoria (Windows/Victus, 2026-12-22)
+
+PR #82 (`feat/modo-incognito-gabriel-windows`): `Ctrl+Mayús+N` o `Ctrl+K → Nueva pestaña
+privada` abre una pestaña con un `RequestContext` CEF propio en memoria (`cache_path` vacío,
+`persist_session_cookies=0`), compartido por las pestañas privadas y soltado al cerrar la
+última; sin historial, sesión, marcadores, Memory Saver a disco ni bóveda de contraseñas;
+popups heredan el modo. Sin procesos extra: sigue siendo un renderer por pestaña.
+
+- `scripts\build.cmd test --release --locked`: **151 tests OK** (13 bin + 138 `jupiter-core`;
+  +1 `new_private_tab_shortcut`), `build --release --locked` sin warnings, `git diff --check`
+  limpio.
+- Smoke CDP real con `LOCALAPPDATA`/`APPDATA`/`USERPROFILE` temporales, servidor local
+  `127.0.0.1:9457` (`/page`, `/page2`, `/page3`) y arranque con
+  `https://jupiter.invalid/palette?action=private`:
+  - se abren 2 pestañas (normal + privada); aislamiento: cookie `quien=a` y
+    `localStorage.quien=a` puestas en la privada no se ven en la normal (`{"cookie":"","ls":null}`);
+  - `history.txt` solo recoge las visitas de la normal (`/page`, `/page3`); la privada visitó
+    `/page` y `/page2` sin añadir entradas;
+  - la cookie privada (`quien=a; privada=soloaqui`) persiste al navegar dentro de la misma
+    pestaña privada y la normal sigue con `document.cookie` vacío;
+  - `session.txt` tras 6,2 s solo contiene la pestaña normal (`active=0`, `tab=0 /page`); la
+    privada no se guarda;
+  - cerrar la última privada (`palette?action=close` desde la privada), abrir otra privada
+    desde la normal y visitar `/page2` da `cookie:""` y `ls:null`: el `RequestContext` se
+    recreó limpio;
+  - captura `docs/capturas/despues-incognito-windows.png` (barra: `○ Smoke Descargas` normal y
+    `◐ Smoke 2` privada activa).
+- Límites: no es una ventana separada; la página de contenido no muestra aviso de incógnito
+  (solo la marca `◐` y el tooltip en la barra, y «Nueva pestaña privada» en la nueva pestaña);
+  la página Privacidad limpia cookies/caché del perfil normal, no del contexto privado (que se
+  destruye al cerrar la última pestaña privada); el autollenado/guardado de contraseñas se
+  omite en privadas.

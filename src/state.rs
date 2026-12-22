@@ -76,6 +76,10 @@ pub struct Tab {
     pub sleep_snapshot: Option<String>,
     /// Snapshot JSON pendiente de aplicar tras despertar y terminar la carga.
     pub restore_snapshot: Option<String>,
+    /// Pestaña privada/incógnita: usa el `RequestContext` CEF en memoria (`incognito_ctx`),
+    /// no guarda historial, no entra en `session.txt`, no se duerme a disco y no se apila
+    /// para Ctrl+Mayús+T.
+    pub incognito: bool,
     /// El usuario pidió que esta pestaña no se duerma automáticamente.
     pub keep_awake: bool,
     /// La página está reproduciendo audio o vídeo (script inyectado -> consola); no se duerme.
@@ -194,6 +198,9 @@ pub struct AppState {
     pub newtab_url: Option<(String, String)>,
     /// Pila de pestañas web cerradas para reabrir con Ctrl+Mayús+T (última al final).
     pub closed_tabs: Vec<ClosedTab>,
+    /// `RequestContext` CEF en memoria (sin caché ni cookies en disco) compartido por las
+    /// pestañas privadas; se suelta al cerrar la última pestaña incógnito.
+    pub incognito_ctx: Option<RequestContext>,
 }
 
 impl AppState {
@@ -218,6 +225,7 @@ impl AppState {
             measuring_freed: false,
             newtab_url: None,
             closed_tabs: Vec::new(),
+            incognito_ctx: None,
         }
     }
 

@@ -331,6 +331,10 @@ impl EngineBackend for CefBackend {
     }
 
     fn inject_password_helper(&self, tab_id: u32) -> bool {
+        // En pestañas privadas no se rellena ni se guarda nada de la bóveda de contraseñas.
+        if crate::browser::tab_is_incognito(tab_id) {
+            return false;
+        }
         let Some(browser) = Self::browser_for(tab_id) else {
             return false;
         };
@@ -389,12 +393,37 @@ impl EngineBackend for CefBackend {
     }
 
     fn attach_view(&self, tab_id: u32, url: &str) -> bool {
-        let (style, shields) = {
+        let (style, shields, incognito) = {
             let Ok(st) = state().lock() else {
                 return false;
             };
-            (st.runtime_style, st.shields.clone())
+            let incognito = st
+                .tab_index(tab_id)
+                .map(|i| st.tabs[i].incognito)
+                .unwrap_or(false);
+            (st.runtime_style, st.shields.clone(), incognito)
         };
+        // Las pestañas privadas usan un RequestContext CEF en memoria (sin cache_path ni
+        // cookies persistentes), compartido entre ellas y soltado al cerrar la última.
+        let mut private_ctx = if incognito {
+            let Ok(mut st) = state().lock() else {
+                return false;
+            };
+            if st.incognito_ctx.is_none() {
+                let ctx_settings = RequestContextSettings {
+                    cache_path: CefString::from(""),
+                    persist_session_cookies: 0,
+                    ..Default::default()
+                };
+                st.incognito_ctx = request_context_create_context(Some(&ctx_settings), None);
+            }
+            st.incognito_ctx.clone()
+        } else {
+            None
+        };
+        if incognito && private_ctx.is_none() {
+            return false;
+        }
         let mut client = TabClient::new(tab_id, shields);
         let mut delegate = TabBrowserViewDelegate::new(style);
         let settings = BrowserSettings::default();
@@ -404,7 +433,7 @@ impl EngineBackend for CefBackend {
             Some(&url_c),
             Some(&settings),
             None,
-            None,
+            private_ctx.as_mut(),
             Some(&mut delegate),
         );
         let Some(view) = view else { return false };
@@ -566,8 +595,13 @@ pub enum EngineEvent {
         username: String,
         password: String,
     },
-    /// El motor pidió abrir una URL en una pestaña nueva (p. ej. un popup).
-    NewTabRequested { url: String, activate: bool },
+    /// El motor pidió abrir una URL en una pestaña nueva (p. ej. un popup). `incognito`
+    /// conserva el modo privado cuando el popup nace de una pestaña incógnito.
+    NewTabRequested {
+        url: String,
+        activate: bool,
+        incognito: bool,
+    },
 }
 
 /// Destino de los eventos neutrales. En producción es el núcleo (`CoreEventSink`); en tests
@@ -629,10 +663,18 @@ impl EngineEventSink for CoreEventSink {
             } => {
                 let _ = jupiter_core::passwords::save_from_login(&page_url, &username, &password);
             }
-            EngineEvent::NewTabRequested { url, activate } => {
+            EngineEvent::NewTabRequested {
+                url,
+                activate,
+                incognito,
+            } => {
                 let u = url.trim();
                 if !u.is_empty() && u != "about:blank" {
-                    crate::browser::open_tab(crate::state::normalize_input(u), activate);
+                    crate::browser::open_tab_with(
+                        crate::state::normalize_input(u),
+                        activate,
+                        incognito,
+                    );
                 }
             }
         }
@@ -1070,6 +1112,7 @@ mod tests {
             EngineEvent::NewTabRequested {
                 url: "https://example.org/".into(),
                 activate: true,
+                incognito: false,
             },
         ];
         for event in events.clone() {
