@@ -4,7 +4,7 @@
 > **Si retomas en una sesión nueva, lee primero este archivo, `docs/ESTADO.md` y
 > `docs/PLAN-RAMAS.md`**, y después `README.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`,
 > `CONTRIBUTING.md`, `git status`, `git branch -a` y `git worktree list`.
-> Última actualización: **2026-12-22** (Privacidad/borrar datos + abrir descargas y PDF externo, PR #80 en `feat/privacidad-borrar-datos-gabriel-windows`; antes Doom offline PR #79, importar historial de Chrome/Edge/Brave/Firefox PR #78, instalador Inno Setup compilado/probado + release v0.1.0 publicada + análisis Madify PR #77, presets de tema JSON PR #76 en `feat/temas-presets-json-gabriel-linux`, aplicador nativo de actualizaciones + script de release PR #75, autollenado y guardado de contraseñas en webs PR #74, perfiles múltiples con UI PR #73, bóveda local de contraseñas cifrada + importar CSV PR #72, importar marcadores HTML PR #71, docs cobertura usuario promedio PR #70, página de Actualizaciones PR #69, empaquetado portable e instalador PR #68, reabrir pestaña cerrada PR #67 `aeaa61f`, mapa de migración/optimización PR #66 `69904a4`, barra de título sin texto PR #65, botones diferidos/título fijo PR #64 `08809cb`, tema `theme.conf` PR #63 `7465a42`, ventana redimensionable/minimizable PR #62 `0af8d90`, instancia única/URLs PR #61 `b0565a9`, perfil/portable PR #60 `4de0b9c`, logo visible PR #59 `2791349`, icono/SegmentHeap/GUI PR #58 `3776a31`, clima opcional PR #57 `dd3731f`, rendimiento de nueva pestaña/`data:` PR #56 `b08c29c`, cargas internas PR #55 `b931ecc`, ventana/sesión PR #54 `03b434d`, ciclo de vida de vista/pestaña PR #53 `45b622c`, barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
+> Última actualización: **2026-12-22** (Reordenar pestañas con Ctrl+Mayús+Pág. y paleta, PR #81 en `feat/reordenar-pestanas-gabriel-windows`; antes Privacidad/borrar datos + abrir descargas y PDF externo PR #80, Doom offline PR #79, importar historial de Chrome/Edge/Brave/Firefox PR #78, instalador Inno Setup compilado/probado + release v0.1.0 publicada + análisis Madify PR #77, presets de tema JSON PR #76 en `feat/temas-presets-json-gabriel-linux`, aplicador nativo de actualizaciones + script de release PR #75, autollenado y guardado de contraseñas en webs PR #74, perfiles múltiples con UI PR #73, bóveda local de contraseñas cifrada + importar CSV PR #72, importar marcadores HTML PR #71, docs cobertura usuario promedio PR #70, página de Actualizaciones PR #69, empaquetado portable e instalador PR #68, reabrir pestaña cerrada PR #67 `aeaa61f`, mapa de migración/optimización PR #66 `69904a4`, barra de título sin texto PR #65, botones diferidos/título fijo PR #64 `08809cb`, tema `theme.conf` PR #63 `7465a42`, ventana redimensionable/minimizable PR #62 `0af8d90`, instancia única/URLs PR #61 `b0565a9`, perfil/portable PR #60 `4de0b9c`, logo visible PR #59 `2791349`, icono/SegmentHeap/GUI PR #58 `3776a31`, clima opcional PR #57 `dd3731f`, rendimiento de nueva pestaña/`data:` PR #56 `b08c29c`, cargas internas PR #55 `b931ecc`, ventana/sesión PR #54 `03b434d`, ciclo de vida de vista/pestaña PR #53 `45b622c`, barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
 
 ## 1. Cómo retomar en 60 segundos
 
@@ -12,8 +12,9 @@
   (Inno Setup 6.7.3, instalador `JupiterRust-setup-0.1.0.exe` probado y release `v0.1.0`
   publicada) + PR #78 (importar historial de Chrome/Edge/Brave/Firefox con SQLite) + PR #79
   (Doom offline en Juegos, raycaster propio) + PR #80 (Privacidad/borrar datos: historial,
-  cookies, caché y lista de descargas; Descargas con Abrir/PDF externo/carpeta/vaciar lista;
-  149 tests OK)**. `experiments/servo-shell` =
+  cookies, caché y lista de descargas; Descargas con Abrir/PDF externo/carpeta/vaciar lista)
+  + PR #81 (reordenar pestañas con `Ctrl+Mayús+Pág.Arriba/Abajo` y paleta; 150 tests OK)**.
+  `experiments/servo-shell` =
   **`1558324` (S5 evaluación/puerta: se queda en laboratorio, no promocionar)**. Todo subido a
   origin.
 
@@ -33,8 +34,8 @@
   nativa más ostentosa) y `15b951c` (PR #50, YouTube y atajos puros); incluye PRs #8–#18,
   #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42, #44, #46, #48, #50, #52, #53, #54,
   #55, #56, #57, #58, #59, #60, #61, #62, #63, #64, #65, #66, #67, #68, #69, #70, #71, #72, #73,
-  #74, #75, #76, #77, #78, #79 y #80; limpio y subido. **149 tests OK** (13 bin + 136 core), release
-  sin warnings en Windows/MSVC.
+  #74, #75, #76, #77, #78, #79, #80 y #81; limpio y subido. **150 tests OK** (13 bin + 137 core),
+  release sin warnings en Windows/MSVC.
 - **No tocar** `mi-navegador/`, `Documentos/jupiter`, ventanas reales del escritorio ni
   OpenCode. Pruebas de UI solo en Xvfb aislado (`xdotool`/CDP) o contra Jupiter.
 - Toolchain:
@@ -151,6 +152,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | Rama | Estado | Contenido |
 |---|---|---|
 | `master` | estable, PR #75 | CEF completo + #8-#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas/Nueva pestaña/Ajustes/Autocompletado/Página de Escudos/Favicons/YouTube/atajos puros/Actualizaciones + aplicador nativo/importar marcadores HTML/contraseñas/perfiles/autollenado + `EngineBackend` (DevTools/inspección, inyección de Escudos, snapshot, descargas y permisos, ciclo de vida de vista/pestaña, ventana/sesión y cargas internas) + barra nativa renovada + `new_tab_url` cacheada/`data_url` rápida + clima opcional + icono/SegmentHeap/GUI/logo visible + perfil aislado/portable + instancia única/URLs + ventana redimensionable/minimizable + tema `theme.conf` + botones diferidos/título sin texto + reabrir pestaña cerrada + empaquetado portable/instalador + página de Actualizaciones; 103 tests (13+90) |
+| `feat/reordenar-pestanas-gabriel-windows` | 🔄 PR #81 mergeado (2026-12-22) | Reordenar pestañas con `Ctrl+Mayús+Pág.Arriba/Abajo` (`Command::MoveTabLeft`/`MoveTabRight` en `shortcuts.rs` + test) y desde la paleta (`Action::MoveTabLeft`/`MoveTabRight`, `?action=move-tab-left/right`, commands con iconos); `browser::move_active_tab(delta)` intercambia la activa con su vecina, refresca la barra y guarda `session.txt` al instante; **150 tests** (13 bin + 137 core; +1), smoke CDP con 3 pestañas y captura `despues-reordenar-pestanas-windows.png`. Pendiente: arrastrar con ratón. |
 | `feat/privacidad-borrar-datos-gabriel-windows` | 🔄 PR #80 mergeado (2026-12-22) | Privacidad/borrar datos (`privacy.rs` + fachada CEF): página `https://jupiter.invalid/privacy` (Ajustes y paleta) que borra historial (`history::clear`), cookies (`delete_cookies("", "")`), caché (`clear_http_cache` + `clear-cache.flag` aplicado antes de CEF al arrancar) y lista de descargas (`downloads::clear_records`), con «Borrar todo»; Descargas añade `DownloadAction` (`open/folder/dir/clear`), `completed_path`/`is_pdf_path`/`open_with_system`, botones «Abrir»/«Abrir PDF»/«Abrir carpeta»/«Vaciar lista» y avisos; **149 tests** (13 bin + 136 core; +7), smoke CDP real con cookie/historial/descarga y limpieza de caché al reiniciar; capturas `despues-privacidad-borrar-datos-windows.png` y `despues-descargas-abrir-windows.png`. |
 | `feat/doom-offline-gabriel-windows` | 🔄 PR #79 mergeado (2026-12-22) | Doom offline en Juegos (`games.rs`): raycaster propio en canvas 480×300, mapa 16×16, 5 demonios con IA y línea de visión, HUD vida/munición/puntos, disparo con cono/cooldown, sprites con z-buffer, minimapa, pausa/reinicio, bucle `setTimeout(16)` + `performance.now()` que se para al salir/ocultar; hooks `__jupiterDoom`/`__jupiterGames.show`; descripción de paleta actualizada; **142 tests** (sin cambio de conteo), release sin warnings; smoke CDP con reloj de página y captura `despues-juegos-doom-windows.png`. |
 | `feat/importar-historial-gabriel-windows` | 🔄 PR #78 mergeado (2026-12-22) | Importar historial de Chrome/Chromium/Edge/Brave/Firefox (`history_import.rs`: `rusqlite` bundled, copia temp con `-wal`, `urls`/`moz_places`, timestamps, rutas Windows/Linux, base más reciente por navegador; `merge_history` por URL con la más reciente y tope 500; panel en Historial + diálogo nativo «Elegir archivo…»; `OPEN_URL` `/history`); **142 tests** (13 bin + 129 core; +7); release sin warnings; smoke real con `node:sqlite` y captura `despues-historial-importar-windows.png` |
@@ -543,6 +545,9 @@ fondo off (`disable-background-networking`, `disable-component-update`, `disable
       tarjeta en Ajustes y comando en paleta; Descargas con Abrir/Abrir PDF externo/Abrir
       carpeta/Vaciar lista. Pendiente: **modo incógnito real** (ventana privada con
       `RequestContext` en memoria y sin historial/sesión).
+- ✅ Reordenar pestañas con teclado/paleta (PR #81): `Ctrl+Mayús+Pág.Arriba/Abajo` y comandos
+      «Mover pestaña a la izquierda/derecha» en la paleta; `move_active_tab` + `session.txt`
+      inmediato. Pendiente: arrastrar pestañas con el ratón.
 - [ ] Decisión **H.264/AAC** (CEF oficial no los trae; build propio/comunidad, WebView2
       Windows o asumir limitación).
 - 🔒 Extensiones Chrome: no posibles en CEF 158 (no reabrir sin cambio de motor/API).
@@ -1323,13 +1328,13 @@ SO/entornos distintos como si fueran el mismo benchmark.
 - **Servo congelado en laboratorio (S5, `1558324`)**: no promocionar; revisar releases
   mensuales y reabrir solo si llegan MSE/`MediaSource`/`MediaCapabilities`, APIs web,
   VA-API/medios o un cambio que justifique nueva matriz y benchmark 1:1.
-- **`master` (CEF + `jupiter-core`, 149 tests)**: presets de tema JSON (PR #76), Inno Setup
+- **`master` (CEF + `jupiter-core`, 150 tests)**: presets de tema JSON (PR #76), Inno Setup
   6.7.3 + instalador `JupiterRust-setup-0.1.0.exe` probado y **release `v0.1.0` publicada**
   (PR #77), importar historial de Chrome/Edge/Brave/Firefox (PR #78), Doom offline (PR #79),
-  Privacidad/borrar datos + Descargas con Abrir/PDF externo (PR #80); siguientes focos:
-  **firma de código** (certificado, para SmartScreen) y CI/release automático, **decisión
-  H.264/AAC**, modo incógnito real, i18n/CI clippy, miniaturas ricas de temas, reordenar
-  pestañas y socket Unix para instancia única en Linux.
+  Privacidad/borrar datos + Descargas con Abrir/PDF externo (PR #80) y reordenar pestañas
+  (PR #81); siguientes focos: **firma de código** (certificado, para SmartScreen) y
+  CI/release automático, **decisión H.264/AAC**, modo incógnito real, i18n/CI clippy,
+  miniaturas ricas de temas, arrastrar pestañas y socket Unix para instancia única en Linux.
 - Histórico S5: **evaluación/puerta** →`s5/REPORT.md`; no cumple recursos con paridad +
   CPU/1080p no peor + matriz; bloqueos MSE/YouTube, APIs web, VA-API, audio audible, chrome/
   popups y descargas sin API.

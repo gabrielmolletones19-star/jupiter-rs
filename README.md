@@ -55,7 +55,10 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   se derivan de él). Ajustes muestra una nota cuando `theme.conf` está activo.
 - **Atajos de teclado** (`src/shortcuts.rs`, fachada CEF; `Command` y `command_for` puros en `crates/jupiter-core/src/shortcuts.rs`): Ctrl+T nueva pestaña, Ctrl+Mayús+T reabrir la última pestaña web cerrada (pila de hasta 16 en memoria; las páginas internas no se apilan), Ctrl+W cerrar, Ctrl+L foco en la
   barra de direcciones (Escape restaura la URL y Enter devuelve el foco a la página), Ctrl+R / F5
-  recargar, Ctrl+Tab / Ctrl+Mayús+Tab (y Ctrl+Pág.Arriba/Abajo) cambiar de pestaña, Alt+←/→
+  recargar, Ctrl+Tab / Ctrl+Mayús+Tab (y Ctrl+Pág.Arriba/Abajo) cambiar de pestaña,
+  **Ctrl+Mayús+Pág.Arriba/Abajo mover la pestaña activa a izquierda/derecha** (PR #81; también
+  comandos «Mover pestaña a la izquierda/derecha» en la paleta; el orden se guarda en
+  `session.txt`), Alt+←/→
   atrás/adelante, Ctrl+H historial, Ctrl+D marcador, Ctrl+Mayús+O página de marcadores,
   Ctrl+Mayús+B mostrar/ocultar la barra de marcadores, Ctrl+K paleta de comandos, Ctrl+F buscar
   en la página, Ctrl+, ajustes, Ctrl+= / Ctrl+- / Ctrl+0 zoom, F11 pantalla completa y
@@ -265,7 +268,8 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
 - **Paleta de comandos (`Ctrl+K`)** (`crates/jupiter-core/src/palette.rs`, fachada CEF en `src/palette.rs`): página interna HTML autocontenida con
   pestañas abiertas (incluidas las dormidas, que despiertan al elegirlas), acciones (nueva
   pestaña, historial, marcadores, Escudos, ajustes, **Juegos**, **Descargas**, **Actualizaciones**,
-  **Contraseñas**, **Perfiles**, **Privacidad**, alternar barra de marcadores, cerrar),
+  **Contraseñas**, **Perfiles**, **Privacidad**, mover pestaña a la izquierda/derecha,
+  alternar barra de marcadores, cerrar),
   marcadores e historial reciente. Filtro instantáneo sin acentos, navegación con ↑/↓, Enter y
   Escape, y fila dinámica «Abrir URL» / «Buscar en el buscador configurado» (normaliza con
   `state::normalize_input`). Las acciones (`https://jupiter.invalid/palette?...`) se interceptan
@@ -589,7 +593,7 @@ jupiter-rs/
 │  ├─ games.rs           juegos offline (2048, Serpiente y Doom raycaster) en página interna
 │  ├─ downloads.rs       descargas nativas (carpeta Descargas, nombre único, página `Descargas` con abrir/PDF/carpeta/vaciar lista y estado/indicador)
 │  ├─ privacy.rs         página interna de Privacidad (borrar datos del perfil) y limpieza diferida de caché CEF (`clear-cache.flag`)
-│  ├─ shortcuts.rs       `Command` y `command_for`: traducción pura de tecla + modificadores a orden (10 tests)
+│  ├─ shortcuts.rs       `Command` y `command_for`: traducción pura de tecla + modificadores a orden (11 tests)
 │  ├─ youtube.rs         script `YT_ADBLOCK_SCRIPT` de bloqueo de anuncios de YouTube (inyección temprana)
 │  └─ html.rs             generador de URLs `data:` autocontenidas
 ```
@@ -755,7 +759,8 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   pendientes). Revisar releases mensuales de Servo y reabrir solo si cambia el balance;
   hitos S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
 - **Completar funciones de usuario**: firma de código (certificado), CI/release automático,
-  socket Unix para instancia única en Linux, sincronización opcional y modo incógnito real. Ya
+  socket Unix para instancia única en Linux, sincronización opcional, modo incógnito real y
+  arrastrar pestañas con el ratón (mover con Ctrl+Mayús+Pág. o desde la paleta ya está). Ya
   integrados: perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,
   fondos, clima opcional con Open-Meteo), acentos/fondos/Mica, presets de tema JSON, DevTools/
   inspección, juegos offline 2048/Serpiente/Doom, descargas nativas con abrir/PDF/carpeta,
@@ -766,13 +771,13 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   publicada** (setup + portable con digest SHA-256), **importar marcadores HTML**, **bóveda local
   de contraseñas cifrada + importar CSV + autollenado y guardado en webs**, **perfiles múltiples**
   y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **149 tests de `master`** (13 bin + 136 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  **150 tests de `master`** (13 bin + 137 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
   vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend`, PR #56 caché de
-  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML, PR #72 bóveda local de contraseñas, PR #73 perfiles múltiples, PR #74 autollenado de contraseñas, PR #75 aplicador nativo de actualizaciones + script de release, PR #76 presets de tema JSON, PR #77 instalador Inno Setup + release v0.1.0, PR #78 importar historial, PR #79 Doom offline y PR #80 privacidad/borrar datos + abrir descargas/PDF externo mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
+  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML, PR #72 bóveda local de contraseñas, PR #73 perfiles múltiples, PR #74 autollenado de contraseñas, PR #75 aplicador nativo de actualizaciones + script de release, PR #76 presets de tema JSON, PR #77 instalador Inno Setup + release v0.1.0, PR #78 importar historial, PR #79 Doom offline, PR #80 privacidad/borrar datos + abrir descargas/PDF externo y PR #81 reordenar pestañas (teclado/paleta) mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -1109,6 +1114,16 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   reiniciar con el mismo perfil desaparecen el marcador y `cef/cache/blob.bin`; capturas
   `docs/capturas/despues-privacidad-borrar-datos-windows.png` y
   `docs/capturas/despues-descargas-abrir-windows.png`.
+  PR #81 (rama `feat/reordenar-pestanas-gabriel-windows`, 2026-12-22): **reordenar pestañas**
+  con `Ctrl+Mayús+Pág.Arriba` / `Ctrl+Mayús+Pág.Abajo` (`Command::MoveTabLeft`/`MoveTabRight`
+  en `crates/jupiter-core/src/shortcuts.rs` + test) y desde la paleta («Mover pestaña a la
+  izquierda/derecha», `Action::MoveTabLeft`/`MoveTabRight`, `?action=move-tab-left/right`,
+  + tests); `browser::move_active_tab(delta)` intercambia la pestaña activa con su vecina,
+  refresca la barra nativa y guarda `session.txt` al instante; en los extremos no hace nada.
+  **150 tests** (13 bin + 137 core; +1), release sin warnings, `git diff --check` limpio; smoke
+  CDP con 3 pestañas locales: `session.txt` inicial `page,page2,page3 active=2` → `move-tab-left`
+  → `page,page3,page2 active=1` → `move-tab-right` → vuelve al orden original → `move-tab-left`
+  y captura `docs/capturas/despues-reordenar-pestanas-windows.png`.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

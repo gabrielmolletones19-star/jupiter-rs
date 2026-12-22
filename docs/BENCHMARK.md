@@ -1879,3 +1879,27 @@ carpeta` y `Vaciar lista`). Sin dependencias ni procesos nuevos; no añade red n
   con el borrado de la carpeta en el próximo arranque; los archivos ya descargados no se borran
   del disco (solo la lista de la sesión); «Abrir» lanza la app predeterminada del sistema
   (`ShellExecuteW`/`xdg-open`/`open`) y los PDF se abren en su visor externo.
+
+## Reordenar pestañas con teclado y paleta (Windows/Victus, 2026-12-22)
+
+PR #81 (`feat/reordenar-pestanas-gabriel-windows`): `Ctrl+Mayús+Pág.Arriba` / `Pág.Abajo`
+mueven la pestaña activa una posición a izquierda/derecha; también los comandos «Mover
+pestaña a la izquierda/derecha» de la paleta (`?action=move-tab-left/right`). `move_active_tab`
+intercambia la pestaña en `st.tabs`, refresca la barra nativa y guarda `session.txt` al
+instante. Sin procesos, memoria ni CPU apreciable (solo un `swap` y repintado de la barra).
+
+- `scripts\build.cmd test --release --locked`: **150 tests OK** (13 bin + 137 `jupiter-core`;
+  +1 `moving_tabs_with_ctrl_shift_page_keys`; `Ctrl+Pág.` sigue cambiando de pestaña y con
+  Alt no aplica), `build --release --locked` sin warnings, `git diff --check` limpio.
+- Smoke CDP con `LOCALAPPDATA`/`APPDATA`/`USERPROFILE` temporales, 3 pestañas locales servidas
+  en `127.0.0.1:9457` (`/page`, `/page2`, `/page3`, abiertas por `argv`):
+  - `session.txt` inicial: `active=2`, orden `page,page2,page3`.
+  - `palette?action=move-tab-left` sobre la activa (`page3`) → `active=1`, orden
+    `page,page3,page2`.
+  - `palette?action=move-tab-right` → `active=2`, orden `page,page2,page3`.
+  - `palette?action=move-tab-left` → `active=1`, orden `page,page3,page2`; captura
+    `docs/capturas/despues-reordenar-pestanas-windows.png` (barra: Nueva pestaña, Smoke 3
+    activa antes que Smoke 2).
+- Límites: no hay arrastre con ratón (queda pendiente); mover en el extremo izquierdo/derecho
+  no hace nada; las páginas internas `data:` no se guardan en `session.txt`, así que su orden
+  relativo solo persiste mientras dure la sesión.
