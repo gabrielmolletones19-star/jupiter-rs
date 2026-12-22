@@ -519,7 +519,7 @@ Más capturas de cada bloque están en [`docs/capturas/`](docs/capturas) y en
   la rama.
 - Detalle de estas mediciones, capturas y matrices en [`docs/BENCHMARK.md`](docs/BENCHMARK.md).
 
-### Cómo medir y comparar (para el equipo)
+### Cómo medir y comparar
 
 - **RAM**: `Get-Process -Name jupiter-rs | Measure-Object WorkingSet64 -Sum` (o
   `Get-CimInstance Win32_Process -Filter "Name='jupiter-rs.exe'"` para ver el tipo de cada proceso:
@@ -528,7 +528,7 @@ Más capturas de cada bloque están en [`docs/capturas/`](docs/capturas) y en
   ventana de 10 s reproduciendo el mismo vídeo 4K (`Get-Process` → `CPU`), y comparar con Firefox y
   Chromium en la misma máquina, misma calidad (forzada), mismos códecs y sin extensiones.
   Ojo con el "% de CPU" del Administrador de tareas: es porcentaje de **todos** los hilos; 1 % de
-  12 hilos = 0,12 de un núcleo. El dato de Yeison (1 % en 4K en Linux) es la referencia a batir:
+  12 hilos = 0,12 de un núcleo. La medición de referencia en Linux (1 % en 4K) es la referencia a batir:
   en Windows nuestro prototipo iba en ~0,78 de un núcleo (renderer + GPU); hay que medir igual en
   Linux con VA-API y ver qué parte es el sitio (YouTube JS) y qué parte es decodificación.
 - Para vídeo: `document.querySelector('video').getVideoPlaybackQuality()` (frames perdidos) y
@@ -679,7 +679,25 @@ pendiente.
   hashea y sube artifact sin publicar release). El script manual `scripts/release-windows.ps1`
   sigue disponible como alternativa local.
 
+Validado en vivo el 2026-12-22:
+
+- Dry-run `workflow_dispatch` (run `51128072629`): **OK en 14m51s** (tests, build, Inno Setup 6,
+  portable + instalador, `SHA256SUMS.txt`, artifact; publicación omitida).
+- Release real con tag `v0.2.0` (run `51131407741`): **OK en 6m24s**, publicación creada:
+  [Jupiter Rust 0.2.0](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.0)
+  con `JupiterRust-0.2.0-portable.zip` (198 751 295 B, SHA-256
+  `bc244b820e5f95b1efa3c4621b08e132b6552f5f6f09fc306ff4d3120d231c37`),
+  `JupiterRust-setup-0.2.0.exe` (144 636 186 B, SHA-256
+  `af7a18fb597e854c65d8a44a8c85ed16d167da8fa1de482f116eb47033bf0b95`) y `SHA256SUMS.txt`
+  (los digests publicados por GitHub coinciden con el archivo).
+
 ## Distribución Windows (portable e instalador)
+
+Última release publicada: **[v0.2.0](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.0)**
+(2026-12-22), generada por el workflow de release automática: `JupiterRust-setup-0.2.0.exe`
+(144 636 186 B) y `JupiterRust-0.2.0-portable.zip` (198 751 295 B) con `SHA256SUMS.txt`.
+Incluye `LICENSE`, `THIRD-PARTY-NOTICES.md` y `CREDITS.html` en el paquete. La `v0.1.0` se
+mantuvo como primera release histórica; ver [`CHANGELOG.md`](CHANGELOG.md).
 
 `scripts/package-windows.ps1` empaqueta el build release con el runtime de CEF:
 
@@ -899,12 +917,12 @@ Al enviar un PR aceptas que tu aporte se publique bajo la Jupiter Rust Attributi
   MSE/YouTube, APIs web, VA-API, audio audible, chrome/popups, descargas sin API y DRM
   pendientes). Revisar releases mensuales de Servo y reabrir solo si cambia el balance;
   hitos S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
-- **Completar funciones de usuario**: firma de código (certificado; el CI de tests/builds está
-  en PR #88 y la release automática para tags `v*` en PR #90), sincronización opcional y
-  arrastrar pestañas con el ratón (mover con Ctrl+Mayús+Pág. o desde la paleta ya está). Ya
-  integrados: licencia de atribución visible JRAL-1.0 (PR #92), comunidad (PR #89), versión
-  0.2.0 + CHANGELOG (PR #91), release automática (PR #90),
-  CI Windows+Linux, accesibilidad básica (foco visible, `prefers-reduced-motion`
+- **Completar funciones de usuario**: firma de código (certificado; el CI está en PR #88 y la
+  release automática para tags `v*` en PR #90, ya validada con **v0.2.0**), sincronización
+  opcional y arrastrar pestañas con el ratón (mover con Ctrl+Mayús+Pág. o desde la paleta ya
+  está). Ya integrados: release **v0.2.0** publicada, licencia de atribución visible JRAL-1.0
+  (PR #92), autoría/citación (PR #93), comunidad (PR #89), versión 0.2.0 + CHANGELOG (PR #91),
+  release automática (PR #90), CI Windows+Linux, accesibilidad básica (foco visible, `prefers-reduced-motion`
   y `aria-label` en buscadores), exportar/importar ajustes, perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,
   fondos, clima opcional con Open-Meteo), acentos/fondos/Mica, presets de tema JSON, DevTools/
   inspección, juegos offline 2048/Serpiente/Doom, descargas nativas con abrir/PDF/carpeta,
@@ -917,7 +935,7 @@ Al enviar un PR aceptas que tu aporte se publique bajo la Jupiter Rust Attributi
   publicada** (setup + portable con digest SHA-256), **importar marcadores HTML**, **bóveda local
   de contraseñas cifrada + importar CSV + autollenado y guardado en webs**, **perfiles múltiples**
   y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **159 tests de `master`** (14 bin + 145 `jupiter-core`; PR #22 tema/historial/marcadores/html, autoría/citación en PR #93, licencia de atribución visible JRAL-1.0 en PR #92, versión **0.2.0** + `CHANGELOG.md` en PR #91, release automática en PR #90, plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
+  **159 tests de `master`** (14 bin + 145 `jupiter-core`; PR #22 tema/historial/marcadores/html, release v0.2.0 publicada y docs en PR #94, autoría/citación en PR #93, licencia de atribución visible JRAL-1.0 en PR #92, versión **0.2.0** + `CHANGELOG.md` en PR #91, release automática en PR #90, plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
@@ -1417,6 +1435,12 @@ Al enviar un PR aceptas que tu aporte se publique bajo la Jupiter Rust Attributi
   `AUTHORS.md` (Gabriel Molletones, GitHub y enlace al repo), `CITATION.cff` (CFF 1.2.0 para
   «Cite this repository» de GitHub) y línea de autor en el README. Sin cambios de código Rust:
   **159 tests** (14 bin + 145 core), `git diff --check` limpio.
+  PR #94 (rama `docs/release-v0.2.0-gabriel-windows`, 2026-12-22): **docs de la release
+  v0.2.0 publicada**: dry-run `51128072629` (14m51s) y release real `51131407741` (6m24s) OK;
+  assets `JupiterRust-0.2.0-portable.zip` (198 751 295 B,
+  `bc244b82…231c37`), `JupiterRust-setup-0.2.0.exe` (144 636 186 B,
+  `af7a18fb…bf0b95`) y `SHA256SUMS.txt` verificados contra los digests de GitHub; README,
+  `CHANGELOG.md`, `ESTADO`, `PLAN-EJECUCION`, `PLAN-RAMAS`, `MAPA` y `BENCHMARK` actualizados.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la
