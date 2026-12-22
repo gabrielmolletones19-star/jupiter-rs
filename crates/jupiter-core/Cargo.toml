@@ -2,6 +2,8 @@
 name = "jupiter-core"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
+repository = "https://github.com/gabrielmolletones19-star/jupiter-rs"
 description = "Núcleo Rust compartido de Jupiter (configuración, sesión y estado de página)"
 
 [lib]

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Seguridad (reporte privado)
+    url: https://github.com/gabrielmolletones19-star/jupiter-rs/security/advisories/new
+    about: No publiques vulnerabilidades en issues; usa el reporte privado de GitHub.
+  - name: Última release y descargas
+    url: https://github.com/gabrielmolletones19-star/jupiter-rs/releases
+    about: Instalador Windows, portable y notas de versión.
+  - name: Estado y límites conocidos
+    url: https://github.com/gabrielmolletones19-star/jupiter-rs/blob/master/docs/MAPA.md
+    about: Cubre esto antes de reportar (H.264/AAC, DRM, extensiones, tareas planificadas).
