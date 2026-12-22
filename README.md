@@ -621,6 +621,23 @@ jupiter-rs/
 │  └─ html.rs             generador de URLs `data:` autocontenidas
 ```
 
+## CI (GitHub Actions)
+
+`.github/workflows/ci.yml` (PR #88) ejecuta en cada push a `master`, PR y manualmente
+(`workflow_dispatch`):
+
+- **Windows MSVC** (`windows-latest`): `scripts\build.cmd test --release --locked` y
+  `scripts\build.cmd build --release --locked`.
+- **Linux x64** (`ubuntu-latest`): instala `cmake`, `ninja-build`, `gcc`, `g++` y `clang`, y
+  ejecuta `bash scripts/build.sh test --release --locked` y
+  `bash scripts/build.sh build --release --locked`.
+
+Ambos jobs usan Rust stable (`dtolnay/rust-toolchain@stable`), caché de Cargo (`Swatinem/rust-cache@v2`
+con clave por SO), `timeout-minutes: 60`, permisos de solo lectura y cancelación del run
+anterior. Resultado medido en el PR #88: **Windows 2m27s, Linux 4m25s, 145 + 14 tests OK en los
+dos y build release limpio** (la primera ejecución en frío de Windows tardó 7m0s). La
+publicación automática de releases y la firma de código siguen pendientes.
+
 ## Distribución Windows (portable e instalador)
 
 `scripts/package-windows.ps1` empaqueta el build release con el runtime de CEF:
@@ -781,9 +798,10 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   MSE/YouTube, APIs web, VA-API, audio audible, chrome/popups, descargas sin API y DRM
   pendientes). Revisar releases mensuales de Servo y reabrir solo si cambia el balance;
   hitos S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
-- **Completar funciones de usuario**: firma de código (certificado), CI/release automático,
-  sincronización opcional y arrastrar pestañas con el ratón (mover con Ctrl+Mayús+Pág. o desde
-  la paleta ya está). Ya integrados: accesibilidad básica (foco visible, `prefers-reduced-motion`
+- **Completar funciones de usuario**: firma de código (certificado), publicación automática de
+  releases (el CI de tests/builds ya está en PR #88), sincronización opcional y arrastrar
+  pestañas con el ratón (mover con Ctrl+Mayús+Pág. o desde la paleta ya está). Ya integrados:
+  CI Windows+Linux, accesibilidad básica (foco visible, `prefers-reduced-motion`
   y `aria-label` en buscadores), exportar/importar ajustes, perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,
   fondos, clima opcional con Open-Meteo), acentos/fondos/Mica, presets de tema JSON, DevTools/
   inspección, juegos offline 2048/Serpiente/Doom, descargas nativas con abrir/PDF/carpeta,
@@ -796,7 +814,7 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   publicada** (setup + portable con digest SHA-256), **importar marcadores HTML**, **bóveda local
   de contraseñas cifrada + importar CSV + autollenado y guardado en webs**, **perfiles múltiples**
   y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **159 tests de `master`** (14 bin + 145 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  **159 tests de `master`** (14 bin + 145 `jupiter-core`; PR #22 tema/historial/marcadores/html, CI Windows+Linux en PR #88,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
@@ -1181,7 +1199,8 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   release sin warnings en Windows/MSVC, `git diff --check` limpio; regresión Windows del pipe
   reenviado con `build_payload`/`enqueue_payload`: 2.ª instancia sale en 41 ms y la 1.ª abre
   `Descargas` junto a `Privacidad` y `Nueva pestaña`. La compilación/ejecución en Linux de la
-  rama `cfg(unix)` queda pendiente de una máquina Linux (no verificable en esta PC Windows).
+  rama `cfg(unix)` se compiló y pasó los tests en Linux vía CI (PR #88, job Linux x64: 145 core
+  + 14 bin OK); falta la prueba en vivo de 2 instancias con GUI en Linux.
   PR #84 (rama `feat/aviso-incognito-nueva-pestana-gabriel-windows`, 2026-12-22): **aviso de
   modo incógnito en la página de nueva pestaña**: `newtab.rs` añade `PRIVATE_CSS`,
   `render_page_with_mode(cfg, brand, incognito)`, `page_url_for_mode` y el banner
@@ -1235,6 +1254,19 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   release sin warnings, `git diff --check` limpio; smoke CDP: Historial con
   `aria-label="Buscar en el historial"`, CSS con `:focus-visible` y `prefers-reduced-motion`,
   `lang="es"`; Nueva pestaña con `aria-label="Buscar en la web o escribir una dirección"`.
+  PR #88 (rama `feat/ci-github-actions-gabriel-windows`, 2026-12-22): **CI con GitHub Actions**
+  (`.github/workflows/ci.yml`): jobs `windows-latest` (`scripts\build.cmd test/build --release
+  --locked`) y `ubuntu-latest` (`apt-get install cmake ninja-build gcc g++ clang` +
+  `bash scripts/build.sh test/build --release --locked`) en push a `master`, pull request y
+  `workflow_dispatch`, con permisos de solo lectura, concurrencia con cancelación, timeout de
+  60 min por job y `Swatinem/rust-cache@v2` por SO. Primer run con push rechazado por falta del
+  scope `workflow` (Gabriel ejecutó `gh auth refresh -h github.com -s workflow`); tras eso,
+  run `51120443838`: Windows pasó y Linux falló con exit 126 por el bit ejecutable de
+  `build.sh` (se cambió a `bash scripts/build.sh`); run `51122122689`: **Windows 2m27s y Linux
+  4m25s, ambos OK con 145 core + 14 bin tests y build release** (aviso benigno de Node 20
+  deprecation en `actions/checkout@v4`). Esto valida además que la rama `cfg(unix)` del PR #83
+  compila y pasa tests en Linux. **159 tests** (14 bin + 145 core), release sin warnings,
+  `git diff --check` limpio.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

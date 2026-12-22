@@ -2044,3 +2044,32 @@ cambios de estructura ni de rendimiento.
   `input[name=q][aria-label="Buscar en la web o escribir una dirección"]`.
 - Nota de plan: la paleta ya filtraba pestañas abiertas por título/URL (se corrige `docs/MAPA.md`).
 - Límite: falta una auditoría completa con lector de pantalla (widgets nativos y flujo de foco).
+
+## CI con GitHub Actions Windows+Linux (Windows/Victus + GitHub, 2026-12-22)
+
+PR #88 (`feat/ci-github-actions-gabriel-windows`): `.github/workflows/ci.yml` con dos jobs en
+push a `master`, PR y `workflow_dispatch`, permisos de solo lectura, concurrencia con
+cancelación y timeout de 60 min:
+
+- `windows-latest`: `scripts\build.cmd test --release --locked` y
+  `scripts\build.cmd build --release --locked`.
+- `ubuntu-latest`: `apt-get install -y cmake ninja-build gcc g++ clang` y
+  `bash scripts/build.sh test --release --locked` / `build --release --locked`.
+- Rust stable (`dtolnay/rust-toolchain@stable`) y `Swatinem/rust-cache@v2` con clave por SO.
+
+Historial de ejecuciones:
+
+- Antes: token de `gh` sin scope `workflow` → push rechazado (resuelto por Gabriel con
+  `gh auth refresh -h github.com -s workflow`; `gh auth status` mostró
+  `'gist', 'read:org', 'repo', 'workflow'`).
+- Run `51120443838`: Windows OK en 7m0s (frío, con descarga de CEF/compilación), Linux falló
+  en 16s con exit 126 en `Tests` porque `scripts/build.sh` no tenía bit ejecutable en Linux
+  → se cambió a `bash scripts/build.sh` (`782d6b8`).
+- Run `51122122689` (PR #88): **ambos OK** — Windows 2m27s (con caché), Linux 4m25s; en los
+  dos `test result: ok. 145 passed` (core) + `14 passed` (bin) + `0` doc-tests y
+  `build --release --locked` sin errores. Aviso benigno de Node 20 deprecation por
+  `actions/checkout@v4`.
+- Efecto colateral valioso: el job Linux compila y ejecuta los tests con `cfg(unix)`, así que
+  el socket Unix del PR #83 queda validado en compilación y tests en Linux (falta la prueba
+  GUI en vivo de 2 instancias). No cambia el conteo local: **159 tests** (14 bin + 145 core).
+- Límite: no hay publicación automática de releases ni firma de código todavía.
