@@ -30,6 +30,7 @@
 
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
+| `docs/bienvenida-colaboradores-gabriel-windows` | docs | PR #97 (2026-12-22) | Corrige el tono de mantenimiento del PR #94: puerta abierta a Yeison (`@Omegaiso`, colaborador con write) y Tarek (`@tbarreto`) como amigos del proyecto bienvenidos a aportar; `CONTRIBUTING`, `CODEOWNERS`, `MAPA` y `AUTHORS`. Sin código Rust. |
 | `feat/descargas-pausar-reanudar-cancelar-gabriel-windows` | feature | PR #96 (2026-12-22) | Descargas: pausar/reanudar/cancelar desde la página (`DownloadState::Paused`, `DownloadAction::{Pause,Resume,Cancel}`, `DownloadItemCallback` CEF por id en thread_local, `update_download(..., paused)`, `mark_paused`/`mark_canceled`, botones Pausar/Cancelar y Reanudar/Cancelar, tooltip con pausadas); 160 tests; smoke CDP con descarga lenta real (pausa congela, reanudar crece, cancelar borra parcial). |
 | `feat/accesibilidad-barra-nativa-gabriel-windows` | feature | PR #95 (2026-12-22) | Nombres accesibles UIA (`set_accessible_name`) en botones nativos, pestañas/cerrar, marcadores y resultados dinámicos; smoke UIA 14 botones; 159 tests; GPU HW confirmada en Victus (CDP SystemInfo ANGLE D3D11 AMD). |
 | `feat/autoria-citacion-gabriel-windows` | docs | PR #93 (2026-12-22) | `AUTHORS.md`, `CITATION.cff` (CFF 1.2.0) y línea de autor en README; sin código Rust (159 tests). |

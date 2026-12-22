@@ -5,10 +5,12 @@ Objetivo común: un navegador **completo y real** escrito en Rust (shell + lógi
 como motor, **Windows y Linux**, con foco obsesivo en **RAM, CPU y GPU**, buena experiencia de
 usuario, adblock incluido y código mantenible.
 
-Mantenimiento actual: **por ahora el proyecto lo mantiene solo Gabriel Molletones**
-([@gabrielmolletones19-star](https://github.com/gabrielmolletones19-star)); no hay otros dueños de
-área asignados. Cualquier persona puede abrir issues o PRs siguiendo esta guía; si alguien se suma
-de forma estable y toma un área, se anota aquí con un PR.
+Mantenimiento actual: **Gabriel Molletones**
+([@gabrielmolletones19-star](https://github.com/gabrielmolletones19-star)) mantiene el proyecto y
+revisa los PRs. Sus amigos **Yeison** ([@Omegaiso](https://github.com/Omegaiso), colaborador con
+permiso de escritura en el repositorio) y **Tarek** ([@tbarreto](https://github.com/tbarreto))
+tienen la puerta abierta para aportar cuando quieran; por ahora no han hecho commits y no hay
+áreas asignadas ni bloqueadas. Cualquier persona puede abrir issues o PRs siguiendo esta guía.
 
 > Este archivo es el trato entre nosotros. Si algo no está claro, se discute en un issue, se acuerda
 > y se actualiza este documento. Todos los cambios a las reglas van por PR.
@@ -34,19 +36,24 @@ de forma estable y toma un área, se anota aquí con un PR.
 
 ## 1. Mantenimiento y áreas
 
-Por ahora **todo el proyecto lo mantiene Gabriel** (`@gabrielmolletones19-star`): núcleo, interfaz
+Por ahora **Gabriel** (`@gabrielmolletones19-star`) mantiene todo el proyecto: núcleo, interfaz
 nativa, Escudos, `jupiter-core`, Memory Saver, descargas, historial/marcadores, builds Windows y
-Linux, documentación y releases. No hay otros dueños de área ni colaboradores activos con commits
-en el repositorio.
+Linux, documentación y releases.
 
 - **Gabriel** (`@gabrielmolletones19-star`): mantiene `master`, revisa/integra PRs y decide
   prioridades. Trabaja en Windows y Linux con dos identidades de commit/reporte (`gabriel-windows`
   y `gabriel-linux`); no mezclar mediciones de un SO con las del otro.
+- **Yeison** ([@Omegaiso](https://github.com/Omegaiso)): colaborador del repo con permiso de
+  escritura y amigo del proyecto; bienvenido a aportar cuando quiera (Linux, VA-API, rendimiento o
+  cualquier área que le guste). Aún no tiene commits; cuando tome un área se anota aquí y en
+  `.github/CODEOWNERS`.
+- **Tarek** ([@tbarreto](https://github.com/tbarreto)): amigo del proyecto y bienvenido a aportar
+  cuando quiera; cuando se una y tome un área se anota aquí y en `.github/CODEOWNERS`.
 - **Comunidad**: cualquier persona puede abrir un issue (plantilla de bug/idea) o un PR. Si en el
   futuro alguien colabora de forma estable y quiere ser dueño de un área, se añade aquí y en
   `.github/CODEOWNERS` mediante un PR.
-- Los permisos de escritura en GitHub no implican autoría ni propiedad del proyecto; la autoría
-  histórica está en el historial de commits/PRs y en `AUTHORS.md`.
+- La autoría se registra en el historial de commits/PRs y en `AUTHORS.md`; las áreas están
+  libres hasta que alguien las tome.
 
 ## 2. Reglas de oro del proyecto (no negociables)
 
@@ -87,8 +94,8 @@ en el repositorio.
 2. Abre un **issue** con la plantilla de bug (pasos, SO, versión/commit, instalación); por ahora
    responde y revisa Gabriel (`@gabrielmolletones19-star`).
 3. Si es un **problema de seguridad**, no abras issue público: usa `SECURITY.md`.
-4. Si quieres arreglarlo tú: abre o comenta un PR pequeño y enfocado; nadie más está tocando el
-   código ahora mismo, así que no hay áreas bloqueadas.
+4. Si quieres arreglarlo tú: abre o comenta un PR pequeño y enfocado; no hay áreas bloqueadas y
+   Yeison, Tarek y cualquier colaborador son bienvenidos a proponer o implementar la mejora.
 
 ## 5. Convenciones técnicas
 

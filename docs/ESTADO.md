@@ -5,6 +5,11 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-22 (PR #97, docs)**: se corrige el tono de la limpieza de mantenimiento (PR #94) para
+  dejar la puerta abierta: **Yeison** (`@Omegaiso`, colaborador con permiso de escritura) y
+  **Tarek** (`@tbarreto`) son amigos del proyecto y bienvenidos a aportar cuando quieran; por
+  ahora no hay commits suyos ni áreas asignadas. Se actualizan `CONTRIBUTING.md`, `.github/CODEOWNERS`
+  (comentario de bienvenida), `docs/MAPA.md` y `AUTHORS.md`. Sin cambios de código Rust.
 - **2026-12-22 (PR #96)**: **pausar, reanudar y cancelar descargas** desde la página Descargas:
   `DownloadState::Paused` (`Pausada`), `DownloadAction::{Pause,Resume,Cancel}(id)`, botones
   Pausar/Cancelar en curso y Reanudar/Cancelar en pausa, `mark_paused`/`mark_canceled` para
