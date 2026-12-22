@@ -1,0 +1,105 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag a publicar (vX.Y.Z). Déjalo vacío para solo empaquetar (dry-run)."
+        required: false
+        default: ""
+      publish:
+        description: "Publicar la release en GitHub con los assets generados"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    name: Windows release (package + publish)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: windows-release
+      - name: Resolve tag, publish flag and version
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = if ('${{ github.event_name }}' -eq 'push') { '${{ github.ref_name }}' } else { '${{ inputs.tag }}'.Trim() }
+          $publish = if ('${{ github.event_name }}' -eq 'push') { 'true' } else { '${{ inputs.publish }}' }
+          $version = (Select-String -Path Cargo.toml -Pattern '^\s*version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+          Write-Output "Cargo.toml version=$version tag='$tag' publish='$publish'"
+          if ($tag -and $tag -ne "v$version") { throw "El tag $tag no coincide con Cargo.toml v$version" }
+          if ($publish -eq 'true' -and -not $tag) { throw "Falta tag para publicar la release" }
+          "TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "PUBLISH=$publish" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Tests
+        shell: cmd
+        run: scripts\build.cmd test --release --locked
+      - name: Build release
+        shell: cmd
+        run: scripts\build.cmd build --release --locked
+      - name: Install Inno Setup 6
+        shell: pwsh
+        run: choco install innosetup --no-progress -y
+      - name: Package portable + installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts\package-windows.ps1 -SkipBuild -Installer
+          if ($LASTEXITCODE -ne 0) { throw "Falló package-windows.ps1" }
+          $setup = "dist\JupiterRust-setup-$env:VERSION.exe"
+          if (-not (Test-Path $setup)) { throw "No se generó el instalador $setup (¿ISCC.exe no encontrado?)" }
+      - name: Checksums (SHA256SUMS.txt)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = @(
+            "dist\JupiterRust-$env:VERSION-portable.zip",
+            "dist\JupiterRust-setup-$env:VERSION.exe"
+          ) | Where-Object { Test-Path $_ }
+          if (-not $files) { throw "No se generó ningún paquete en dist" }
+          $lines = foreach ($f in $files) {
+            $hash = (Get-FileHash -Algorithm SHA256 -Path $f).Hash.ToLower()
+            "{0}  {1}" -f $hash, (Split-Path $f -Leaf)
+          }
+          $lines | Set-Content -Path "dist\SHA256SUMS.txt" -Encoding utf8
+          Get-Content "dist\SHA256SUMS.txt"
+          foreach ($line in $lines) { "### $line" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8 }
+      - name: Upload packaged artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: JupiterRust-${{ env.VERSION }}-windows
+          path: |
+            dist/JupiterRust-*-portable.zip
+            dist/JupiterRust-setup-*.exe
+            dist/SHA256SUMS.txt
+          retention-days: 14
+      - name: Publish GitHub Release
+        if: env.PUBLISH == 'true' && env.TAG != ''
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = @(
+            "dist\JupiterRust-$env:VERSION-portable.zip",
+            "dist\JupiterRust-setup-$env:VERSION.exe",
+            "dist\SHA256SUMS.txt"
+          ) | Where-Object { Test-Path $_ }
+          & gh release create $env:TAG @files --title "Jupiter Rust $env:VERSION" --generate-notes
+          if ($LASTEXITCODE -ne 0) { throw "gh release create falló" }
+          Write-Output "Release publicada: https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/$env:TAG"
