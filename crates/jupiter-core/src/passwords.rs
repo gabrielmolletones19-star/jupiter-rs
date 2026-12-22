@@ -1382,7 +1382,11 @@ mod tests {
     #[test]
     fn query_actions_parse_without_touching_disk() {
         assert_eq!(apply_action("nada=1"), None);
-        assert!(apply_action("lock=1").unwrap().contains("bloqueada"));
+        // El aviso depende del locale activo: fijamos ambos idiomas para no depender del sistema.
+        let es = apply_action_lang("lock=1", crate::i18n::by_code("es").unwrap()).unwrap();
+        assert!(es.contains("bloqueada"), "{es}");
+        let en = apply_action_lang("lock=1", crate::i18n::english()).unwrap();
+        assert!(en.contains("Vault locked"), "{en}");
         let pairs = parse_query("master=a+b%26c%C3%B1&add=1&site=ex%40mple.com");
         assert_eq!(pairs[0].1, "a b&cñ");
         assert_eq!(pairs[2].1, "ex@mple.com");
