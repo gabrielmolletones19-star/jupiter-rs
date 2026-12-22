@@ -81,6 +81,32 @@ inmediato y no cambia el motor; sirve como parche de compatibilidad para webs co
 Servo es experimental y no tiene DRM; en Linux podría usar los códecs de GStreamer del sistema si
 madura su stack de medios. No es una alternativa hoy.
 
+## ¿Y si hacemos nuestro propio decodificador?
+
+H.264 y AAC son estándares enormes y con carteras de patentes; escribir un decodificador desde
+cero no es realista y tampoco resuelve las patentes. Lo que sí se puede hacer es reutilizar
+decodificadores libres y poner la capa propia alrededor:
+
+- **FFmpeg (LGPL)**: ya trae decodificadores H.264 y AAC y aceleración por hardware
+  (D3D11VA/NVDEC/VA-API). El problema no es el código: CEF/Chromium oficial no lo compila con
+  `proprietary_codecs=true` por patentes. Dos caminos:
+  - compilar CEF con `proprietary_codecs=true` y `ffmpeg_branding=Chrome` (es un flag de build,
+    no un códec nuevo) o usar una build auditada;
+  - hacer un **reproductor nativo propio** (ventana aparte o popup) con FFmpeg/libavcodec para
+    MP4 H.264/AAC cuando la web no pueda reproducir, con D3D11VA/VA-API. Integrarlo dentro de
+    `<video>` de Chromium no tiene API pública de plugins de códecs, así que sería un fallback
+    tipo «Abrir vídeo con el reproductor de Jupiter» o abrir el enlace.
+- **OpenH264 (Cisco, BSD)**: binario H.264 que Cisco distribuye gratis y cubre las patentes de
+  H.264 para sus binarios (lo usa Firefox para WebRTC). No cubre AAC ni es un plugin de códecs
+  para `<video>` en Chromium; podría servir para un reproductor propio H.264.
+- **AV1/VP9**: ya los decodifica Chromium (dav1d/libvpx) con hardware; no hace falta nada.
+- **AAC**: decodificador en FFmpeg (LGPL) o fdk-aac (licencia de patentes aparte). No hay un
+  «OpenAAC» con patentes cubiertas equivalente a OpenH264.
+
+Conclusión: si se quiere una solución «propia» y gratis, lo realista es un reproductor nativo
+con FFmpeg (LGPL) como fallback o una build de CEF con códecs; escribir H.264/AAC a mano no.
+Revisar avisos LGPL/patentes antes de distribuir.
+
 ## DRM (Widevine / PlayReady)
 
 - **Widevine** no está en CEF oficial: el CDM es binario, requiere licencia/acuerdo con Google y
