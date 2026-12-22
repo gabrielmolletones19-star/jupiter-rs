@@ -2073,3 +2073,30 @@ Historial de ejecuciones:
   el socket Unix del PR #83 queda validado en compilación y tests en Linux (falta la prueba
   GUI en vivo de 2 instancias). No cambia el conteo local: **159 tests** (14 bin + 145 core).
 - Límite: no hay publicación automática de releases ni firma de código todavía.
+
+## Licencia MIT y lanzamiento a la comunidad (Windows/Victus, 2026-12-22)
+
+PR #89 (`feat/licencia-comunidad-gabriel-windows`): sin cambios de código Rust. Se pasa de «sin
+licencia» a **MIT** (copyright 2026 Gabriel Molletones) con avisos de terceros, política de
+seguridad, plantillas de issues/PR y secciones de comunidad/licencia en README y CONTRIBUTING.
+
+- `LICENSE` MIT; `license = "MIT"` y `repository` en `Cargo.toml` y `crates/jupiter-core/Cargo.toml`
+  (`cargo metadata --format-version 1 --locked --no-deps` muestra ambos MIT; `Cargo.lock` no
+  cambia).
+- `THIRD-PARTY-NOTICES.md`: CEF/Chromium BSD-3-Clause + `CREDITS.html`; crates del árbol
+  (mayoría MIT/Apache-2.0; `adblock` MPL-2.0, `ring`/`rustls` ISC/Apache-2.0, `unicode-*`
+  Unicode-3.0, `webpki-roots` CDLA-Permissive-2.0, etc.); `filters.txt` subconjunto de EasyList
+  bajo CC BY-SA 3.0/GPLv3 con atribución; `sculta-3d` GPL-3.0 solo como herramienta opcional de
+  desarrollo para regenerar el icono.
+- `SECURITY.md` (reporte privado por GitHub Security Advisories; perfil local sin cifrar, bóveda
+  PBKDF2 210k + AES-256-GCM, límites del modo incógnito, binarios sin firma).
+- `.github/ISSUE_TEMPLATE/{bug_report,feature_request}.md` + `config.yml` (enlaces a seguridad,
+  releases y `docs/MAPA.md`) y `.github/PULL_REQUEST_TEMPLATE.md`.
+- README: badges CI/MIT y secciones «Feedback, errores y comunidad» y «Licencia»;
+  `CONTRIBUTING.md` sección 0 de comunidad/licencia/CI; `docs/REFERENCIA-YTM-RS.md` actualizado.
+- `scripts\build.cmd test --release --locked`: **159 tests OK** (14 bin + 145 core), `build
+  --release --locked` sin warnings (0,43 s cacheado), `git diff --check` limpio. La comprobación
+  de `Cargo.toml`/`Cargo.lock` quedó cubierta por `--locked`.
+- Decisión tomada para lanzar `master`: licencia **MIT** (simple y permisiva); si más adelante se
+  quiere adopción corporativa se puede pasar a doble MIT OR Apache-2.0, pero requiere acuerdo de
+  contribuyentes y revisar los avisos de terceros.

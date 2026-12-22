@@ -8,6 +8,22 @@ usuario, adblock incluido y código mantenible por varias personas.
 > Este archivo es el trato entre nosotros. Si algo no está claro, se discute en un issue, se acuerda
 > y se actualiza este documento. Todos los cambios a las reglas van por PR.
 
+## 0. Comunidad, licencia y feedback
+
+- **Licencia**: Jupiter Rust es **MIT** (`LICENSE`). Al contribuir con un PR aceptas que tu aporte
+  se publique bajo MIT. Los avisos de terceros (CEF/Chromium BSD-3-Clause, crates, filtros de
+  EasyList, herramienta opcional Sculta) están en `THIRD-PARTY-NOTICES.md`. No se copia código
+  GPL-3.0 (ytm-rs, Sculta, etc.).
+- **Bugs e ideas**: usa las plantillas de `.github/ISSUE_TEMPLATE/` (error o propuesta) con
+  versión/commit, SO, instalación y pasos. Antes mira los límites conocidos de `README.md` y
+  `docs/MAPA.md`. **Seguridad**: reporte privado según `SECURITY.md`, nunca en un issue público.
+- **CI**: `.github/workflows/ci.yml` ejecuta tests (`--release --locked`) y build release en
+  **Windows MSVC** (`scripts\build.cmd`) y **Linux x64** (`bash scripts/build.sh`) en cada PR;
+  cualquier PR debe pasar ambos jobs.
+- **Feedback de comunidad**: los issues con etiqueta `bug`/`enhancement` se priorizan según
+  impacto; los PRs pequeños con un solo tema se revisan antes. No hace falta ser del equipo para
+  proponer o implementar una mejora.
+
 ## 1. Quién hace qué (dueños por área)
 
 Cada área tiene un **dueño** (quien responde y revisa) y un **archivo de referencia**. Si algo falla,

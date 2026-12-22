@@ -1,5 +1,8 @@
 # Jupiter Rust
 
+[![CI](https://github.com/gabrielmolletones19-star/jupiter-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/gabrielmolletones19-star/jupiter-rs/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Navegador hecho en **Rust + CEF (Chromium Embedded Framework)** con **interfaz nativa en Rust**
 (widgets de CEF Views): sin React, sin Electron, sin Node, sin servidor HTTP local y sin capa IPC
 para la barra. Meta: ser el navegador más optimizado posible (RAM/CPU/GPU) sin renunciar a
@@ -670,6 +673,48 @@ aplicador real responde «ya tienes la última versión» sin descargar. Para pu
 versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
 `scripts\release-windows.ps1 -Tag vX.Y.Z -NotesFile notas.md -SkipPackage`.
 
+## Feedback, errores y comunidad
+
+Jupiter Rust está abierto a feedback y reportes de errores de la comunidad:
+
+- **¿Un bug?** Abre un
+  [issue con la plantilla de error](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/new/choose)
+  indicando versión/commit, sistema operativo, instalación (instalador, portable o compilado) y
+  pasos para reproducir. Adjunta capturas o `chrome_debug.log` solo si no contienen cookies,
+  tokens ni datos personales.
+- **Límites conocidos antes de reportar**: H.264/AAC y DRM/Widevine (CEF oficial no los trae),
+  extensiones de Chrome (API eliminada en Chromium M128), PDF que se abre con el visor externo
+  del sistema, arrastrar pestañas con el ratón, i18n y bloqueo de huella/proxy. El detalle y el
+  plan están en [`docs/MAPA.md`](docs/MAPA.md) y [`docs/PLAN-EJECUCION.md`](docs/PLAN-EJECUCION.md).
+- **¿Una idea o mejora?** Usa la plantilla de propuesta; si puedes implementarla, manda un PR
+  (ver [`CONTRIBUTING.md`](CONTRIBUTING.md)). El CI de GitHub Actions prueba Windows MSVC y
+  Linux x64 con cada PR.
+- **¿Un problema de seguridad?** No lo publiques en un issue: sigue [`SECURITY.md`](SECURITY.md)
+  (Security → Advisories → Report a vulnerability).
+- **Descargas y versiones**: el instalador y el portable se publican en
+  [GitHub Releases](https://github.com/gabrielmolletones19-star/jupiter-rs/releases). Indica
+  siempre la versión o commit que probaste; `master` es la rama estable CEF y los experimentos
+  viven en ramas `experiments/*`.
+
+## Licencia
+
+Jupiter Rust se publica bajo la licencia **MIT**: ver [`LICENSE`](LICENSE). Es un proyecto
+permisivo pensado para que la comunidad lo use, lo pruebe y envíe mejoras.
+
+- El runtime **CEF/Chromium** que se descarga al compilar y se empaqueta en portable/instalador
+  tiene licencias propias (**BSD-3-Clause** y terceros de Chromium; se conserva `CREDITS.html`).
+- Las dependencias Rust de `Cargo.lock` son mayoritariamente **MIT OR Apache-2.0**, con
+  excepciones como `adblock` (**MPL-2.0**), `ring`/`rustls` (**ISC/Apache-2.0**) o datos
+  **Unicode-3.0**.
+- `crates/jupiter-core/resources/filters.txt` es un subconjunto de reglas de **EasyList**
+  (CC BY-SA 3.0 / GPLv3, conserva su atribución; no se reclama como MIT); la lista completa se
+  descarga en tiempo de ejecución.
+- `sculta-3d` (GPL-3.0) es solo una herramienta opcional de desarrollo para regenerar el icono;
+  no se enlaza en el ejecutable.
+
+El resumen completo de terceros está en [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+Al enviar un PR aceptas que tu aporte se publique bajo la licencia MIT del proyecto.
+
 ## Fallos de CEF/cef-rs ya resueltos (para que no vuelvan a morder)
 
 1. **Varias BrowserViews en una ventana**: usar `RuntimeStyle::ALLOY` (el estilo CHROME solo
@@ -814,7 +859,7 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   publicada** (setup + portable con digest SHA-256), **importar marcadores HTML**, **bóveda local
   de contraseñas cifrada + importar CSV + autollenado y guardado en webs**, **perfiles múltiples**
   y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **159 tests de `master`** (14 bin + 145 `jupiter-core`; PR #22 tema/historial/marcadores/html, CI Windows+Linux en PR #88,
+  **159 tests de `master`** (14 bin + 145 `jupiter-core`; PR #22 tema/historial/marcadores/html, licencia MIT y plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
@@ -1267,6 +1312,19 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   deprecation en `actions/checkout@v4`). Esto valida además que la rama `cfg(unix)` del PR #83
   compila y pasa tests en Linux. **159 tests** (14 bin + 145 core), release sin warnings,
   `git diff --check` limpio.
+  PR #89 (rama `feat/licencia-comunidad-gabriel-windows`, 2026-12-22): **licencia MIT y
+  preparación para lanzar `master` a la comunidad**. `LICENSE` (MIT, 2026 Gabriel Molletones),
+  `license = "MIT"` y `repository` en `Cargo.toml` y `crates/jupiter-core/Cargo.toml`,
+  `THIRD-PARTY-NOTICES.md` (CEF/Chromium BSD-3-Clause + `CREDITS.html`, crates MIT/Apache-2.0/
+  MPL-2.0 `adblock`/ISC-Apache `ring`/Unicode-3.0, subconjunto EasyList en `filters.txt` bajo
+  CC BY-SA 3.0 / GPLv3 con atribución, `sculta-3d` solo herramienta opcional GPL-3.0 de
+  desarrollo), `SECURITY.md` (reporte privado vía GitHub Security Advisories y notas de
+  diseño), `CONTRIBUTING.md` con sección de comunidad/licencia/CI, plantillas
+  `.github/ISSUE_TEMPLATE/{bug_report,feature_request}.md` + `config.yml` y
+  `.github/PULL_REQUEST_TEMPLATE.md`, badges de CI y licencia + secciones «Feedback, errores y
+  comunidad» y «Licencia» en el README, y `docs/REFERENCIA-YTM-RS.md` actualizado (ya no dice
+  «sin licencia»). Sin cambios de código Rust: **159 tests** (14 bin + 145 core), release sin
+  warnings, `git diff --check` limpio.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la
