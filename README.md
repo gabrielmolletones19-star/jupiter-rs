@@ -110,7 +110,11 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   recargan la página al instante. El render es puro
   en el núcleo (`render_page(&Config, brand_tag)`/`page_url(&Config, brand_tag)`); la fachada CEF
   inyecta la configuración activa y la marca `Rust · CEF`, y `handle_action` aplica `apply_query_to`
-  al estado/escudos y a `config.txt`.
+  al estado/escudos y a `config.txt`. **Solo HTTPS (HTTPS-only, PR #86, opt-in)**: toggle en la
+  tarjeta Escudos (`https_only=1/0` en `config.txt` y en la página) que reescribe las
+  navegaciones `http://` de hosts públicos a `https://` (tanto en clics como en `navigate`),
+  respetando `localhost`, `*.localhost`, `*.local`, loopback/IP privada/enlace local y
+  `0.0.0.0`.
 - **Actualizaciones** (`crates/jupiter-core/src/update.rs`, fachada CEF en `src/update.rs`):
   página interna (**Ctrl+K → Actualizaciones**, enlace en el pie de Ajustes o
   `https://jupiter.invalid/update`) con la versión del binario (`env!("CARGO_PKG_VERSION")`).
@@ -783,20 +787,21 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   fondos, clima opcional con Open-Meteo), acentos/fondos/Mica, presets de tema JSON, DevTools/
   inspección, juegos offline 2048/Serpiente/Doom, descargas nativas con abrir/PDF/carpeta,
   **borrar datos de navegación (historial, cookies, caché, descargas)**, **modo incógnito**
-  (Ctrl+Mayús+N, `RequestContext` en memoria), **importar historial de
+  (Ctrl+Mayús+N, `RequestContext` en memoria), **Solo HTTPS opt-in** (PR #86), **exportar/importar
+  ajustes**, **importar historial de
   Chrome/Edge/Brave/Firefox**, página **Actualizaciones** +
   **aplicador nativo** (descarga con Rust, SHA-256, `--apply-update`/`--after`) +
   `scripts/release-windows.ps1` + **instalador Inno Setup compilado/probado** + **release v0.1.0
   publicada** (setup + portable con digest SHA-256), **importar marcadores HTML**, **bóveda local
   de contraseñas cifrada + importar CSV + autollenado y guardado en webs**, **perfiles múltiples**
   y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **156 tests de `master`** (14 bin + 142 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  **158 tests de `master`** (14 bin + 144 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
   vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend`, PR #56 caché de
-  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML, PR #72 bóveda local de contraseñas, PR #73 perfiles múltiples, PR #74 autollenado de contraseñas, PR #75 aplicador nativo de actualizaciones + script de release, PR #76 presets de tema JSON, PR #77 instalador Inno Setup + release v0.1.0, PR #78 importar historial, PR #79 Doom offline, PR #80 privacidad/borrar datos + abrir descargas/PDF externo, PR #81 reordenar pestañas (teclado/paleta), PR #82 modo incógnito, PR #83 socket Unix para instancia única en Linux/macOS, PR #84 aviso de incógnito en la nueva pestaña y PR #85 exportar/importar ajustes mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
+  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML, PR #72 bóveda local de contraseñas, PR #73 perfiles múltiples, PR #74 autollenado de contraseñas, PR #75 aplicador nativo de actualizaciones + script de release, PR #76 presets de tema JSON, PR #77 instalador Inno Setup + release v0.1.0, PR #78 importar historial, PR #79 Doom offline, PR #80 privacidad/borrar datos + abrir descargas/PDF externo, PR #81 reordenar pestañas (teclado/paleta), PR #82 modo incógnito, PR #83 socket Unix para instancia única en Linux/macOS, PR #84 aviso de incógnito en la nueva pestaña, PR #85 exportar/importar ajustes y PR #86 Solo HTTPS opt-in mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -1206,6 +1211,18 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   y `WM_CLOSE` lo cierra dejando Ajustes y la app viva (6 procesos); `settings/import` abre
   «Importar ajustes (config.txt)» y se cierra igual. Tests puros de ida/vuelta de archivo,
   rechazo de basura/línea inválida/mayor de 32 KB/inexistente y aviso escapado.
+  PR #86 (rama `feat/https-only-gabriel-windows`, 2026-12-22): **Solo HTTPS (HTTPS-only)
+  opt-in**. `config.rs`: campo `https_only` en `Config` (`https_only=0/1` en `config.txt`) y
+  `https_upgrade_url(url, enabled)` puro (cambia `http://` a `https://` solo en hosts públicos;
+  respeta `localhost`, `*.localhost`, `*.local`, `::1`, IPv4 loopback/privada/enlace
+  local/`0.0.0.0`; conserva ruta, query, puerto y userinfo); `engine.rs::navigate` y
+  `client.rs::on_before_browse` aplican la reescritura si `https_only` está activo. Ajustes:
+  fila «Solo HTTPS (HTTPS-only)» con Activado/Desactivado (`https_only=1/0`), en
+  `KNOWN_CONFIG_KEYS` y en `apply_query_to`. 2 tests nuevos. **158 tests** (14 bin + 144 core),
+  release sin warnings, `git diff --check` limpio; smoke CDP con perfil temporal y
+  `config.txt` `https_only=1`: `http://127.0.0.1:9457/page` se mantiene en `http://` y carga
+  «Smoke Descargas»; `http://example.com/` sube a `https://example.com/` (título «Example
+  Domain»); `http://127.0.0.1:9457/page2` sigue en `http://` y carga «Smoke 2».
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la
