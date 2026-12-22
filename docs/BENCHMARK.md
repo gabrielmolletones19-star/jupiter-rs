@@ -1795,6 +1795,36 @@ hilo UI durante la acción (las bases de historial son pequeñas/instantáneas).
   last_visit_time` (no visitas intermedias repetidas: se conserva la más reciente por URL) y la
   base más reciente de cada navegador (no todos los perfiles a la vez; para otros perfiles está
   «Elegir archivo…»); si el navegador mantiene un lock exclusivo se lee una copia temporal.
+
+## Doom offline con raycaster propio (Windows/Victus, 2026-12-22)
+
+PR #79 (`feat/doom-offline-gabriel-windows`): tercer juego en la página Juegos
+(`crates/jupiter-core/src/games.rs`), todo en JS/canvas sin assets ni red. Sin procesos ni
+dependencias nuevas; CPU solo mientras el juego está en su pestaña activa y la página visible.
+
+- `scripts\build.cmd test --release --locked`: **142 tests OK** (13 bin + 129 `jupiter-core`; sin
+  cambio de conteo), `build --release --locked` sin warnings y `git diff --check` limpio. Test de
+  render ampliado: `data-game="doom"`, `#doom-canvas`, `#doom-toggle`, `#doom-reset`,
+  `#status-doom`, `DOOM_MAP`, `__jupiterDoom`, sin `http://`/`https://`.
+- Sintaxis del `SCRIPT` (29 548 caracteres) validada con `node` (`new Function`).
+- Mapa 16×16 validado por BFS en node: 16 filas de 16, 163 celdas libres, todas alcanzables;
+  jugador (1.5,1.5) y 5 demonios en (7.5,1.5), (4.5,4.5), (9.5,8.5), (6.5,13.5), (13.5,12.5).
+- Smoke real con CDP y perfil temporal (esperas **dentro de la página** con `setTimeout` del
+  renderer):
+  - `__jupiterGames.show('doom')`: arranca (`running=true`), frame avanza, vida 100, munición 40;
+  - `key('w', true)` 500 ms → x 1.5 → 2.84, y 1.5, vida 100;
+  - `reset` + `shoot()` + 400 ms + `shoot()` → ambos impactan (`true`): puntos 100, munición 38,
+    4 demonios vivos, vida 100, `over=false`;
+  - `toggle()`: `paused=true`, `running=false`, `frame` congelado; `toggle()` de nuevo:
+    `running=true`, `paused=false`;
+  - captura `docs/capturas/despues-juegos-doom-windows.png`.
+- Nota de medición del entorno: en una ventana CEF tapada/ocluida el renderer acelera su reloj
+  (~11× medido: `performance.now()`/`Date.now()` avanzaron 11 194 ms en 1 s real y un
+  `setTimeout(500)` disparó en ~504 ms de reloj de página), así que el juego usa
+  `performance.now()` + `setTimeout(16)` y el smoke espera con temporizadores de la propia página
+  para no depender del reloj del sistema; en ventana visible el bucle va a ~60 fps.
+- Límites: Doom es un homenaje/raycaster propio sin assets de id Software (no usa código GPL);
+  no hay sonido, ni guardado de puntuación entre sesiones, ni más mapas/niveles.
   `https://jupiter.invalid/passwords?...` (no sale a la red y la URL se intercepta antes de
   navegar, pero queda como limitación de las páginas `data:` sin IPC); el importado CSV deja el
   archivo original en disco (la página avisa de borrarlo); no hay autollenado en webs ni perfiles

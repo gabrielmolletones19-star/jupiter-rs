@@ -151,10 +151,17 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   `html::data_url` usa tabla hexadecimal en vez de `format!` por byte (`0,061 ms` frente a
   `0,907 ms` por 30 KB), así que abrir pestañas y páginas internas cuesta menos CPU/asignaciones.
 - **Juegos offline** (`crates/jupiter-core/src/games.rs`, fachada CEF en `src/games.rs`): página interna con **2048** (tablero 4×4, flechas/WASD,
-  puntos/récord de sesión, nuevo juego) y **Serpiente** (canvas 20×20, flechas/WASD, Espacio
-  pausa/reanuda, reiniciar), accesible desde **Ctrl+K → Juegos**. HTML/CSS/JS autocontenido sin
-  red ni recursos externos; el temporizador de Serpiente se para al pausar/terminar/cambiar de
-  juego u ocultar la pestaña. Sin procesos extra (vive en el renderer de su pestaña).
+  puntos/récord de sesión, nuevo juego), **Serpiente** (canvas 20×20, flechas/WASD, Espacio
+  pausa/reanuda, reiniciar) y **Doom** (raycaster propio en canvas 480×300, **PR #79**: mapa
+  laberinto 16×16, 5 demonios con IA que persiguen y atacan si tienen línea de visión, vida 100,
+  munición 40, puntos, disparo con cono/cooldown y línea de visión, sprites billboard con
+  z-buffer, minimapa, mira y overlays de daño/victoria/derrota; `W`/`A`/`S`/`D` o flechas para
+  moverse y girar, Espacio o clic para disparar, botones Pausar/Reiniciar; sin assets externos,
+  todo dibujado en canvas). Accesible desde **Ctrl+K → Juegos**. HTML/CSS/JS autocontenido sin
+  red ni recursos externos; el temporizador de Serpiente y el bucle `setTimeout(16)` +
+  `performance.now()` de Doom se paran al pausar/terminar/cambiar de juego u ocultar la pestaña.
+  Hook `__jupiterGames` (`show`, `state`, `move`, `new2048`) y `__jupiterDoom` (`state`, `shoot`,
+  `toggle`, `reset`, `key`) para pruebas. Sin procesos extra (vive en el renderer de su pestaña).
 - **Descargas nativas** (`crates/jupiter-core/src/downloads.rs`, fachada CEF en `src/downloads.rs`,
   `src/client.rs`, `src/native_ui.rs`, `src/palette.rs`): los enlaces con `Content-Disposition: attachment` se guardan automáticamente
   en `~/Downloads` (`%USERPROFILE%\Downloads` en Windows) sin diálogo «Guardar como», con nombre
@@ -516,7 +523,7 @@ Para llevar el ejecutable a otra PC hay que copiar `jupiter-rs.exe` junto con el
 ```
 jupiter-rs/
 ├─ Cargo.toml             workspace + binario jupiter-rs (depende solo de cef + jupiter-core)
-├─ crates/jupiter-core/   núcleo Rust compartido sin CEF/UI (autocompletado, config, page_state, tema, historial, marcadores, Ajustes, Escudos, juegos, paleta, memoria, descargas, nueva pestaña, favicons, youtube, atajos puros)
+├─ crates/jupiter-core/   núcleo Rust compartido sin CEF/UI (autocompletado, config, page_state, tema, historial, importar historial, marcadores, Ajustes, Escudos, juegos, paleta, memoria, descargas, nueva pestaña, favicons, youtube, atajos puros)
 │  └─ resources/filters.txt lista básica de respaldo para los escudos
 ├─ build.rs               recursos Windows: icono, metadatos y manifest SegmentHeap (winresource)
 ├─ assets/                icono del proyecto (icon.sculta, icon-source.png, icon.png, icon.ico)
@@ -729,11 +736,11 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   MSE/YouTube, APIs web, VA-API, audio audible, chrome/popups, descargas sin API y DRM
   pendientes). Revisar releases mensuales de Servo y reabrir solo si cambia el balance;
   hitos S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
-- **Completar funciones de usuario**: firma de código (certificado), CI/release automático, Doom
-  offline, socket Unix para instancia única en Linux y sincronización opcional. Ya
+- **Completar funciones de usuario**: firma de código (certificado), CI/release automático,
+  socket Unix para instancia única en Linux y sincronización opcional. Ya
   integrados: perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,
   fondos, clima opcional con Open-Meteo), acentos/fondos/Mica, presets de tema JSON, DevTools/
-  inspección, juegos offline 2048/Serpiente, descargas nativas, **importar historial de
+  inspección, juegos offline 2048/Serpiente/Doom, descargas nativas, **importar historial de
   Chrome/Edge/Brave/Firefox**, página **Actualizaciones** +
   **aplicador nativo** (descarga con Rust, SHA-256, `--apply-update`/`--after`) +
   `scripts/release-windows.ps1` + **instalador Inno Setup compilado/probado** + **release v0.1.0
@@ -746,7 +753,7 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
   vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend`, PR #56 caché de
-  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML, PR #72 bóveda local de contraseñas, PR #73 perfiles múltiples, PR #74 autollenado de contraseñas, PR #75 aplicador nativo de actualizaciones + script de release, PR #76 presets de tema JSON, PR #77 instalador Inno Setup + release v0.1.0 y PR #78 importar historial mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
+  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML, PR #72 bóveda local de contraseñas, PR #73 perfiles múltiples, PR #74 autollenado de contraseñas, PR #75 aplicador nativo de actualizaciones + script de release, PR #76 presets de tema JSON, PR #77 instalador Inno Setup + release v0.1.0, PR #78 importar historial y PR #79 Doom offline mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -1044,6 +1051,20 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   encontró el historial de Edge en este equipo»; `history.txt` con las 3 visitas y timestamps
   correctos; diálogo «Elegir archivo…» abre con título correcto y `WM_CLOSE` lo cierra; captura
   `docs/capturas/despues-historial-importar-windows.png`.
+  PR #79 (rama `feat/doom-offline-gabriel-windows`, 2026-12-22): **Doom offline** como tercer
+  juego de la página Juegos: raycaster propio en JS/canvas (DDA de paredes con sombreado y
+  bandas de ladrillo, sprites billboard de demonios con z-buffer, minimapa, mira, HUD de
+  vida/munición/puntos, 5 demonios con persecución/ataque y línea de visión, disparo con cono y
+  cooldown, victoria/derrota, pausa/reinicio, bucle `setTimeout(16)` + `performance.now()` que se
+  detiene al salir del juego o con la página oculta). Sin assets ni red; se añaden
+  `data-game="doom"`, `#game-doom`, `#doom-canvas`, `#doom-toggle`, `#doom-reset`, `#status-doom`
+  y hooks `__jupiterDoom`/`__jupiterGames.show`; descripción de la paleta actualizada a «2048,
+  Serpiente y Doom offline». **142 tests** (13 bin + 129 core; test de render ampliado, sin
+  cambio de conteo), release sin warnings, `git diff --check` limpio; JS validado con `node`
+  (`new Function`); smoke real CDP con esperas dentro de la página (W 500 ms mueve 1.5→2.84 sin
+  daño; reset + 2 disparos con 400 ms matan al primer demonio: 100 puntos, 38 de munición, 4
+  vivos, vida 100; pausa congela el frame y reanudar vuelve a correr); captura
+  `docs/capturas/despues-juegos-doom-windows.png`.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

@@ -1,9 +1,11 @@
-//! Página interna de juegos offline (`Juegos`): 2048 y Serpiente.
+//! Página interna de juegos offline (`Juegos`): 2048, Serpiente y Doom (raycaster propio).
 //!
 //! HTML/CSS/JS autocontenido (sin red, sin recursos externos ni servidor). Se abre bajo
 //! demanda en una pestaña desde la paleta (`Ctrl+K` → Juegos) y solo consume CPU mientras
-//! se juega: 2048 es dirigido por eventos y Serpiente detiene su temporizador al pausar,
-//! terminar o cambiar de juego/pestaña.
+//! se juega: 2048 es dirigido por eventos, Serpiente detiene su temporizador al pausar,
+//! terminar o cambiar de juego/pestaña, y Doom (motor raycasting propio en canvas 2D, sin
+//! assets ni código de terceros) solo mantiene su `requestAnimationFrame` mientras su
+//! pestaña está activa y el documento visible.
 
 use crate::config::Config;
 
@@ -48,6 +50,7 @@ const PAGE_CSS: &str = r#"
 .cell.pop{animation:pop .12s ease}
 @keyframes pop{0%{transform:scale(.92)}100%{transform:scale(1)}}
 #snake-canvas{display:block;width:min(420px,86vw);aspect-ratio:1;height:auto;border-radius:18px;border:1px solid var(--border);background:#0b0e15;box-shadow:var(--shadow);touch-action:none}
+#doom-canvas{display:block;width:min(640px,86vw);aspect-ratio:16/10;height:auto;border-radius:18px;border:1px solid var(--border);background:#0b0e15;box-shadow:var(--shadow);touch-action:none;cursor:crosshair;image-rendering:pixelated}
 .side{flex:1;min-width:190px;max-width:260px;display:flex;flex-direction:column;gap:10px}
 .status{margin:0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--text-strong);font-size:13px;font-weight:650;line-height:1.35}
 .status.win{color:#b9f5d9;border-color:rgba(126,226,168,.32);background:rgba(126,226,168,.08)}
@@ -338,9 +341,364 @@ const SCRIPT: &str = r#"
     if (!snake.running) startSnake();
   }
 
+  /* ================= Doom (raycaster propio, sin assets) ================= */
+  var DOOM_MAP = [
+    "1111111111111111",
+    "1000000000000001",
+    "1000100110011001",
+    "1001100110011001",
+    "1000000000000001",
+    "1000000000000001",
+    "1001100010011001",
+    "1001100110011001",
+    "1000000000000001",
+    "1000000000000001",
+    "1001100110010001",
+    "1001100110011001",
+    "1000000000000001",
+    "1000000000000001",
+    "1000000000000001",
+    "1111111111111111"
+  ];
+  var DOOM_STARTS = [[7.5, 1.5], [4.5, 4.5], [9.5, 8.5], [6.5, 13.5], [13.5, 12.5]];
+  var doom = {
+    canvas: $('doom-canvas'), ctx: null, W: 480, H: 300,
+    running: false, paused: false, over: false, won: false,
+    keys: {}, timer: 0, last: 0, frame: 0, starts: 0, fireCooldown: 0, hurtCooldown: 0, flash: 0, hurtFlash: 0,
+    px: 1.5, py: 1.5, angle: 0, health: 100, ammo: 40, score: 0,
+    enemies: [],
+    zbuf: [],
+    sprite: null
+  };
+  function doomActive() { return activeGame === 'doom'; }
+  function doomCell(mx, my) {
+    if (my < 0 || my >= DOOM_MAP.length) return '1';
+    var row = DOOM_MAP[my];
+    if (mx < 0 || mx >= row.length) return '1';
+    return row.charAt(mx);
+  }
+  function doomSolid(x, y) { return doomCell(Math.floor(x), Math.floor(y)) !== '0'; }
+  function doomBlocked(x, y, r) {
+    return doomSolid(x - r, y - r) || doomSolid(x + r, y - r) || doomSolid(x - r, y + r) || doomSolid(x + r, y + r);
+  }
+  function doomLineClear(x1, y1, x2, y2) {
+    var dx = x2 - x1, dy = y2 - y1;
+    var steps = Math.ceil(Math.sqrt(dx * dx + dy * dy) / 0.08);
+    for (var i = 1; i < steps; i++) {
+      var t = i / steps;
+      if (doomSolid(x1 + dx * t, y1 + dy * t)) return false;
+    }
+    return true;
+  }
+  function doomHud() {
+    var h = $('doom-health'), a = $('doom-ammo'), s = $('doom-score');
+    if (h) h.textContent = String(Math.max(0, doom.health));
+    if (a) a.textContent = String(Math.max(0, doom.ammo));
+    if (s) s.textContent = String(doom.score);
+  }
+  function doomSetStatus(text, kind) {
+    var el = $('status-doom');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'status' + (kind ? ' ' + kind : '');
+  }
+  function doomSpriteCanvas() {
+    var c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    var g = c.getContext('2d');
+    g.fillStyle = '#7a1f1f';
+    g.beginPath(); g.ellipse(32, 42, 18, 20, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#a83232';
+    g.beginPath(); g.ellipse(32, 20, 13, 12, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#e8d9c0';
+    g.beginPath(); g.moveTo(21, 12); g.lineTo(13, 2); g.lineTo(26, 10); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(43, 12); g.lineTo(51, 2); g.lineTo(38, 10); g.closePath(); g.fill();
+    g.fillStyle = '#ffd24a';
+    g.beginPath(); g.arc(26, 19, 3, 0, Math.PI * 2); g.arc(38, 19, 3, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#1a0505';
+    g.beginPath(); g.arc(26, 19, 1.3, 0, Math.PI * 2); g.arc(38, 19, 1.3, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#2a0505'; g.fillRect(24, 26, 16, 5);
+    g.fillStyle = '#ffffff';
+    for (var i = 0; i < 4; i++) g.fillRect(25 + i * 4, 26, 2, 3);
+    g.fillStyle = '#8f2626';
+    g.fillRect(6, 36, 10, 7); g.fillRect(48, 36, 10, 7);
+    return c;
+  }
+  function doomReset() {
+    doom.px = 1.5; doom.py = 1.5; doom.angle = 0;
+    doom.health = 100; doom.ammo = 40; doom.score = 0;
+    doom.over = false; doom.won = false; doom.paused = false;
+    doom.fireCooldown = 0; doom.hurtCooldown = 0; doom.flash = 0; doom.hurtFlash = 0;
+    doom.keys = {};
+    doom.enemies = [];
+    for (var i = 0; i < DOOM_STARTS.length; i++) {
+      doom.enemies.push({ x: DOOM_STARTS[i][0], y: DOOM_STARTS[i][1], hp: 100, alive: true, hit: 0 });
+    }
+    doomSetStatus('Elimina a los 5 demonios del laberinto.', '');
+    doomHud();
+    var tb = $('doom-toggle');
+    if (tb) tb.textContent = 'Pausar';
+    if (doom.ctx) doomRender();
+    if (doomActive()) doomResume();
+  }
+  function doomStopLoop() {
+    doom.running = false;
+    if (doom.timer) { clearTimeout(doom.timer); doom.timer = 0; }
+  }
+  function doomResume() {
+    if (doom.running || !doomActive() || document.hidden) return;
+    if (doom.paused || doom.over || doom.won) return;
+    if (!doom.ctx) return;
+    doom.running = true;
+    doom.starts++;
+    doom.last = performance.now();
+    doom.timer = setTimeout(doomLoop, 16);
+  }
+  function doomToggle() {
+    if (doom.over || doom.won) { doomReset(); return; }
+    if (doom.paused) {
+      doom.paused = false;
+      doomSetStatus('¡A por ellos!', '');
+      var tb = $('doom-toggle');
+      if (tb) tb.textContent = 'Pausar';
+      doomResume();
+    } else {
+      doom.paused = true;
+      doomStopLoop();
+      doomSetStatus('En pausa.', '');
+      var tb2 = $('doom-toggle');
+      if (tb2) tb2.textContent = 'Continuar';
+    }
+  }
+  function doomKey(e, down) {
+    var k = e.key;
+    var lk = k ? k.toLowerCase() : k;
+    if (lk === ' ' || k === 'Spacebar') {
+      if (down && !e.repeat) { e.preventDefault(); doomShoot(); }
+      return;
+    }
+    var names = { w: 1, a: 1, s: 1, d: 1, arrowup: 1, arrowdown: 1, arrowleft: 1, arrowright: 1 };
+    if (names[lk]) {
+      e.preventDefault();
+      if (down) doom.keys[lk] = true; else delete doom.keys[lk];
+    }
+  }
+  function doomShoot() {
+    if (!doomActive() || doom.paused || doom.over || doom.won) return false;
+    if (doom.fireCooldown > 0) return false;
+    if (doom.ammo <= 0) { doomSetStatus('Sin munición. Pulsa Reiniciar.', 'over'); return false; }
+    doom.ammo--;
+    doom.fireCooldown = 0.32;
+    doom.flash = 0.12;
+    var dirX = Math.cos(doom.angle), dirY = Math.sin(doom.angle);
+    var best = null, bestDist = 1e9;
+    for (var i = 0; i < doom.enemies.length; i++) {
+      var en = doom.enemies[i];
+      if (!en.alive) continue;
+      var dx = en.x - doom.px, dy = en.y - doom.py;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist > 10 || dist >= bestDist) continue;
+      var dot = (dx * dirX + dy * dirY) / (dist || 1);
+      if (dot < 0.985) continue;
+      if (!doomLineClear(doom.px, doom.py, en.x, en.y)) continue;
+      best = en; bestDist = dist;
+    }
+    if (best) {
+      best.hp -= 50;
+      best.hit = 0.18;
+      if (best.hp <= 0) {
+        best.alive = false;
+        doom.score += 100;
+        var left = 0;
+        for (var j = 0; j < doom.enemies.length; j++) if (doom.enemies[j].alive) left++;
+        if (left === 0) {
+          doom.won = true;
+          doomSetStatus('¡Zona despejada! Puntos: ' + doom.score, 'win');
+          doomStopLoop();
+        }
+      }
+    }
+    doomHud();
+    return !!best;
+  }
+  function doomUpdate(dt) {
+    if (doom.paused || doom.over || doom.won) return;
+    if (doom.fireCooldown > 0) doom.fireCooldown -= dt;
+    if (doom.hurtCooldown > 0) doom.hurtCooldown -= dt;
+    if (doom.flash > 0) doom.flash -= dt;
+    if (doom.hurtFlash > 0) doom.hurtFlash -= dt;
+    var turn = 0, move = 0;
+    if (doom.keys.a || doom.keys.arrowleft) turn -= 1;
+    if (doom.keys.d || doom.keys.arrowright) turn += 1;
+    if (doom.keys.w || doom.keys.arrowup) move += 1;
+    if (doom.keys.s || doom.keys.arrowdown) move -= 1;
+    doom.angle += turn * 2.3 * dt;
+    if (move !== 0) {
+      var step = 2.6 * dt * (move > 0 ? 1 : -0.75);
+      var nx = doom.px + Math.cos(doom.angle) * step;
+      var ny = doom.py + Math.sin(doom.angle) * step;
+      if (!doomBlocked(nx, doom.py, 0.22)) doom.px = nx;
+      if (!doomBlocked(doom.px, ny, 0.22)) doom.py = ny;
+    }
+    for (var i = 0; i < doom.enemies.length; i++) {
+      var en = doom.enemies[i];
+      if (!en.alive) continue;
+      if (en.hit > 0) en.hit -= dt;
+      var dx = doom.px - en.x, dy = doom.py - en.y;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 7 && doomLineClear(en.x, en.y, doom.px, doom.py)) {
+        if (dist > 0.7) {
+          var speed = 1.25 * dt;
+          var ex = en.x + (dx / dist) * speed, ey = en.y + (dy / dist) * speed;
+          if (!doomBlocked(ex, en.y, 0.25)) en.x = ex;
+          if (!doomBlocked(en.x, ey, 0.25)) en.y = ey;
+        } else if (doom.hurtCooldown <= 0) {
+          doom.health -= 12;
+          doom.hurtCooldown = 0.8;
+          doom.hurtFlash = 0.25;
+          if (doom.health <= 0) {
+            doom.health = 0;
+            doom.over = true;
+            doomSetStatus('Has caído. Pulsa Reiniciar para intentarlo otra vez.', 'over');
+            doomStopLoop();
+          }
+          doomHud();
+        }
+      }
+    }
+  }
+  function doomRender() {
+    if (!doom.ctx) return;
+    var ctx = doom.ctx, W = doom.W, H = doom.H;
+    ctx.fillStyle = '#141018'; ctx.fillRect(0, 0, W, H / 2);
+    ctx.fillStyle = '#221a1a'; ctx.fillRect(0, H / 2, W, H / 2);
+    var dirX = Math.cos(doom.angle), dirY = Math.sin(doom.angle);
+    var planeX = -dirY * 0.66, planeY = dirX * 0.66;
+    for (var x = 0; x < W; x++) {
+      var cameraX = 2 * x / W - 1;
+      var rdx = dirX + planeX * cameraX, rdy = dirY + planeY * cameraX;
+      var mapX = Math.floor(doom.px), mapY = Math.floor(doom.py);
+      var deltaX = rdx === 0 ? 1e30 : Math.abs(1 / rdx);
+      var deltaY = rdy === 0 ? 1e30 : Math.abs(1 / rdy);
+      var stepX, stepY, sideDistX, sideDistY;
+      if (rdx < 0) { stepX = -1; sideDistX = (doom.px - mapX) * deltaX; } else { stepX = 1; sideDistX = (mapX + 1 - doom.px) * deltaX; }
+      if (rdy < 0) { stepY = -1; sideDistY = (doom.py - mapY) * deltaY; } else { stepY = 1; sideDistY = (mapY + 1 - doom.py) * deltaY; }
+      var side = 0, tile = '1', guard = 0;
+      while (guard++ < 64) {
+        if (sideDistX < sideDistY) { sideDistX += deltaX; mapX += stepX; side = 0; }
+        else { sideDistY += deltaY; mapY += stepY; side = 1; }
+        tile = doomCell(mapX, mapY);
+        if (tile !== '0') break;
+      }
+      var perp = side === 0 ? (mapX - doom.px + (1 - stepX) / 2) / rdx : (mapY - doom.py + (1 - stepY) / 2) / rdy;
+      if (perp < 0.05) perp = 0.05;
+      doom.zbuf[x] = perp;
+      var lineH = Math.floor(H / perp);
+      var top = Math.floor((H - lineH) / 2);
+      if (top < 0) top = 0;
+      var bottom = top + lineH;
+      if (bottom > H) bottom = H;
+      var base = tile === '2' ? [96, 104, 128] : [156, 86, 58];
+      var shade = Math.max(0.18, Math.min(1, 1 / (1 + perp * 0.22))) * (side ? 0.72 : 1);
+      ctx.fillStyle = 'rgb(' + Math.floor(base[0] * shade) + ',' + Math.floor(base[1] * shade) + ',' + Math.floor(base[2] * shade) + ')';
+      ctx.fillRect(x, top, 1, bottom - top);
+      if (perp < 9) {
+        ctx.fillStyle = 'rgba(0,0,0,0.16)';
+        var band = Math.max(3, lineH / 8);
+        for (var k = 0; k < 8; k += 2) {
+          var by = top + Math.floor(k * band);
+          if (by < bottom) ctx.fillRect(x, by, 1, Math.max(1, Math.floor(band * 0.5)));
+        }
+      }
+    }
+    var invDet = 1 / (planeX * dirY - dirX * planeY);
+    var order = [];
+    for (var i = 0; i < doom.enemies.length; i++) {
+      var en = doom.enemies[i];
+      if (!en.alive) continue;
+      var ddx = en.x - doom.px, ddy = en.y - doom.py;
+      var tx = invDet * (dirY * ddx - dirX * ddy);
+      var ty = invDet * (-planeY * ddx + planeX * ddy);
+      order.push({ en: en, dist: ddx * ddx + ddy * ddy, tx: tx, ty: ty });
+    }
+    order.sort(function (a, b) { return b.dist - a.dist; });
+    if (!doom.sprite) doom.sprite = doomSpriteCanvas();
+    for (var j = 0; j < order.length; j++) {
+      var o = order[j];
+      if (o.ty <= 0.25) continue;
+      var sx = Math.floor((W / 2) * (1 + o.tx / o.ty));
+      var sh = Math.floor((H / o.ty) * 0.72);
+      var sw = Math.floor(sh * 0.8);
+      if (sw < 2 || sh < 2) continue;
+      var destY = Math.floor(H / 2 - sh / 2 + Math.floor(H / o.ty) * 0.08);
+      var left = sx - Math.floor(sw / 2);
+      ctx.globalAlpha = Math.max(0.35, Math.min(1, 1 / (1 + o.ty * 0.10)));
+      if (o.en.hit > 0) ctx.globalAlpha = 1;
+      for (var col = 0; col < sw; col++) {
+        var screenX = left + col;
+        if (screenX < 0 || screenX >= W) continue;
+        if (o.ty >= doom.zbuf[screenX]) continue;
+        var srcX = Math.floor(col * 64 / sw);
+        ctx.drawImage(doom.sprite, srcX, 0, 1, 64, screenX, destY, 1, sh);
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (doom.flash > 0) {
+      ctx.fillStyle = 'rgba(255,200,90,' + Math.min(0.35, doom.flash * 2.4).toFixed(2) + ')';
+      ctx.fillRect(0, 0, W, H);
+    }
+    if (doom.hurtFlash > 0) {
+      ctx.fillStyle = 'rgba(255,60,60,' + Math.min(0.35, doom.hurtFlash).toFixed(2) + ')';
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.fillStyle = '#0c0a0e'; ctx.fillRect(W / 2 - 14, H - 44, 28, 44);
+    ctx.fillStyle = '#3a3f52'; ctx.fillRect(W / 2 - 9, H - 58, 18, 22);
+    ctx.fillStyle = '#c9cfdd'; ctx.fillRect(W / 2 - 3, H - 52, 6, 8);
+    var m = 4, ox = W - 16 * m - 8, oy = 8;
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(ox - 2, oy - 2, 16 * m + 4, 16 * m + 4);
+    for (var my = 0; my < 16; my++) for (var mx = 0; mx < 16; mx++) {
+      var t = doomCell(mx, my);
+      if (t === '0') continue;
+      ctx.fillStyle = t === '2' ? '#6d7899' : '#9a5a3c';
+      ctx.fillRect(ox + mx * m, oy + my * m, m, m);
+    }
+    for (var e2 = 0; e2 < doom.enemies.length; e2++) {
+      if (!doom.enemies[e2].alive) continue;
+      ctx.fillStyle = '#ff5a5a';
+      ctx.fillRect(ox + Math.floor(doom.enemies[e2].x * m) - 1, oy + Math.floor(doom.enemies[e2].y * m) - 1, 3, 3);
+    }
+    ctx.fillStyle = '#7ee2a8';
+    ctx.fillRect(ox + Math.floor(doom.px * m) - 1, oy + Math.floor(doom.py * m) - 1, 3, 3);
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    ctx.fillRect(W / 2 - 1, H / 2 - 8, 2, 5); ctx.fillRect(W / 2 - 1, H / 2 + 3, 2, 5);
+    ctx.fillRect(W / 2 - 8, H / 2 - 1, 5, 2); ctx.fillRect(W / 2 + 3, H / 2 - 1, 5, 2);
+    if (doom.over || doom.won) {
+      ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = doom.won ? '#7ee2a8' : '#ff8b8b';
+      ctx.font = 'bold 26px Segoe UI, sans-serif';
+      ctx.fillText(doom.won ? '¡Zona despejada!' : 'Has caído…', W / 2, H / 2 - 8);
+      ctx.fillStyle = '#e7e9f2';
+      ctx.font = '13px Segoe UI, sans-serif';
+      ctx.fillText(doom.won ? 'Puntos: ' + doom.score : 'Pulsa Reiniciar para intentarlo otra vez', W / 2, H / 2 + 20);
+      ctx.textAlign = 'start';
+    }
+    doom.frame++;
+  }
+  function doomLoop() {
+    if (!doom.running) return;
+    if (!doomActive() || document.hidden) { doomStopLoop(); return; }
+    var now = performance.now();
+    var dt = Math.min(0.05, Math.max(0, (now - doom.last) / 1000));
+    doom.last = now;
+    doomUpdate(dt);
+    doomRender();
+    if (doom.running) doom.timer = setTimeout(doomLoop, 16);
+  }
+
   /* ================= Pestañas y teclado ================= */
   function setActive(name) {
-    if (name !== '2048' && name !== 'snake') return;
+    if (name !== '2048' && name !== 'snake' && name !== 'doom') return;
     activeGame = name;
     document.querySelectorAll('[data-game]').forEach(function (b) {
       var on = b.dataset.game === name;
@@ -352,6 +710,7 @@ const SCRIPT: &str = r#"
     });
     if (name !== 'snake' && snake.running) pauseSnake();
     if (name === 'snake') drawSnake();
+    if (name === 'doom') doomResume(); else doomStopLoop();
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   }
   document.querySelectorAll('[data-game]').forEach(function (btn) {
@@ -372,6 +731,17 @@ const SCRIPT: &str = r#"
     resetSnake();
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   });
+  var doomToggleBtn = $('doom-toggle');
+  if (doomToggleBtn) doomToggleBtn.addEventListener('click', function () {
+    doomToggle();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  });
+  var doomResetBtn = $('doom-reset');
+  if (doomResetBtn) doomResetBtn.addEventListener('click', function () {
+    doomReset();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  });
+  if (doom.canvas) doom.canvas.addEventListener('click', function () { doomShoot(); });
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     var k = e.key;
@@ -397,22 +767,58 @@ const SCRIPT: &str = r#"
         e.preventDefault();
         setSnakeDir(dirs[lk][0], dirs[lk][1]);
       }
+      return;
     }
+    if (activeGame === 'doom') doomKey(e, true);
+  });
+  document.addEventListener('keyup', function (e) {
+    if (activeGame === 'doom') doomKey(e, false);
   });
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden && snake.running) pauseSnake();
+    if (document.hidden) {
+      if (snake.running) pauseSnake();
+      if (activeGame === 'doom') doomStopLoop();
+    } else if (activeGame === 'doom') {
+      doomResume();
+    }
   });
 
   init2048Dom();
   new2048();
   resetSnake();
+  if (doom.canvas) {
+    doom.ctx = doom.canvas.getContext('2d');
+    doom.zbuf = new Float32Array(doom.W);
+  }
+  doomReset();
 
   /* Hook de solo lectura para pruebas/automatización */
+  window.__jupiterDoom = {
+    state: function () {
+      var alive = 0;
+      for (var i = 0; i < doom.enemies.length; i++) if (doom.enemies[i].alive) alive++;
+      return {
+        x: doom.px, y: doom.py, angle: doom.angle,
+        health: doom.health, ammo: doom.ammo, score: doom.score,
+        running: doom.running, paused: doom.paused, over: doom.over, won: doom.won,
+        frame: doom.frame, starts: doom.starts, keys: Object.keys(doom.keys).join(','), enemiesAlive: alive
+      };
+    },
+    shoot: doomShoot,
+    toggle: doomToggle,
+    reset: doomReset,
+    key: function (name, down) {
+      var lk = String(name).toLowerCase();
+      if (down) doom.keys[lk] = true; else delete doom.keys[lk];
+    }
+  };
   window.__jupiterGames = {
     active: function () { return activeGame; },
+    show: function (name) { setActive(name); },
     state: function () {
       return {
         active: activeGame,
+        doom: window.__jupiterDoom.state(),
         board: board.slice(),
         score: score2048,
         best: best2048,
@@ -443,12 +849,14 @@ pub fn render_page(cfg: &Config, brand_tag: &str) -> String {
     html.push_str(&crate::page_theme::page_start_config(TITLE, PAGE_CSS, cfg));
     html.push_str("<body><main class=\"shell\">");
     html.push_str(&crate::page_theme::brand(brand_tag));
-    html.push_str("<header class=\"games-head\"><div><p class=\"eyebrow\">Arcade offline</p><h1>Juegos</h1><p class=\"subtitle\">2048 y Serpiente · sin red, sin instalar nada</p></div></header>");
-    html.push_str("<div class=\"tabs\" role=\"tablist\" aria-label=\"Juegos\"><button type=\"button\" class=\"tab on\" data-game=\"2048\" role=\"tab\" aria-selected=\"true\">2048</button><button type=\"button\" class=\"tab\" data-game=\"snake\" role=\"tab\" aria-selected=\"false\">Serpiente</button></div>");
+    html.push_str("<header class=\"games-head\"><div><p class=\"eyebrow\">Arcade offline</p><h1>Juegos</h1><p class=\"subtitle\">2048, Serpiente y Doom · sin red, sin instalar nada</p></div></header>");
+    html.push_str("<div class=\"tabs\" role=\"tablist\" aria-label=\"Juegos\"><button type=\"button\" class=\"tab on\" data-game=\"2048\" role=\"tab\" aria-selected=\"true\">2048</button><button type=\"button\" class=\"tab\" data-game=\"snake\" role=\"tab\" aria-selected=\"false\">Serpiente</button><button type=\"button\" class=\"tab\" data-game=\"doom\" role=\"tab\" aria-selected=\"false\">Doom</button></div>");
 
     html.push_str("<section class=\"play-card panel on\" id=\"game-2048\" role=\"tabpanel\" aria-label=\"2048\"><div class=\"game-top\"><div class=\"scores\"><div class=\"score\"><span>Puntos</span><strong id=\"score-2048\">0</strong></div><div class=\"score\"><span>Récord</span><strong id=\"best-2048\">0</strong></div></div><div class=\"actions\"><button type=\"button\" class=\"btn primary\" id=\"new-2048\">Nuevo juego</button></div></div><div class=\"game-area\"><div class=\"board2048\" id=\"board-2048\" aria-label=\"Tablero 2048\"></div><aside class=\"side\"><p class=\"status\" id=\"status-2048\">Cargando…</p><p class=\"hints-game\"><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> o <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> para deslizar. Junta números iguales hasta llegar a 2048.</p></aside></div></section>");
 
     html.push_str("<section class=\"play-card panel\" id=\"game-snake\" role=\"tabpanel\" aria-label=\"Serpiente\"><div class=\"game-top\"><div class=\"scores\"><div class=\"score\"><span>Puntos</span><strong id=\"score-snake\">0</strong></div><div class=\"score\"><span>Récord</span><strong id=\"best-snake\">0</strong></div></div><div class=\"actions\"><button type=\"button\" class=\"btn primary\" id=\"snake-toggle\">Iniciar</button><button type=\"button\" class=\"btn\" id=\"snake-reset\">Reiniciar</button></div></div><div class=\"game-area\"><canvas id=\"snake-canvas\" width=\"420\" height=\"420\" aria-label=\"Tablero Serpiente\"></canvas><aside class=\"side\"><p class=\"status\" id=\"status-snake\">Pulsa Iniciar o Espacio</p><p class=\"hints-game\"><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> o <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> para girar. <kbd>Espacio</kbd> para pausar o continuar.</p></aside></div></section>");
+
+    html.push_str("<section class=\"play-card panel\" id=\"game-doom\" role=\"tabpanel\" aria-label=\"Doom\"><div class=\"game-top\"><div class=\"scores\"><div class=\"score\"><span>Vida</span><strong id=\"doom-health\">100</strong></div><div class=\"score\"><span>Munición</span><strong id=\"doom-ammo\">40</strong></div><div class=\"score\"><span>Puntos</span><strong id=\"doom-score\">0</strong></div></div><div class=\"actions\"><button type=\"button\" class=\"btn primary\" id=\"doom-toggle\">Pausar</button><button type=\"button\" class=\"btn\" id=\"doom-reset\">Reiniciar</button></div></div><div class=\"game-area\"><canvas id=\"doom-canvas\" width=\"480\" height=\"300\" aria-label=\"Doom: laberinto en primera persona\"></canvas><aside class=\"side\"><p class=\"status\" id=\"status-doom\">Elimina a los 5 demonios del laberinto.</p><p class=\"hints-game\"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o flechas para moverte y girar. <kbd>Espacio</kbd> o clic en el visor para disparar. El botón <kbd>Pausar</kbd>/<kbd>Reiniciar</kbd> controla la partida. Motor raycasting propio, sin assets externos.</p></aside></div></section>");
 
     html.push_str("<p class=\"offline-note\">Todo corre localmente en esta pestaña: sin conexión, sin recursos externos y sin procesos extra. Abre esta página con <kbd>Ctrl</kbd>+<kbd>K</kbd> → Juegos.</p>");
     html.push_str("</main><script>");
@@ -477,6 +885,13 @@ mod tests {
         assert!(html.contains("id=\"snake-canvas\""));
         assert!(html.contains("id=\"snake-toggle\""));
         assert!(html.contains("id=\"snake-reset\""));
+        assert!(html.contains("data-game=\"doom\""));
+        assert!(html.contains("id=\"doom-canvas\""));
+        assert!(html.contains("id=\"doom-toggle\""));
+        assert!(html.contains("id=\"doom-reset\""));
+        assert!(html.contains("id=\"status-doom\""));
+        assert!(html.contains("__jupiterDoom"));
+        assert!(html.contains("DOOM_MAP"));
         assert!(html.contains("__jupiterGames"));
         assert!(html.contains("visibilitychange"));
         assert!(html.contains("Arcade offline"));
