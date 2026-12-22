@@ -184,7 +184,13 @@ impl EngineBackend for CefBackend {
         let Some(frame) = browser.main_frame() else {
             return false;
         };
-        let u = CefString::from(url);
+        let https_only = state()
+            .lock()
+            .map(|st| st.config.https_only)
+            .unwrap_or(false);
+        let upgraded = crate::config::https_upgrade_url(url, https_only);
+        let target = upgraded.as_deref().unwrap_or(url);
+        let u = CefString::from(target);
         frame.load_url(Some(&u));
         true
     }
