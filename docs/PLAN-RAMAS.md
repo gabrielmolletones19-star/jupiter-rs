@@ -28,6 +28,10 @@
 
 ## 2. Mapa de ramas y PRs (2026-12-19)
 
+> **Limpieza 2026-12-22**: se activó `delete_branch_on_merge` y se borraron en GitHub las 104
+> ramas de PRs mergeados; en el remoto solo quedan `master` y las 5 ramas `experiments/*`
+> (trabajo no fusionado). Las ramas locales ya mergeadas también se podaron.
+
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
 | `docs/codigo-conducta-gabriel-windows` | docs | PR #111 (2026-12-22) | `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1) enlazado en README/CONTRIBUTING; documentada la seguridad de comunidad activada (reporte privado de vulnerabilidades, Dependabot alerts/security updates, secret scanning/push protection, security policy); Code scanning pendiente. |

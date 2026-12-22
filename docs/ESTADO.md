@@ -5,6 +5,12 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-22 (limpieza de ramas)**: activado **Automatically delete head branches**
+  (`delete_branch_on_merge=true`) y borradas en GitHub las **104 ramas de PRs mergeados**;
+  quedan solo `master` y las 5 ramas `experiments/*` (trabajo no fusionado: `servo-shell`,
+  `servo-clean-build-gabriel-linux`, `webview2-windows`, `egui-shell`,
+  `cef-flags-gabriel-linux`). Los PRs y commits siguen en el historial de `master`. También se
+  podan las ramas locales ya mergeadas.
 - **2026-12-22 (PR #111, docs)**: **código de conducta y seguridad de comunidad**: se añade
   `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1, adaptado, enlazado en README y CONTRIBUTING)
   y se documenta la seguridad activada en GitHub: private vulnerability reporting, Dependabot

@@ -47,6 +47,14 @@ códecs propietarios pueden tardar semanas o meses y están avisados como límit
 - [x] Discussions activadas + discusión de bienvenida (#103).
 - [x] Issues de roadmap con etiquetas (#104–#108, #109).
 - [x] Aviso de SmartScreen en README y en el texto de bienvenida.
+- [x] Seguridad de comunidad activada: reporte privado de vulnerabilidades
+      (`PUT /private-vulnerability-reporting`), Dependabot alerts y security updates, secret
+      scanning con push protection y security policy. Code scanning (CodeQL) queda pendiente:
+      con Rust + CEF el build es pesado; configurarlo con cuidado o más adelante.
+- [x] `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1) enlazado en README y CONTRIBUTING para
+      completar Community Standards.
+- [x] Ramas limpias: `delete_branch_on_merge` activado y las 104 ramas de PRs mergeados
+      borradas en GitHub; solo quedan `master` y las 5 `experiments/*` (trabajo no fusionado).
 - [ ] Adjuntar 1 captura o GIF corto en el post de LinkedIn/X (opcional; las del README sirven).
 - [ ] Publicar el post (los textos de abajo) y responder a los primeros comentarios.
 - [ ] A los 3–7 días: mirar descargas de la release, views/referrers y issues nuevos.
