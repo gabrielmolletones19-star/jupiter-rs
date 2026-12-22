@@ -63,7 +63,7 @@
 | `feat/engine-backend-gabriel-linux` | feature | PR #15 mergeado | Primer slice de `EngineBackend` + `CefBackend` (`src/engine.rs`), navegación/foco/zoom/búsqueda/snapshot migrados; 75 tests. |
 | `feat/engine-events-gabriel-linux` | feature | PR #16 mergeado | Eventos neutrales (`EngineEvent`/`EngineEventSink`/`CoreEventSink`), callbacks de `client.rs` migrados; 77 tests. |
 | `feat/core-compartido-gabriel-linux` | feature | PR #17 mergeado | Crate `crates/jupiter-core` (workspace, `config`+`page_state` puros sin CEF); `jupiter-rs` depende por path; 77 tests (66+11). |
-| `experiments/servo-shell` | experimento | S0 ✅ S1 ✅ build limpio ✅ S2a ✅ S2b ✅ (sin merge) | `4bd3920` en origin (sync master `5d292ca`): `s2/` reutiliza `jupiter-core` en `jupiter://newtab/settings/history/bookmarks/downloads/games/palette` + `shields/passwords/profiles/updates`, 47/47 checks mono/mp; siguiente **S2c**. |
+| `experiments/servo-shell` | experimento | S0 ✅ S1 ✅ build limpio ✅ S2a ✅ S2b ✅ S2c ✅ (sin merge) | `965e3e2` en origin: Memory Saver real `page_state` + Escudos reales (bloqueo de red/inyección/YouTube) + paleta; 128/128 checks mono/mp; sin API de descargas Servo 0.9; siguiente **S2d/S3**. |
 | `experiments/webview2-windows` | experimento | ✅ medida, sin merge ni promoción (`c8e0f45`) | PoC `jupiter-webview2-poc` (409 KB, `webview2-com 0.39.1` + `windows 0.62.2`, runtime Edge 159): nueva pestaña 7 procs/327 MiB WS/159 priv vs CEF 5/307/198; 4K60 AV1 8/1103/844/0,42 núcleo vs CEF 7/1289/1147/0,24; H.264/AAC y AV1/VP9 HW; arranque 608 vs 1663 ms; falla la puerta de RAM/procesos → laboratorio Windows / modo ligero opcional. |
 | `experiments/cef-flags-gabriel-linux` | experimento | medido, sin merge | `9cc7431`: benchmark flags CEF (SitePerProcess off / renderer limit=2 / combo) contra baseline; ninguno promocionado, `app.rs` intacto. |
 | `feat/core-normalize-engine-gabriel-linux` | feature | PR #18 mergeado | `normalize_search_engine` público en `jupiter-core` (+ asserts); 77 tests. |
@@ -110,14 +110,12 @@
    **WebView2 en Windows** (`experiments/webview2-windows`, `c8e0f45`) ya está medido como PoC:
    gana distribución/arranque/códecs (H.264/AAC + AV1/VP9 HW), pero no cumple RAM/procesos
    ni CPU 4K → no se promociona; sigue como laboratorio / posible modo ligero Windows.
-4. **En paralelo**: **`experiments/servo-shell`** tiene S0, S1, build limpio, S2a y **S2b**
-   validados (`4bd3920`, sync master `5d292ca`: shell mínimo, navegación multitab + mediciones
-   reales de 1/3 pestañas, build normal 25:13 / `MOZJS_FROM_SOURCE=1` clang-19 46:42,
-   `jupiter-core` en `newtab/settings/history/bookmarks/downloads/games/palette` +
-   `shields/passwords/profiles/updates`, 47/47 checks mono/mp); siguiente **S2c — Escudos con
-   bloqueo real, descargas, `page_state`, chrome/popups**, S3–S4 con benchmark y matriz, sin
-   merge a `master` hasta pasar puertas. Plan detallado, mediciones y checklist de recuperación
-   en [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md).
+4. **En paralelo**: **`experiments/servo-shell`** tiene S0, S1, build limpio, S2a, S2b y
+   **S2c** validados (`965e3e2`, sin merge; incluye Memory Saver real `page_state`, Escudos
+   reales con bloqueo de red/inyección/YouTube, páginas `jupiter://` con `jupiter-core` y
+   128/128 checks Xvfb mono/mp); siguiente **S2d/S3**: chrome/popups persistentes, historial
+   nativo y matriz de webs reales + YouTube, S4 medios/GPU; sin merge a `master` hasta pasar
+   puertas. Detalle en [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md).
 
 ## 3. Línea main (CEF): reducir recursos ya
 
@@ -222,13 +220,15 @@
   `jupiter://newtab` y `jupiter://settings` (acento/fondo/buscador con `config::save`),
   `session.txt` + `--restore-session`; build normal 24:39 (152,51 MiB), smoke 27/27 checks
   mono/mp, newtab 241,02 MiB PSS/47 hilos. S2 sigue abierto para S2b.
-- **S2b — `jupiter-core` reutilizado en `jupiter://`**: ✅ **hecho** (`4bd3920`, sync
-  master `5d292ca`): `newtab`, `settings`, `history` (`record`/`update_title`), `bookmarks`
-  (`toggle`), `downloads`, `games`, `palette` (`TabItem` reales), `page_theme`/`html`,
-  `shields`/`passwords`/`profiles`/`updates` (render/config); persistencia real y Ctrl+D/H/
-  Mayús+O/K/,; build 34:37/154,33 MiB, smoke 47/47 checks mono/mp, newtab 257,02 MiB PSS.
-  S2b deja **S2c** como restante (Escudos con bloqueo real, descargas nativas, `page_state`/
-  Memory Saver, chrome/popups persistentes y acciones restantes). En el binario quedan utilidades CEF (`browser.rs`,
+- **S2c — Memory Saver y Escudos reales**: ✅ **hecho** (`965e3e2`, sin merge):
+  `page_state` con `--sleep-after-secs`/`--no-sleep`, config/LRU, captura/cierre/recreación de
+  WebView y restauración de formulario/scroll (`history_restore=metadata_only`); Escudos con
+  bloqueo real de red (`load_web_resource` + `intercept().cancel()`) + stats/allowlist +
+  cosméticos/scriptlets/cookies/YouTube; paleta `activate`/`newtab`; **sin API de descargas**.
+  Build 154,66 MiB sin warnings, smoke Xvfb **128/128 checks** mono/mp, 0 huérfanos; 3
+  pestañas mono 251,42→249,84 MiB PSS (−1,58), mp 270,32→248,20 MiB (−22,1; −2 procs;
+  −30 hilos). Siguiente **S2d/S3**: chrome/popups persistentes, animación/timers, historial
+  nativo, matriz de webs reales/YouTube y S4 medios/GPU. En el binario quedan utilidades CEF (`browser.rs`,
   `client.rs`, `native_ui.rs`, `engine.rs`, `state.rs`, etc.) y ya no quedan módulos puros
   extraíbles evidentes; pendientes reales: reutilizar todo el núcleo en Servo S2b,
   `EngineBackend` (backends WebView2/Servo; ciclo de vida de vista/pestaña en PR #53,

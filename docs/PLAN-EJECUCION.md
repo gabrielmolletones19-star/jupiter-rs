@@ -167,7 +167,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | `feat/engine-backend-gabriel-linux` | ✅ PR #15 mergeado | `src/engine.rs` (`EngineBackend` + `CefBackend`), 2 tests nuevos + smoke Xvfb |
 | `feat/engine-events-gabriel-linux` | ✅ PR #16 mergeado | `EngineEvent`/`EngineEventSink`/`CoreEventSink`, callbacks de `client.rs` migrados; 77 tests |
 | `feat/core-compartido-gabriel-linux` | ✅ PR #17 mergeado | `crates/jupiter-core` (`config`, `page_state`), workspace; 77 tests (66+11) |
-| `experiments/servo-shell` | S0 ✅ S1 ✅ build limpio ✅ S2a ✅ S2b ✅ (sin merge) | `4bd3920` en origin (sync master `5d292ca`): `s2/` usa `jupiter-core` (newtab/settings/history/bookmarks/downloads/games/palette/shields/passwords/profiles/updates), 47/47 checks mono/mp; siguiente S2c |
+| `experiments/servo-shell` | S0 ✅ S1 ✅ build limpio ✅ S2a ✅ S2b ✅ S2c ✅ (sin merge) | `965e3e2` en origin: Memory Saver `page_state` real + Escudos con bloqueo de red/inyección + paleta activate/newtab; 128/128 checks mono/mp; sin API de descargas en Servo 0.9; siguiente chrome/S3 |
 | `feat/core-normalize-engine-gabriel-linux` | ✅ PR #18 mergeado | helper `normalize_search_engine` público en `jupiter-core` (+ asserts); 77 tests |
 | `feat/core-paginas-compartidas-gabriel-windows` | ✅ PR #22 mergeado | `jupiter-core`: `page_theme`, `history`, `bookmarks`, `html`; tema/marca parametrizables y fachadas CEF en `src/`; 82 tests (53+29) |
 | `feat/core-shields-gabriel-windows` | ✅ PR #24 mergeado | `jupiter-core`: `shields` + `resources/filters.txt`; reexport `crate::shields`; `adblock`/`base64`/`ureq` en core; 82 tests (49+33) |
@@ -190,12 +190,10 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | `feat/...` #8–#18 | mergeadas | se pueden borrar en remoto cuando se quiera |
 
 > No hay subagentes en curso (2026-12-21). La rama `experiments/servo-shell` está en
-> origin en `4bd3920` (merge master `5d292ca`, sin merge a master); el worktree
-> `/tmp/opencode/wt-servo2` conserva el `target/` compilado de S2b (~3,1 GiB, útil para
-> reanudar S2c sin reconstruir). Si `/tmp` se limpia, recrear con `git worktree add` desde
-> la rama remota. Build limpio normal validado (~25–35 min) y `MOZJS_FROM_SOURCE=1` con
-> clang 19 (46:42); usar `clean-build/scripts/build-clean.sh` con
-> `CLEAN_PKG_CONFIG=/usr/bin/pkg-config`.
+> origin en `965e3e2` (sin merge a master); el worktree `/tmp/opencode/wt-servo2` conserva el
+> `target/` compilado de S2c (~3,1 GiB). Para S2d/S3 usar ese target o recrear el worktree
+> desde la rama remota. Build limpio normal validado (~25–35 min) y `MOZJS_FROM_SOURCE=1` con
+> clang 19 (46:42).
 
 ## 4. Backlog por carriles
 
@@ -357,13 +355,14 @@ ventana/sesión en PR #54 (`03b434d`, rama `feat/engine-window-gabriel-windows`)
 
 ### Carril 2 — Laboratorio Servo (`experiments/servo-shell`, sin merge)
 
-**Estado**: rama `experiments/servo-shell` en origin `4bd3920` (sincronizada con `master`
-`93da9c4` vía merge `5d292ca`, sin merge a master). S0 `34d5fd0`, S1 `c7d0f06`, build limpio
-`ff4152f`/`7b82022`, **S2a `0aab5f1`** y **S2b `4bd3920`** (`s2/` `servo-s2-shell`:
-`jupiter_core` en `jupiter://newtab/settings/history/bookmarks/downloads/games/palette/
-shields/passwords/profiles/updates`, persistencia real y `--restore-session`, 47/47 checks
-mono/mp). `s2/REPORT.md` (S2a) y `s2/REPORT-S2B.md`; worktree `/tmp/opencode/wt-servo2`
-conservado con target (~3,1 GiB) para S2c.
+**Estado**: rama `experiments/servo-shell` en origin `965e3e2` (sin merge a master;
+`master` 93da9c4 fusionado en `5d292ca`). S0 `34d5fd0`, S1 `c7d0f06`, build limpio
+`ff4152f`/`7b82022`, S2a `0aab5f1`, S2b `4bd3920` y **S2c `965e3e2`**: `jupiter_core` en
+`jupiter://newtab/settings/history/bookmarks/downloads/games/palette/shields/passwords/
+profiles/updates`, **Memory Saver real** (`page_state`), **Escudos reales** (bloqueo de red
++ cosméticos/scriptlets/YouTube) y paleta `activate/newtab`; 128/128 checks Xvfb mono/mp,
+0 huérfanos. `s2/REPORT.md`, `REPORT-S2B.md` y `REPORT-S2C.md`; worktree
+`/tmp/opencode/wt-servo2` conservado con target para S3.
 
 - [x] **S0 — Entorno y shell mínimo (Linux)** *(completado con salvedades, 2026-12-19)*:
       `servo = "=0.9.0"` con `mozjs_sys` precompilado (sin clang/libclang), shell winit 0.30
@@ -401,10 +400,20 @@ conservado con target (~3,1 GiB) para S2c.
       config); shim `jupiter.invalid`→`jupiter://`; Ctrl+D/H/Mayús+O/K/,; persistencia real.
       Build 34:37 (154,33 MiB, 0 warnings); smoke Xvfb **47/47 checks** mono/mp, 0 huérfanos;
       newtab 257,02 MiB PSS mono (mp 261,40), +~16 MiB vs S2a. Detalle en `s2/REPORT-S2B.md`.
-- [ ] **S2c — restante para paridad de laboratorio**: bloqueo real de Escudos (red/
-      subrecursos), descargas nativas, `page_state`/Memory Saver, chrome/popups persistentes,
-      acciones restantes de paleta (`activate`/`newtab`/`bookmarks-bar`), importar CSV/
-      marcadores, perfiles relanzados y aplicador de updates; luego S3 matriz de webs.
+- [x] **S2c — Memory Saver y Escudos reales** (`965e3e2`, sin merge): `page_state`
+      (`--sleep-after-secs`/`--no-sleep`, config `memory_saver`/`sleep_after_secs`/
+      `sleep_never`/`min_free_mb` LRU, snapshot/restore, cierre/recreación WebView, sesión con
+      dormidas, `metadata_only` en historial nativo) + Escudos con bloqueo real
+      (`load_web_resource` + `intercept().cancel()`, stats/allowlist, cosméticos/scriptlets/
+      cookies y `YT_ADBLOCK_SCRIPT` al `HeadParsed`) + paleta `activate/newtab`. Build sin
+      warnings 154,66 MiB; smoke Xvfb **128/128 checks** mono/mp, 0 huérfanos. Medido 3
+      pestañas mono 251,42→249,84 MiB PSS (−1,58; −2 hilos), mp 270,32→248,20 MiB (−22,1,
+      −2 procs, −30 hilos; +13 privada). **Sin API de descargas nativas en Servo 0.9.0**. Detalle
+      en `s2/REPORT-S2C.md`.
+- [ ] **S2d/S3 — restante**: chrome/barra de marcadores/popups persistentes, animación/timers,
+      rehidratación de historial nativo, importación nativa de marcadores/CSV, **matriz S3 de
+      webs reales** (Wikipedia, GitHub, Hacker News, Google Docs, YouTube 1080p/4K,
+      formularios/login) y prueba YouTube real.
 - [ ] **S3 — Matriz de compatibilidad**: 10 webs reales representativas (noticias, docs,
       GitHub, Wikipedia, vídeo, login/formulario, comercio, redes, web app JS, página
       pesada local), formularios/login, cookies/sesión, teclado/scroll; registrar fallos.
@@ -575,9 +584,9 @@ SO/entornos distintos como si fueran el mismo benchmark.
   - [x] PoC WebView2 en Windows con benchmark (`c8e0f45`, rama `experiments/webview2-windows`,
       sin merge ni promoción; falta opcionalmente integrarla en `EngineBackend`, medir flags
       y validar matriz amplia); ver carril 3 y `docs/BENCHMARK.md`.
-  - [x] Servo S2a (`0aab5f1`) y **S2b** (`4bd3920`: `jupiter-core` en `jupiter://`, 47/47
-        checks mono/mp, backend Servo aún por implementar).
-  - [ ] Servo S2c/S3 (Escudos reales, descargas, `page_state`, chrome/popups y matriz de webs).
+  - [x] Servo S2a (`0aab5f1`), S2b (`4bd3920`) y **S2c** (`965e3e2`: Memory Saver/Escudos
+        reales/paleta, 128/128 checks mono/mp).
+  - [ ] Servo S2d/S3 (chrome/popups, matriz de webs reales y YouTube).
 - **Fase D**:
   - [ ] Servo S4 medios/GPU y decisión “modo ligero” vs laboratorio.
   - [ ] Funciones de producto restantes (clima/perfil/updater/Doom/H.264) según prioridad.
@@ -1204,12 +1213,25 @@ SO/entornos distintos como si fueran el mismo benchmark.
   nativas, `page_state`/Memory Saver, chrome/popups persistentes y acciones restantes). No
   hay subagentes en curso.
 
+- **Servo S2c — Memory Saver y Escudos reales** (`965e3e2`, rama `experiments/servo-shell`
+  en origin, sin merge): API `load_web_resource` + `intercept().cancel()` para bloqueo real,
+  `UserContentManager` para inyección temprana, **sin API de descargas** en Servo 0.9.0.
+  Memory Saver con `page_state` (`--sleep-after-secs`/`--no-sleep`, config/LRU, captura,
+  cierre y recreación de WebView, restauración de formulario/scroll, sesión con dormidas,
+  marca `N dormidas`, `history_restore=metadata_only`); Escudos reales con stats/allowlist,
+  cosméticos/scriptlets/cookies y `YT_ADBLOCK_SCRIPT`; paleta `activate`/`newtab`. Build
+  154,66 MiB, 0 warnings; smoke Xvfb **128/128 checks** mono/mp, 0 huérfanos. Medido 3
+  pestañas: mono 251,42→249,84 MiB PSS (−1,58; −2 hilos); mp 270,32→248,20 MiB (−22,1,
+  −2 procs, −30 hilos; +13 privada); referencia CEF MSv3 −41,1 MiB (no 1:1). Worktree
+  `/tmp/opencode/wt-servo2` conservado con target; no hay subagentes en curso.
+
 ### Pendiente inmediato al retomar
 
-- **Servo S2c** (rama experimental `4bd3920`): bloqueo real de Escudos (red/subrecursos),
-  descargas nativas, `page_state`/Memory Saver, chrome/popups persistentes, acciones
-  restantes de paleta (`activate`/`newtab`/`bookmarks-bar`), importar CSV/marcadores,
-  perfiles relanzados y aplicador de updates; luego S3 matriz de webs.
+- **Servo S2d/S3** (rama experimental `965e3e2`): chrome/barra de marcadores y popups
+  persistentes, animación/timers, rehidratación de historial nativo, importación nativa de
+  marcadores/CSV, **matriz S3 de webs reales** (Wikipedia, GitHub, Hacker News, Google Docs,
+  YouTube 1080p/4K, formularios/login) y prueba YouTube real; descargas nativas bloqueadas
+  por API en Servo 0.9.0. Después S4 medios/GPU y puerta de promoción.
 - **Núcleo compartido**: `config`/`page_state` (PR #17), `page_theme`/`history`/`bookmarks`/`html`
   (PR #22), `shields` (PR #24), `games` (PR #26), `palette` (PR #28), `memory` (PR #32),
   `downloads` (PR #34 mergeado, `c53c3f4`, `a71a01e`), `newtab` (PR #36 mergeado, `c1f5ad0`, `4b2b040`),

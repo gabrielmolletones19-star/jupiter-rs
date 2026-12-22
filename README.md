@@ -679,7 +679,7 @@ Inno Setup 6 para el `.exe`) y `scripts\release-windows.ps1 -Tag v0.1.0 -Notes "
   con PR #38 mergeado, `126b993`, `d67c2e5`; PR #40 mergeado, `2e191ea`, `13e4907`, Autocompletado extraído
   a `jupiter-core`; PoC WebView2 medida y no promocionada); laboratorio
   paralelo: `experiments/servo-shell` (Servo, sin merge hasta pasar benchmarks/matriz;
-  **S0/S1/build limpio/S2a/S2b validados**, siguiente S2c).
+  **S0/S1/build limpio/S2a/S2b/S2c validados**, siguiente S2d/S3).
 - **Memory Saver v3**: hecho e integrado (política `sleep_never`, `paging.bin` único, snapshot
   de formularios/scroll e indicador de RAM liberada); validado en Linux y en Windows/Victus
   (2026-12-21).
@@ -689,16 +689,14 @@ Inno Setup 6 para el `.exe`) y `scripts\release-windows.ps1 -Tag v0.1.0 -Notes "
 - **Investigación CPU/GPU en vídeo 4K**: comparativa formal contra Firefox/Chromium/Electron en
   la misma máquina (Linux ya medido; Windows/Victus confirmó AV1 por hardware en `BENCHMARK.md`).
 - **Track experimental Servo** (`experiments/servo-shell`, rama sin merge; Verso quedó archivado):
-  **S0, S1, build limpio, S2a y S2b validados** (`4bd3920`, sync master `5d292ca`): shell
-  mínimo, navegación multitab + barra de dirección, mediciones Xvfb (S1: 1 pestaña 236,78 MiB
-  PSS; 3 pestañas 243,63 MiB en 1 proceso; multiproceso 261,02 MiB/4 procs), build limpio
-  normal 25:13 / `MOZJS_FROM_SOURCE=1` clang-19 46:42, y **S2b**: `jupiter-core` reutilizado en
-  `jupiter://newtab`, `settings`, `history` (`history.txt`), `bookmarks` (`bookmarks.txt`),
-  `downloads`, `games`, `palette` y `shields`/`passwords`/`profiles`/`updates` (render/config),
-  sesión/`--restore-session`; build 34:37 (154,33 MiB), smoke **47/47 checks** mono/mp, newtab
-  257,02 MiB PSS (+~16 MiB vs S2a). Siguiente hito: **S2c** (bloqueo real de Escudos, descargas
-  nativas, `page_state`/Memory Saver, chrome/popups persistentes y acciones restantes de
-  paleta); hitos S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
+  **S0, S1, build limpio, S2a, S2b y S2c validados** (`965e3e2`, sin merge): shell mínimo,
+  navegación multitab + barra de dirección, mediciones Xvfb, build limpio normal 25:13 /
+  `MOZJS_FROM_SOURCE=1` clang-19 46:42, y **S2c**: Memory Saver real con `page_state`
+  (3 pestañas mp 270,32→248,20 MiB PSS, −2 procs; mono 251,42→249,84 MiB, −2 hilos), Escudos
+  reales (bloqueo de red/inyección/YouTube) + paleta; smoke **128/128 checks** mono/mp, 0
+  huérfanos; sin API de descargas nativas en Servo 0.9. Siguiente hito: **S2d/S3** (chrome/
+  popups persistentes, historial nativo y matriz de webs reales/YouTube); hitos S0–S4 y
+  puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
 - **Completar funciones de usuario**: instalador compilado con ISCC, firma de código, publicar la
   primera release con assets y Doom offline. Ya
   integrados: perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,

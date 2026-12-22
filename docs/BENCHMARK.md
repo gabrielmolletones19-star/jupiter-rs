@@ -184,6 +184,50 @@ pendiente). Shim JS común traduce `https://jupiter.invalid/...` → `jupiter://
 - Pendiente S2c: bloqueo real de Escudos, descargas nativas, `page_state`/Memory Saver,
   chrome/popups persistentes, acciones restantes de paleta y luego S3 matriz de webs.
 
+## Servo 0.9.0 — S2c Memory Saver y Escudos reales (Linux/Xvfb, 2026-12-21, experimental)
+
+Rama `experiments/servo-shell` (`s2/`, commit `965e3e2`, sin merge). APIs reales de Servo
+0.9.0 investigadas: `WebViewDelegate::load_web_resource` + `load.intercept(WebResourceResponse).cancel()`
+bloquea peticiones antes de red; `UserContentManager`/`UserScript` inyectan al enlazar `<head>`;
+**no existe API pública de descargas nativas** en `WebViewDelegate`/`ServoDelegate`/`servo-net`.
+
+- **Memory Saver (`page_state`)**: flags `--sleep-after-secs N`/`--no-sleep`, respeta
+  `memory_saver`, `sleep_after_secs`, `sleep_never` y `min_free_mb` (LRU); captura
+  `snapshot_script` + `sanitize_snapshot`, destruye la `WebView` inactiva y al despertarla la
+  recrea con `WebViewBuilder` + `restore_script` en `LoadStatus::Complete`; conserva
+  URL/título/activa/sesión/`keep_awake`, metadatos de historial (`history_restore=metadata_only`;
+  la pila nativa atrás/adelante no se puede rehidratar por API). Marca `Jupiter Servo S2 · N
+  dormidas`, `Sleeping` en F10 y `◌ Dormida` en la paleta.
+- **Escudos reales**: bloqueo de red real con `Shields::should_block` + stats/allowlist;
+  inyección al `HeadParsed` de `Shields::page_injection` (CSS cosmético, scriptlets, aviso de
+  cookies, escaneo genérico) y `YT_ADBLOCK_SCRIPT` para hosts YouTube. En esta prueba solo se
+  usa la lista básica integrada (no descarga de listas externas).
+- **Paleta**: `activate` y `newtab` implementados; `bookmarks-bar` no soportado
+  (`sin_barra_marcadores`). **Descargas nativas**: bloqueadas por falta de API; la página
+  `jupiter://downloads` sigue renderizando `jupiter-core`.
+- Build release `--locked` clang 18: 0 warnings, binario **154,66 MiB** (sha256 `4f670602…`);
+  compilación incremental registrada 6:32,90 tras check previo. Smoke Xvfb aislado: **128/128
+  checks** (`s2c` 22/22 mono y mp, `shields` 21/21 mono y mp, `palette` 8/8, `measure-sleep`
+  16/16 y `measure-sleep-mp` 18/18), salida 0, 0 crashes, 0 huérfanos.
+
+| Medición 3 pestañas (Xvfb, 2 reps) | Procs | Hilos | PSS | RSS | Privada | CPU |
+|---|---:|---:|---:|---:|---:|---:|
+| Mono, despiertas | 1 | 49 | 251,42 / 252,83 MiB | 280,72 / 281,96 | 231,46 / 232,88 | 0,0 % |
+| Mono, 2 dormidas | 1 | 47 | 249,84 / 251,26 MiB | 277,30 / 278,85 | 230,15 / 231,54 | 0,0 % |
+| Δ mono | 0 | −2 | **−1,58 / −1,57 MiB (−0,63 %)** | −3,42 / −3,11 | −1,31 / −1,34 | — |
+| Multiproceso, despiertas | 4 | 84 | 270,32 / 269,03 MiB | 424,66 / 424,34 | 198,54 / 196,41 | 0,0 / 0,5 % |
+| Multiproceso, 2 dormidas | 2 | 54 | 248,20 / 247,01 MiB | 296,11 / 295,26 | 211,71 / 210,26 | 0,33 % |
+| Δ multiproceso | **−2 (−50 %)** | **−30 (−35,7 %)** | **−22,12 / −22,02 MiB (−8,18 %)** | −128,55 / −129,08 | +13,17 / +13,85 | ruidosa |
+
+- En mono el proceso único retiene páginas del allocator de una fixture diminuta (ahorro PSS
+  pequeño pero real, 2 hilos menos); en multiproceso se cierran los 2 procesos de contenido.
+  Referencia CEF Memory Saver v3 (no re-medida): 9 procs/503,7 MiB → 7/462,6 MiB (−41,1 MiB,
+  −8,2 %, 2 procs); patrón relativo parecido en Servo mp, **no comparable 1:1** (shell mínimo
+  sin medios/GPU real/chrome). Detalle en `s2/REPORT-S2C.md`.
+- Pendiente: chrome/barra de marcadores y popups persistentes, animación/timers, descargas
+  nativas (sin API en Servo 0.9.0), rehidratación de historial nativo, importación nativa de
+  marcadores/CSV, matriz **S3** de webs reales y prueba YouTube real.
+
 ## ¿Decodifica por hardware?
 
 **No en este equipo, y no es sólo un flag:**

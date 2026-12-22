@@ -420,9 +420,9 @@
   - `feat/core-compartido-gabriel-linux`: ✅ PR #17 (`9da5f15`).
   - `feat/engine-backend-gabriel-linux`: ✅ PR #15 (`b0a6801`; 75 tests).
   - `feat/engine-events-gabriel-linux`: ✅ PR #16 (`54a274a`; 77 tests).
-  - `experiments/servo-shell` (`4bd3920` en origin, **sin merge**): **S0, S1, build limpio,
-    S2a y S2b completados**. S0 (`34d5fd0`): shell mínimo winit+Servo 0.9.0 y medición Xvfb
-    (1 proc / ~236 MiB PSS / 3,2–4,7 % CPU / ~0,19 s; binario ~152,5 MiB). S1 (`c7d0f06`):
+  - `experiments/servo-shell` (`965e3e2` en origin, **sin merge**): **S0, S1, build limpio,
+    S2a, S2b y S2c completados**. S0 (`34d5fd0`): shell mínimo winit+Servo 0.9.0 y medición
+    Xvfb (1 proc / ~236 MiB PSS / 3,2–4,7 % CPU / ~0,19 s; binario ~152,5 MiB). S1 (`c7d0f06`):
     1–3 `WebView` por pestaña compartiendo rendering context, `show/hide`,
     `load/reload/go_back/go_forward`, barra de dirección Ctrl+L (overlay `data:`), atajos
     Ctrl+T/W/Tab/R/Q/Alt+←/→ y `--multiprocess`; smoke 6/6 escenarios, 31/31 checks. Medido:
@@ -431,12 +431,16 @@
     `jupiter://newtab/settings`, sesión/`--restore-session`; build 24:39 (152,51 MiB), smoke
     27/27 checks, newtab 241,02 MiB PSS. **S2b (`4bd3920`, sync master `93da9c4` vía
     `5d292ca`)**: reutiliza `newtab`, `settings`, `history`, `bookmarks`, `downloads`, `games`,
-    `palette`, `page_theme`/`html::data_url`, `shields`/`passwords`/`profiles`/`updates` (estas
-    de render/config), shim `jupiter.invalid`→`jupiter://`, persistencia real config/history/
-    bookmarks/session; build 34:37 (154,33 MiB), smoke **47/47 checks** en mono y mp, 0
-    huérfanos; newtab 257,02 MiB PSS mono (mp 261,40; +~16 MiB vs S2a). Siguiente hito:
-    **S2c** (bloqueo real de Escudos, descargas nativas, `page_state`/Memory Saver, chrome/
-    popups persistentes, acciones restantes de paleta; luego S3 matriz de webs).
+    `palette`, `page_theme`/`html::data_url`, `shields`/`passwords`/`profiles`/`updates`; shim
+    `jupiter.invalid`→`jupiter://`, persistencia real; build 34:37 (154,33 MiB), smoke
+    **47/47 checks** mono/mp; newtab 257,02 MiB PSS mono (mp 261,40). **S2c (`965e3e2`)**:
+    Memory Saver real con `page_state` (dormir/despertar WebView, formulario/scroll,
+    `sleep_never`/LRU/sesión, `history_restore=metadata_only`) + Escudos reales (bloqueo de
+    red con `load_web_resource`/`intercept().cancel()`, stats/allowlist, cosméticos/
+    scriptlets/cookies y `YT_ADBLOCK_SCRIPT`) + paleta `activate/newtab`; build 154,66 MiB,
+    smoke **128/128 checks** mono/mp, 0 huérfanos; 3 pestañas mono PSS 251,42→249,84 (−1,58),
+    mp 270,32→248,20 (−22,1; −2 procs; −30 hilos). **Sin API de descargas en Servo 0.9.0**.
+    Siguiente: **S2d/S3** (chrome/popups, historial nativo, matriz de webs reales/YouTube).
   - `experiments/webview2-windows`: ✅ **PoC medida** (`c8e0f45`, sin merge): 409 KB + runtime
     Edge 159; nueva pestaña 7/327 WS vs CEF 5/307; 4K60 AV1 8/1103/844/0,42 núcleo vs CEF
     7/1289/1147/0,24; H.264/AAC + AV1/VP9 HW; **no promocionada** (falla puerta). Próximo si
@@ -455,11 +459,12 @@
   `PKG_CONFIG=/usr/bin/pkg-config`). Worktree `wt-servo-clean` eliminado.
 
 ## Siguiente bloque propuesto
-1. **Servo S2c** en `experiments/servo-shell` (`4bd3920`; worktree `/tmp/opencode/wt-servo2`
-   con target): bloqueo real de Escudos, descargas nativas, `page_state`/Memory Saver,
-   chrome/popups persistentes y acciones restantes de paleta, sin tocar `master`.
-   **S2b ya hecho**: `jupiter-core` en `jupiter://newtab/settings/history/bookmarks/downloads/
-   games/palette` + `shields/passwords/profiles/updates`, 47/47 checks mono/mp.
+1. **Servo S2d/S3** en `experiments/servo-shell` (`965e3e2`; worktree `/tmp/opencode/wt-servo2`
+   con target): chrome/barra de marcadores/popups persistentes, animación/timers, historial
+   nativo, **matriz de webs reales** (Wikipedia, GitHub, Hacker News, Google Docs, YouTube
+   1080p/4K, formularios/login) y prueba YouTube real. **S2c ya hecho**: Memory Saver real
+   (`page_state`) + Escudos reales (bloqueo de red/inyección) + paleta, 128/128 checks mono/mp;
+   sin API de descargas en Servo 0.9.0.
 2. **Validar en Windows/Victus** (`gabriel-windows`): ✅ **carril 0 cerrado** el 2026-12-21
    (build/tests 77, workspace `jupiter-core`, widgets/audio/Mica, DevTools, MSv3, descargas,
    Juegos y `EngineBackend`); ✅ **PoC WebView2 medida** (`experiments/webview2-windows`
