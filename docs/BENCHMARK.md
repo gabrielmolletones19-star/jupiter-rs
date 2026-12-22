@@ -354,6 +354,39 @@ Build `--locked` clang 18: **24:59,84 + 16,16 s** (0 warnings), binario **174,30
   VA-API, audio audible de escritorio, chrome/popups y descargas nativas siguen pendientes.
   Detalle/JSON/capturas en `s4b/` y `s4b/REPORT.md`.
 
+## Presets de tema JSON embebidos (Linux, 2026-12-22, sin cambio de rendimiento)
+
+PR #76 (`545f9be`, rama `feat/temas-presets-json-gabriel-linux`, `crates/jupiter-core`).
+`crates/jupiter-core/assets/themes/presets.json` ocupa **2 525 bytes** y se embebe con
+`include_str!`; `serde_json` lo valida una sola vez con `OnceLock` (10 presets propios, ids
+únicos, colores `#RRGGBB`). Coste: **sin red, sin FS, sin procesos/renderers nuevos**;
+2 525 B en el binario y parseo único (~0,1 ms despreciable frente al arranque). Tests:
+**135 OK** (122 core + 13 bin; +7 nuevos). `theme_preset=<id>` en `config.txt`; precedencia
+`theme.conf` > preset > base. Warning preexistente Linux `SHOW_LINE` no usado en
+`single_instance.rs`, ninguno nuevo. Sin smoke visual nuevo en esta sesión (render cubierto
+por tests de HTML/CSS y precedencia; `theme.conf` ya se había validado en vivo en Windows).
+Siguiente: miniaturas ricas/i18n/CI clippy según `docs/REFERENCIA-YTM-RS.md`.
+
+## Servo 0.9.0 — S5 evaluación y puerta de promoción (2026-12-22, experimental)
+
+Informe completo en `experiments/servo-shell/s5/REPORT.md` (rama `experiments/servo-shell`
+`1558324`, sin merge). **Veredicto: el laboratorio se queda en `experiments/servo-shell`; no
+se promociona a `master` ni se ofrece como navegador principal o “modo ligero” público.**
+
+| Criterio de puerta | Estado S0–S4b |
+|---|---|
+| ≥30 % menos PSS/procesos que CEF | **Parcial/no 1:1**: S2b newtab 1 proc/257,02 MiB PSS vs CEF 6/448,8 MiB (−42,7 % PSS, −83,3 % procs); S4b control 275,54 MiB; faltan paridad de funciones |
+| RAM multipestaña / Memory Saver | **Parcial**: S2c mp 3 p 270,32→248,20 MiB PSS (−8,18 %), −2 procs; mono −1,58 MiB; CEF MSv3 −41,1 MiB/2 procs (no 1:1) |
+| CPU/1080p no peor | **No supera**: YouTube no arranca (`MediaSource`/MSE ausente); playback local software 95–98 % de 1 núcleo; VA-API eliminado por `servo-media-gstreamer 0.9.0` |
+| Matriz de webs/formularios/login | **Parcial**: Wikipedia/HN/ML/OSM/local-heavy/login real OK; GitHub/Google Docs/YouTube/Reddit/AliExpress/Excalidraw parciales; Mastodon falla por `IntersectionObserver`/`indexedDB`/`ResizeObserver`/`fetchStart` |
+| Medios/GPU/audio/DRM | Playback local VP9/VP8/H.264+AAC y H.264 progresivo remoto OK; WebGL1/2 llvmpipe y WebGPU adapter/device Intel HD 520 (sin benchmark); audio solo sink nulo aislado (sin altavoces reales); MSE/MediaCapabilities, VA-API y DRM/Widevine ausentes |
+| Producto/distribución/seguridad | Sin chrome/popups persistentes, sin API de descargas nativas, paleta parcial, sin importación nativa completa, sin extensiones; binario 174,30 MiB vs runtime CEF ~435 MB; API joven/mensual y política upstream “No AI” |
+
+**Siguiente**: congelar S4b como referencia reproducible; revisar releases mensuales de
+Servo y reabrir solo si aparecen MSE/APIs/medios/VA-API; en `master` seguir con CEF +
+`jupiter-core` (instalador Windows/ISCC y firma/release, decisión H.264/AAC, presets de tema
+ya hechos, i18n/CI). WebView2 sigue como PoC Windows no promocionada.
+
 ## ¿Decodifica por hardware?
 
 **No en este equipo, y no es sólo un flag:**

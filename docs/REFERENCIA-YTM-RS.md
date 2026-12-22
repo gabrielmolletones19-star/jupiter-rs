@@ -98,8 +98,10 @@ commits). Clonado en `%TEMP%\opencode\refs\ytm-rs` solo para lectura (commit `a9
 - **Perfil aislado / portable**: hecho en PR #60 (`4de0b9c`).
 - **Instancia única / URLs por argv**: hecho en PR #61 (`b0565a9`, named pipe por perfil en
   Windows; falta socket Unix para paridad Linux).
-- **Tema personalizable**: `theme.conf` hecho en PR #63 (`7465a42`); quedan presets JSON
-  embebidos con miniaturas tipo ytm-rs.
+- **Tema personalizable**: `theme.conf` hecho en PR #63 (`7465a42`) y **presets JSON
+  embebidos** hechos en PR #76 (`545f9be`: 10 presets propios, `theme_preset` en
+  `config.txt`, tarjeta en Ajustes, precedencia `theme.conf` > preset > base, 135 tests;
+  quedan miniaturas ricas).
 - **Actualizador/instalador, i18n, CI clippy, tray/hotkeys/medios**: pendientes en la tabla.
 
 ### Qué no conviene adoptar

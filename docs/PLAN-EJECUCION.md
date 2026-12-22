@@ -8,6 +8,10 @@
 
 ## 1. Cómo retomar en 60 segundos
 
+- **Actualización 2026-12-22**: `master` = **`545f9be` (PR #76, presets de tema JSON;
+  135 tests OK)**. `experiments/servo-shell` = **`1558324` (S5 evaluación/puerta: se queda
+  en laboratorio, no promocionar)**. Todo subido a origin.
+
 - Repo principal: `/home/gabriel/Descargas/mi-navegador/jupiter-rs`.
 - `master` = PR #75 (aplicador nativo de actualizaciones + script de release) sobre PR #74
   (autollenado y guardado de contraseñas en webs), PR #73 (perfiles múltiples con UI), PR #72
@@ -167,7 +171,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | `feat/engine-backend-gabriel-linux` | ✅ PR #15 mergeado | `src/engine.rs` (`EngineBackend` + `CefBackend`), 2 tests nuevos + smoke Xvfb |
 | `feat/engine-events-gabriel-linux` | ✅ PR #16 mergeado | `EngineEvent`/`EngineEventSink`/`CoreEventSink`, callbacks de `client.rs` migrados; 77 tests |
 | `feat/core-compartido-gabriel-linux` | ✅ PR #17 mergeado | `crates/jupiter-core` (`config`, `page_state`), workspace; 77 tests (66+11) |
-| `experiments/servo-shell` | S0–S4b ✅ (sin merge) | `e5457ce` en origin: WebGL1/2 reales (llvmpipe), WebGPU adapter/device Intel HD 520, audio vía sink nulo aislado, historial propio S2d (`14/14`), YouTube sigue sin reproducir por falta de `MediaSource`; no promocionar |
+| `experiments/servo-shell` | S0–S5 ✅ (sin merge) | `1558324` en origin: **S5 evaluación/puerta** — se queda en laboratorio, no promocionar (MSE/YouTube, APIs ausentes, VA-API eliminado, audio solo sink nulo, sin chrome/downloads); `s5/REPORT.md` |
 | `feat/core-normalize-engine-gabriel-linux` | ✅ PR #18 mergeado | helper `normalize_search_engine` público en `jupiter-core` (+ asserts); 77 tests |
 | `feat/core-paginas-compartidas-gabriel-windows` | ✅ PR #22 mergeado | `jupiter-core`: `page_theme`, `history`, `bookmarks`, `html`; tema/marca parametrizables y fachadas CEF en `src/`; 82 tests (53+29) |
 | `feat/core-shields-gabriel-windows` | ✅ PR #24 mergeado | `jupiter-core`: `shields` + `resources/filters.txt`; reexport `crate::shields`; `adblock`/`base64`/`ureq` en core; 82 tests (49+33) |
@@ -355,15 +359,13 @@ ventana/sesión en PR #54 (`03b434d`, rama `feat/engine-window-gabriel-windows`)
 
 ### Carril 2 — Laboratorio Servo (`experiments/servo-shell`, sin merge)
 
-**Estado**: rama `experiments/servo-shell` en origin `e5457ce` (sin merge a master;
+**Estado**: rama `experiments/servo-shell` en origin `1558324` (sin merge a master;
 `master` 93da9c4 fusionado en `5d292ca`). S0 `34d5fd0`, S1 `c7d0f06`, build limpio
-`ff4152f`/`7b82022`, S2a `0aab5f1`, S2b `4bd3920`, S2c `965e3e2`, S3 `7f4e9a9`, S4a `45451ab`
-y **S4b/S2d `e5457ce`**: `webgl`+`webgpu` activos (WebGL1/2 reales con llvmpipe, WebGPU
-adapter/device Intel HD 520, +18,60 MiB binario), audio real aislado con PipeWire sink nulo
-(`s4b-null-sink`, sink-input RUNNING), historial propio por pestaña (14/14 checks tras dormir
-y restore); YouTube sigue sin reproducir porque `MediaSource`/MSE no existe en Servo 0.9.0;
-9/9 salidas 0, 0 crashes. `s4b/REPORT.md`; worktree `/tmp/opencode/wt-servo2` con target
-(~6,9 GiB). **No promocionar** todavía.
+`ff4152f`/`7b82022`, S2a `0aab5f1`, S2b `4bd3920`, S2c `965e3e2`, S3 `7f4e9a9`, S4a `45451ab`,
+S4b/S2d `e5457ce` y **S5 `1558324` (evaluación/puerta: se queda en laboratorio; no
+promocionar)**. `s5/REPORT.md` resume evidencia S0–S4b y bloqueos (MSE/YouTube, APIs web,
+VA-API eliminado, audio solo sink nulo, sin chrome/descargas); worktree
+`/tmp/opencode/wt-servo2` conserva target (~6,9 GiB).
 
 - [x] **S0 — Entorno y shell mínimo (Linux)** *(completado con salvedades, 2026-12-19)*:
       `servo = "=0.9.0"` con `mozjs_sys` precompilado (sin clang/libclang), shell winit 0.30
@@ -439,10 +441,12 @@ y restore); YouTube sigue sin reproducir porque `MediaSource`/MSE no existe en S
       `MediaSource` en Servo 0.9.0, fallo estructural), H.264 progresivo remoto OK; historial
       propio por pestaña 14/14 checks tras dormir/restore; 9/9 salidas 0, +18–61 MiB PSS según
       escenario. **No promocionar**. Detalle en `s4b/REPORT.md`.
-- [ ] **S5 — evaluación/promoción y pulido**: documentar la puerta final con datos S0–S4b,
-      pendientes estructurales (MSE/YouTube, DRM/widevine, VA-API, audio audible real,
-      chrome/popups persistentes, descargas sin API, acciones restantes) y decidir si queda
-      laboratorio/modo ligero; opcional S4c upstream/parche MSE o chrome mínimo.
+- [x] **S5 — Evaluación/puerta de promoción** (`1558324`, `s5/REPORT.md`): **se queda en
+      laboratorio, no se promociona** (no cumple ≥30 % recursos con paridad funcional +
+      CPU/1080p no peor + matriz; MSE/YouTube, APIs web, VA-API, audio real, chrome,
+      descargas y DRM pendientes). Congelar S4b como referencia y revisar releases mensuales
+      de Servo; en `master` seguir con CEF + `jupiter-core` (instalador Windows/ISCC +
+      firma/release, H.264/AAC, i18n/CI; presets JSON ya hechos en PR #76).
 
 **Puerta para promover**: ≥30 % menos RAM/PSS y procesos que CEF en la misma máquina,
 CPU/1080p no peor, matriz de webs/formularios superada y tamaño/arranque medidos. Si no,
@@ -1289,11 +1293,16 @@ SO/entornos distintos como si fueran el mismo benchmark.
 
 ### Pendiente inmediato al retomar
 
-- **Servo S5 — evaluación/puerta y pulido**: cerrar informe de puerta con S0–S4b (CEF vs
-  Servo), pendientes estructurales (MSE/YouTube, DRM/Widevine, VA-API eliminado por
-  `servo-media-gstreamer`, audio audible real, chrome/popups persistentes, descargas sin API
-  en Servo 0.9.0, acciones restantes); decidir laboratorio/modo ligero o seguir S4c
-  upstream/parche MSE + chrome mínimo. Opcional main CEF: presets de tema JSON/i18n/CI.
+- **Servo congelado en laboratorio (S5, `1558324`)**: no promocionar; revisar releases
+  mensuales y reabrir solo si llegan MSE/`MediaSource`/`MediaCapabilities`, APIs web,
+  VA-API/medios o un cambio que justifique nueva matriz y benchmark 1:1.
+- **`master` (CEF + `jupiter-core`, `545f9be`, 135 tests)**: presets de tema JSON hechos
+  (PR #76); siguientes focos: compilar/probar instalador Inno Setup (ISCC) + firma y publicar
+  primera release, decisión H.264/AAC, i18n/CI clippy, miniaturas ricas de temas, Doom
+  offline y socket Unix para instancia única en Linux.
+- Histórico S5: **evaluación/puerta** →`s5/REPORT.md`; no cumple recursos con paridad +
+  CPU/1080p no peor + matriz; bloqueos MSE/YouTube, APIs web, VA-API, audio audible, chrome/
+  popups y descargas sin API.
 - **Núcleo compartido**: `config`/`page_state` (PR #17), `page_theme`/`history`/`bookmarks`/`html`
   (PR #22), `shields` (PR #24), `games` (PR #26), `palette` (PR #28), `memory` (PR #32),
   `downloads` (PR #34 mergeado, `c53c3f4`, `a71a01e`), `newtab` (PR #36 mergeado, `c1f5ad0`, `4b2b040`),

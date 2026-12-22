@@ -41,6 +41,13 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   named pipe (Windows), las abre en pestañas nuevas y trae la ventana al frente; el segundo
   proceso sale. El nombre del pipe depende de `data_dir()`, así que el portable y el instalado
   pueden convivir; en el primer arranque también se abren las URLs de `argv`.
+- **Temas predefinidos embebidos** (`crates/jupiter-core/assets/themes/presets.json`,
+  `page_theme.rs`, `settings.rs`): 10 presets propios (obsidiana, noche-oled, tierra, océano,
+  bosque, rosa-cuarzo, ámbar-nocturno, pergamino, azul-hielo, solarizado) con JSON embebido y
+  validado una sola vez (sin red/FS). Ajustes muestra tarjeta «Temas predefinidos» con
+  swatches; se persiste `theme_preset=<id>` en `config.txt`. Precedencia: `theme.conf` >
+  preset > `accent`/`page_theme` base; los presets claros/oscuros afectan páginas internas,
+  `color-scheme` y barra nativa (`ui_accent`). PR #76, **135 tests OK** (122 core + 13 bin).
 - **Tema personalizado (`theme.conf`)**: archivo opcional en la carpeta de datos
   (`%LOCALAPPDATA%\JupiterRust\theme.conf` o `<exe>\data\theme.conf`) con líneas
   `accent=#RRGGBB`, `accent_2`, `accent_text` y `bg`; sobrescribe los colores de las páginas
@@ -679,7 +686,7 @@ Inno Setup 6 para el `.exe`) y `scripts\release-windows.ps1 -Tag v0.1.0 -Notes "
   con PR #38 mergeado, `126b993`, `d67c2e5`; PR #40 mergeado, `2e191ea`, `13e4907`, Autocompletado extraído
   a `jupiter-core`; PoC WebView2 medida y no promocionada); laboratorio
   paralelo: `experiments/servo-shell` (Servo, sin merge hasta pasar benchmarks/matriz;
-  **S0–S4b validados**, siguiente S5 evaluación/puerta).
+  **S0–S5 validados; S5: congelado en laboratorio, no promocionar**).
 - **Memory Saver v3**: hecho e integrado (política `sleep_never`, `paging.bin` único, snapshot
   de formularios/scroll e indicador de RAM liberada); validado en Linux y en Windows/Victus
   (2026-12-21).
@@ -689,16 +696,19 @@ Inno Setup 6 para el `.exe`) y `scripts\release-windows.ps1 -Tag v0.1.0 -Notes "
 - **Investigación CPU/GPU en vídeo 4K**: comparativa formal contra Firefox/Chromium/Electron en
   la misma máquina (Linux ya medido; Windows/Victus confirmó AV1 por hardware en `BENCHMARK.md`).
 - **Track experimental Servo** (`experiments/servo-shell`, rama sin merge; Verso quedó archivado):
-  **S0–S4b validados** (`e5457ce`, sin merge): shell mínimo, navegación multitab + barra de
+  **S0–S5 validados** (`1558324`, sin merge): shell mínimo, navegación multitab + barra de
   dirección, mediciones Xvfb, build limpio normal 25:13 / `MOZJS_FROM_SOURCE=1` clang-19
   46:42, **S2c** (Memory Saver real + Escudos reales + paleta), **S3** (matriz de 15 escenarios
   reales, 15/15 salidas 0, 0 crashes), **S4a** (`media-gstreamer` + GStreamer 1.24.2, playback
-  local VP9/VP8/H.264+AAC OK) y **S4b/S2d** (WebGL1/2 reales con llvmpipe, WebGPU adapter/device
+  local VP9/VP8/H.264+AAC OK), **S4b/S2d** (WebGL1/2 reales con llvmpipe, WebGPU adapter/device
   Intel HD 520, audio aislado PipeWire sink nulo, historial propio 14/14 tras dormir/restore,
   H.264 progresivo remoto OK; **YouTube sigue sin reproducir** por falta de `MediaSource`/MSE
   en Servo 0.9.0; VA-API eliminado y audio audible no verificable; +18,60 MiB binario y
-  +18–61 MiB PSS; **no promocionar**). Siguiente hito: **S5 evaluación/puerta**; hitos S0–S4 y
-  puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
+  +18–61 MiB PSS) y **S5** (`s5/REPORT.md`): **evaluación/puerta → se queda en laboratorio,
+  no se promociona** (no cumple ≥30 % recursos con paridad + CPU/1080p no peor + matriz;
+  MSE/YouTube, APIs web, VA-API, audio audible, chrome/popups, descargas sin API y DRM
+  pendientes). Revisar releases mensuales de Servo y reabrir solo si cambia el balance;
+  hitos S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
 - **Completar funciones de usuario**: instalador compilado con ISCC, firma de código, publicar la
   primera release con assets y Doom offline. Ya
   integrados: perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,

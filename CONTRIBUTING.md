@@ -92,6 +92,10 @@ se pregunta primero al dueño del área; si no está disponible, se abre un issu
 - Datos de usuario (`<data_dir>`): `%LOCALAPPDATA%\JupiterRust` en Windows y
   `$XDG_DATA_HOME/JupiterRust` o `~/.local/share/JupiterRust` en Linux/Unix. No usar `/tmp` como
   carpeta principal en Linux.
+- Temas predefinidos: `crates/jupiter-core/assets/themes/presets.json` embebido con
+  `include_str!` (10 presets propios; validar ids únicos/colores en tests). Selección en
+  `config.txt` (`theme_preset=<id>`, vacío = ninguno); precedencia `theme.conf` > preset >
+  `accent`/`page_theme` base. Añadir presets sin tocar JSON de terceros (ytm-rs es GPL-3.0).
 - Páginas de pestañas dormidas: `<data_dir>/paging.bin` (gzip con registros por pestaña: título,
   URL, índice del historial, URLs y última línea opcional `#snapshot:<json>` con formularios/scroll;
   nunca contraseñas/file/hidden). Cabecera interna `JPG1` + `[id u32][len u32][texto]` por registro.

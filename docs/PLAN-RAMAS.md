@@ -43,7 +43,7 @@
 | `fix/click-pestana-cierra-navegador-gabriel-windows` | fix | PR #64 (código `08809cb`, 2026-12-21) | `ActionButton::on_button_pressed` encola `DeferredAction` por `post_task(ThreadId::UI)` (evita destruir el botón pulsado en su evento: fallo CEF Views #22); título de ventana fijo `Jupiter Rust` sin duplicar la pestaña; **98 tests**; release sin warnings; smoke con pulsos directos al HWND. |
 | `feat/theme-conf-gabriel-windows` | feature | PR #63 (código `7465a42`, 2026-12-21) | `theme.conf` opcional (`accent`, `accent_2`, `accent_text`, `bg` `#RRGGBB`) con `ThemeOverride`/`parse_theme_override`/`theme_css_for`/`ui_accent` y derivación de tonos; integrado en `config::load`, `page_start_config`, `native_ui` y nota en Ajustes; **98 tests** (12 bin + 86 core); release sin warnings; smoke visual. |
 | `fix/ventana-redimensionable-gabriel-windows` | fix | PR #62 (código `0af8d90`, 2026-12-21) | `MainWindowDelegate` con `can_resize`/`can_maximize`/`can_minimize` → 1; arregla ventana sin `WS_THICKFRAME`/min/max (fallo cef-rs #21); **96 tests**; release sin warnings; captura `despues-ventana-botones-windows.png`. |
-| `master` | estable | merge de #8–#18, #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42, #44, #46, #48, #50, #52, #53, #54, #55, #56, #57, #58, #59, #60, #61, #62, #63, #64, #65, #66, #67, #68, #69, #70, #71, #72, #73, #74, #75 + docs | CEF + UI Rust con widgets/temas/Mica, DevTools, juegos offline, descargas nativas, Memory Saver v3, barra nativa renovada, `EngineBackend` (operaciones + eventos + DevTools/inspección + inyección de Escudos/snapshot + descargas/permisos + ciclo de vida de vista/pestaña + ventana/sesión + cargas internas), `new_tab_url` cacheada/`data_url` rápida, clima opcional en el inicio, icono/manifest SegmentHeap/PerMonitorV2/GUI y logo visible en Windows, perfil aislado/portable, instancia única/URLs, empaquetado portable/instalador, página de Actualizaciones y `jupiter-core` compartido (`config`/`page_state`/`page_theme`/`history`/`bookmarks`/`autocomplete`/`html`/`shields`/`shields_page`/`games`/`palette`/`memory`/`downloads`/`newtab`/`settings`/`favicon`/`update`; `youtube` y atajos puros en PR #50 mergeado); **103 tests** (13 bin + 90 core). Windows/MSVC validado. |
+| `master` | estable | merge de #8–#76 + docs (incluye PR #76 presets JSON y S0–S5 en `experiments/servo-shell` congelado en laboratorio) | CEF + UI Rust completa + `jupiter-core` compartido (`config`/`page_state`/`page_theme`/historial/marcadores/Escudos/juegos/paleta/memoria/descargas/newtab/settings/favicon/update/youtube/atajos/presets de tema JSON); **135 tests** (13 bin + 122 core) OK en Linux, release sin warnings nuevos; Windows/MSVC validado para #8–#18. Servo S5: no promocionar. |
 | `feat/instancia-unica-urls-gabriel-windows` | feature | PR #61 (código `b0565a9`, 2026-12-21) | `src/single_instance.rs`: named pipe por perfil (`fnv1a` de `data_dir`), forwarding en `main` antes de CEF, servidor Windows en hilo, cola `PENDING` + `FlushPending`, `focus_window()`; URLs de `argv` y de 2.ª instancia; no-op de forwarding en no-Windows; **96 tests** (12 bin + 84 core); release sin warnings; smoke real 2.ª/3.ª instancia y cierre 0 procesos. |
 | `feat/perfil-portable-gabriel-windows` | feature | PR #60 (código `4de0b9c`, 2026-12-21) | `config::data_dir()` portable (`portable.txt` → `<exe>/data`) con `resolve_data_dir` puro y `OnceLock`; perfil CEF en `<datos>/cef` (`cache_path`/`root_cache_path`, `persist_session_cookies=1`); **95 tests** (11 bin + 84 core); release sin warnings; smoke normal/portable y cierre 0 procesos. |
 | `feat/logo-visible-gabriel-windows` | feature | PR #59 (código `2791349`, 2026-12-21) | Logo 3D embebido (`icon-32.rgba`/`icon-64.rgba`) en el botón de nueva pestaña, `Window::set_window_icon` y `WM_SETICON` con `ExtractIconExW` en Windows; `premultiply_rgba` puro con test; **94 tests**; release sin warnings; captura real con logo en titlebar, barra y taskbar. |
@@ -63,10 +63,18 @@
 | `feat/engine-backend-gabriel-linux` | feature | PR #15 mergeado | Primer slice de `EngineBackend` + `CefBackend` (`src/engine.rs`), navegación/foco/zoom/búsqueda/snapshot migrados; 75 tests. |
 | `feat/engine-events-gabriel-linux` | feature | PR #16 mergeado | Eventos neutrales (`EngineEvent`/`EngineEventSink`/`CoreEventSink`), callbacks de `client.rs` migrados; 77 tests. |
 | `feat/core-compartido-gabriel-linux` | feature | PR #17 mergeado | Crate `crates/jupiter-core` (workspace, `config`+`page_state` puros sin CEF); `jupiter-rs` depende por path; 77 tests (66+11). |
-| `experiments/servo-shell` | experimento | S0–S4b ✅ (sin merge) | `e5457ce` en origin: WebGL1/2 reales (llvmpipe), WebGPU adapter/device Intel HD 520, audio aislado sink nulo, historial propio 14/14; YouTube sigue bloqueado por falta de `MediaSource`; 9/9 salidas 0; **no promocionar**; siguiente **S5 evaluación/puerta**. |
+| `experiments/servo-shell` | experimento | S0–S5 ✅ (sin merge) | `1558324` en origin: **S5 evaluación/puerta** → se queda en laboratorio, **no promocionar** (MSE/YouTube, APIs web, VA-API eliminado, audio solo sink nulo, sin chrome/descargas); `s5/REPORT.md`; congelado a la espera de releases de Servo |
 | `experiments/webview2-windows` | experimento | ✅ medida, sin merge ni promoción (`c8e0f45`) | PoC `jupiter-webview2-poc` (409 KB, `webview2-com 0.39.1` + `windows 0.62.2`, runtime Edge 159): nueva pestaña 7 procs/327 MiB WS/159 priv vs CEF 5/307/198; 4K60 AV1 8/1103/844/0,42 núcleo vs CEF 7/1289/1147/0,24; H.264/AAC y AV1/VP9 HW; arranque 608 vs 1663 ms; falla la puerta de RAM/procesos → laboratorio Windows / modo ligero opcional. |
 | `experiments/cef-flags-gabriel-linux` | experimento | medido, sin merge | `9cc7431`: benchmark flags CEF (SitePerProcess off / renderer limit=2 / combo) contra baseline; ninguno promocionado, `app.rs` intacto. |
 | `feat/core-normalize-engine-gabriel-linux` | feature | PR #18 mergeado | `normalize_search_engine` público en `jupiter-core` (+ asserts); 77 tests. |
+| `feat/temas-presets-json-gabriel-linux` | ✅ PR #76 mergeado | `presets.json` embebido (10 presets propios), `theme_preset` en `config.txt`, tarjeta en Ajustes, precedencia `theme.conf` > preset > base; 135 tests |
+| `feat/...` #8–#76 | mergeadas | se pueden borrar en remoto cuando se quiera |
+
+> No hay subagentes en curso (2026-12-22). La rama `experiments/servo-shell` está en
+> origin en `1558324` (S5 evaluación/puerta: **se queda en laboratorio, no promocionar**);
+> el worktree `/tmp/opencode/wt-servo2` conserva el `target/` compilado con
+> GStreamer+WebGL+WebGPU (~6,9 GiB). En `master`: CEF + `jupiter-core`, presets JSON PR #76
+> (135 tests); próximos focos: instalador Windows/ISCC + firma/release, H.264/AAC, i18n/CI.
 | `feat/core-paginas-compartidas-gabriel-windows` | feature | PR #22 mergeado | `jupiter-core`: `page_theme`, `history`, `bookmarks` y `html` (`data_url`); `page_start`/`brand(tag)` parametrizables, render con `Config` + etiqueta de motor y fachadas CEF en `src/`; **82 tests** (53+29). |
 | `feat/core-shields-gabriel-windows` | feature | PR #24 mergeado | `jupiter-core`: `shields` + `resources/filters.txt`; reexport `crate::shields`; `adblock`/`base64`/`ureq` en core; sin cambios de API; **82 tests** (49 bin + 33 core). |
 | `feat/core-games-gabriel-windows` | feature | PR #26 mergeado | `jupiter-core`: `games` (2048/Serpiente); `render_page`/`page_url` con `Config` + `brand_tag`; fachada CEF en `src/games.rs`; **83 tests** (47 bin + 36 core). |
@@ -110,12 +118,11 @@
    **WebView2 en Windows** (`experiments/webview2-windows`, `c8e0f45`) ya está medido como PoC:
    gana distribución/arranque/códecs (H.264/AAC + AV1/VP9 HW), pero no cumple RAM/procesos
    ni CPU 4K → no se promociona; sigue como laboratorio / posible modo ligero Windows.
-4. **En paralelo**: **`experiments/servo-shell`** tiene S0–S4b validados (`e5457ce`, sin
-   merge; incluye WebGL/WebGL2 reales con llvmpipe, WebGPU adapter/device Intel HD 520, audio
-   aislado con sink nulo, historial propio 14/14 tras dormir/restore; YouTube sigue bloqueado
-   por falta de `MediaSource` en Servo 0.9.0, VA-API eliminado, audio audible no verificable;
-   **no promocionar**); siguiente **S5 evaluación/puerta** o pulir pendientes; sin merge a
-   `master` hasta pasar puertas. Detalle en `docs/PLAN-EJECUCION.md`.
+4. **En paralelo**: **`experiments/servo-shell`** S0–S5 validados (`1558324`, sin merge;
+   WebGL/WebGL2 reales, WebGPU adapter/device, audio aislado, historial propio 14/14; YouTube
+   bloqueado por falta de `MediaSource`/MSE; **S5: se queda en laboratorio, no promocionar**;
+   congelado y revisar releases mensuales de Servo). Detalle en
+   [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md).
 
 ## 3. Línea main (CEF): reducir recursos ya
 
@@ -248,9 +255,12 @@
   174,30 MiB); **YouTube sigue sin reproducir** (`MediaSource` ausente en Servo 0.9.0, fallo
   estructural); VA-API eliminado por `servo-media-gstreamer`; historial propio por pestaña
   14/14 tras dormir/restore; 9/9 salidas 0; **no promocionar**. Detalle en `s4b/REPORT.md`.
-- **S5 restante**: evaluación/puerta final con S0–S4b, pendientes estructurales (MSE/YouTube,
-  DRM/Widevine, VA-API, audio audible real, chrome/popups persistentes, descargas sin API,
-  acciones restantes) y decidir laboratorio/modo ligero; opcional main CEF presets JSON/i18n/CI.
+- **S5 — Evaluación/puerta**: ✅ **hecho** (`1558324`, `s5/REPORT.md`): **se queda en
+  laboratorio, no se promociona** a `master`/modo ligero público (MSE/YouTube, APIs web,
+  VA-API, audio audible real, chrome/popups, descargas sin API y DRM pendientes; no cumple
+  ≥30 % recursos con paridad + CPU/1080p no peor + matriz). Congelar S4b como referencia y
+  revisar releases mensuales de Servo; en `master` seguir con CEF + `jupiter-core`
+  (instalador Windows/ISCC + firma/release, H.264/AAC, i18n/CI; presets JSON PR #76 hechos).
 - **Puerta a modo ligero**: pasa subconjunto de webs de lectura/docs + recursos claramente
   menores que CEF en la misma máquina (objetivo orientativo: ≥30 % menos PSS/RAM y procesos
   sin empeorar CPU en 1080p).
