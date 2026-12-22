@@ -800,9 +800,14 @@ Jupiter Rust está abierto a feedback y reportes de errores de la comunidad:
   extensiones de Chrome (API eliminada en Chromium M128), PDF que se abre con el visor externo
   del sistema, arrastrar pestañas con el ratón, i18n y bloqueo de huella/proxy. El detalle y el
   plan están en [`docs/MAPA.md`](docs/MAPA.md) y [`docs/PLAN-EJECUCION.md`](docs/PLAN-EJECUCION.md).
-- **¿Una idea o mejora?** Usa la plantilla de propuesta; si puedes implementarla, manda un PR
-  (ver [`CONTRIBUTING.md`](CONTRIBUTING.md)). El CI de GitHub Actions prueba Windows MSVC y
-  Linux x64 con cada PR.
+- **¿Preguntas, experiencias o ideas?** Pásate por
+  [GitHub Discussions](https://github.com/gabrielmolletones19-star/jupiter-rs/discussions)
+  (categorías Ideas, Q&A y Show and tell); para bugs concretos, mejor un issue. Si quieres
+  empezar a contribuir, hay issues marcados como *good first issue* (i18n fase 4, arrastrar
+  pestañas, accesibilidad, etc.).
+- **¿Una idea o mejora?** Usa la plantilla de propuesta (o Ideas en Discussions); si puedes
+  implementarla, manda un PR (ver [`CONTRIBUTING.md`](CONTRIBUTING.md)). El CI de GitHub
+  Actions prueba Windows MSVC y Linux x64 con cada PR.
 - **¿Un problema de seguridad?** No lo publiques en un issue: sigue [`SECURITY.md`](SECURITY.md)
   (Security → Advisories → Report a vulnerability).
 - **¿Reutilizar código?** La licencia permite uso comercial y derivados, pero exige atribución
@@ -810,7 +815,7 @@ Jupiter Rust está abierto a feedback y reportes de errores de la comunidad:
   o en la documentación del producto.
 - **Descargas y versiones**: el instalador y el portable se publican en
   [GitHub Releases](https://github.com/gabrielmolletones19-star/jupiter-rs/releases) (última
-  prevista: **v0.2.0**; ver [`CHANGELOG.md`](CHANGELOG.md)). Indica
+  publicada: **v0.2.0**; ver [`CHANGELOG.md`](CHANGELOG.md)). Indica
   siempre la versión o commit que probaste; `master` es la rama estable CEF y los experimentos
   viven en ramas `experiments/*`.
 

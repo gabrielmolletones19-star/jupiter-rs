@@ -5,6 +5,19 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-22 (PR #110, docs)**: **preparación del lanzamiento beta**: README con aviso de
+  Windows SmartScreen (instalador sin firma) y enlace a **GitHub Discussions** (activadas; con
+  discusión de bienvenida
+  [#103](https://github.com/gabrielmolletones19-star/jupiter-rs/discussions/103)), plantilla
+  de issues enlazando Discussions, issues de roadmap abiertos
+  ([#104](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/104) i18n fase 4,
+  [#105](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/105) firma,
+  [#106](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/106) H.264/AAC/DRM,
+  [#107](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/107) GUI Linux,
+  [#108](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/108) arrastrar
+  pestañas, [#109](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/109)
+  accesibilidad) y plan/textos de lanzamiento en `docs/LANZAMIENTO.md`. Sin cambios de código
+  Rust.
 - **2026-12-22 (PR #102)**: **barra más cuidada e i18n fase 3**. Barra: separación
   pestañas/toolbar de 7 px + línea divisoria de 1 px (`0xFF1B2238`), toolbar con padding 16/8,
   pestañas con spacing 4 y padding lateral 12. i18n es/en/ru: **Privacidad** (página y avisos

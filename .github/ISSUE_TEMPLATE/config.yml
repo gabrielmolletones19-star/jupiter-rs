@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Preguntas, ideas y experiencias (Discussions)
+    url: https://github.com/gabrielmolletones19-star/jupiter-rs/discussions
+    about: Para preguntas, sugerencias o contar tu experiencia; para bugs concretos usa las plantillas de issue.
   - name: Seguridad (reporte privado)
     url: https://github.com/gabrielmolletones19-star/jupiter-rs/security/advisories/new
     about: No publiques vulnerabilidades en issues; usa el reporte privado de GitHub.

@@ -613,6 +613,11 @@ fondo off (`disable-background-networking`, `disable-component-update`, `disable
       tag; si se busca adopción empresarial, revisar licencia con asesoría legal.
 - ✅ Autoría y citación (PR #93): `AUTHORS.md` + `CITATION.cff` + línea de autor en README para
       portafolio y crédito académico/profesional; 159 tests.
+- ✅ Preparación de lanzamiento beta (PR #110, docs): Discussions activas y enlazadas
+      (bienvenida #103), issues de roadmap #104–#109, aviso SmartScreen en README, y plan y
+      textos de lanzamiento en `docs/LANZAMIENTO.md` (oleada 1 amigos/contactos, oleada 2
+      LinkedIn/X/comunidad Rust). Recomendación: lanzar ya en beta abierta, con avisos de
+      SmartScreen y límites conocidos.
 - ✅ Barra más cuidada e i18n fase 3 (PR #102): separación de 7 px + línea de 1 px entre
       pestañas y toolbar, padding 16/8; traducidos Privacidad, Escudos, Historial y Marcadores
       (incluidos avisos y JS); **176 tests**. Pendiente i18n fase 4: Contraseñas, Perfiles,
