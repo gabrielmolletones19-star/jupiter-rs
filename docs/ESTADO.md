@@ -5,6 +5,13 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-22 (PR #113)**: **i18n fase 4 (Perfiles) y textos para Reddit/Facebook**:
+  `profiles.rs` traduce página (subtítulo con activo, tarjeta, badge, carpeta principal,
+  Usar/Renombrar/Eliminar con confirmaciones, crear perfil y pista) y avisos/errores de
+  `apply_query_lang`/`*_lang` (crear, renombrar, eliminar, cambiar, guardado y validaciones);
+  claves `profiles.*` en es/en/ru y test en inglés/ruso. `docs/LANZAMIENTO.md` añade textos y
+  consejos para **Reddit** (inglés) y **Facebook** (español). **177 tests OK** (14 bin + 163
+  core), release sin warnings. Pendiente i18n fase 4: Contraseñas, Actualizaciones y Juegos.
 - **2026-12-22 (PR #112)**: **seguimiento de códecs/DRM y fallback de navegador del sistema**:
   `docs/CODECS.md` con el estado (AV1/VP9/Opus/MP3 sí; H.264/AAC/HEVC y DRM no en CEF oficial),
   impacto por webs y alternativas gratuitas (WebView2/Edge, issue CEF #3559 de decoders del

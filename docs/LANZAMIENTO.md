@@ -95,6 +95,53 @@ códecs propietarios pueden tardar semanas o meses y están avisados como límit
 > (unsigned: SmartScreen may warn). Feedback/bugs:
 > https://github.com/gabrielmolletones19-star/jupiter-rs
 
+### Reddit (tentativo; leer reglas del subreddit antes)
+
+Subreddits razonables: r/rust (mejor en el hilo periódico de *Show and tell* o con etiqueta
+`Show and tell` si las reglas lo permiten), r/browsers, r/opensource, r/Windows. **No publiques el
+mismo día en todos**: empieza por uno o dos, lee sus reglas de autopromoción y responde a los
+comentarios (allí son muy directos con lo de «otro navegador»; lleva los límites conocidos por
+delante).
+
+Título:
+
+> Jupiter Rust — a desktop browser written in Rust with a native CEF Views toolbar (open beta,
+> Windows)
+
+Cuerpo (inglés):
+
+> Hi! I've been building **Jupiter Rust**, a desktop browser written in Rust that uses
+> CEF/Chromium as the engine but keeps the toolbar/tabs native in Rust (no Electron, no React
+> chrome). It's a personal portfolio project, now in **open beta**.
+>
+> What works: native tabs, real incognito, Shields/adblock, Memory Saver, downloads with
+> pause/resume/cancel, history, bookmarks, passwords vault, profiles, Ctrl+K command palette,
+> settings with sidebar + search, es/en/ru UI with auto-detection, ☰ menu, update checker.
+>
+> Known limits: the installer is **unsigned** (Windows SmartScreen may warn → More info → Run
+> anyway; SHA-256 in `SHA256SUMS.txt`), no H.264/AAC/DRM in the official CEF build (YouTube
+> works with AV1/VP9; some MP4/DRM sites don't), Chrome extensions not supported, Linux compiles
+> in CI but the GUI is untested.
+>
+> Download: https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.0
+> Feedback/bugs: https://github.com/gabrielmolletones19-star/jupiter-rs/discussions and Issues.
+> There's an "Open in system browser" fallback in the ☰ menu for sites that need codecs/DRM.
+> Thanks for trying it!
+
+### Facebook (español, tono personal)
+
+> Les cuento que llevo un tiempo haciendo **Jupiter Rust**, un navegador de escritorio en Rust
+> con motor CEF/Chromium. Ya está en **beta abierta** para Windows (instalador/portable):
+> https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.0
+>
+> Tiene pestañas nativas, modo incógnito, bloqueo de anuncios, ahorro de memoria, descargas,
+> contraseñas, perfiles, español/inglés/ruso y un menú ☰ con las opciones. El instalador aún no
+> está firmado, así que Windows va a mostrar un aviso (Más información → Ejecutar de todas
+> formas). YouTube va bien; algunas webs con vídeo H.264/DRM no van todavía.
+>
+> Si lo prueban, cualquier cosa que no se entienda o falle me la dicen o la abren aquí:
+> https://github.com/gabrielmolletones19-star/jupiter-rs/issues ¡Gracias! 🙌
+
 ### Mensaje corto para amigos (WhatsApp/Telegram)
 
 > Epale, estoy probando un navegador que hice en Rust (Jupiter Rust). ¿Me lo instalas y lo usas

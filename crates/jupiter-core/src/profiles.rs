@@ -171,15 +171,17 @@ pub fn data_dir_for(base: &Path, set: &ProfileSet) -> PathBuf {
     profile_dir(base, &set.active)
 }
 
-fn normalize_name(name: &str) -> Result<String, String> {
+fn normalize_name(name: &str, lang: crate::i18n::Lang) -> Result<String, String> {
     let cleaned: String = name.chars().filter(|c| !c.is_control()).collect();
     let cleaned = cleaned.trim();
     if cleaned.is_empty() {
-        return Err("el nombre del perfil no puede estar vacío".to_string());
+        return Err(crate::i18n::t(lang, "profiles.err_empty_name").to_string());
     }
     if cleaned.chars().count() > MAX_NAME_CHARS {
-        return Err(format!(
-            "el nombre del perfil no puede superar {MAX_NAME_CHARS} caracteres"
+        return Err(crate::i18n::tf(
+            lang,
+            "profiles.err_name_too_long",
+            &[&MAX_NAME_CHARS.to_string()],
         ));
     }
     Ok(cleaned.to_string())
@@ -240,19 +242,32 @@ fn unique_id(set: &ProfileSet, slug: &str) -> String {
 
 /// Crea un perfil nuevo (sin activarlo).
 pub fn create_profile(set: &mut ProfileSet, name: &str) -> Result<Profile, String> {
-    let name = normalize_name(name)?;
+    create_profile_lang(set, name, crate::i18n::spanish())
+}
+
+/// Como [`create_profile`] con los mensajes de error en el idioma indicado.
+pub fn create_profile_lang(
+    set: &mut ProfileSet,
+    name: &str,
+    lang: crate::i18n::Lang,
+) -> Result<Profile, String> {
+    let name = normalize_name(name, lang)?;
     if set
         .list
         .iter()
         .any(|p| p.name.to_lowercase() == name.to_lowercase())
     {
-        return Err("ya existe un perfil con ese nombre".to_string());
+        return Err(crate::i18n::t(lang, "profiles.err_duplicate").to_string());
     }
     if set.list.len() >= MAX_PROFILES {
-        return Err(format!("máximo {MAX_PROFILES} perfiles"));
+        return Err(crate::i18n::tf(
+            lang,
+            "profiles.err_max",
+            &[&MAX_PROFILES.to_string()],
+        ));
     }
     let slug = slugify(&name).ok_or_else(|| {
-        "el nombre debe incluir letras o números (se usa para la carpeta del perfil)".to_string()
+        crate::i18n::t(lang, "profiles.err_need_letters").to_string()
     })?;
     let id = unique_id(set, &slug);
     let profile = Profile {
@@ -265,16 +280,26 @@ pub fn create_profile(set: &mut ProfileSet, name: &str) -> Result<Profile, Strin
 
 /// Renombra un perfil existente (su carpeta/id no cambia).
 pub fn rename_profile(set: &mut ProfileSet, id: &str, new_name: &str) -> Result<(), String> {
-    let name = normalize_name(new_name)?;
+    rename_profile_lang(set, id, new_name, crate::i18n::spanish())
+}
+
+/// Como [`rename_profile`] con los mensajes de error en el idioma indicado.
+pub fn rename_profile_lang(
+    set: &mut ProfileSet,
+    id: &str,
+    new_name: &str,
+    lang: crate::i18n::Lang,
+) -> Result<(), String> {
+    let name = normalize_name(new_name, lang)?;
     if set
         .list
         .iter()
         .any(|p| p.id != id && p.name.to_lowercase() == name.to_lowercase())
     {
-        return Err("ya existe un perfil con ese nombre".to_string());
+        return Err(crate::i18n::t(lang, "profiles.err_duplicate").to_string());
     }
     let Some(profile) = set.list.iter_mut().find(|p| p.id == id) else {
-        return Err("perfil no encontrado".to_string());
+        return Err(crate::i18n::t(lang, "profiles.err_not_found").to_string());
     };
     profile.name = name;
     Ok(())
@@ -282,14 +307,23 @@ pub fn rename_profile(set: &mut ProfileSet, id: &str, new_name: &str) -> Result<
 
 /// Elimina un perfil (nunca el Principal ni el activo). Devuelve su id para borrar la carpeta.
 pub fn remove_profile(set: &mut ProfileSet, id: &str) -> Result<String, String> {
+    remove_profile_lang(set, id, crate::i18n::spanish())
+}
+
+/// Como [`remove_profile`] con los mensajes de error en el idioma indicado.
+pub fn remove_profile_lang(
+    set: &mut ProfileSet,
+    id: &str,
+    lang: crate::i18n::Lang,
+) -> Result<String, String> {
     let Some(profile) = set.list.iter().find(|p| p.id == id) else {
-        return Err("perfil no encontrado".to_string());
+        return Err(crate::i18n::t(lang, "profiles.err_not_found").to_string());
     };
     if id == DEFAULT_ID {
-        return Err("el perfil Principal no se puede eliminar".to_string());
+        return Err(crate::i18n::t(lang, "profiles.err_default_delete").to_string());
     }
     if set.active == id {
-        return Err("no se puede eliminar el perfil activo; cambia a otro primero".to_string());
+        return Err(crate::i18n::t(lang, "profiles.err_active_delete").to_string());
     }
     let removed = profile.id.clone();
     set.list.retain(|p| p.id != id);
@@ -299,8 +333,17 @@ pub fn remove_profile(set: &mut ProfileSet, id: &str) -> Result<String, String> 
 /// Cambia el perfil activo. Devuelve `Ok(true)` si cambió (hay que reiniciar) o `Ok(false)` si
 /// ya estaba activo.
 pub fn set_active_profile(set: &mut ProfileSet, id: &str) -> Result<bool, String> {
+    set_active_profile_lang(set, id, crate::i18n::spanish())
+}
+
+/// Como [`set_active_profile`] con los mensajes de error en el idioma indicado.
+pub fn set_active_profile_lang(
+    set: &mut ProfileSet,
+    id: &str,
+    lang: crate::i18n::Lang,
+) -> Result<bool, String> {
     if !set.list.iter().any(|p| p.id == id) {
-        return Err("perfil no encontrado".to_string());
+        return Err(crate::i18n::t(lang, "profiles.err_not_found").to_string());
     }
     if set.active == id {
         return Ok(false);
@@ -320,6 +363,15 @@ pub struct QueryOutcome {
 
 /// Aplica `?create=1&name=`, `?rename=<id>&name=`, `?del=<id>` o `?switch=<id>` sobre el set.
 pub fn apply_query(set: &mut ProfileSet, query: &str) -> QueryOutcome {
+    apply_query_lang(set, query, crate::i18n::spanish())
+}
+
+/// Como [`apply_query`] con los avisos en el idioma indicado.
+pub fn apply_query_lang(
+    set: &mut ProfileSet,
+    query: &str,
+    lang: crate::i18n::Lang,
+) -> QueryOutcome {
     let pairs = parse_query(query);
     let get = |key: &str| {
         pairs
@@ -330,49 +382,48 @@ pub fn apply_query(set: &mut ProfileSet, query: &str) -> QueryOutcome {
     let mut outcome = QueryOutcome::default();
     if get("create").is_some() {
         let name = get("name").unwrap_or("");
-        outcome.notice = Some(match create_profile(set, name) {
+        outcome.notice = Some(match create_profile_lang(set, name, lang) {
             Ok(profile) => {
                 outcome.changed = true;
-                format!(
-                    "Perfil «{}» creado. Pulsa Usar para cambiar a él.",
-                    profile.name
-                )
+                crate::i18n::tf(lang, "profiles.created", &[&profile.name])
             }
-            Err(err) => format!("No se pudo crear el perfil: {err}."),
+            Err(err) => crate::i18n::tf(lang, "profiles.create_failed", &[&err]),
         });
         return outcome;
     }
     if let Some(id) = get("rename") {
         let name = get("name").unwrap_or("");
-        outcome.notice = Some(match rename_profile(set, id, name) {
+        outcome.notice = Some(match rename_profile_lang(set, id, name, lang) {
             Ok(()) => {
                 outcome.changed = true;
-                "Perfil renombrado.".to_string()
+                crate::i18n::t(lang, "profiles.renamed").to_string()
             }
-            Err(err) => format!("No se pudo renombrar: {err}."),
+            Err(err) => crate::i18n::tf(lang, "profiles.rename_failed", &[&err]),
         });
         return outcome;
     }
     if let Some(id) = get("del") {
-        outcome.notice = Some(match remove_profile(set, id) {
+        outcome.notice = Some(match remove_profile_lang(set, id, lang) {
             Ok(removed) => {
                 outcome.changed = true;
                 outcome.removed_id = Some(removed);
-                "Perfil eliminado junto con sus datos.".to_string()
+                crate::i18n::t(lang, "profiles.deleted").to_string()
             }
-            Err(err) => format!("No se pudo eliminar: {err}."),
+            Err(err) => crate::i18n::tf(lang, "profiles.delete_failed", &[&err]),
         });
         return outcome;
     }
     if let Some(id) = get("switch") {
-        outcome.notice = Some(match set_active_profile(set, id) {
+        outcome.notice = Some(match set_active_profile_lang(set, id, lang) {
             Ok(true) => {
                 outcome.changed = true;
                 outcome.restart = true;
-                format!("Cambiando al perfil «{}»… Jupiter se reiniciará.", set.active_name())
+                crate::i18n::tf(lang, "profiles.switching", &[&set.active_name()])
             }
-            Ok(false) => format!("Ya estás usando el perfil «{}».", set.active_name()),
-            Err(err) => format!("No se pudo cambiar de perfil: {err}."),
+            Ok(false) => {
+                crate::i18n::tf(lang, "profiles.already_active", &[&set.active_name()])
+            }
+            Err(err) => crate::i18n::tf(lang, "profiles.switch_failed", &[&err]),
         });
         return outcome;
     }
@@ -384,10 +435,14 @@ pub fn apply_query(set: &mut ProfileSet, query: &str) -> QueryOutcome {
 pub fn apply_action(query: &str) -> (Option<String>, bool) {
     let base = crate::config::base_data_dir();
     let mut set = load_from(&base);
-    let outcome = apply_query(&mut set, query);
+    let lang = crate::i18n::active();
+    let outcome = apply_query_lang(&mut set, query, lang);
     if outcome.changed {
         if let Err(err) = save_to(&base, &set) {
-            return (Some(format!("No se pudo guardar profiles.txt: {err}.")), false);
+            return (
+                Some(crate::i18n::tf(lang, "profiles.save_failed", &[&err])),
+                false,
+            );
         }
     }
     if let Some(id) = &outcome.removed_id {
@@ -462,75 +517,98 @@ pub fn render_page(
     cfg: &Config,
     brand_tag: &str,
 ) -> String {
+    let lang = cfg.lang();
+    let tr = |key: &'static str| -> &'static str { crate::i18n::t(lang, key) };
+    let tf = |key: &str, args: &[&str]| crate::i18n::tf(lang, key, args);
     let mut html = String::with_capacity(6144);
-    html.push_str(&crate::page_theme::page_start_config(TITLE, PAGE_STYLE, cfg));
+    html.push_str(&crate::page_theme::page_start_config(
+        tr("profiles.title"),
+        PAGE_STYLE,
+        cfg,
+    ));
     html.push_str("<body><main class=\"shell\">");
     html.push_str(&crate::page_theme::brand(brand_tag));
-    let subtitle = format!(
-        "{} {} · activo: {}. Cada perfil guarda su config, sesión, historial, marcadores, contraseñas y perfil CEF.",
-        set.list.len(),
-        if set.list.len() == 1 {
-            "perfil"
-        } else {
-            "perfiles"
-        },
-        set.active_name()
-    );
-    html.push_str("<header class=\"page-head\"><div><p class=\"eyebrow\">Cuentas</p><h1>");
-    html.push_str(TITLE);
-    html.push_str("</h1><p class=\"subtitle\">");
-    html.push_str(&escape_html(&subtitle));
-    html.push_str("</p></div></header>");
+    let count = set.list.len().to_string();
+    let active_name = set.active_name();
+    let subtitle = if set.list.len() == 1 {
+        tf("profiles.subtitle_one", &[&count, &active_name])
+    } else {
+        tf("profiles.subtitle_many", &[&count, &active_name])
+    };
+    html.push_str(&format!(
+        "<header class=\"page-head\"><div><p class=\"eyebrow\">{}</p><h1>{}</h1><p class=\"subtitle\">{}</p></div></header>",
+        escape_html(tr("profiles.eyebrow")),
+        escape_html(tr("profiles.title")),
+        escape_html(&subtitle)
+    ));
     if let Some(text) = notice.filter(|t| !t.trim().is_empty()) {
         html.push_str("<p class=\"notice\" role=\"status\">");
         html.push_str(&escape_html(text.trim()));
         html.push_str("</p>");
     }
 
-    html.push_str("<section class=\"card\"><div class=\"card-head\"><span class=\"card-icon\">");
-    html.push_str(ICON_USERS);
-    html.push_str("</span><h2>Perfiles</h2></div><ul class=\"profiles\">");
+    html.push_str(&format!(
+        "<section class=\"card\"><div class=\"card-head\"><span class=\"card-icon\">{ICON_USERS}</span><h2>{}</h2></div><ul class=\"profiles\">",
+        escape_html(tr("profiles.profiles_card"))
+    ));
     for profile in &set.list {
         let id = escape_html(&profile.id);
-        let name = escape_html(&profile.name);
+        let raw_name = profile.name.as_str();
+        let name = escape_html(raw_name);
         let is_active = profile.id == set.active;
         let is_default = profile.id == DEFAULT_ID;
         let class = if is_active { "profile active" } else { "profile" };
         let path = if is_default {
-            "Carpeta de datos principal".to_string()
+            escape_html(tr("profiles.main_data_dir"))
         } else {
             format!("profiles/{}", escape_html(&profile.id))
         };
-        html.push_str(&format!("<li class=\"{class}\"><div class=\"profile-main\"><div class=\"profile-title\"><strong>{name}</strong>"));
+        html.push_str(&format!(
+            "<li class=\"{class}\"><div class=\"profile-main\"><div class=\"profile-title\"><strong>{name}</strong>"
+        ));
         if is_active {
-            html.push_str("<span class=\"badge\">Activo</span>");
+            html.push_str(&format!(
+                "<span class=\"badge\">{}</span>",
+                escape_html(tr("profiles.active_badge"))
+            ));
         }
         html.push_str(&format!(
             "</div><span class=\"profile-path\">{path}</span></div><div class=\"profile-actions\">"
         ));
         if !is_active {
             html.push_str(&format!(
-                "<a class=\"btn\" href=\"{ACTION_PREFIX}switch={id}\" onclick=\"return confirm('¿Cambiar de perfil? Jupiter se reiniciará para abrir el perfil elegido.')\">Usar</a>"
+                "<a class=\"btn\" href=\"{ACTION_PREFIX}switch={id}\" onclick=\"return confirm('{}')\">{}</a>",
+                escape_html(tr("profiles.switch_confirm")),
+                escape_html(tr("profiles.switch_btn"))
             ));
         }
+        let rename_aria = escape_html(&tf("profiles.rename_aria", &[raw_name]));
         html.push_str(&format!(
-            "<form class=\"rename\" action=\"{ACTION_BASE}\" method=\"GET\"><input type=\"hidden\" name=\"rename\" value=\"{id}\"><input type=\"text\" name=\"name\" value=\"{name}\" maxlength=\"32\" aria-label=\"Nuevo nombre de {name}\" autocomplete=\"off\"><button class=\"mini\" type=\"submit\">Renombrar</button></form>"
+            "<form class=\"rename\" action=\"{ACTION_BASE}\" method=\"GET\"><input type=\"hidden\" name=\"rename\" value=\"{id}\"><input type=\"text\" name=\"name\" value=\"{name}\" maxlength=\"32\" aria-label=\"{rename_aria}\" autocomplete=\"off\"><button class=\"mini\" type=\"submit\">{}</button></form>",
+            escape_html(tr("profiles.rename_btn"))
         ));
         if !is_active && !is_default {
             html.push_str(&format!(
-                "<a class=\"mini danger\" href=\"{ACTION_PREFIX}del={id}\" onclick=\"return confirm('¿Eliminar este perfil y todos sus datos?')\">Eliminar</a>"
+                "<a class=\"mini danger\" href=\"{ACTION_PREFIX}del={id}\" onclick=\"return confirm('{}')\">{}</a>",
+                escape_html(tr("profiles.delete_confirm")),
+                escape_html(tr("profiles.delete_btn"))
             ));
         }
         html.push_str("</div></li>");
     }
     html.push_str("</ul></section>");
 
-    html.push_str("<section class=\"card\"><div class=\"card-head\"><span class=\"card-icon\">");
-    html.push_str(ICON_USERS);
-    html.push_str("</span><h2>Crear perfil</h2></div><form class=\"form\" action=\"");
-    html.push_str(ACTION_BASE);
-    html.push_str("\" method=\"GET\"><input type=\"hidden\" name=\"create\" value=\"1\"><label class=\"field\"><span>Nombre del perfil</span><input type=\"text\" name=\"name\" required maxlength=\"32\" placeholder=\"p. ej. Trabajo, Personal\" autocomplete=\"off\"></label><div class=\"actions\"><button class=\"btn\" type=\"submit\">Crear perfil</button></div></form>");
-    html.push_str("<p class=\"hint-sec\">Al cambiar de perfil Jupiter se reinicia para abrir otro entorno aislado. El perfil <strong>Principal</strong> sigue usando la carpeta de datos actual, así que conserva todo lo que ya tenías. El nuevo perfil se crea en <code>profiles/&lt;id&gt;</code> la primera vez que se usa.</p></section>");
+    html.push_str(&format!(
+        "<section class=\"card\"><div class=\"card-head\"><span class=\"card-icon\">{ICON_USERS}</span><h2>{}</h2></div><form class=\"form\" action=\"{ACTION_BASE}\" method=\"GET\"><input type=\"hidden\" name=\"create\" value=\"1\"><label class=\"field\"><span>{}</span><input type=\"text\" name=\"name\" required maxlength=\"32\" placeholder=\"{}\" autocomplete=\"off\"></label><div class=\"actions\"><button class=\"btn\" type=\"submit\">{}</button></div></form>",
+        escape_html(tr("profiles.create_card")),
+        escape_html(tr("profiles.name_label")),
+        escape_html(tr("profiles.name_placeholder")),
+        escape_html(tr("profiles.create_btn"))
+    ));
+    html.push_str(&format!(
+        "<p class=\"hint-sec\">{}</p></section>",
+        tr("profiles.hint")
+    ));
     html.push_str("</main></body></html>");
     html
 }
@@ -705,5 +783,41 @@ mod tests {
         assert!(only_default.contains("1 perfil · activo: Principal"));
         assert!(!only_default.contains("?switch="));
         assert!(!only_default.contains("?del="));
+    }
+
+    #[test]
+    fn renders_translated_for_english_and_russian() {
+        let mut cfg = Config::default();
+        cfg.language = "en".to_string();
+        let set = ProfileSet {
+            active: "default".to_string(),
+            list: vec![
+                Profile {
+                    id: "default".to_string(),
+                    name: "Principal".to_string(),
+                },
+                Profile {
+                    id: "work".to_string(),
+                    name: "Work".to_string(),
+                },
+            ],
+        };
+        let html = render_page(&set, Some("Notice"), &cfg, "CEF");
+        assert!(html.contains("<title>Profiles</title>"));
+        assert!(html.contains("2 profiles · active: Principal"));
+        assert!(html.contains("Create profile"));
+        assert!(html.contains("New name for Work"));
+        assert!(html.contains("Switch profile?"));
+        let mut out_set = ProfileSet::default();
+        let out = apply_query_lang(&mut out_set, "del=default", crate::i18n::english());
+        assert!(out.notice.unwrap().contains("cannot be deleted"));
+        cfg.language = "ru".to_string();
+        let ru = render_page(&set, None, &cfg, "CEF");
+        assert!(ru.contains("<title>Профили</title>"));
+        assert!(ru.contains("Создать профиль"));
+        assert!(ru.contains("Использовать"));
+        let mut ru_set = ProfileSet::default();
+        let out = apply_query_lang(&mut ru_set, "create=1&name=Work", crate::i18n::by_code("ru").unwrap());
+        assert!(out.notice.unwrap().contains("Профиль"));
     }
 }
