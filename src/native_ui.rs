@@ -1465,14 +1465,13 @@ pub fn refresh_tabs() {
                 )));
             }
         }
-        if let Some(fav) = tab.favicon.clone() {
-            if tab.favicon_applied != fav.id {
+        if let Some(fav) = tab.favicon.clone()
+            && tab.favicon_applied != fav.id {
                 if let Some(btn) = &tab.title_btn {
                     apply_favicon(btn, &fav);
                 }
                 tab.favicon_applied = fav.id;
             }
-        }
     }
 
     if let Some(ui) = st.ui.as_ref() {

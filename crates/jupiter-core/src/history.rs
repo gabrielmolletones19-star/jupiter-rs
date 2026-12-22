@@ -484,9 +484,11 @@ mod tests {
 
     #[test]
     fn render_uses_config_theme_and_brand_tag() {
-        let mut cfg = Config::default();
-        cfg.accent = "rose".to_string();
-        cfg.page_theme = "ocean".to_string();
+        let cfg = Config {
+            accent: "rose".to_string(),
+            page_theme: "ocean".to_string(),
+            ..Config::default()
+        };
         let html = render_page(&[], &cfg, "Servo");
         assert!(html.contains("--accent:#e65c8e"));
         assert!(html.contains("--bg:#06111a"));
@@ -588,15 +590,19 @@ mod tests {
 
     #[test]
     fn renders_translated_for_english_and_russian() {
-        let mut cfg = Config::default();
-        cfg.language = "en".to_string();
+        let cfg = Config {
+            language: "en".to_string(),
+            ..Config::default()
+        };
         let html = render_page(&sample(), &cfg, "CEF");
         assert!(html.contains("<title>History</title>"));
         assert!(html.contains("Import history from another browser"));
         assert!(html.contains("Choose file…"));
         assert!(html.contains("\"history.js_locale\":\"en-US\""));
-        let mut ru_cfg = Config::default();
-        ru_cfg.language = "ru".to_string();
+        let ru_cfg = Config {
+            language: "ru".to_string(),
+            ..Config::default()
+        };
         let ru = render_page(&sample(), &ru_cfg, "CEF");
         assert!(ru.contains("<title>История</title>"));
         assert!(ru.contains("Импорт истории из другого браузера"));

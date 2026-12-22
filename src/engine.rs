@@ -84,6 +84,7 @@ pub trait EngineBackend {
     ) -> Option<String>;
 
     /// Actualiza el estado y progreso de una descarga ya registrada.
+    #[allow(clippy::too_many_arguments)]
     fn update_download(
         &self,
         tab_id: u32,

@@ -96,12 +96,11 @@ fn platform_total_footprint_mb() -> Option<u64> {
         };
         for line in text.lines() {
             if let Some(rest) = line.strip_prefix("Pss:") {
-                if let Some(kb) = rest.split_whitespace().next().and_then(|v| v.parse::<u64>().ok()) {
-                    if kb > 0 {
+                if let Some(kb) = rest.split_whitespace().next().and_then(|v| v.parse::<u64>().ok())
+                    && kb > 0 {
                         total_kb = total_kb.saturating_add(kb);
                         found = true;
                     }
-                }
                 break;
             }
         }

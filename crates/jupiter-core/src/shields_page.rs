@@ -65,9 +65,9 @@ fn parse_query(query: &str) -> Vec<(String, String)> {
     query
         .split('&')
         .filter(|p| !p.is_empty())
-        .filter_map(|pair| {
+        .map(|pair| {
             let (k, v) = pair.split_once('=').unwrap_or((pair, ""));
-            Some((percent_decode(k), percent_decode(v)))
+            (percent_decode(k), percent_decode(v))
         })
         .collect()
 }
@@ -132,14 +132,13 @@ pub fn apply_action_to(cfg: &mut Config, site: &str, pairs: &[(String, String)])
                 changed = true;
             }
             "allow_add" => {
-                if let Some(domain) = config::normalize_domain(value) {
-                    if !cfg.shields_allowlist.iter().any(|d| d == &domain) {
+                if let Some(domain) = config::normalize_domain(value)
+                    && !cfg.shields_allowlist.iter().any(|d| d == &domain) {
                         cfg.shields_allowlist.push(domain);
                         cfg.shields_allowlist.sort();
                         cfg.shields_allowlist.dedup();
                         changed = true;
                     }
-                }
             }
             "allow_remove" => {
                 if let Some(domain) = config::normalize_domain(value) {
@@ -353,7 +352,7 @@ pub fn render_page(
             escape_html(tr("shields.blocked_on_site"))
         ));
         html.push_str(&bars_html(
-            &site_stats,
+            site_stats,
             tr("shields.site_empty"),
             lang,
         ));
@@ -388,7 +387,7 @@ pub fn render_page(
         escape_html(tr("shields.blocked_total"))
     ));
     html.push_str(&bars_html(
-        &total,
+        total,
         tr("shields.global_empty"),
         lang,
     ));
@@ -477,7 +476,7 @@ pub fn render_page(
     } else {
         html.push_str("<ul class=\"allow-list\">");
         for domain in allowlist {
-            let d = escape_html(&domain);
+            let d = escape_html(domain);
             html.push_str(&format!(
                 "<li class=\"allow-item\"><span>{d}</span><a href=\"{ACTION_PREFIX}allow_remove={d}&site={site_escaped}\" title=\"{}\">×</a></li>",
                 escape_html(tr("shields.allow_remove_title"))
@@ -547,8 +546,10 @@ mod tests {
 
     #[test]
     fn page_marks_allowlisted_site_and_disabled_global() {
-        let mut cfg = Config::default();
-        cfg.shields_allowlist = vec!["example.com".to_string()];
+        let mut cfg = Config {
+            shields_allowlist: vec!["example.com".to_string()],
+            ..Config::default()
+        };
         let empty = BlockStats::default();
         let html = render_page(
             "example.com",
@@ -684,8 +685,10 @@ mod tests {
 
     #[test]
     fn renders_translated_for_english_and_russian() {
-        let mut cfg = Config::default();
-        cfg.language = "en".to_string();
+        let mut cfg = Config {
+            language: "en".to_string(),
+            ..Config::default()
+        };
         let mut total = BlockStats::default();
         total.record("script");
         total.record("image");

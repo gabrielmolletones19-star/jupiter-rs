@@ -802,9 +802,11 @@ mod tests {
 
     #[test]
     fn theme_css_overrides_tokens_for_config() {
-        let mut cfg = Config::default();
-        cfg.accent = "rose".to_string();
-        cfg.page_theme = "ocean".to_string();
+        let cfg = Config {
+            accent: "rose".to_string(),
+            page_theme: "ocean".to_string(),
+            ..Config::default()
+        };
         let css = theme_css(&cfg.accent, &cfg.page_theme);
         assert!(css.contains("--accent:#e65c8e"));
         assert!(css.contains("--accent-rgb:230,92,142"));
@@ -969,8 +971,10 @@ mod tests {
 
     #[test]
     fn light_preset_emits_light_scheme_tokens_and_meta() {
-        let mut cfg = Config::default();
-        cfg.theme_preset = "pergamino".to_string();
+        let cfg = Config {
+            theme_preset: "pergamino".to_string(),
+            ..Config::default()
+        };
         let css = theme_css_for(&cfg);
         assert!(css.contains("--accent:#9c3d1c"));
         assert!(css.contains("--bg:#f4efe4"));

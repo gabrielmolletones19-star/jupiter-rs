@@ -50,6 +50,7 @@ fn fnv1a(bytes: &[u8]) -> u64 {
 
 /// Nombre del pipe por perfil (misma carpeta de datos → misma instancia).
 #[cfg(any(windows, test))]
+#[cfg_attr(not(windows), allow(dead_code))]
 fn pipe_name_for_dir(dir: &std::path::Path) -> String {
     let text = dir.to_string_lossy().replace('\\', "/").to_ascii_lowercase();
     let text = text.trim_end_matches('/');

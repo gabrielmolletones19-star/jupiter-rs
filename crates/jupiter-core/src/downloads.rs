@@ -126,16 +126,14 @@ fn taken_lock() -> &'static Mutex<HashSet<PathBuf>> {
 /// Carpeta de Descargas del usuario (`%USERPROFILE%\Downloads` en Windows,
 /// `$HOME/Downloads` en Linux/macOS; respaldo `<data_dir>/downloads`).
 pub fn download_dir() -> PathBuf {
-    if let Ok(profile) = std::env::var("USERPROFILE") {
-        if !profile.trim().is_empty() {
+    if let Ok(profile) = std::env::var("USERPROFILE")
+        && !profile.trim().is_empty() {
             return PathBuf::from(profile).join("Downloads");
         }
-    }
-    if let Ok(home) = std::env::var("HOME") {
-        if !home.trim().is_empty() {
+    if let Ok(home) = std::env::var("HOME")
+        && !home.trim().is_empty() {
             return PathBuf::from(home).join("Downloads");
         }
-    }
     crate::config::data_dir().join("downloads")
 }
 
@@ -766,9 +764,11 @@ mod tests {
 
     #[test]
     fn render_uses_config_theme_and_brand_tag() {
-        let mut cfg = Config::default();
-        cfg.accent = "blue".to_string();
-        cfg.page_theme = "sunset".to_string();
+        let cfg = Config {
+            accent: "blue".to_string(),
+            page_theme: "sunset".to_string(),
+            ..Config::default()
+        };
         let html = render_page(&[], "/tmp/Descargas", &cfg, "Servo");
         assert!(html.contains("--accent:#3f8cff"));
         assert!(html.contains("--bg:#17100e"));

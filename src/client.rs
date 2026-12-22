@@ -75,6 +75,7 @@ wrap_permission_handler! {
             callback: Option<&mut PermissionPromptCallback>,
         ) -> i32 {
             // `get_raw()` devuelve i32 en Windows y u32 en Linux según los bindings de cef-rs.
+            #[allow(clippy::unnecessary_cast)]
             let multiple_downloads = PermissionRequestTypes::MULTIPLE_DOWNLOADS.get_raw() as u32;
             if requested_permissions & multiple_downloads != 0 {
                 if !engine::backend().allow_permission(self.tab_id, "multiple_downloads") {
@@ -163,11 +164,10 @@ fn handle_devtools_key(browser: Option<&mut Browser>, event: Option<&KeyEvent>) 
         || (ev.windows_key_code == VK_I && ctrl && shift && !alt);
     let console = ev.windows_key_code == VK_J && ctrl && shift && !alt;
     if close {
-        if let Some(browser) = browser {
-            if let Some(host) = browser.host() {
+        if let Some(browser) = browser
+            && let Some(host) = browser.host() {
                 host.close_browser(1);
             }
-        }
         return 1;
     }
     console as i32
@@ -295,11 +295,10 @@ wrap_context_menu_handler! {
             let (x, y) = params
                 .map(|p| (p.xcoord(), p.ycoord()))
                 .unwrap_or((0, 0));
-            if let Some(browser) = browser {
-                if let Some(tab_id) = crate::browser::tab_id_for_browser(browser) {
+            if let Some(browser) = browser
+                && let Some(tab_id) = crate::browser::tab_id_for_browser(browser) {
                     crate::engine::backend().show_dev_tools(tab_id, Some((x, y)));
                 }
-            }
             1
         }
     }
@@ -457,8 +456,8 @@ wrap_display_handler! {
                     1
                 }
                 ConsoleSignal::CosmeticProbe { classes, ids } => {
-                    if let Some(browser) = browser {
-                        if let Some(frame) = browser.main_frame() {
+                    if let Some(browser) = browser
+                        && let Some(frame) = browser.main_frame() {
                             let page_url = CefString::from(&frame.url()).to_string();
                             engine::dispatch_event(EngineEvent::CosmeticProbe {
                                 tab_id: self.tab_id,
@@ -467,12 +466,11 @@ wrap_display_handler! {
                                 ids,
                             });
                         }
-                    }
                     1
                 }
                 ConsoleSignal::PasswordSave { username, password } => {
-                    if let Some(browser) = browser {
-                        if let Some(frame) = browser.main_frame() {
+                    if let Some(browser) = browser
+                        && let Some(frame) = browser.main_frame() {
                             let page_url = CefString::from(&frame.url()).to_string();
                             engine::dispatch_event(EngineEvent::PasswordSave {
                                 tab_id: self.tab_id,
@@ -481,7 +479,6 @@ wrap_display_handler! {
                                 password,
                             });
                         }
-                    }
                     1
                 }
                 ConsoleSignal::CosmeticNoop => 1,
@@ -695,24 +692,22 @@ wrap_request_handler! {
             }
             // Privacidad: la página y sus acciones de borrado (`?what=history|cookies|cache|
             // downloads|all`) se ejecutan en el hilo UI y recargan la página con el aviso.
-            if crate::privacy::is_page_action(&url) {
-                if let Some(next) = crate::privacy::handle_action(&url) {
+            if crate::privacy::is_page_action(&url)
+                && let Some(next) = crate::privacy::handle_action(&url) {
                     if let Some(id) = tab_id {
                         engine::backend().navigate(id, &next);
                     }
                     return 1;
                 }
-            }
             // Descargas: «Abrir» (los PDF con el visor del sistema), «Abrir carpeta» y «Vaciar
             // lista» se ejecutan y se recarga la página de Descargas con el aviso.
-            if crate::downloads::is_action(&url) {
-                if let Some(next) = crate::downloads::handle_action(&url) {
+            if crate::downloads::is_action(&url)
+                && let Some(next) = crate::downloads::handle_action(&url) {
                     if let Some(id) = tab_id {
                         engine::backend().navigate(id, &next);
                     }
                     return 1;
                 }
-            }
             // Ajustes: «Exportar ajustes» / «Importar ajustes» abren un diálogo nativo; al
             // elegir archivo se escribe/lee config.txt y se recarga Ajustes con el aviso.
             if crate::settings::is_export_action(&url) || crate::settings::is_import_action(&url) {

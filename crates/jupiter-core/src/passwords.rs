@@ -2,9 +2,9 @@
 //!
 //! - En disco: `<data_dir>/vault.bin` con cabecera `JUPV1` + iteraciones (u32 LE) + salt (16 B)
 //!   + nonce (12 B) + texto cifrado con AES-256-GCM. La clave de 32 B se deriva de la contraseña
-//!   maestra con PBKDF2-HMAC-SHA256 (210 000 iteraciones); la contraseña maestra no se guarda y
-//!   la clave solo vive en memoria mientras la bóveda está desbloqueada (se borra al bloquear o
-//!   cerrar Jupiter).
+//!     maestra con PBKDF2-HMAC-SHA256 (210 000 iteraciones); la contraseña maestra no se guarda y
+//!     la clave solo vive en memoria mientras la bóveda está desbloqueada (se borra al bloquear o
+//!     cerrar Jupiter).
 //! - Importación: CSV exportado de Chrome/Edge (`name,url,username,password,note`) o Firefox
 //!   (`url,username,password,...`), con parser RFC 4180 (comillas, comas y saltos dentro de comillas).
 //! - Página interna: crear/desbloquear la bóveda, añadir/eliminar entradas, mostrar/copiar
@@ -1437,8 +1437,10 @@ mod tests {
 
     #[test]
     fn renders_translated_for_english_and_russian() {
-        let mut cfg = Config::default();
-        cfg.language = "en".to_string();
+        let mut cfg = Config {
+            language: "en".to_string(),
+            ..Config::default()
+        };
         let entries = vec![Credential {
             site: "example.com".to_string(),
             username: String::new(),

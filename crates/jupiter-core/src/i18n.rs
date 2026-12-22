@@ -118,11 +118,10 @@ fn is_neutral_locale(locale: &str) -> bool {
 /// inglés como idioma internacional.
 pub fn resolve(preference: &str, system_locale: &str) -> Lang {
     let pref = preference.trim();
-    if !pref.is_empty() && !pref.eq_ignore_ascii_case("auto") {
-        if let Some(lang) = match_locale(pref) {
+    if !pref.is_empty() && !pref.eq_ignore_ascii_case("auto")
+        && let Some(lang) = match_locale(pref) {
             return lang;
         }
-    }
     if let Some(lang) = match_locale(system_locale) {
         return lang;
     }
@@ -214,18 +213,17 @@ pub fn lookup(lang: Lang, key: &str) -> Option<&'static str> {
         return Some(*value);
     }
     for code in [FALLBACK_CODE, DEFAULT_CODE] {
-        if code != lang.code {
-            if let Some(value) = all.get(code).and_then(|m| m.get(key)) {
+        if code != lang.code
+            && let Some(value) = all.get(code).and_then(|m| m.get(key)) {
                 return Some(*value);
             }
-        }
     }
     None
 }
 
 /// Traduce `key` al idioma indicado. Si falta en todos los catálogos devuelve la clave
 /// tal cual (para detectar claves sin traducir en tests).
-pub fn t<'a>(lang: Lang, key: &'a str) -> &'a str {
+pub fn t(lang: Lang, key: &str) -> &str {
     lookup(lang, key).unwrap_or(key)
 }
 
@@ -251,16 +249,15 @@ pub fn set_active(lang: Lang) {
 /// Idioma activo. Si nadie llamó a [`set_active`] todavía, resuelve con el locale del
 /// sistema (mismo comportamiento que `language=auto`).
 pub fn active() -> Lang {
-    if let Ok(guard) = ACTIVE.read() {
-        if let Some(lang) = *guard {
+    if let Ok(guard) = ACTIVE.read()
+        && let Some(lang) = *guard {
             return lang;
         }
-    }
     resolve("auto", &system_locale())
 }
 
 /// Traduce una clave al idioma activo.
-pub fn ta<'a>(key: &'a str) -> &'a str {
+pub fn ta(key: &str) -> &str {
     t(active(), key)
 }
 
@@ -326,8 +323,8 @@ mod tests {
         let bytes = text.as_bytes();
         let mut i = 0;
         while i < bytes.len() {
-            if bytes[i] == b'{' {
-                if let Some(close) = text[i + 1..].find('}') {
+            if bytes[i] == b'{'
+                && let Some(close) = text[i + 1..].find('}') {
                     let inner = &text[i + 1..i + 1 + close];
                     if !inner.is_empty() && inner.chars().all(|c| c.is_ascii_digit()) {
                         out.insert(inner.to_string());
@@ -335,7 +332,6 @@ mod tests {
                         continue;
                     }
                 }
-            }
             i += 1;
         }
         out
