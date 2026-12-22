@@ -101,9 +101,13 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   **Apariencia** (acento de la interfaz entre violeta, azul, esmeralda, ámbar y rosa; fondo de
   páginas internas aurora, negro OLED, océano o atardecer; y Mica experimental en Windows 11),
   Escudos, **Clima opcional** (activar el widget del inicio y guardar la ciudad; usa
-  Open-Meteo solo si está activado), restablecer valores y enlaces **Contraseñas**, **Perfiles** y
-  **Actualizaciones** en el pie. Los enlaces internos (`https://jupiter.invalid/set?...`) se
-  interceptan en Rust, guardan `config.txt` y recargan la página al instante. El render es puro
+  Open-Meteo solo si está activado), restablecer valores, **Exportar ajustes** / **Importar
+  ajustes** (PR #85: diálogos nativos Guardar/Abrir; `write_export_file`/`read_import_file`/
+  `parse_import_text` validan `config.txt` ≤32 KB con líneas `clave=valor` y al menos una clave
+  conocida; al importar se aplica, se guarda y se recarga Ajustes con aviso) y enlaces
+  **Privacidad**, **Contraseñas**, **Perfiles** y **Actualizaciones** en el pie. Los enlaces
+  internos (`https://jupiter.invalid/set?...`) se interceptan en Rust, guardan `config.txt` y
+  recargan la página al instante. El render es puro
   en el núcleo (`render_page(&Config, brand_tag)`/`page_url(&Config, brand_tag)`); la fachada CEF
   inyecta la configuración activa y la marca `Rust · CEF`, y `handle_action` aplica `apply_query_to`
   al estado/escudos y a `config.txt`.
@@ -586,7 +590,7 @@ jupiter-rs/
 │  ├─ privacy.rs           fachada CEF de Privacidad: borra historial, cookies y caché CEF (en caliente y al arrancar) y vacía la lista de descargas
 │  ├─ palette.rs           fachada CEF de la paleta de comandos Ctrl+K (`crates/jupiter-core`: pestañas, acciones, marcadores, historial)
 │  ├─ win_chrome.rs        DWM en Windows: título oscuro, esquinas Win11, marco y Mica opcional
-│  ├─ settings.rs          fachada CEF de Ajustes Ctrl+, (`crates/jupiter-core`: render, opciones y `apply_query_to`)
+│  ├─ settings.rs          fachada CEF de Ajustes Ctrl+, (`crates/jupiter-core`: render, opciones, `apply_query_to` y diálogos nativos de exportar/importar `config.txt`)
 │  ├─ history.rs           fachada CEF del historial (`crates/jupiter-core`: disco y página Ctrl+H)
 │  ├─ bookmarks.rs         fachada CEF de marcadores (`crates/jupiter-core`: disco y página Ctrl+Mayús+O)
 │  ├─ shields_page.rs      fachada CEF de la página de Escudos (`crates/jupiter-core`: render, `parse_action` y `apply_action_to`)
@@ -600,7 +604,7 @@ jupiter-rs/
 │  ├─ newtab.rs           página de inicio con widgets (reloj, Pomodoro, sonidos, accesos, fondos) y render puro con marca parametrizable
 │  ├─ palette.rs          paleta de comandos Ctrl+K (pestañas, acciones, marcadores, historial)
 │  ├─ page_theme.rs       tokens, acentos, fondos, `page_start` y `brand(tag)` parametrizables
-│  ├─ settings.rs         página interna de Ajustes (Memory Saver/`sleep_never`, buscador, Apariencia, Escudos y reset) con render puro y marca parametrizable
+│  ├─ settings.rs         página interna de Ajustes (Memory Saver/`sleep_never`, buscador, Apariencia, Escudos, reset y exportar/importar `config.txt` con `parse_import_text`/`write_export_file`/`read_import_file`) con render puro y marca parametrizable
 │  ├─ history.rs          historial en disco y página interna Ctrl+H
 │  ├─ bookmarks.rs        marcadores en disco y página interna Ctrl+Mayús+O
 │  ├─ shields.rs         motor adblock-rust, allowlist, stats, cosméticos, scriptlets y cookies
@@ -775,7 +779,7 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   hitos S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
 - **Completar funciones de usuario**: firma de código (certificado), CI/release automático,
   sincronización opcional y arrastrar pestañas con el ratón (mover con Ctrl+Mayús+Pág. o desde
-  la paleta ya está). Ya integrados: perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,
+  la paleta ya está). Ya integrados: exportar/importar ajustes, perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,
   fondos, clima opcional con Open-Meteo), acentos/fondos/Mica, presets de tema JSON, DevTools/
   inspección, juegos offline 2048/Serpiente/Doom, descargas nativas con abrir/PDF/carpeta,
   **borrar datos de navegación (historial, cookies, caché, descargas)**, **modo incógnito**
@@ -786,13 +790,13 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   publicada** (setup + portable con digest SHA-256), **importar marcadores HTML**, **bóveda local
   de contraseñas cifrada + importar CSV + autollenado y guardado en webs**, **perfiles múltiples**
   y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **153 tests de `master`** (14 bin + 139 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  **156 tests de `master`** (14 bin + 142 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
   vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend`, PR #56 caché de
-  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML, PR #72 bóveda local de contraseñas, PR #73 perfiles múltiples, PR #74 autollenado de contraseñas, PR #75 aplicador nativo de actualizaciones + script de release, PR #76 presets de tema JSON, PR #77 instalador Inno Setup + release v0.1.0, PR #78 importar historial, PR #79 Doom offline, PR #80 privacidad/borrar datos + abrir descargas/PDF externo, PR #81 reordenar pestañas (teclado/paleta), PR #82 modo incógnito, PR #83 socket Unix para instancia única en Linux/macOS y PR #84 aviso de incógnito en la nueva pestaña mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
+  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML, PR #72 bóveda local de contraseñas, PR #73 perfiles múltiples, PR #74 autollenado de contraseñas, PR #75 aplicador nativo de actualizaciones + script de release, PR #76 presets de tema JSON, PR #77 instalador Inno Setup + release v0.1.0, PR #78 importar historial, PR #79 Doom offline, PR #80 privacidad/borrar datos + abrir descargas/PDF externo, PR #81 reordenar pestañas (teclado/paleta), PR #82 modo incógnito, PR #83 socket Unix para instancia única en Linux/macOS, PR #84 aviso de incógnito en la nueva pestaña y PR #85 exportar/importar ajustes mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -1185,6 +1189,23 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   pestañas de `palette?action=private`, solo la privada tiene `.private-banner` («MODO
   INCÓGNITO»), la normal no; captura `docs/capturas/despues-incognito-aviso-windows.png`
   (`◐ Nueva pestaña privada` activa con el aviso y `○ Nueva pestaña` normal).
+  PR #85 (rama `feat/exportar-importar-ajustes-gabriel-windows`, 2026-12-22): **exportar e
+  importar ajustes** desde Ajustes. `crates/jupiter-core/src/settings.rs`: `EXPORT_URL`
+  (`https://jupiter.invalid/settings/export`), `IMPORT_URL` (`.../import`), `KNOWN_CONFIG_KEYS`,
+  `parse_import_text` (≤32 KB, sin NUL, cada línea `clave=valor`, al menos una clave conocida;
+  devuelve `Config` con `config::parse_config`), `write_export_file`, `read_import_file`,
+  `render_page_with_notice`/`page_url_with_notice` (aviso escapado) y enlaces «Exportar
+  ajustes»/«Importar ajustes» en el pie. Fachada `src/settings.rs`: `prompt_export` (diálogo
+  nativo Guardar con ruta por defecto `<Descargas>/jupiter-config.txt`) y `prompt_import`
+  (diálogo Abrir), callbacks `SettingsExportDialog`/`SettingsImportDialog` que escriben/leen,
+  aplican (`apply_config`), guardan y recargan Ajustes con aviso; `client.rs` intercepta ambas
+  URLs antes de la cadena interna. 3 tests nuevos. **156 tests** (14 bin + 142 core), release
+  sin warnings, `git diff --check` limpio; smoke CDP real con perfil temporal: pie con los 7
+  enlaces (`privacy`, `export`, `import`, `passwords`, `profiles`, `update`, `reset`); desde
+  Ajustes, `settings/export` abre el diálogo nativo «Exportar ajustes (config.txt)» (`#32770`)
+  y `WM_CLOSE` lo cierra dejando Ajustes y la app viva (6 procesos); `settings/import` abre
+  «Importar ajustes (config.txt)» y se cierra igual. Tests puros de ida/vuelta de archivo,
+  rechazo de basura/línea inválida/mayor de 32 KB/inexistente y aviso escapado.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la
