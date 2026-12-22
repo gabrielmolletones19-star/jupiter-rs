@@ -85,6 +85,13 @@ code{font-family:ui-monospace,Consolas,monospace}
 
 const SCRIPT: &str = r#"
 (function () {
+  var T = window.__JUPITER_I18N || {};
+  function tx(k, fb) { return T[k] || fb; }
+  function tf(k, fb, args) {
+    var s = tx(k, fb);
+    for (var i = 0; i < args.length; i++) s = s.split('{' + i + '}').join(String(args[i]));
+    return s;
+  }
   var API = __API__;
   var REL = __REL__;
   var INSTALL = __INSTALL__;
@@ -186,8 +193,8 @@ const SCRIPT: &str = r#"
   }
   function check() {
     btn.disabled = true;
-    btn.textContent = 'Buscando…';
-    status.textContent = 'Consultando GitHub Releases…';
+    btn.textContent = tx('update.js.searching', 'Buscando…');
+    status.textContent = tx('update.js.checking', 'Consultando GitHub Releases…');
     clear(result);
     fetch(API, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' })
       .then(function (r) {
@@ -198,48 +205,48 @@ const SCRIPT: &str = r#"
       .then(function (rel) {
         status.textContent = '';
         if (rel.missing || (rel.message && /Not Found/i.test(rel.message))) {
-          var box = show('', 'Todavía no hay releases publicadas', 'Cuando se publique la primera versión aparecerá aquí. Mientras tanto puedes ver el repositorio en GitHub.');
+          var box = show('', tx('update.js.no_releases_title', 'Todavía no hay releases publicadas'), tx('update.js.no_releases_text', 'Cuando se publique la primera versión aparecerá aquí. Mientras tanto puedes ver el repositorio en GitHub.'));
           var actions = el('div', 'result-actions');
-          addLink(actions, REL, 'link', 'Ver releases en GitHub');
+          addLink(actions, REL, 'link', tx('update.js.view_releases', 'Ver releases en GitHub'));
           box.appendChild(actions);
           return;
         }
         var tag = String(rel.tag_name || '').trim();
         var name = String(rel.name || tag || '').trim();
         if (!tag) {
-          var bad = show('err', 'El release no trae una etiqueta de versión válida');
+          var bad = show('err', tx('update.js.bad_release', 'El release no trae una etiqueta de versión válida'));
           var a1 = el('div', 'result-actions');
-          addLink(a1, REL, 'link', 'Ver releases en GitHub');
+          addLink(a1, REL, 'link', tx('update.js.view_releases', 'Ver releases en GitHub'));
           bad.appendChild(a1);
           return;
         }
         if (!isNewer(tag, current)) {
-          var up = show('', 'Estás al día', 'Tienes la versión ' + current + ' y la última publicada es ' + tag + '.');
+          var up = show('', tx('update.js.up_to_date', 'Estás al día'), tf('update.js.up_to_date_detail', 'Tienes la versión {0} y la última publicada es {1}.', [current, tag]));
           if (rel.html_url && trusted(rel.html_url)) {
             var a2 = el('div', 'result-actions');
-            addLink(a2, rel.html_url, 'link', 'Ver notas en GitHub');
+            addLink(a2, rel.html_url, 'link', tx('update.js.view_notes', 'Ver notas en GitHub'));
             up.appendChild(a2);
           }
           return;
         }
-        var newBox = show('new', 'Nueva versión disponible: ' + (name || tag), 'Instalada: ' + current + ' · Última publicada: ' + tag);
+        var newBox = show('new', tf('update.js.new_version', 'Nueva versión disponible: {0}', [name || tag]), tf('update.js.new_version_detail', 'Instalada: {0} · Última publicada: {1}', [current, tag]));
         var asset = pickAsset(rel.assets);
         var actions2 = el('div', 'result-actions');
         if (asset) {
-          var dl = addLink(actions2, asset.browser_download_url, 'btn', 'Descargar ' + asset.name + ' (' + sizeText(asset.size) + ')');
+          var dl = addLink(actions2, asset.browser_download_url, 'btn', tf('update.js.download_btn', 'Descargar {0} ({1})', [asset.name, sizeText(asset.size)]));
           dl.setAttribute('download', '');
-          addLink(actions2, INSTALL, 'btn ghost', 'Instalar automáticamente');
+          addLink(actions2, INSTALL, 'btn ghost', tx('update.js.install_btn', 'Instalar automáticamente'));
         } else {
-          actions2.appendChild(el('span', 'result-text', 'El release no trae instalador ni portable publicados.'));
+          actions2.appendChild(el('span', 'result-text', tx('update.js.no_asset', 'El release no trae instalador ni portable publicados.')));
         }
         if (rel.html_url && trusted(rel.html_url)) {
-          addLink(actions2, rel.html_url, 'link', 'Ver en GitHub');
+          addLink(actions2, rel.html_url, 'link', tx('update.js.view_github', 'Ver en GitHub'));
         }
         newBox.appendChild(actions2);
         if (asset && typeof asset.digest === 'string' && asset.digest.indexOf('sha256:') === 0) {
           var dg = el('p', 'digest', 'SHA-256: ');
           dg.appendChild(el('code', '', asset.digest.slice(7)));
-          dg.appendChild(document.createTextNode(' · verifica con certutil -hashfile archivo SHA256'));
+          dg.appendChild(document.createTextNode(tx('update.js.verify_hint', ' · verifica con certutil -hashfile archivo SHA256')));
           newBox.appendChild(dg);
         }
         if (rel.body && String(rel.body).trim()) {
@@ -248,14 +255,14 @@ const SCRIPT: &str = r#"
       })
       .catch(function () {
         status.textContent = '';
-        var err = show('err', 'No se pudo consultar GitHub', 'Revisa la conexión (o si un firewall bloquea api.github.com) y vuelve a intentarlo. La página solo consulta la API pública al abrirse o al pulsar el botón.');
+        var err = show('err', tx('update.js.fetch_error_title', 'No se pudo consultar GitHub'), tx('update.js.fetch_error_text', 'Revisa la conexión (o si un firewall bloquea api.github.com) y vuelve a intentarlo. La página solo consulta la API pública al abrirse o al pulsar el botón.'));
         var a3 = el('div', 'result-actions');
-        addLink(a3, REL, 'link', 'Abrir releases en GitHub');
+        addLink(a3, REL, 'link', tx('update.js.open_releases', 'Abrir releases en GitHub'));
         err.appendChild(a3);
       })
       .then(function () {
         btn.disabled = false;
-        btn.textContent = 'Volver a comprobar';
+        btn.textContent = tx('update.js.check_again', 'Volver a comprobar');
       });
   }
   btn.addEventListener('click', check);
@@ -263,32 +270,82 @@ const SCRIPT: &str = r#"
 })();
 "#;
 
+const UPDATE_JS_KEYS: &[&str] = &[
+    "update.js.searching",
+    "update.js.checking",
+    "update.js.no_releases_title",
+    "update.js.no_releases_text",
+    "update.js.view_releases",
+    "update.js.bad_release",
+    "update.js.up_to_date",
+    "update.js.up_to_date_detail",
+    "update.js.view_notes",
+    "update.js.new_version",
+    "update.js.new_version_detail",
+    "update.js.download_btn",
+    "update.js.install_btn",
+    "update.js.no_asset",
+    "update.js.view_github",
+    "update.js.verify_hint",
+    "update.js.fetch_error_title",
+    "update.js.fetch_error_text",
+    "update.js.open_releases",
+    "update.js.check_again",
+];
+
 /// Genera el HTML de la página de actualizaciones (función pura para pruebas).
 pub fn render_page(current_version: &str, cfg: &Config, brand_tag: &str) -> String {
+    let lang = cfg.lang();
+    let tr = |key: &'static str| -> &'static str { crate::i18n::t(lang, key) };
     let mut html = String::with_capacity(8192);
     html.push_str(&crate::page_theme::page_start_config(
-        TITLE,
+        tr("update.title"),
         PAGE_STYLE,
         cfg,
     ));
     html.push_str("<body><main class=\"shell\">");
     html.push_str(&crate::page_theme::brand(brand_tag));
-    html.push_str("<header class=\"page-head\"><div><p class=\"eyebrow\">Sistema</p><h1>Actualizaciones</h1><p class=\"subtitle\">Comprueba si hay una versión nueva de Jupiter Rust publicada en GitHub Releases.</p></div></header>");
+    html.push_str(&format!(
+        "<header class=\"page-head\"><div><p class=\"eyebrow\">{}</p><h1>{}</h1><p class=\"subtitle\">{}</p></div></header>",
+        escape_html(tr("update.eyebrow")),
+        escape_html(tr("update.title")),
+        escape_html(tr("update.subtitle"))
+    ));
 
     html.push_str("<section class=\"card\"><div class=\"card-head\"><span class=\"card-icon\">");
     html.push_str(ICON_UPDATE);
-    html.push_str("</span><h2>Versión instalada</h2></div><div class=\"row\"><span class=\"label\"><strong>Jupiter Rust</strong><small>La comprobación consulta la API pública de GitHub al abrir esta página o al pulsar el botón; no envía datos tuyos.</small></span><span class=\"opts\"><span class=\"version\" id=\"current-version\">");
+    html.push_str(&format!(
+        "</span><h2>{}</h2></div><div class=\"row\"><span class=\"label\"><strong>Jupiter Rust</strong><small>{}</small></span><span class=\"opts\"><span class=\"version\" id=\"current-version\">",
+        escape_html(tr("update.installed_card")),
+        escape_html(tr("update.installed_hint"))
+    ));
     html.push_str(&escape_html(current_version.trim()));
-    html.push_str("</span><button id=\"check\" class=\"btn\" type=\"button\">Buscar actualización</button></span></div><p class=\"status\" id=\"status\" role=\"status\" aria-live=\"polite\"></p><div class=\"result\" id=\"result\" aria-live=\"polite\"></div></section>");
+    html.push_str(&format!(
+        "</span><button id=\"check\" class=\"btn\" type=\"button\">{}</button></span></div><p class=\"status\" id=\"status\" role=\"status\" aria-live=\"polite\"></p><div class=\"result\" id=\"result\" aria-live=\"polite\"></div></section>",
+        escape_html(tr("update.check_btn"))
+    ));
 
     html.push_str("<section class=\"card\"><div class=\"card-head\"><span class=\"card-icon\">");
     html.push_str(ICON_UPDATE);
-    html.push_str("</span><h2>Descarga e instalación</h2></div><div class=\"row\"><span class=\"label\"><strong>Instalador o portable</strong><small>Los paquetes se publican en GitHub Releases: instalador Inno Setup (<code>JupiterRust-setup-X.Y.Z.exe</code>) o portable (<code>JupiterRust-X.Y.Z-portable.zip</code>). El instalador se ejecuta y actualiza; el portable se descomprime y conserva sus datos en <code>data\\</code>. Si el archivo trae digest SHA-256, la página lo muestra para que verifiques la descarga. <strong>Instalar automáticamente</strong> usa el aplicador nativo: descarga con Rust en <code>&lt;datos&gt;/updates</code>, comprueba el SHA-256 (si GitHub lo publica) y ejecuta el instalador en silencio; si solo hay portable, lo deja descargado y verificado.</small></span><span class=\"opts\"><a class=\"link\" href=\"");
+    html.push_str(&format!(
+        "</span><h2>{}</h2></div><div class=\"row\"><span class=\"label\"><strong>{}</strong><small>{}</small></span><span class=\"opts\"><a class=\"link\" href=\"",
+        escape_html(tr("update.download_card")),
+        escape_html(tr("update.download_title")),
+        tr("update.download_hint")
+    ));
     html.push_str(RELEASES_PAGE);
-    html.push_str("\">Todos los releases</a></span></div></section>");
+    html.push_str(&format!(
+        "\">{}</a></span></div></section>",
+        escape_html(tr("update.all_releases"))
+    ));
 
-    html.push_str("<footer class=\"footer\"><p class=\"hint\">También puedes abrir esta página desde <kbd>Ctrl</kbd> + <kbd>K</kbd> → Actualizaciones o desde el pie de Ajustes.</p></footer>");
-    html.push_str("</main><script>");
+    html.push_str(&format!(
+        "<footer class=\"footer\"><p class=\"hint\">{}</p></footer>",
+        tr("update.footer_hint")
+    ));
+    html.push_str("</main>");
+    html.push_str(&crate::i18n::js_bundle(lang, UPDATE_JS_KEYS));
+    html.push_str("<script>");
     let script = SCRIPT
         .replace("__API__", &format!("\"{RELEASES_API}\""))
         .replace("__REL__", &format!("\"{RELEASES_PAGE}\""))
@@ -383,8 +440,16 @@ fn asset_url_allowed(url: &str, dev: bool) -> bool {
 
 /// Parsea la respuesta JSON de `releases/latest` (usa `serde_json`).
 pub fn parse_release(body: &str) -> Result<ReleaseInfo, String> {
-    let value: serde_json::Value =
-        serde_json::from_str(body).map_err(|_| "la respuesta de GitHub no es JSON válido".to_string())?;
+    parse_release_lang(body, crate::i18n::spanish())
+}
+
+/// Como [`parse_release`] con los errores en el idioma indicado.
+pub fn parse_release_lang(
+    body: &str,
+    lang: crate::i18n::Lang,
+) -> Result<ReleaseInfo, String> {
+    let value: serde_json::Value = serde_json::from_str(body)
+        .map_err(|_| crate::i18n::t(lang, "update.err_bad_json").to_string())?;
     let tag = value
         .get("tag_name")
         .and_then(|v| v.as_str())
@@ -392,7 +457,7 @@ pub fn parse_release(body: &str) -> Result<ReleaseInfo, String> {
         .trim()
         .to_string();
     if tag.is_empty() {
-        return Err("el release no trae una etiqueta de versión válida".to_string());
+        return Err(crate::i18n::t(lang, "update.err_bad_tag").to_string());
     }
     let name = value
         .get("name")
@@ -594,21 +659,24 @@ fn download_asset_to(
     asset: &ReleaseAsset,
     dest: &Path,
     timeout: Duration,
+    lang: crate::i18n::Lang,
 ) -> Result<(String, u64), String> {
     use ring::digest::{Context, SHA256};
+    let tr = |key: &'static str| -> &'static str { crate::i18n::t(lang, key) };
+    let tf = |key: &str, args: &[&str]| crate::i18n::tf(lang, key, args);
     let agent = http_agent(timeout);
     let mut res = agent
         .get(&asset.url)
         .header("User-Agent", "JupiterRust-updater")
         .call()
-        .map_err(|e| format!("no se pudo descargar la actualización: {e}"))?;
+        .map_err(|e| tf("update.err_download", &[&e.to_string()]))?;
     if let Some(len) = res.body().content_length() {
         if len > MAX_ASSET_BYTES {
-            return Err("la actualización supera el límite de 400 MB".to_string());
+            return Err(tr("update.err_too_big").to_string());
         }
     }
     let mut file = std::fs::File::create(dest)
-        .map_err(|_| "no se pudo crear el archivo de actualización".to_string())?;
+        .map_err(|_| tr("update.err_create_file").to_string())?;
     let mut reader = res.body_mut().as_reader();
     let mut ctx = Context::new(&SHA256);
     let mut buf = [0u8; 64 * 1024];
@@ -618,7 +686,7 @@ fn download_asset_to(
             Ok(n) => n,
             Err(_) => {
                 let _ = std::fs::remove_file(dest);
-                return Err("error de red al descargar la actualización".to_string());
+                return Err(tr("update.err_network").to_string());
             }
         };
         if n == 0 {
@@ -628,13 +696,13 @@ fn download_asset_to(
         if total > MAX_ASSET_BYTES {
             drop(file);
             let _ = std::fs::remove_file(dest);
-            return Err("la actualización supera el límite de 400 MB".to_string());
+            return Err(tr("update.err_too_big").to_string());
         }
         ctx.update(&buf[..n]);
         if file.write_all(&buf[..n]).is_err() {
             drop(file);
             let _ = std::fs::remove_file(dest);
-            return Err("no se pudo escribir la actualización en disco".to_string());
+            return Err(tr("update.err_write").to_string());
         }
     }
     let _ = file.flush();
@@ -644,6 +712,16 @@ fn download_asset_to(
 /// Consulta el último release, comprueba que es más nuevo que `current_version`, elige el mejor
 /// asset, lo descarga en `<datos>/updates/` y verifica el digest SHA-256 si GitHub lo publica.
 pub fn download_latest(current_version: &str) -> Result<DownloadedUpdate, String> {
+    download_latest_lang(current_version, crate::i18n::spanish())
+}
+
+/// Como [`download_latest`] con los errores en el idioma indicado.
+pub fn download_latest_lang(
+    current_version: &str,
+    lang: crate::i18n::Lang,
+) -> Result<DownloadedUpdate, String> {
+    let tr = |key: &'static str| -> &'static str { crate::i18n::t(lang, key) };
+    let tf = |key: &str, args: &[&str]| crate::i18n::tf(lang, key, args);
     let api = api_url();
     let dev = dev_update_api();
     let agent = http_agent(Duration::from_secs(30));
@@ -655,44 +733,42 @@ pub fn download_latest(current_version: &str) -> Result<DownloadedUpdate, String
     {
         Ok(res) => res,
         Err(ureq::Error::StatusCode(404)) => {
-            return Err("todavía no hay releases publicadas en GitHub".to_string())
+            return Err(tr("update.err_no_releases").to_string())
         }
-        Err(err) => return Err(format!("no se pudo consultar GitHub Releases: {err}")),
+        Err(err) => {
+            return Err(tf("update.err_query", &[&err.to_string()]))
+        }
     };
     let body = res
         .body_mut()
         .with_config()
         .limit(1024 * 1024)
         .read_to_string()
-        .map_err(|_| "respuesta de GitHub demasiado grande o ilegible".to_string())?;
-    let info = parse_release(&body)?;
+        .map_err(|_| tr("update.err_body").to_string())?;
+    let info = parse_release_lang(&body, lang)?;
     if !is_newer_version(&info.tag, current_version) {
-        return Err(format!(
-            "ya tienes la última versión ({current_version}); la última publicada es {}",
-            info.tag
+        return Err(tf(
+            "update.err_up_to_date",
+            &[current_version, &info.tag],
         ));
     }
     let asset = preferred_asset(&info, dev)
-        .ok_or_else(|| "el release no trae un instalador ni portable descargable".to_string())?
+        .ok_or_else(|| tr("update.err_no_asset").to_string())?
         .clone();
     if !asset_url_allowed(&asset.url, dev) {
-        return Err("el asset del release no apunta a GitHub (https)".to_string());
+        return Err(tr("update.err_asset_url").to_string());
     }
     let name = safe_asset_name(&asset.name)
-        .ok_or_else(|| "el release trae un nombre de archivo no seguro".to_string())?;
+        .ok_or_else(|| tr("update.err_asset_name").to_string())?;
     let dir = updates_dir();
-    std::fs::create_dir_all(&dir)
-        .map_err(|_| "no se pudo crear la carpeta de actualizaciones".to_string())?;
+    std::fs::create_dir_all(&dir).map_err(|_| tr("update.err_updates_dir").to_string())?;
     let dest = dir.join(&name);
-    let (sha256, size) = download_asset_to(&asset, &dest, Duration::from_secs(600))?;
+    let (sha256, size) = download_asset_to(&asset, &dest, Duration::from_secs(600), lang)?;
     let digest_verified = match &asset.digest {
         Some(expected) => {
             if !verify_digest(expected, &sha256) {
                 let _ = std::fs::remove_file(&dest);
-                return Err(
-                    "el SHA-256 del archivo descargado no coincide con el publicado; descarga cancelada"
-                        .to_string(),
-                );
+                return Err(tr("update.err_digest_mismatch").to_string());
             }
             true
         }
@@ -768,9 +844,10 @@ fn status_page(
     cfg: &Config,
     brand_tag: &str,
 ) -> String {
+    let lang = cfg.lang();
     let mut html = String::with_capacity(2048);
     html.push_str(&crate::page_theme::page_start_config(
-        TITLE,
+        crate::i18n::t(lang, "update.title"),
         STATUS_STYLE,
         cfg,
     ));
@@ -788,8 +865,14 @@ fn status_page(
 
 /// Página de progreso mientras el hilo nativo descarga y verifica la actualización.
 pub fn render_progress_page(cfg: &Config, brand_tag: &str) -> String {
-    let body = "<div class=\"spinner\" aria-hidden=\"true\"></div><p class=\"status-title\">Descargando actualización…</p><p class=\"status-text\">Jupiter está consultando GitHub Releases, descargando el paquete en la carpeta de datos y verificando su SHA-256. No cierres el navegador; al terminar se ejecutará el instalador y se reiniciará (o se dejará el portable descargado y verificado si el release no trae instalador).</p>";
-    status_page("Sistema", TITLE, body, cfg, brand_tag)
+    let lang = cfg.lang();
+    let tr = |key: &'static str| -> &'static str { crate::i18n::t(lang, key) };
+    let body = format!(
+        "<div class=\"spinner\" aria-hidden=\"true\"></div><p class=\"status-title\">{}</p><p class=\"status-text\">{}</p>",
+        escape_html(tr("update.progress_title")),
+        escape_html(tr("update.progress_text"))
+    );
+    status_page(tr("update.eyebrow"), tr("update.title"), &body, cfg, brand_tag)
 }
 
 /// URL `data:` de la página de progreso de la actualización.
@@ -799,6 +882,8 @@ pub fn page_url_progress(cfg: &Config, brand_tag: &str) -> String {
 
 /// Página con el resultado (éxito o error) del aplicador nativo.
 pub fn render_result_page(notice: &str, is_error: bool, cfg: &Config, brand_tag: &str) -> String {
+    let lang = cfg.lang();
+    let tr = |key: &'static str| -> &'static str { crate::i18n::t(lang, key) };
     let mut body = String::new();
     body.push_str(&format!(
         "<p class=\"notice{}\" role=\"status\">{}</p>",
@@ -806,9 +891,11 @@ pub fn render_result_page(notice: &str, is_error: bool, cfg: &Config, brand_tag:
         escape_html(notice.trim())
     ));
     body.push_str(&format!(
-        "<p class=\"status-text\">Puedes volver a la página de Actualizaciones o cerrar esta pestaña.</p><a class=\"btn\" href=\"{OPEN_URL}\">Volver a Actualizaciones</a>"
+        "<p class=\"status-text\">{}</p><a class=\"btn\" href=\"{OPEN_URL}\">{}</a>",
+        escape_html(tr("update.result_hint")),
+        escape_html(tr("update.result_back"))
     ));
-    status_page("Sistema", TITLE, &body, cfg, brand_tag)
+    status_page(tr("update.eyebrow"), tr("update.title"), &body, cfg, brand_tag)
 }
 
 /// URL `data:` con el resultado del aplicador nativo.
@@ -1015,5 +1102,33 @@ mod tests {
         assert!(is_install_action("https://jupiter.invalid/update/install?tag=v1"));
         assert!(!is_install_action("https://jupiter.invalid/update/installer"));
         assert!(!is_install_action(OPEN_URL));
+    }
+
+    #[test]
+    fn renders_translated_for_english_and_russian() {
+        let mut cfg = Config::default();
+        cfg.language = "en".to_string();
+        let html = render_page("0.2.0", &cfg, "CEF");
+        assert!(html.contains("<title>Updates</title>"));
+        assert!(html.contains("Check for update"));
+        assert!(html.contains("\"update.js.install_btn\":\"Install automatically\""));
+        let err = parse_release_lang("{}", crate::i18n::english()).unwrap_err();
+        assert!(err.contains("valid version tag"));
+        let progress = render_progress_page(&cfg, "CEF");
+        assert!(progress.contains("Downloading update"));
+        let result = render_result_page("Done", false, &cfg, "CEF");
+        assert!(result.contains("Back to Updates"));
+        cfg.language = "ru".to_string();
+        let ru = render_page("0.2.0", &cfg, "CEF");
+        assert!(ru.contains("<title>Обновления</title>"));
+        assert!(ru.contains("Проверить обновления"));
+        let err_ru = parse_release_lang("nope", crate::i18n::by_code("ru").unwrap()).unwrap_err();
+        assert!(err_ru.contains("JSON"));
+        for lang in crate::i18n::LANGUAGES {
+            let keys = crate::i18n::catalog_keys(lang.code);
+            for key in UPDATE_JS_KEYS {
+                assert!(keys.contains(*key), "falta {key} en {}", lang.code);
+            }
+        }
     }
 }

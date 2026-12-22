@@ -34,6 +34,7 @@
 
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
+| `feat/i18n-actualizaciones-juegos-gabriel-windows` | feature | PR #115 (2026-12-22) | Cierra i18n fase 4: Actualizaciones (página, JS, avisos del aplicador y errores) y Juegos (2048/Serpiente/Doom) en es/en/ru; 180 tests. |
 | `feat/i18n-contrasenas-gabriel-windows` | feature | PR #114 (2026-12-22) | Contraseñas en es/en/ru (`passwords.*`: página, JS, avisos, errores y diálogo de importación); 178 tests. |
 | `feat/i18n-perfiles-reddit-gabriel-windows` | feature | PR #113 (2026-12-22) | Perfiles en es/en/ru (`profiles.*`, `apply_query_lang`/`*_lang`) y textos de Reddit/Facebook en `docs/LANZAMIENTO.md`; 177 tests. |
 | `feat/codecs-followup-fallback-gabriel-windows` | feature | PR #112 (2026-12-22) | `docs/CODECS.md` (seguimiento de H.264/AAC/DRM y alternativas free) y «Abrir en el navegador del sistema» en el menú ☰ (`menu.open_system`, `browser::open_active_in_system`); 176 tests. |

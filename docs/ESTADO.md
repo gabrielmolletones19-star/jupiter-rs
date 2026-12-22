@@ -5,6 +5,14 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-22 (PR #115)**: **i18n fase 4 completada: Actualizaciones y Juegos** en es/en/ru.
+  Actualizaciones: página (cabecera, tarjetas, pista), JS vía `js_bundle` (búsqueda,
+  resultados, descarga/instalar, SHA-256/certutil, errores), páginas de progreso/resultado,
+  avisos del aplicador y errores de dominio (`parse_release_lang`/`download_latest_lang`);
+  `src/update.rs` usa el idioma activo en avisos, diálogo y errores. Juegos: cabecera,
+  pestañas, tarjetas, pistas, botones, estados y texto del canvas con `games.*`/`games.js.*`.
+  Claves `update.*` y `games.*` en es/en/ru y tests de render en inglés/ruso. **180 tests OK**
+  (14 bin + 166 core), release sin warnings. Todas las superficies de la app quedan en es/en/ru.
 - **2026-12-22 (PR #114)**: **i18n fase 4: Contraseñas** en es/en/ru: página de la bóveda
   (crear/desbloquear, añadir, guardadas, entradas con Mostrar/Copiar/Eliminar, subtítulos por
   estado y pistas), JS vía `js_bundle` (validaciones del maestro, Copiada,

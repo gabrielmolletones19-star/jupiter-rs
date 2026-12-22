@@ -81,18 +81,30 @@ wrap_task! {
                         .navigate(self.tab_id, &page_url_result(message, true));
                 }
                 UpdateOutcome::Downloaded(update) => {
+                    let lang = crate::page_theme::current_config().lang();
+                    let tr = |key: &'static str| -> &'static str {
+                        jupiter_core::i18n::t(lang, key)
+                    };
+                    let tf = |key: &str, args: &[&str]| {
+                        jupiter_core::i18n::tf(lang, key, args)
+                    };
                     let size_mb = update.size as f64 / 1_048_576.0;
                     let hash_line = if update.digest_verified {
-                        "SHA-256 verificado contra GitHub"
+                        tr("update.hash_verified")
                     } else {
-                        "SHA-256 calculado (GitHub no publicó digest)"
+                        tr("update.hash_calculated")
                     };
                     if update.is_installer {
                         match launch_apply_helper(&update.path) {
                             Ok(()) => {
-                                let notice = format!(
-                                    "Actualización {} descargada y verificada ({:.1} MB · {}: {}). Ejecutando el instalador en silencio… Jupiter se cerrará y el instalador lo abrirá al terminar.",
-                                    update.tag, size_mb, hash_line, update.sha256
+                                let notice = tf(
+                                    "update.installer_started",
+                                    &[
+                                        &update.tag,
+                                        &format!("{size_mb:.1}"),
+                                        hash_line,
+                                        &update.sha256,
+                                    ],
                                 );
                                 crate::engine::backend()
                                     .navigate(self.tab_id, &page_url_result(&notice, false));
@@ -100,24 +112,24 @@ wrap_task! {
                                 post_task(ThreadId::UI, Some(&mut task));
                             }
                             Err(err) => {
+                                let notice = tf("update.installer_failed", &[&err]);
                                 crate::engine::backend().navigate(
                                     self.tab_id,
-                                    &page_url_result(
-                                        &format!("No se pudo iniciar el instalador: {err}"),
-                                        true,
-                                    ),
+                                    &page_url_result(&notice, true),
                                 );
                             }
                         }
                     } else {
-                        let notice = format!(
-                            "Actualización {} descargada y verificada ({:.1} MB · {}: {}). El archivo {} está en {}. Descomprímelo en una carpeta nueva para usar el portable.",
-                            update.tag,
-                            size_mb,
-                            hash_line,
-                            update.sha256,
-                            update.asset_name,
-                            update.path.display()
+                        let notice = tf(
+                            "update.portable_ready",
+                            &[
+                                &update.tag,
+                                &format!("{size_mb:.1}"),
+                                hash_line,
+                                &update.sha256,
+                                &update.asset_name,
+                                &update.path.display().to_string(),
+                            ],
                         );
                         crate::engine::backend()
                             .navigate(self.tab_id, &page_url_result(&notice, false));
@@ -129,8 +141,9 @@ wrap_task! {
 }
 
 fn launch_apply_helper(path: &std::path::Path) -> Result<(), String> {
+    let lang = crate::page_theme::current_config().lang();
     let exe = std::env::current_exe()
-        .map_err(|_| "no se pudo localizar el ejecutable de Jupiter".to_string())?;
+        .map_err(|_| jupiter_core::i18n::t(lang, "update.err_locate_exe").to_string())?;
     std::process::Command::new(exe)
         .arg("--apply-update")
         .arg(path)
@@ -148,11 +161,13 @@ pub fn start_install(tab_id: u32) {
     if UPDATE_RUNNING.swap(true, Ordering::SeqCst) {
         return;
     }
+    let lang = crate::page_theme::current_config().lang();
     std::thread::spawn(move || {
-        let outcome = match jupiter_core::update::download_latest(env!("CARGO_PKG_VERSION")) {
-            Ok(update) => UpdateOutcome::Downloaded(update),
-            Err(message) => UpdateOutcome::Error(message),
-        };
+        let outcome =
+            match jupiter_core::update::download_latest_lang(env!("CARGO_PKG_VERSION"), lang) {
+                Ok(update) => UpdateOutcome::Downloaded(update),
+                Err(message) => UpdateOutcome::Error(message),
+            };
         UPDATE_RUNNING.store(false, Ordering::SeqCst);
         let mut task = UpdateFinishedTask::new(tab_id, outcome);
         post_task(ThreadId::UI, Some(&mut task));
@@ -222,7 +237,10 @@ pub fn apply_update_helper(args: ApplyUpdateArgs) -> Result<(), &'static str> {
     }
     if !args.path.is_file() {
         log_apply(&args.path, "no existe el archivo de actualización");
-        return Err("no existe el archivo de actualización");
+        return Err(jupiter_core::i18n::t(
+            jupiter_core::i18n::active(),
+            "update.err_apply_missing",
+        ));
     }
     let ext = args
         .path
@@ -262,7 +280,10 @@ pub fn apply_update_helper(args: ApplyUpdateArgs) -> Result<(), &'static str> {
         }
         Err(err) => {
             log_apply(&args.path, &format!("no se pudo ejecutar: {err}"));
-            Err("no se pudo ejecutar el instalador")
+            Err(jupiter_core::i18n::t(
+                jupiter_core::i18n::active(),
+                "update.err_apply_run",
+            ))
         }
     }
 }
