@@ -194,14 +194,14 @@ fn host_of(url: &str) -> String {
         .to_string()
 }
 
-fn display_title(title: &str, url: &str) -> String {
+fn display_title(title: &str, url: &str, lang: crate::i18n::Lang) -> String {
     let t = title.trim();
     if !t.is_empty() && t != "about:blank" {
         return truncate(t, 80);
     }
     let host = host_of(url);
     if host.is_empty() {
-        "Nueva pestaña".to_string()
+        crate::i18n::t(lang, "nav.tab_new").to_string()
     } else {
         truncate(&host, 80)
     }
@@ -232,135 +232,136 @@ const IC_BAR: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColo
 const IC_CLOSE: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>"#;
 const IC_SEARCH: &str = r#"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.6-3.6"/></svg>"#;
 
-/// Comandos fijos: etiqueta, descripción, query de acción, atajo, icono, palabras clave.
+/// Comandos fijos: clave de etiqueta, clave de descripción, query de acción, atajo, icono
+/// y palabras clave de búsqueda (las etiquetas/descripciones salen del catálogo i18n).
 const ACTIONS: &[(&str, &str, &str, &str, &str, &str)] = &[
     (
-        "Nueva pestaña",
-        "Abrir una pestaña nueva",
+        "palette.action.newtab.label",
+        "palette.action.newtab.desc",
         "newtab",
         "Ctrl+T",
         IC_PLUS,
-        "nueva tab pestana abrir",
+        "nueva tab pestana abrir new tab open",
     ),
     (
-        "Nueva pestaña privada",
-        "Incógnito: sin historial, cookies ni sesión al cerrar",
+        "palette.action.private.label",
+        "palette.action.private.desc",
         "private",
         "Ctrl+Mayús+N",
         IC_PRIVATE,
-        "incognito privado privada nueva pestana privacidad",
+        "incognito privado privada nueva pestana privacidad private incognito",
     ),
     (
-        "Historial",
-        "Ver las últimas visitas",
+        "palette.action.history.label",
+        "palette.action.history.desc",
         "history",
         "Ctrl+H",
         IC_CLOCK,
-        "historial visitas recientes",
+        "historial visitas recientes history visits",
     ),
     (
-        "Marcadores",
-        "Ver y gestionar marcadores",
+        "palette.action.bookmarks.label",
+        "palette.action.bookmarks.desc",
         "bookmarks",
         "Ctrl+Mayús+O",
         IC_STAR,
         "marcadores favoritos bookmarks",
     ),
     (
-        "Escudos",
-        "Bloqueo, allowlist, filtros y cookies",
+        "palette.action.shields.label",
+        "palette.action.shields.desc",
         "shields",
         "",
         IC_SHIELD,
-        "escudos adblock bloqueo privacidad cookies",
+        "escudos adblock bloqueo privacidad cookies shields blocking",
     ),
     (
-        "Ajustes",
-        "Memory Saver, buscador, tema y Escudos",
+        "palette.action.settings.label",
+        "palette.action.settings.desc",
         "settings",
         "Ctrl+,",
         IC_GEAR,
         "ajustes configuracion preferencias settings",
     ),
     (
-        "Juegos",
-        "2048, Serpiente y Doom offline",
+        "palette.action.games.label",
+        "palette.action.games.desc",
         "games",
         "",
         IC_GAME,
         "juegos games 2048 serpiente snake doom arcade offline",
     ),
     (
-        "Descargas",
-        "Archivos descargados y progreso",
+        "palette.action.downloads.label",
+        "palette.action.downloads.desc",
         "downloads",
         "",
         IC_DOWNLOAD,
-        "descargas downloads archivos ficheros",
+        "descargas downloads archivos ficheros files",
     ),
     (
-        "Actualizaciones",
-        "Buscar versiones nuevas en GitHub Releases",
+        "palette.action.updates.label",
+        "palette.action.updates.desc",
         "updates",
         "",
         IC_UPDATE,
         "actualizaciones actualizar update version releases github",
     ),
     (
-        "Contraseñas",
-        "Bóveda local cifrada e importar CSV",
+        "palette.action.passwords.label",
+        "palette.action.passwords.desc",
         "passwords",
         "",
         IC_KEY,
-        "contrasenas contrasena password boveda vault csv importar seguridad",
+        "contrasenas contrasena password boveda vault csv importar seguridad passwords",
     ),
     (
-        "Perfiles",
-        "Crear, cambiar o eliminar perfiles de datos",
+        "palette.action.profiles.label",
+        "palette.action.profiles.desc",
         "profiles",
         "",
         IC_USERS,
-        "perfiles profile cuentas usuario datos cambiar",
+        "perfiles profile cuentas usuario datos cambiar profiles",
     ),
     (
-        "Privacidad",
-        "Borrar historial, cookies, caché y lista de descargas",
+        "palette.action.privacy.label",
+        "palette.action.privacy.desc",
         "privacy",
         "",
         IC_TRASH,
-        "privacidad borrar datos limpiar historial cookies cache descargas",
+        "privacidad borrar datos limpiar historial cookies cache descargas privacy clear",
     ),
     (
-        "Mover pestaña a la izquierda",
-        "Reordenar la pestaña activa una posición a la izquierda",
+        "palette.action.move_left.label",
+        "palette.action.move_left.desc",
         "move-tab-left",
         "Ctrl+Mayús+Pág.Arriba",
         IC_ARROW_LEFT,
-        "mover pestana izquierda reordenar tabs",
+        "mover pestana izquierda reordenar tabs move tab left",
     ),
     (
-        "Mover pestaña a la derecha",
-        "Reordenar la pestaña activa una posición a la derecha",
+        "palette.action.move_right.label",
+        "palette.action.move_right.desc",
         "move-tab-right",
         "Ctrl+Mayús+Pág.Abajo",
         IC_ARROW_RIGHT,
-        "mover pestana derecha reordenar tabs",
+        "mover pestana derecha reordenar tabs move tab right",
     ),
     (
-        "Alternar barra de marcadores",
-        "Mostrar u ocultar la barra bajo la dirección",
+        "palette.action.bookmarks_bar.label",
+        "palette.action.bookmarks_bar.desc",
         "bookmarks-bar",
         "Ctrl+Mayús+B",
         IC_BAR,
-        "barra marcadores mostrar ocultar",
+        "barra marcadores mostrar ocultar bookmarks bar",
     ),
     (
-        "Cerrar paleta",
-        "Volver a la pestaña anterior",
+        "palette.action.close.label",
+        "palette.action.close.desc",
         "close",
         "Esc",
         IC_CLOSE,
-        "cerrar paleta salir volver",
+        "cerrar paleta salir volver close palette",
     ),
 ];
 
@@ -400,6 +401,8 @@ kbd{display:inline-flex;align-items:center;padding:2px 7px;border-radius:6px;bor
 "#;
 
 const SCRIPT: &str = r#"
+const T = window.__JUPITER_I18N || {};
+function tx(k, fb) { const v = T['palette.' + k]; return (v === undefined || v === null || v === '') ? fb : v; }
 const input = document.getElementById('q');
 const engine = document.body.dataset.engine || 'Google';
 const staticRows = Array.from(document.querySelectorAll('#results a.item[data-search]'));
@@ -423,8 +426,8 @@ function updateGo() {
   const q = input.value.trim();
   if (!q) { goRow.hidden = true; return; }
   const isUrl = looksLikeUrl(q);
-  goLabel.textContent = isUrl ? ('Abrir ' + q) : ('Buscar \u00ab' + q + '\u00bb en ' + engine);
-  goSub.textContent = isUrl ? 'Ir directamente a la direcci\u00f3n' : 'Usar el buscador configurado';
+  goLabel.textContent = isUrl ? (tx('js.open', 'Abrir') + ' ' + q) : (tx('js.search_prefix', 'Buscar \u00ab') + q + tx('js.search_mid', '\u00bb en') + ' ' + engine);
+  goSub.textContent = isUrl ? tx('js.go_direct', 'Ir directamente a la direcci\u00f3n') : tx('js.go_search', 'Usar el buscador configurado');
   goRow.href = goRow.dataset.base + '?action=go&q=' + encodeURIComponent(q);
   goRow.hidden = false;
 }
@@ -459,7 +462,7 @@ function filter() {
     g.hidden = !any;
   }
   const vis = visible();
-  countEl.textContent = vis.length + (vis.length === 1 ? ' resultado' : ' resultados');
+  countEl.textContent = tx('js.result_count', '{0} resultado(s)').replace('{0}', String(vis.length));
   emptyEl.hidden = vis.length > 0;
   setSel(0);
 }
@@ -516,33 +519,55 @@ pub fn render_page(
     search_name: &str,
     cfg: &Config,
 ) -> String {
+    let lang = cfg.lang();
+    let tr = |key: &'static str| -> &'static str { crate::i18n::t(lang, key) };
     let mut html = String::with_capacity(8192 + tabs.len() * 320);
-    html.push_str(&crate::page_theme::page_start_config(TITLE, PAGE_STYLE, cfg));
+    html.push_str(&crate::page_theme::page_start_config(
+        tr("palette.title"),
+        PAGE_STYLE,
+        cfg,
+    ));
     html.push_str(&format!(
         "<body data-engine=\"{}\"><main class=\"pal-wrap\">",
         escape_html(search_name)
     ));
-    html.push_str("<header class=\"pal-brand\"><span class=\"orb\"></span><strong>Jupiter</strong><span class=\"tag\">Paleta · Ctrl+K</span></header>");
+    html.push_str(&format!(
+        "<header class=\"pal-brand\"><span class=\"orb\"></span><strong>Jupiter</strong><span class=\"tag\">{}</span></header>",
+        escape_html(tr("palette.tag"))
+    ));
     html.push_str("<section class=\"pal-box\"><div class=\"pal-search\">");
     html.push_str(crate::page_theme::search_icon());
-    html.push_str("<input id=\"q\" type=\"text\" autocomplete=\"off\" spellcheck=\"false\" autofocus aria-label=\"Buscar pestañas, marcadores, historial o escribir una orden\" placeholder=\"Buscar pestañas, marcadores, historial o escribe una orden…\"></div>");
+    html.push_str(&format!(
+        "<input id=\"q\" type=\"text\" autocomplete=\"off\" spellcheck=\"false\" autofocus aria-label=\"{}\" placeholder=\"{}\"></div>",
+        escape_html(tr("palette.search_aria")),
+        escape_html(tr("palette.search_placeholder"))
+    ));
     html.push_str("<div id=\"results\" class=\"pal-results\">");
 
     if !tabs.is_empty() {
-        html.push_str("<div class=\"group\"><div class=\"group-head\">Pestañas abiertas</div>");
+        html.push_str(&format!(
+            "<div class=\"group\"><div class=\"group-head\">{}</div>",
+            escape_html(tr("palette.tabs_group"))
+        ));
         for tab in tabs {
-            let title = display_title(&tab.title, &tab.url);
+            let title = display_title(&tab.title, &tab.url, lang);
             let sub = if tab.url.is_empty() {
-                "Página interna".to_string()
+                tr("palette.internal_page").to_string()
             } else {
                 tab.url.clone()
             };
             let href = format!("{ACTION_PREFIX}?action=activate&tab={}", tab.id);
             let mut meta = String::new();
             if tab.active {
-                meta.push_str("<span class=\"pill\">Anterior</span>");
+                meta.push_str(&format!(
+                    "<span class=\"pill\">{}</span>",
+                    escape_html(tr("palette.active"))
+                ));
             } else if tab.sleeping {
-                meta.push_str("<span class=\"pill\">◌ Dormida</span>");
+                meta.push_str(&format!(
+                    "<span class=\"pill\">◌ {}</span>",
+                    escape_html(tr("palette.sleeping"))
+                ));
             }
             let search = format!("{} {} pestaña pestana tab", title, tab.url).to_lowercase();
             let icon = escape_html(&initial_of(&title));
@@ -551,8 +576,13 @@ pub fn render_page(
         html.push_str("</div>");
     }
 
-    html.push_str("<div class=\"group\"><div class=\"group-head\">Acciones</div>");
-    for (label, desc, query, shortcut, icon, keywords) in ACTIONS {
+    html.push_str(&format!(
+        "<div class=\"group\"><div class=\"group-head\">{}</div>",
+        escape_html(tr("palette.actions_group"))
+    ));
+    for (label_key, desc_key, query, shortcut, icon, keywords) in ACTIONS {
+        let label = crate::i18n::t(lang, label_key);
+        let desc = crate::i18n::t(lang, desc_key);
         let href = format!("{ACTION_PREFIX}?action={query}");
         let meta = if shortcut.is_empty() {
             String::new()
@@ -565,9 +595,12 @@ pub fn render_page(
     html.push_str("</div>");
 
     if !bookmarks.is_empty() {
-        html.push_str("<div class=\"group\"><div class=\"group-head\">Marcadores</div>");
+        html.push_str(&format!(
+            "<div class=\"group\"><div class=\"group-head\">{}</div>",
+            escape_html(tr("palette.bookmarks_group"))
+        ));
         for bookmark in bookmarks {
-            let title = display_title(&bookmark.title, &bookmark.url);
+            let title = display_title(&bookmark.title, &bookmark.url, lang);
             let search = format!("{} {} marcador bookmark", title, bookmark.url).to_lowercase();
             html.push_str(&item_html(
                 "star",
@@ -583,10 +616,13 @@ pub fn render_page(
     }
 
     if !history.is_empty() {
-        html.push_str("<div class=\"group\"><div class=\"group-head\">Historial reciente</div>");
+        html.push_str(&format!(
+            "<div class=\"group\"><div class=\"group-head\">{}</div>",
+            escape_html(tr("palette.history_group"))
+        ));
         for entry in history {
-            let title = display_title(&entry.title, &entry.url);
-            let search = format!("{} {} historial", title, entry.url).to_lowercase();
+            let title = display_title(&entry.title, &entry.url, lang);
+            let search = format!("{} {} historial history", title, entry.url).to_lowercase();
             html.push_str(&item_html(
                 "clock",
                 IC_CLOCK,
@@ -600,19 +636,39 @@ pub fn render_page(
         html.push_str("</div>");
     }
 
-    html.push_str("<div id=\"no-results\" class=\"no-results\" hidden>Sin resultados. Prueba con otro texto.</div>");
+    html.push_str(&format!(
+        "<div id=\"no-results\" class=\"no-results\" hidden>{}</div>",
+        escape_html(tr("palette.no_results"))
+    ));
     html.push_str(&format!(
         "<a class=\"item go\" id=\"go-row\" href=\"#\" data-base=\"{}\" hidden><span class=\"ic act\">{}</span><span class=\"main\"><span class=\"t\" id=\"go-label\"></span><span class=\"s\" id=\"go-sub\"></span></span><kbd>Enter</kbd></a>",
         escape_html(ACTION_PREFIX),
         IC_SEARCH
     ));
     html.push_str("</div>");
-    html.push_str("<div class=\"pal-foot\"><span class=\"hints\"><kbd>↑</kbd> <kbd>↓</kbd> moverse <span>·</span> <kbd>Enter</kbd> abrir <span>·</span> <kbd>Esc</kbd> cerrar</span><span id=\"count\"></span></div>");
-    html.push_str("</section></main><script>");
+    html.push_str(&format!(
+        "<div class=\"pal-foot\"><span class=\"hints\"><kbd>↑</kbd> <kbd>↓</kbd> {} <span>·</span> <kbd>Enter</kbd> {} <span>·</span> <kbd>Esc</kbd> {}</span><span id=\"count\"></span></div>",
+        escape_html(tr("palette.move")),
+        escape_html(tr("palette.open")),
+        escape_html(tr("palette.close"))
+    ));
+    html.push_str("</section></main>");
+    html.push_str(&crate::i18n::js_bundle(lang, PALETTE_JS_KEYS));
+    html.push_str("<script>");
     html.push_str(SCRIPT);
     html.push_str("</script></body></html>");
     html
 }
+
+/// Claves de catálogo que usa el JavaScript de la paleta (fila «ir/buscar» y contador).
+const PALETTE_JS_KEYS: &[&str] = &[
+    "palette.js.open",
+    "palette.js.search_prefix",
+    "palette.js.search_mid",
+    "palette.js.go_direct",
+    "palette.js.go_search",
+    "palette.js.result_count",
+];
 
 #[cfg(test)]
 mod tests {
@@ -808,5 +864,49 @@ mod tests {
         assert!(html.contains("--bg:#17100e"));
         assert!(html.contains("<span class=\"tag\">Paleta · Ctrl+K</span>"));
         assert!(!html.contains("<div class=\"brand\">"));
+    }
+
+    #[test]
+    fn renders_translated_for_english_and_russian() {
+        let mut cfg = Config::default();
+        cfg.language = "en".to_string();
+        let html = render_page(
+            &sample_tabs(),
+            &sample_marks(),
+            &sample_history(),
+            "Google",
+            &cfg,
+        );
+        assert!(html.contains("<title>Palette</title>"));
+        assert!(html.contains("Open tabs"));
+        assert!(html.contains(">New tab</span>"));
+        assert!(html.contains("Move tab left"));
+        assert!(html.contains("Palette · Ctrl+K"));
+        assert!(html.contains("\"palette.js.open\":\"Open\""));
+        cfg.language = "ru".to_string();
+        let ru = render_page(
+            &sample_tabs(),
+            &sample_marks(),
+            &sample_history(),
+            "Google",
+            &cfg,
+        );
+        assert!(ru.contains("<title>Палитра</title>"));
+        assert!(ru.contains("Открытые вкладки"));
+        assert!(ru.contains(">Новая вкладка</span>"));
+    }
+
+    #[test]
+    fn js_keys_and_actions_exist_in_every_catalog() {
+        for lang in crate::i18n::LANGUAGES {
+            let keys = crate::i18n::catalog_keys(lang.code);
+            for key in PALETTE_JS_KEYS {
+                assert!(keys.contains(*key), "falta {key} en {}", lang.code);
+            }
+            for (label_key, desc_key, ..) in ACTIONS {
+                assert!(keys.contains(*label_key), "falta {label_key} en {}", lang.code);
+                assert!(keys.contains(*desc_key), "falta {desc_key} en {}", lang.code);
+            }
+        }
     }
 }

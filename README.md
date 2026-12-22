@@ -230,9 +230,13 @@ Más capturas de cada bloque están en [`docs/capturas/`](docs/capturas) y en
   `LC_ALL`/`LC_MESSAGES`/`LANG` en Linux/macOS) y mapea variantes por prefijo (`es_ES.UTF-8`,
   `es-419`, `en-US`, `en_GB`, `ru-RU`…); locale neutro (`C`/`POSIX`) deja el idioma base (`es`) y
   uno no soportado cae a inglés. Añadir un idioma = archivo en `locales/` + una entrada en
-  `LANGUAGES`; un test de paridad exige las mismas claves y placeholders en todos. Las superficies
-  aún no migradas (Nueva pestaña, Paleta, Historial, Marcadores, Escudos, Privacidad,
-  Contraseñas, Perfiles, Actualizaciones, Juegos) siguen en español por ahora; guía en
+  `LANGUAGES`; un test de paridad exige las mismas claves y placeholders en todos. **PR #100**
+  añade la **Nueva pestaña** (reloj con fecha localizada, Pomodoro, sonidos, clima y fondo) y la
+  **Paleta `Ctrl+K`** (grupos, acciones y textos del buscador) con los textos de JavaScript
+  inyectados vía `i18n::js_bundle` (`window.__JUPITER_I18N`), etiquetas de acentos/fondos
+  traducidas y tests que verifican que las claves JS existen en los tres catálogos. Las
+  superficies aún no migradas (Historial, Marcadores, Escudos, Privacidad, Contraseñas,
+  Perfiles, Actualizaciones, Juegos) siguen en español por ahora; guía en
   [`docs/I18N.md`](docs/I18N.md).
 - **Privacidad y borrado de datos (PR #80)** (`crates/jupiter-core/src/privacy.rs`, fachada CEF
   en `src/privacy.rs`): página interna `https://jupiter.invalid/privacy` (también en **Ctrl+K →
@@ -977,7 +981,7 @@ Al enviar un PR aceptas que tu aporte se publique bajo la Jupiter Rust Attributi
   publicada** (setup + portable con digest SHA-256), **importar marcadores HTML**, **bóveda local
   de contraseñas cifrada + importar CSV + autollenado y guardado en webs**, **perfiles múltiples**
   y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **167 tests de `master`** (14 bin + 153 `jupiter-core`; PR #22 tema/historial/marcadores/html, identificación como Google Chrome para WhatsApp/Meta en PR #99, idiomas es/en/ru con auto-detección de variantes en PR #98, pausar/reanudar/cancelar descargas en PR #96, nombres accesibles en barra nativa en PR #95, release v0.2.0 publicada y docs en PR #94, autoría/citación en PR #93, licencia de atribución visible JRAL-1.0 en PR #92, versión **0.2.0** + `CHANGELOG.md` en PR #91, release automática en PR #90, plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
+  **172 tests de `master`** (14 bin + 158 `jupiter-core`; PR #22 tema/historial/marcadores/html, Nueva pestaña y Paleta traducidas (i18n fase 2) en PR #100, identificación como Google Chrome para WhatsApp/Meta en PR #99, idiomas es/en/ru con auto-detección de variantes en PR #98, pausar/reanudar/cancelar descargas en PR #96, nombres accesibles en barra nativa en PR #95, release v0.2.0 publicada y docs en PR #94, autoría/citación en PR #93, licencia de atribución visible JRAL-1.0 en PR #92, versión **0.2.0** + `CHANGELOG.md` en PR #91, release automática en PR #90, plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
@@ -1516,6 +1520,21 @@ Al enviar un PR aceptas que tu aporte se publique bajo la Jupiter Rust Attributi
   (`Settings`/`Настройки`, `Downloads`/`Загрузки`) y barra UIA en inglés (`Back (Alt+Left)`,
   `Reload page (F5 / Ctrl+R)`, `Memory Saver: 0 sleeping tabs…`) y ruso; `config.txt` guarda
   `language=`. Guía y cobertura en [`docs/I18N.md`](docs/I18N.md).
+  PR #100 (rama `feat/i18n-fase2-newtab-paleta-gabriel-windows`, 2026-12-22): **i18n fase 2:
+  Nueva pestaña y Paleta** en es/en/ru. `newtab.rs` traduce título, banner privado, buscador,
+  accesos, reloj (locale de fecha y tooltip de segundos), Pomodoro (modos, estados y avisos),
+  sonidos, clima (códigos, errores, máx/mín, idioma del geocoding) y pie (fondo, atajos);
+  `palette.rs` traduce cabecera, buscador, grupos, las 16 acciones (etiquetas/descripciones),
+  pills (Actual/Dormida), estado vacío, ayuda de teclado y la fila dinámica «Abrir/Buscar» con
+  su contador; `page_theme.rs` añade `accent_label`/`background_label` (usadas también en
+  Ajustes). Los textos de JavaScript viajan en `window.__JUPITER_I18N` (`i18n::js_bundle` /
+  `js_string`, con escape de `<`, `>`, `&`); tests que comprueban que todas las claves JS y de
+  acciones existen en los tres catálogos. **172 tests** (14 bin + 158 core), release sin
+  warnings, `git diff --check` limpio; smoke real con perfil temporal y CDP: Nueva pestaña en
+  inglés (`New tab`, `Browser in Rust · fast and light`, `Focus 25`, `Start`, `Rain`, `OLED
+  black`) y ruso (`Новая вкладка`, `Браузер на Rust · быстрый и лёгкий`, `Фокус 25`, `Начать`,
+  `Дождь`, `Вторник, 22 декабря 2026 г.`), con `pomo-start`/`sound-status`/tooltip del reloj
+  traducidos por el JS.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

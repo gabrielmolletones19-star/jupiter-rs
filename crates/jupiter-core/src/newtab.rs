@@ -111,6 +111,8 @@ const SCRIPT: &str = r#"
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
+  var T = window.__JUPITER_I18N || {};
+  function tx(k, fb) { var v = T['newtab.' + k]; return (v === undefined || v === null || v === '') ? fb : v; }
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
 
   /* ---------- Reloj (minutos; clic para mostrar segundos) ---------- */
@@ -125,13 +127,13 @@ const SCRIPT: &str = r#"
       var timeText = pad(now.getHours()) + ':' + pad(now.getMinutes());
       if (clockWithSeconds) timeText += ':' + pad(now.getSeconds());
       if (clockTime.textContent !== timeText) clockTime.textContent = timeText;
-      clockTime.title = clockWithSeconds ? 'Clic para ocultar segundos' : 'Clic para mostrar segundos';
+      clockTime.title = clockWithSeconds ? tx('clock_hide_seconds', 'Clic para ocultar segundos') : tx('clock_show_seconds', 'Clic para mostrar segundos');
     }
     if (clockDate) {
       var dayKey = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
       if (dayKey !== clockDay) {
         clockDay = dayKey;
-        var dateText = now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        var dateText = now.toLocaleDateString(tx('clock_locale', 'es-ES'), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
         clockDate.textContent = dateText.charAt(0).toUpperCase() + dateText.slice(1);
       }
     }
@@ -204,7 +206,7 @@ const SCRIPT: &str = r#"
 
   /* ---------- Pomodoro ---------- */
   var POMO_TOTAL = { focus: 25 * 60, short: 5 * 60, long: 15 * 60 };
-  var POMO_LABEL = { focus: 'Enfoque', short: 'Descanso', long: 'Descanso largo' };
+  var POMO_LABEL = { focus: tx('pomo_focus', 'Enfoque'), short: tx('pomo_short', 'Descanso'), long: tx('pomo_long', 'Descanso largo') };
   var pomo = { mode: 'focus', remaining: POMO_TOTAL.focus, running: false, endAt: 0, sessions: 0 };
   var pomoTime = $('pomo-time');
   var pomoBar = $('pomo-bar');
@@ -222,8 +224,8 @@ const SCRIPT: &str = r#"
     }
     var total = POMO_TOTAL[pomo.mode];
     if (pomoBar) pomoBar.style.width = Math.max(0, Math.min(100, (1 - pomo.remaining / total) * 100)).toFixed(1) + '%';
-    if (pomoStart) pomoStart.textContent = pomo.running ? 'Pausar' : (pomo.remaining < total ? 'Reanudar' : 'Iniciar');
-    if (pomoStatus) pomoStatus.textContent = pomo.running ? (POMO_LABEL[pomo.mode] + ' · en marcha') : (pomo.remaining < total ? 'En pausa' : 'Listo');
+    if (pomoStart) pomoStart.textContent = pomo.running ? tx('pomo_pause', 'Pausar') : (pomo.remaining < total ? tx('pomo_resume', 'Reanudar') : tx('pomo_start', 'Iniciar'));
+    if (pomoStatus) pomoStatus.textContent = pomo.running ? (POMO_LABEL[pomo.mode] + ' · ' + tx('pomo_running', 'en marcha')) : (pomo.remaining < total ? tx('pomo_paused', 'En pausa') : tx('pomo_ready', 'Listo'));
     document.querySelectorAll('[data-pomo-mode]').forEach(function (btn) {
       btn.classList.toggle('on', btn.dataset.pomoMode === pomo.mode);
     });
@@ -257,7 +259,7 @@ const SCRIPT: &str = r#"
     pomo.remaining = POMO_TOTAL[pomo.mode];
     pomo.endAt = 0;
     renderPomo();
-    if (pomoStatus) pomoStatus.textContent = was === 'focus' ? '¡Enfoque completado!' : '¡Descanso completado!';
+    if (pomoStatus) pomoStatus.textContent = was === 'focus' ? tx('pomo_focus_done', '¡Enfoque completado!') : tx('pomo_rest_done', '¡Descanso completado!');
     try { chime(); } catch (e) {}
     clearTimeout(finishPomo._t);
     finishPomo._t = setTimeout(renderPomo, 1800);
@@ -296,7 +298,7 @@ const SCRIPT: &str = r#"
   renderPomo();
 
   /* ---------- Sonidos ambientales (síntesis local) ---------- */
-  var SOUND_LABEL = { rain: 'Lluvia', brown: 'Ruido marrón', ocean: 'Oleaje', wind: 'Viento' };
+  var SOUND_LABEL = { rain: tx('sound_rain', 'Lluvia'), brown: tx('sound_brown', 'Ruido marrón'), ocean: tx('sound_ocean', 'Oleaje'), wind: tx('sound_wind', 'Viento') };
   var soundStatus = $('sound-status');
   function stopSound() {
     if (sound.current) {
@@ -315,7 +317,7 @@ const SCRIPT: &str = r#"
       btn.classList.toggle('on', on);
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    if (soundStatus) soundStatus.textContent = sound.current ? SOUND_LABEL[sound.current.name] : 'Silencio';
+    if (soundStatus) soundStatus.textContent = sound.current ? SOUND_LABEL[sound.current.name] : tx('silence', 'Silencio');
   }
   function startSound(name) {
     stopSound();
@@ -385,7 +387,7 @@ const SCRIPT: &str = r#"
         else startSound(name);
       } catch (err) {
         stopSound();
-        if (soundStatus) soundStatus.textContent = 'Audio no disponible';
+        if (soundStatus) soundStatus.textContent = tx('audio_unavailable', 'Audio no disponible');
       }
     });
   });
@@ -422,6 +424,8 @@ const SCRIPT: &str = r#"
 const WEATHER_SCRIPT: &str = r#"
 (function () {
   'use strict';
+  var T = window.__JUPITER_I18N || {};
+  function tx(k, fb) { var v = T['newtab.' + k]; return (v === undefined || v === null || v === '') ? fb : v; }
   var box = document.getElementById('weather-temp');
   if (!box) return;
   var placeEl = document.getElementById('weather-place');
@@ -429,33 +433,33 @@ const WEATHER_SCRIPT: &str = r#"
   var metaEl = document.getElementById('weather-meta');
   var place = placeEl ? (placeEl.getAttribute('data-place') || '').trim() : '';
   function codeText(code) {
-    if (code === 0) return 'Despejado';
-    if (code === 1) return 'Mayormente despejado';
-    if (code === 2) return 'Parcialmente nublado';
-    if (code === 3) return 'Nublado';
-    if (code === 45 || code === 48) return 'Niebla';
-    if (code >= 51 && code <= 57) return 'Llovizna';
-    if (code >= 61 && code <= 67) return 'Lluvia';
-    if (code >= 71 && code <= 77) return 'Nieve';
-    if (code >= 80 && code <= 82) return 'Chubascos';
-    if (code >= 85 && code <= 86) return 'Chubascos de nieve';
-    if (code >= 95) return 'Tormenta';
-    return 'Tiempo actual';
+    if (code === 0) return tx('weather_clear', 'Despejado');
+    if (code === 1) return tx('weather_mostly_clear', 'Mayormente despejado');
+    if (code === 2) return tx('weather_partly_cloudy', 'Parcialmente nublado');
+    if (code === 3) return tx('weather_cloudy', 'Nublado');
+    if (code === 45 || code === 48) return tx('weather_fog', 'Niebla');
+    if (code >= 51 && code <= 57) return tx('weather_drizzle', 'Llovizna');
+    if (code >= 61 && code <= 67) return tx('weather_rain', 'Lluvia');
+    if (code >= 71 && code <= 77) return tx('weather_snow', 'Nieve');
+    if (code >= 80 && code <= 82) return tx('weather_showers', 'Chubascos');
+    if (code >= 85 && code <= 86) return tx('weather_snow_showers', 'Chubascos de nieve');
+    if (code >= 95) return tx('weather_storm', 'Tormenta');
+    return tx('weather_current', 'Tiempo actual');
   }
   function fail(msg) {
     if (descEl) descEl.textContent = msg;
     if (metaEl) metaEl.textContent = '';
   }
   if (!place) {
-    if (placeEl) placeEl.textContent = 'Sin ciudad';
-    fail('Configura tu ciudad en Ajustes');
+    if (placeEl) placeEl.textContent = tx('no_city', 'Sin ciudad');
+    fail(tx('weather_configure', 'Configura tu ciudad en Ajustes'));
     return;
   }
   if (navigator.onLine === false) {
-    fail('Sin conexión');
+    fail(tx('weather_offline', 'Sin conexión'));
     return;
   }
-  var geo = 'https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(place) + '&count=1&language=es&format=json';
+  var geo = 'https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(place) + '&count=1&language=' + encodeURIComponent(tx('weather_geocoding_lang', 'es')) + '&format=json';
   fetch(geo).then(function (r) {
     if (!r.ok) throw new Error('geo');
     return r.json();
@@ -480,11 +484,11 @@ const WEATHER_SCRIPT: &str = r#"
     var max = daily.temperature_2m_max && daily.temperature_2m_max[0];
     var min = daily.temperature_2m_min && daily.temperature_2m_min[0];
     if (metaEl && (max != null || min != null)) {
-      metaEl.textContent = (max != null ? 'máx ' + Math.round(max) + '°' : '') +
-        (min != null ? ' · mín ' + Math.round(min) + '°' : '');
+      metaEl.textContent = (max != null ? tx('weather_high', 'máx') + ' ' + Math.round(max) + '°' : '') +
+        (min != null ? ' · ' + tx('weather_low', 'mín') + ' ' + Math.round(min) + '°' : '');
     }
   }).catch(function () {
-    fail('No se pudo cargar el clima');
+    fail(tx('weather_load_failed', 'No se pudo cargar el clima'));
   });
 })();
 "#;
@@ -523,6 +527,8 @@ pub fn render_page(cfg: &Config, brand_tag: &str) -> String {
 /// Igual que `render_page` pero con el aviso visible de **modo incógnito** cuando la pestaña
 /// es privada.
 pub fn render_page_with_mode(cfg: &Config, brand_tag: &str, incognito: bool) -> String {
+    let lang = cfg.lang();
+    let tr = |key: &'static str| -> &'static str { crate::i18n::t(lang, key) };
     let search_url = cfg.search_url();
     let mut html = String::with_capacity(16_000 + if incognito { 700 } else { 0 });
     let css = if incognito {
@@ -530,7 +536,11 @@ pub fn render_page_with_mode(cfg: &Config, brand_tag: &str, incognito: bool) -> 
     } else {
         PAGE_CSS.to_string()
     };
-    html.push_str(&crate::page_theme::page_start_config(TITLE, &css, cfg));
+    html.push_str(&crate::page_theme::page_start_config(
+        tr("newtab.title"),
+        &css,
+        cfg,
+    ));
     html.push_str(&format!(
         "<body data-theme=\"{}\" data-accent=\"{}\">",
         escape_attr(&cfg.page_theme),
@@ -540,18 +550,32 @@ pub fn render_page_with_mode(cfg: &Config, brand_tag: &str, incognito: bool) -> 
     html.push_str(&escape_attr(brand_tag));
     html.push_str("</span></div>");
     if incognito {
-        html.push_str("<div class=\"private-banner\" role=\"status\"><strong>Modo incógnito</strong><span>Esta pestaña no guarda historial, cookies ni sesión al cerrarla. Las descargas sí se guardan en disco.</span></div>");
+        html.push_str(&format!(
+            "<div class=\"private-banner\" role=\"status\"><strong>{}</strong><span>{}</span></div>",
+            escape_attr(tr("newtab.private_title")),
+            escape_attr(tr("newtab.private_text"))
+        ));
     }
     html.push_str("<main class=\"page\">");
     html.push_str("<section class=\"hero\"><div class=\"orb hero-orb\"></div><h1>Jupiter</h1>");
-    html.push_str("<p class=\"subtitle\">Navegador en Rust · rápido y ligero</p>");
+    html.push_str(&format!(
+        "<p class=\"subtitle\">{}</p>",
+        escape_attr(tr("newtab.subtitle"))
+    ));
     html.push_str("<form class=\"search\" action=\"");
     html.push_str(&escape_attr(search_url));
     html.push_str("\" method=\"GET\">");
     html.push_str(crate::page_theme::search_icon());
-    html.push_str("<input name=\"q\" autofocus autocomplete=\"off\" aria-label=\"Buscar en la web o escribir una dirección\" placeholder=\"Busca en la web o escribe una dirección\"></form></section>");
+    html.push_str(&format!(
+        "<input name=\"q\" autofocus autocomplete=\"off\" aria-label=\"{}\" placeholder=\"{}\"></form></section>",
+        escape_attr(tr("newtab.search_aria")),
+        escape_attr(tr("newtab.search_placeholder"))
+    ));
 
-    html.push_str("<section class=\"cards\" aria-label=\"Accesos rápidos\">");
+    html.push_str(&format!(
+        "<section class=\"cards\" aria-label=\"{}\">",
+        escape_attr(tr("newtab.quick_links_aria"))
+    ));
     for (cls, tile, name, host, url) in QUICK_LINKS {
         html.push_str(&format!(
             "<a class=\"{cls}\" href=\"{url}\"><span class=\"tile\">{tile}</span><span class=\"name\"><strong>{name}</strong><span>{host}</span></span></a>"
@@ -565,48 +589,94 @@ pub fn render_page_with_mode(cfg: &Config, brand_tag: &str, incognito: bool) -> 
         html.push_str("<section class=\"widgets\">");
     }
     // Reloj
-    html.push_str("<article class=\"widget clock-widget\" aria-label=\"Reloj\"><div class=\"widget-head\"><span class=\"widget-title\">Reloj</span><span class=\"widget-tag\">Hora local</span></div><button type=\"button\" class=\"clock-time\" id=\"clock-time\" title=\"Clic para mostrar segundos\">--:--</button><div class=\"clock-date\" id=\"clock-date\">Cargando fecha…</div></article>");
+    html.push_str(&format!(
+        "<article class=\"widget clock-widget\" aria-label=\"{clock}\"><div class=\"widget-head\"><span class=\"widget-title\">{clock}</span><span class=\"widget-tag\">{tag}</span></div><button type=\"button\" class=\"clock-time\" id=\"clock-time\" title=\"{click}\">--:--</button><div class=\"clock-date\" id=\"clock-date\">{loading}</div></article>",
+        clock = escape_attr(tr("newtab.clock")),
+        tag = escape_attr(tr("newtab.clock_tag")),
+        click = escape_attr(tr("newtab.clock_click_show")),
+        loading = escape_attr(tr("newtab.clock_loading"))
+    ));
     // Pomodoro
-    html.push_str("<article class=\"widget pomo-widget\" aria-label=\"Pomodoro\"><div class=\"widget-head\"><span class=\"widget-title\">Pomodoro</span><span class=\"widget-tag\" id=\"pomo-status\">Listo</span></div><div class=\"pomo-display\" id=\"pomo-time\" data-mode=\"focus\" data-remaining=\"1500\">25:00</div><div class=\"pomo-progress\"><span id=\"pomo-bar\"></span></div><div class=\"pomo-modes\" role=\"group\" aria-label=\"Modo Pomodoro\"><button type=\"button\" class=\"w-btn on\" data-pomo-mode=\"focus\">Enfoque 25</button><button type=\"button\" class=\"w-btn\" data-pomo-mode=\"short\">Descanso 5</button><button type=\"button\" class=\"w-btn\" data-pomo-mode=\"long\">Largo 15</button></div><div class=\"pomo-actions\"><button type=\"button\" class=\"w-btn primary\" id=\"pomo-start\">Iniciar</button><button type=\"button\" class=\"w-btn\" id=\"pomo-reset\">Reiniciar</button></div></article>");
+    html.push_str(&format!(
+        "<article class=\"widget pomo-widget\" aria-label=\"{title}\"><div class=\"widget-head\"><span class=\"widget-title\">{title}</span><span class=\"widget-tag\" id=\"pomo-status\">{ready}</span></div><div class=\"pomo-display\" id=\"pomo-time\" data-mode=\"focus\" data-remaining=\"1500\">25:00</div><div class=\"pomo-progress\"><span id=\"pomo-bar\"></span></div><div class=\"pomo-modes\" role=\"group\" aria-label=\"{modes_aria}\"><button type=\"button\" class=\"w-btn on\" data-pomo-mode=\"focus\">{focus}</button><button type=\"button\" class=\"w-btn\" data-pomo-mode=\"short\">{short}</button><button type=\"button\" class=\"w-btn\" data-pomo-mode=\"long\">{long}</button></div><div class=\"pomo-actions\"><button type=\"button\" class=\"w-btn primary\" id=\"pomo-start\">{start}</button><button type=\"button\" class=\"w-btn\" id=\"pomo-reset\">{reset}</button></div></article>",
+        title = escape_attr(tr("newtab.pomodoro")),
+        ready = escape_attr(tr("newtab.pomo_ready")),
+        modes_aria = escape_attr(tr("newtab.pomo_modes_aria")),
+        focus = escape_attr(tr("newtab.pomo_focus_25")),
+        short = escape_attr(tr("newtab.pomo_short_5")),
+        long = escape_attr(tr("newtab.pomo_long_15")),
+        start = escape_attr(tr("newtab.pomo_start")),
+        reset = escape_attr(tr("newtab.pomo_reset"))
+    ));
     // Sonidos
-    html.push_str("<article class=\"widget sound-widget\" aria-label=\"Sonidos ambientales\"><div class=\"widget-head\"><span class=\"widget-title\">Sonidos</span><span class=\"widget-tag\" id=\"sound-status\">Silencio</span></div><div class=\"sound-grid\">");
+    html.push_str(&format!(
+        "<article class=\"widget sound-widget\" aria-label=\"{}\"><div class=\"widget-head\"><span class=\"widget-title\">{}</span><span class=\"widget-tag\" id=\"sound-status\">{}</span></div><div class=\"sound-grid\">",
+        escape_attr(tr("newtab.sounds_aria")),
+        escape_attr(tr("newtab.sounds")),
+        escape_attr(tr("newtab.silence"))
+    ));
     for (id, label, icon) in [
-        ("rain", "Lluvia", IC_RAIN),
-        ("brown", "Ruido marrón", IC_BROWN),
-        ("ocean", "Oleaje", IC_OCEAN),
-        ("wind", "Viento", IC_WIND),
+        ("rain", tr("newtab.sound_rain"), IC_RAIN),
+        ("brown", tr("newtab.sound_brown"), IC_BROWN),
+        ("ocean", tr("newtab.sound_ocean"), IC_OCEAN),
+        ("wind", tr("newtab.sound_wind"), IC_WIND),
     ] {
         html.push_str(&format!(
-            "<button type=\"button\" class=\"sound-btn\" data-sound=\"{id}\" aria-pressed=\"false\">{icon}<span>{label}</span></button>"
+            "<button type=\"button\" class=\"sound-btn\" data-sound=\"{id}\" aria-pressed=\"false\">{icon}<span>{}</span></button>",
+            escape_attr(label)
         ));
     }
-    html.push_str("</div><label class=\"volume\"><span>Volumen</span><input id=\"sound-volume\" type=\"range\" min=\"0\" max=\"100\" value=\"55\" aria-label=\"Volumen de sonidos\"><span id=\"sound-volume-label\">55 %</span></label><button type=\"button\" class=\"w-btn\" id=\"sound-stop\">Detener</button></article>");
+    html.push_str(&format!(
+        "</div><label class=\"volume\"><span>{}</span><input id=\"sound-volume\" type=\"range\" min=\"0\" max=\"100\" value=\"55\" aria-label=\"{}\"><span id=\"sound-volume-label\">55 %</span></label><button type=\"button\" class=\"w-btn\" id=\"sound-stop\">{}</button></article>",
+        escape_attr(tr("newtab.volume")),
+        escape_attr(tr("newtab.volume_aria")),
+        escape_attr(tr("newtab.stop"))
+    ));
     if cfg.weather_enabled {
         let place = if cfg.weather_place.is_empty() {
-            "Sin ciudad".to_string()
+            escape_attr(tr("newtab.no_city"))
         } else {
             escape_attr(&cfg.weather_place)
         };
         html.push_str(&format!(
-            "<article class=\"widget weather-widget\" aria-label=\"Clima\"><div class=\"widget-head\"><span class=\"widget-title\">Clima</span><span class=\"widget-tag\">Open-Meteo</span></div><div class=\"weather-temp\" id=\"weather-temp\">--°</div><div class=\"weather-desc\" id=\"weather-desc\">Cargando clima…</div><div class=\"weather-meta\" id=\"weather-meta\"></div><div class=\"widget-tag\" id=\"weather-place\" data-place=\"{}\">{}</div></article>",
-            escape_attr(&cfg.weather_place),
-            place
+            "<article class=\"widget weather-widget\" aria-label=\"{title}\"><div class=\"widget-head\"><span class=\"widget-title\">{title}</span><span class=\"widget-tag\">Open-Meteo</span></div><div class=\"weather-temp\" id=\"weather-temp\">--°</div><div class=\"weather-desc\" id=\"weather-desc\">{loading}</div><div class=\"weather-meta\" id=\"weather-meta\"></div><div class=\"widget-tag\" id=\"weather-place\" data-place=\"{data}\">{place}</div></article>",
+            title = escape_attr(tr("newtab.weather")),
+            loading = escape_attr(tr("newtab.weather_loading")),
+            data = escape_attr(&cfg.weather_place),
         ));
     }
     html.push_str("</section>");
 
-    html.push_str("<footer class=\"start-foot\"><div class=\"bg-picker\" aria-label=\"Fondo de páginas internas\"><span class=\"bg-title\">Fondo</span>");
+    html.push_str(&format!(
+        "<footer class=\"start-foot\"><div class=\"bg-picker\" aria-label=\"{}\"><span class=\"bg-title\">{}</span>",
+        escape_attr(tr("newtab.background_aria")),
+        escape_attr(tr("newtab.background"))
+    ));
     for bg in crate::page_theme::BACKGROUNDS {
         let on = if cfg.page_theme == bg.id { " on" } else { "" };
+        let label = crate::page_theme::background_label(lang, bg.id);
         html.push_str(&format!(
             "<a class=\"bg-chip{on}\" href=\"{ACTION_PREFIX}bg={}\" data-bg=\"{}\"><span class=\"bg-dot {}\"></span>{}</a>",
-            bg.id, bg.id, bg.id, bg.label
+            bg.id,
+            bg.id,
+            bg.id,
+            escape_attr(&label)
         ));
     }
-    html.push_str("<a class=\"bg-settings\" href=\"https://jupiter.invalid/palette?action=settings\">Ajustes</a></div>");
-    html.push_str("<div class=\"shortcuts\"><span><kbd>Ctrl</kbd>+<kbd>K</kbd> paleta</span><span><kbd>Ctrl</kbd>+<kbd>T</kbd> nueva pestaña</span><span><kbd>Ctrl</kbd>+<kbd>,</kbd> ajustes</span></div></footer>");
+    html.push_str(&format!(
+        "<a class=\"bg-settings\" href=\"https://jupiter.invalid/palette?action=settings\">{}</a></div>",
+        escape_attr(tr("newtab.settings"))
+    ));
+    html.push_str(&format!(
+        "<div class=\"shortcuts\"><span><kbd>Ctrl</kbd>+<kbd>K</kbd> {}</span><span><kbd>Ctrl</kbd>+<kbd>T</kbd> {}</span><span><kbd>Ctrl</kbd>+<kbd>,</kbd> {}</span></div></footer>",
+        escape_attr(tr("newtab.shortcut_palette")),
+        escape_attr(tr("newtab.shortcut_new_tab")),
+        escape_attr(tr("newtab.shortcut_settings"))
+    ));
 
-    html.push_str("</main><script>");
+    html.push_str("</main>");
+    html.push_str(&crate::i18n::js_bundle(lang, NEWTAB_JS_KEYS));
+    html.push_str("<script>");
     html.push_str(SCRIPT);
     if cfg.weather_enabled {
         html.push_str(WEATHER_SCRIPT);
@@ -614,6 +684,49 @@ pub fn render_page_with_mode(cfg: &Config, brand_tag: &str, incognito: bool) -> 
     html.push_str("</script></body></html>");
     html
 }
+
+/// Claves de catálogo que necesita el JavaScript de la página (reloj, Pomodoro, sonidos y clima).
+const NEWTAB_JS_KEYS: &[&str] = &[
+    "newtab.clock_hide_seconds",
+    "newtab.clock_show_seconds",
+    "newtab.clock_locale",
+    "newtab.audio_unavailable",
+    "newtab.pomo_focus",
+    "newtab.pomo_short",
+    "newtab.pomo_long",
+    "newtab.pomo_pause",
+    "newtab.pomo_resume",
+    "newtab.pomo_start",
+    "newtab.pomo_running",
+    "newtab.pomo_paused",
+    "newtab.pomo_ready",
+    "newtab.pomo_focus_done",
+    "newtab.pomo_rest_done",
+    "newtab.sound_rain",
+    "newtab.sound_brown",
+    "newtab.sound_ocean",
+    "newtab.sound_wind",
+    "newtab.silence",
+    "newtab.no_city",
+    "newtab.weather_clear",
+    "newtab.weather_mostly_clear",
+    "newtab.weather_partly_cloudy",
+    "newtab.weather_cloudy",
+    "newtab.weather_fog",
+    "newtab.weather_drizzle",
+    "newtab.weather_rain",
+    "newtab.weather_snow",
+    "newtab.weather_showers",
+    "newtab.weather_snow_showers",
+    "newtab.weather_storm",
+    "newtab.weather_current",
+    "newtab.weather_configure",
+    "newtab.weather_offline",
+    "newtab.weather_load_failed",
+    "newtab.weather_high",
+    "newtab.weather_low",
+    "newtab.weather_geocoding_lang",
+];
 
 /// URL `data:` de la página de inicio con la configuración y la marca indicadas.
 pub fn page_url(cfg: &Config, brand_tag: &str) -> String {
@@ -771,5 +884,35 @@ mod tests {
         let url = page_url(&cfg, "Servo");
         assert!(url.starts_with("data:text/html;charset=utf-8,"));
         assert!(url.contains("Servo"));
+    }
+
+    #[test]
+    fn renders_translated_for_english_and_russian() {
+        let mut cfg = Config::default();
+        cfg.language = "en".to_string();
+        let html = render_page(&cfg, "CEF");
+        assert!(html.contains("<title>New tab</title>"));
+        assert!(html.contains("Search the web or type a URL"));
+        assert!(html.contains("\"newtab.clock_locale\":\"en-US\""));
+        let private = render_page_with_mode(&cfg, "CEF", true);
+        assert!(private.contains("Incognito mode"));
+        assert!(private.contains("This tab does not save history"));
+        cfg.language = "ru".to_string();
+        let ru = render_page(&cfg, "CEF");
+        assert!(ru.contains("<title>Новая вкладка</title>"));
+        assert!(ru.contains("Быстрые ссылки"));
+        assert!(ru.contains("\"newtab.clock_locale\":\"ru-RU\""));
+        let ru_private = render_page_with_mode(&cfg, "CEF", true);
+        assert!(ru_private.contains("Режим инкогнито"));
+    }
+
+    #[test]
+    fn js_keys_exist_in_every_catalog() {
+        for lang in crate::i18n::LANGUAGES {
+            let keys = crate::i18n::catalog_keys(lang.code);
+            for key in NEWTAB_JS_KEYS {
+                assert!(keys.contains(*key), "falta {key} en {}", lang.code);
+            }
+        }
     }
 }

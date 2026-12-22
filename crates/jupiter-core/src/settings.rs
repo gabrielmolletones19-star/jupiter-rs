@@ -539,7 +539,13 @@ pub fn render_page_with_notice(cfg: &Config, brand_tag: &str, notice: Option<&st
     let mut look = String::new();
     let accent_opts: String = crate::page_theme::ACCENTS
         .iter()
-        .map(|a| opt(a.label, cfg.accent == a.id, &format!("accent={}", a.id)))
+        .map(|a| {
+            opt(
+                &crate::page_theme::accent_label(lang, a.id),
+                cfg.accent == a.id,
+                &format!("accent={}", a.id),
+            )
+        })
         .collect();
     look.push_str(&row(
         tr("settings.accent"),
@@ -548,7 +554,13 @@ pub fn render_page_with_notice(cfg: &Config, brand_tag: &str, notice: Option<&st
     ));
     let bg_opts: String = crate::page_theme::BACKGROUNDS
         .iter()
-        .map(|b| opt(b.label, cfg.page_theme == b.id, &format!("page_theme={}", b.id)))
+        .map(|b| {
+            opt(
+                &crate::page_theme::background_label(lang, b.id),
+                cfg.page_theme == b.id,
+                &format!("page_theme={}", b.id),
+            )
+        })
         .collect();
     look.push_str(&row(
         tr("settings.page_theme"),
