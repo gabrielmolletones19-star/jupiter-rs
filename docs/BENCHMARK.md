@@ -1936,3 +1936,28 @@ popups heredan el modo. Sin procesos extra: sigue siendo un renderer por pestañ
   la página Privacidad limpia cookies/caché del perfil normal, no del contexto privado (que se
   destruye al cerrar la última pestaña privada); el autollenado/guardado de contraseñas se
   omite en privadas.
+
+## Socket Unix para instancia única en Linux/macOS (Windows/Victus, 2026-12-22)
+
+PR #83 (`feat/instancia-unica-linux-socket-gabriel-windows`): completa la paridad de instancia
+única en Unix con `std::os::unix::net::{UnixStream, UnixListener}` y el mismo protocolo que el
+named pipe de Windows (`urls` por línea + `__SHOW__`).
+
+- `single_instance.rs`: `build_payload` y `enqueue_payload` compartidos; `socket_path_for_dir`
+  (`$XDG_RUNTIME_DIR` o `temp_dir()` + `jupiter-rs-<fnv1a 64>.sock`, permisos `0600`);
+  `forward_to_running`/`listen` `#[cfg(unix)]` con hilo `jupiter-single-instance`, timeout de
+  lectura 500 ms y tope 64 KB; el socket huérfano se borra antes de `bind`.
+- `scripts\build.cmd test --release --locked`: **152 tests OK** (14 bin + 138 `jupiter-core`;
+  +1 `payload_builder_and_socket_names_are_stable`), `build --release --locked` sin warnings,
+  `git diff --check` limpio.
+- Regresión Windows del named pipe tras el refactor (perfil temporal, `JUPITER_CDP_PORT=9337`):
+  1.ª instancia con `https://jupiter.invalid/privacy`; 2.ª con
+  `https://jupiter.invalid/downloads` sale en **41 ms** y la 1.ª muestra las pestañas
+  `Descargas`, `Privacidad` y `Nueva pestaña`.
+- **No validado en Linux**: en esta PC (Windows) no hay toolchain Linux; el código `#[cfg(unix)]`
+  usa solo `std` y se revisó a mano, pero falta compilarlo y probar 2 instancias en Linux real
+  (pendiente anotado en `docs/PLAN-EJECUCION.md`).
+- Nota CI: se preparó `.github/workflows/ci.yml` (Windows + Linux) pero el push fue rechazado
+  porque el token de `gh` no tiene el scope `workflow` (`gist, read:org, repo`); la rama se
+  descartó. Para activar CI hace falta `gh auth refresh -h github.com -s workflow` o crear el
+  workflow desde la web.
