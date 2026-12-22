@@ -10,6 +10,7 @@ pub mod downloads;
 pub mod favicon;
 pub mod games;
 pub mod history;
+pub mod history_import;
 pub mod html;
 pub mod memory;
 pub mod newtab;

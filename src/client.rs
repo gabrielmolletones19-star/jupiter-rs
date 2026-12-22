@@ -659,6 +659,18 @@ wrap_request_handler! {
                 }
                 return 1;
             }
+            // Historial: botones por navegador (`?browser=…`) o «Elegir archivo…» (diálogo nativo).
+            if crate::history::is_import_action(&url) {
+                if crate::history::is_file_import(&url) {
+                    if let (Some(b), Some(id)) = (browser, tab_id) {
+                        crate::history::prompt_import(b, id);
+                    }
+                } else if let Some(id) = tab_id {
+                    let notice = crate::history::import_notice_from_url(&url);
+                    engine::backend().navigate(id, &crate::history::page_url_with_notice(&notice));
+                }
+                return 1;
+            }
             // Marcadores y contraseñas: los botones «Importar HTML» / «Importar CSV» abren el
             // diálogo nativo de archivo; al elegir el archivo se importa y se recarga la página
             // con el aviso de resultado.
@@ -682,6 +694,8 @@ wrap_request_handler! {
                 Some(next)
             } else if let Some(next) = crate::profiles::handle_action(&url) {
                 Some(next)
+            } else if crate::history::handle_action(&url) {
+                Some(crate::history::page_url())
             } else {
                 crate::shields_page::handle_action(&url)
                     .map(|site| crate::shields_page::page_url(&site))
