@@ -935,7 +935,7 @@ Al enviar un PR aceptas que tu aporte se publique bajo la Jupiter Rust Attributi
   publicada** (setup + portable con digest SHA-256), **importar marcadores HTML**, **bóveda local
   de contraseñas cifrada + importar CSV + autollenado y guardado en webs**, **perfiles múltiples**
   y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **159 tests de `master`** (14 bin + 145 `jupiter-core`; PR #22 tema/historial/marcadores/html, release v0.2.0 publicada y docs en PR #94, autoría/citación en PR #93, licencia de atribución visible JRAL-1.0 en PR #92, versión **0.2.0** + `CHANGELOG.md` en PR #91, release automática en PR #90, plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
+  **159 tests de `master`** (14 bin + 145 `jupiter-core`; PR #22 tema/historial/marcadores/html, nombres accesibles en barra nativa en PR #95, release v0.2.0 publicada y docs en PR #94, autoría/citación en PR #93, licencia de atribución visible JRAL-1.0 en PR #92, versión **0.2.0** + `CHANGELOG.md` en PR #91, release automática en PR #90, plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
@@ -1441,6 +1441,17 @@ Al enviar un PR aceptas que tu aporte se publique bajo la Jupiter Rust Attributi
   `bc244b82…231c37`), `JupiterRust-setup-0.2.0.exe` (144 636 186 B,
   `af7a18fb…bf0b95`) y `SHA256SUMS.txt` verificados contra los digests de GitHub; README,
   `CHANGELOG.md`, `ESTADO`, `PLAN-EJECUCION`, `PLAN-RAMAS`, `MAPA` y `BENCHMARK` actualizados.
+  PR #95 (rama `feat/accesibilidad-barra-nativa-gabriel-windows`, 2026-12-22): **nombres
+  accesibles (UIA) en la barra nativa**: `Button::set_accessible_name` en todos los botones
+  (Jupiter/orbe, nueva pestaña, atrás/adelante/recargar, marcador, mantener despierta, dormir,
+  Memory Saver, Descargas, Escudos, Ajustes, buscar anterior/siguiente/cerrar), en las
+  pestañas (`Pestaña activa/dormida: <título> (privada)`) y su botón de cerrar, en los
+  marcadores de la barra y en los resultados de búsqueda; los nombres de Memory Saver,
+  Descargas, Escudos, marcador y resultados se actualizan dinámicamente. **159 tests** (14 bin +
+  145 core), release sin warnings, `git diff --check` limpio; smoke con **UI Automation**
+  (Windows): la ventana expone 14 botones con nombre legible (`Atrás (Alt+Izquierda)`,
+  `Recargar página (F5 / Ctrl+R)`, `Memory Saver: 0 pestañas dormidas, ~0 MB liberados (abrir
+  Ajustes)`, `Descargas: 0 en esta sesión (abrir página de Descargas)`, etc.).
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

@@ -460,6 +460,7 @@ pub fn build(window: &Window) {
     let orb_btn = make_button(Action::NewTab, "", 32, 32, TEXT_ACTIVE, BG_TABSTRIP);
     apply_orb(&orb_btn);
     orb_btn.set_tooltip_text(Some(&CefString::from("Jupiter · Nueva pestaña (Ctrl+T)")));
+    orb_btn.set_accessible_name(Some(&CefString::from("Jupiter: nueva pestaña (Ctrl+T)")));
     {
         let mut v = View::from(&orb_btn);
         tabstrip.add_child_view(Some(&mut v));
@@ -475,6 +476,7 @@ pub fn build(window: &Window) {
         BG_CHIP,
     );
     plus_btn.set_tooltip_text(Some(&CefString::from("Nueva pestaña (Ctrl+T)")));
+    plus_btn.set_accessible_name(Some(&CefString::from("Nueva pestaña (Ctrl+T)")));
     {
         let mut v = View::from(&plus_btn);
         tabstrip.add_child_view(Some(&mut v));
@@ -502,6 +504,7 @@ pub fn build(window: &Window) {
         BG_NAV,
     );
     back_btn.set_tooltip_text(Some(&CefString::from("Atrás (Alt+←)")));
+    back_btn.set_accessible_name(Some(&CefString::from("Atrás (Alt+Izquierda)")));
     let forward_btn = make_icon_button(
         Action::Forward,
         Icon::Forward,
@@ -512,6 +515,7 @@ pub fn build(window: &Window) {
         BG_NAV,
     );
     forward_btn.set_tooltip_text(Some(&CefString::from("Adelante (Alt+→)")));
+    forward_btn.set_accessible_name(Some(&CefString::from("Adelante (Alt+Derecha)")));
     let reload_btn = make_icon_button(
         Action::Reload,
         Icon::Reload,
@@ -522,6 +526,7 @@ pub fn build(window: &Window) {
         BG_NAV,
     );
     reload_btn.set_tooltip_text(Some(&CefString::from("Recargar (F5 / Ctrl+R)")));
+    reload_btn.set_accessible_name(Some(&CefString::from("Recargar página (F5 / Ctrl+R)")));
 
     let mut addr_delegate = AddressDelegate::new();
     let address = textfield_create(Some(&mut addr_delegate)).expect("campo de direcciones");
@@ -540,6 +545,7 @@ pub fn build(window: &Window) {
         BG_NAV,
     );
     bookmark_btn.set_tooltip_text(Some(&CefString::from("Añadir a marcadores (Ctrl+D)")));
+    bookmark_btn.set_accessible_name(Some(&CefString::from("Añadir a marcadores (Ctrl+D)")));
 
     let keep_btn = make_icon_button(
         Action::ToggleKeepAwake,
@@ -551,6 +557,9 @@ pub fn build(window: &Window) {
         BG_NAV,
     );
     keep_btn.set_tooltip_text(Some(&CefString::from(
+        "Mantener despierta esta pestaña (Memory Saver no la duerme)",
+    )));
+    keep_btn.set_accessible_name(Some(&CefString::from(
         "Mantener despierta esta pestaña (Memory Saver no la duerme)",
     )));
     let sleep_btn = make_icon_button(
@@ -565,6 +574,9 @@ pub fn build(window: &Window) {
     sleep_btn.set_tooltip_text(Some(&CefString::from(
         "Dormir ahora esta pestaña: se pagina a disco y libera su RAM (clic en la pestaña para despertarla)",
     )));
+    sleep_btn.set_accessible_name(Some(&CefString::from(
+        "Dormir ahora esta pestaña (paginarla a disco y liberar su RAM)",
+    )));
 
     let memory_btn = make_button(
         Action::OpenSettings,
@@ -577,6 +589,9 @@ pub fn build(window: &Window) {
     memory_btn.set_tooltip_text(Some(&CefString::from(
         "Memory Saver: pestañas dormidas y RAM estimada liberada en esta sesión (clic para Ajustes)",
     )));
+    memory_btn.set_accessible_name(Some(&CefString::from(
+        "Memory Saver: pestañas dormidas y RAM liberada (abrir Ajustes)",
+    )));
 
     let downloads_btn = make_button(
         Action::OpenDownloads,
@@ -588,6 +603,9 @@ pub fn build(window: &Window) {
     );
     downloads_btn.set_tooltip_text(Some(&CefString::from(
         "Descargas: clic para abrir la página de Descargas",
+    )));
+    downloads_btn.set_accessible_name(Some(&CefString::from(
+        "Descargas: abrir la página de Descargas",
     )));
 
     let shield_color = state()
@@ -609,6 +627,9 @@ pub fn build(window: &Window) {
     shields_btn.set_tooltip_text(Some(&CefString::from(
         "Escudos: bloqueador de anuncios y rastreadores · clic para abrir el panel del sitio",
     )));
+    shields_btn.set_accessible_name(Some(&CefString::from(
+        "Escudos: bloqueador de anuncios y rastreadores (abrir panel del sitio)",
+    )));
 
     let settings_btn = make_icon_button(
         Action::OpenSettings,
@@ -620,6 +641,7 @@ pub fn build(window: &Window) {
         BG_NAV,
     );
     settings_btn.set_tooltip_text(Some(&CefString::from("Ajustes (Ctrl+,)")));
+    settings_btn.set_accessible_name(Some(&CefString::from("Ajustes (Ctrl+,)")));
 
     for mut child in [
         View::from(&back_btn),
@@ -660,10 +682,13 @@ pub fn build(window: &Window) {
     View::from(&find_input).set_background_color(BG_FIELD);
     find_input.apply_text_color(TEXT_ACTIVE, None);
     let find_label = make_button(Action::Noop, "", 76, 28, TEXT_DIM, BG_NAV);
+    find_label.set_accessible_name(Some(&CefString::from("Resultados de búsqueda en la página")));
     let find_prev_btn = make_button(Action::FindPrev, "‹", 30, 28, TEXT_ACTIVE, BG_NAV);
     find_prev_btn.set_tooltip_text(Some(&CefString::from("Coincidencia anterior")));
+    find_prev_btn.set_accessible_name(Some(&CefString::from("Coincidencia anterior")));
     let find_next_btn = make_button(Action::FindNext, "›", 30, 28, TEXT_ACTIVE, BG_NAV);
     find_next_btn.set_tooltip_text(Some(&CefString::from("Siguiente coincidencia")));
+    find_next_btn.set_accessible_name(Some(&CefString::from("Siguiente coincidencia")));
     let find_close_btn = make_icon_button(
         Action::CloseFind,
         Icon::Close,
@@ -674,6 +699,7 @@ pub fn build(window: &Window) {
         BG_TOOLBAR,
     );
     find_close_btn.set_tooltip_text(Some(&CefString::from("Cerrar búsqueda (Esc)")));
+    find_close_btn.set_accessible_name(Some(&CefString::from("Cerrar búsqueda (Esc)")));
     for mut child in [
         View::from(&find_input),
         View::from(&find_label),
@@ -1019,6 +1045,13 @@ pub fn refresh_find_label() {
         String::new()
     };
     ui.find_label.set_text(Some(&CefString::from(text.as_str())));
+    let name = if text.is_empty() {
+        "Resultados de búsqueda en la página".to_string()
+    } else {
+        format!("Resultados de búsqueda: {text}")
+    };
+    ui.find_label
+        .set_accessible_name(Some(&CefString::from(name.as_str())));
 }
 
 /// Texto actual de la barrita de búsqueda en página.
@@ -1075,6 +1108,9 @@ pub fn refresh_bookmarks_bar() {
         btn.set_tooltip_text(Some(&CefString::from(
             format!("{title}\n{}", bookmark.url).as_str(),
         )));
+        btn.set_accessible_name(Some(&CefString::from(
+            format!("Marcador: {title}").as_str(),
+        )));
         btn.set_enabled_text_colors(TEXT_BOOKMARK);
         View::from(&btn).set_background_color(bg);
         let mut view = View::from(&btn);
@@ -1089,6 +1125,9 @@ pub fn refresh_bookmarks_bar() {
         {
             btn.set_ink_drop_enabled(0);
             btn.set_tooltip_text(Some(&CefString::from(
+                "Ver todos los marcadores (Ctrl+Mayús+O)",
+            )));
+            btn.set_accessible_name(Some(&CefString::from(
                 "Ver todos los marcadores (Ctrl+Mayús+O)",
             )));
             btn.set_enabled_text_colors(TEXT_DIM);
@@ -1200,6 +1239,9 @@ pub fn refresh_tabs() {
                 tab_press,
             );
             close.set_tooltip_text(Some(&CefString::from("Cerrar pestaña (Ctrl+W)")));
+            close.set_accessible_name(Some(&CefString::from(
+                format!("Cerrar pestaña {label}").as_str(),
+            )));
             tab.close_btn = Some(close);
             tab.title_active = active;
             tab.title_bg = tab_bg;
@@ -1232,7 +1274,7 @@ pub fn refresh_tabs() {
             } else if tab.media_playing {
                 format!("{label}\n{}\nReproduciendo audio/vídeo · no se duerme", tab.url)
             } else if tab.url.is_empty() {
-                label
+                label.clone()
             } else {
                 format!("{label}\n{}", tab.url)
             };
@@ -1242,6 +1284,19 @@ pub fn refresh_tabs() {
                 );
             }
             btn.set_tooltip_text(Some(&CefString::from(tip.as_str())));
+            let accessible = format!(
+                "{}: {}{}",
+                if active {
+                    "Pestaña activa"
+                } else if tab.sleeping {
+                    "Pestaña dormida"
+                } else {
+                    "Pestaña"
+                },
+                label,
+                if tab.incognito { " (privada)" } else { "" }
+            );
+            btn.set_accessible_name(Some(&CefString::from(accessible.as_str())));
         }
         if let Some(fav) = tab.favicon.clone() {
             if tab.favicon_applied != fav.id {
@@ -1328,12 +1383,15 @@ pub fn refresh_chrome() {
         Icon::Star,
         if bookmarked { accent_rgb } else { RGB_ICON },
     );
+    let bookmark_label = if bookmarked {
+        "Quitar de marcadores (Ctrl+D)"
+    } else {
+        "Añadir a marcadores (Ctrl+D)"
+    };
     ui.bookmark_btn
-        .set_tooltip_text(Some(&CefString::from(if bookmarked {
-            "Quitar de marcadores (Ctrl+D)"
-        } else {
-            "Añadir a marcadores (Ctrl+D)"
-        })));
+        .set_tooltip_text(Some(&CefString::from(bookmark_label)));
+    ui.bookmark_btn
+        .set_accessible_name(Some(&CefString::from(bookmark_label)));
 
     let (shields_text, shields_color, shields_rgb, shields_tip) =
         shields_button_state(&st, accent_rgb, accent_text);
@@ -1343,6 +1401,9 @@ pub fn refresh_chrome() {
     ui.shields_btn.set_enabled_text_colors(shields_color);
     apply_icon(&ui.shields_btn, Icon::Shield, shields_rgb);
     ui.shields_btn.set_tooltip_text(Some(&CefString::from(shields_tip.as_str())));
+    ui.shields_btn.set_accessible_name(Some(&CefString::from(
+        format!("Escudos: {shields_text} (abrir panel del sitio)").as_str(),
+    )));
     apply_memory_button(ui, st.sleeps, st.freed_mb);
     let (total_dl, active_dl) = crate::downloads::summary();
     apply_downloads_button(ui, total_dl, active_dl);
@@ -1364,6 +1425,10 @@ fn apply_memory_button(ui: &crate::state::NativeUi, sleeps: u32, freed_mb: u64) 
     ui.memory_btn.set_enabled_text_colors(color);
     ui.memory_btn
         .set_tooltip_text(Some(&CefString::from(tip.as_str())));
+    ui.memory_btn.set_accessible_name(Some(&CefString::from(
+        format!("Memory Saver: {sleeps} pestañas dormidas, ~{freed_mb} MB liberados (abrir Ajustes)")
+            .as_str(),
+    )));
 }
 
 fn apply_downloads_button(
@@ -1384,6 +1449,13 @@ fn apply_downloads_button(
     ui.downloads_btn.set_enabled_text_colors(color);
     ui.downloads_btn
         .set_tooltip_text(Some(&CefString::from(crate::downloads::tooltip_text().as_str())));
+    let active_note = active_percent
+        .map(|p| format!(", {p}% en curso"))
+        .unwrap_or_default();
+    ui.downloads_btn.set_accessible_name(Some(&CefString::from(
+        format!("Descargas: {total} en esta sesión{active_note} (abrir página de Descargas)")
+            .as_str(),
+    )));
 }
 
 /// Actualiza solo el botón de Descargas (llamado desde los callbacks de CEF).

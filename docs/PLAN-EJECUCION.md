@@ -44,7 +44,7 @@
   #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42, #44, #46, #48, #50, #52, #53, #54,
   #55, #56, #57, #58, #59, #60, #61, #62, #63, #64, #65, #66, #67, #68, #69, #70, #71, #72, #73,
   #74, #75, #76, #77, #78, #79, #80, #81, #82, #83, #84, #85, #86, #87, #88, #89, #90, #91 y
-  #92, #93 y #94; limpio y subido.
+  #92, #93, #94 y #95; limpio y subido.
   **159 tests OK** (14 bin + 145 core) en local y en CI; release sin warnings en Windows/MSVC
   y Linux x64.
 - **No tocar** `mi-navegador/`, `Documentos/jupiter`, ventanas reales del escritorio ni
@@ -163,6 +163,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | Rama | Estado | Contenido |
 |---|---|---|
 | `master` | estable, PR #75 | CEF completo + #8-#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas/Nueva pestaña/Ajustes/Autocompletado/Página de Escudos/Favicons/YouTube/atajos puros/Actualizaciones + aplicador nativo/importar marcadores HTML/contraseñas/perfiles/autollenado + `EngineBackend` (DevTools/inspección, inyección de Escudos, snapshot, descargas y permisos, ciclo de vida de vista/pestaña, ventana/sesión y cargas internas) + barra nativa renovada + `new_tab_url` cacheada/`data_url` rápida + clima opcional + icono/SegmentHeap/GUI/logo visible + perfil aislado/portable + instancia única/URLs + ventana redimensionable/minimizable + tema `theme.conf` + botones diferidos/título sin texto + reabrir pestaña cerrada + empaquetado portable/instalador + página de Actualizaciones; 103 tests (13+90) |
+| `feat/accesibilidad-barra-nativa-gabriel-windows` | 🔄 PR #95 mergeado (2026-12-22) | Nombres accesibles UIA en todos los botones nativos, pestañas/cerrar, marcadores y resultados (dinámicos en Memory Saver/Descargas/Escudos/marcador/búsqueda); smoke UIA con 14 botones; 159 tests. Verificada GPU HW activa en Victus con CDP `SystemInfo` (ANGLE D3D11 AMD, GraphiteDawnD3D11, sin `--disable-gpu`). |
 | `docs/release-v0.2.0-gabriel-windows` | 🔄 PR #94 mergeado (2026-12-22) | Docs de release v0.2.0 publicada: dry-run `51128072629` (14m51s) y tag `v0.2.0`/run `51131407741` (6m24s), assets y SHA-256 verificados (`bc244b82…`, `af7a18fb…`), README/CHANGELOG/ESTADO/PLAN/MAPA/BENCHMARK; limpieza de CONTRIBUTING/CODEOWNERS/MAPA (mantenimiento actual: solo Gabriel; sin dueños Yeison/Tarek; se quita `@tbarreto` de CODEOWNERS). |
 | `feat/autoria-citacion-gabriel-windows` | 🔄 PR #93 mergeado (2026-12-22) | `AUTHORS.md`, `CITATION.cff` (CFF 1.2.0) y línea de autor en README para portafolio/citación; sin código Rust (159 tests). |
 | `feat/licencia-atribucion-gabriel-windows` | 🔄 PR #92 mergeado (2026-12-22) | Jupiter Rust Attribution License 1.0 (JRAL-1.0) con atribución visible obligatoria en lugar de MIT; `LICENSE` nuevo, `license-file` en ambos Cargo.toml, README/badge/secciones, `THIRD-PARTY-NOTICES.md`, `CONTRIBUTING.md`, plantilla PR, CHANGELOG, REFERENCIA y `package-windows.ps1` copia `LICENSE`+`THIRD-PARTY-NOTICES.md`; 159 tests. |
@@ -605,6 +606,10 @@ fondo off (`disable-background-networking`, `disable-component-update`, `disable
       tag; si se busca adopción empresarial, revisar licencia con asesoría legal.
 - ✅ Autoría y citación (PR #93): `AUTHORS.md` + `CITATION.cff` + línea de autor en README para
       portafolio y crédito académico/profesional; 159 tests.
+- ✅ Accesibilidad nativa UIA en la barra (PR #95): nombres legibles y dinámicos en todos los
+      botones nativos, pestañas, cerrar pestaña, marcadores y resultados de búsqueda; smoke con
+      UI Automation (14 botones); 159 tests. Confirmado GPU HW activo en Windows/Victus con CDP
+      `SystemInfo` (AMD ANGLE D3D11; solo `--disable-direct-composition`, sin `--disable-gpu`).
 - ✅ Aviso de modo incógnito en la nueva pestaña (PR #84): banner visible «Modo incógnito» en
       la página de nueva pestaña privada (y al cambiar de fondo), integrado con
       `new_tab_url_for(incognito)`; 153 tests OK.

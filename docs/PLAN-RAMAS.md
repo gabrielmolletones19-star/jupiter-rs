@@ -30,6 +30,7 @@
 
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
+| `feat/accesibilidad-barra-nativa-gabriel-windows` | feature | PR #95 (2026-12-22) | Nombres accesibles UIA (`set_accessible_name`) en botones nativos, pestañas/cerrar, marcadores y resultados dinámicos; smoke UIA 14 botones; 159 tests; GPU HW confirmada en Victus (CDP SystemInfo ANGLE D3D11 AMD). |
 | `feat/autoria-citacion-gabriel-windows` | docs | PR #93 (2026-12-22) | `AUTHORS.md`, `CITATION.cff` (CFF 1.2.0) y línea de autor en README; sin código Rust (159 tests). |
 | `feat/licencia-atribucion-gabriel-windows` | feature/docs | PR #92 (2026-12-22) | Jupiter Rust Attribution License 1.0 (JRAL-1.0): permite comercial/derivados con atribución visible obligatoria; `LICENSE`, `license-file` en Cargo.toml, README/badge/secciones, THIRD-PARTY-NOTICES, CONTRIBUTING, PR template, CHANGELOG, REFERENCIA y `package-windows.ps1` copia LICENSE+THIRD-PARTY-NOTICES; 159 tests; licencia personalizada no OSI/SPDX. |
 | `release/v0.2.0-gabriel-windows` | release | PR #91 (2026-12-22) | Versión **0.2.0** (`Cargo.toml`, `crates/jupiter-core/Cargo.toml`, `Cargo.lock`, `installer/jupiter-rs.iss`), `CHANGELOG.md` con v0.2.0/v0.1.0 y badge de release; 159 tests; tag `v0.2.0` dispara release automática. |

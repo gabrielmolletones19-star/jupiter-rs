@@ -2162,3 +2162,30 @@ autor, versión 0.2.0, repositorio y `license-url`) y línea de autor con enlace
 como prueba pública de autoría/portafolio (junto con el historial de commits, PRs, CI y
 releases bajo `@gabrielmolletones19-star`) y para que GitHub muestre «Cite this repository».
 Sin cambios de código Rust: **159 tests OK** (14 bin + 145 core), `git diff --check` limpio.
+
+## Nombres accesibles UIA en la barra nativa y GPU en Windows (Windows/Victus, 2026-12-22)
+
+PR #95 (`feat/accesibilidad-barra-nativa-gabriel-windows`): `src/native_ui.rs` asigna
+`set_accessible_name` a todos los botones nativos (orbe/Jupiter, nueva pestaña, atrás, adelante,
+recargar, marcador dinámico, mantener despierta, dormir, Memory Saver, Descargas, Escudos,
+Ajustes, buscar anterior/siguiente/cerrar), a las pestañas (`Pestaña activa/dormida: <título>
+(privada)`), cerrar pestaña, marcadores de la barra (`Marcador: …`) y `+N`; los nombres de
+Memory Saver, Descargas, Escudos, marcador y resultados de búsqueda se actualizan al cambiar el
+estado. `scripts\build.cmd test --release --locked`: **159 tests OK** (14 bin + 145 core), release
+sin warnings, `git diff --check` limpio. Smoke real con UI Automation de Windows (ventana del
+exe release con perfil temporal): se enumeran **14 botones con nombre legible** (p. ej. «Jupiter:
+nueva pestaña (Ctrl+T)», «Pestaña activa: Nueva pestaña», «Cerrar pestaña Nueva pestaña»,
+«Atrás (Alt+Izquierda)», «Adelante (Alt+Derecha)», «Recargar página (F5 / Ctrl+R)», «Añadir a
+marcadores (Ctrl+D)», «Memory Saver: 0 pestañas dormidas, ~0 MB liberados (abrir Ajustes)»,
+«Descargas: 0 en esta sesión (abrir página de Descargas)», «Ajustes (Ctrl+,)»).
+
+Verificación de GPU en `master` (Victus, Windows 11, AMD Ryzen 5 7535HS + Radeon 660M + RX 6550M):
+los procesos llevan `--type=gpu-process` con `--disable-direct-composition` y **sin**
+`--disable-gpu`; CDP `SystemInfo.getInfo` devuelve `glRenderer: ANGLE (AMD, AMD Radeon(TM)
+Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.21045.35002)`,
+`skiaBackendType: GraphiteDawnD3D11`, GPUs AMD Radeon Graphics + AMD Radeon RX 6550M (+
+Microsoft Basic Render Driver), `is_swiftshader` ausente. La decodificación por hardware
+AV1/VP9/4K ya estaba medida en `docs/BENCHMARK.md` (~0,24–0,25 de un núcleo, 0 frames
+perdidos). En Linux se pasan `AcceleratedVideoDecodeLinuxGL`, `VaapiIgnoreDriverChecks` e
+`ignore-gpu-blocklist`, pero el ThinkPad (HD 520) no ofrece perfiles VA-API VP9/AV1 y CEF
+oficial no incluye H.264/AAC, por eso allí cae a software en YouTube 4K.
