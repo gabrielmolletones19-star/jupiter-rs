@@ -33,6 +33,9 @@ tienen la puerta abierta para aportar cuando quieran; por ahora no han hecho com
 - **Feedback de comunidad**: los issues con etiqueta `bug`/`enhancement` se priorizan según
   impacto; los PRs pequeños con un solo tema se revisan antes. No hace falta ser del equipo para
   proponer o implementar una mejora.
+- **Código de conducta**: al participar aceptas [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
+  (Contributor Covenant 2.1). Reporta cualquier incidente en privado a
+  [@gabrielmolletones19-star](https://github.com/gabrielmolletones19-star).
 
 ## 1. Mantenimiento y áreas
 

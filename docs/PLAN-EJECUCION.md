@@ -613,6 +613,10 @@ fondo off (`disable-background-networking`, `disable-component-update`, `disable
       tag; si se busca adopción empresarial, revisar licencia con asesoría legal.
 - ✅ Autoría y citación (PR #93): `AUTHORS.md` + `CITATION.cff` + línea de autor en README para
       portafolio y crédito académico/profesional; 159 tests.
+- ✅ Código de conducta y seguridad de comunidad (PR #111, docs): `CODE_OF_CONDUCT.md`
+      (Contributor Covenant 2.1) enlazado en README/CONTRIBUTING; activados en GitHub el
+      reporte privado de vulnerabilidades, Dependabot alerts y security updates, secret
+      scanning con push protection y security policy. Code scanning (CodeQL) pendiente.
 - ✅ Preparación de lanzamiento beta (PR #110, docs): Discussions activas y enlazadas
       (bienvenida #103), issues de roadmap #104–#109, aviso SmartScreen en README, y plan y
       textos de lanzamiento en `docs/LANZAMIENTO.md` (oleada 1 amigos/contactos, oleada 2
