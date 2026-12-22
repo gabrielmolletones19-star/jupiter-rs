@@ -263,6 +263,37 @@ reproducibles `s3/scripts/matrix.py`/`fixture_server.py`/`measure.py`, JSON en
   medios/GPU** (recompilar con `media-gstreamer`/FFmpeg, probar 1080p/4K y VA-API) y S2d
   chrome/popups.
 
+## Servo 0.9.0 — S4 medios/GPU primer slice (Linux/Xvfb, 2026-12-22, experimental)
+
+Rama `experiments/servo-shell` (`s4/`, commit `45451ab`, sin merge). Se activó la feature
+`media-gstreamer` de `servo = "=0.9.0"` (39 crates nuevos: `gstreamer 0.25.4`/glib/
+servo-media-gstreamer) con GStreamer del sistema 1.24.2 + plugins base/good/bad/ugly/libav.
+Build release `--locked` clang 18: **17:32,36**, 0 warnings, `target` 5,08 GiB, binario
+**155,69 MiB** (+1,03 MiB, +0,67 % sobre S2c).
+
+| Prueba S4 (Xvfb aislado, 16/16 salidas 0, 0 crashes/huérfanos) | Resultado |
+|---|---|
+| `local-vp9-opus` WebM, autoplay muted | ✅ `readyState=4`, 320×240, 4,01 s, `currentTime` 0→3,51 s, 9/9 checks |
+| `local-vp8-vorbis` WebM | ✅ 9/9 checks, `currentTime` 0→3,51 s |
+| `local-h264-aac` MP4 (Constrained Baseline+AAC) | ✅ 9/9 checks, `currentTime` 0,50→3,51 s |
+| `local-vp8-click` (clic real `xdotool`) / `vp9-unmuted` | ✅ 11/11 checks; `play()` resuelto; sin audio audible verificable (Xvfb sin Pulse/ALSA, `[ALSOFT] Failed to connect PipeWire`) |
+| Línea base S3 sin medios | ❌ `readyState=0`, 0×0, sin avance (confirmado) |
+| **YouTube `YE7VzlLtp-4`** | ❌ carga `Complete` 5,45 s pero **no reproduce**: `<video>` `readyState=0`, `networkState=0`, `src=""`, 0×0, 0:00 / 9:57 tras 2 clics; `MediaSource`/`ManagedMediaSource`/`navigator.mediaCapabilities` son `undefined`; `canPlayType` da `probably` para VP9/VP8/H.264/AV1+AAC; 11 errores consola `base_module_set`; 5 bloqueos de Escudos. Causa: MSE/API del motor, no DRM/códecs |
+| **WebGL/WebGPU/GPU** | `getContext('webgl'/'webgl2'/'webgpu')` = null, `navigator.gpu`/`mediaCapabilities` undefined; features `webgl`/`webgpu` de Servo no activadas. `servo-media-gstreamer 0.9.0` elimina plugins `va`/`vaapi` en Linux → sin VA-API; decodificación/render por software (CPU 95–98 % de 1 núcleo en 320×240@15) |
+
+- Recursos: `jupiter://newtab` 253,75→258,42 MiB PSS (+4,67 MiB, +1,84 %), 47→48 hilos.
+  Reproduciendo clips locales: **272,98–276,04 MiB PSS** (VP8/VP9) y **308,73 MiB** (H.264+AAC),
+  63–66 hilos, CPU ~95–98 % de 1 núcleo vs ~250–253 MiB/47 hilos/~7 % sin playback.
+  YouTube: carga 614,30 MiB PSS/78 hilos/18,54 % CPU; tras intento 620,75 MiB/76 hilos/1,65 %
+  (frente a 570,16/53/21,43 % y 576,18/52/1,98 % del binario sin medios).
+- Regresión: S2b 47/47, S2c/shields/palette OK; 16/16 salidas 0, 0 huérfanos; capturas y JSON
+  en `s4/` + detalle en `s4/REPORT.md`. `smoke.py` S2a falla por título viejo (preexistente).
+- **Conclusión: no promocionar** el shell a `master`: playback local GStreamer funciona en
+  3 códecs/contenedores, pero YouTube 1080p sigue bloqueado por falta de MSE/APIs, WebGL/
+  WebGPU no están habilitados y `servo-media-gstreamer 0.9.0` no expone VA-API; audio real/
+  DRM/Widevine pendientes. Siguiente: habilitar `webgl`/`webgpu`, investigar MSE/YouTube,
+  audio real en escritorio, decidir VA-API y seguir S2d (chrome/popups/historial).
+
 ## ¿Decodifica por hardware?
 
 **No en este equipo, y no es sólo un flag:**

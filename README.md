@@ -679,7 +679,7 @@ Inno Setup 6 para el `.exe`) y `scripts\release-windows.ps1 -Tag v0.1.0 -Notes "
   con PR #38 mergeado, `126b993`, `d67c2e5`; PR #40 mergeado, `2e191ea`, `13e4907`, Autocompletado extraído
   a `jupiter-core`; PoC WebView2 medida y no promocionada); laboratorio
   paralelo: `experiments/servo-shell` (Servo, sin merge hasta pasar benchmarks/matriz;
-  **S0/S1/build limpio/S2a/S2b/S2c/S3 validados**, siguiente S4 medios/GPU).
+  **S0/S1/build limpio/S2a/S2b/S2c/S3/S4a validados**, siguiente S4b/S2d).
 - **Memory Saver v3**: hecho e integrado (política `sleep_never`, `paging.bin` único, snapshot
   de formularios/scroll e indicador de RAM liberada); validado en Linux y en Windows/Victus
   (2026-12-21).
@@ -689,15 +689,16 @@ Inno Setup 6 para el `.exe`) y `scripts\release-windows.ps1 -Tag v0.1.0 -Notes "
 - **Investigación CPU/GPU en vídeo 4K**: comparativa formal contra Firefox/Chromium/Electron en
   la misma máquina (Linux ya medido; Windows/Victus confirmó AV1 por hardware en `BENCHMARK.md`).
 - **Track experimental Servo** (`experiments/servo-shell`, rama sin merge; Verso quedó archivado):
-  **S0, S1, build limpio, S2a, S2b, S2c y S3 validados** (`7f4e9a9`, sin merge): shell mínimo,
-  navegación multitab + barra de dirección, mediciones Xvfb, build limpio normal 25:13 /
-  `MOZJS_FROM_SOURCE=1` clang-19 46:42, **S2c** (Memory Saver real `page_state` + Escudos
-  reales con bloqueo de red/inyección/YouTube + paleta; 128/128 checks) y **S3** (matriz de
-  15 escenarios reales, 15/15 salidas 0, 0 crashes: Wikipedia ES/HN/ML/OSM/login local OK;
-  GitHub/Google Docs/YouTube/Reddit/AliExpress/Excalidraw parciales; Mastodon falla por
-  `indexedDB`/`IntersectionObserver`; YouTube no reproduce sin `media-gstreamer`). Siguiente
-  hito: **S4 medios/GPU** (GStreamer/FFmpeg, YouTube 1080p/4K, VA-API, WebGL) y S2d
-  chrome/popups; hitos S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
+  **S0, S1, build limpio, S2a, S2b, S2c, S3 y S4a validados** (`45451ab`, sin merge): shell
+  mínimo, navegación multitab + barra de dirección, mediciones Xvfb, build limpio normal 25:13
+  / `MOZJS_FROM_SOURCE=1` clang-19 46:42, **S2c** (Memory Saver real `page_state` + Escudos
+  reales + paleta), **S3** (matriz de 15 escenarios reales, 15/15 salidas 0, 0 crashes) y
+  **S4a** (`media-gstreamer` + GStreamer 1.24.2, binario 155,69 MiB: playback local real
+  VP9/VP8/H.264+AAC OK; audio audible no verificable en Xvfb; YouTube no reproduce por falta
+  de MSE/`MediaSource`; WebGL/WebGPU off; `servo-media-gstreamer` elimina VA-API; 16/16
+  salidas 0; **no promocionar**). Siguiente hito: **S4b/S2d** (WebGL/MSE/audio real,
+  chrome/popups/historial nativo); hitos S0–S4 y puertas en
+  [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
 - **Completar funciones de usuario**: instalador compilado con ISCC, firma de código, publicar la
   primera release con assets y Doom offline. Ya
   integrados: perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,

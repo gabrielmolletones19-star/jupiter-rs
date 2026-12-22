@@ -167,7 +167,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | `feat/engine-backend-gabriel-linux` | ✅ PR #15 mergeado | `src/engine.rs` (`EngineBackend` + `CefBackend`), 2 tests nuevos + smoke Xvfb |
 | `feat/engine-events-gabriel-linux` | ✅ PR #16 mergeado | `EngineEvent`/`EngineEventSink`/`CoreEventSink`, callbacks de `client.rs` migrados; 77 tests |
 | `feat/core-compartido-gabriel-linux` | ✅ PR #17 mergeado | `crates/jupiter-core` (`config`, `page_state`), workspace; 77 tests (66+11) |
-| `experiments/servo-shell` | S0 ✅ S1 ✅ build limpio ✅ S2a ✅ S2b ✅ S2c ✅ S3 ✅ (sin merge) | `7f4e9a9` en origin: matriz S3 15 escenarios (Wikipedia/HN/OSM/Excalidraw/local-login OK; GitHub/YouTube/Google Docs/Reddit/ML/AliExpress parciales; Mastodon falla por indexedDB); siguiente S4 medios/GPU |
+| `experiments/servo-shell` | S0 ✅ S1 ✅ build limpio ✅ S2a ✅ S2b ✅ S2c ✅ S3 ✅ S4 ✅ (sin merge) | `45451ab` en origin: S4 medios con GStreamer (playback local VP9/VP8/H264+AAC OK; YouTube sigue bloqueado por MSE; WebGL/WebGPU off; VA-API eliminado por servo-media-gstreamer); 16/16 salidas 0; siguiente S2d/WebGL/MSE |
 | `feat/core-normalize-engine-gabriel-linux` | ✅ PR #18 mergeado | helper `normalize_search_engine` público en `jupiter-core` (+ asserts); 77 tests |
 | `feat/core-paginas-compartidas-gabriel-windows` | ✅ PR #22 mergeado | `jupiter-core`: `page_theme`, `history`, `bookmarks`, `html`; tema/marca parametrizables y fachadas CEF en `src/`; 82 tests (53+29) |
 | `feat/core-shields-gabriel-windows` | ✅ PR #24 mergeado | `jupiter-core`: `shields` + `resources/filters.txt`; reexport `crate::shields`; `adblock`/`base64`/`ureq` en core; 82 tests (49+33) |
@@ -190,10 +190,10 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | `feat/...` #8–#18 | mergeadas | se pueden borrar en remoto cuando se quiera |
 
 > No hay subagentes en curso (2026-12-22). La rama `experiments/servo-shell` está en
-> origin en `7f4e9a9` (sin merge a master); el worktree `/tmp/opencode/wt-servo2` conserva el
-> `target/` compilado (~3,1 GiB). Para S4 usar ese target (activando features de medios) o
-> recrear el worktree desde la rama remota; build limpio normal validado (~25–35 min) y
-> `MOZJS_FROM_SOURCE=1` con clang 19 (46:42).
+> origin en `45451ab` (sin merge a master); el worktree `/tmp/opencode/wt-servo2` conserva el
+> `target/` compilado con `media-gstreamer` (~5,1 GiB). Para S2d/WebGL/MSE usar ese target o
+> recrear el worktree desde la rama remota. GStreamer dev/plugins del sistema 1.24.2
+> instalados.
 
 ## 4. Backlog por carriles
 
@@ -355,14 +355,14 @@ ventana/sesión en PR #54 (`03b434d`, rama `feat/engine-window-gabriel-windows`)
 
 ### Carril 2 — Laboratorio Servo (`experiments/servo-shell`, sin merge)
 
-**Estado**: rama `experiments/servo-shell` en origin `7f4e9a9` (sin merge a master;
+**Estado**: rama `experiments/servo-shell` en origin `45451ab` (sin merge a master;
 `master` 93da9c4 fusionado en `5d292ca`). S0 `34d5fd0`, S1 `c7d0f06`, build limpio
-`ff4152f`/`7b82022`, S2a `0aab5f1`, S2b `4bd3920`, S2c `965e3e2` y **S3 `7f4e9a9`** (matriz
-de 15 escenarios reales: 15/15 salidas 0, 0 crashes/huérfanos; Wikipedia/HN/OSM/Excalidraw/
-local-login OK; GitHub/Google Docs/YouTube/Reddit/ML/AliExpress parciales; Mastodon falla
-por APIs ausentes `indexedDB`/`IntersectionObserver`; YouTube no reproduce por binario S2 sin
-`media-gstreamer`). `s3/REPORT.md`, resultados y capturas; worktree `/tmp/opencode/wt-servo2`
-conservado con target para **S4**.
+`ff4152f`/`7b82022`, S2a `0aab5f1`, S2b `4bd3920`, S2c `965e3e2`, S3 `7f4e9a9` y **S4
+`45451ab`**: `media-gstreamer` activado (GStreamer 1.24.2, binario 155,69 MiB, build 17:32);
+playback local real VP9/VP8/H.264+AAC OK (9–11/11 checks), YouTube carga pero no reproduce
+(`MediaSource`/`managedMediaSource`/`mediaCapabilities` undefined), WebGL/WebGPU off y
+`servo-media-gstreamer 0.9.0` elimina VA-API; 16/16 salidas 0; sin promoción. `s4/REPORT.md`;
+worktree `/tmp/opencode/wt-servo2` conservado con target (~5,1 GiB) para S2d/WebGL/MSE.
 
 - [x] **S0 — Entorno y shell mínimo (Linux)** *(completado con salvedades, 2026-12-19)*:
       `servo = "=0.9.0"` con `mozjs_sys` precompilado (sin clang/libclang), shell winit 0.30
@@ -423,11 +423,18 @@ conservado con target para **S4**.
       132 `fetchStart`), Reddit (feed real, `IntersectionObserver`), Excalidraw (`indexedDB`).
       Fallo: Mastodon (pantalla incompatibilidad, `indexedDB`/`IntersectionObserver`). Scripts/
       JSON/15 capturas en `s3/`; detalle y causas en `s3/REPORT.md`.
-- [ ] **S4 — Medios/GPU y evaluación**: recompilar con `media-gstreamer`/FFmpeg, probar
-      YouTube 1080p y 4K (VP9/AV1/H.264-AAC), VA-API/GPU, `WebGL`/`WebGPU`, `readyState`/
-      `videoWidth`/audio reales; después decidir modo ligero vs laboratorio. Pendientes S2d:
-      chrome/barra de marcadores/popups persistentes, animación/timers, historial nativo,
-      importación nativa y descargas (sin API en Servo 0.9.0).
+- [x] **S4 — Medios/GPU (primer slice)** (`45451ab`, `s4/`): feature `media-gstreamer`
+      (39 crates, GStreamer 1.24.2), build 17:32/0 warnings/155,69 MiB; playback local real
+      VP9+Opus, VP8+Vorbis, H.264+AAC y clic real OK (`readyState=4`, `currentTime` avanza,
+      9–11/11 checks); audio audible no verificable en Xvfb; **YouTube no reproduce**:
+      `MediaSource`/`managedMediaSource`/`mediaCapabilities` undefined, `<video>` readyState 0;
+      WebGL/WebGL2/WebGPU null y `navigator.gpu` undefined; `servo-media-gstreamer 0.9.0`
+      elimina plugins `va`/`vaapi` → sin VA-API, CPU 95–98 % de 1 núcleo en 320×240.
+      16/16 salidas 0, 0 crashes/huérfanos. **Conclusión: no promocionar** a master.
+- [ ] **Siguientes S2d/S4b**: habilitar/probar `webgl`/`webgpu` y MSE para YouTube, audio real
+      en escritorio, decidir VA-API/DRM/Widevine; chrome/barra de marcadores/popups
+      persistentes, animación/timers, historial nativo, importación nativa y descargas (sin
+      API en Servo 0.9.0).
 
 **Puerta para promover**: ≥30 % menos RAM/PSS y procesos que CEF en la misma máquina,
 CPU/1080p no peor, matriz de webs/formularios superada y tamaño/arranque medidos. Si no,
@@ -1245,14 +1252,23 @@ SO/entornos distintos como si fueran el mismo benchmark.
   (`indexedDB`). Fallo: Mastodon (`indexedDB`/`IntersectionObserver` ausentes). APIs
   faltantes documentadas; scripts/JSON/15 capturas en `s3/`, detalle en `s3/REPORT.md`.
 
+- **Servo S4 — medios/GPU primer slice** (`45451ab`, rama `experiments/servo-shell` en
+  origin, sin merge): feature `media-gstreamer` con GStreamer 1.24.2/plugins libav; build
+  17:32, 0 warnings, binario 155,69 MiB (+1,03 MiB); playback local real VP9+Opus, VP8+Vorbis,
+  H.264+AAC y clic real OK (`readyState=4`, `currentTime` avanza, 9–11/11 checks); audio
+  audible no verificable en Xvfb (sin Pulse/ALSA). **YouTube no reproduce**: `MediaSource`/
+  `managedMediaSource`/`mediaCapabilities` undefined, `<video>` readyState 0/0×0; WebGL/
+  WebGL2/WebGPU null y `navigator.gpu` undefined; `servo-media-gstreamer 0.9.0` elimina
+  plugins `va`/`vaapi` (sin VA-API), CPU 95–98 % de un núcleo en 320×240. 16/16 salidas 0,
+  0 crashes/huérfanos. **No promocionar**. Worktree `/tmp/opencode/wt-servo2` conservado con
+  target (~5,1 GiB); no hay subagentes en curso.
+
 ### Pendiente inmediato al retomar
 
-- **Servo S4 — medios/GPU** (rama experimental `7f4e9a9`): recompilar con
-  `media-gstreamer`/FFmpeg, probar YouTube 1080p/4K (VP9/AV1/H.264-AAC), VA-API/GPU,
-  `WebGL`/`WebGPU`, `readyState`/`videoWidth`/audio reales y decidir modo ligero vs
-  laboratorio. Después S2d: chrome/barra de marcadores/popups persistentes, animación/timers,
-  rehidratación de historial nativo e importación nativa; descargas nativas bloqueadas por
-  API en Servo 0.9.0.
+- **Servo S4b/S2d** (rama experimental `45451ab`): habilitar/probar `webgl`/`webgpu` y
+  `MediaSource`/MSE para YouTube, audio real en escritorio, VA-API/DRM; chrome/barra de
+  marcadores/popups persistentes, animación/timers, rehidratación de historial nativo e
+  importación nativa; descargas nativas bloqueadas por API en Servo 0.9.0.
 - **Núcleo compartido**: `config`/`page_state` (PR #17), `page_theme`/`history`/`bookmarks`/`html`
   (PR #22), `shields` (PR #24), `games` (PR #26), `palette` (PR #28), `memory` (PR #32),
   `downloads` (PR #34 mergeado, `c53c3f4`, `a71a01e`), `newtab` (PR #36 mergeado, `c1f5ad0`, `4b2b040`),

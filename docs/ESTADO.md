@@ -420,30 +420,18 @@
   - `feat/core-compartido-gabriel-linux`: ✅ PR #17 (`9da5f15`).
   - `feat/engine-backend-gabriel-linux`: ✅ PR #15 (`b0a6801`; 75 tests).
   - `feat/engine-events-gabriel-linux`: ✅ PR #16 (`54a274a`; 77 tests).
-  - `experiments/servo-shell` (`7f4e9a9` en origin, **sin merge**): **S0, S1, build limpio,
-    S2a, S2b, S2c y S3 completados**. S0 (`34d5fd0`): shell mínimo winit+Servo 0.9.0 y medición
-    Xvfb (1 proc / ~236 MiB PSS / 3,2–4,7 % CPU / ~0,19 s; binario ~152,5 MiB). S1 (`c7d0f06`):
-    1–3 `WebView` por pestaña compartiendo rendering context, `show/hide`,
-    `load/reload/go_back/go_forward`, barra de dirección Ctrl+L (overlay `data:`), atajos
-    Ctrl+T/W/Tab/R/Q/Alt+←/→ y `--multiprocess`; smoke 6/6 escenarios, 31/31 checks. Medido:
-    1 p 236,78 MiB PSS / 47 hilos; 3 p 243,63 MiB (+6,85) / 49 hilos en 1 proceso; mp 3 p =
-    4 procs / 261,02 MiB. **S2a (`0aab5f1`)**: `servo-s2-shell` depende de `jupiter-core`,
-    `jupiter://newtab/settings`, sesión/`--restore-session`; build 24:39 (152,51 MiB), smoke
-    27/27 checks, newtab 241,02 MiB PSS. **S2b (`4bd3920`)**: `jupiter-core` en
-    `jupiter://newtab/settings/history/bookmarks/downloads/games/palette` +
-    `shields/passwords/profiles/updates`, persistencia real; build 34:37 (154,33 MiB), smoke
-    47/47 checks mono/mp; newtab 257,02 MiB PSS mono (mp 261,40). **S2c (`965e3e2`)**:
-    Memory Saver real con `page_state` (dormir/despertar WebView, formulario/scroll,
-    `sleep_never`/LRU/sesión, `history_restore=metadata_only`) + Escudos reales (bloqueo de
-    red con `load_web_resource`/`intercept().cancel()`, stats/allowlist, cosméticos/
-    scriptlets/cookies y `YT_ADBLOCK_SCRIPT`) + paleta `activate/newtab`; build 154,66 MiB,
-    smoke **128/128 checks** mono/mp; 3 pestañas mono 251,42→249,84 MiB PSS (−1,58), mp
-    270,32→248,20 (−22,1; −2 procs; −30 hilos). **Sin API de descargas en Servo 0.9.0**.
-    **S3 (`7f4e9a9`)**: matriz de 15 escenarios reales (15/15 salidas 0, 0 crashes): OK
-    Wikipedia ES/Hacker News/MercadoLibre/OpenStreetMap/local-heavy/local-login real;
-    parciales GitHub/Google Docs/YouTube (sin `media-gstreamer`, `<video>` readyState 0)/
-    AliExpress/Reddit/Excalidraw; fallo Mastodon (`indexedDB`/`IntersectionObserver`).
-    Siguiente: **S4 medios/GPU** y S2d (chrome/popups/historial nativo).
+  - `experiments/servo-shell` (`45451ab` en origin, **sin merge**): **S0, S1, build limpio,
+    S2a, S2b, S2c, S3 y S4 completados**. S0 (`34d5fd0`): shell mínimo; S1 (`c7d0f06`):
+    multitab/navegación; build limpio `ff4152f`/`7b82022`; S2a `0aab5f1` (`jupiter://newtab/
+    settings`, sesión); S2b `4bd3920` (`jupiter-core` en 11 rutas `jupiter://`); S2c
+    `965e3e2` (Memory Saver real `page_state`, Escudos reales con bloqueo de red/inyección/
+    YouTube, paleta); S3 `7f4e9a9` (matriz 15 escenarios reales: Wikipedia/HN/ML/OSM/login
+    local OK, GitHub/Google Docs/YouTube/Reddit/AliExpress/Excalidraw parciales, Mastodon
+    falla por `indexedDB`/`IntersectionObserver`); **S4 `45451ab`**: `media-gstreamer` con
+    GStreamer 1.24.2, playback local VP9/VP8/H.264+AAC OK, YouTube bloqueado por MSE/
+    `MediaSource` ausente, WebGL/WebGPU off y `servo-media-gstreamer` sin VA-API; 16/16
+    salidas 0, 0 crashes/huérfanos. `s4/REPORT.md`; worktree `/tmp/opencode/wt-servo2`
+    conservado con target (~5,1 GiB) para S4b/S2d. **No promocionar** todavía.
   - `experiments/webview2-windows`: ✅ **PoC medida** (`c8e0f45`, sin merge): 409 KB + runtime
     Edge 159; nueva pestaña 7/327 WS vs CEF 5/307; 4K60 AV1 8/1103/844/0,42 núcleo vs CEF
     7/1289/1147/0,24; H.264/AAC + AV1/VP9 HW; **no promocionada** (falla puerta). Próximo si
@@ -462,12 +450,12 @@
   `PKG_CONFIG=/usr/bin/pkg-config`). Worktree `wt-servo-clean` eliminado.
 
 ## Siguiente bloque propuesto
-1. **Servo S4 — medios/GPU** en `experiments/servo-shell` (`7f4e9a9`; worktree
-   `/tmp/opencode/wt-servo2` con target): recompilar con `media-gstreamer`/FFmpeg, probar
-   YouTube 1080p/4K (VP9/AV1/H.264-AAC), VA-API/GPU, `WebGL`/`WebGPU`, `readyState`/
-   `videoWidth`/audio reales y decidir modo ligero vs laboratorio. **S3 ya hecho**: matriz de
-   15 escenarios reales, 15/15 salidas 0, 0 crashes; APIs faltantes `IntersectionObserver`,
-   `indexedDB`, `ResizeObserver`, `fetchStart` documentadas.
+1. **Servo S4b/S2d** en `experiments/servo-shell` (`45451ab`; worktree
+   `/tmp/opencode/wt-servo2` con target): habilitar/probar `webgl`/`webgpu` y `MediaSource`/
+   MSE para YouTube, audio real en escritorio, VA-API/DRM; chrome/popups persistentes,
+   animación/timers e historial nativo. **S4a ya hecho**: `media-gstreamer` con GStreamer
+   1.24.2, playback local VP9/VP8/H.264+AAC OK; YouTube sin MSE, WebGL/WebGPU off, sin
+   VA-API (eliminado por `servo-media-gstreamer`); **no promocionar**.
 2. **Validar en Windows/Victus** (`gabriel-windows`): ✅ **carril 0 cerrado** el 2026-12-21
    (build/tests 77, workspace `jupiter-core`, widgets/audio/Mica, DevTools, MSv3, descargas,
    Juegos y `EngineBackend`); ✅ **PoC WebView2 medida** (`experiments/webview2-windows`
