@@ -182,7 +182,20 @@ pub fn apply_action_to(cfg: &mut Config, site: &str, pairs: &[(String, String)])
     (changed, reset_stats)
 }
 
-fn bars_html(stats: &BlockStats, empty_message: &str) -> String {
+fn category_key(label: &str) -> &'static str {
+    match label {
+        "Scripts" => "shields.cat_scripts",
+        "Imágenes" => "shields.cat_images",
+        "XHR/fetch" => "shields.cat_xhr",
+        "Subframes" => "shields.cat_subframes",
+        "Estilos" => "shields.cat_styles",
+        "Media" => "shields.cat_media",
+        "Fuentes" => "shields.cat_fonts",
+        _ => "shields.cat_other",
+    }
+}
+
+fn bars_html(stats: &BlockStats, empty_message: &str, lang: crate::i18n::Lang) -> String {
     let rows = stats.breakdown();
     if rows.is_empty() {
         return format!("<p class=\"note\">{}</p>", escape_html(empty_message));
@@ -191,6 +204,7 @@ fn bars_html(stats: &BlockStats, empty_message: &str) -> String {
     let mut out = String::from("<div class=\"bars\">");
     for (label, count) in rows {
         let pct = (count as f64 * 100.0 / max as f64).max(3.0);
+        let label = crate::i18n::t(lang, category_key(label));
         out.push_str(&format!(
             "<div class=\"bar-row\"><span>{label}</span><span class=\"bar-track\"><span class=\"bar-fill\" style=\"width:{pct:.1}%\"></span></span><span class=\"bar-num\">{count}</span></div>"
         ));
@@ -266,19 +280,30 @@ pub fn render_page(
     site_allowed: bool,
     brand_tag: &str,
 ) -> String {
+    let lang = cfg.lang();
+    let tr = |key: &'static str| -> &'static str { crate::i18n::t(lang, key) };
     let site_escaped = escape_html(site_norm);
     let global_on = cfg.shields_enabled;
 
     let mut html = String::with_capacity(8192);
-    html.push_str(&crate::page_theme::page_start_config("Escudos", PAGE_CSS, cfg));
+    html.push_str(&crate::page_theme::page_start_config(
+        tr("shields.title"),
+        PAGE_CSS,
+        cfg,
+    ));
     html.push_str("<body><main class=\"shell\">");
     html.push_str(&crate::page_theme::brand(brand_tag));
-    html.push_str("<header class=\"page-head\"><div><p class=\"eyebrow\">Privacidad</p><h1>Escudos</h1><p class=\"subtitle\">Bloqueo de anuncios y rastreadores con adblock-rust · ");
-    html.push_str(if engine_kind == "lists" {
-        "listas completas (EasyList + EasyPrivacy + uBO)"
+    html.push_str(&format!(
+        "<header class=\"page-head\"><div><p class=\"eyebrow\">{}</p><h1>{}</h1><p class=\"subtitle\">{} ",
+        escape_html(tr("shields.eyebrow")),
+        escape_html(tr("shields.title")),
+        escape_html(tr("shields.subtitle"))
+    ));
+    html.push_str(&escape_html(if engine_kind == "lists" {
+        tr("shields.engine_lists")
     } else {
-        "lista básica integrada"
-    });
+        tr("shields.engine_basic")
+    }));
     html.push_str("</p></div><div class=\"actions\"><a class=\"btn ghost\" href=\"");
     html.push_str(ACTION_PREFIX);
     html.push_str("reset_stats=1");
@@ -286,132 +311,196 @@ pub fn render_page(
         html.push_str("&site=");
         html.push_str(&site_escaped);
     }
-    html.push_str("\">Reiniciar contadores</a></div></header>");
+    html.push_str(&format!("\">{}</a></div></header>", escape_html(tr("shields.reset_stats"))));
 
     // Tarjeta del sitio actual.
-    html.push_str("<div class=\"grid\"><section class=\"card\"><div class=\"card-head\"><h2>Sitio actual</h2>");
+    html.push_str(&format!(
+        "<div class=\"grid\"><section class=\"card\"><div class=\"card-head\"><h2>{}</h2>",
+        escape_html(tr("shields.current_site"))
+    ));
     if site_norm.is_empty() {
-        html.push_str("<span class=\"status off\">Sin sitio web</span>");
+        html.push_str(&format!(
+            "<span class=\"status off\">{}</span>",
+            escape_html(tr("shields.no_site"))
+        ));
     } else if !global_on {
-        html.push_str("<span class=\"status off\">Escudos desactivados</span>");
+        html.push_str(&format!(
+            "<span class=\"status off\">{}</span>",
+            escape_html(tr("shields.disabled"))
+        ));
     } else if site_allowed {
-        html.push_str("<span class=\"status allow\">En allowlist</span>");
+        html.push_str(&format!(
+            "<span class=\"status allow\">{}</span>",
+            escape_html(tr("shields.allowlisted"))
+        ));
     } else {
-        html.push_str("<span class=\"status on\">Protegido</span>");
+        html.push_str(&format!(
+            "<span class=\"status on\">{}</span>",
+            escape_html(tr("shields.protected"))
+        ));
     }
     html.push_str("</div>");
     if site_norm.is_empty() {
-        html.push_str("<p class=\"site-name\">Sin sitio web activo</p><p class=\"meta\">Abre una página web y vuelve a pulsar el botón Escudos para gestionar su protección.</p>");
+        html.push_str(&format!(
+            "<p class=\"site-name\">{}</p><p class=\"meta\">{}</p>",
+            escape_html(tr("shields.no_site_active")),
+            escape_html(tr("shields.no_site_hint"))
+        ));
     } else {
         html.push_str(&format!(
-            "<p class=\"site-name\">{site_escaped}</p><div class=\"big\">{}<small>bloqueados en este sitio</small></div>",
-            site_stats.total()
+            "<p class=\"site-name\">{site_escaped}</p><div class=\"big\">{}<small>{}</small></div>",
+            site_stats.total(),
+            escape_html(tr("shields.blocked_on_site"))
         ));
         html.push_str(&bars_html(
             &site_stats,
-            "Todavía no hay bloqueos registrados en este sitio.",
+            tr("shields.site_empty"),
+            lang,
         ));
-        html.push_str("<p class=\"meta\" style=\"margin-top:12px\">Los cambios se aplican al recargar la página del sitio (F5).</p>");
+        html.push_str(&format!(
+            "<p class=\"meta\" style=\"margin-top:12px\">{}</p>",
+            escape_html(tr("shields.changes_reload"))
+        ));
     }
     html.push_str("</section>");
 
     // Tarjeta global.
-    html.push_str("<section class=\"card\"><div class=\"card-head\"><h2>Resumen global</h2>");
-    html.push_str(if global_on {
-        "<span class=\"status on\">Activados</span>"
+    html.push_str(&format!(
+        "<section class=\"card\"><div class=\"card-head\"><h2>{}</h2>",
+        escape_html(tr("shields.global_summary"))
+    ));
+    let global_status = if global_on {
+        format!(
+            "<span class=\"status on\">{}</span>",
+            escape_html(tr("shields.enabled"))
+        )
     } else {
-        "<span class=\"status off\">Desactivados</span>"
-    });
+        format!(
+            "<span class=\"status off\">{}</span>",
+            escape_html(tr("shields.disabled_plural"))
+        )
+    };
+    html.push_str(&global_status);
     html.push_str("</div>");
     html.push_str(&format!(
-        "<div class=\"big\">{}<small>bloqueados en total</small></div>",
-        total.total()
+        "<div class=\"big\">{}<small>{}</small></div>",
+        total.total(),
+        escape_html(tr("shields.blocked_total"))
     ));
     html.push_str(&bars_html(
         &total,
-        "Aún no hay bloqueos registrados en esta sesión.",
+        tr("shields.global_empty"),
+        lang,
     ));
     html.push_str("<div class=\"actions\">");
     if !site_norm.is_empty() && global_on {
         if site_allowed {
             html.push_str(&format!(
-                "<a class=\"btn\" href=\"{ACTION_PREFIX}site_toggle=1&site={site_escaped}\">Activar en este sitio</a>"
+                "<a class=\"btn\" href=\"{ACTION_PREFIX}site_toggle=1&site={site_escaped}\">{}</a>",
+                escape_html(tr("shields.activate_site"))
             ));
         } else {
             html.push_str(&format!(
-                "<a class=\"btn warn\" href=\"{ACTION_PREFIX}site_toggle=1&site={site_escaped}\">Desactivar en este sitio</a>"
+                "<a class=\"btn warn\" href=\"{ACTION_PREFIX}site_toggle=1&site={site_escaped}\">{}</a>",
+                escape_html(tr("shields.deactivate_site"))
             ));
         }
     }
     html.push_str(&format!(
         "<a class=\"btn ghost\" href=\"{ACTION_PREFIX}global={}&site={site_escaped}\">{}</a>",
         if global_on { 0 } else { 1 },
-        if global_on {
-            "Desactivar Escudos globalmente"
+        escape_html(if global_on {
+            tr("shields.disable_global")
         } else {
-            "Activar Escudos globalmente"
-        }
+            tr("shields.enable_global")
+        })
     ));
     html.push_str("</div><p class=\"note\">");
     if !site_norm.is_empty() && global_on && site_allowed {
-        html.push_str("Este dominio está en la allowlist: no se bloquean peticiones en él ni en sus subdominios.");
+        html.push_str(&escape_html(tr("shields.note_allowlisted")));
     } else if !site_norm.is_empty() && global_on {
-        html.push_str("Escudos está protegiendo este dominio. Puedes eximirlo con «Desactivar en este sitio».");
+        html.push_str(&escape_html(tr("shields.note_protecting")));
     } else {
-        html.push_str("Cambia el interruptor global o gestiona dominios exentos en la allowlist.");
+        html.push_str(&escape_html(tr("shields.note_global")));
     }
     html.push_str("</p></section></div>");
 
     // Filtros de página: cosméticos, scriptlets y avisos de cookies.
-    html.push_str("<section class=\"card\" style=\"margin-bottom:14px\"><h2>Filtros de página</h2>");
+    html.push_str(&format!(
+        "<section class=\"card\" style=\"margin-bottom:14px\"><h2>{}</h2>",
+        escape_html(tr("shields.page_filters"))
+    ));
     for (title, desc, key, active) in [
         (
-            "Filtros cosméticos",
-            "Ocultar anuncios, huecos y elementos molestos con CSS",
+            tr("shields.cosmetic_title"),
+            tr("shields.cosmetic_desc"),
             "cosmetic_filters",
             cfg.cosmetic_filters,
         ),
         (
-            "Scriptlets",
-            "Pequeños JS de las listas para bloquear anuncios y rastreadores",
+            tr("shields.scriptlets_title"),
+            tr("shields.scriptlets_desc"),
             "scriptlets",
             cfg.scriptlets,
         ),
         (
-            "Avisos de cookies",
-            "Ocultar banners de consentimiento de cookies (CMP habituales)",
+            tr("shields.cookies_title"),
+            tr("shields.cookies_desc"),
             "cookie_notices",
             cfg.cookie_notices,
         ),
     ] {
         html.push_str(&format!(
-            "<div class=\"row\"><span class=\"label\"><strong>{title}</strong><small>{desc}</small></span><span class=\"opts\">{}{}</span></div>",
-            opt_link("Activado", active, key, "1", &site_escaped),
-            opt_link("Desactivado", !active, key, "0", &site_escaped)
+            "<div class=\"row\"><span class=\"label\"><strong>{}</strong><small>{}</small></span><span class=\"opts\">{}{}</span></div>",
+            escape_html(title),
+            escape_html(desc),
+            opt_link(tr("shields.on"), active, key, "1", &site_escaped),
+            opt_link(tr("shields.off"), !active, key, "0", &site_escaped)
         ));
     }
-    html.push_str("<p class=\"note\">Se aplican al recargar la página del sitio (F5). Los scriptlets disponibles incluyen set/set-constant, remove-attr/class, cookie-remover, no-fetch/xhr, nowoif, noeval, nowebrtc y aopr/aopw.</p></section>");
+    html.push_str(&format!(
+        "<p class=\"note\">{}</p></section>",
+        escape_html(tr("shields.scriptlets_note"))
+    ));
 
     // Allowlist.
-    html.push_str("<section class=\"card\"><h2>Allowlist por sitio</h2><p class=\"meta\">Dominios donde los Escudos están desactivados (incluye sus subdominios).</p>");
+    html.push_str(&format!(
+        "<section class=\"card\"><h2>{}</h2><p class=\"meta\">{}</p>",
+        escape_html(tr("shields.allowlist_title")),
+        escape_html(tr("shields.allowlist_desc"))
+    ));
     if allowlist.is_empty() {
-        html.push_str("<p class=\"note\" style=\"margin:0 0 14px\">La allowlist está vacía: los Escudos se aplican en todos los sitios.</p>");
+        html.push_str(&format!(
+            "<p class=\"note\" style=\"margin:0 0 14px\">{}</p>",
+            escape_html(tr("shields.allowlist_empty"))
+        ));
     } else {
         html.push_str("<ul class=\"allow-list\">");
         for domain in allowlist {
             let d = escape_html(&domain);
             html.push_str(&format!(
-                "<li class=\"allow-item\"><span>{d}</span><a href=\"{ACTION_PREFIX}allow_remove={d}&site={site_escaped}\" title=\"Quitar de la allowlist\">×</a></li>"
+                "<li class=\"allow-item\"><span>{d}</span><a href=\"{ACTION_PREFIX}allow_remove={d}&site={site_escaped}\" title=\"{}\">×</a></li>",
+                escape_html(tr("shields.allow_remove_title"))
             ));
         }
         html.push_str("</ul>");
     }
     html.push_str("<form class=\"allow-form\" action=\"");
     html.push_str(ACTION_BASE);
-    html.push_str("\" method=\"GET\"><input type=\"text\" name=\"allow_add\" aria-label=\"Añadir dominio a la allowlist\" placeholder=\"dominio.com (p. ej. banco.es)\" autocomplete=\"off\"><input type=\"hidden\" name=\"site\" value=\"");
+    html.push_str(&format!(
+        "\" method=\"GET\"><input type=\"text\" name=\"allow_add\" aria-label=\"{}\" placeholder=\"{}\" autocomplete=\"off\"><input type=\"hidden\" name=\"site\" value=\"",
+        escape_html(tr("shields.allow_add_aria")),
+        escape_html(tr("shields.allow_add_placeholder"))
+    ));
     html.push_str(&site_escaped);
-    html.push_str("\"><button type=\"submit\">Añadir a allowlist</button></form>");
-    html.push_str("<p class=\"note\">La allowlist se guarda en <strong>config.txt</strong> (<code>shields_allowlist</code>) y se aplica al instante en las próximas peticiones.</p></section>");
+    html.push_str(&format!(
+        "\"><button type=\"submit\">{}</button></form>",
+        escape_html(tr("shields.allow_add_btn"))
+    ));
+    html.push_str(&format!(
+        "<p class=\"note\">{}</p></section>",
+        tr("shields.allow_note")
+    ));
     html.push_str("</main></body></html>");
     html
 }
@@ -591,5 +680,46 @@ mod tests {
         );
         assert_eq!(parse_action("https://jupiter.invalid/shields"), None);
         assert_eq!(parse_action("https://example.com/shields?site=a.com"), None);
+    }
+
+    #[test]
+    fn renders_translated_for_english_and_russian() {
+        let mut cfg = Config::default();
+        cfg.language = "en".to_string();
+        let mut total = BlockStats::default();
+        total.record("script");
+        total.record("image");
+        let html = render_page(
+            "example.com",
+            &cfg,
+            &total,
+            &total,
+            &[],
+            "lists",
+            false,
+            "CEF",
+        );
+        assert!(html.contains("<title>Shields</title>"));
+        assert!(html.contains("Protected"));
+        assert!(html.contains("Scripts"));
+        assert!(html.contains("Images"));
+        assert!(html.contains("full lists"));
+        assert!(html.contains("Disable on this site"));
+        cfg.language = "ru".to_string();
+        let ru = render_page(
+            "example.com",
+            &cfg,
+            &total,
+            &total,
+            &[],
+            "basic",
+            false,
+            "CEF",
+        );
+        assert!(ru.contains("<title>Щит</title>"));
+        assert!(ru.contains("Защищено"));
+        assert!(ru.contains("Скрипты"));
+        assert!(ru.contains("встроенный базовый список"));
+        assert!(ru.contains("Отключить на этом сайте"));
     }
 }

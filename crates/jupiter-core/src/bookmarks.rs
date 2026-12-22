@@ -12,7 +12,7 @@ use crate::config::{self, Config};
 
 const MAX_BOOKMARKS: usize = 1000;
 const MAX_IMPORT_BYTES: u64 = 8 * 1024 * 1024;
-const TITLE: &str = "Marcadores";
+pub const TITLE: &str = "Marcadores";
 /// URL interna que dispara el diálogo nativo de importación (archivo HTML de marcadores).
 pub const IMPORT_URL: &str = "https://jupiter.invalid/bookmarks/import";
 
@@ -457,31 +457,54 @@ pub fn render_page_with_notice(
     brand_tag: &str,
     notice: Option<&str>,
 ) -> String {
+    let lang = cfg.lang();
+    let tr = |key: &'static str| -> &'static str { crate::i18n::t(lang, key) };
+    let tf = |key: &str, args: &[&str]| crate::i18n::tf(lang, key, args);
     let mut html = String::with_capacity(2048 + bookmarks.len() * 260);
-    html.push_str(&crate::page_theme::page_start_config(TITLE, PAGE_STYLE, cfg));
+    html.push_str(&crate::page_theme::page_start_config(
+        tr("bookmarks.title"),
+        PAGE_STYLE,
+        cfg,
+    ));
     html.push_str("<body><main class=\"shell\">");
     html.push_str(&crate::page_theme::brand(brand_tag));
-    html.push_str("<header class=\"page-head\"><div><p class=\"eyebrow\">Colección</p><h1>");
-    html.push_str(TITLE);
-    html.push_str("</h1><p class=\"subtitle\">");
+    html.push_str(&format!(
+        "<header class=\"page-head\"><div><p class=\"eyebrow\">{}</p><h1>{}</h1><p class=\"subtitle\">",
+        escape_html(tr("bookmarks.eyebrow")),
+        escape_html(tr("bookmarks.title"))
+    ));
     if bookmarks.is_empty() {
-        html.push_str("Guarda tus páginas favoritas para tenerlas a mano.");
+        html.push_str(&escape_html(tr("bookmarks.subtitle_empty")));
     } else if bookmarks.len() == 1 {
-        html.push_str("1 enlace guardado");
+        html.push_str(&escape_html(&tf("bookmarks.subtitle_one", &["1"])));
     } else {
-        html.push_str(&format!("{} enlaces guardados", bookmarks.len()));
+        html.push_str(&escape_html(&tf(
+            "bookmarks.subtitle_many",
+            &[&bookmarks.len().to_string()],
+        )));
     }
     html.push_str("</p></div><div class=\"head-actions\"><a class=\"import-btn\" href=\"");
     html.push_str(IMPORT_URL);
-    html.push_str("\" title=\"Importar marcadores desde un archivo HTML de Chrome, Edge o Firefox\">Importar HTML</a><div class=\"search\">");
+    html.push_str(&format!(
+        "\" title=\"{}\">{}</a><div class=\"search\">",
+        escape_html(tr("bookmarks.import_title")),
+        escape_html(tr("bookmarks.import_html_btn"))
+    ));
     html.push_str(crate::page_theme::search_icon());
-    html.push_str("<input id=\"q\" type=\"search\" autofocus autocomplete=\"off\" aria-label=\"Buscar en marcadores\" placeholder=\"Buscar en marcadores\"></div></div></header>");
+    html.push_str(&format!(
+        "<input id=\"q\" type=\"search\" autofocus autocomplete=\"off\" aria-label=\"{}\" placeholder=\"{}\"></div></div></header>",
+        escape_html(tr("bookmarks.search_aria")),
+        escape_html(tr("bookmarks.search_placeholder"))
+    ));
     if let Some(text) = notice.filter(|t| !t.trim().is_empty()) {
         html.push_str("<p class=\"notice\" role=\"status\">");
         html.push_str(&escape_html(text.trim()));
         html.push_str("</p>");
     }
-    html.push_str("<p class=\"hint\"><span class=\"chip\">★ Ctrl+D</span> Añade o quita marcadores desde la estrella de la barra en cualquier página. El botón «Importar HTML» trae los marcadores exportados de Chrome, Edge o Firefox (los duplicados se omiten).</p>");
+    html.push_str(&format!(
+        "<p class=\"hint\"><span class=\"chip\">★ Ctrl+D</span> {}</p>",
+        escape_html(tr("bookmarks.hint"))
+    ));
     html.push_str("<section class=\"card\"><ul id=\"list\" style=\"list-style:none;margin:0;padding:0\">");
     for bookmark in bookmarks {
         let url = escape_html(&bookmark.url);
@@ -503,13 +526,17 @@ pub fn render_page_with_notice(
     }
     html.push_str("><span class=\"empty-icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"><path d=\"m12 3.5 2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8L12 3.5z\"/></svg></span><span id=\"empty-msg\">");
     html.push_str(if bookmarks.is_empty() {
-        "Aún no tienes marcadores. Pulsa la estrella o Ctrl+D en una página."
+        tr("bookmarks.empty_none")
     } else {
-        "Sin resultados."
+        tr("bookmarks.empty_no_results")
     });
-    html.push_str("</span></div></section></main><script>");
+    html.push_str("</span></div></section></main>");
+    html.push_str(&crate::i18n::js_bundle(lang, BOOKMARKS_JS_KEYS));
+    html.push_str("<script>");
     html.push_str(
         r#"
+const T = window.__JUPITER_I18N || {};
+function tx(k, fb) { return T[k] || fb; }
 const input = document.getElementById('q');
 const items = Array.from(document.querySelectorAll('.entry'));
 const empty = document.getElementById('empty');
@@ -523,7 +550,7 @@ function filter() {
     if (ok) shown++;
   }
   empty.hidden = shown > 0;
-  emptyMsg.textContent = items.length ? 'Sin resultados.' : 'Aún no tienes marcadores. Pulsa la estrella o Ctrl+D en una página.';
+  emptyMsg.textContent = items.length ? tx('bookmarks.empty_no_results', 'Sin resultados.') : tx('bookmarks.empty_none', 'Aún no tienes marcadores. Pulsa la estrella o Ctrl+D en una página.');
 }
 input.addEventListener('input', filter);
 filter();
@@ -532,6 +559,8 @@ filter();
     html.push_str("</script></body></html>");
     html
 }
+
+const BOOKMARKS_JS_KEYS: &[&str] = &["bookmarks.empty_no_results", "bookmarks.empty_none"];
 
 /// URL `data:` de la página interna de marcadores con el tema e marca indicados.
 pub fn page_url(cfg: &Config, brand_tag: &str) -> String {
@@ -716,5 +745,28 @@ mod tests {
         let plain = render(&[]);
         assert!(plain.contains("Importar HTML"));
         assert!(!plain.contains("class=\"notice\""));
+    }
+
+    #[test]
+    fn renders_translated_for_english_and_russian() {
+        let mut cfg = Config::default();
+        cfg.language = "en".to_string();
+        let html = render_page(&sample(), &cfg, "CEF");
+        assert!(html.contains("<title>Bookmarks</title>"));
+        assert!(html.contains("Import HTML"));
+        assert!(html.contains("Chrome, Edge or Firefox"));
+        assert!(html.contains("\"bookmarks.empty_none\":"));
+        let mut ru_cfg = Config::default();
+        ru_cfg.language = "ru".to_string();
+        let ru = render_page(&[], &ru_cfg, "CEF");
+        assert!(ru.contains("<title>Закладки</title>"));
+        assert!(ru.contains("Импорт HTML"));
+        assert!(ru.contains("Закладок пока нет."));
+        for lang in crate::i18n::LANGUAGES {
+            let keys = crate::i18n::catalog_keys(lang.code);
+            for key in BOOKMARKS_JS_KEYS {
+                assert!(keys.contains(*key), "falta {key} en {}", lang.code);
+            }
+        }
     }
 }

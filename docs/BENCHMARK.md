@@ -2308,3 +2308,15 @@ ventana con `CopyFromScreen` sobre la app, revisadas visualmente):
   Marcadores, Descargas, Contraseñas, Perfiles, Escudos, Actualizaciones, Buscar, Imprimir…,
   Configuración, Acerca de, Salir); Ajustes con sidebar oscura, buscador arriba y tarjeta de
   Inicio con accesos rápidos y Restablecer ajustes.
+
+## Barra más cuidada e i18n fase 3 (Windows/Victus, 2026-12-22)
+
+PR #102 (`feat/barra-i18n-fase3-gabriel-windows`): la separación entre pestañas y toolbar pasa
+a 7 px de fondo + 1 px de línea divisoria (`0xFF1B2238`), toolbar con padding horizontal 16 y
+vertical 8, pestañas con spacing 4 y padding lateral 12. Se traducen a es/en/ru las páginas y
+avisos de **Privacidad**, **Escudos** (incluidas categorías de bloqueo y allowlist),
+**Historial** (importación y fecha localizada) y **Marcadores** (importación HTML y estados
+vacíos), con tests unitarios de render en inglés y ruso.
+`scripts\build.cmd test --release --locked`: **176 tests OK** (14 bin + 162 core), release sin
+warnings, `git diff --check` limpio. Pendiente i18n fase 4: Contraseñas, Perfiles,
+Actualizaciones y Juegos.

@@ -56,42 +56,45 @@ pub fn handle_action(url: &str) -> Option<String> {
     let Some(kind) = privacy::clear_kind_from_url(url) else {
         return Some(page_url());
     };
-    Some(page_url_with_notice(&clear(kind)))
+    let lang = crate::page_theme::current_config().lang();
+    Some(page_url_with_notice(&clear(kind, lang)))
 }
 
-fn clear_history_part() -> String {
+fn clear_history_part(lang: jupiter_core::i18n::Lang) -> String {
     let n = jupiter_core::history::clear();
-    if n == 1 {
-        "historial borrado (1 visita)".to_string()
+    let key = if n == 1 {
+        "privacy.clear_history_one"
     } else {
-        format!("historial borrado ({n} visitas)")
-    }
+        "privacy.clear_history_many"
+    };
+    jupiter_core::i18n::tf(lang, key, &[&n.to_string()])
 }
 
-fn clear_downloads_part() -> String {
+fn clear_downloads_part(lang: jupiter_core::i18n::Lang) -> String {
     let n = jupiter_core::downloads::clear_records();
-    if n == 1 {
-        "lista de descargas vaciada (1 registro; el archivo sigue en disco)".to_string()
+    let key = if n == 1 {
+        "privacy.clear_downloads_one"
     } else {
-        format!("lista de descargas vaciada ({n} registros; los archivos siguen en disco)")
-    }
+        "privacy.clear_downloads_many"
+    };
+    jupiter_core::i18n::tf(lang, key, &[&n.to_string()])
 }
 
-fn clear_cookies_part() -> String {
+fn clear_cookies_part(lang: jupiter_core::i18n::Lang) -> String {
     let Some(manager) = cookie_manager_get_global_manager(None) else {
-        return "no se pudieron borrar las cookies (gestor no disponible)".to_string();
+        return jupiter_core::i18n::t(lang, "privacy.clear_cookies_manager_fail").to_string();
     };
     let empty = CefString::from("");
     let mut callback = CookiesDeleted::new();
     // URL y nombre vacíos: borra todas las cookies de todos los dominios del perfil global.
     if manager.delete_cookies(Some(&empty), Some(&empty), Some(&mut callback)) != 0 {
-        "cookies borradas".to_string()
+        jupiter_core::i18n::t(lang, "privacy.clear_cookies_ok").to_string()
     } else {
-        "no se pudieron borrar las cookies".to_string()
+        jupiter_core::i18n::t(lang, "privacy.clear_cookies_fail").to_string()
     }
 }
 
-fn clear_cache_part() -> String {
+fn clear_cache_part(lang: jupiter_core::i18n::Lang) -> String {
     let live = if let Some(context) = request_context_get_global_context() {
         let mut callback = CacheCleared::new();
         context.clear_http_cache(Some(&mut callback));
@@ -102,26 +105,28 @@ fn clear_cache_part() -> String {
     let pending = privacy::mark_cache_clear();
     match (live, pending) {
         (true, true) => {
-            "caché borrada (limpieza de disco pendiente para el próximo arranque)".to_string()
+            jupiter_core::i18n::t(lang, "privacy.clear_cache_pending").to_string()
         }
-        (true, false) => "caché borrada".to_string(),
-        (false, true) => "limpieza de caché programada para el próximo arranque".to_string(),
-        (false, false) => "no se pudo borrar la caché".to_string(),
+        (true, false) => jupiter_core::i18n::t(lang, "privacy.clear_cache_ok").to_string(),
+        (false, true) => {
+            jupiter_core::i18n::t(lang, "privacy.clear_cache_scheduled").to_string()
+        }
+        (false, false) => jupiter_core::i18n::t(lang, "privacy.clear_cache_fail").to_string(),
     }
 }
 
-fn clear(kind: ClearKind) -> String {
+fn clear(kind: ClearKind, lang: jupiter_core::i18n::Lang) -> String {
     let mut parts: Vec<String> = Vec::new();
     match kind {
-        ClearKind::History => parts.push(clear_history_part()),
-        ClearKind::Downloads => parts.push(clear_downloads_part()),
-        ClearKind::Cookies => parts.push(clear_cookies_part()),
-        ClearKind::Cache => parts.push(clear_cache_part()),
+        ClearKind::History => parts.push(clear_history_part(lang)),
+        ClearKind::Downloads => parts.push(clear_downloads_part(lang)),
+        ClearKind::Cookies => parts.push(clear_cookies_part(lang)),
+        ClearKind::Cache => parts.push(clear_cache_part(lang)),
         ClearKind::All => {
-            parts.push(clear_history_part());
-            parts.push(clear_cookies_part());
-            parts.push(clear_cache_part());
-            parts.push(clear_downloads_part());
+            parts.push(clear_history_part(lang));
+            parts.push(clear_cookies_part(lang));
+            parts.push(clear_cache_part(lang));
+            parts.push(clear_downloads_part(lang));
         }
     }
     let text = parts.join(" · ");

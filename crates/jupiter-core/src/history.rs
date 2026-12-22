@@ -15,7 +15,7 @@ use crate::config::{self, Config};
 use crate::history_import::IMPORT_URL;
 
 const MAX_ENTRIES: usize = 500;
-const TITLE: &str = "Historial";
+pub const TITLE: &str = "Historial";
 /// URL interna que abre la página del historial (`Ctrl+H` o enlace desde otra página).
 pub const OPEN_URL: &str = "https://jupiter.invalid/history";
 
@@ -306,29 +306,48 @@ pub fn render_page_with_notice(
     brand_tag: &str,
     notice: Option<&str>,
 ) -> String {
+    let lang = cfg.lang();
+    let tr = |key: &'static str| -> &'static str { crate::i18n::t(lang, key) };
+    let tf = |key: &str, args: &[&str]| crate::i18n::tf(lang, key, args);
     let mut html = String::with_capacity(4096 + entries.len() * 260);
-    html.push_str(&crate::page_theme::page_start_config(TITLE, PAGE_STYLE, cfg));
+    html.push_str(&crate::page_theme::page_start_config(
+        tr("history.title"),
+        PAGE_STYLE,
+        cfg,
+    ));
     html.push_str("<body><main class=\"shell\">");
     html.push_str(&crate::page_theme::brand(brand_tag));
-    html.push_str("<header class=\"page-head\"><div><p class=\"eyebrow\">Actividad</p><h1>");
-    html.push_str(TITLE);
-    html.push_str("</h1><p class=\"subtitle\">");
+    html.push_str(&format!(
+        "<header class=\"page-head\"><div><p class=\"eyebrow\">{}</p><h1>{}</h1><p class=\"subtitle\">",
+        escape_html(tr("history.eyebrow")),
+        escape_html(tr("history.title"))
+    ));
     if entries.is_empty() {
-        html.push_str("Tus últimas visitas aparecerán aquí.");
+        html.push_str(&escape_html(tr("history.subtitle_empty")));
     } else if entries.len() == 1 {
-        html.push_str("1 visita guardada");
+        html.push_str(&escape_html(&tf("history.subtitle_one", &["1"])));
     } else {
-        html.push_str(&format!("{} visitas guardadas", entries.len()));
+        html.push_str(&escape_html(&tf(
+            "history.subtitle_many",
+            &[&entries.len().to_string()],
+        )));
     }
     html.push_str("</p></div><div class=\"search\">");
     html.push_str(crate::page_theme::search_icon());
-    html.push_str("<input id=\"q\" type=\"search\" autofocus autocomplete=\"off\" aria-label=\"Buscar en el historial\" placeholder=\"Buscar por título o URL\"></div></header>");
+    html.push_str(&format!(
+        "<input id=\"q\" type=\"search\" autofocus autocomplete=\"off\" aria-label=\"{}\" placeholder=\"{}\"></div></header>",
+        escape_html(tr("history.search_aria")),
+        escape_html(tr("history.search_placeholder"))
+    ));
     if let Some(text) = notice.filter(|t| !t.trim().is_empty()) {
         html.push_str("<p class=\"notice\" role=\"status\">");
         html.push_str(&escape_html(text.trim()));
         html.push_str("</p>");
     }
-    html.push_str("<details class=\"import-box\"><summary>Importar historial de otro navegador</summary><div class=\"import-actions\">");
+    html.push_str(&format!(
+        "<details class=\"import-box\"><summary>{}</summary><div class=\"import-actions\">",
+        escape_html(tr("history.import_summary"))
+    ));
     for (id, label) in [
         ("chrome", "Chrome"),
         ("edge", "Edge"),
@@ -340,7 +359,9 @@ pub fn render_page_with_notice(
         ));
     }
     html.push_str(&format!(
-        "<a class=\"import-btn ghost\" href=\"{IMPORT_URL}/file\">Elegir archivo…</a></div><p class=\"import-hint\">Lee la base de historial del navegador en solo lectura (si está abierto se usa una copia temporal) y añade a Jupiter las visitas recientes que falten, hasta el máximo de 500. No modifica ni borra nada en el otro navegador. «Elegir archivo…» sirve para perfiles personalizados: selecciona <code>History</code> (Chrome/Edge/Brave) o <code>places.sqlite</code> (Firefox).</p></details>"
+        "<a class=\"import-btn ghost\" href=\"{IMPORT_URL}/file\">{}</a></div><p class=\"import-hint\">{}</p></details>",
+        escape_html(tr("history.import_pick")),
+        tr("history.import_hint")
     ));
     html.push_str("<section class=\"card\"><ul id=\"list\" style=\"list-style:none;margin:0;padding:0\">");
     for entry in entries {
@@ -364,20 +385,24 @@ pub fn render_page_with_notice(
     }
     html.push_str("><span class=\"empty-icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/></svg></span><span id=\"empty-msg\">");
     html.push_str(if entries.is_empty() {
-        "Aún no hay historial."
+        tr("history.empty_no_history")
     } else {
-        "Sin resultados."
+        tr("history.empty_no_results")
     });
-    html.push_str("</span></div></section></main><script>");
+    html.push_str("</span></div></section></main>");
+    html.push_str(&crate::i18n::js_bundle(lang, HISTORY_JS_KEYS));
+    html.push_str("<script>");
     html.push_str(
         r#"
+const T = window.__JUPITER_I18N || {};
+function tx(k, fb) { return T[k] || fb; }
 const input = document.getElementById('q');
 const items = Array.from(document.querySelectorAll('.entry'));
 const empty = document.getElementById('empty');
 const emptyMsg = document.getElementById('empty-msg');
 for (const t of document.querySelectorAll('time[data-ts]')) {
   const d = new Date(Number(t.dataset.ts) * 1000);
-  t.textContent = d.toLocaleString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  t.textContent = d.toLocaleString(tx('history.js_locale', 'es-ES'), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 function filter() {
   const q = input.value.trim().toLowerCase();
@@ -388,7 +413,7 @@ function filter() {
     if (ok) shown++;
   }
   empty.hidden = shown > 0;
-  emptyMsg.textContent = items.length ? 'Sin resultados.' : 'Aún no hay historial.';
+  emptyMsg.textContent = items.length ? tx('history.empty_no_results', 'Sin resultados.') : tx('history.empty_no_history', 'Aún no hay historial.');
 }
 input.addEventListener('input', filter);
 filter();
@@ -397,6 +422,12 @@ filter();
     html.push_str("</script></body></html>");
     html
 }
+
+const HISTORY_JS_KEYS: &[&str] = &[
+    "history.js_locale",
+    "history.empty_no_results",
+    "history.empty_no_history",
+];
 
 #[cfg(test)]
 mod tests {
@@ -553,5 +584,28 @@ mod tests {
         let plain = render(&sample());
         assert!(plain.contains("Importar historial de otro navegador"));
         assert!(!plain.contains("class=\"notice\""));
+    }
+
+    #[test]
+    fn renders_translated_for_english_and_russian() {
+        let mut cfg = Config::default();
+        cfg.language = "en".to_string();
+        let html = render_page(&sample(), &cfg, "CEF");
+        assert!(html.contains("<title>History</title>"));
+        assert!(html.contains("Import history from another browser"));
+        assert!(html.contains("Choose file…"));
+        assert!(html.contains("\"history.js_locale\":\"en-US\""));
+        let mut ru_cfg = Config::default();
+        ru_cfg.language = "ru".to_string();
+        let ru = render_page(&sample(), &ru_cfg, "CEF");
+        assert!(ru.contains("<title>История</title>"));
+        assert!(ru.contains("Импорт истории из другого браузера"));
+        assert!(ru.contains("\"history.js_locale\":\"ru-RU\""));
+        for lang in crate::i18n::LANGUAGES {
+            let keys = crate::i18n::catalog_keys(lang.code);
+            for key in HISTORY_JS_KEYS {
+                assert!(keys.contains(*key), "falta {key} en {}", lang.code);
+            }
+        }
     }
 }
