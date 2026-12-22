@@ -757,6 +757,12 @@ Validado en vivo el 2026-12-22:
 Incluye `LICENSE`, `THIRD-PARTY-NOTICES.md` y `CREDITS.html` en el paquete. La `v0.1.0` se
 mantuvo como primera release histórica; ver [`CHANGELOG.md`](CHANGELOG.md).
 
+> **Aviso de Windows SmartScreen (v0.2.0)**: el instalador y el portable **aún no están
+> firmados** con certificado de código. Al ejecutarlos, Windows puede mostrar «Windows protegió
+> tu PC»; pulsa **Más información → Ejecutar de todas formas** (o usa el portable) y, si
+> quieres, verifica el SHA-256 con `SHA256SUMS.txt`. La firma está en el issue
+> [#105](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/105).
+
 `scripts/package-windows.ps1` empaqueta el build release con el runtime de CEF:
 
 - `dist\JupiterRust-<versión>-portable.zip` (con `portable.txt`): se descomprime y se ejecuta
