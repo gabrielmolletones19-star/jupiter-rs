@@ -67,6 +67,8 @@ pub struct Config {
     pub mica: bool,
     pub weather_enabled: bool,
     pub weather_place: String,
+    /// Solo HTTPS (opt-in): reescribe las navegaciones `http://` de hosts públicos a `https://`.
+    pub https_only: bool,
     /// Sobrescritura de colores cargada de `theme.conf` (no se serialize en `config.txt`).
     pub theme_override: crate::page_theme::ThemeOverride,
 }
@@ -91,6 +93,7 @@ impl Default for Config {
             mica: false,
             weather_enabled: false,
             weather_place: String::new(),
+            https_only: false,
             theme_override: crate::page_theme::ThemeOverride::default(),
         }
     }
@@ -284,6 +287,7 @@ pub fn parse_config(text: &str) -> Config {
             "mica" => cfg.mica = parse_bool(v),
             "weather_enabled" => cfg.weather_enabled = parse_bool(v),
             "weather_place" => cfg.weather_place = clean_place(v),
+            "https_only" => cfg.https_only = parse_bool(v),
             _ => {}
         }
     }
@@ -311,6 +315,7 @@ pub fn format_config(cfg: &Config) -> String {
          # mica=0 fondo Mica de Windows 11 (experimental, solo Windows)\n\
          # weather_enabled=0/1 widget de clima en el inicio (opt-in, consulta Open-Meteo)\n\
          # weather_place=ciudad del clima (p. ej. Madrid; max. 64 caracteres)\n\
+         # https_only=0/1 solo HTTPS: reescribe http:// publico a https:// (opt-in)\n\
          memory_saver={}\n\
          sleep_after_secs={}\n\
          min_free_mb={}\n\
@@ -327,7 +332,8 @@ pub fn format_config(cfg: &Config) -> String {
          theme_preset={}\n\
          mica={}\n\
          weather_enabled={}\n\
-         weather_place={}\n",
+         weather_place={}\n\
+         https_only={}\n",
         cfg.memory_saver as u8,
         cfg.sleep_after_secs,
         cfg.min_free_mb,
@@ -344,8 +350,48 @@ pub fn format_config(cfg: &Config) -> String {
         cfg.theme_preset,
         cfg.mica as u8,
         cfg.weather_enabled as u8,
-        cfg.weather_place
+        cfg.weather_place,
+        cfg.https_only as u8
     )
+}
+
+/// Si `https_only` está activo y `url` es `http://` de un host público (no `localhost`,
+/// `*.localhost`, `*.local`, loopback, IP privada/enlace local ni `0.0.0.0`), devuelve la
+/// misma URL cambiando el esquema a `https://`.
+pub fn https_upgrade_url(url: &str, enabled: bool) -> Option<String> {
+    if !enabled {
+        return None;
+    }
+    let (scheme, rest) = url.split_once("://")?;
+    if !scheme.eq_ignore_ascii_case("http") {
+        return None;
+    }
+    let authority_end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+    let authority = &rest[..authority_end];
+    if authority.is_empty() {
+        return None;
+    }
+    let hostport = authority.rsplit('@').next().unwrap_or(authority);
+    let host = if let Some(stripped) = hostport.strip_prefix('[') {
+        stripped.split(']').next().unwrap_or("")
+    } else {
+        hostport.split(':').next().unwrap_or("")
+    };
+    let host_l = host.to_ascii_lowercase();
+    if host_l.is_empty()
+        || host_l == "localhost"
+        || host_l.ends_with(".localhost")
+        || host_l.ends_with(".local")
+        || host_l == "::1"
+    {
+        return None;
+    }
+    if let Ok(ip) = host_l.parse::<std::net::Ipv4Addr>() {
+        if ip.is_loopback() || ip.is_private() || ip.is_link_local() || ip.is_unspecified() {
+            return None;
+        }
+    }
+    Some(format!("https://{rest}"))
 }
 
 /// Archivo marcador que activa el modo portable junto al ejecutable.
@@ -938,6 +984,53 @@ mod tests {
         assert_eq!(normalize_theme_preset(""), Some(String::new()));
         assert_eq!(normalize_theme_preset("ninguno"), Some(String::new()));
         assert_eq!(normalize_theme_preset("nada"), None);
+    }
+
+    #[test]
+    fn https_only_config_and_url_upgrade_rules() {
+        let mut cfg = Config::default();
+        assert!(!cfg.https_only);
+        cfg.https_only = true;
+        let formatted = format_config(&cfg);
+        assert!(formatted.contains("\nhttps_only=1\n"));
+        assert!(parse_config(&formatted).https_only);
+        assert!(!parse_config("https_only=0").https_only);
+        assert!(parse_config("https_only=si").https_only);
+
+        assert_eq!(
+            https_upgrade_url("http://example.com/a?b=1#x", true).as_deref(),
+            Some("https://example.com/a?b=1#x")
+        );
+        assert_eq!(
+            https_upgrade_url("HTTP://EXAMPLE.COM:8080/x", true).as_deref(),
+            Some("https://EXAMPLE.COM:8080/x")
+        );
+        assert_eq!(
+            https_upgrade_url("http://user:pass@example.com/", true).as_deref(),
+            Some("https://user:pass@example.com/")
+        );
+        assert_eq!(
+            https_upgrade_url("http://8.8.8.8/", true).as_deref(),
+            Some("https://8.8.8.8/")
+        );
+        assert_eq!(https_upgrade_url("http://example.com/", false), None);
+        assert_eq!(https_upgrade_url("https://example.com/", true), None);
+        for local in [
+            "http://localhost/",
+            "http://localhost:8080/x",
+            "http://app.localhost/",
+            "http://router.local/",
+            "http://127.0.0.1:8080/",
+            "http://[::1]:8080/",
+            "http://10.0.0.5/",
+            "http://172.16.3.4/",
+            "http://192.168.1.10/",
+            "http://169.254.1.1/",
+            "http://0.0.0.0/",
+            "http:///sin-host",
+        ] {
+            assert_eq!(https_upgrade_url(local, true), None, "{local}");
+        }
     }
 
     #[test]

@@ -2007,3 +2007,22 @@ hacen la E/S; al importar se aplica la config, se guarda `config.txt` y se refre
 - Límite: no se automatizó la selección de archivo en el diálogo moderno de Windows (misma
   limitación que en importar marcadores/contraseñas/historial); la lógica de ida/vuelta y
   validación está cubierta por tests puros.
+
+## Solo HTTPS (HTTPS-only) opt-in (Windows/Victus, 2026-12-22)
+
+PR #86 (`feat/https-only-gabriel-windows`): ajuste opt-in `https_only` (Escudos, Ajustes) que
+reescribe las navegaciones `http://` de hosts públicos a `https://`, respetando localhost y
+redes locales, tanto en clics (`on_before_browse`) como en `navigate`.
+
+- `scripts\build.cmd test --release --locked`: **158 tests OK** (14 bin + 144 `jupiter-core`;
+  +2: `https_only_config_and_url_upgrade_rules` y `https_only_toggle_updates_query_and_renders`),
+  `build --release --locked` sin warnings, `git diff --check` limpio.
+- Smoke CDP con perfil temporal y `config.txt` `https_only=1` + servidor local `127.0.0.1:9457`:
+  - `http://127.0.0.1:9457/page` carga «Smoke Descargas» y su URL sigue en `http://`
+    (loopback permitido);
+  - `location.href='http://example.com/'` termina en `https://example.com/` con título
+    «Example Domain»;
+  - `http://127.0.0.1:9457/page2` sigue en `http://` y carga «Smoke 2».
+- Límite: es opt-in (desactivado por defecto), no muestra intersticial de advertencia si HTTPS
+  falla, y no implementa HSTS/preload; los casos locales (`localhost`, `*.localhost`,
+  `*.local`, `::1`, IPv4 privada/enlace local/loopback/`0.0.0.0`) no se reescriben.

@@ -648,6 +648,17 @@ wrap_request_handler! {
             let tab_id = browser
                 .as_ref()
                 .and_then(|b| crate::browser::tab_id_for_browser(b));
+            // Solo HTTPS (opt-in): los enlaces http:// de hosts públicos se reescriben a https://.
+            let https_only = crate::state::STATE
+                .get()
+                .and_then(|m| m.lock().ok().map(|st| st.config.https_only))
+                .unwrap_or(false);
+            if let Some(upgraded) = crate::config::https_upgrade_url(&url, https_only) {
+                if let Some(id) = tab_id {
+                    engine::backend().navigate(id, &upgraded);
+                }
+                return 1;
+            }
             // Paleta, Ajustes, Escudos y nueva pestaña navegan por el backend neutral
             // (`navigate` sobre el frame principal), sin cargas directas con `Frame` aquí.
             if let Some(action) = crate::palette::parse_action(&url) {

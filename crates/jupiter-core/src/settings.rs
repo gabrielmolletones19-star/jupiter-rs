@@ -38,6 +38,7 @@ const KNOWN_CONFIG_KEYS: &[&str] = &[
     "mica",
     "weather_enabled",
     "weather_place",
+    "https_only",
 ];
 
 /// Valida y parsea un `config.txt` importado (función pura). Rechaza archivos enormes,
@@ -266,6 +267,13 @@ pub fn apply_query_to(cfg: &mut Config, query: &str) -> bool {
                 let place = config::clean_place(value);
                 if cfg.weather_place != place {
                     cfg.weather_place = place;
+                    changed = true;
+                }
+            }
+            "https_only" => {
+                let v = matches!(value, "1" | "true" | "on");
+                if cfg.https_only != v {
+                    cfg.https_only = v;
                     changed = true;
                 }
             }
@@ -532,7 +540,7 @@ pub fn render_page_with_notice(cfg: &Config, brand_tag: &str, notice: Option<&st
     themes.push_str("</div>");
     html.push_str(&card(ICON_THEMES, "Temas predefinidos", &themes));
 
-    let shields = row(
+    let mut shields = row(
         "Bloqueo de anuncios y rastreadores",
         "EasyList, EasyPrivacy y filtros de YouTube · excepciones desde el botón Escudos",
         &format!(
@@ -541,6 +549,15 @@ pub fn render_page_with_notice(cfg: &Config, brand_tag: &str, notice: Option<&st
             opt("Desactivados", !cfg.shields_enabled, "shields_enabled=0")
         ),
     );
+    shields.push_str(&row(
+        "Solo HTTPS (HTTPS-only)",
+        "Reescribe las navegaciones http:// de webs públicas a https:// (opt-in; respeta localhost y redes locales)",
+        &format!(
+            "{}{}",
+            opt("Activado", cfg.https_only, "https_only=1"),
+            opt("Desactivado", !cfg.https_only, "https_only=0")
+        ),
+    ));
     html.push_str(&card(ICON_SHIELD, "Escudos", &shields));
 
     let privacy = format!(
@@ -571,6 +588,28 @@ pub fn render_page_with_notice(cfg: &Config, brand_tag: &str, notice: Option<&st
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn https_only_toggle_updates_query_and_renders() {
+        let mut cfg = Config::default();
+        assert!(!cfg.https_only);
+        assert!(!apply_query_to(&mut cfg, "https_only=0"));
+        assert!(apply_query_to(&mut cfg, "https_only=1"));
+        assert!(cfg.https_only);
+        assert!(!apply_query_to(&mut cfg, "https_only=1"));
+        assert!(apply_query_to(&mut cfg, "https_only=0"));
+        assert!(!cfg.https_only);
+        let html = render_page(&Config::default(), "CEF");
+        assert!(html.contains("Solo HTTPS (HTTPS-only)"));
+        assert!(html.contains("https://jupiter.invalid/set?https_only=1"));
+        assert!(html.contains("https://jupiter.invalid/set?https_only=0"));
+        let mut on = Config::default();
+        on.https_only = true;
+        let html_on = render_page(&on, "CEF");
+        assert!(html_on.contains("class=\"opt on\" href=\"https://jupiter.invalid/set?https_only=1\">Activado</a>"));
+        let text = config::format_config(&on);
+        assert!(parse_import_text(&text).unwrap().https_only);
+    }
 
     #[test]
     fn import_text_roundtrips_format_and_rejects_garbage() {
