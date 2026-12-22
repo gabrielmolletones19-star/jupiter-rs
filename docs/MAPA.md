@@ -288,10 +288,12 @@ El contrato completo del equipo (dueños por área, flujo git, issues, PRs, defi
 a quién preguntar según el fallo y convenciones técnicas) está en **[CONTRIBUTING.md](../CONTRIBUTING.md)**.
 Resumen:
 
-- **Mantenimiento**: por ahora **solo Gabriel** (`@gabrielmolletones19-star`) mantiene todo el
+- **Mantenimiento**: por ahora **Gabriel** (`@gabrielmolletones19-star`) mantiene todo el
   proyecto (núcleo, UI nativa, Escudos, Memory Saver, builds Windows/Linux, documentación y
-  releases); no hay otros dueños de área asignados. La comunidad puede abrir issues y PRs según
-  `CONTRIBUTING.md`; si alguien se suma de forma estable, se anota con un PR.
+  releases). **Yeison** ([@Omegaiso](https://github.com/Omegaiso), colaborador con permiso de
+  escritura) y **Tarek** ([@tbarreto](https://github.com/tbarreto)) son amigos del proyecto y
+  tienen la puerta abierta para aportar cuando quieran; aún no hay commits suyos ni áreas
+  asignadas. La comunidad puede abrir issues y PRs según `CONTRIBUTING.md`.
 - **Flujo**: `git pull --rebase` → rama `feat/...` o `fix/...` → commits chicos en español → PR a `master` con qué/cómo se probó/medición; issues con etiqueta de área; `master` siempre compila en Windows y Linux.
 - **Cada feature** se mide en RAM/CPU/GPU antes de entrar, se documenta en este mapa/README y no reintroduce un renderer permanente para la barra.
 - `scripts/build.cmd` (Windows) / `scripts/build.sh` (Linux). Cerrar la app antes de recompilar en release en Windows.
