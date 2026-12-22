@@ -68,7 +68,11 @@ pub fn session_snapshot() -> config::Session {
     let mut tabs = Vec::new();
     let mut active = 0;
     for tab in &st.tabs {
-        if tab.url.is_empty() || tab.url == "about:blank" || crate::state::is_internal_url(&tab.url)
+        // Las pestañas privadas nunca se restauran al arrancar.
+        if tab.incognito
+            || tab.url.is_empty()
+            || tab.url == "about:blank"
+            || crate::state::is_internal_url(&tab.url)
         {
             continue;
         }
@@ -119,6 +123,7 @@ fn open_sleeping_tab(url: String, keep_awake: bool) -> u32 {
         sleep_pending: false,
         sleep_snapshot: None,
         restore_snapshot: None,
+        incognito: false,
         keep_awake,
         media_playing: false,
         last_active: Instant::now(),
@@ -218,6 +223,12 @@ fn set_tab_favicon(tab_id: u32, request: u64, data: Option<Arc<crate::favicon::F
 
 /// Crea una pestaña nueva con su propio `BrowserView`.
 pub fn open_tab(url: String, activate: bool) -> u32 {
+    open_tab_with(url, activate, false)
+}
+
+/// Crea una pestaña nueva; si `incognito` es `true` usa el contexto privado en memoria de CEF
+/// y queda marcada como incógnito (sin historial, sin sesión persistente, sin Memory Saver).
+pub fn open_tab_with(url: String, activate: bool, incognito: bool) -> u32 {
     let tab_id = {
         let mut st = state().lock().unwrap();
         let id = st.next_tab_id;
@@ -237,6 +248,7 @@ pub fn open_tab(url: String, activate: bool) -> u32 {
             sleep_pending: false,
             sleep_snapshot: None,
             restore_snapshot: None,
+            incognito,
             keep_awake: false,
             media_playing: false,
             last_active: Instant::now(),
@@ -254,6 +266,9 @@ pub fn open_tab(url: String, activate: bool) -> u32 {
         if let Some(pos) = st.tab_index(tab_id) {
             st.tabs.remove(pos);
         }
+        if incognito && !st.tabs.iter().any(|t| t.incognito) {
+            st.incognito_ctx = None;
+        }
         drop(st);
         native_ui::refresh_all();
         return tab_id;
@@ -265,6 +280,21 @@ pub fn open_tab(url: String, activate: bool) -> u32 {
         native_ui::refresh_all();
     }
     tab_id
+}
+
+/// Abre una pestaña privada/incógnita activa con la página de nueva pestaña.
+pub fn open_private_tab() -> u32 {
+    open_tab_with(crate::state::new_tab_url(), true, true)
+}
+
+/// `true` si la pestaña `tab_id` está en modo privado/incógnito.
+pub fn tab_is_incognito(tab_id: u32) -> bool {
+    let Ok(st) = state().lock() else {
+        return false;
+    };
+    st.tab_index(tab_id)
+        .map(|i| st.tabs[i].incognito)
+        .unwrap_or(false)
 }
 
 /// Cambia de pestaña activa; si estaba dormida (paginada a disco), la despierta.
@@ -581,6 +611,7 @@ pub fn sleep_tick() {
                 .iter()
                 .filter(|t| {
                     t.view.is_some()
+                        && !t.incognito
                         && !t.keep_awake
                         && !t.media_playing
                         && !t.sleep_pending
@@ -605,6 +636,7 @@ pub fn sleep_tick() {
                         .iter()
                         .filter(|t| {
                             t.view.is_some()
+                                && !t.incognito
                                 && !t.keep_awake
                                 && !t.media_playing
                                 && !t.sleep_pending
@@ -654,7 +686,14 @@ pub fn toggle_keep_awake_active() {
 
 /// Duerme manualmente la pestaña activa (paginándola a disco).
 pub fn sleep_active() {
-    let id = { state().lock().unwrap().active_id };
+    let id = {
+        let st = state().lock().unwrap();
+        // Las pestañas privadas nunca se escriben a disco (ni paginadas por Memory Saver).
+        match st.active_tab() {
+            Some(tab) if !tab.incognito => st.active_id,
+            _ => None,
+        }
+    };
     if let Some(id) = id {
         sleep_tab(id);
     }
@@ -662,12 +701,13 @@ pub fn sleep_active() {
 
 /// Cierra una pestaña (y su navegador). No cierra la ventana aunque sea la última.
 pub fn close_tab(id: u32) {
-    let next_id = {
+    let (next_id, was_incognito) = {
         let mut st = state().lock().unwrap();
         let Some(pos) = st.tab_index(id) else {
             return;
         };
         let was_active = st.active_id == Some(id);
+        let incognito = st.tabs[pos].incognito;
         if let Some(ui) = st.ui.as_ref() {
             let tab = &st.tabs[pos];
             if let Some(b) = &tab.title_btn {
@@ -680,12 +720,14 @@ pub fn close_tab(id: u32) {
             }
         }
         // Recordar la pestaña web cerrada para Ctrl+Mayús+T (las páginas internas no tienen
-        // URL propia y no se apilan).
-        let closed = ClosedTab {
-            url: st.tabs[pos].url.clone(),
-            keep_awake: st.tabs[pos].keep_awake,
-        };
-        push_closed_tab(&mut st.closed_tabs, closed);
+        // URL propia y no se apilan; las privadas tampoco se reabren en modo normal).
+        if !incognito {
+            let closed = ClosedTab {
+                url: st.tabs[pos].url.clone(),
+                keep_awake: st.tabs[pos].keep_awake,
+            };
+            push_closed_tab(&mut st.closed_tabs, closed);
+        }
         let next = if was_active {
             st.active_id = None;
             if pos + 1 < st.tabs.len() {
@@ -699,13 +741,18 @@ pub fn close_tab(id: u32) {
             None
         };
         // La pestaña sigue en el estado para que el backend suelte su vista/navegador.
-        next
+        (next, incognito)
     };
     crate::engine::backend().detach_view(id);
     {
         let mut st = state().lock().unwrap();
         if let Some(pos) = st.tab_index(id) {
             st.tabs.remove(pos);
+        }
+        // Al cerrar la última pestaña privada se suelta el RequestContext en memoria para que
+        // la próxima pestaña incógnito empiece con cookies/caché/almacenamiento limpios.
+        if was_incognito && !st.tabs.iter().any(|t| t.incognito) {
+            st.incognito_ctx = None;
         }
     }
     config::remove_page(id);
@@ -911,6 +958,10 @@ fn run_palette_action(palette_tab: u32, action: crate::palette::Action) {
         }
         Action::CloseTab => close_palette_tab(palette_tab),
         Action::NewTab => navigate_tab(palette_tab, &crate::state::new_tab_url()),
+        Action::PrivateTab => {
+            open_private_tab();
+            close_palette_tab(palette_tab);
+        }
         Action::History => navigate_tab(palette_tab, &crate::history::page_url()),
         Action::Bookmarks => navigate_tab(palette_tab, &crate::bookmarks::page_url()),
         Action::Settings => navigate_tab(palette_tab, &crate::settings::page_url()),
@@ -1196,15 +1247,15 @@ pub fn close_find() {
 // ---------------------------------------------------------------------------
 
 pub fn update_tab_title(tab_id: u32, title: String) {
-    let tab_url = {
+    let (tab_url, incognito) = {
         let mut st = state().lock().unwrap();
         let Some(idx) = st.tab_index(tab_id) else {
             return;
         };
         st.tabs[idx].title = title.clone();
-        st.tabs[idx].url.clone()
+        (st.tabs[idx].url.clone(), st.tabs[idx].incognito)
     };
-    if !tab_url.is_empty() && !crate::state::is_internal_url(&tab_url) {
+    if !incognito && !tab_url.is_empty() && !crate::state::is_internal_url(&tab_url) {
         crate::history::update_title(&tab_url, &title);
         crate::bookmarks::update_title(&tab_url, &title);
     }
@@ -1229,7 +1280,7 @@ pub fn update_tab_url(tab_id: u32, url: String) {
         return;
     }
     let history_url = url.clone();
-    let (is_active, changed) = {
+    let (is_active, changed, incognito) = {
         let mut st = state().lock().unwrap();
         if let Some(idx) = st.tab_index(tab_id) {
             let tab = &mut st.tabs[idx];
@@ -1260,12 +1311,13 @@ pub fn update_tab_url(tab_id: u32, url: String) {
                     }
                 }
             }
-            (st.active_id == Some(tab_id), changed)
+            let incognito = tab.incognito;
+            (st.active_id == Some(tab_id), changed, incognito)
         } else {
-            (false, false)
+            (false, false, false)
         }
     };
-    if changed {
+    if changed && !incognito {
         crate::history::record(&history_url, "");
     }
     if is_active {

@@ -613,10 +613,13 @@ wrap_life_span_handler! {
             _no_javascript_access: Option<&mut i32>,
         ) -> i32 {
             // Prototipo: en vez de ventanas emergentes, abrimos una pestaña nueva.
+            // Si el popup nace de una pestaña privada, la nueva también es privada.
             if let Some(url) = target_url.map(CefString::to_string) {
+                let incognito = crate::browser::tab_is_incognito(self.tab_id);
                 engine::dispatch_event(EngineEvent::NewTabRequested {
                     url,
                     activate: user_gesture != 0,
+                    incognito,
                 });
             }
             1

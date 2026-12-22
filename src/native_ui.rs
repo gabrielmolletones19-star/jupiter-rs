@@ -1133,7 +1133,11 @@ fn truncate(s: &str, max: usize) -> String {
 fn tab_label(tab: &Tab) -> String {
     let title = tab.title.trim();
     if title.is_empty() || title == "about:blank" || title == "Nueva pestaña" {
-        "Nueva pestaña".to_string()
+        if tab.incognito {
+            "Nueva pestaña privada".to_string()
+        } else {
+            "Nueva pestaña".to_string()
+        }
     } else {
         truncate(title, 24)
     }
@@ -1202,8 +1206,10 @@ pub fn refresh_tabs() {
             tab.favicon_applied = 0;
         }
         if let Some(btn) = &tab.title_btn {
-            // ● activa · ○ despierta · ◌ dormida (paginada a disco) · ★ fijada · ♪ reproduciendo
-            let (mark, color) = if tab.sleeping {
+            // ◐ privada · ● activa · ○ despierta · ◌ dormida (paginada a disco) · ★ fijada · ♪ reproduciendo
+            let (mark, color) = if tab.incognito {
+                ("◐", accent_text)
+            } else if tab.sleeping {
                 ("◌", TEXT_OFF)
             } else if tab.keep_awake && tab.media_playing {
                 ("★♪", TEXT_KEEP)
@@ -1219,7 +1225,7 @@ pub fn refresh_tabs() {
             let shown = format!("{mark} {label}");
             btn.set_text(Some(&CefString::from(shown.as_str())));
             btn.set_enabled_text_colors(color);
-            let tip = if tab.sleeping {
+            let mut tip = if tab.sleeping {
                 format!("{label}\nEn pausa · clic para cargar")
             } else if tab.media_playing && tab.url.is_empty() {
                 format!("{label}\nReproduciendo audio/vídeo · no se duerme")
@@ -1230,6 +1236,11 @@ pub fn refresh_tabs() {
             } else {
                 format!("{label}\n{}", tab.url)
             };
+            if tab.incognito {
+                tip = format!(
+                    "Pestaña privada (incógnito) · sin historial ni sesión al cerrar\n{tip}"
+                );
+            }
             btn.set_tooltip_text(Some(&CefString::from(tip.as_str())));
         }
         if let Some(fav) = tab.favicon.clone() {
