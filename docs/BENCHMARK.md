@@ -1756,6 +1756,45 @@ release publicada.
   código), fuente MIT en `madriztra/Madify-Source` (Rust + Win32/GDI+ con **WebView2** del
   sistema); misma stack que `experiments/webview2-windows`, Windows-only; no se prueba como
   backend.
+
+## Importar historial de Chrome/Edge/Brave/Firefox (Windows/Victus, 2026-12-22)
+
+PR #78 (`feat/importar-historial-gabriel-windows`): `jupiter-core/src/history_import.rs` +
+`history::{merge_history, import_entries}` + panel en la página Historial + fachada con diálogo
+nativo. Nueva dependencia directa de `jupiter-core`: `rusqlite 0.44` con
+`libsqlite3-sys 0.41` bundled (`Cargo.lock` +82 líneas; `jupiter-rs.exe` release pasó de
+9 185 280 B a **10 983 424 B**, +1,8 MB por SQLite). Sin procesos extra: la lectura ocurre en el
+hilo UI durante la acción (las bases de historial son pequeñas/instantáneas).
+
+- `scripts\build.cmd test --release --locked`: **142 tests OK** (13 bin + 129 `jupiter-core`; +7),
+  `build --release --locked` sin warnings y `git diff --check` limpio.
+- Tests nuevos: conversión de timestamps Chromium (época 1601) y Firefox; `search_roots` Windows
+  y Linux; lectura real de DBs SQLite temporales (`urls` y `moz_places`) con filtrado de
+  `chrome://`/`about:` y orden; `read_any_history` por tablas (y rechazo de DB ajena); búsqueda
+  del `History`/`places.sqlite` más reciente entre perfiles; parseo de URLs de importación;
+  `merge_history` (por URL la visita más reciente, título si viene, orden y tope) y render del
+  panel/aviso escapado.
+- Smoke real con `LOCALAPPDATA` y `APPDATA` temporales y bases de prueba creadas con
+  `node:sqlite`: `Google\Chrome\User Data\Default\History` (2 webs + `chrome://settings`) y
+  `Mozilla\Firefox\Profiles\abc.default-release\places.sqlite` (2 webs + `about:blank`, una
+  repetida con Chrome):
+  - página **Historial**: panel «Importar historial de otro navegador» con 5 botones;
+  - `?browser=chrome` → «Historial de Chrome: 2 visitas nuevas importadas · 0 ya estaban en
+    Jupiter.» (`rust-lang.org`, `example.com/importado-chrome`);
+  - `?browser=firefox` → «Historial de Firefox: 1 visitas nuevas importadas · 1 ya estaban en
+    Jupiter.» (`mozilla.org` nueva, la de Chrome actualizada a la visita más reciente); 3
+    entradas;
+  - `?browser=edge` (sin base) → «No se pudo importar: no se encontró el historial de Edge en
+    este equipo.» y la app sigue viva;
+  - `history.txt` del perfil temporal con 3 líneas y timestamps Unix correctos
+    (`1700000000`, `1700000100`, `1700000200`);
+  - «Elegir archivo…» abre el diálogo nativo «Importar historial (History de Chrome/Edge/Brave o
+    places.sqlite de Firefox)» y `WM_CLOSE` lo cierra sin tumbar la app.
+- Captura `docs/capturas/despues-historial-importar-windows.png`.
+- Límites conocidos: en Chrome/Edge/Brave solo se importan las columnas `urls.url/title/
+  last_visit_time` (no visitas intermedias repetidas: se conserva la más reciente por URL) y la
+  base más reciente de cada navegador (no todos los perfiles a la vez; para otros perfiles está
+  «Elegir archivo…»); si el navegador mantiene un lock exclusivo se lee una copia temporal.
   `https://jupiter.invalid/passwords?...` (no sale a la red y la URL se intercepta antes de
   navegar, pero queda como limitación de las páginas `data:` sin IPC); el importado CSV deja el
   archivo original en disco (la página avisa de borrarlo); no hay autollenado en webs ni perfiles
