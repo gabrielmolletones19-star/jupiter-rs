@@ -783,7 +783,8 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   hitos S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
 - **Completar funciones de usuario**: firma de código (certificado), CI/release automático,
   sincronización opcional y arrastrar pestañas con el ratón (mover con Ctrl+Mayús+Pág. o desde
-  la paleta ya está). Ya integrados: exportar/importar ajustes, perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,
+  la paleta ya está). Ya integrados: accesibilidad básica (foco visible, `prefers-reduced-motion`
+  y `aria-label` en buscadores), exportar/importar ajustes, perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,
   fondos, clima opcional con Open-Meteo), acentos/fondos/Mica, presets de tema JSON, DevTools/
   inspección, juegos offline 2048/Serpiente/Doom, descargas nativas con abrir/PDF/carpeta,
   **borrar datos de navegación (historial, cookies, caché, descargas)**, **modo incógnito**
@@ -795,13 +796,13 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   publicada** (setup + portable con digest SHA-256), **importar marcadores HTML**, **bóveda local
   de contraseñas cifrada + importar CSV + autollenado y guardado en webs**, **perfiles múltiples**
   y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **158 tests de `master`** (14 bin + 144 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  **159 tests de `master`** (14 bin + 145 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
   vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend`, PR #56 caché de
-  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML, PR #72 bóveda local de contraseñas, PR #73 perfiles múltiples, PR #74 autollenado de contraseñas, PR #75 aplicador nativo de actualizaciones + script de release, PR #76 presets de tema JSON, PR #77 instalador Inno Setup + release v0.1.0, PR #78 importar historial, PR #79 Doom offline, PR #80 privacidad/borrar datos + abrir descargas/PDF externo, PR #81 reordenar pestañas (teclado/paleta), PR #82 modo incógnito, PR #83 socket Unix para instancia única en Linux/macOS, PR #84 aviso de incógnito en la nueva pestaña, PR #85 exportar/importar ajustes y PR #86 Solo HTTPS opt-in mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
+  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML, PR #72 bóveda local de contraseñas, PR #73 perfiles múltiples, PR #74 autollenado de contraseñas, PR #75 aplicador nativo de actualizaciones + script de release, PR #76 presets de tema JSON, PR #77 instalador Inno Setup + release v0.1.0, PR #78 importar historial, PR #79 Doom offline, PR #80 privacidad/borrar datos + abrir descargas/PDF externo, PR #81 reordenar pestañas (teclado/paleta), PR #82 modo incógnito, PR #83 socket Unix para instancia única en Linux/macOS, PR #84 aviso de incógnito en la nueva pestaña, PR #85 exportar/importar ajustes, PR #86 Solo HTTPS opt-in y PR #87 accesibilidad básica mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -1223,6 +1224,17 @@ versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
   `config.txt` `https_only=1`: `http://127.0.0.1:9457/page` se mantiene en `http://` y carga
   «Smoke Descargas»; `http://example.com/` sube a `https://example.com/` (título «Example
   Domain»); `http://127.0.0.1:9457/page2` sigue en `http://` y carga «Smoke 2».
+  PR #87 (rama `feat/accesibilidad-basica-gabriel-windows`, 2026-12-22): **accesibilidad
+  básica** en las páginas internas: `page_theme.rs` añade al CSS base
+  `:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid
+  var(--accent-text) !important;outline-offset:2px}` y
+  `@media (prefers-reduced-motion: reduce){... animation/transition .01ms, scroll-behavior:auto}`;
+  `aria-label` en los buscadores de Historial, Marcadores, Nueva pestaña, Paleta y en el campo
+  de allowlist de Escudos (además de `lang="es"` ya presente). +1 test
+  (`base_page_css_includes_focus_visible_and_reduced_motion`). **159 tests** (14 bin + 145 core),
+  release sin warnings, `git diff --check` limpio; smoke CDP: Historial con
+  `aria-label="Buscar en el historial"`, CSS con `:focus-visible` y `prefers-reduced-motion`,
+  `lang="es"`; Nueva pestaña con `aria-label="Buscar en la web o escribir una dirección"`.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

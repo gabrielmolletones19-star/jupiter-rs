@@ -2026,3 +2026,21 @@ redes locales, tanto en clics (`on_before_browse`) como en `navigate`.
 - Límite: es opt-in (desactivado por defecto), no muestra intersticial de advertencia si HTTPS
   falla, y no implementa HSTS/preload; los casos locales (`localhost`, `*.localhost`,
   `*.local`, `::1`, IPv4 privada/enlace local/loopback/`0.0.0.0`) no se reescriben.
+
+## Accesibilidad básica en páginas internas (Windows/Victus, 2026-12-22)
+
+PR #87 (`feat/accesibilidad-basica-gabriel-windows`): foco visible global
+(`:focus-visible` con outline `--accent-text`), respeto a `prefers-reduced-motion`
+(animaciones/transiciones a `.01ms`, `scroll-behavior:auto`) y `aria-label` en los buscadores
+de Historial, Marcadores, Nueva pestaña, Paleta y en el campo de allowlist de Escudos. Sin
+cambios de estructura ni de rendimiento.
+
+- `scripts\build.cmd test --release --locked`: **159 tests OK** (14 bin + 145 `jupiter-core`;
+  +1 `base_page_css_includes_focus_visible_and_reduced_motion`), `build --release --locked` sin
+  warnings, `git diff --check` limpio.
+- Smoke CDP con perfil temporal: página Historial con
+  `#q[aria-label="Buscar en el historial"]`, `lang="es"` y `<head>` con `:focus-visible` y
+  `prefers-reduced-motion`; Nueva pestaña con
+  `input[name=q][aria-label="Buscar en la web o escribir una dirección"]`.
+- Nota de plan: la paleta ya filtraba pestañas abiertas por título/URL (se corrige `docs/MAPA.md`).
+- Límite: falta una auditoría completa con lector de pantalla (widgets nativos y flujo de foco).
