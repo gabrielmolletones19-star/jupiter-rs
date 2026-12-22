@@ -30,6 +30,7 @@
 
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
+| `feat/barra-i18n-fase3-gabriel-windows` | feature | PR #102 (2026-12-22) | Barra con 7 px + línea divisoria de 1 px entre pestañas y toolbar; i18n fase 3 (Privacidad, Escudos, Historial, Marcadores y avisos de borrado); 176 tests. |
 | `feat/menu-ajustes-barra-gabriel-windows` | feature | PR #101 (2026-12-22) | UI tipo Brave: barra pestañas/toolbar con aire, menú ☰ (`MenuModel` nativo + acciones con `DeferredMenuAction`), Ajustes con sidebar/buscador/secciones y persistencia `#view=…`; claves i18n; 173 tests; smoke CDP + capturas. |
 | `feat/i18n-fase2-newtab-paleta-gabriel-windows` | feature | PR #100 (2026-12-22) | i18n fase 2: Nueva pestaña y Paleta en es/en/ru (HTML + JS vía `window.__JUPITER_I18N`), etiquetas de acentos/fondos traducidas, tests de claves JS/acciones; 172 tests; smoke CDP de Nueva pestaña en inglés y ruso. |
 | `feat/identificacion-chrome-whatsapp-gabriel-windows` | feature | PR #99 (2026-12-22) | Identificación como Google Chrome para WhatsApp/Meta: reescritura de `Sec-CH-UA`/`Sec-CH-UA-Full-Version-List` en `on_before_resource_load` y override temprano de `navigator.userAgentData` en `on_context_created`; smoke con eco de cabeceras y pantalla de login de WhatsApp Web; 167 tests. |

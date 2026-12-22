@@ -234,9 +234,11 @@ Más capturas de cada bloque están en [`docs/capturas/`](docs/capturas) y en
   añade la **Nueva pestaña** (reloj con fecha localizada, Pomodoro, sonidos, clima y fondo) y la
   **Paleta `Ctrl+K`** (grupos, acciones y textos del buscador) con los textos de JavaScript
   inyectados vía `i18n::js_bundle` (`window.__JUPITER_I18N`), etiquetas de acentos/fondos
-  traducidas y tests que verifican que las claves JS existen en los tres catálogos. Las
-  superficies aún no migradas (Historial, Marcadores, Escudos, Privacidad, Contraseñas,
-  Perfiles, Actualizaciones, Juegos) siguen en español por ahora; guía en
+  traducidas y tests que verifican que las claves JS existen en los tres catálogos. **PR #102**
+  migra también **Privacidad, Escudos, Historial y Marcadores** (páginas, contadores,
+  allowlist/categorías de bloqueo, importación de historial y JS de fecha/búsqueda vacía) y
+  sus avisos de borrado. Las superficies aún no migradas (Contraseñas, Perfiles,
+  Actualizaciones, Juegos) siguen en español por ahora; guía en
   [`docs/I18N.md`](docs/I18N.md).
 - **Barra al estilo Brave, menú principal ☰ y Ajustes con barra lateral (PR #101)**:
   - Barra nativa más aireada: pestañas en una franja de 42 px y barra de herramientas de 58 px
@@ -1002,7 +1004,7 @@ Al enviar un PR aceptas que tu aporte se publique bajo la Jupiter Rust Attributi
   publicada** (setup + portable con digest SHA-256), **importar marcadores HTML**, **bóveda local
   de contraseñas cifrada + importar CSV + autollenado y guardado en webs**, **perfiles múltiples**
   y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **173 tests de `master`** (14 bin + 159 `jupiter-core`; PR #22 tema/historial/marcadores/html, rediseño de Ajustes con barra lateral/buscador, menú ☰ y más aire entre barras en PR #101, Nueva pestaña y Paleta traducidas (i18n fase 2) en PR #100, identificación como Google Chrome para WhatsApp/Meta en PR #99, idiomas es/en/ru con auto-detección de variantes en PR #98, pausar/reanudar/cancelar descargas en PR #96, nombres accesibles en barra nativa en PR #95, release v0.2.0 publicada y docs en PR #94, autoría/citación en PR #93, licencia de atribución visible JRAL-1.0 en PR #92, versión **0.2.0** + `CHANGELOG.md` en PR #91, release automática en PR #90, plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
+  **176 tests de `master`** (14 bin + 162 `jupiter-core`; PR #22 tema/historial/marcadores/html, i18n fase 3 (Privacidad, Escudos, Historial, Marcadores) y barra más cuidada en PR #102, rediseño de Ajustes con barra lateral/buscador, menú ☰ y más aire entre barras en PR #101, Nueva pestaña y Paleta traducidas (i18n fase 2) en PR #100, identificación como Google Chrome para WhatsApp/Meta en PR #99, idiomas es/en/ru con auto-detección de variantes en PR #98, pausar/reanudar/cancelar descargas en PR #96, nombres accesibles en barra nativa en PR #95, release v0.2.0 publicada y docs en PR #94, autoría/citación en PR #93, licencia de atribución visible JRAL-1.0 en PR #92, versión **0.2.0** + `CHANGELOG.md` en PR #91, release automática en PR #90, plantillas de comunidad en PR #89, CI Windows+Linux en PR #88,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
@@ -1572,6 +1574,19 @@ Al enviar un PR aceptas que tu aporte se publique bajo la Jupiter Rust Attributi
   recarga en `Settings`/`Language` (sección `idioma` recordada), búsqueda `https` deja solo
   Escudos, `zzzz` muestra «Sin resultados», vuelta a `Ajustes`/`Inicio`; capturas revisadas de
   barra, menú ☰ y Ajustes.
+  PR #102 (rama `feat/barra-i18n-fase3-gabriel-windows`, 2026-12-22): **barra más cuidada** y
+  **i18n fase 3**. En la barra: separación entre pestañas (42 px) y toolbar (58 px) con
+  **7 px de fondo + línea divisoria de 1 px** (`0xFF1B2238`), toolbar con
+  `inside_border_horizontal_spacing 16` e `inside_border_vertical_spacing 8`, pestañas con
+  spacing 4 y padding lateral 12. i18n: `privacy.rs` (página de Privacidad, contadores, caché
+  pendiente, avisos de borrado de historial/cookies/caché/descargas en `src/privacy.rs`),
+  `shields_page.rs` (página de Escudos completa: sitio actual, resumen global, filtros de
+  página, allowlist, categorías de bloqueo traducidas `shields.cat_*` y estados),
+  `history.rs` (cabecera/contadores, búsqueda, panel de importación, vacío y JS con locale de
+  fecha) y `bookmarks.rs` (cabecera/contadores, importación HTML, pista, vacío y JS); claves
+  `privacy.*`, `shields.*`, `history.*`, `bookmarks.*` en es/en/ru y tests de render en los
+  tres idiomas. **176 tests** (14 bin + 162 core), release sin warnings, `git diff --check`
+  limpio. Pendiente i18n fase 4: Contraseñas, Perfiles, Actualizaciones y Juegos.
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la

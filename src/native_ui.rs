@@ -590,8 +590,8 @@ pub fn build(window: &Window) {
     let _ = tabstrip.set_to_box_layout(Some(&BoxLayoutSettings {
         horizontal: 1,
         cross_axis_alignment: AxisAlignment::CENTER,
-        between_child_spacing: 6,
-        inside_border_horizontal_spacing: 10,
+        between_child_spacing: 4,
+        inside_border_horizontal_spacing: 12,
         ..Default::default()
     }));
 
@@ -628,8 +628,8 @@ pub fn build(window: &Window) {
         horizontal: 1,
         cross_axis_alignment: AxisAlignment::CENTER,
         between_child_spacing: 8,
-        inside_border_horizontal_spacing: 14,
-        inside_border_vertical_spacing: 7,
+        inside_border_horizontal_spacing: 16,
+        inside_border_vertical_spacing: 8,
         ..Default::default()
     }));
 
@@ -876,12 +876,19 @@ pub fn build(window: &Window) {
         let mut v = View::from(&tabstrip);
         window.add_child_view(Some(&mut v));
     }
-    // Franja de separación entre las pestañas y la barra de URL (aire tipo Brave).
+    // Franja de separación entre las pestañas y la barra de URL (aire tipo Brave):
+    // 7 px del fondo de la ventana + 1 px de línea divisoria sutil.
     {
-        let mut gap_delegate = BarDelegate::new(6, BG_WINDOW);
+        let mut gap_delegate = BarDelegate::new(7, BG_WINDOW);
         if let Some(gap) = panel_create(Some(&mut gap_delegate)) {
             View::from(&gap).set_background_color(BG_WINDOW);
             let mut v = View::from(&gap);
+            window.add_child_view(Some(&mut v));
+        }
+        let mut line_delegate = BarDelegate::new(1, 0xFF1B2238);
+        if let Some(line) = panel_create(Some(&mut line_delegate)) {
+            View::from(&line).set_background_color(0xFF1B2238);
+            let mut v = View::from(&line);
             window.add_child_view(Some(&mut v));
         }
     }

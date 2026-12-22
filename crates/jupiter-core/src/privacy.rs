@@ -172,14 +172,6 @@ const PAGE_CSS: &str = r#"
 .foot-hint{margin:8px 0 0;color:var(--muted);font-size:12px;line-height:1.55}
 "#;
 
-fn count_label(n: usize, singular: &str, plural: &str) -> String {
-    if n == 1 {
-        format!("1 {singular}")
-    } else {
-        format!("{n} {plural}")
-    }
-}
-
 /// Genera el HTML de la página de Privacidad (función pura para pruebas).
 pub fn render_page(
     stats: PrivacyStats,
@@ -187,11 +179,23 @@ pub fn render_page(
     brand_tag: &str,
     notice: Option<&str>,
 ) -> String {
+    let lang = cfg.lang();
+    let tr = |key: &'static str| -> &'static str { crate::i18n::t(lang, key) };
+    let tf = |key: &str, args: &[&str]| crate::i18n::tf(lang, key, args);
     let mut html = String::with_capacity(4096);
-    html.push_str(&crate::page_theme::page_start_config(TITLE, PAGE_CSS, cfg));
+    html.push_str(&crate::page_theme::page_start_config(
+        tr("privacy.title"),
+        PAGE_CSS,
+        cfg,
+    ));
     html.push_str("<body><main class=\"shell\">");
     html.push_str(&crate::page_theme::brand(brand_tag));
-    html.push_str("<header class=\"page-head\"><div><p class=\"eyebrow\">Datos locales</p><h1>Privacidad</h1><p class=\"subtitle\">Borra los datos de navegación del perfil activo sin tocar marcadores, contraseñas ni ajustes.</p></div></header>");
+    html.push_str(&format!(
+        "<header class=\"page-head\"><div><p class=\"eyebrow\">{}</p><h1>{}</h1><p class=\"subtitle\">{}</p></div></header>",
+        escape_html(tr("privacy.eyebrow")),
+        escape_html(tr("privacy.title")),
+        escape_html(tr("privacy.subtitle"))
+    ));
     if let Some(text) = notice.filter(|t| !t.trim().is_empty()) {
         html.push_str("<p class=\"notice\" role=\"status\">");
         html.push_str(&escape_html(text.trim()));
@@ -199,59 +203,78 @@ pub fn render_page(
     }
 
     let history_desc = if stats.history == 0 {
-        "No hay visitas guardadas.".to_string()
+        tr("privacy.history_empty").to_string()
     } else {
-        format!(
-            "{} en history.txt. No borra marcadores ni contraseñas.",
-            count_label(stats.history, "visita guardada", "visitas guardadas")
-        )
+        let key = if stats.history == 1 {
+            "privacy.history_one"
+        } else {
+            "privacy.history_many"
+        };
+        tf(key, &[&stats.history.to_string()])
     };
     let downloads_desc = if stats.downloads == 0 {
-        "No hay descargas registradas en esta sesión.".to_string()
+        tr("privacy.downloads_empty").to_string()
     } else {
-        format!(
-            "{} en esta sesión. Los archivos guardados en disco no se borran.",
-            count_label(stats.downloads, "descarga en la lista", "descargas en la lista")
-        )
+        let key = if stats.downloads == 1 {
+            "privacy.downloads_one"
+        } else {
+            "privacy.downloads_many"
+        };
+        tf(key, &[&stats.downloads.to_string()])
     };
     let cache_desc = if stats.cache_pending {
-        "Caché HTTP (memoria) y carpeta de caché del perfil CEF. Hay una limpieza de disco pendiente para el próximo arranque."
-            .to_string()
+        tr("privacy.cache_desc_pending").to_string()
     } else {
-        "Caché HTTP del perfil CEF: imágenes, scripts y páginas ya visitadas. Se limpia al instante y se vacía también al reiniciar."
-            .to_string()
+        tr("privacy.cache_desc").to_string()
     };
     let cache_chip = if stats.cache_pending {
-        " <span class=\"chip\">Limpieza pendiente al reiniciar</span>"
+        format!(
+            " <span class=\"chip\">{}</span>",
+            escape_html(tr("privacy.cache_pending_chip"))
+        )
     } else {
-        ""
+        String::new()
     };
 
-    html.push_str("<section class=\"card\"><div class=\"lead\"><p>Estas acciones afectan solo al perfil activo de Jupiter. Las webs abiertas pueden pedirte iniciar sesión de nuevo si borras las cookies.</p><a class=\"btn danger\" href=\"");
-    html.push_str(CLEAR_URL);
-    html.push_str("?what=all\">Borrar todo</a></div>");
+    html.push_str(&format!(
+        "<section class=\"card\"><div class=\"lead\"><p>{}</p><a class=\"btn danger\" href=\"{CLEAR_URL}?what=all\">{}</a></div>",
+        escape_html(tr("privacy.lead")),
+        escape_html(tr("privacy.clear_all"))
+    ));
 
     html.push_str(&format!(
-        "<div class=\"item\"><div class=\"item-info\"><strong>Historial de navegación</strong><small>{}</small></div><a class=\"btn\" href=\"{}?what=history\">Borrar historial</a></div>",
+        "<div class=\"item\"><div class=\"item-info\"><strong>{}</strong><small>{}</small></div><a class=\"btn\" href=\"{}?what=history\">{}</a></div>",
+        escape_html(tr("privacy.history_title")),
         escape_html(&history_desc),
-        CLEAR_URL
+        CLEAR_URL,
+        escape_html(tr("privacy.history_btn"))
     ));
     html.push_str(&format!(
-        "<div class=\"item\"><div class=\"item-info\"><strong>Cookies y sesiones</strong><small>Cookies del perfil CEF (todas las webs). Cierra la sesión en los sitios abiertos.</small></div><a class=\"btn\" href=\"{}?what=cookies\">Borrar cookies</a></div>",
-        CLEAR_URL
+        "<div class=\"item\"><div class=\"item-info\"><strong>{}</strong><small>{}</small></div><a class=\"btn\" href=\"{}?what=cookies\">{}</a></div>",
+        escape_html(tr("privacy.cookies_title")),
+        escape_html(tr("privacy.cookies_desc")),
+        CLEAR_URL,
+        escape_html(tr("privacy.cookies_btn"))
     ));
     html.push_str(&format!(
-        "<div class=\"item\"><div class=\"item-info\"><strong>Caché de disco y memoria{cache_chip}</strong><small>{}</small></div><a class=\"btn\" href=\"{}?what=cache\">Borrar caché</a></div>",
+        "<div class=\"item\"><div class=\"item-info\"><strong>{}{cache_chip}</strong><small>{}</small></div><a class=\"btn\" href=\"{}?what=cache\">{}</a></div>",
+        escape_html(tr("privacy.cache_title")),
         escape_html(&cache_desc),
-        CLEAR_URL
+        CLEAR_URL,
+        escape_html(tr("privacy.cache_btn"))
     ));
     html.push_str(&format!(
-        "<div class=\"item\"><div class=\"item-info\"><strong>Lista de descargas</strong><small>{}</small></div><a class=\"btn\" href=\"{}?what=downloads\">Vaciar lista</a></div>",
+        "<div class=\"item\"><div class=\"item-info\"><strong>{}</strong><small>{}</small></div><a class=\"btn\" href=\"{}?what=downloads\">{}</a></div>",
+        escape_html(tr("privacy.downloads_title")),
         escape_html(&downloads_desc),
-        CLEAR_URL
+        CLEAR_URL,
+        escape_html(tr("privacy.downloads_btn"))
     ));
     html.push_str("</section>");
-    html.push_str("<p class=\"foot-hint\">No se borran: marcadores, contraseñas de la bóveda, perfiles, ajustes, tema, sesión de pestañas ni los archivos ya descargados en disco. La caché de disco pendiente se elimina antes de arrancar CEF en el próximo inicio.</p>");
+    html.push_str(&format!(
+        "<p class=\"foot-hint\">{}</p>",
+        escape_html(tr("privacy.foot_hint"))
+    ));
     html.push_str("</main></body></html>");
     html
 }
@@ -396,6 +419,29 @@ mod tests {
         assert!(html.contains("No hay descargas registradas en esta sesión."));
         assert!(html.contains("Limpieza pendiente al reiniciar"));
         assert!(!html.contains("role=\"status\""));
+
+        let mut en_cfg = Config::default();
+        en_cfg.language = "en".to_string();
+        let en = render_page(
+            PrivacyStats {
+                history: 3,
+                downloads: 0,
+                cache_pending: false,
+            },
+            &en_cfg,
+            "CEF",
+            None,
+        );
+        assert!(en.contains("<title>Privacy</title>"));
+        assert!(en.contains("3 saved visits"));
+        assert!(en.contains("Clear history"));
+        assert!(en.contains("No downloads recorded in this session."));
+        let mut ru_cfg = Config::default();
+        ru_cfg.language = "ru".to_string();
+        let ru = render_page(pending, &ru_cfg, "CEF", None);
+        assert!(ru.contains("<title>Приватность</title>"));
+        assert!(ru.contains("Очистить историю"));
+        assert!(ru.contains("Очистка при следующем запуске"));
         assert!(html.contains("CEF"));
         assert!(!html.contains("Rust · CEF"));
     }
