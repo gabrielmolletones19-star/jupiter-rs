@@ -475,7 +475,7 @@ pub fn render_page_with_notice(
     html.push_str(IMPORT_URL);
     html.push_str("\" title=\"Importar marcadores desde un archivo HTML de Chrome, Edge o Firefox\">Importar HTML</a><div class=\"search\">");
     html.push_str(crate::page_theme::search_icon());
-    html.push_str("<input id=\"q\" type=\"search\" autofocus autocomplete=\"off\" placeholder=\"Buscar en marcadores\"></div></div></header>");
+    html.push_str("<input id=\"q\" type=\"search\" autofocus autocomplete=\"off\" aria-label=\"Buscar en marcadores\" placeholder=\"Buscar en marcadores\"></div></div></header>");
     if let Some(text) = notice.filter(|t| !t.trim().is_empty()) {
         html.push_str("<p class=\"notice\" role=\"status\">");
         html.push_str(&escape_html(text.trim()));

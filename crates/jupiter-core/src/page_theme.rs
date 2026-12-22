@@ -637,6 +637,8 @@ h1{margin:0;font-size:34px;line-height:1.08;letter-spacing:-.025em;background:li
 .empty-icon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--accent-soft);border:1px solid rgba(var(--accent-rgb),.28);color:var(--accent-text)}
 .empty-icon svg{width:20px;height:20px}
 [hidden]{display:none !important}
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--accent-text) !important;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
 "#;
 
 fn page_start_with_css(
@@ -759,6 +761,17 @@ mod tests {
         assert!(css.contains("--bg-glow-1:rgba(124,108,255,.18)"));
         assert!(css.contains("--bg-glow-2:rgba(0,255,0,.10)"));
         assert_eq!(ui_accent(&cfg), ([0xab, 0xcd, 0xef], 0xFFAB_CDEF));
+    }
+
+    #[test]
+    fn base_page_css_includes_focus_visible_and_reduced_motion() {
+        let html = page_start("Prueba", ".x{color:var(--accent)}", "violet", "aurora");
+        assert!(html.contains(":focus-visible{outline:2px solid var(--accent-text) !important;outline-offset:2px}"));
+        assert!(html.contains("@media (prefers-reduced-motion: reduce)"));
+        assert!(html.contains("animation-duration:.01ms !important"));
+        assert!(html.contains("scroll-behavior:auto !important"));
+        assert!(html.contains("<html lang=\"es\">"));
+        assert!(html.contains("<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"));
     }
 
     #[test]

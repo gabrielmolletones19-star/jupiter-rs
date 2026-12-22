@@ -4,7 +4,7 @@
 > **Si retomas en una sesión nueva, lee primero este archivo, `docs/ESTADO.md` y
 > `docs/PLAN-RAMAS.md`**, y después `README.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`,
 > `CONTRIBUTING.md`, `git status`, `git branch -a` y `git worktree list`.
-> Última actualización: **2026-12-22** (Solo HTTPS opt-in en Escudos, PR #86 en `feat/https-only-gabriel-windows`; antes Exportar/importar ajustes PR #85, Aviso de incógnito PR #84, Socket Unix PR #83, Modo incógnito real PR #82, Reordenar pestañas PR #81, Privacidad/borrar datos + abrir descargas y PDF externo PR #80, Doom offline PR #79, importar historial de Chrome/Edge/Brave/Firefox PR #78, instalador Inno Setup compilado/probado + release v0.1.0 publicada + análisis Madify PR #77, presets de tema JSON PR #76 en `feat/temas-presets-json-gabriel-linux`, aplicador nativo de actualizaciones + script de release PR #75, autollenado y guardado de contraseñas en webs PR #74, perfiles múltiples con UI PR #73, bóveda local de contraseñas cifrada + importar CSV PR #72, importar marcadores HTML PR #71, docs cobertura usuario promedio PR #70, página de Actualizaciones PR #69, empaquetado portable e instalador PR #68, reabrir pestaña cerrada PR #67 `aeaa61f`, mapa de migración/optimización PR #66 `69904a4`, barra de título sin texto PR #65, botones diferidos/título fijo PR #64 `08809cb`, tema `theme.conf` PR #63 `7465a42`, ventana redimensionable/minimizable PR #62 `0af8d90`, instancia única/URLs PR #61 `b0565a9`, perfil/portable PR #60 `4de0b9c`, logo visible PR #59 `2791349`, icono/SegmentHeap/GUI PR #58 `3776a31`, clima opcional PR #57 `dd3731f`, rendimiento de nueva pestaña/`data:` PR #56 `b08c29c`, cargas internas PR #55 `b931ecc`, ventana/sesión PR #54 `03b434d`, ciclo de vida de vista/pestaña PR #53 `45b622c`, barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
+> Última actualización: **2026-12-22** (Accesibilidad básica en páginas internas, PR #87 en `feat/accesibilidad-basica-gabriel-windows`; antes Solo HTTPS opt-in PR #86, Exportar/importar ajustes PR #85, Aviso de incógnito PR #84, Socket Unix PR #83, Modo incógnito real PR #82, Reordenar pestañas PR #81, Privacidad/borrar datos + abrir descargas y PDF externo PR #80, Doom offline PR #79, importar historial de Chrome/Edge/Brave/Firefox PR #78, instalador Inno Setup compilado/probado + release v0.1.0 publicada + análisis Madify PR #77, presets de tema JSON PR #76 en `feat/temas-presets-json-gabriel-linux`, aplicador nativo de actualizaciones + script de release PR #75, autollenado y guardado de contraseñas en webs PR #74, perfiles múltiples con UI PR #73, bóveda local de contraseñas cifrada + importar CSV PR #72, importar marcadores HTML PR #71, docs cobertura usuario promedio PR #70, página de Actualizaciones PR #69, empaquetado portable e instalador PR #68, reabrir pestaña cerrada PR #67 `aeaa61f`, mapa de migración/optimización PR #66 `69904a4`, barra de título sin texto PR #65, botones diferidos/título fijo PR #64 `08809cb`, tema `theme.conf` PR #63 `7465a42`, ventana redimensionable/minimizable PR #62 `0af8d90`, instancia única/URLs PR #61 `b0565a9`, perfil/portable PR #60 `4de0b9c`, logo visible PR #59 `2791349`, icono/SegmentHeap/GUI PR #58 `3776a31`, clima opcional PR #57 `dd3731f`, rendimiento de nueva pestaña/`data:` PR #56 `b08c29c`, cargas internas PR #55 `b931ecc`, ventana/sesión PR #54 `03b434d`, ciclo de vida de vista/pestaña PR #53 `45b622c`, barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
 
 ## 1. Cómo retomar en 60 segundos
 
@@ -16,8 +16,9 @@
   + PR #81 (reordenar pestañas con `Ctrl+Mayús+Pág.Arriba/Abajo` y paleta) + PR #82 (modo
   incógnito real, `Ctrl+Mayús+N`, `RequestContext` en memoria) + PR #83 (socket Unix para
   instancia única en Linux/macOS) + PR #84 (aviso «Modo incógnito» en la nueva pestaña) + PR #85
-  (exportar/importar ajustes con diálogos nativos) + PR #86 (Solo HTTPS opt-in; 158 tests
-  OK)**. `experiments/servo-shell` =
+  (exportar/importar ajustes con diálogos nativos) + PR #86 (Solo HTTPS opt-in) + PR #87
+  (accesibilidad básica: focus-visible, reduced-motion, aria-labels; 159 tests OK)**.
+  `experiments/servo-shell` =
   **`1558324` (S5 evaluación/puerta: se queda en laboratorio, no promocionar)**. Todo subido a
   origin.
 
@@ -37,8 +38,8 @@
   nativa más ostentosa) y `15b951c` (PR #50, YouTube y atajos puros); incluye PRs #8–#18,
   #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42, #44, #46, #48, #50, #52, #53, #54,
   #55, #56, #57, #58, #59, #60, #61, #62, #63, #64, #65, #66, #67, #68, #69, #70, #71, #72, #73,
-  #74, #75, #76, #77, #78, #79, #80, #81, #82, #83, #84, #85 y #86; limpio y subido. **158 tests
-  OK** (14 bin + 144 core), release sin warnings en Windows/MSVC.
+  #74, #75, #76, #77, #78, #79, #80, #81, #82, #83, #84, #85, #86 y #87; limpio y subido.
+  **159 tests OK** (14 bin + 145 core), release sin warnings en Windows/MSVC.
 - **No tocar** `mi-navegador/`, `Documentos/jupiter`, ventanas reales del escritorio ni
   OpenCode. Pruebas de UI solo en Xvfb aislado (`xdotool`/CDP) o contra Jupiter.
 - Toolchain:
@@ -155,6 +156,7 @@ promedio**, y experimentar con motores alternativos sin frenar el navegador esta
 | Rama | Estado | Contenido |
 |---|---|---|
 | `master` | estable, PR #75 | CEF completo + #8-#18 + docs PoC WebView2 + núcleo compartido ampliado (tema/historial/marcadores/html/Escudos/Juegos/Paleta/Memoria/Descargas/Nueva pestaña/Ajustes/Autocompletado/Página de Escudos/Favicons/YouTube/atajos puros/Actualizaciones + aplicador nativo/importar marcadores HTML/contraseñas/perfiles/autollenado + `EngineBackend` (DevTools/inspección, inyección de Escudos, snapshot, descargas y permisos, ciclo de vida de vista/pestaña, ventana/sesión y cargas internas) + barra nativa renovada + `new_tab_url` cacheada/`data_url` rápida + clima opcional + icono/SegmentHeap/GUI/logo visible + perfil aislado/portable + instancia única/URLs + ventana redimensionable/minimizable + tema `theme.conf` + botones diferidos/título sin texto + reabrir pestaña cerrada + empaquetado portable/instalador + página de Actualizaciones; 103 tests (13+90) |
+| `feat/accesibilidad-basica-gabriel-windows` | 🔄 PR #87 mergeado (2026-12-22) | Accesibilidad básica: `focus-visible` global con `--accent-text`, `@media (prefers-reduced-motion: reduce)` y `aria-label` en buscadores (Historial, Marcadores, Nueva pestaña, Paleta) y allowlist de Escudos; +1 test; **159 tests** (14 bin + 145 core); smoke CDP de etiquetas/CSS. |
 | `feat/https-only-gabriel-windows` | 🔄 PR #86 mergeado (2026-12-22) | Solo HTTPS opt-in (`Config::https_only`, `https_upgrade_url`, reescritura en `engine::navigate` y `client::on_before_browse`, toggle en Escudos, `https_only=1/0` en `config.txt` y `KNOWN_CONFIG_KEYS`); 2 tests nuevos; **158 tests** (14 bin + 144 core); smoke CDP (`example.com` http→https, `127.0.0.1` sigue http). |
 | `feat/exportar-importar-ajustes-gabriel-windows` | 🔄 PR #85 mergeado (2026-12-22) | Exportar/importar ajustes: `EXPORT_URL`/`IMPORT_URL`, `parse_import_text` (≤32 KB, `clave=valor`, claves conocidas), `write_export_file`/`read_import_file`, `render_page_with_notice`/`page_url_with_notice`; fachada `src/settings.rs` con diálogos nativos Guardar/Abrir (`SettingsExportDialog`/`SettingsImportDialog`), `apply_config` y avisos; 3 tests nuevos; **156 tests** (14 bin + 142 core); smoke CDP con ambos diálogos `#32770` que abren/cierran y dejan Ajustes vivo. |
 | `feat/aviso-incognito-nueva-pestana-gabriel-windows` | 🔄 PR #84 mergeado (2026-12-22) | Aviso «Modo incógnito» en la nueva pestaña privada (`newtab::render_page_with_mode`/`page_url_for_mode`, `state::new_tab_url_for(incognito)` con caché `priv`/`normal`, usado por `open_private_tab`, `Action::NewTab` y cambios de fondo); 2 tests nuevos/ampliados; **153 tests** (14 bin + 139 core); smoke CDP (solo la privada muestra `.private-banner`) y captura `despues-incognito-aviso-windows.png`. |
@@ -573,6 +575,10 @@ fondo off (`disable-background-networking`, `disable-component-update`, `disable
 - ✅ Solo HTTPS (HTTPS-only) opt-in (PR #86): `Config::https_only` + `https_upgrade_url`
       (respeta localhost/redes locales), toggle en Escudos y reescritura en navegación; 158
       tests OK. Pendiente: bloqueo de huella/proxy y ventana privada separada.
+- ✅ Accesibilidad básica (PR #87): `focus-visible` global, `prefers-reduced-motion` y
+      `aria-label` en los buscadores y allowlist; 159 tests OK. Pendiente: auditoría completa
+      con lector de pantalla, arrastrar pestañas con ratón y menú de navegador completo
+      (la paleta ya busca entre pestañas abiertas).
 - [ ] Decisión **H.264/AAC** (CEF oficial no los trae; build propio/comunidad, WebView2
       Windows o asumir limitación).
 - 🔒 Extensiones Chrome: no posibles en CEF 158 (no reabrir sin cambio de motor/API).
@@ -1353,16 +1359,16 @@ SO/entornos distintos como si fueran el mismo benchmark.
 - **Servo congelado en laboratorio (S5, `1558324`)**: no promocionar; revisar releases
   mensuales y reabrir solo si llegan MSE/`MediaSource`/`MediaCapabilities`, APIs web,
   VA-API/medios o un cambio que justifique nueva matriz y benchmark 1:1.
-- **`master` (CEF + `jupiter-core`, 158 tests)**: presets de tema JSON (PR #76), Inno Setup
+- **`master` (CEF + `jupiter-core`, 159 tests)**: presets de tema JSON (PR #76), Inno Setup
   6.7.3 + instalador `JupiterRust-setup-0.1.0.exe` probado y **release `v0.1.0` publicada**
   (PR #77), importar historial de Chrome/Edge/Brave/Firefox (PR #78), Doom offline (PR #79),
   Privacidad/borrar datos + Descargas con Abrir/PDF externo (PR #80), reordenar pestañas
   (PR #81), modo incógnito real (PR #82), socket Unix de instancia única (PR #83), aviso de
-  incógnito en la nueva pestaña (PR #84), exportar/importar ajustes (PR #85) y Solo HTTPS
-  opt-in (PR #86); siguientes focos: **firma de código** (certificado, para SmartScreen) y
-  CI/release automático (bloqueado por scope `workflow` del token `gh`), **decisión
-  H.264/AAC**, validar PR #83 en Linux, i18n/CI clippy, miniaturas ricas de temas y arrastrar
-  pestañas con el ratón.
+  incógnito en la nueva pestaña (PR #84), exportar/importar ajustes (PR #85), Solo HTTPS
+  opt-in (PR #86) y accesibilidad básica (PR #87); siguientes focos: **firma de código**
+  (certificado, para SmartScreen) y CI/release automático (bloqueado por scope `workflow` del
+  token `gh`), **decisión H.264/AAC**, validar PR #83 en Linux, i18n/CI clippy, miniaturas
+  ricas de temas y arrastrar pestañas con el ratón.
 - Histórico S5: **evaluación/puerta** →`s5/REPORT.md`; no cumple recursos con paridad +
   CPU/1080p no peor + matriz; bloqueos MSE/YouTube, APIs web, VA-API, audio audible, chrome/
   popups y descargas sin API.

@@ -549,7 +549,7 @@ pub fn render_page_with_mode(cfg: &Config, brand_tag: &str, incognito: bool) -> 
     html.push_str(&escape_attr(search_url));
     html.push_str("\" method=\"GET\">");
     html.push_str(crate::page_theme::search_icon());
-    html.push_str("<input name=\"q\" autofocus autocomplete=\"off\" placeholder=\"Busca en la web o escribe una dirección\"></form></section>");
+    html.push_str("<input name=\"q\" autofocus autocomplete=\"off\" aria-label=\"Buscar en la web o escribir una dirección\" placeholder=\"Busca en la web o escribe una dirección\"></form></section>");
 
     html.push_str("<section class=\"cards\" aria-label=\"Accesos rápidos\">");
     for (cls, tile, name, host, url) in QUICK_LINKS {

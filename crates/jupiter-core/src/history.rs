@@ -322,7 +322,7 @@ pub fn render_page_with_notice(
     }
     html.push_str("</p></div><div class=\"search\">");
     html.push_str(crate::page_theme::search_icon());
-    html.push_str("<input id=\"q\" type=\"search\" autofocus autocomplete=\"off\" placeholder=\"Buscar por título o URL\"></div></header>");
+    html.push_str("<input id=\"q\" type=\"search\" autofocus autocomplete=\"off\" aria-label=\"Buscar en el historial\" placeholder=\"Buscar por título o URL\"></div></header>");
     if let Some(text) = notice.filter(|t| !t.trim().is_empty()) {
         html.push_str("<p class=\"notice\" role=\"status\">");
         html.push_str(&escape_html(text.trim()));
