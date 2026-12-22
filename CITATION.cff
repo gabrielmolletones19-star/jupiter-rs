@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "Si usas Jupiter Rust en un proyecto, trabajo o docencia, cita el repositorio y da crédito a su autor."
+title: "Jupiter Rust"
+type: software
+version: 0.2.0
+date-released: 2026-12-22
+authors:
+  - family-names: Molletones
+    given-names: Gabriel
+    alias: gabrielmolletones19-star
+repository-code: "https://github.com/gabrielmolletones19-star/jupiter-rs"
+url: "https://github.com/gabrielmolletones19-star/jupiter-rs"
+license-url: "https://github.com/gabrielmolletones19-star/jupiter-rs/blob/master/LICENSE"
+keywords:
+  - browser
+  - rust
+  - cef
+  - chromium
+  - windows
+  - linux
+  - privacidad
+  - adblock
+abstract: "Navegador de escritorio escrito en Rust con CEF (Chromium Embedded Framework) e interfaz nativa Rust, para Windows y Linux."

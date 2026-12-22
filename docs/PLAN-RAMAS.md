@@ -30,6 +30,7 @@
 
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
+| `feat/autoria-citacion-gabriel-windows` | docs | PR #93 (2026-12-22) | `AUTHORS.md`, `CITATION.cff` (CFF 1.2.0) y línea de autor en README; sin código Rust (159 tests). |
 | `feat/licencia-atribucion-gabriel-windows` | feature/docs | PR #92 (2026-12-22) | Jupiter Rust Attribution License 1.0 (JRAL-1.0): permite comercial/derivados con atribución visible obligatoria; `LICENSE`, `license-file` en Cargo.toml, README/badge/secciones, THIRD-PARTY-NOTICES, CONTRIBUTING, PR template, CHANGELOG, REFERENCIA y `package-windows.ps1` copia LICENSE+THIRD-PARTY-NOTICES; 159 tests; licencia personalizada no OSI/SPDX. |
 | `release/v0.2.0-gabriel-windows` | release | PR #91 (2026-12-22) | Versión **0.2.0** (`Cargo.toml`, `crates/jupiter-core/Cargo.toml`, `Cargo.lock`, `installer/jupiter-rs.iss`), `CHANGELOG.md` con v0.2.0/v0.1.0 y badge de release; 159 tests; tag `v0.2.0` dispara release automática. |
 | `feat/release-automatica-gabriel-windows` | feature/docs | PR #90 (2026-12-22) | Workflow de release automática (`.github/workflows/release.yml`): tags `v*`/`workflow_dispatch`, validación de tag, tests + build, Inno Setup 6, portable+instalador, `SHA256SUMS.txt`, artifact y publicación con `gh release create --generate-notes`; README con capturas y sección de release; sin código Rust (159 tests); dry-run/v0.2.0 pendientes. |
