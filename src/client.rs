@@ -671,6 +671,26 @@ wrap_request_handler! {
                 }
                 return 1;
             }
+            // Privacidad: la página y sus acciones de borrado (`?what=history|cookies|cache|
+            // downloads|all`) se ejecutan en el hilo UI y recargan la página con el aviso.
+            if crate::privacy::is_page_action(&url) {
+                if let Some(next) = crate::privacy::handle_action(&url) {
+                    if let Some(id) = tab_id {
+                        engine::backend().navigate(id, &next);
+                    }
+                    return 1;
+                }
+            }
+            // Descargas: «Abrir» (los PDF con el visor del sistema), «Abrir carpeta» y «Vaciar
+            // lista» se ejecutan y se recarga la página de Descargas con el aviso.
+            if crate::downloads::is_action(&url) {
+                if let Some(next) = crate::downloads::handle_action(&url) {
+                    if let Some(id) = tab_id {
+                        engine::backend().navigate(id, &next);
+                    }
+                    return 1;
+                }
+            }
             // Marcadores y contraseñas: los botones «Importar HTML» / «Importar CSV» abren el
             // diálogo nativo de archivo; al elegir el archivo se importa y se recarga la página
             // con el aviso de resultado.
@@ -696,6 +716,8 @@ wrap_request_handler! {
                 Some(next)
             } else if crate::history::handle_action(&url) {
                 Some(crate::history::page_url())
+            } else if crate::downloads::is_open_url(&url) {
+                Some(crate::downloads::page_url())
             } else {
                 crate::shields_page::handle_action(&url)
                     .map(|site| crate::shields_page::page_url(&site))
