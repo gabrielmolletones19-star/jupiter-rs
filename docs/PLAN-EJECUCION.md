@@ -4,13 +4,15 @@
 > **Si retomas en una sesión nueva, lee primero este archivo, `docs/ESTADO.md` y
 > `docs/PLAN-RAMAS.md`**, y después `README.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`,
 > `CONTRIBUTING.md`, `git status`, `git branch -a` y `git worktree list`.
-> Última actualización: **2026-12-21** (Aplicador nativo de actualizaciones + script de release, PR #75 en `feat/aplicador-actualizaciones-gabriel-windows`; antes autollenado y guardado de contraseñas en webs PR #74, perfiles múltiples con UI PR #73, bóveda local de contraseñas cifrada + importar CSV PR #72, importar marcadores HTML PR #71, docs cobertura usuario promedio PR #70, página de Actualizaciones PR #69, empaquetado portable e instalador PR #68, reabrir pestaña cerrada PR #67 `aeaa61f`, mapa de migración/optimización PR #66 `69904a4`, barra de título sin texto PR #65, botones diferidos/título fijo PR #64 `08809cb`, tema `theme.conf` PR #63 `7465a42`, ventana redimensionable/minimizable PR #62 `0af8d90`, instancia única/URLs PR #61 `b0565a9`, perfil/portable PR #60 `4de0b9c`, logo visible PR #59 `2791349`, icono/SegmentHeap/GUI PR #58 `3776a31`, clima opcional PR #57 `dd3731f`, rendimiento de nueva pestaña/`data:` PR #56 `b08c29c`, cargas internas PR #55 `b931ecc`, ventana/sesión PR #54 `03b434d`, ciclo de vida de vista/pestaña PR #53 `45b622c`, barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
+> Última actualización: **2026-12-22** (Instalador Inno Setup compilado/probado + release v0.1.0 publicada + análisis Madify, PR #77 en `feat/instalador-release-v0.1.0-gabriel-windows`; antes presets de tema JSON PR #76 en `feat/temas-presets-json-gabriel-linux`, aplicador nativo de actualizaciones + script de release PR #75, autollenado y guardado de contraseñas en webs PR #74, perfiles múltiples con UI PR #73, bóveda local de contraseñas cifrada + importar CSV PR #72, importar marcadores HTML PR #71, docs cobertura usuario promedio PR #70, página de Actualizaciones PR #69, empaquetado portable e instalador PR #68, reabrir pestaña cerrada PR #67 `aeaa61f`, mapa de migración/optimización PR #66 `69904a4`, barra de título sin texto PR #65, botones diferidos/título fijo PR #64 `08809cb`, tema `theme.conf` PR #63 `7465a42`, ventana redimensionable/minimizable PR #62 `0af8d90`, instancia única/URLs PR #61 `b0565a9`, perfil/portable PR #60 `4de0b9c`, logo visible PR #59 `2791349`, icono/SegmentHeap/GUI PR #58 `3776a31`, clima opcional PR #57 `dd3731f`, rendimiento de nueva pestaña/`data:` PR #56 `b08c29c`, cargas internas PR #55 `b931ecc`, ventana/sesión PR #54 `03b434d`, ciclo de vida de vista/pestaña PR #53 `45b622c`, barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
 
 ## 1. Cómo retomar en 60 segundos
 
-- **Actualización 2026-12-22**: `master` = **`545f9be` (PR #76, presets de tema JSON;
-  135 tests OK)**. `experiments/servo-shell` = **`1558324` (S5 evaluación/puerta: se queda
-  en laboratorio, no promocionar)**. Todo subido a origin.
+- **Actualización 2026-12-22**: `master` = **PR #76 (presets de tema JSON, `545f9be`) + PR #77
+  (Inno Setup 6.7.3, instalador `JupiterRust-setup-0.1.0.exe` probado y release `v0.1.0`
+  publicada con setup + portable y digest SHA-256; 135 tests OK)**.
+  `experiments/servo-shell` = **`1558324` (S5 evaluación/puerta: se queda en laboratorio, no
+  promocionar)**. Todo subido a origin.
 
 - Repo principal: `/home/gabriel/Descargas/mi-navegador/jupiter-rs`.
 - `master` = PR #75 (aplicador nativo de actualizaciones + script de release) sobre PR #74
@@ -28,8 +30,8 @@
   nativa más ostentosa) y `15b951c` (PR #50, YouTube y atajos puros); incluye PRs #8–#18,
   #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42, #44, #46, #48, #50, #52, #53, #54,
   #55, #56, #57, #58, #59, #60, #61, #62, #63, #64, #65, #66, #67, #68, #69, #70, #71, #72, #73,
-  #74 y #75; limpio y subido. **128 tests OK** (13 bin + 115 core), release sin warnings en
-  Windows/MSVC.
+  #74, #75, #76 y #77; limpio y subido. **135 tests OK** (13 bin + 122 core), release sin
+  warnings en Windows/MSVC.
 - **No tocar** `mi-navegador/`, `Documentos/jupiter`, ventanas reales del escritorio ni
   OpenCode. Pruebas de UI solo en Xvfb aislado (`xdotool`/CDP) o contra Jupiter.
 - Toolchain:
@@ -508,15 +510,14 @@ fondo off (`disable-background-networking`, `disable-component-update`, `disable
       no añade HTML ni peticiones).
 - [x] Perfil persistente (PR #60, `4de0b9c`: perfil CEF aislado en `<datos>/cef` con cookies
       de sesión persistentes; `portable.txt` junto al exe manda todo a `<exe>/data`).
-- 🟡 Actualizador e instaladores: **hecho** el empaquetado (`scripts/package-windows.ps1` +
-      `installer/jupiter-rs.iss`, PR #68; portable `.zip` validado 188,2 MB / 428,5 MB), la página
-      **Actualizaciones** (PR #69), el **aplicador nativo** (PR #75: descarga con Rust, verificación
-      SHA-256 contra el digest de GitHub, helper `--apply-update`/`--after`, páginas de progreso y
-      resultado, botón «Instalar automáticamente»; smoke local con servidor `JUPITER_UPDATE_API`) y
-      `scripts/release-windows.ps1` (`gh release create`, probado `-DryRun`). **Faltan**:
-      compilar/probar el instalador con Inno Setup 6 (no instalado en esta PC), firmar el código
-      (SmartScreen) y publicar la primera release real con assets (cuando exista, el botón nativo
-      descargará e instalará de verdad).
+- ✅ Actualizador e instaladores: empaquetado (`scripts/package-windows.ps1` +
+      `installer/jupiter-rs.iss`, PR #68), página **Actualizaciones** (PR #69), **aplicador nativo**
+      (PR #75: descarga con Rust, verificación SHA-256 contra el digest de GitHub, helper
+      `--apply-update`/`--after`, páginas de progreso y resultado, botón «Instalar automáticamente»),
+      `scripts/release-windows.ps1`, **Inno Setup 6.7.3** instalado y **`JupiterRust-setup-0.1.0.exe`
+      compilado (137,2 MB) y probado** en carpeta temporal, y **release `v0.1.0` publicada** con setup
+      + portable y digests verificados (PR #77). Queda solo la **firma de código** (requiere
+      certificado; SmartScreen avisa como «editor desconocido») y CI/release automático.
 - [x] Icono propio, metadatos, manifest `SegmentHeap` y modo GUI sin consola en Windows
       (PR #58, `3776a31`).
 - [x] Instancia única y URL por línea de comandos (PR #61, `b0565a9`: pipe por perfil en
@@ -547,6 +548,17 @@ fondo off (`disable-background-networking`, `disable-component-update`, `disable
   (p. ej. Blitz + Lumen) o herramientas; no sustituye a V8 dentro de CEF ni a SpiderMonkey en
   Servo sin DOM bindings/Web APIs/Wasm/seguridad y validación de producción. No integrar aún.
 - **Ladybird**: navegador independiente activo, no embebible como CEF.
+- **Madify** (`madriztra/Madify`, 21-dic-2026, ~307★): el repo principal es solo
+  releases/README/CHANGELOG (`Madify-Setup.exe` ~1,5 MB, `language: null`, sin licencia); el
+  código está en **`madriztra/Madify-Source`** (**MIT**, ~434 KB de Rust). UI nativa Rust
+  (Win32 + GDI+, sin egui/CEF) y motor **WebView2** (`webview2-com 0.39` + `windows 0.62`, el
+  mismo stack de nuestra PoC `experiments/webview2-windows`). La «trampa»: no es motor propio ni
+  embute Chromium — el instalador pesa 1,5 MB porque **WebView2 ya viene en Windows 11** — y es
+  Windows 10/11 only (sin Linux). Ideas aprovechables (sin copiar su código): extensiones CRX3
+  de Chrome Web Store sobre WebView2, updater con SHA-256, DNS cifrado (DoH), pestañas privadas
+  temporizadas, reader mode, pestañas verticales/grupos e importar marcadores. Confirma que el
+  track WebView2 es viable como producto Windows-only, pero nuestra PoC midió más RAM/procesos
+  y +75 % CPU en 4K que CEF → no cambiar de motor; no requiere prueba propia.
 - **UI Rust**: egui, iced, gpui, slint, xilem, wgpu/WebRender; aprovechar avances para el
   shell del laboratorio, sin introducir renderer web fijo en la barra estable.
 
@@ -1296,10 +1308,11 @@ SO/entornos distintos como si fueran el mismo benchmark.
 - **Servo congelado en laboratorio (S5, `1558324`)**: no promocionar; revisar releases
   mensuales y reabrir solo si llegan MSE/`MediaSource`/`MediaCapabilities`, APIs web,
   VA-API/medios o un cambio que justifique nueva matriz y benchmark 1:1.
-- **`master` (CEF + `jupiter-core`, `545f9be`, 135 tests)**: presets de tema JSON hechos
-  (PR #76); siguientes focos: compilar/probar instalador Inno Setup (ISCC) + firma y publicar
-  primera release, decisión H.264/AAC, i18n/CI clippy, miniaturas ricas de temas, Doom
-  offline y socket Unix para instancia única en Linux.
+- **`master` (CEF + `jupiter-core`, 135 tests)**: presets de tema JSON (PR #76), Inno Setup
+  6.7.3 + instalador `JupiterRust-setup-0.1.0.exe` probado y **release `v0.1.0` publicada**
+  (PR #77); siguientes focos: **firma de código** (certificado, para SmartScreen) y CI/release
+  automático, **decisión H.264/AAC**, i18n/CI clippy, miniaturas ricas de temas, Doom offline,
+  socket Unix para instancia única en Linux e importar historial.
 - Histórico S5: **evaluación/puerta** →`s5/REPORT.md`; no cumple recursos con paridad +
   CPU/1080p no peor + matriz; bloqueos MSE/YouTube, APIs web, VA-API, audio audible, chrome/
   popups y descargas sin API.

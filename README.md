@@ -127,8 +127,11 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
   **Publicar release**: `scripts/release-windows.ps1 -Tag vX.Y.Z -Notes "..." [-Draft]
   [-Prerelease] [-DryRun]` empaqueta (portable `.zip` + instalador `.exe` si hay Inno Setup),
   comprueba `gh` y ejecuta `gh release create` subiendo los assets (GitHub calcula el digest
-  SHA-256 que usa el aplicador). En esta PC no hay ISCC ni se ha publicado aún la primera release
-  (pendiente: instalar Inno Setup 6 para el `.exe` y firmar el código para SmartScreen).
+  SHA-256 que usa el aplicador). **Inno Setup 6.7.3** instalado vía winget
+  (`%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe`); primera release **v0.1.0** publicada el
+  2026-12-22 con `JupiterRust-setup-0.1.0.exe` (137,2 MB, digest
+  `sha256:bad94eaf…`) y `JupiterRust-0.1.0-portable.zip` (188,6 MB, digest `sha256:a03a8907…`).
+  Falta firmar el código (certificado) para SmartScreen.
 - **Página de inicio con widgets** (`crates/jupiter-core/src/newtab.rs`, fachada CEF en
   `src/newtab.rs`, HTML autocontenido sin red ni servidor):
   buscador con el motor configurado, 6 accesos rápidos, **reloj** (minutos alineados al minuto;
@@ -561,13 +564,15 @@ jupiter-rs/
 `scripts/package-windows.ps1` empaqueta el build release con el runtime de CEF:
 
 - `dist\JupiterRust-<versión>-portable.zip` (con `portable.txt`): se descomprime y se ejecuta
-  `jupiter-rs.exe`; todos los datos van a `data\` junto al exe (medido: **188,2 MB comprimido /
-  428,5 MB descomprimido** con `libcef.dll`).
-- `dist\payload\` para Inno Setup; con `-Installer` y **Inno Setup 6** (`ISCC.exe`) instalado se
-  genera `dist\JupiterRust-setup-<versión>.exe` (`installer\jupiter-rs.iss`: instalación por
-  usuario sin UAC por defecto, LZMA2, accesos directos y desinstalador). En esta PC no está
-  ISCC, así que el `.iss` queda listo para compilar cuando se instale; el portable sí está
-  validado desde el zip extraído.
+  `jupiter-rs.exe`; todos los datos van a `data\` junto al exe (**188,6 MB comprimido**
+  en v0.1.0; 433,6 MB descomprimido con `libcef.dll`).
+- `dist\payload\` para Inno Setup; con `-Installer` y **Inno Setup 6** (`ISCC.exe`, 6.7.3
+  instalado vía winget en `%LOCALAPPDATA%\Programs\Inno Setup 6`) se genera
+  `dist\JupiterRust-setup-<versión>.exe` (`installer\jupiter-rs.iss`: instalación por usuario sin
+  UAC por defecto, LZMA2/ultra, accesos directos y desinstalador). Compilación v0.1.0: **137,2 MB**
+  en 152,4 s; probado en carpeta temporal con `/VERYSILENT /NOICONS /DIR=…` (238 archivos,
+  433,6 MB, exe instalado arranca y crea `config.txt`, desinstalador deja 0 restos; ver
+  `docs/BENCHMARK.md`).
 
 La página interna **Actualizaciones** (`Ctrl+K → Actualizaciones` o el pie de Ajustes) lee el
 último release publicado en GitHub (`api.github.com/repos/gabrielmolletones19-star/jupiter-rs/
@@ -575,11 +580,16 @@ releases/latest`), muestra la versión instalada y, si hay una nueva, enlaza el 
 `JupiterRust-setup-*.exe` (o el portable `*-portable.zip`) con su tamaño y SHA-256 (digest que
 expone GitHub) para que lo descargue el gestor nativo de descargas o el **aplicador nativo**
 («Instalar automáticamente»: descarga con Rust, verifica SHA-256, lanza el instalador y reinicia).
-Hoy el repo no tiene releases publicadas, así que la página muestra «Todavía no hay releases
-publicadas» con enlace a GitHub; en cuanto se publique la primera release con los assets del
-paquete aparecerá sola. Para publicarla: `scripts\package-windows.ps1 -SkipBuild -Installer` (con
-Inno Setup 6 para el `.exe`) y `scripts\release-windows.ps1 -Tag v0.1.0 -Notes "..."` (probado en
-`-DryRun`; no publica nada por sí solo).
+La primera release está publicada:
+**https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.1.0** (2026-12-22) con
+`JupiterRust-setup-0.1.0.exe` (143 879 582 B, digest
+`sha256:bad94eafdf28076c4f959687e0a4204627c50e4832c7f5fec259551e85c817d1`) y
+`JupiterRust-0.1.0-portable.zip` (197 743 476 B, digest
+`sha256:a03a8907609ae1ef01b6887850809aa61a237bc4834cc112aff639e4108341be`); los hashes locales
+coinciden con los de GitHub, la página real muestra «Estás al día» (0.1.0 = v0.1.0) y el
+aplicador real responde «ya tienes la última versión» sin descargar. Para publicar futuras
+versiones: `scripts\package-windows.ps1 -SkipBuild -Installer` y
+`scripts\release-windows.ps1 -Tag vX.Y.Z -NotesFile notas.md -SkipPackage`.
 
 ## Fallos de CEF/cef-rs ya resueltos (para que no vuelvan a morder)
 
@@ -709,21 +719,23 @@ Inno Setup 6 para el `.exe`) y `scripts\release-windows.ps1 -Tag v0.1.0 -Notes "
   MSE/YouTube, APIs web, VA-API, audio audible, chrome/popups, descargas sin API y DRM
   pendientes). Revisar releases mensuales de Servo y reabrir solo si cambia el balance;
   hitos S0–S4 y puertas en [`docs/PLAN-RAMAS.md`](docs/PLAN-RAMAS.md).
-- **Completar funciones de usuario**: instalador compilado con ISCC, firma de código, publicar la
-  primera release con assets y Doom offline. Ya
+- **Completar funciones de usuario**: firma de código (certificado), CI/release automático y Doom
+  offline. Ya
   integrados: perfil aislado/portable, inicio con widgets (reloj, Pomodoro, sonidos, accesos,
-  fondos, clima opcional con Open-Meteo), acentos/fondos/Mica, DevTools/inspección, juegos offline
-  2048/Serpiente, descargas nativas, página **Actualizaciones** + **aplicador nativo** (descarga
-  con Rust, SHA-256, `--apply-update`/`--after`) + `scripts/release-windows.ps1`,
-  **importar marcadores HTML**, **bóveda local de contraseñas cifrada + importar CSV
-  + autollenado y guardado en webs**, **perfiles múltiples** y Memory Saver v3. En Windows/Victus ya compilan y pasan los
-  **128 tests de `master`** (13 bin + 115 `jupiter-core`; PR #22 tema/historial/marcadores/html,
+  fondos, clima opcional con Open-Meteo), acentos/fondos/Mica, presets de tema JSON, DevTools/
+  inspección, juegos offline 2048/Serpiente, descargas nativas, página **Actualizaciones** +
+  **aplicador nativo** (descarga con Rust, SHA-256, `--apply-update`/`--after`) +
+  `scripts/release-windows.ps1` + **instalador Inno Setup compilado/probado** + **release v0.1.0
+  publicada** (setup + portable con digest SHA-256), **importar marcadores HTML**, **bóveda local
+  de contraseñas cifrada + importar CSV + autollenado y guardado en webs**, **perfiles múltiples**
+  y Memory Saver v3. En Windows/Victus ya compilan y pasan los
+  **135 tests de `master`** (13 bin + 122 `jupiter-core`; PR #22 tema/historial/marcadores/html,
   PR #24 Escudos, PR #26 Juegos, PR #28 Paleta, PR #30 DevTools, PR #32 Memoria,
   PR #34 Descargas, PR #36 Nueva pestaña, PR #38 Ajustes, PR #40 Autocompletado,
   PR #42 Página de Escudos, PR #44 Favicons, PR #46 inyección/snapshot, PR #48 descargas/permisos,
   PR #50 YouTube/atajos puros, PR #52 barra nativa más ostentosa, PR #53 ciclo de vida de
   vistas, PR #54 ventana/sesión, PR #55 cargas internas en `EngineBackend`, PR #56 caché de
-  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML, PR #72 bóveda local de contraseñas, PR #73 perfiles múltiples, PR #74 autollenado de contraseñas y PR #75 aplicador nativo de actualizaciones + script de release mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
+  nueva pestaña, PR #57 clima opcional, PR #58 icono/SegmentHeap, PR #59 logo visible, PR #60 perfil/portable, PR #61 instancia única/URLs, PR #62 ventana redimensionable/minimizable, PR #63 tema personalizado `theme.conf`, PR #64 clic en pestañas/título de ventana, PR #65 barra de título sin texto, PR #66 mapa de migración/optimización, PR #67 reabrir pestaña cerrada, PR #68 empaquetado portable/instalador, PR #69 página de Actualizaciones, PR #71 importar marcadores HTML, PR #72 bóveda local de contraseñas, PR #73 perfiles múltiples, PR #74 autollenado de contraseñas, PR #75 aplicador nativo de actualizaciones + script de release, PR #76 presets de tema JSON y PR #77 instalador Inno Setup + release v0.1.0 mergeadas, más docs PR #70) y quedó validado en vivo el carril 0
   de #8–#18 (inicio con
   widgets/audio/Mica, fondos, acentos, atajos, DevTools, Memory Saver v3, descargas y smoke de
   `EngineBackend`, 2026-12-21). PR #30 (mergeado, `c9032bf`): DevTools e inspección expuestos en
@@ -994,6 +1006,19 @@ Inno Setup 6 para el `.exe`) y `scripts\release-windows.ps1 -Tag v0.1.0 -Notes "
   `.cmd` tras esperar al pid (marcador creado, `apply.log` «lanzado»); con digest incorrecto → la
   página muestra «el SHA-256 del archivo descargado no coincide con el publicado; descarga
   cancelada», el archivo no queda en disco y la app sigue viva.
+  PR #76 (rama `feat/temas-presets-json-gabriel-linux`, 2026-12-22, otra sesión): **presets de
+  tema JSON** embebidos (10 presets propios en `assets/themes/presets.json`, `theme_preset` en
+  `config.txt`, tarjeta en Ajustes, precedencia `theme.conf` > preset > base); 135 tests
+  (13 bin + 122 core).
+  PR #77 (rama `feat/instalador-release-v0.1.0-gabriel-windows`, 2026-12-22): **Inno Setup 6.7.3**
+  instalado vía winget y `JupiterRust-setup-0.1.0.exe` compilado (137,2 MB, 152,4 s) y probado
+  en carpeta temporal (instalación silenciosa por usuario 238 archivos/433,6 MB, exe instalado
+  arranca y crea `config.txt`, desinstalador sin restos); **release v0.1.0 publicada** en GitHub
+  con setup (143 879 582 B) y portable (197 743 476 B), digests SHA-256 verificados contra los
+  archivos locales; smoke real con GitHub en Actualizaciones («Estás al día», 0.1.0 = v0.1.0) y
+  en el aplicador nativo («ya tienes la última versión»); análisis de **Madify** añadido a
+  `docs/REFERENCIA-YTM-RS.md` y carril 6 (shell Rust + WebView2 del sistema, fuente MIT en
+  `Madify-Source`, no se prueba como backend).
 - **Extensiones de Chrome**: 🔒 imposible en CEF 158 (API eliminada en Chromium M128); ver
   [Compatibilidad y motores](#compatibilidad-y-motores).
 - **H.264/AAC** (decisión pendiente) y **WebView2** como alternativa Windows si pesa más la
