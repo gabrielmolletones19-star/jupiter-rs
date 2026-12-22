@@ -1,0 +1,225 @@
+{
+  "scenario": "github",
+  "category": "desarrollo",
+  "url": "https://github.com/",
+  "note": "GitHub portada pública (sin login).",
+  "multiprocess": false,
+  "timebox_s": 30,
+  "exit_after_s": 46,
+  "binary": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+  "command_preview": [
+    "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+    "--width",
+    "1024",
+    "--height",
+    "768",
+    "--exit-after-seconds",
+    "46",
+    "--no-sleep",
+    "--post-load-js",
+    "<PROBE_JS>",
+    "https://github.com/"
+  ],
+  "probe_delayed_ms": 0,
+  "started_at": "2026-12-22T05:04:23.422577+00:00",
+  "xdotool_calls": 5,
+  "window_ready": true,
+  "window_ready_s": 0.145,
+  "initial_load_found": false,
+  "initial_load_time_s": null,
+  "timeout": true,
+  "metrics": {
+    "root_pid": 109148,
+    "interval_seconds": 3.028,
+    "process_count": 1,
+    "thread_count": 48,
+    "pss_mib": 461.01,
+    "rss_mib": 496.09,
+    "private_mib": 437.73,
+    "shared_clean_mib": 55.35,
+    "shared_dirty_mib": 3.0,
+    "cpu_delta_ticks": 660,
+    "cpu_pct_one_core": 217.96,
+    "processes": [
+      {
+        "pid": 109148,
+        "ppid": 109143,
+        "comm": "servo-s2-shell",
+        "threads": 48,
+        "pss_mib": 461.01,
+        "rss_mib": 496.09,
+        "private_mib": 437.73,
+        "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --exit-after-seconds 46 --no-sleep --post-load-js (function(){function __s3p(){try{var vs=[],vv=document.querySel"
+      }
+    ]
+  },
+  "snapshot_summary": {
+    "title": "GitHub · Change is constant. GitHub keeps you ahead. · GitHub · GitHub",
+    "url": "https://github.com/",
+    "page": "",
+    "error": null,
+    "bodyText_len": 1400,
+    "bodyText_sample": "Skip to content Navigation Menu Products Developers Businesses Resources Pricing Sign in Sign up Software still starts with you Enter your email Sign up for GitHub Download GitHub Copilot app Product walkthrough GitHub activity branch merged from 0pcom skycoin/skycoin-cx · Dec 22, 2026 225M+ 225M+ developers building on GitHub pull request from Jesuuss23 Jesuuss23/WhatsApp-Api-oficial · Dec 22, 20",
+    "text_len": 4000,
+    "text_sample": "Skip to content {\"props\":{\"docsUrl\":\"https://docs.github.com/get-started/accessibility/keyboard-shortcuts\"}} {\"props\":{\"logged_in\":false,\"current_path\":\"/\",\"locale\":\"en\",\"is_staff\":false}} {\"props\":{}} {\"props\":{\"color_mode\":\"light\",\"logged_in\":false,\"marketing_page\":true,\"home_path\":\"/\",\"login_path\":\"/login\",\"signup_path\":\"/signup?ref_cta=Sign+up\\u0026ref_loc=header+logged+out\\u0026ref_page=%2F\\u",
+    "link_count": 143,
+    "links_sample": [
+      {
+        "href": "#start-of-content",
+        "text": "Skip to content"
+      },
+      {
+        "href": "/",
+        "text": ""
+      },
+      {
+        "href": "https://github.com/platform",
+        "text": "GitHubRepository hosting, code review, and collaboration"
+      },
+      {
+        "href": "https://github.com/features/copilot",
+        "text": "CopilotAI coding agent for tasks, projects, and automated work"
+      },
+      {
+        "href": "https://github.com/features/actions",
+        "text": "ActionsCI/CD and automation"
+      },
+      {
+        "href": "https://github.com/features/code-quality",
+        "text": "Code QualityQuality analysis, fixes, and enforcement"
+      },
+      {
+        "href": "https://github.com/features/codespaces",
+        "text": "CodespacesCloud development environments"
+      },
+      {
+        "href": "https://github.com/security/advanced-security/code-security",
+        "text": "Code SecurityVulnerability detection and remediation"
+      }
+    ],
+    "probe_coords": {},
+    "form_values": {
+      "_R_9j8l_": {
+        "value": ""
+      },
+      "_R_1atcl_": {
+        "value": ""
+      }
+    },
+    "forms": [
+      {
+        "id": "",
+        "action": "/signup",
+        "method": "get"
+      },
+      {
+        "id": "",
+        "action": "/signup",
+        "method": "get"
+      }
+    ],
+    "scrollY": 0,
+    "has_search_input": false,
+    "fixtures": {
+      "shieldCss": "#CybotCookiebotDialog{display:none!important}\n#CybotCookiebotDialogBodyUnderlay{display:none!important}\n#cmplz-cookiebanner-container{display:none!important}\n#consent-banner{display:none!important}\n#cookie-banner{display:none!important}\n#cookie-consent{display:none!important}\n#cookie-law-info-bar{display:none!important}\n#cookie-notice{display:none!important}\n#cookieConsent{display:none!important}\n#cookiebanner{display:none!important}\n#cookiebar{display:none!important}\n#cookiescript_badge{display:none!important}\n#cookiescript_injected{display:none!important}\n#didomi-host{display:none!important}\n#gdpr-banner{display:none!important}\n#moove_gdpr_cookie_info_bar{display:none!important}\n#onetrust-banner-sdk{display:none!important}\n#onetrust-consent-sdk{display:none!important}\n#qc-cmp2-container{display:none!important}\n#truste-consent-track{display:none!important}\n#wt-cli-cookie-bar{display:none!important}\n.cli-modal-backdrop{display:none!important}\n.cmplz-cookiebanner{display:none!important}\n.consent-banner{display:none!important}\n.cookie-banner{display:none!important}\n.cookie-bar{display:none!important}\n.cookie-consent{display:none!important}\n.cookie-consent-banner{display:none!important}\n.cookie-law-info-bar{display:none!important}\n.cookie-notice{display:none!important}\n.cookiebanner{display:none!important}\n.didomi-popup-container{display:none!important}\n.gdpr-banner{display:none!important}\n.moove_gdpr_cookie_info_bar{display:none!important}\n.onetrust-pc-dark-filter{display:none!important}\n.qc-cmp2-summary-info{display:none!important}\n.truste_overlay{display:none!important}\n[class*=\"cookie-banner\"]{display:none!important}\n[class*=\"cookie-consent\"]{display:none!important}\n[class*=\"cookie-notice\"]{display:none!important}\n[id*=\"cookie-banner\"]{display:none!important}\n[id*=\"cookie-consent\"]{display:none!important}\n[id*=\"cookie-notice\"]{display:none!important}",
+      "shieldGuard": true,
+      "adScript": false,
+      "s2c": null
+    }
+  },
+  "screenshot": {
+    "path": "screenshots/github.png",
+    "width": 1024,
+    "height": 768,
+    "bytes": 9515,
+    "window_geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 768
+    },
+    "mean_rgb": [
+      252.66,
+      253.0,
+      253.18
+    ],
+    "stddev_rgb": [
+      22.68,
+      19.24,
+      19.44
+    ],
+    "gray_range": [
+      0,
+      255
+    ],
+    "uniform_color": false
+  },
+  "exit_code": 0,
+  "exit_via": "ctrl_q",
+  "elapsed_total_s": 33.641,
+  "log_file": "results/github.log",
+  "load_events": [
+    {
+      "t": 0.56,
+      "tab": 1,
+      "status": "HeadParsed"
+    }
+  ],
+  "main_tab_id": 1,
+  "observed_statuses": [
+    "HeadParsed"
+  ],
+  "time_to_head_parsed_s": 0.56,
+  "time_to_complete_s": null,
+  "time_to_stopped_s": null,
+  "completed_within_timebox": false,
+  "post_load_evals": [],
+  "post_load_probe": null,
+  "titles": [
+    {
+      "t": 0.529,
+      "tab": 1,
+      "title": ""
+    },
+    {
+      "t": 0.529,
+      "tab": 1,
+      "title": "GitHub · Change is constant. GitHub keeps you ahead. · GitHub · GitHub"
+    }
+  ],
+  "urls": [
+    {
+      "t": 0.499,
+      "tab": 1,
+      "url": "https://github.com/"
+    }
+  ],
+  "final_title": "GitHub · Change is constant. GitHub keeps you ahead. · GitHub · GitHub",
+  "final_url": "https://github.com/",
+  "console": {
+    "count": 4,
+    "by_level": {
+      "Log": 1,
+      "Error": 3
+    },
+    "error_warn_samples": [
+      {
+        "level": "Error",
+        "message": "Error at https://github.githubassets.com/assets/96683-4e0d0bbb3a2d927d.js:139:7689 IntersectionObserver is not defined"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://github.githubassets.com/assets/96683-4e0d0bbb3a2d927d.js:139:7689 IntersectionObserver is not defined"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://github.githubassets.com/assets/96683-4e0d0bbb3a2d927d.js:139:7689 IntersectionObserver is not defined"
+      }
+    ]
+  },
+  "shell_errors": [],
+  "crashes": [],
+  "panics": [],
+  "shields_blocked_count": 0,
+  "child_process_lines": []
+}

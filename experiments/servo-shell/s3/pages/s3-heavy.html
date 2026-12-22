@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>S3 Local Heavy</title>
+  <link rel="stylesheet" href="/heavy.css">
+</head>
+<body>
+  <header>
+    <h1>S3 · Local pesado y JS</h1>
+    <p id="clock">reloj: inicializando</p>
+    <p id="fetch-status">fetch: pendiente</p>
+  </header>
+  <main>
+    <canvas id="canvas" width="360" height="140">canvas no soportado</canvas>
+    <img src="/pixel.png" alt="pixel 1" width="16" height="16">
+    <img src="/pixel.png" alt="pixel 2" width="16" height="16">
+    <div id="list"></div>
+  </main>
+  <script src="/heavy.js"></script>
+  <script>
+    // Script inline adicional: comprueba que se ejecutan varios scripts.
+    window.__s3InlineRan = true;
+    console.log("S3_HEAVY_INLINE_OK");
+  </script>
+</body>
+</html>

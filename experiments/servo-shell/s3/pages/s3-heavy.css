@@ -1,0 +1,9 @@
+html, body { margin: 0; padding: 0; background: #f4f6fb; color: #172033; font-family: sans-serif; }
+header { padding: 18px 24px; background: #1d3557; color: #ffffff; }
+h1 { margin: 0 0 8px 0; font-size: 26px; }
+header p { margin: 3px 0; font-size: 14px; }
+main { padding: 16px 24px; }
+#canvas { border: 2px solid #457b9d; background: #ffffff; display: block; margin-bottom: 12px; }
+#list { display: block; margin-top: 12px; }
+#list div { padding: 3px 8px; margin: 2px 0; background: #ffffff; border-left: 4px solid #6c8ebf; font-size: 13px; }
+img { vertical-align: middle; margin-right: 8px; }

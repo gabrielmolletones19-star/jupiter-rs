@@ -1,0 +1,357 @@
+{
+  "scenario": "aliexpress",
+  "category": "comercio",
+  "url": "https://www.aliexpress.com/",
+  "note": "AliExpress portada pública (alternativa de comercio).",
+  "multiprocess": false,
+  "timebox_s": 20,
+  "exit_after_s": 36,
+  "binary": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+  "command_preview": [
+    "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+    "--width",
+    "1024",
+    "--height",
+    "768",
+    "--exit-after-seconds",
+    "36",
+    "--no-sleep",
+    "--post-load-js",
+    "<PROBE_JS>",
+    "https://www.aliexpress.com/"
+  ],
+  "probe_delayed_ms": 0,
+  "started_at": "2026-12-22T05:02:20.646917+00:00",
+  "xdotool_calls": 5,
+  "window_ready": true,
+  "window_ready_s": 0.107,
+  "initial_load_found": true,
+  "initial_load_time_s": 7.548,
+  "timeout": false,
+  "metrics": {
+    "root_pid": 108310,
+    "interval_seconds": 3.029,
+    "process_count": 1,
+    "thread_count": 64,
+    "pss_mib": 581.68,
+    "rss_mib": 615.12,
+    "private_mib": 559.85,
+    "shared_clean_mib": 55.28,
+    "shared_dirty_mib": 0.0,
+    "cpu_delta_ticks": 547,
+    "cpu_pct_one_core": 180.6,
+    "processes": [
+      {
+        "pid": 108310,
+        "ppid": 107198,
+        "comm": "servo-s2-shell",
+        "threads": 64,
+        "pss_mib": 581.68,
+        "rss_mib": 615.12,
+        "private_mib": 559.85,
+        "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --exit-after-seconds 36 --no-sleep --post-load-js (function(){function __s3p(){try{var vs=[],vv=document.querySel"
+      }
+    ]
+  },
+  "snapshot_summary": {
+    "title": "AliExpress - Compra online de Electrónica, Moda, Casa y jardín, Deportes y ocio, Motor y seguridad, y más. - AliExpress - AliExpress",
+    "url": "https://es.aliexpress.com/?gatewayAdapt=glo2esp",
+    "page": "",
+    "error": null,
+    "bodyText_len": 1400,
+    "bodyText_sample": "Saltar a Contenido principal Atajos de teclado Buscar opt + / Cesta shift + opt + C Mostrar/Ocultar atajos shift + opt + Z Para navegar entre artículos, utiliza las flechas hacia arriba o hacia abajo de tu teclado. AliExpress 0 Todas las categorías Big Sale La Promo Termina:24 dic., 03:59 (GMT-4) -VEF565,220,273.57 sobre +VEF5,557,999,356.76 Código:BDQT06 -VEF376,813,515.71 sobre +VEF3,297,118,262",
+    "text_len": 4000,
+    "text_sample": "Saltar aContenido principalAtajos de tecladoBuscaropt+/Cestashift+opt+CMostrar/Ocultar atajosshift+opt+ZPara navegar entre artículos, utiliza las flechas hacia arriba o hacia abajo de tu teclado.AliExpressDescarga la app de AliExpressES/VEF¡BienvenidoIdentifícate / Regístrate0Cesta0Todas las categoríasBig SaleLa Promo Termina:24 dic., 03:59 (GMT-4)-VEF565,220,273.57sobre +VEF5,557,999,356.76Código",
+    "link_count": 134,
+    "links_sample": [
+      {
+        "href": "#main",
+        "text": "Contenido principal"
+      },
+      {
+        "href": "https://www.aliexpress.com/p/order/index.html",
+        "text": "Cesta shift + opt + C"
+      },
+      {
+        "href": "https://es.aliexpress.com",
+        "text": "AliExpress"
+      },
+      {
+        "href": "//www.aliexpress.com/p/shoppingcart/index.html",
+        "text": "0"
+      },
+      {
+        "href": "https://www.aliexpress.com/ssr/300003520/z3DADaWmjy?disableNav=YES&pha_manifest=ssr&_immersiveMode=true&businessCode=guide",
+        "text": "Big Sale"
+      },
+      {
+        "href": "//www.aliexpress.com/ssr/300003520/z3DADaWmjy?disableNav=YES&pha_manifest=ssr&_immersiveMode=true&businessCode=guide&scm=1007.31960.458249.0&scm_id=1007.31960.4",
+        "text": "-VEF565,220,273.57 sobre +VEF5,557,999,356.76 Código:BDQT06"
+      },
+      {
+        "href": "//www.aliexpress.com/ssr/300003520/z3DADaWmjy?disableNav=YES&pha_manifest=ssr&_immersiveMode=true&businessCode=guide&scm=1007.31960.458249.0&scm_id=1007.31960.4",
+        "text": "-VEF376,813,515.71 sobre +VEF3,297,118,262.49 Código:BDQT04"
+      },
+      {
+        "href": "//www.aliexpress.com/ssr/300003520/z3DADaWmjy?disableNav=YES&pha_manifest=ssr&_immersiveMode=true&businessCode=guide&scm=1007.31960.458249.0&scm_id=1007.31960.4",
+        "text": "-VEF188,406,757.86 sobre +VEF1,695,660,820.71 Código:BDQT02"
+      }
+    ],
+    "probe_coords": {},
+    "form_values": {
+      "isHome": {
+        "value": "true"
+      },
+      "search-words": {
+        "value": ""
+      }
+    },
+    "forms": [],
+    "scrollY": 0,
+    "has_search_input": false,
+    "fixtures": {
+      "shieldCss": "#CybotCookiebotDialog{display:none!important}\n#CybotCookiebotDialogBodyUnderlay{display:none!important}\n#cmplz-cookiebanner-container{display:none!important}\n#consent-banner{display:none!important}\n#cookie-banner{display:none!important}\n#cookie-consent{display:none!important}\n#cookie-law-info-bar{display:none!important}\n#cookie-notice{display:none!important}\n#cookieConsent{display:none!important}\n#cookiebanner{display:none!important}\n#cookiebar{display:none!important}\n#cookiescript_badge{display:none!important}\n#cookiescript_injected{display:none!important}\n#didomi-host{display:none!important}\n#gdpr-banner{display:none!important}\n#moove_gdpr_cookie_info_bar{display:none!important}\n#onetrust-banner-sdk{display:none!important}\n#onetrust-consent-sdk{display:none!important}\n#qc-cmp2-container{display:none!important}\n#truste-consent-track{display:none!important}\n#wt-cli-cookie-bar{display:none!important}\n.cli-modal-backdrop{display:none!important}\n.cmplz-cookiebanner{display:none!important}\n.consent-banner{display:none!important}\n.cookie-banner{display:none!important}\n.cookie-bar{display:none!important}\n.cookie-consent{display:none!important}\n.cookie-consent-banner{display:none!important}\n.cookie-law-info-bar{display:none!important}\n.cookie-notice{display:none!important}\n.cookiebanner{display:none!important}\n.didomi-popup-container{display:none!important}\n.gdpr-banner{display:none!important}\n.moove_gdpr_cookie_info_bar{display:none!important}\n.onetrust-pc-dark-filter{display:none!important}\n.qc-cmp2-summary-info{display:none!important}\n.truste_overlay{display:none!important}\n[class*=\"cookie-banner\"]{display:none!important}\n[class*=\"cookie-consent\"]{display:none!important}\n[class*=\"cookie-notice\"]{display:none!important}\n[id*=\"cookie-banner\"]{display:none!important}\n[id*=\"cookie-consent\"]{display:none!important}\n[id*=\"cookie-notice\"]{display:none!important}",
+      "shieldGuard": true,
+      "adScript": false,
+      "s2c": null
+    }
+  },
+  "screenshot": {
+    "path": "screenshots/aliexpress.png",
+    "width": 1024,
+    "height": 768,
+    "bytes": 141736,
+    "window_geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 768
+    },
+    "mean_rgb": [
+      196.87,
+      219.05,
+      242.78
+    ],
+    "stddev_rgb": [
+      98.22,
+      58.8,
+      39.89
+    ],
+    "gray_range": [
+      0,
+      255
+    ],
+    "uniform_color": false
+  },
+  "exit_code": 0,
+  "exit_via": "ctrl_q",
+  "elapsed_total_s": 12.282,
+  "log_file": "results/aliexpress.log",
+  "load_events": [
+    {
+      "t": 2.329,
+      "tab": 1,
+      "status": "HeadParsed"
+    },
+    {
+      "t": 7.548,
+      "tab": 1,
+      "status": "Complete"
+    }
+  ],
+  "main_tab_id": 1,
+  "observed_statuses": [
+    "HeadParsed",
+    "Complete"
+  ],
+  "time_to_head_parsed_s": 2.329,
+  "time_to_complete_s": 7.548,
+  "time_to_stopped_s": null,
+  "completed_within_timebox": true,
+  "post_load_evals": [
+    {
+      "t": 8.299,
+      "line": "S2_EVAL tab=1 post_load {\"readyState\":\"interactive\",\"href\":\"https://es.aliexpress.com/?gatewayAdapt=glo2esp\",\"title\":\"AliExpress - Compra online de Electrónica, Moda, Casa y jardín, Deportes y ocio, Motor y seguridad, y más. - AliExpress - AliExpress\",\"bodyTextLen\":16224,\"bodyHtmlLen\":296269,\"scripts\":52,\"images\":28,\"iframes\":1,\"links\":138,\"stylesheets\":12,\"videoCount\":0,\"videos\":[],\"resourceCount\":101,\"canvases\":1,\"cookieLen\":612,\"bodySample\":\"Saltar a Contenido principal Atajos de teclado Busc",
+      "value": {
+        "readyState": "interactive",
+        "href": "https://es.aliexpress.com/?gatewayAdapt=glo2esp",
+        "title": "AliExpress - Compra online de Electrónica, Moda, Casa y jardín, Deportes y ocio, Motor y seguridad, y más. - AliExpress - AliExpress",
+        "bodyTextLen": 16224,
+        "bodyHtmlLen": 296269,
+        "scripts": 52,
+        "images": 28,
+        "iframes": 1,
+        "links": 138,
+        "stylesheets": 12,
+        "videoCount": 0,
+        "videos": [],
+        "resourceCount": 101,
+        "canvases": 1,
+        "cookieLen": 612,
+        "bodySample": "Saltar a Contenido principal Atajos de teclado Buscar opt + / Cesta shift + opt + C Mostrar/Ocultar atajos shift + opt + Z Para navegar entre artículos, utiliza las flechas hacia arriba o hacia abajo de tu teclado. AliExpress 0 Todas las ca"
+      }
+    }
+  ],
+  "post_load_probe": {
+    "readyState": "interactive",
+    "href": "https://es.aliexpress.com/?gatewayAdapt=glo2esp",
+    "title": "AliExpress - Compra online de Electrónica, Moda, Casa y jardín, Deportes y ocio, Motor y seguridad, y más. - AliExpress - AliExpress",
+    "bodyTextLen": 16224,
+    "bodyHtmlLen": 296269,
+    "scripts": 52,
+    "images": 28,
+    "iframes": 1,
+    "links": 138,
+    "stylesheets": 12,
+    "videoCount": 0,
+    "videos": [],
+    "resourceCount": 101,
+    "canvases": 1,
+    "cookieLen": 612,
+    "bodySample": "Saltar a Contenido principal Atajos de teclado Buscar opt + / Cesta shift + opt + C Mostrar/Ocultar atajos shift + opt + Z Para navegar entre artículos, utiliza las flechas hacia arriba o hacia abajo de tu teclado. AliExpress 0 Todas las ca"
+  },
+  "post_load_time_s": 8.299,
+  "probe_initial": {
+    "readyState": "interactive",
+    "href": "https://es.aliexpress.com/?gatewayAdapt=glo2esp",
+    "title": "AliExpress - Compra online de Electrónica, Moda, Casa y jardín, Deportes y ocio, Motor y seguridad, y más. - AliExpress - AliExpress",
+    "bodyTextLen": 16224,
+    "bodyHtmlLen": 296269,
+    "scripts": 52,
+    "images": 28,
+    "iframes": 1,
+    "links": 138,
+    "stylesheets": 12,
+    "videoCount": 0,
+    "videos": [],
+    "resourceCount": 101,
+    "canvases": 1,
+    "cookieLen": 612,
+    "bodySample": "Saltar a Contenido principal Atajos de teclado Buscar opt + / Cesta shift + opt + C Mostrar/Ocultar atajos shift + opt + Z Para navegar entre artículos, utiliza las flechas hacia arriba o hacia abajo de tu teclado. AliExpress 0 Todas las ca",
+    "error": null
+  },
+  "titles": [
+    {
+      "t": 2.066,
+      "tab": 1,
+      "title": ""
+    },
+    {
+      "t": 2.066,
+      "tab": 1,
+      "title": "AliExpress - Compra online de Electrónica, Moda, Casa y jardín, Deportes y ocio, Motor y seguridad, y más. - AliExpress - AliExpress"
+    }
+  ],
+  "urls": [
+    {
+      "t": 2.049,
+      "tab": 1,
+      "url": "https://es.aliexpress.com/?gatewayAdapt=glo2esp"
+    },
+    {
+      "t": 7.416,
+      "tab": 1,
+      "url": "https://es.aliexpress.com/?gatewayAdapt=glo2esp"
+    }
+  ],
+  "final_title": "AliExpress - Compra online de Electrónica, Moda, Casa y jardín, Deportes y ocio, Motor y seguridad, y más. - AliExpress - AliExpress",
+  "final_url": "https://es.aliexpress.com/?gatewayAdapt=glo2esp",
+  "console": {
+    "count": 153,
+    "by_level": {
+      "Error": 132,
+      "Log": 9,
+      "Warn": 12
+    },
+    "error_warn_samples": [
+      {
+        "level": "Error",
+        "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:77:775 uncaught exception: OperationError: fetchStart hasn't been implemented."
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+      },
+      {
+        "level": "Warn",
+        "message": "Setting secure=true because sameSite=None requires secure cookies"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+      }
+    ]
+  },
+  "shell_errors": [],
+  "crashes": [],
+  "panics": [],
+  "shields_blocked_count": 4,
+  "child_process_lines": [
+    "[2026-12-22T05:02:30Z ERROR script::dom::html::scripting::htmlscriptelement] Fetching classic script failed Load cancelled (UrlWithBlobClaim { url: \"https://www.googletagmanager.com/gtm.js?id=GTM-5VJNN2G\", token: None })",
+    "[2026-12-22T05:02:30Z ERROR script::dom::html::scripting::htmlscriptelement] Fetching classic script failed Load cancelled (UrlWithBlobClaim { url: \"https://static.criteo.net/js/ld/ld.js\", token: None })"
+  ]
+}

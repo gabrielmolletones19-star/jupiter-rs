@@ -235,6 +235,68 @@ despiertas / 3 s con las 2 inactivas dormidas tras 8 s sin actividad):
   `YT_ADBLOCK_SCRIPT` se probó en fixture local (no contra YouTube real) y las descargas
   nativas siguen pendientes por falta de API pública en Servo 0.9.0.
 
+## Servo 0.9.0 — S3 matriz de webs reales (Linux/Xvfb, 2026-12-22, experimental)
+
+Rama `experiments/servo-shell` (base `965e3e2`, sin merge ni push): `s3/` mide **15
+escenarios** con el mismo binario `servo-s2-shell` de S2c (sin cambios de Rust; 162 175 584 B,
+sha256 `4f670602…ca44`) en Xvfb aislado (:85, 1280×800, llvmpipe, ventana 1024×768),
+`HOME`/XDG bajo `/tmp/opencode/s3-home`, marcador `JUPITER_S3_TEST=1`, limpieza solo por
+grupo propio/marcador en `/proc/<pid>/environ`. Scripts: `s3/scripts/matrix.py`,
+`fixture_server.py`, `measure.py` adaptado de S2; resultados en `s3/results/*.json` y
+`_summary.json`; 15 capturas en `s3/screenshots/*.png` (~1,8 MiB). Detalle, comandos y
+limitaciones en
+[`experiments/servo-shell/s3/REPORT.md`](../experiments/servo-shell/s3/REPORT.md).
+
+| Escenario S3 | Categoría | Carga | Tiempo a `Complete` | Procs/Hilos | PSS | Privada | CPU 3 s* | Notas / causa |
+|---|---|---|---:|---|---:|---:|---:|---|
+| `jupiter://newtab` (control) | control | OK | 0,204 s | 1 / 47 | 255,75 MiB | 235,06 MiB | 78,3 % | Control del shell; sonda OK |
+| `local-heavy` | local JS | OK | 0,302 s | 1 / 48 | 241,50 MiB | 219,62 MiB | 231,3 % | 1200 nodos JS, canvas, fetch; 86 561 chars; 0 errores |
+| `local-heavy-mp` | local JS | OK | 0,300 s | **2 / 55** | 254,49 MiB | 216,64 MiB | 230,8 % | `--multiprocess`; hijo ~64,7 MiB PSS |
+| `local-login` | login local | OK | 0,160 s (form) / 2,915 s (`/welcome`) | 1 / 48 | 241,77 MiB | 221,13 MiB | 0,0 % | `xdotool` real; POST+303+cookie HttpOnly; sonda post-login; todas las checks OK |
+| Wikipedia ES `/wiki/Rust` | referencia | OK | 2,167 s | 1 / 51 | 288,93 MiB | 268,32 MiB | 193,8 % | 107 enlaces, 15 scripts; 2 warns `IntersectionObserver` |
+| GitHub (`github.com`) | desarrollo | **parcial** | timeout 30 s (solo `HeadParsed`) | 1 / 48 | 461,01 MiB | 437,73 MiB | 218,0 % | Cabecera/footer visibles, hero en blanco; 3 errores `IntersectionObserver`; sin `post_load` |
+| Hacker News | noticias | OK | 2,509 s | 1 / 48 | 230,11 MiB | 209,59 MiB | 0,0 % | Portada completa; 199 enlaces, 0 errores |
+| Google Docs | productividad | **parcial** (login) | 4,059 s | 1 / 75 | 340,87 MiB | 319,92 MiB | 6,6 % | Redirige a `accounts.google.com`; login público limpio; editor no probado |
+| YouTube Big Buck Bunny | medios | **parcial** | 8,145 s | 1 / 53 | 566,95 MiB | 546,11 MiB | 54,6 % | Página carga; `<video>` readyState 0/networkState 0/error null/src vacío/0×0 tras 7 s; texto de error del player; 11 errores; 5 bloqueos Escudos; sin `media-gstreamer` |
+| MercadoLibre AR | comercio | OK (salvedades) | 5,381 s | 1 / 146 | 549,47 MiB | 528,09 MiB | 88,1 % | Render completo sin captcha; 74 imágenes; `IntersectionObserver`/`ResizeObserver`; popup Google One Tap; 1 bloqueo |
+| AliExpress | comercio | **parcial** | 7,548 s | 1 / 64 | 581,68 MiB | 559,85 MiB | 180,6 % | Redirige a `es.aliexpress.com`; imágenes de producto en hueco; 132 errores `fetchStart hasn't been implemented`; 4 bloqueos |
+| Reddit | red social | **parcial** | 0,536 s / 3,639 s | 1 / 68 | 340,88 MiB | 320,23 MiB | 148,8 % | Challenge JS resuelto; feed real con imágenes; 15 errores `IntersectionObserver`; primera sonda vacía |
+| Mastodon | red social | **fallo** | 1,996 s | 1 / 50 | 309,38 MiB | 288,66 MiB | 52,1 % | `Complete` pero pantalla de error de compatibilidad; `indexedDB`/`IntersectionObserver` ausentes |
+| OpenStreetMap | web app JS | OK | 1,140 s / 2,906 s | 1 / 69 | 338,23 MiB | 317,49 MiB | 128,6 % | Mapa Leaflet con teselas y panel; 2 errores `IntersectionObserver` de Turbo |
+| Excalidraw | web app JS | **parcial** | 3,953 s | 1 / 59 | 340,35 MiB | 319,90 MiB | 0,0 % | UI y 2 canvas cargan; `indexedDB` ausente (7 errores) rompe persistencia local; `TypeError n.add` |
+
+\* CPU de ventana corta (3 s) inmediatamente tras cargar con timers/animaciones/Xvfb
+llvmpipe; no comparable con reposo S0/S2a ni con CEF. **0 crashes, 0 huérfanos, 15/15
+salidas 0**; limpieza verificada (`xvfb_stopped=true`, sin restos con marcador). El
+timeout de GitHub se repitió con 30 s (mismo resultado: solo `HeadParsed`).
+
+- **Login local real:** `xdotool` (19 llamadas) rellenó `s3user` / `s3pass-correcta` con
+  clic+teclado en el fixture HTTP propio; clic en Entrar a 2,837 s → `POST /login` con
+  cuerpo exacto `username=s3user&password=s3pass-correcta` → 303 a `/welcome` +
+  `Set-Cookie: s3_session=…; HttpOnly; SameSite=Lax` → `/welcome` autorizado y título «S3
+  Login OK»; `fetch('/api/client-probe')` registrado con `cookieVisible=""`; 6 peticiones,
+  todas las checks OK.
+- **YouTube:** `Complete` en 8,145 s, 175 recursos, pero `<video>` único con
+  `readyState=0, networkState=0, error=null, src="", videoWidth/Height=0, duration=null`
+  tanto en la sonda al `Complete` como en la diferida a 7 s; texto visible «No puedes
+  reproducir este video en tu navegador. 0:00 / 9:57». Causa: binario S2 compilado sin
+  `media-gstreamer` (`servo-media-dummy`), no red ni crash. Sin reproducción inventada.
+- **Fallos y APIs ausentes:** `IntersectionObserver is not defined` domina GitHub,
+  Reddit, Wikipedia, YouTube, OSM, MercadoLibre y Mastodon; `indexedDB is not defined`
+  rompe Mastodon y la persistencia de Excalidraw; `ResizeObserver` aparece en
+  MercadoLibre; `PerformanceNavigationTiming.fetchStart` no implementado explica 132
+  errores de AliExpress. `--post-load-js` solo se evalúa una vez (primer
+  `Complete`/`Stopped`), así que Reddit/OSM capturaron el estado intermedio y el estado
+  final se verificó con F9 + captura.
+- **Limitaciones:** Xvfb/llvmpipe sin GPU ni medios; una pasada por escenario; sin
+  HAR/DevTools; sin cuentas reales ni pruebas funcionales profundas (compras, edición
+  Docs, dibujo Excalidraw, etc.); no comparable 1:1 con CEF. `curl` con UA por defecto
+  recibió 403 en MercadoLibre, pero el UA de Servo cargó la portada completa sin captcha.
+- **Siguiente:** **S4 — Medios/GPU** (recompilar con `media-gstreamer`/FFmpeg, probar
+  YouTube H.264/AAC y VP9/AV1 con `readyState`/`videoWidth`/audio reales, VA-API/GPU,
+  WebGL/WebGPU, APIs faltantes y DRM fuera de alcance) y después S2d (chrome persistente,
+  popups/animación, `EngineBackend`, descargas sin API).
+
 ## Servo — build limpio y SpiderMonkey desde fuente (Linux, 2026-12-20, experimental)
 
 Rama `experiments/servo-shell` (`clean-build/`, commits `ff4152f` y `7b82022`, sin merge).

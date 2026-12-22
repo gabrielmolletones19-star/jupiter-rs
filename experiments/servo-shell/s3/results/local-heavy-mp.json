@@ -1,0 +1,255 @@
+{
+  "scenario": "local-heavy-mp",
+  "category": "local-js",
+  "url": "http://127.0.0.1:36581/heavy",
+  "note": "Mismo fixture pesado con --multiprocess (proceso de contenido aparte).",
+  "multiprocess": true,
+  "timebox_s": 8,
+  "exit_after_s": 18,
+  "binary": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+  "command_preview": [
+    "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+    "--width",
+    "1024",
+    "--height",
+    "768",
+    "--exit-after-seconds",
+    "18",
+    "--no-sleep",
+    "--post-load-js",
+    "<PROBE_JS>",
+    "--multiprocess",
+    "http://127.0.0.1:36581/heavy"
+  ],
+  "probe_delayed_ms": 0,
+  "started_at": "2026-12-22T05:00:55.474501+00:00",
+  "xdotool_calls": 5,
+  "window_ready": true,
+  "window_ready_s": 0.11,
+  "initial_load_found": true,
+  "initial_load_time_s": 0.3,
+  "timeout": false,
+  "metrics": {
+    "root_pid": 107351,
+    "interval_seconds": 3.025,
+    "process_count": 2,
+    "thread_count": 55,
+    "pss_mib": 254.49,
+    "rss_mib": 304.66,
+    "private_mib": 216.64,
+    "shared_clean_mib": 88.01,
+    "shared_dirty_mib": 0.0,
+    "cpu_delta_ticks": 698,
+    "cpu_pct_one_core": 230.78,
+    "processes": [
+      {
+        "pid": 107351,
+        "ppid": 107198,
+        "comm": "servo-s2-shell",
+        "threads": 40,
+        "pss_mib": 189.35,
+        "rss_mib": 226.55,
+        "private_mib": 160.44,
+        "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --exit-after-seconds 18 --no-sleep --post-load-js (function(){function __s3p(){try{var vs=[],vv=document.querySel"
+      },
+      {
+        "pid": 107394,
+        "ppid": 107351,
+        "comm": "servo-s2-shell",
+        "threads": 15,
+        "pss_mib": 65.14,
+        "rss_mib": 78.1,
+        "private_mib": 56.2,
+        "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --content-process /tmp/.tmpCWimKl/socket"
+      }
+    ]
+  },
+  "snapshot_summary": {
+    "title": "S3 Local Heavy",
+    "url": "http://127.0.0.1:36581/heavy",
+    "page": "",
+    "error": null,
+    "bodyText_len": 1400,
+    "bodyText_sample": "S3 · Local pesado y JS reloj: 12 ticks fetch: ok=true items=3 Elemento 0 · carga local de prueba S3 · texto repetido para medir DOM Elemento 1 · carga local de prueba S3 · texto repetido para medir DOM Elemento 2 · carga local de prueba S3 · texto repetido para medir DOM Elemento 3 · carga local de prueba S3 · texto repetido para medir DOM Elemento 4 · carga local de prueba S3 · texto repetido par",
+    "text_len": 4000,
+    "text_sample": "S3 · Local pesado y JS reloj: 12 ticks fetch: ok=true items=3 canvas no soportado Elemento 0 · carga local de prueba S3 · texto repetido para medir DOMElemento 1 · carga local de prueba S3 · texto repetido para medir DOMElemento 2 · carga local de prueba S3 · texto repetido para medir DOMElemento 3 · carga local de prueba S3 · texto repetido para medir DOMElemento 4 · carga local de prueba S3 · te",
+    "link_count": 0,
+    "links_sample": [],
+    "probe_coords": {},
+    "form_values": {},
+    "forms": [],
+    "scrollY": 0,
+    "has_search_input": false,
+    "fixtures": {
+      "shieldCss": "#CybotCookiebotDialog{display:none!important}\n#CybotCookiebotDialogBodyUnderlay{display:none!important}\n#cmplz-cookiebanner-container{display:none!important}\n#consent-banner{display:none!important}\n#cookie-banner{display:none!important}\n#cookie-consent{display:none!important}\n#cookie-law-info-bar{display:none!important}\n#cookie-notice{display:none!important}\n#cookieConsent{display:none!important}\n#cookiebanner{display:none!important}\n#cookiebar{display:none!important}\n#cookiescript_badge{display:none!important}\n#cookiescript_injected{display:none!important}\n#didomi-host{display:none!important}\n#gdpr-banner{display:none!important}\n#moove_gdpr_cookie_info_bar{display:none!important}\n#onetrust-banner-sdk{display:none!important}\n#onetrust-consent-sdk{display:none!important}\n#qc-cmp2-container{display:none!important}\n#truste-consent-track{display:none!important}\n#wt-cli-cookie-bar{display:none!important}\n.cli-modal-backdrop{display:none!important}\n.cmplz-cookiebanner{display:none!important}\n.consent-banner{display:none!important}\n.cookie-banner{display:none!important}\n.cookie-bar{display:none!important}\n.cookie-consent{display:none!important}\n.cookie-consent-banner{display:none!important}\n.cookie-law-info-bar{display:none!important}\n.cookie-notice{display:none!important}\n.cookiebanner{display:none!important}\n.didomi-popup-container{display:none!important}\n.gdpr-banner{display:none!important}\n.moove_gdpr_cookie_info_bar{display:none!important}\n.onetrust-pc-dark-filter{display:none!important}\n.qc-cmp2-summary-info{display:none!important}\n.truste_overlay{display:none!important}\n[class*=\"cookie-banner\"]{display:none!important}\n[class*=\"cookie-consent\"]{display:none!important}\n[class*=\"cookie-notice\"]{display:none!important}\n[id*=\"cookie-banner\"]{display:none!important}\n[id*=\"cookie-consent\"]{display:none!important}\n[id*=\"cookie-notice\"]{display:none!important}",
+      "shieldGuard": true,
+      "adScript": false,
+      "s2c": null
+    }
+  },
+  "screenshot": {
+    "path": "screenshots/local-heavy-mp.png",
+    "width": 1024,
+    "height": 768,
+    "bytes": 73117,
+    "window_geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 768
+    },
+    "mean_rgb": [
+      208.45,
+      213.9,
+      221.86
+    ],
+    "stddev_rgb": [
+      84.34,
+      75.93,
+      64.62
+    ],
+    "gray_range": [
+      0,
+      255
+    ],
+    "uniform_color": false
+  },
+  "exit_code": 0,
+  "exit_via": "ctrl_q",
+  "elapsed_total_s": 4.822,
+  "log_file": "results/local-heavy-mp.log",
+  "load_events": [
+    {
+      "t": 0.158,
+      "tab": 1,
+      "status": "HeadParsed"
+    },
+    {
+      "t": 0.3,
+      "tab": 1,
+      "status": "Complete"
+    }
+  ],
+  "main_tab_id": 1,
+  "observed_statuses": [
+    "HeadParsed",
+    "Complete"
+  ],
+  "time_to_head_parsed_s": 0.158,
+  "time_to_complete_s": 0.3,
+  "time_to_stopped_s": null,
+  "completed_within_timebox": true,
+  "post_load_evals": [
+    {
+      "t": 0.321,
+      "line": "S2_EVAL tab=1 post_load {\"readyState\":\"complete\",\"href\":\"http://127.0.0.1:36581/heavy\",\"title\":\"S3 Local Heavy\",\"bodyTextLen\":86561,\"bodyHtmlLen\":114793,\"scripts\":2,\"images\":2,\"iframes\":0,\"links\":0,\"stylesheets\":2,\"videoCount\":0,\"videos\":[],\"resourceCount\":4,\"canvases\":1,\"cookieLen\":0,\"bodySample\":\"S3 · Local pesado y JS reloj: inicializando fetch: ok=true items=3 Elemento 0 · carga local de prueba S3 · texto repetido para medir DOM Elemento 1 · carga local de prueba S3 · texto repetido para med",
+      "value": {
+        "readyState": "complete",
+        "href": "http://127.0.0.1:36581/heavy",
+        "title": "S3 Local Heavy",
+        "bodyTextLen": 86561,
+        "bodyHtmlLen": 114793,
+        "scripts": 2,
+        "images": 2,
+        "iframes": 0,
+        "links": 0,
+        "stylesheets": 2,
+        "videoCount": 0,
+        "videos": [],
+        "resourceCount": 4,
+        "canvases": 1,
+        "cookieLen": 0,
+        "bodySample": "S3 · Local pesado y JS reloj: inicializando fetch: ok=true items=3 Elemento 0 · carga local de prueba S3 · texto repetido para medir DOM Elemento 1 · carga local de prueba S3 · texto repetido para medir DOM Elemento 2 · carga local de prueb"
+      }
+    }
+  ],
+  "post_load_probe": {
+    "readyState": "complete",
+    "href": "http://127.0.0.1:36581/heavy",
+    "title": "S3 Local Heavy",
+    "bodyTextLen": 86561,
+    "bodyHtmlLen": 114793,
+    "scripts": 2,
+    "images": 2,
+    "iframes": 0,
+    "links": 0,
+    "stylesheets": 2,
+    "videoCount": 0,
+    "videos": [],
+    "resourceCount": 4,
+    "canvases": 1,
+    "cookieLen": 0,
+    "bodySample": "S3 · Local pesado y JS reloj: inicializando fetch: ok=true items=3 Elemento 0 · carga local de prueba S3 · texto repetido para medir DOM Elemento 1 · carga local de prueba S3 · texto repetido para medir DOM Elemento 2 · carga local de prueb"
+  },
+  "post_load_time_s": 0.321,
+  "probe_initial": {
+    "readyState": "complete",
+    "href": "http://127.0.0.1:36581/heavy",
+    "title": "S3 Local Heavy",
+    "bodyTextLen": 86561,
+    "bodyHtmlLen": 114793,
+    "scripts": 2,
+    "images": 2,
+    "iframes": 0,
+    "links": 0,
+    "stylesheets": 2,
+    "videoCount": 0,
+    "videos": [],
+    "resourceCount": 4,
+    "canvases": 1,
+    "cookieLen": 0,
+    "bodySample": "S3 · Local pesado y JS reloj: inicializando fetch: ok=true items=3 Elemento 0 · carga local de prueba S3 · texto repetido para medir DOM Elemento 1 · carga local de prueba S3 · texto repetido para medir DOM Elemento 2 · carga local de prueb",
+    "error": null
+  },
+  "titles": [
+    {
+      "t": 0.158,
+      "tab": 1,
+      "title": ""
+    },
+    {
+      "t": 0.158,
+      "tab": 1,
+      "title": "S3 Local Heavy"
+    }
+  ],
+  "urls": [
+    {
+      "t": 0.155,
+      "tab": 1,
+      "url": "http://127.0.0.1:36581/heavy"
+    }
+  ],
+  "final_title": "S3 Local Heavy",
+  "final_url": "http://127.0.0.1:36581/heavy",
+  "console": {
+    "count": 3,
+    "by_level": {
+      "Log": 3
+    },
+    "error_warn_samples": []
+  },
+  "shell_errors": [],
+  "crashes": [],
+  "panics": [],
+  "shields_blocked_count": 0,
+  "child_process_lines": [],
+  "server": {
+    "request_count": 6,
+    "path_counts": {
+      "/heavy": 1,
+      "/heavy.css": 1,
+      "/pixel.png": 1,
+      "/heavy.js": 1,
+      "/api/data": 1,
+      "/favicon.ico": 1
+    },
+    "posts": [],
+    "client_probes": [],
+    "welcome_authorized": null,
+    "login_status": null,
+    "user_agents": [
+      "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Servo/0.9.0 Firefox/153.0"
+    ]
+  }
+}

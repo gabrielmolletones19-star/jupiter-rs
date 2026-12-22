@@ -1,0 +1,486 @@
+{
+  "scenario": "local-login",
+  "category": "formulario-login",
+  "url": "http://127.0.0.1:36581/login",
+  "note": "Login local real con xdotool: teclado en usuario/contraseña, submit, POST, 303+cookie y /welcome.",
+  "multiprocess": false,
+  "timebox_s": 10,
+  "exit_after_s": 28,
+  "binary": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+  "command_preview": [
+    "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+    "--width",
+    "1024",
+    "--height",
+    "768",
+    "--exit-after-seconds",
+    "28",
+    "--no-sleep",
+    "--post-load-js",
+    "<PROBE_JS>",
+    "http://127.0.0.1:36581/login"
+  ],
+  "probe_delayed_ms": 0,
+  "started_at": "2026-12-22T05:01:00.298533+00:00",
+  "xdotool_calls": 19,
+  "window_ready": true,
+  "window_ready_s": 0.106,
+  "initial_load_found": true,
+  "initial_load_time_s": 0.16,
+  "timeout": false,
+  "login": {
+    "form_snapshot": {
+      "title": "S3 Login local",
+      "url": "http://127.0.0.1:36581/login",
+      "page": "",
+      "error": null,
+      "bodyText_len": 91,
+      "bodyText_sample": "Acceso local S3 Usuario Contraseña Entrar Fixture local de pruebas · credenciales ficticias",
+      "text_len": 91,
+      "text_sample": "Acceso local S3 Usuario Contraseña Entrar Fixture local de pruebas · credenciales ficticias",
+      "link_count": 0,
+      "links_sample": [],
+      "probe_coords": {
+        "user": {
+          "x": 512,
+          "y": 196,
+          "w": 380,
+          "h": 45
+        },
+        "pass": {
+          "x": 512,
+          "y": 281,
+          "w": 380,
+          "h": 45
+        },
+        "submit": {
+          "x": 512,
+          "y": 350,
+          "w": 380,
+          "h": 43
+        }
+      },
+      "form_values": {
+        "username": {
+          "value": ""
+        },
+        "password": {
+          "value": ""
+        }
+      },
+      "forms": [
+        {
+          "id": "login-form",
+          "action": "/login",
+          "method": "post"
+        }
+      ],
+      "scrollY": 0,
+      "has_search_input": false,
+      "fixtures": {
+        "shieldCss": "#CybotCookiebotDialog{display:none!important}\n#CybotCookiebotDialogBodyUnderlay{display:none!important}\n#cmplz-cookiebanner-container{display:none!important}\n#consent-banner{display:none!important}\n#cookie-banner{display:none!important}\n#cookie-consent{display:none!important}\n#cookie-law-info-bar{display:none!important}\n#cookie-notice{display:none!important}\n#cookieConsent{display:none!important}\n#cookiebanner{display:none!important}\n#cookiebar{display:none!important}\n#cookiescript_badge{display:none!important}\n#cookiescript_injected{display:none!important}\n#didomi-host{display:none!important}\n#gdpr-banner{display:none!important}\n#moove_gdpr_cookie_info_bar{display:none!important}\n#onetrust-banner-sdk{display:none!important}\n#onetrust-consent-sdk{display:none!important}\n#qc-cmp2-container{display:none!important}\n#truste-consent-track{display:none!important}\n#wt-cli-cookie-bar{display:none!important}\n.cli-modal-backdrop{display:none!important}\n.cmplz-cookiebanner{display:none!important}\n.consent-banner{display:none!important}\n.cookie-banner{display:none!important}\n.cookie-bar{display:none!important}\n.cookie-consent{display:none!important}\n.cookie-consent-banner{display:none!important}\n.cookie-law-info-bar{display:none!important}\n.cookie-notice{display:none!important}\n.cookiebanner{display:none!important}\n.didomi-popup-container{display:none!important}\n.gdpr-banner{display:none!important}\n.moove_gdpr_cookie_info_bar{display:none!important}\n.onetrust-pc-dark-filter{display:none!important}\n.qc-cmp2-summary-info{display:none!important}\n.truste_overlay{display:none!important}\n[class*=\"cookie-banner\"]{display:none!important}\n[class*=\"cookie-consent\"]{display:none!important}\n[class*=\"cookie-notice\"]{display:none!important}\n[id*=\"cookie-banner\"]{display:none!important}\n[id*=\"cookie-consent\"]{display:none!important}\n[id*=\"cookie-notice\"]{display:none!important}",
+        "shieldGuard": true,
+        "adScript": false,
+        "s2c": null
+      }
+    },
+    "typed_snapshot": {
+      "title": "S3 Login local",
+      "url": "http://127.0.0.1:36581/login",
+      "page": "",
+      "error": null,
+      "bodyText_len": 91,
+      "bodyText_sample": "Acceso local S3 Usuario Contraseña Entrar Fixture local de pruebas · credenciales ficticias",
+      "text_len": 91,
+      "text_sample": "Acceso local S3 Usuario Contraseña Entrar Fixture local de pruebas · credenciales ficticias",
+      "link_count": 0,
+      "links_sample": [],
+      "probe_coords": {
+        "user": {
+          "x": 512,
+          "y": 196,
+          "w": 380,
+          "h": 45
+        },
+        "pass": {
+          "x": 512,
+          "y": 284,
+          "w": 380,
+          "h": 51
+        },
+        "submit": {
+          "x": 512,
+          "y": 356,
+          "w": 380,
+          "h": 43
+        }
+      },
+      "form_values": {
+        "username": {
+          "value": "s3user"
+        },
+        "password": {
+          "value": "s3pass-correcta"
+        }
+      },
+      "forms": [
+        {
+          "id": "login-form",
+          "action": "/login",
+          "method": "post"
+        }
+      ],
+      "scrollY": 0,
+      "has_search_input": false,
+      "fixtures": {
+        "shieldCss": "#CybotCookiebotDialog{display:none!important}\n#CybotCookiebotDialogBodyUnderlay{display:none!important}\n#cmplz-cookiebanner-container{display:none!important}\n#consent-banner{display:none!important}\n#cookie-banner{display:none!important}\n#cookie-consent{display:none!important}\n#cookie-law-info-bar{display:none!important}\n#cookie-notice{display:none!important}\n#cookieConsent{display:none!important}\n#cookiebanner{display:none!important}\n#cookiebar{display:none!important}\n#cookiescript_badge{display:none!important}\n#cookiescript_injected{display:none!important}\n#didomi-host{display:none!important}\n#gdpr-banner{display:none!important}\n#moove_gdpr_cookie_info_bar{display:none!important}\n#onetrust-banner-sdk{display:none!important}\n#onetrust-consent-sdk{display:none!important}\n#qc-cmp2-container{display:none!important}\n#truste-consent-track{display:none!important}\n#wt-cli-cookie-bar{display:none!important}\n.cli-modal-backdrop{display:none!important}\n.cmplz-cookiebanner{display:none!important}\n.consent-banner{display:none!important}\n.cookie-banner{display:none!important}\n.cookie-bar{display:none!important}\n.cookie-consent{display:none!important}\n.cookie-consent-banner{display:none!important}\n.cookie-law-info-bar{display:none!important}\n.cookie-notice{display:none!important}\n.cookiebanner{display:none!important}\n.didomi-popup-container{display:none!important}\n.gdpr-banner{display:none!important}\n.moove_gdpr_cookie_info_bar{display:none!important}\n.onetrust-pc-dark-filter{display:none!important}\n.qc-cmp2-summary-info{display:none!important}\n.truste_overlay{display:none!important}\n[class*=\"cookie-banner\"]{display:none!important}\n[class*=\"cookie-consent\"]{display:none!important}\n[class*=\"cookie-notice\"]{display:none!important}\n[id*=\"cookie-banner\"]{display:none!important}\n[id*=\"cookie-consent\"]{display:none!important}\n[id*=\"cookie-notice\"]{display:none!important}",
+        "shieldGuard": true,
+        "adScript": false,
+        "s2c": null
+      }
+    },
+    "submit_method": "click",
+    "submit_time_s": 2.837,
+    "welcome_load_detected": true,
+    "welcome_complete_s": 2.915,
+    "welcome_title": "S3 Login OK",
+    "welcome_url": "http://127.0.0.1:36581/welcome",
+    "welcome_snapshot_summary": {
+      "title": "S3 Login OK",
+      "url": "http://127.0.0.1:36581/welcome",
+      "page": "",
+      "error": null,
+      "bodyText_len": 120,
+      "bodyText_sample": "Sesión iniciada Bienvenido, s3user Cookie de sesión recibida por el servidor local (HttpOnly). sonda post-login: enviada",
+      "text_len": 1007,
+      "text_sample": "Sesión iniciada Bienvenido, s3user Cookie de sesión recibida por el servidor local (HttpOnly). sonda post-login: enviada (function () { var payload = { readyState: document.readyState, href: location.href, title: document.title, bodyTextLen: document.body ? (document.body.innerText || \"\").length : 0, cookieVisible: document.cookie, scripts: document.scripts ? document.scripts.length : 0, images: d",
+      "link_count": 0,
+      "links_sample": [],
+      "probe_coords": {},
+      "form_values": {},
+      "forms": [],
+      "scrollY": 0,
+      "has_search_input": false,
+      "fixtures": {
+        "shieldCss": "#CybotCookiebotDialog{display:none!important}\n#CybotCookiebotDialogBodyUnderlay{display:none!important}\n#cmplz-cookiebanner-container{display:none!important}\n#consent-banner{display:none!important}\n#cookie-banner{display:none!important}\n#cookie-consent{display:none!important}\n#cookie-law-info-bar{display:none!important}\n#cookie-notice{display:none!important}\n#cookieConsent{display:none!important}\n#cookiebanner{display:none!important}\n#cookiebar{display:none!important}\n#cookiescript_badge{display:none!important}\n#cookiescript_injected{display:none!important}\n#didomi-host{display:none!important}\n#gdpr-banner{display:none!important}\n#moove_gdpr_cookie_info_bar{display:none!important}\n#onetrust-banner-sdk{display:none!important}\n#onetrust-consent-sdk{display:none!important}\n#qc-cmp2-container{display:none!important}\n#truste-consent-track{display:none!important}\n#wt-cli-cookie-bar{display:none!important}\n.cli-modal-backdrop{display:none!important}\n.cmplz-cookiebanner{display:none!important}\n.consent-banner{display:none!important}\n.cookie-banner{display:none!important}\n.cookie-bar{display:none!important}\n.cookie-consent{display:none!important}\n.cookie-consent-banner{display:none!important}\n.cookie-law-info-bar{display:none!important}\n.cookie-notice{display:none!important}\n.cookiebanner{display:none!important}\n.didomi-popup-container{display:none!important}\n.gdpr-banner{display:none!important}\n.moove_gdpr_cookie_info_bar{display:none!important}\n.onetrust-pc-dark-filter{display:none!important}\n.qc-cmp2-summary-info{display:none!important}\n.truste_overlay{display:none!important}\n[class*=\"cookie-banner\"]{display:none!important}\n[class*=\"cookie-consent\"]{display:none!important}\n[class*=\"cookie-notice\"]{display:none!important}\n[id*=\"cookie-banner\"]{display:none!important}\n[id*=\"cookie-consent\"]{display:none!important}\n[id*=\"cookie-notice\"]{display:none!important}",
+        "shieldGuard": true,
+        "adScript": false,
+        "s2c": null
+      }
+    },
+    "token_checks": {
+      "post_received": true,
+      "post_fields_ok": true,
+      "cookie_set": true,
+      "welcome_authorized": true,
+      "client_probe_received": true
+    },
+    "typed_ok": true,
+    "server": {
+      "request_count": 6,
+      "path_counts": {
+        "/login": 2,
+        "/favicon.ico": 2,
+        "/welcome": 1,
+        "/api/client-probe": 1
+      },
+      "posts": [
+        {
+          "path": "/login",
+          "body": "username=s3user&password=s3pass-correcta",
+          "form": {
+            "username": "s3user",
+            "password": "s3pass-correcta"
+          }
+        }
+      ],
+      "client_probes": [
+        {
+          "readyState": "loading",
+          "href": "http://127.0.0.1:36581/welcome",
+          "title": "S3 Login OK",
+          "bodyTextLen": 125,
+          "cookieVisible": "",
+          "scripts": 1,
+          "images": 0,
+          "iframes": 0,
+          "videos": 0
+        }
+      ],
+      "welcome_authorized": true,
+      "login_status": 303,
+      "user_agents": [
+        "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Servo/0.9.0 Firefox/153.0"
+      ]
+    },
+    "all_checks_ok": true
+  },
+  "metrics": {
+    "root_pid": 107435,
+    "interval_seconds": 3.015,
+    "process_count": 1,
+    "thread_count": 48,
+    "pss_mib": 241.77,
+    "rss_mib": 271.27,
+    "private_mib": 221.13,
+    "shared_clean_mib": 50.14,
+    "shared_dirty_mib": 0.0,
+    "cpu_delta_ticks": 0,
+    "cpu_pct_one_core": 0.0,
+    "processes": [
+      {
+        "pid": 107435,
+        "ppid": 107198,
+        "comm": "servo-s2-shell",
+        "threads": 48,
+        "pss_mib": 241.77,
+        "rss_mib": 271.27,
+        "private_mib": 221.13,
+        "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --exit-after-seconds 28 --no-sleep --post-load-js (function(){function __s3p(){try{var vs=[],vv=document.querySel"
+      }
+    ]
+  },
+  "snapshot_summary": {
+    "title": "S3 Login OK",
+    "url": "http://127.0.0.1:36581/welcome",
+    "page": "",
+    "error": null,
+    "bodyText_len": 120,
+    "bodyText_sample": "Sesión iniciada Bienvenido, s3user Cookie de sesión recibida por el servidor local (HttpOnly). sonda post-login: enviada",
+    "text_len": 1007,
+    "text_sample": "Sesión iniciada Bienvenido, s3user Cookie de sesión recibida por el servidor local (HttpOnly). sonda post-login: enviada (function () { var payload = { readyState: document.readyState, href: location.href, title: document.title, bodyTextLen: document.body ? (document.body.innerText || \"\").length : 0, cookieVisible: document.cookie, scripts: document.scripts ? document.scripts.length : 0, images: d",
+    "link_count": 0,
+    "links_sample": [],
+    "probe_coords": {},
+    "form_values": {},
+    "forms": [],
+    "scrollY": 0,
+    "has_search_input": false,
+    "fixtures": {
+      "shieldCss": "#CybotCookiebotDialog{display:none!important}\n#CybotCookiebotDialogBodyUnderlay{display:none!important}\n#cmplz-cookiebanner-container{display:none!important}\n#consent-banner{display:none!important}\n#cookie-banner{display:none!important}\n#cookie-consent{display:none!important}\n#cookie-law-info-bar{display:none!important}\n#cookie-notice{display:none!important}\n#cookieConsent{display:none!important}\n#cookiebanner{display:none!important}\n#cookiebar{display:none!important}\n#cookiescript_badge{display:none!important}\n#cookiescript_injected{display:none!important}\n#didomi-host{display:none!important}\n#gdpr-banner{display:none!important}\n#moove_gdpr_cookie_info_bar{display:none!important}\n#onetrust-banner-sdk{display:none!important}\n#onetrust-consent-sdk{display:none!important}\n#qc-cmp2-container{display:none!important}\n#truste-consent-track{display:none!important}\n#wt-cli-cookie-bar{display:none!important}\n.cli-modal-backdrop{display:none!important}\n.cmplz-cookiebanner{display:none!important}\n.consent-banner{display:none!important}\n.cookie-banner{display:none!important}\n.cookie-bar{display:none!important}\n.cookie-consent{display:none!important}\n.cookie-consent-banner{display:none!important}\n.cookie-law-info-bar{display:none!important}\n.cookie-notice{display:none!important}\n.cookiebanner{display:none!important}\n.didomi-popup-container{display:none!important}\n.gdpr-banner{display:none!important}\n.moove_gdpr_cookie_info_bar{display:none!important}\n.onetrust-pc-dark-filter{display:none!important}\n.qc-cmp2-summary-info{display:none!important}\n.truste_overlay{display:none!important}\n[class*=\"cookie-banner\"]{display:none!important}\n[class*=\"cookie-consent\"]{display:none!important}\n[class*=\"cookie-notice\"]{display:none!important}\n[id*=\"cookie-banner\"]{display:none!important}\n[id*=\"cookie-consent\"]{display:none!important}\n[id*=\"cookie-notice\"]{display:none!important}",
+      "shieldGuard": true,
+      "adScript": false,
+      "s2c": null
+    }
+  },
+  "screenshot": {
+    "path": "screenshots/local-login.png",
+    "width": 1024,
+    "height": 768,
+    "bytes": 16956,
+    "window_geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 768
+    },
+    "mean_rgb": [
+      238.09,
+      246.72,
+      238.26
+    ],
+    "stddev_rgb": [
+      19.79,
+      16.0,
+      18.22
+    ],
+    "gray_range": [
+      38,
+      255
+    ],
+    "uniform_color": false
+  },
+  "exit_code": 0,
+  "exit_via": "ctrl_q",
+  "elapsed_total_s": 7.135,
+  "log_file": "results/local-login.log",
+  "load_events": [
+    {
+      "t": 0.16,
+      "tab": 1,
+      "status": "HeadParsed"
+    },
+    {
+      "t": 0.16,
+      "tab": 1,
+      "status": "Complete"
+    },
+    {
+      "t": 2.909,
+      "tab": 1,
+      "status": "Started"
+    },
+    {
+      "t": 2.91,
+      "tab": 1,
+      "status": "HeadParsed"
+    },
+    {
+      "t": 2.915,
+      "tab": 1,
+      "status": "Complete"
+    }
+  ],
+  "main_tab_id": 1,
+  "observed_statuses": [
+    "HeadParsed",
+    "Complete",
+    "Started"
+  ],
+  "time_to_head_parsed_s": 0.16,
+  "time_to_complete_s": 0.16,
+  "time_to_stopped_s": null,
+  "completed_within_timebox": true,
+  "post_load_evals": [
+    {
+      "t": 0.167,
+      "line": "S2_EVAL tab=1 post_load {\"readyState\":\"complete\",\"href\":\"http://127.0.0.1:36581/login\",\"title\":\"S3 Login local\",\"bodyTextLen\":93,\"bodyHtmlLen\":518,\"scripts\":0,\"images\":0,\"iframes\":0,\"links\":0,\"stylesheets\":2,\"videoCount\":0,\"videos\":[],\"resourceCount\":0,\"canvases\":0,\"cookieLen\":0,\"bodySample\":\"Acceso local S3 Usuario Contraseña Entrar Fixture local de pruebas · credenciales ficticias\"}",
+      "value": {
+        "readyState": "complete",
+        "href": "http://127.0.0.1:36581/login",
+        "title": "S3 Login local",
+        "bodyTextLen": 93,
+        "bodyHtmlLen": 518,
+        "scripts": 0,
+        "images": 0,
+        "iframes": 0,
+        "links": 0,
+        "stylesheets": 2,
+        "videoCount": 0,
+        "videos": [],
+        "resourceCount": 0,
+        "canvases": 0,
+        "cookieLen": 0,
+        "bodySample": "Acceso local S3 Usuario Contraseña Entrar Fixture local de pruebas · credenciales ficticias"
+      }
+    }
+  ],
+  "post_load_probe": {
+    "readyState": "complete",
+    "href": "http://127.0.0.1:36581/login",
+    "title": "S3 Login local",
+    "bodyTextLen": 93,
+    "bodyHtmlLen": 518,
+    "scripts": 0,
+    "images": 0,
+    "iframes": 0,
+    "links": 0,
+    "stylesheets": 2,
+    "videoCount": 0,
+    "videos": [],
+    "resourceCount": 0,
+    "canvases": 0,
+    "cookieLen": 0,
+    "bodySample": "Acceso local S3 Usuario Contraseña Entrar Fixture local de pruebas · credenciales ficticias"
+  },
+  "post_load_time_s": 0.167,
+  "probe_initial": {
+    "readyState": "complete",
+    "href": "http://127.0.0.1:36581/login",
+    "title": "S3 Login local",
+    "bodyTextLen": 93,
+    "bodyHtmlLen": 518,
+    "scripts": 0,
+    "images": 0,
+    "iframes": 0,
+    "links": 0,
+    "stylesheets": 2,
+    "videoCount": 0,
+    "videos": [],
+    "resourceCount": 0,
+    "canvases": 0,
+    "cookieLen": 0,
+    "bodySample": "Acceso local S3 Usuario Contraseña Entrar Fixture local de pruebas · credenciales ficticias",
+    "error": null
+  },
+  "titles": [
+    {
+      "t": 0.16,
+      "tab": 1,
+      "title": ""
+    },
+    {
+      "t": 0.16,
+      "tab": 1,
+      "title": "S3 Login local"
+    },
+    {
+      "t": 2.873,
+      "tab": 1,
+      "title": ""
+    },
+    {
+      "t": 2.91,
+      "tab": 1,
+      "title": ""
+    },
+    {
+      "t": 2.91,
+      "tab": 1,
+      "title": "S3 Login OK"
+    }
+  ],
+  "urls": [
+    {
+      "t": 0.139,
+      "tab": 1,
+      "url": "http://127.0.0.1:36581/login"
+    },
+    {
+      "t": 2.873,
+      "tab": 1,
+      "url": "http://127.0.0.1:36581/welcome"
+    }
+  ],
+  "final_title": "S3 Login local",
+  "final_url": "http://127.0.0.1:36581/login",
+  "console": {
+    "count": 2,
+    "by_level": {
+      "Log": 2
+    },
+    "error_warn_samples": []
+  },
+  "shell_errors": [],
+  "crashes": [],
+  "panics": [],
+  "shields_blocked_count": 0,
+  "child_process_lines": [],
+  "server": {
+    "request_count": 6,
+    "path_counts": {
+      "/login": 2,
+      "/favicon.ico": 2,
+      "/welcome": 1,
+      "/api/client-probe": 1
+    },
+    "posts": [
+      {
+        "path": "/login",
+        "body": "username=s3user&password=s3pass-correcta",
+        "form": {
+          "username": "s3user",
+          "password": "s3pass-correcta"
+        }
+      }
+    ],
+    "client_probes": [
+      {
+        "readyState": "loading",
+        "href": "http://127.0.0.1:36581/welcome",
+        "title": "S3 Login OK",
+        "bodyTextLen": 125,
+        "cookieVisible": "",
+        "scripts": 1,
+        "images": 0,
+        "iframes": 0,
+        "videos": 0
+      }
+    ],
+    "welcome_authorized": true,
+    "login_status": 303,
+    "user_agents": [
+      "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Servo/0.9.0 Firefox/153.0"
+    ]
+  }
+}

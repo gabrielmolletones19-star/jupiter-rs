@@ -1,0 +1,303 @@
+{
+  "scenario": "mercadolibre",
+  "category": "comercio",
+  "url": "https://www.mercadolibre.com.ar/",
+  "note": "MercadoLibre Argentina portada pública.",
+  "multiprocess": false,
+  "timebox_s": 20,
+  "exit_after_s": 36,
+  "binary": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+  "command_preview": [
+    "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+    "--width",
+    "1024",
+    "--height",
+    "768",
+    "--exit-after-seconds",
+    "36",
+    "--no-sleep",
+    "--post-load-js",
+    "<PROBE_JS>",
+    "https://www.mercadolibre.com.ar/"
+  ],
+  "probe_delayed_ms": 0,
+  "started_at": "2026-12-22T05:02:10.514071+00:00",
+  "xdotool_calls": 5,
+  "window_ready": true,
+  "window_ready_s": 0.11,
+  "initial_load_found": true,
+  "initial_load_time_s": 5.381,
+  "timeout": false,
+  "metrics": {
+    "root_pid": 108124,
+    "interval_seconds": 3.021,
+    "process_count": 1,
+    "thread_count": 146,
+    "pss_mib": 549.47,
+    "rss_mib": 580.33,
+    "private_mib": 528.09,
+    "shared_clean_mib": 52.23,
+    "shared_dirty_mib": 0.0,
+    "cpu_delta_ticks": 266,
+    "cpu_pct_one_core": 88.05,
+    "processes": [
+      {
+        "pid": 108124,
+        "ppid": 107198,
+        "comm": "servo-s2-shell",
+        "threads": 146,
+        "pss_mib": 549.47,
+        "rss_mib": 580.33,
+        "private_mib": 528.09,
+        "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --exit-after-seconds 36 --no-sleep --post-load-js (function(){function __s3p(){try{var vs=[],vv=document.querySel"
+      }
+    ]
+  },
+  "snapshot_summary": {
+    "title": "Mercado Libre Argentina - Envíos Gratis en el día",
+    "url": "https://www.mercadolibre.com.ar/",
+    "page": "",
+    "error": null,
+    "bodyText_len": 1400,
+    "bodyText_sample": "Saltar al contenido Menú de atajos Saltar a Saltar el contenido Comentar sobre accesibilidad Métodos abreviados de teclado Buscar Mayús + / Mis compras Alt / Opción + Mayús + P Carrito Alt / Opción + Mayús + C Abrir/cerrar el menú de atajos Alt / Opción + Mayús + Z Mercado Libre Argentina - Donde comprar y vender de todo Ingresá lo que quieras encontrar Enviar a Capital Federal Categorías Ofertas ",
+    "text_len": 4000,
+    "text_sample": "(function(){let e=window._n;function t(e,t){typeof WMANS<`u`&&WMANS.recordHistogram&&WMANS.recordHistogram(`nordic.hydration.time`,t,`ms`,{state:e,metric_version:`1.0.0`})}function n(){let n=Math.random()<.02,r,i;if(n){let e=performance.getEntriesByType(`navigation`)[0];e&&(i=e.responseStart)}Object.defineProperty(e,\"pageState\",{configurable:!1,get:()=>r,set:a=>{if(r===a||(r=a,e.dispatchEvent(`pag",
+    "link_count": 207,
+    "links_sample": [
+      {
+        "href": "#root-app",
+        "text": "Saltar al contenido"
+      },
+      {
+        "href": "#root-app",
+        "text": "Saltar el contenido"
+      },
+      {
+        "href": "https://www.mercadolibre.com.ar/accesibilidad/feedback",
+        "text": "Comentar sobre accesibilidad"
+      },
+      {
+        "href": "#cb1-edit",
+        "text": "Buscar Mayús + /"
+      },
+      {
+        "href": "https://myaccount.mercadolibre.com.ar/purchases/list",
+        "text": "Mis compras Alt / Opción + Mayús + P"
+      },
+      {
+        "href": "https://www.mercadolibre.com.ar/gz/cart/v2",
+        "text": "Carrito Alt / Opción + Mayús + C"
+      },
+      {
+        "href": "#",
+        "text": "Abrir/cerrar el menú de atajos Alt / Opción + Mayús + Z"
+      },
+      {
+        "href": "//www.mercadolibre.com.ar",
+        "text": "Mercado Libre Argentina - Donde comprar y vender de todo"
+      }
+    ],
+    "probe_coords": {},
+    "form_values": {
+      "cb1-edit": {
+        "value": ""
+      }
+    },
+    "forms": [
+      {
+        "id": "",
+        "action": "https://www.mercadolibre.com.ar/jm/search",
+        "method": "get"
+      }
+    ],
+    "scrollY": 0,
+    "has_search_input": false,
+    "fixtures": {
+      "shieldCss": "#CybotCookiebotDialog{display:none!important}\n#CybotCookiebotDialogBodyUnderlay{display:none!important}\n#cmplz-cookiebanner-container{display:none!important}\n#consent-banner{display:none!important}\n#cookie-banner{display:none!important}\n#cookie-consent{display:none!important}\n#cookie-law-info-bar{display:none!important}\n#cookie-notice{display:none!important}\n#cookieConsent{display:none!important}\n#cookiebanner{display:none!important}\n#cookiebar{display:none!important}\n#cookiescript_badge{display:none!important}\n#cookiescript_injected{display:none!important}\n#didomi-host{display:none!important}\n#gdpr-banner{display:none!important}\n#moove_gdpr_cookie_info_bar{display:none!important}\n#onetrust-banner-sdk{display:none!important}\n#onetrust-consent-sdk{display:none!important}\n#qc-cmp2-container{display:none!important}\n#truste-consent-track{display:none!important}\n#wt-cli-cookie-bar{display:none!important}\n.cli-modal-backdrop{display:none!important}\n.cmplz-cookiebanner{display:none!important}\n.consent-banner{display:none!important}\n.cookie-banner{display:none!important}\n.cookie-bar{display:none!important}\n.cookie-consent{display:none!important}\n.cookie-consent-banner{display:none!important}\n.cookie-law-info-bar{display:none!important}\n.cookie-notice{display:none!important}\n.cookiebanner{display:none!important}\n.didomi-popup-container{display:none!important}\n.gdpr-banner{display:none!important}\n.moove_gdpr_cookie_info_bar{display:none!important}\n.onetrust-pc-dark-filter{display:none!important}\n.qc-cmp2-summary-info{display:none!important}\n.truste_overlay{display:none!important}\n[class*=\"cookie-banner\"]{display:none!important}\n[class*=\"cookie-consent\"]{display:none!important}\n[class*=\"cookie-notice\"]{display:none!important}\n[id*=\"cookie-banner\"]{display:none!important}\n[id*=\"cookie-consent\"]{display:none!important}\n[id*=\"cookie-notice\"]{display:none!important}",
+      "shieldGuard": true,
+      "adScript": false,
+      "s2c": null
+    }
+  },
+  "screenshot": {
+    "path": "screenshots/mercadolibre.png",
+    "width": 1024,
+    "height": 768,
+    "bytes": 240156,
+    "window_geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 768
+    },
+    "mean_rgb": [
+      223.16,
+      223.95,
+      181.99
+    ],
+    "stddev_rgb": [
+      63.27,
+      61.98,
+      86.52
+    ],
+    "gray_range": [
+      0,
+      255
+    ],
+    "uniform_color": false
+  },
+  "exit_code": 0,
+  "exit_via": "ctrl_q",
+  "elapsed_total_s": 10.131,
+  "log_file": "results/mercadolibre.log",
+  "load_events": [
+    {
+      "t": 1.661,
+      "tab": 1,
+      "status": "HeadParsed"
+    },
+    {
+      "t": 5.381,
+      "tab": 1,
+      "status": "Complete"
+    }
+  ],
+  "main_tab_id": 1,
+  "observed_statuses": [
+    "HeadParsed",
+    "Complete"
+  ],
+  "time_to_head_parsed_s": 1.661,
+  "time_to_complete_s": 5.381,
+  "time_to_stopped_s": null,
+  "completed_within_timebox": true,
+  "post_load_evals": [
+    {
+      "t": 5.401,
+      "line": "S2_EVAL tab=1 post_load {\"readyState\":\"interactive\",\"href\":\"https://www.mercadolibre.com.ar/\",\"title\":\"Mercado Libre Argentina - Envíos Gratis en el día\",\"bodyTextLen\":4777,\"bodyHtmlLen\":324553,\"scripts\":85,\"images\":74,\"iframes\":1,\"links\":263,\"stylesheets\":13,\"videoCount\":0,\"videos\":[],\"resourceCount\":134,\"canvases\":0,\"cookieLen\":247,\"bodySample\":\"Saltar al contenido Menú de atajos Saltar a Saltar el contenido Comentar sobre accesibilidad Métodos abreviados de teclado Buscar Mayús + / Mis compra",
+      "value": {
+        "readyState": "interactive",
+        "href": "https://www.mercadolibre.com.ar/",
+        "title": "Mercado Libre Argentina - Envíos Gratis en el día",
+        "bodyTextLen": 4777,
+        "bodyHtmlLen": 324553,
+        "scripts": 85,
+        "images": 74,
+        "iframes": 1,
+        "links": 263,
+        "stylesheets": 13,
+        "videoCount": 0,
+        "videos": [],
+        "resourceCount": 134,
+        "canvases": 0,
+        "cookieLen": 247,
+        "bodySample": "Saltar al contenido Menú de atajos Saltar a Saltar el contenido Comentar sobre accesibilidad Métodos abreviados de teclado Buscar Mayús + / Mis compras Alt / Opción + Mayús + P Carrito Alt / Opción + Mayús + C Abrir/cerrar el menú de atajos"
+      }
+    }
+  ],
+  "post_load_probe": {
+    "readyState": "interactive",
+    "href": "https://www.mercadolibre.com.ar/",
+    "title": "Mercado Libre Argentina - Envíos Gratis en el día",
+    "bodyTextLen": 4777,
+    "bodyHtmlLen": 324553,
+    "scripts": 85,
+    "images": 74,
+    "iframes": 1,
+    "links": 263,
+    "stylesheets": 13,
+    "videoCount": 0,
+    "videos": [],
+    "resourceCount": 134,
+    "canvases": 0,
+    "cookieLen": 247,
+    "bodySample": "Saltar al contenido Menú de atajos Saltar a Saltar el contenido Comentar sobre accesibilidad Métodos abreviados de teclado Buscar Mayús + / Mis compras Alt / Opción + Mayús + P Carrito Alt / Opción + Mayús + C Abrir/cerrar el menú de atajos"
+  },
+  "post_load_time_s": 5.401,
+  "probe_initial": {
+    "readyState": "interactive",
+    "href": "https://www.mercadolibre.com.ar/",
+    "title": "Mercado Libre Argentina - Envíos Gratis en el día",
+    "bodyTextLen": 4777,
+    "bodyHtmlLen": 324553,
+    "scripts": 85,
+    "images": 74,
+    "iframes": 1,
+    "links": 263,
+    "stylesheets": 13,
+    "videoCount": 0,
+    "videos": [],
+    "resourceCount": 134,
+    "canvases": 0,
+    "cookieLen": 247,
+    "bodySample": "Saltar al contenido Menú de atajos Saltar a Saltar el contenido Comentar sobre accesibilidad Métodos abreviados de teclado Buscar Mayús + / Mis compras Alt / Opción + Mayús + P Carrito Alt / Opción + Mayús + C Abrir/cerrar el menú de atajos",
+    "error": null
+  },
+  "titles": [
+    {
+      "t": 1.068,
+      "tab": 1,
+      "title": ""
+    },
+    {
+      "t": 1.068,
+      "tab": 1,
+      "title": "Mercado Libre Argentina - Envíos Gratis en el día"
+    }
+  ],
+  "urls": [
+    {
+      "t": 1.041,
+      "tab": 1,
+      "url": "https://www.mercadolibre.com.ar/"
+    },
+    {
+      "t": 6.348,
+      "tab": 1,
+      "url": "https://www.mercadolibre.com.ar/"
+    }
+  ],
+  "final_title": "Mercado Libre Argentina - Envíos Gratis en el día",
+  "final_url": "https://www.mercadolibre.com.ar/",
+  "console": {
+    "count": 9,
+    "by_level": {
+      "Error": 3,
+      "Warn": 3,
+      "Log": 3
+    },
+    "error_warn_samples": [
+      {
+        "level": "Error",
+        "message": "Unhandled promise rejection: (new ReferenceError(\"IntersectionObserver is not defined\", \"https://http2.mlstatic.com/frontend-assets/adn-frontend-library/video-simple-banner.1.12.9.js\", 2))"
+      },
+      {
+        "level": "Warn",
+        "message": "No valid entry type provided to observe()."
+      },
+      {
+        "level": "Warn",
+        "message": "No valid entry type provided to observe()."
+      },
+      {
+        "level": "Warn",
+        "message": "[GSI_LOGGER]: Your client application uses one of the Google One Tap prompt UI status methods that may stop functioning when FedCM becomes mandatory. Refer to the migration guide to update your code accordingly and opt-in to FedCM to test your changes. Learn more: https://developers.google.com/ident"
+      },
+      {
+        "level": "Error",
+        "message": "Error at :0:0 ResizeObserver loop completed with undelivered notifications."
+      },
+      {
+        "level": "Error",
+        "message": "Error at :0:0 ResizeObserver loop completed with undelivered notifications."
+      }
+    ]
+  },
+  "shell_errors": [],
+  "crashes": [],
+  "panics": [],
+  "shields_blocked_count": 1,
+  "child_process_lines": [
+    "[2026-12-22T05:02:12Z ERROR script::dom::html::scripting::htmlscriptelement] Fetching classic script failed Load cancelled (UrlWithBlobClaim { url: \"https://static.hotjar.com/c/hotjar-720735.js?sv=5\", token: None })"
+  ]
+}

@@ -1,0 +1,267 @@
+{
+  "scenario": "jupiter-control",
+  "category": "control-interno",
+  "url": "jupiter://newtab",
+  "note": "Página interna jupiter://newtab como control del shell en el mismo Xvfb.",
+  "multiprocess": false,
+  "timebox_s": 6,
+  "exit_after_s": 16,
+  "binary": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+  "command_preview": [
+    "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+    "--width",
+    "1024",
+    "--height",
+    "768",
+    "--exit-after-seconds",
+    "16",
+    "--no-sleep",
+    "--post-load-js",
+    "<PROBE_JS>",
+    "jupiter://newtab"
+  ],
+  "probe_delayed_ms": 0,
+  "started_at": "2026-12-22T05:00:45.310762+00:00",
+  "xdotool_calls": 5,
+  "window_ready": true,
+  "window_ready_s": 0.128,
+  "initial_load_found": true,
+  "initial_load_time_s": 0.204,
+  "timeout": false,
+  "metrics": {
+    "root_pid": 107204,
+    "interval_seconds": 3.015,
+    "process_count": 1,
+    "thread_count": 47,
+    "pss_mib": 255.75,
+    "rss_mib": 287.01,
+    "private_mib": 235.06,
+    "shared_clean_mib": 51.95,
+    "shared_dirty_mib": 0.0,
+    "cpu_delta_ticks": 236,
+    "cpu_pct_one_core": 78.27,
+    "processes": [
+      {
+        "pid": 107204,
+        "ppid": 107198,
+        "comm": "servo-s2-shell",
+        "threads": 47,
+        "pss_mib": 255.75,
+        "rss_mib": 287.01,
+        "private_mib": 235.06,
+        "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --exit-after-seconds 16 --no-sleep --post-load-js (function(){function __s3p(){try{var vs=[],vv=document.querySel"
+      }
+    ]
+  },
+  "snapshot_summary": {
+    "title": "Nueva pestaña",
+    "url": "jupiter://newtab",
+    "page": "newtab",
+    "error": null,
+    "bodyText_len": 495,
+    "bodyText_sample": "Jupiter RUST · SERVO Jupiter Navegador en Rust · rápido y ligero Y YouTube youtube.com W Wikipedia es.wikipedia.org G GitHub github.com X X x.com R Reddit reddit.com M MDN developer.mozilla.org RELOJ Hora local 01:00 Martes, 22 de diciembre de 2026 POMODORO Listo 25:00 Enfoque 25 Descanso 5 Largo 15 Iniciar Reiniciar SONIDOS Silencio Lluvia Ruido marrón Oleaje Viento Volumen 55 % Detener Fondo Aur",
+    "text_len": 4000,
+    "text_sample": "JupiterRUST · SERVOJupiterNavegador en Rust · rápido y ligeroYYouTubeyoutube.comWWikipediaes.wikipedia.orgGGitHubgithub.comXXx.comRRedditreddit.comMMDNdeveloper.mozilla.orgRelojHora local01:00Martes, 22 de diciembre de 2026PomodoroListo25:00Enfoque 25Descanso 5Largo 15IniciarReiniciarSonidosSilencioLluviaRuido marrónOleajeVientoVolumen55 %DetenerFondoAuroraNegro OLEDOcéanoAtardecerAjustesCtrl+K pa",
+    "link_count": 11,
+    "links_sample": [
+      {
+        "href": "https://www.youtube.com/",
+        "text": "Y YouTube youtube.com"
+      },
+      {
+        "href": "https://es.wikipedia.org/",
+        "text": "W Wikipedia es.wikipedia.org"
+      },
+      {
+        "href": "https://github.com/",
+        "text": "G GitHub github.com"
+      },
+      {
+        "href": "https://x.com/",
+        "text": "X X x.com"
+      },
+      {
+        "href": "https://www.reddit.com/",
+        "text": "R Reddit reddit.com"
+      },
+      {
+        "href": "https://developer.mozilla.org/",
+        "text": "M MDN developer.mozilla.org"
+      },
+      {
+        "href": "jupiter://newtab?bg=aurora",
+        "text": "Aurora"
+      },
+      {
+        "href": "jupiter://newtab?bg=black",
+        "text": "Negro OLED"
+      }
+    ],
+    "probe_coords": {},
+    "form_values": {
+      "sound-volume": {
+        "value": "55"
+      }
+    },
+    "forms": [
+      {
+        "id": "",
+        "action": "https://www.google.com/search?q=",
+        "method": "get"
+      }
+    ],
+    "scrollY": 0,
+    "has_search_input": true,
+    "fixtures": {
+      "shieldCss": "",
+      "shieldGuard": false,
+      "adScript": false,
+      "s2c": null
+    }
+  },
+  "screenshot": {
+    "path": "screenshots/jupiter-control.png",
+    "width": 1024,
+    "height": 768,
+    "bytes": 190797,
+    "window_geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 768
+    },
+    "mean_rgb": [
+      24.96,
+      26.64,
+      35.07
+    ],
+    "stddev_rgb": [
+      37.66,
+      34.49,
+      36.98
+    ],
+    "gray_range": [
+      0,
+      255
+    ],
+    "uniform_color": false
+  },
+  "exit_code": 0,
+  "exit_via": "ctrl_q",
+  "elapsed_total_s": 5.352,
+  "log_file": "results/jupiter-control.log",
+  "load_events": [
+    {
+      "t": 0.179,
+      "tab": 1,
+      "status": "HeadParsed"
+    },
+    {
+      "t": 0.204,
+      "tab": 1,
+      "status": "Complete"
+    }
+  ],
+  "main_tab_id": 1,
+  "observed_statuses": [
+    "HeadParsed",
+    "Complete"
+  ],
+  "time_to_head_parsed_s": 0.179,
+  "time_to_complete_s": 0.204,
+  "time_to_stopped_s": null,
+  "completed_within_timebox": true,
+  "post_load_evals": [
+    {
+      "t": 0.207,
+      "line": "S2_EVAL tab=1 post_load {\"readyState\":\"complete\",\"href\":\"jupiter://newtab\",\"title\":\"Nueva pestaña\",\"bodyTextLen\":497,\"bodyHtmlLen\":24581,\"scripts\":2,\"images\":0,\"iframes\":0,\"links\":11,\"stylesheets\":3,\"videoCount\":0,\"videos\":[],\"resourceCount\":0,\"canvases\":0,\"cookieLen\":0,\"bodySample\":\"Jupiter RUST · SERVO Jupiter Navegador en Rust · rápido y ligero Y YouTube youtube.com W Wikipedia es.wikipedia.org G GitHub github.com X X x.com R Reddit reddit.com M MDN developer.mozilla.org RELOJ Hora local 01:0",
+      "value": {
+        "readyState": "complete",
+        "href": "jupiter://newtab",
+        "title": "Nueva pestaña",
+        "bodyTextLen": 497,
+        "bodyHtmlLen": 24581,
+        "scripts": 2,
+        "images": 0,
+        "iframes": 0,
+        "links": 11,
+        "stylesheets": 3,
+        "videoCount": 0,
+        "videos": [],
+        "resourceCount": 0,
+        "canvases": 0,
+        "cookieLen": 0,
+        "bodySample": "Jupiter RUST · SERVO Jupiter Navegador en Rust · rápido y ligero Y YouTube youtube.com W Wikipedia es.wikipedia.org G GitHub github.com X X x.com R Reddit reddit.com M MDN developer.mozilla.org RELOJ Hora local 01:00 Martes, 22 de diciembre"
+      }
+    }
+  ],
+  "post_load_probe": {
+    "readyState": "complete",
+    "href": "jupiter://newtab",
+    "title": "Nueva pestaña",
+    "bodyTextLen": 497,
+    "bodyHtmlLen": 24581,
+    "scripts": 2,
+    "images": 0,
+    "iframes": 0,
+    "links": 11,
+    "stylesheets": 3,
+    "videoCount": 0,
+    "videos": [],
+    "resourceCount": 0,
+    "canvases": 0,
+    "cookieLen": 0,
+    "bodySample": "Jupiter RUST · SERVO Jupiter Navegador en Rust · rápido y ligero Y YouTube youtube.com W Wikipedia es.wikipedia.org G GitHub github.com X X x.com R Reddit reddit.com M MDN developer.mozilla.org RELOJ Hora local 01:00 Martes, 22 de diciembre"
+  },
+  "post_load_time_s": 0.207,
+  "probe_initial": {
+    "readyState": "complete",
+    "href": "jupiter://newtab",
+    "title": "Nueva pestaña",
+    "bodyTextLen": 497,
+    "bodyHtmlLen": 24581,
+    "scripts": 2,
+    "images": 0,
+    "iframes": 0,
+    "links": 11,
+    "stylesheets": 3,
+    "videoCount": 0,
+    "videos": [],
+    "resourceCount": 0,
+    "canvases": 0,
+    "cookieLen": 0,
+    "bodySample": "Jupiter RUST · SERVO Jupiter Navegador en Rust · rápido y ligero Y YouTube youtube.com W Wikipedia es.wikipedia.org G GitHub github.com X X x.com R Reddit reddit.com M MDN developer.mozilla.org RELOJ Hora local 01:00 Martes, 22 de diciembre",
+    "error": null
+  },
+  "titles": [
+    {
+      "t": 0.179,
+      "tab": 1,
+      "title": ""
+    },
+    {
+      "t": 0.179,
+      "tab": 1,
+      "title": "Nueva pestaña"
+    }
+  ],
+  "urls": [
+    {
+      "t": 0.154,
+      "tab": 1,
+      "url": "jupiter://newtab"
+    }
+  ],
+  "final_title": "Nueva pestaña",
+  "final_url": "jupiter://newtab",
+  "console": {
+    "count": 0,
+    "by_level": {},
+    "error_warn_samples": []
+  },
+  "shell_errors": [],
+  "crashes": [],
+  "panics": [],
+  "shields_blocked_count": 0,
+  "child_process_lines": []
+}

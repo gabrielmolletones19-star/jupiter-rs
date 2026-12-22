@@ -1,15 +1,15 @@
 # Laboratorio Servo (`experiments/servo-shell`)
 
 > Rama experimental, **no se mergea a `master`**. Plan general: [`docs/PLAN-RAMAS.md`](../../docs/PLAN-RAMAS.md).
-> Estado: **2026-12-21/22 — S0, S1, S2a, S2b y S2c completados con salvedades; build sin
-> warnings validado y `MOZJS_FROM_SOURCE=1` OK con clang-19** (S2 sigue `[ ]`: quedan
-> `EngineBackend`, chrome persistente/popups/animación, descargas nativas sin API de
-> Servo 0.9.0 y S3)
+> Estado: **2026-12-22 — S0, S1, S2a, S2b, S2c y S3 (matriz de webs reales, experimental)
+> completados con salvedades; build sin warnings validado y `MOZJS_FROM_SOURCE=1` OK con
+> clang-19** (S2 sigue `[ ]`: quedan `EngineBackend`, chrome persistente/popups/animación y
+> descargas nativas sin API de Servo 0.9.0; **S4 medios/GPU pendiente**)
 > (shell mínimo en [`s0/`](s0/REPORT.md), navegación multitab en [`s1/`](s1/REPORT.md),
-> S2a en [`s2/REPORT.md`](s2/REPORT.md), S2b en [`s2/REPORT-S2B.md`](s2/REPORT-S2B.md) y
-> S2c en [`s2/REPORT-S2C.md`](s2/REPORT-S2C.md); mediciones reales en Xvfb; sin integración
-> con la UI de `master` todavía; build limpio y SpiderMonkey desde fuente en
-> [`clean-build/REPORT.md`](clean-build/REPORT.md)).
+> S2a en [`s2/REPORT.md`](s2/REPORT.md), S2b en [`s2/REPORT-S2B.md`](s2/REPORT-S2B.md),
+> S2c en [`s2/REPORT-S2C.md`](s2/REPORT-S2C.md) y S3 en [`s3/REPORT.md`](s3/REPORT.md);
+> mediciones reales en Xvfb; sin integración con la UI de `master` todavía; build limpio y
+> SpiderMonkey desde fuente en [`clean-build/REPORT.md`](clean-build/REPORT.md)).
 
 ## Objetivo
 
@@ -313,6 +313,55 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
 - Detalle completo, APIs literales, comandos y tablas: [`s2/REPORT-S2C.md`](s2/REPORT-S2C.md),
   `s2/results-s2c/*.json` y [`docs/BENCHMARK.md`](../../docs/BENCHMARK.md#servo-090--s2c-memory-saver-y-escudos-reales-linuxxvfb-2026-12-21-experimental).
 
+## Hallazgos S3 (2026-12-22)
+
+- **Matriz reproducible en `s3/`:** 15 escenarios en Xvfb aislado (:85, `HOME`/XDG bajo
+  `/tmp/opencode/s3-home`, marcador `JUPITER_S3_TEST=1`; no toca `DISPLAY=:0.0`), con
+  `s3/scripts/matrix.py`, `fixture_server.py`, `measure.py` adaptado de S2, páginas de
+  fixture, resultados JSON (`s3/results/*.json`, `_summary.json`) y 15 capturas
+  (`s3/screenshots/*.png`, ~1,8 MiB). Shell S2 sin cambios de Rust (binario S2c
+  `4f670602…ca44`); `--exit-after-seconds`, `--no-sleep`, `--post-load-js` y
+  `--multiprocess` en `local-heavy-mp`; 0 crashes, 0 huérfanos, salidas 0; limpieza por
+  grupo propio + marcador en `/proc/<pid>/environ`.
+- **Resultado real (sin prometer paridad):** **OK** `jupiter://newtab` (0,204 s),
+  `local-heavy` (0,302 s; 1200 nodos JS, canvas, fetch; 86 561 chars),
+  `local-heavy-mp` (2 procs/55 hilos/254,49 MiB PSS), Hacker News (2,509 s; 230,11 MiB
+  PSS), Wikipedia ES `/wiki/Rust` (2,167 s; 288,93 MiB PSS; 2 warns
+  `IntersectionObserver`), MercadoLibre Argentina (5,381 s; 549,47 MiB PSS; render
+  completo sin captcha, 3 errores/3 warns) y OpenStreetMap (mapa real con teselas;
+  `Complete` 1,140/2,906 s; 338,23 MiB PSS). **Parcial** Google Docs (redirige a login
+  público de Google, 4,059 s, 340,87 MiB PSS; app sin probar), Excalidraw (UI y canvas
+  cargan en 3,953 s, 340,35 MiB PSS, pero `indexedDB` no existe y la persistencia local
+  falla), AliExpress (7,548 s, 581,68 MiB PSS, render con huecos de imágenes y 132
+  errores JS de `PerformanceNavigationTiming.fetchStart`), Reddit (challenge JS resuelto;
+  `Complete` 0,536 y 3,639 s, feed real + imágenes, 340,88 MiB PSS, 15 errores
+  `IntersectionObserver`), YouTube (página `Complete` en 8,145 s, 566,95 MiB PSS, pero
+  `<video>` sigue en `readyState=0`/`networkState=0`/`error=null`/`src=""`/0×0 tras 7 s;
+  el reproductor muestra «No puedes reproducir este video en tu navegador», coherente con
+  el build sin `media-gstreamer`; 5 bloqueos de Escudos) y GitHub (**timeout**: solo
+  `HeadParsed` en 20 s y en la repetición de 30 s; cabecera/footer visibles pero hero
+  central en blanco, 3 errores `IntersectionObserver`, 461,01 MiB PSS, sin crash).
+  **Fallo** Mastodon (`Complete` 1,996 s pero pantalla de error de compatibilidad;
+  `indexedDB`/`IntersectionObserver` ausentes; 309,38 MiB PSS).
+- **Login local real (`local-login`):** `xdotool` real rellena `s3user` /
+  `s3pass-correcta` (clic+teclado; `formValues` intermedio verificado), clic en Entrar a
+  los 2,837 s → `POST /login` con cuerpo exacto → `303` a `/welcome` + `Set-Cookie
+  s3_session=…; HttpOnly` → `/welcome` autorizado y título «S3 Login OK», sonda
+  `fetch('/api/client-probe')` recibida con `cookieVisible=""`; 6 peticiones registradas y
+  todas las comprobaciones OK (0 errores consola; 241,77 MiB PSS).
+- **Causas dominantes:** APIs ausentes de Servo 0.9.0 (`IntersectionObserver` en
+  Wikipedia/GitHub/Reddit/OSM/MercadoLibre/Mastodon/YouTube; `indexedDB` en
+  Mastodon/Excalidraw; `ResizeObserver` en MercadoLibre; `fetchStart` en AliExpress);
+  `--post-load-js` solo una vez por navegación (Reddit/OSM capturaron el primer estado y el
+  F9/captura muestran el final); sin HAR/CDP. Detalle, tabla completa y comandos en
+  [`s3/REPORT.md`](s3/REPORT.md) y [`docs/BENCHMARK.md`](../../docs/BENCHMARK.md#servo-090--s3-matriz-de-webs-reales-linuxxvfb-2026-12-22-experimental).
+- **Qué falta para S4 (medios/GPU):** recompilar con `media-gstreamer`/FFmpeg y códecs
+  (probar YouTube H.264/AAC y VP9/AV1, `readyState`/`videoWidth`/audio reales), GPU/VA-API
+  real y WebGL/WebGPU (hoy llvmpipe); evaluar cobertura de APIs ausentes (IntersectionObserver,
+  IndexedDB, ResizeObserver, PerformanceNavigationTiming) y DRM/Widevine fuera de alcance.
+  Sigue pendiente S2d de shell (chrome persistente, popups/animación, `EngineBackend`,
+  descargas sin API).
+
 ## Hallazgos build limpio (2026-12-20)
 
 - **Build limpio normal de S0: viable y medido desde `target/` vacío** con el toolchain C++
@@ -386,8 +435,8 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
   - Salida: `clean-build/scripts/{build-clean.sh,smoke.py}`, `clean-build/results/*.json`,
     `clean-build/results/mozjs-src/*.json` y `clean-build/REPORT.md`.
 - [ ] **S2 — Núcleo Rust compartido** — *S2a, S2b y S2c hechos (2026-12-20/21/22); quedan
-      `EngineBackend`, chrome persistente/popups/animación, descargas nativas sin API en
-      Servo 0.9.0 y S3*
+      `EngineBackend`, chrome persistente/popups/animación y descargas nativas sin API en
+      Servo 0.9.0*
   - [x] **S2a — Primer slice real (`s2/`, `servo-s2-shell`)**: dependencia path
     `jupiter-core`; `config::load/save`, `Session`/`read_session`/`write_session` y
     validación reutilizados; esquema `jupiter://` con `ProtocolRegistry`/`ProtocolHandler`
@@ -411,9 +460,20 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
     Xvfb 128/128 checks (mono/mp) y mediciones 3 vs 2 dormidas. Detalle en
     [`s2/REPORT-S2C.md`](s2/REPORT-S2C.md).
   - [ ] Interfaz de motor (`EngineBackend`) fuera de CEF y backend Servo.
-- [ ] **S3 — Matriz de compatibilidad**
-  - Local, Wikipedia, GitHub, Hacker News, Google Docs, YouTube 1080p, formularios/login.
-  - Registrar fallos y causa (CSS/JS/red/medios); sin esta matriz no hay promoción.
+- [x] **S3 — Matriz de compatibilidad** — *2026-12-22, completado con fallos reales
+      documentados; hito experimental, sin prometer paridad*
+  - 15 escenarios en Xvfb aislado (`s3/scripts/matrix.py`, servidor fixture local y
+    `measure.py` adaptado): control `jupiter://newtab`, `local-heavy` (mono y
+    `--multiprocess`), login local real con `xdotool` (POST+303+cookie HttpOnly), Wikipedia
+    ES, GitHub, Hacker News, Google Docs (solo login), YouTube Big Buck Bunny, MercadoLibre,
+    AliExpress, Reddit, Mastodon, OpenStreetMap y Excalidraw.
+  - Resultados: OK en local/control/Wikipedia/HN/MercadoLibre/OSM; parcial en GitHub
+    (timeout 30 s sin `Complete`, hero en blanco), Google Docs (login), YouTube (página
+    carga, `<video>` readyState 0 sin medios), Reddit, AliExpress y Excalidraw; fallo en
+    Mastodon (pantalla de error por `indexedDB`/`IntersectionObserver`). 0 crashes/0
+    huérfanos; causa dominante: APIs web ausentes en Servo 0.9.0 y falta de backend de
+    medios. Detalle y capturas en [`s3/REPORT.md`](s3/REPORT.md) y
+    `s3/results/*.json`/`s3/screenshots/*.png`.
 - [ ] **S4 — Medios/GPU**
   - GStreamer/FFmpeg/VA-API en Linux; Media Foundation/DXVA en Windows; H.264/AAC;
     DRM/Widevine (probablemente fuera de alcance). Evaluar modo ligero vs aspiraciones.
@@ -549,3 +609,18 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
   hilos), mp 4→2 procs/84→54 hilos/270,32→248,20 MiB PSS (−22,12 MiB, −8,18 %). S2 sigue
   `[ ]` por `EngineBackend`, chrome persistente, descargas sin API y S3. Detalle en
   [`s2/REPORT-S2C.md`](s2/REPORT-S2C.md), `s2/results-s2c/*.json` y `docs/BENCHMARK.md`.
+
+- **2026-12-22 — S3 ejecutado:** `s3/` añade la matriz reproducible de webs reales en
+  Servo 0.9.0 con el shell S2 sin cambios (`scripts/matrix.py`, `fixture_server.py`,
+  `measure.py` adaptado, páginas fixture, resultados JSON y 15 capturas en Xvfb aislado con
+  marcador `JUPITER_S3_TEST=1` y limpieza por grupo/marcador). 15 escenarios: OK en
+  control/local/logins/Wikipedia/HN/MercadoLibre/OSM; parcial en GitHub (timeout 30 s sin
+  `Complete`, hero en blanco), Google Docs (solo login), YouTube (página carga pero
+  `<video>` readyState 0, sin reproducción por build sin `media-gstreamer`), Reddit (JS
+  challenge + errores), AliExpress (132 errores Performance API) y Excalidraw (UI carga,
+  IndexedDB ausente); fallo en Mastodon (pantalla de error de compatibilidad). 0 crashes,
+  0 huérfanos, 15/15 salidas 0. Login local con `xdotool` real: POST correcto, 303+Set-Cookie
+  HttpOnly, `/welcome` autorizado y sonda post-login. Detalle en
+  [`s3/REPORT.md`](s3/REPORT.md), y resumen en `docs/BENCHMARK.md`. Siguiente hito:
+  **S4 — Medios/GPU** (GStreamer/FFmpeg/VA-API, YouTube real, WebGL/WebGPU) y después S2d
+  (chrome/popups/animación/`EngineBackend`).

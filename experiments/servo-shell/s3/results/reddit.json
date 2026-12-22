@@ -1,0 +1,377 @@
+{
+  "scenario": "reddit",
+  "category": "red-social",
+  "url": "https://www.reddit.com/",
+  "note": "Reddit portada pública (puede bloquear/captcha).",
+  "multiprocess": false,
+  "timebox_s": 20,
+  "exit_after_s": 36,
+  "binary": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+  "command_preview": [
+    "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+    "--width",
+    "1024",
+    "--height",
+    "768",
+    "--exit-after-seconds",
+    "36",
+    "--no-sleep",
+    "--post-load-js",
+    "<PROBE_JS>",
+    "https://www.reddit.com/"
+  ],
+  "probe_delayed_ms": 0,
+  "started_at": "2026-12-22T05:02:32.931905+00:00",
+  "xdotool_calls": 5,
+  "window_ready": true,
+  "window_ready_s": 0.11,
+  "initial_load_found": true,
+  "initial_load_time_s": 0.536,
+  "timeout": false,
+  "metrics": {
+    "root_pid": 108429,
+    "interval_seconds": 3.024,
+    "process_count": 1,
+    "thread_count": 68,
+    "pss_mib": 340.88,
+    "rss_mib": 370.34,
+    "private_mib": 320.23,
+    "shared_clean_mib": 50.11,
+    "shared_dirty_mib": 0.0,
+    "cpu_delta_ticks": 450,
+    "cpu_pct_one_core": 148.82,
+    "processes": [
+      {
+        "pid": 108429,
+        "ppid": 107198,
+        "comm": "servo-s2-shell",
+        "threads": 68,
+        "pss_mib": 340.88,
+        "rss_mib": 370.34,
+        "private_mib": 320.23,
+        "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --exit-after-seconds 36 --no-sleep --post-load-js (function(){function __s3p(){try{var vs=[],vv=document.querySel"
+      }
+    ]
+  },
+  "snapshot_summary": {
+    "title": "Reddit - el corazón de la conversación",
+    "url": "https://www.reddit.com/?solution=4d7e4c2746a6f5954d7e4c2746a6f595&js_challenge=1&jsc_token=2824be10929bdc604753c70a67a1c33137b82a02236ca91e5ed524bcce084401&jsc_orig_r=",
+    "page": "",
+    "error": null,
+    "bodyText_len": 1400,
+    "bodyText_sample": "Ir al contenido principal Reddit - el corazón de la conversación Abrir menú Iniciar sesión Expandir menú de usuario Boris Yeltsin la noche en que Putin ganó las elecciones presidenciales de 2000 r/HistoricalCapsule • hace 12 h Boris Yeltsin la noche en que Putin ganó las elecciones presidenciales de 2000 ¿Quemaduras raras en el piso del apartamento? r/whatisit • hace 6 h ¿Quemaduras raras en el pi",
+    "text_len": 4000,
+    "text_sample": "Ir al contenido principal (() => { window.hasTabBeenBackgrounded = document.hidden; })(); (() => { window.__REDDIT_TIME_CONFIG = {}; })(); Reddit - el corazón de la conversación (() => { SML.load([\"-iGRs937in\",\"-p1UZkReOQ\",\"1lkuhpiuSk\",\"1pa03MEOZG\",\"37mzr7OH8T\",\"48ujDgs3ht\",\"adeW_tvYh8\",\"B-N61CjeHn\",\"B1wmkHWOuw\",\"B20z3usFra\",\"B5RFZnBwdN\",\"B8e9BGI8jX\",\"BbAUoy3AAF\",\"BcQspw6fmp\",\"BDKx28JIHW\",\"BDL2lpp",
+    "link_count": 29,
+    "links_sample": [
+      {
+        "href": "#main-content",
+        "text": "Ir al contenido principal"
+      },
+      {
+        "href": "https://www.reddit.com/",
+        "text": ""
+      },
+      {
+        "href": "https://www.reddit.com/login/",
+        "text": "Iniciar sesión"
+      },
+      {
+        "href": "https://www.reddit.com/r/HistoricalCapsule/comments/1yqc8ch/boris_yeltsin_on_the_night_putin_won_the_2000/",
+        "text": "Boris Yeltsin la noche en que Putin ganó las elecciones presidenciales de 2000"
+      },
+      {
+        "href": "https://www.reddit.com/r/HistoricalCapsule/",
+        "text": "r/HistoricalCapsule"
+      },
+      {
+        "href": "https://www.reddit.com/r/HistoricalCapsule/comments/1yqc8ch/boris_yeltsin_on_the_night_putin_won_the_2000/",
+        "text": "Boris Yeltsin la noche en que Putin ganó las elecciones presidenciales de 2000"
+      },
+      {
+        "href": "https://www.reddit.com/r/whatisit/comments/1yqkcz6/apartment_floor_weird_burns/",
+        "text": "¿Quemaduras raras en el piso del apartamento?"
+      },
+      {
+        "href": "https://www.reddit.com/r/whatisit/",
+        "text": "r/whatisit"
+      }
+    ],
+    "probe_coords": {},
+    "form_values": {},
+    "forms": [
+      {
+        "id": "",
+        "action": "/search/?q=",
+        "method": "get"
+      }
+    ],
+    "scrollY": 0,
+    "has_search_input": true,
+    "fixtures": {
+      "shieldCss": "#CybotCookiebotDialog{display:none!important}\n#CybotCookiebotDialogBodyUnderlay{display:none!important}\n#cmplz-cookiebanner-container{display:none!important}\n#consent-banner{display:none!important}\n#cookie-banner{display:none!important}\n#cookie-consent{display:none!important}\n#cookie-law-info-bar{display:none!important}\n#cookie-notice{display:none!important}\n#cookieConsent{display:none!important}\n#cookiebanner{display:none!important}\n#cookiebar{display:none!important}\n#cookiescript_badge{display:none!important}\n#cookiescript_injected{display:none!important}\n#didomi-host{display:none!important}\n#gdpr-banner{display:none!important}\n#moove_gdpr_cookie_info_bar{display:none!important}\n#onetrust-banner-sdk{display:none!important}\n#onetrust-consent-sdk{display:none!important}\n#qc-cmp2-container{display:none!important}\n#truste-consent-track{display:none!important}\n#wt-cli-cookie-bar{display:none!important}\n.cli-modal-backdrop{display:none!important}\n.cmplz-cookiebanner{display:none!important}\n.consent-banner{display:none!important}\n.cookie-banner{display:none!important}\n.cookie-bar{display:none!important}\n.cookie-consent{display:none!important}\n.cookie-consent-banner{display:none!important}\n.cookie-law-info-bar{display:none!important}\n.cookie-notice{display:none!important}\n.cookiebanner{display:none!important}\n.didomi-popup-container{display:none!important}\n.gdpr-banner{display:none!important}\n.moove_gdpr_cookie_info_bar{display:none!important}\n.onetrust-pc-dark-filter{display:none!important}\n.qc-cmp2-summary-info{display:none!important}\n.truste_overlay{display:none!important}\n[class*=\"cookie-banner\"]{display:none!important}\n[class*=\"cookie-consent\"]{display:none!important}\n[class*=\"cookie-notice\"]{display:none!important}\n[id*=\"cookie-banner\"]{display:none!important}\n[id*=\"cookie-consent\"]{display:none!important}\n[id*=\"cookie-notice\"]{display:none!important}",
+      "shieldGuard": true,
+      "adScript": false,
+      "s2c": null
+    }
+  },
+  "screenshot": {
+    "path": "screenshots/reddit.png",
+    "width": 1024,
+    "height": 768,
+    "bytes": 282960,
+    "window_geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 768
+    },
+    "mean_rgb": [
+      185.93,
+      180.06,
+      174.14
+    ],
+    "stddev_rgb": [
+      93.93,
+      99.16,
+      106.35
+    ],
+    "gray_range": [
+      0,
+      255
+    ],
+    "uniform_color": false
+  },
+  "exit_code": 0,
+  "exit_via": "ctrl_q",
+  "elapsed_total_s": 5.832,
+  "log_file": "results/reddit.log",
+  "load_events": [
+    {
+      "t": 0.536,
+      "tab": 1,
+      "status": "HeadParsed"
+    },
+    {
+      "t": 0.536,
+      "tab": 1,
+      "status": "Complete"
+    },
+    {
+      "t": 1.676,
+      "tab": 1,
+      "status": "Started"
+    },
+    {
+      "t": 1.893,
+      "tab": 1,
+      "status": "HeadParsed"
+    },
+    {
+      "t": 3.639,
+      "tab": 1,
+      "status": "Complete"
+    }
+  ],
+  "main_tab_id": 1,
+  "observed_statuses": [
+    "HeadParsed",
+    "Complete",
+    "Started"
+  ],
+  "time_to_head_parsed_s": 0.536,
+  "time_to_complete_s": 0.536,
+  "time_to_stopped_s": null,
+  "completed_within_timebox": true,
+  "post_load_evals": [
+    {
+      "t": 1.512,
+      "line": "S2_EVAL tab=1 post_load {\"readyState\":\"complete\",\"href\":\"https://www.reddit.com/\",\"title\":\"Reddit\",\"bodyTextLen\":0,\"bodyHtmlLen\":6374,\"scripts\":1,\"images\":0,\"iframes\":0,\"links\":0,\"stylesheets\":2,\"videoCount\":0,\"videos\":[],\"resourceCount\":0,\"canvases\":0,\"cookieLen\":29,\"bodySample\":\"\"}",
+      "value": {
+        "readyState": "complete",
+        "href": "https://www.reddit.com/",
+        "title": "Reddit",
+        "bodyTextLen": 0,
+        "bodyHtmlLen": 6374,
+        "scripts": 1,
+        "images": 0,
+        "iframes": 0,
+        "links": 0,
+        "stylesheets": 2,
+        "videoCount": 0,
+        "videos": [],
+        "resourceCount": 0,
+        "canvases": 0,
+        "cookieLen": 29,
+        "bodySample": ""
+      }
+    }
+  ],
+  "post_load_probe": {
+    "readyState": "complete",
+    "href": "https://www.reddit.com/",
+    "title": "Reddit",
+    "bodyTextLen": 0,
+    "bodyHtmlLen": 6374,
+    "scripts": 1,
+    "images": 0,
+    "iframes": 0,
+    "links": 0,
+    "stylesheets": 2,
+    "videoCount": 0,
+    "videos": [],
+    "resourceCount": 0,
+    "canvases": 0,
+    "cookieLen": 29,
+    "bodySample": ""
+  },
+  "post_load_time_s": 1.512,
+  "probe_initial": {
+    "readyState": "complete",
+    "href": "https://www.reddit.com/",
+    "title": "Reddit",
+    "bodyTextLen": 0,
+    "bodyHtmlLen": 6374,
+    "scripts": 1,
+    "images": 0,
+    "iframes": 0,
+    "links": 0,
+    "stylesheets": 2,
+    "videoCount": 0,
+    "videos": [],
+    "resourceCount": 0,
+    "canvases": 0,
+    "cookieLen": 29,
+    "bodySample": "",
+    "error": null
+  },
+  "titles": [
+    {
+      "t": 0.536,
+      "tab": 1,
+      "title": ""
+    },
+    {
+      "t": 0.536,
+      "tab": 1,
+      "title": "Reddit"
+    },
+    {
+      "t": 1.676,
+      "tab": 1,
+      "title": ""
+    },
+    {
+      "t": 1.676,
+      "tab": 1,
+      "title": ""
+    },
+    {
+      "t": 1.676,
+      "tab": 1,
+      "title": "Reddit - el corazón de la conversación"
+    }
+  ],
+  "urls": [
+    {
+      "t": 0.514,
+      "tab": 1,
+      "url": "https://www.reddit.com/"
+    },
+    {
+      "t": 1.676,
+      "tab": 1,
+      "url": "https://www.reddit.com/?solution=4d7e4c2746a6f5954d7e4c2746a6f595&js_challenge=1&jsc_token=2824be10929bdc604753c70a67a1c...len=167"
+    },
+    {
+      "t": 4.849,
+      "tab": 1,
+      "url": "https://www.reddit.com/?solution=4d7e4c2746a6f5954d7e4c2746a6f595&js_challenge=1&jsc_token=2824be10929bdc604753c70a67a1c...len=167"
+    }
+  ],
+  "final_title": "Reddit",
+  "final_url": "https://www.reddit.com/",
+  "console": {
+    "count": 20,
+    "by_level": {
+      "Log": 3,
+      "Error": 15,
+      "Warn": 2
+    },
+    "error_warn_samples": [
+      {
+        "level": "Error",
+        "message": "Error at https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=BMlnvMqNfR,DGPisoaFEk,K5QPjwhXIg:22:4846 IntersectionObserver is not defined"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=BMlnvMqNfR,DGPisoaFEk,K5QPjwhXIg:22:4846 IntersectionObserver is not defined"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=BMlnvMqNfR,DGPisoaFEk,K5QPjwhXIg:22:4846 IntersectionObserver is not defined"
+      },
+      {
+        "level": "Error",
+        "message": "Unhandled promise rejection: (new ReferenceError(\"IntersectionObserver is not defined\", \"https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=BMlnvMqNfR,DGPisoaFEk,K5QPjwhXIg\", 22))"
+      },
+      {
+        "level": "Error",
+        "message": "Unhandled promise rejection: (new ReferenceError(\"IntersectionObserver is not defined\", \"https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=BMlnvMqNfR,DGPisoaFEk,K5QPjwhXIg\", 22))"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=BMlnvMqNfR,DGPisoaFEk,K5QPjwhXIg:22:4846 IntersectionObserver is not defined"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=-bnF9Xfid7,-iGRs937in,-p1UZkReOQ,0ziKKi8P3l,1lkuhpiuSk,1pa03MEOZG,37mzr7OH8T,48ujDgs3ht,64xxTNcrHy,B-N61CjeHn,B1wmkHWOuw,B20z3usFra,B5RFZnBwdN,B8e9BGI8jX,B9AQDjE1LT,BCh-_PqQiV,BDKx28JIHW,BDL2lppnEC,BDOe-RWYQQ,BEQ4-AR9ra,BFysd9uyPq,"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=BMlnvMqNfR,DGPisoaFEk,K5QPjwhXIg:22:4846 IntersectionObserver is not defined"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=BMlnvMqNfR,DGPisoaFEk,K5QPjwhXIg:54:50842 IntersectionObserver is not defined"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=-bnF9Xfid7,-iGRs937in,-p1UZkReOQ,0ziKKi8P3l,1lkuhpiuSk,1pa03MEOZG,37mzr7OH8T,48ujDgs3ht,64xxTNcrHy,B-N61CjeHn,B1wmkHWOuw,B20z3usFra,B5RFZnBwdN,B8e9BGI8jX,B9AQDjE1LT,BCh-_PqQiV,BDKx28JIHW,BDL2lppnEC,BDOe-RWYQQ,BEQ4-AR9ra,BFysd9uyPq,"
+      },
+      {
+        "level": "Warn",
+        "message": "No valid entry type provided to observe()."
+      },
+      {
+        "level": "Warn",
+        "message": "No valid entry type provided to observe()."
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=BMlnvMqNfR,DGPisoaFEk,K5QPjwhXIg:22:4846 IntersectionObserver is not defined"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=BMlnvMqNfR,DGPisoaFEk,K5QPjwhXIg:22:4846 IntersectionObserver is not defined"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=BMlnvMqNfR,DGPisoaFEk,K5QPjwhXIg:22:4846 IntersectionObserver is not defined"
+      },
+      {
+        "level": "Error",
+        "message": "Unhandled promise rejection: (new ReferenceError(\"IntersectionObserver is not defined\", \"https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=BMlnvMqNfR,DGPisoaFEk,K5QPjwhXIg\", 22))"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=BiTj6ttnVu,CMavYQ04yN,CPTuSx7aBm,DBIif40oj5,DMQ48fyahi,DY7IKgODGS,Nxb3Iqonf5,vioFEnP3Yi:5:34612 IntersectionObserver is not defined"
+      }
+    ]
+  },
+  "shell_errors": [],
+  "crashes": [],
+  "panics": [],
+  "shields_blocked_count": 0,
+  "child_process_lines": []
+}

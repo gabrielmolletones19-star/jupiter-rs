@@ -1,0 +1,393 @@
+{
+  "scenario": "youtube",
+  "category": "medios",
+  "url": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+  "note": "YouTube vídeo Big Buck Bunny (YE7VzlLtp-4); sonda diferida a 7 s para <video> (readyState/error).",
+  "multiprocess": false,
+  "timebox_s": 20,
+  "exit_after_s": 40,
+  "binary": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+  "command_preview": [
+    "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+    "--width",
+    "1024",
+    "--height",
+    "768",
+    "--exit-after-seconds",
+    "40",
+    "--no-sleep",
+    "--post-load-js",
+    "<PROBE_JS>",
+    "https://www.youtube.com/watch?v=YE7VzlLtp-4"
+  ],
+  "probe_delayed_ms": 7000,
+  "started_at": "2026-12-22T05:01:53.197251+00:00",
+  "xdotool_calls": 5,
+  "window_ready": true,
+  "window_ready_s": 0.111,
+  "initial_load_found": true,
+  "initial_load_time_s": 8.145,
+  "timeout": false,
+  "metrics": {
+    "root_pid": 108005,
+    "interval_seconds": 3.02,
+    "process_count": 1,
+    "thread_count": 53,
+    "pss_mib": 566.95,
+    "rss_mib": 597.59,
+    "private_mib": 546.11,
+    "shared_clean_mib": 51.48,
+    "shared_dirty_mib": 0.0,
+    "cpu_delta_ticks": 165,
+    "cpu_pct_one_core": 54.63,
+    "processes": [
+      {
+        "pid": 108005,
+        "ppid": 107198,
+        "comm": "servo-s2-shell",
+        "threads": 53,
+        "pss_mib": 566.95,
+        "rss_mib": 597.59,
+        "private_mib": 546.11,
+        "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --exit-after-seconds 40 --no-sleep --post-load-js (function(){function __s3p(){try{var vs=[],vv=document.querySel"
+      }
+    ]
+  },
+  "snapshot_summary": {
+    "title": "S3_DELAYED {\"readyState\":\"complete\",\"href\":\"https://www.youtube.com/watch?v=YE7VzlLtp-4\",\"title\":\"Big Buck Bunny - YouTube\",\"bodyTextLen\":105,\"bodyHtmlLen\":633137,\"scripts\":53,\"images\":6,\"iframes\":2,\"links\":18,\"stylesheets\":20,\"videoCount\":1,\"videos\":[{\"readyState\":0,\"networkState\":0,\"error\":null,\"errorMessage\":\"\",\"src\":\"\",\"paused\":true,\"videoWidth\":0,\"videoHeight\":0,\"duration\":null,\"muted\":false,\"autoplay\":false,\"controls\":false}],\"resourceCount\":175,\"canvases\":0,\"cookieLen\":23,\"bodySample\":\"VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57\"}",
+    "url": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+    "page": "",
+    "error": null,
+    "bodyText_len": 105,
+    "bodyText_sample": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+    "text_len": 4000,
+    "text_sample": "var ytInitialPlayerResponse = {\"responseContext\":{\"serviceTrackingParams\":[{\"service\":\"GFEEDBACK\",\"params\":[{\"key\":\"is_alc_surface\",\"value\":\"false\"},{\"key\":\"ipcc\",\"value\":\"0\"},{\"key\":\"is_viewed_live\",\"value\":\"False\"},{\"key\":\"logged_in\",\"value\":\"0\"},{\"key\":\"visitor_data\",\"value\":\"CgttNU56encyc0JvdyjBiKjZBjIKCgJWRRIEGgAgX0gBYqsCCqgCQ3RzQkNBVVNqUUVCcmRwT0NYWnM1Vm5DT0NMQmJaQkRfTzBHREJjcEVRbHE0bzFIa2Q1",
+    "link_count": 4,
+    "links_sample": [
+      {
+        "href": "/",
+        "text": ""
+      },
+      {
+        "href": "https://accounts.google.com/ServiceLogin?service=youtube&uilel=3&passive=true&continue=https%3A%2F%2Fwww.youtube.com%2Fsignin%3Faction_handle_signin%3Dtrue%26ap",
+        "text": "Acceder"
+      },
+      {
+        "href": "/",
+        "text": ""
+      },
+      {
+        "href": "//www.youtube.com/supported_browsers",
+        "text": "Más información"
+      }
+    ],
+    "probe_coords": {},
+    "form_values": {},
+    "forms": [
+      {
+        "id": "",
+        "action": "/results",
+        "method": "get"
+      },
+      {
+        "id": "",
+        "action": "/results",
+        "method": "get"
+      }
+    ],
+    "scrollY": 0,
+    "has_search_input": false,
+    "fixtures": {
+      "shieldCss": "#CybotCookiebotDialog{display:none!important}\n#CybotCookiebotDialogBodyUnderlay{display:none!important}\n#cmplz-cookiebanner-container{display:none!important}\n#consent-banner{display:none!important}\n#cookie-banner{display:none!important}\n#cookie-consent{display:none!important}\n#cookie-law-info-bar{display:none!important}\n#cookie-notice{display:none!important}\n#cookieConsent{display:none!important}\n#cookiebanner{display:none!important}\n#cookiebar{display:none!important}\n#cookiescript_badge{display:none!important}\n#cookiescript_injected{display:none!important}\n#didomi-host{display:none!important}\n#gdpr-banner{display:none!important}\n#moove_gdpr_cookie_info_bar{display:none!important}\n#onetrust-banner-sdk{display:none!important}\n#onetrust-consent-sdk{display:none!important}\n#qc-cmp2-container{display:none!important}\n#truste-consent-track{display:none!important}\n#wt-cli-cookie-bar{display:none!important}\n.cli-modal-backdrop{display:none!important}\n.cmplz-cookiebanner{display:none!important}\n.consent-banner{display:none!important}\n.cookie-banner{display:none!important}\n.cookie-bar{display:none!important}\n.cookie-consent{display:none!important}\n.cookie-consent-banner{display:none!important}\n.cookie-law-info-bar{display:none!important}\n.cookie-notice{display:none!important}\n.cookiebanner{display:none!important}\n.didomi-popup-container{display:none!important}\n.gdpr-banner{display:none!important}\n.moove_gdpr_cookie_info_bar{display:none!important}\n.onetrust-pc-dark-filter{display:none!important}\n.qc-cmp2-summary-info{display:none!important}\n.truste_overlay{display:none!important}\n[class*=\"cookie-banner\"]{display:none!important}\n[class*=\"cookie-consent\"]{display:none!important}\n[class*=\"cookie-notice\"]{display:none!important}\n[id*=\"cookie-banner\"]{display:none!important}\n[id*=\"cookie-consent\"]{display:none!important}\n[id*=\"cookie-notice\"]{display:none!important}",
+      "shieldGuard": true,
+      "adScript": false,
+      "s2c": null
+    }
+  },
+  "delayed_probe": {
+    "readyState": "complete",
+    "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+    "title": "Big Buck Bunny - YouTube",
+    "bodyTextLen": 105,
+    "bodyHtmlLen": 633137,
+    "scripts": 53,
+    "images": 6,
+    "iframes": 2,
+    "links": 18,
+    "stylesheets": 20,
+    "videoCount": 1,
+    "videos": [
+      {
+        "readyState": 0,
+        "networkState": 0,
+        "error": null,
+        "errorMessage": "",
+        "src": "",
+        "paused": true,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "duration": null,
+        "muted": false,
+        "autoplay": false,
+        "controls": false
+      }
+    ],
+    "resourceCount": 175,
+    "canvases": 0,
+    "cookieLen": 23,
+    "bodySample": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57"
+  },
+  "delayed_probe_attempts": 1,
+  "screenshot": {
+    "path": "screenshots/youtube.png",
+    "width": 1024,
+    "height": 768,
+    "bytes": 29642,
+    "window_geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 768
+    },
+    "mean_rgb": [
+      196.6,
+      196.59,
+      196.62
+    ],
+    "stddev_rgb": [
+      94.75,
+      94.74,
+      94.73
+    ],
+    "gray_range": [
+      0,
+      255
+    ],
+    "uniform_color": false
+  },
+  "exit_code": 0,
+  "exit_via": "ctrl_q",
+  "elapsed_total_s": 17.315,
+  "log_file": "results/youtube.log",
+  "load_events": [
+    {
+      "t": 1.26,
+      "tab": 1,
+      "status": "HeadParsed"
+    },
+    {
+      "t": 8.145,
+      "tab": 1,
+      "status": "Complete"
+    }
+  ],
+  "main_tab_id": 1,
+  "observed_statuses": [
+    "HeadParsed",
+    "Complete"
+  ],
+  "time_to_head_parsed_s": 1.26,
+  "time_to_complete_s": 8.145,
+  "time_to_stopped_s": null,
+  "completed_within_timebox": true,
+  "post_load_evals": [
+    {
+      "t": 8.152,
+      "line": "S2_EVAL tab=1 post_load {\"readyState\":\"interactive\",\"href\":\"https://www.youtube.com/watch?v=YE7VzlLtp-4\",\"title\":\"Big Buck Bunny - YouTube\",\"bodyTextLen\":76,\"bodyHtmlLen\":568539,\"scripts\":52,\"images\":4,\"iframes\":1,\"links\":16,\"stylesheets\":15,\"videoCount\":1,\"videos\":[{\"readyState\":0,\"networkState\":0,\"error\":null,\"errorMessage\":\"\",\"src\":\"\",\"paused\":true,\"videoWidth\":0,\"videoHeight\":0,\"duration\":null,\"muted\":false,\"autoplay\":false,\"controls\":false}],\"resourceCount\":49,\"canvases\":0,\"cookieLen\":23,\"b",
+      "value": {
+        "readyState": "interactive",
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "title": "Big Buck Bunny - YouTube",
+        "bodyTextLen": 76,
+        "bodyHtmlLen": 568539,
+        "scripts": 52,
+        "images": 4,
+        "iframes": 1,
+        "links": 16,
+        "stylesheets": 15,
+        "videoCount": 1,
+        "videos": [
+          {
+            "readyState": 0,
+            "networkState": 0,
+            "error": null,
+            "errorMessage": "",
+            "src": "",
+            "paused": true,
+            "videoWidth": 0,
+            "videoHeight": 0,
+            "duration": null,
+            "muted": false,
+            "autoplay": false,
+            "controls": false
+          }
+        ],
+        "resourceCount": 49,
+        "canvases": 0,
+        "cookieLen": 23,
+        "bodySample": "No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57"
+      }
+    }
+  ],
+  "post_load_probe": {
+    "readyState": "interactive",
+    "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+    "title": "Big Buck Bunny - YouTube",
+    "bodyTextLen": 76,
+    "bodyHtmlLen": 568539,
+    "scripts": 52,
+    "images": 4,
+    "iframes": 1,
+    "links": 16,
+    "stylesheets": 15,
+    "videoCount": 1,
+    "videos": [
+      {
+        "readyState": 0,
+        "networkState": 0,
+        "error": null,
+        "errorMessage": "",
+        "src": "",
+        "paused": true,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "duration": null,
+        "muted": false,
+        "autoplay": false,
+        "controls": false
+      }
+    ],
+    "resourceCount": 49,
+    "canvases": 0,
+    "cookieLen": 23,
+    "bodySample": "No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57"
+  },
+  "post_load_time_s": 8.152,
+  "probe_initial": {
+    "readyState": "interactive",
+    "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+    "title": "Big Buck Bunny - YouTube",
+    "bodyTextLen": 76,
+    "bodyHtmlLen": 568539,
+    "scripts": 52,
+    "images": 4,
+    "iframes": 1,
+    "links": 16,
+    "stylesheets": 15,
+    "videoCount": 1,
+    "videos": [
+      {
+        "readyState": 0,
+        "networkState": 0,
+        "error": null,
+        "errorMessage": "",
+        "src": "",
+        "paused": true,
+        "videoWidth": 0,
+        "videoHeight": 0,
+        "duration": null,
+        "muted": false,
+        "autoplay": false,
+        "controls": false
+      }
+    ],
+    "resourceCount": 49,
+    "canvases": 0,
+    "cookieLen": 23,
+    "bodySample": "No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+    "error": null
+  },
+  "titles": [
+    {
+      "t": 2.316,
+      "tab": 1,
+      "title": ""
+    },
+    {
+      "t": 2.316,
+      "tab": 1,
+      "title": "Big Buck Bunny - YouTube"
+    },
+    {
+      "t": 15.265,
+      "tab": 1,
+      "title": "S3_DELAYED {\"readyState\":\"complete\",\"href\":\"https://www.youtube.com/watch?v=YE7VzlLtp-4\",\"title\":\"Big Buck Bunny - YouTube\",\"bodyTextLen\":105,\"bodyHtmlLen\":633137,\"scripts\":53,\"images\":6,\"iframes\":2,\"links\":18,\"stylesheets\":20,\"videoCount\":1,\"videos\":[{\"readyState\":0,\"networkState\":0,\"error\":null,\"e"
+    }
+  ],
+  "urls": [
+    {
+      "t": 0.505,
+      "tab": 1,
+      "url": "https://www.youtube.com/watch?v=YE7VzlLtp-4"
+    },
+    {
+      "t": 5.26,
+      "tab": 1,
+      "url": "https://www.youtube.com/watch?v=YE7VzlLtp-4"
+    }
+  ],
+  "final_title": "Big Buck Bunny - YouTube",
+  "final_url": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+  "console": {
+    "count": 17,
+    "by_level": {
+      "Log": 5,
+      "Info": 1,
+      "Error": 11
+    },
+    "error_warn_samples": [
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAABAAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHpbLbQqJrgg4Fc9YJjqiX7Ebedaw/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAABAAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHpbLbQqJrgg4Fc9YJjqiX7Ebedaw/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAABAAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHpbLbQqJrgg4Fc9YJjqiX7Ebedaw/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAABAAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHpbLbQqJrgg4Fc9YJjqiX7Ebedaw/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAABAAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHpbLbQqJrgg4Fc9YJjqiX7Ebedaw/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAABAAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHpbLbQqJrgg4Fc9YJjqiX7Ebedaw/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAABAAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHpbLbQqJrgg4Fc9YJjqiX7Ebedaw/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAABAAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHpbLbQqJrgg4Fc9YJjqiX7Ebedaw/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAABAAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHpbLbQqJrgg4Fc9YJjqiX7Ebedaw/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAABAAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHpbLbQqJrgg4Fc9YJjqiX7Ebedaw/m=late,app:2427:116 ki"
+      },
+      {
+        "level": "Error",
+        "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAABAAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHpbLbQqJrgg4Fc9YJjqiX7Ebedaw/m=late,app:2427:116 ki"
+      }
+    ]
+  },
+  "shell_errors": [],
+  "crashes": [],
+  "panics": [],
+  "shields_blocked_count": 5,
+  "child_process_lines": [
+    "[2026-12-22T05:01:56Z ERROR script::dom::html::scripting::htmlscriptelement] Fetching classic script failed Load cancelled (UrlWithBlobClaim { url: \"https://static.doubleclick.net/instream/ad_status.js\", token: None })",
+    "Set `_legacyUndefinedCheck: true` on element class to enable."
+  ]
+}

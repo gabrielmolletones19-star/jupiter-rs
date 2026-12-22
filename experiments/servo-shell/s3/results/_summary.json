@@ -1,0 +1,1695 @@
+{
+  "generated_at": "2026-12-22T05:04:23.370765+00:00",
+  "display": ":85",
+  "binary": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+  "binary_size": 162175584,
+  "test_marker": "JUPITER_S3_TEST=1",
+  "home_base": "/tmp/opencode/s3-home",
+  "fixture_base": "http://127.0.0.1:36581",
+  "selected": [
+    "jupiter-control",
+    "local-heavy",
+    "local-heavy-mp",
+    "local-login",
+    "wikipedia",
+    "github",
+    "hackernews",
+    "google-docs",
+    "youtube",
+    "mercadolibre",
+    "aliexpress",
+    "reddit",
+    "mastodon",
+    "openstreetmap",
+    "excalidraw"
+  ],
+  "scenarios": {
+    "jupiter-control": {
+      "category": "control-interno",
+      "url": "jupiter://newtab",
+      "final_title": "Nueva pestaña",
+      "observed_statuses": [
+        "HeadParsed",
+        "Complete"
+      ],
+      "time_to_complete_s": 0.204,
+      "timeout": false,
+      "completed_within_timebox": true,
+      "exit_code": 0,
+      "exit_via": "ctrl_q",
+      "crash_lines": 0,
+      "panics": 0,
+      "console_count": 0,
+      "console_errors": [],
+      "shields_blocked": 0,
+      "metrics": {
+        "process_count": 1,
+        "thread_count": 47,
+        "pss_mib": 255.75,
+        "private_mib": 235.06,
+        "cpu_pct_one_core": 78.27
+      },
+      "probe_initial": {
+        "readyState": "complete",
+        "href": "jupiter://newtab",
+        "title": "Nueva pestaña",
+        "bodyTextLen": 497,
+        "bodyHtmlLen": 24581,
+        "scripts": 2,
+        "images": 0,
+        "iframes": 0,
+        "links": 11,
+        "stylesheets": 3,
+        "videoCount": 0,
+        "videos": [],
+        "resourceCount": 0,
+        "canvases": 0,
+        "cookieLen": 0,
+        "bodySample": "Jupiter RUST · SERVO Jupiter Navegador en Rust · rápido y ligero Y YouTube youtube.com W Wikipedia es.wikipedia.org G GitHub github.com X X x.com R Reddit reddit.com M MDN developer.mozilla.org RELOJ Hora local 01:00 Martes, 22 de diciembre",
+        "error": null
+      },
+      "delayed_probe": null,
+      "login": null,
+      "screenshot": {
+        "path": "screenshots/jupiter-control.png",
+        "width": 1024,
+        "height": 768,
+        "bytes": 190797,
+        "window_geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 768
+        },
+        "mean_rgb": [
+          24.96,
+          26.64,
+          35.07
+        ],
+        "stddev_rgb": [
+          37.66,
+          34.49,
+          36.98
+        ],
+        "gray_range": [
+          0,
+          255
+        ],
+        "uniform_color": false
+      },
+      "result_file": "results/jupiter-control.json",
+      "elapsed_s": 5.35
+    },
+    "local-heavy": {
+      "category": "local-js",
+      "url": "http://127.0.0.1:36581/heavy",
+      "final_title": "S3 Local Heavy",
+      "observed_statuses": [
+        "HeadParsed",
+        "Complete"
+      ],
+      "time_to_complete_s": 0.302,
+      "timeout": false,
+      "completed_within_timebox": true,
+      "exit_code": 0,
+      "exit_via": "ctrl_q",
+      "crash_lines": 0,
+      "panics": 0,
+      "console_count": 3,
+      "console_errors": [],
+      "shields_blocked": 0,
+      "metrics": {
+        "process_count": 1,
+        "thread_count": 48,
+        "pss_mib": 241.5,
+        "private_mib": 219.62,
+        "cpu_pct_one_core": 231.27
+      },
+      "probe_initial": {
+        "readyState": "complete",
+        "href": "http://127.0.0.1:36581/heavy",
+        "title": "S3 Local Heavy",
+        "bodyTextLen": 86561,
+        "bodyHtmlLen": 114793,
+        "scripts": 2,
+        "images": 2,
+        "iframes": 0,
+        "links": 0,
+        "stylesheets": 2,
+        "videoCount": 0,
+        "videos": [],
+        "resourceCount": 4,
+        "canvases": 1,
+        "cookieLen": 0,
+        "bodySample": "S3 · Local pesado y JS reloj: inicializando fetch: ok=true items=3 Elemento 0 · carga local de prueba S3 · texto repetido para medir DOM Elemento 1 · carga local de prueba S3 · texto repetido para medir DOM Elemento 2 · carga local de prueb",
+        "error": null
+      },
+      "delayed_probe": null,
+      "login": null,
+      "screenshot": {
+        "path": "screenshots/local-heavy.png",
+        "width": 1024,
+        "height": 768,
+        "bytes": 73166,
+        "window_geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 768
+        },
+        "mean_rgb": [
+          208.45,
+          213.9,
+          221.87
+        ],
+        "stddev_rgb": [
+          84.34,
+          75.92,
+          64.61
+        ],
+        "gray_range": [
+          0,
+          255
+        ],
+        "uniform_color": false
+      },
+      "result_file": "results/local-heavy.json",
+      "elapsed_s": 4.81
+    },
+    "local-heavy-mp": {
+      "category": "local-js",
+      "url": "http://127.0.0.1:36581/heavy",
+      "final_title": "S3 Local Heavy",
+      "observed_statuses": [
+        "HeadParsed",
+        "Complete"
+      ],
+      "time_to_complete_s": 0.3,
+      "timeout": false,
+      "completed_within_timebox": true,
+      "exit_code": 0,
+      "exit_via": "ctrl_q",
+      "crash_lines": 0,
+      "panics": 0,
+      "console_count": 3,
+      "console_errors": [],
+      "shields_blocked": 0,
+      "metrics": {
+        "process_count": 2,
+        "thread_count": 55,
+        "pss_mib": 254.49,
+        "private_mib": 216.64,
+        "cpu_pct_one_core": 230.78
+      },
+      "probe_initial": {
+        "readyState": "complete",
+        "href": "http://127.0.0.1:36581/heavy",
+        "title": "S3 Local Heavy",
+        "bodyTextLen": 86561,
+        "bodyHtmlLen": 114793,
+        "scripts": 2,
+        "images": 2,
+        "iframes": 0,
+        "links": 0,
+        "stylesheets": 2,
+        "videoCount": 0,
+        "videos": [],
+        "resourceCount": 4,
+        "canvases": 1,
+        "cookieLen": 0,
+        "bodySample": "S3 · Local pesado y JS reloj: inicializando fetch: ok=true items=3 Elemento 0 · carga local de prueba S3 · texto repetido para medir DOM Elemento 1 · carga local de prueba S3 · texto repetido para medir DOM Elemento 2 · carga local de prueb",
+        "error": null
+      },
+      "delayed_probe": null,
+      "login": null,
+      "screenshot": {
+        "path": "screenshots/local-heavy-mp.png",
+        "width": 1024,
+        "height": 768,
+        "bytes": 73117,
+        "window_geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 768
+        },
+        "mean_rgb": [
+          208.45,
+          213.9,
+          221.86
+        ],
+        "stddev_rgb": [
+          84.34,
+          75.93,
+          64.62
+        ],
+        "gray_range": [
+          0,
+          255
+        ],
+        "uniform_color": false
+      },
+      "result_file": "results/local-heavy-mp.json",
+      "elapsed_s": 4.82
+    },
+    "local-login": {
+      "category": "formulario-login",
+      "url": "http://127.0.0.1:36581/login",
+      "final_title": "S3 Login local",
+      "observed_statuses": [
+        "HeadParsed",
+        "Complete",
+        "Started"
+      ],
+      "time_to_complete_s": 0.16,
+      "timeout": false,
+      "completed_within_timebox": true,
+      "exit_code": 0,
+      "exit_via": "ctrl_q",
+      "crash_lines": 0,
+      "panics": 0,
+      "console_count": 2,
+      "console_errors": [],
+      "shields_blocked": 0,
+      "metrics": {
+        "process_count": 1,
+        "thread_count": 48,
+        "pss_mib": 241.77,
+        "private_mib": 221.13,
+        "cpu_pct_one_core": 0.0
+      },
+      "probe_initial": {
+        "readyState": "complete",
+        "href": "http://127.0.0.1:36581/login",
+        "title": "S3 Login local",
+        "bodyTextLen": 93,
+        "bodyHtmlLen": 518,
+        "scripts": 0,
+        "images": 0,
+        "iframes": 0,
+        "links": 0,
+        "stylesheets": 2,
+        "videoCount": 0,
+        "videos": [],
+        "resourceCount": 0,
+        "canvases": 0,
+        "cookieLen": 0,
+        "bodySample": "Acceso local S3 Usuario Contraseña Entrar Fixture local de pruebas · credenciales ficticias",
+        "error": null
+      },
+      "delayed_probe": null,
+      "login": {
+        "form_snapshot": {
+          "title": "S3 Login local",
+          "url": "http://127.0.0.1:36581/login",
+          "page": "",
+          "error": null,
+          "bodyText_len": 91,
+          "bodyText_sample": "Acceso local S3 Usuario Contraseña Entrar Fixture local de pruebas · credenciales ficticias",
+          "text_len": 91,
+          "text_sample": "Acceso local S3 Usuario Contraseña Entrar Fixture local de pruebas · credenciales ficticias",
+          "link_count": 0,
+          "links_sample": [],
+          "probe_coords": {
+            "user": {
+              "x": 512,
+              "y": 196,
+              "w": 380,
+              "h": 45
+            },
+            "pass": {
+              "x": 512,
+              "y": 281,
+              "w": 380,
+              "h": 45
+            },
+            "submit": {
+              "x": 512,
+              "y": 350,
+              "w": 380,
+              "h": 43
+            }
+          },
+          "form_values": {
+            "username": {
+              "value": ""
+            },
+            "password": {
+              "value": ""
+            }
+          },
+          "forms": [
+            {
+              "id": "login-form",
+              "action": "/login",
+              "method": "post"
+            }
+          ],
+          "scrollY": 0,
+          "has_search_input": false,
+          "fixtures": {
+            "shieldCss": "#CybotCookiebotDialog{display:none!important}\n#CybotCookiebotDialogBodyUnderlay{display:none!important}\n#cmplz-cookiebanner-container{display:none!important}\n#consent-banner{display:none!important}\n#cookie-banner{display:none!important}\n#cookie-consent{display:none!important}\n#cookie-law-info-bar{display:none!important}\n#cookie-notice{display:none!important}\n#cookieConsent{display:none!important}\n#cookiebanner{display:none!important}\n#cookiebar{display:none!important}\n#cookiescript_badge{display:none!important}\n#cookiescript_injected{display:none!important}\n#didomi-host{display:none!important}\n#gdpr-banner{display:none!important}\n#moove_gdpr_cookie_info_bar{display:none!important}\n#onetrust-banner-sdk{display:none!important}\n#onetrust-consent-sdk{display:none!important}\n#qc-cmp2-container{display:none!important}\n#truste-consent-track{display:none!important}\n#wt-cli-cookie-bar{display:none!important}\n.cli-modal-backdrop{display:none!important}\n.cmplz-cookiebanner{display:none!important}\n.consent-banner{display:none!important}\n.cookie-banner{display:none!important}\n.cookie-bar{display:none!important}\n.cookie-consent{display:none!important}\n.cookie-consent-banner{display:none!important}\n.cookie-law-info-bar{display:none!important}\n.cookie-notice{display:none!important}\n.cookiebanner{display:none!important}\n.didomi-popup-container{display:none!important}\n.gdpr-banner{display:none!important}\n.moove_gdpr_cookie_info_bar{display:none!important}\n.onetrust-pc-dark-filter{display:none!important}\n.qc-cmp2-summary-info{display:none!important}\n.truste_overlay{display:none!important}\n[class*=\"cookie-banner\"]{display:none!important}\n[class*=\"cookie-consent\"]{display:none!important}\n[class*=\"cookie-notice\"]{display:none!important}\n[id*=\"cookie-banner\"]{display:none!important}\n[id*=\"cookie-consent\"]{display:none!important}\n[id*=\"cookie-notice\"]{display:none!important}",
+            "shieldGuard": true,
+            "adScript": false,
+            "s2c": null
+          }
+        },
+        "typed_snapshot": {
+          "title": "S3 Login local",
+          "url": "http://127.0.0.1:36581/login",
+          "page": "",
+          "error": null,
+          "bodyText_len": 91,
+          "bodyText_sample": "Acceso local S3 Usuario Contraseña Entrar Fixture local de pruebas · credenciales ficticias",
+          "text_len": 91,
+          "text_sample": "Acceso local S3 Usuario Contraseña Entrar Fixture local de pruebas · credenciales ficticias",
+          "link_count": 0,
+          "links_sample": [],
+          "probe_coords": {
+            "user": {
+              "x": 512,
+              "y": 196,
+              "w": 380,
+              "h": 45
+            },
+            "pass": {
+              "x": 512,
+              "y": 284,
+              "w": 380,
+              "h": 51
+            },
+            "submit": {
+              "x": 512,
+              "y": 356,
+              "w": 380,
+              "h": 43
+            }
+          },
+          "form_values": {
+            "username": {
+              "value": "s3user"
+            },
+            "password": {
+              "value": "s3pass-correcta"
+            }
+          },
+          "forms": [
+            {
+              "id": "login-form",
+              "action": "/login",
+              "method": "post"
+            }
+          ],
+          "scrollY": 0,
+          "has_search_input": false,
+          "fixtures": {
+            "shieldCss": "#CybotCookiebotDialog{display:none!important}\n#CybotCookiebotDialogBodyUnderlay{display:none!important}\n#cmplz-cookiebanner-container{display:none!important}\n#consent-banner{display:none!important}\n#cookie-banner{display:none!important}\n#cookie-consent{display:none!important}\n#cookie-law-info-bar{display:none!important}\n#cookie-notice{display:none!important}\n#cookieConsent{display:none!important}\n#cookiebanner{display:none!important}\n#cookiebar{display:none!important}\n#cookiescript_badge{display:none!important}\n#cookiescript_injected{display:none!important}\n#didomi-host{display:none!important}\n#gdpr-banner{display:none!important}\n#moove_gdpr_cookie_info_bar{display:none!important}\n#onetrust-banner-sdk{display:none!important}\n#onetrust-consent-sdk{display:none!important}\n#qc-cmp2-container{display:none!important}\n#truste-consent-track{display:none!important}\n#wt-cli-cookie-bar{display:none!important}\n.cli-modal-backdrop{display:none!important}\n.cmplz-cookiebanner{display:none!important}\n.consent-banner{display:none!important}\n.cookie-banner{display:none!important}\n.cookie-bar{display:none!important}\n.cookie-consent{display:none!important}\n.cookie-consent-banner{display:none!important}\n.cookie-law-info-bar{display:none!important}\n.cookie-notice{display:none!important}\n.cookiebanner{display:none!important}\n.didomi-popup-container{display:none!important}\n.gdpr-banner{display:none!important}\n.moove_gdpr_cookie_info_bar{display:none!important}\n.onetrust-pc-dark-filter{display:none!important}\n.qc-cmp2-summary-info{display:none!important}\n.truste_overlay{display:none!important}\n[class*=\"cookie-banner\"]{display:none!important}\n[class*=\"cookie-consent\"]{display:none!important}\n[class*=\"cookie-notice\"]{display:none!important}\n[id*=\"cookie-banner\"]{display:none!important}\n[id*=\"cookie-consent\"]{display:none!important}\n[id*=\"cookie-notice\"]{display:none!important}",
+            "shieldGuard": true,
+            "adScript": false,
+            "s2c": null
+          }
+        },
+        "submit_method": "click",
+        "submit_time_s": 2.837,
+        "welcome_load_detected": true,
+        "welcome_complete_s": 2.915,
+        "welcome_title": "S3 Login OK",
+        "welcome_url": "http://127.0.0.1:36581/welcome",
+        "welcome_snapshot_summary": {
+          "title": "S3 Login OK",
+          "url": "http://127.0.0.1:36581/welcome",
+          "page": "",
+          "error": null,
+          "bodyText_len": 120,
+          "bodyText_sample": "Sesión iniciada Bienvenido, s3user Cookie de sesión recibida por el servidor local (HttpOnly). sonda post-login: enviada",
+          "text_len": 1007,
+          "text_sample": "Sesión iniciada Bienvenido, s3user Cookie de sesión recibida por el servidor local (HttpOnly). sonda post-login: enviada (function () { var payload = { readyState: document.readyState, href: location.href, title: document.title, bodyTextLen: document.body ? (document.body.innerText || \"\").length : 0, cookieVisible: document.cookie, scripts: document.scripts ? document.scripts.length : 0, images: d",
+          "link_count": 0,
+          "links_sample": [],
+          "probe_coords": {},
+          "form_values": {},
+          "forms": [],
+          "scrollY": 0,
+          "has_search_input": false,
+          "fixtures": {
+            "shieldCss": "#CybotCookiebotDialog{display:none!important}\n#CybotCookiebotDialogBodyUnderlay{display:none!important}\n#cmplz-cookiebanner-container{display:none!important}\n#consent-banner{display:none!important}\n#cookie-banner{display:none!important}\n#cookie-consent{display:none!important}\n#cookie-law-info-bar{display:none!important}\n#cookie-notice{display:none!important}\n#cookieConsent{display:none!important}\n#cookiebanner{display:none!important}\n#cookiebar{display:none!important}\n#cookiescript_badge{display:none!important}\n#cookiescript_injected{display:none!important}\n#didomi-host{display:none!important}\n#gdpr-banner{display:none!important}\n#moove_gdpr_cookie_info_bar{display:none!important}\n#onetrust-banner-sdk{display:none!important}\n#onetrust-consent-sdk{display:none!important}\n#qc-cmp2-container{display:none!important}\n#truste-consent-track{display:none!important}\n#wt-cli-cookie-bar{display:none!important}\n.cli-modal-backdrop{display:none!important}\n.cmplz-cookiebanner{display:none!important}\n.consent-banner{display:none!important}\n.cookie-banner{display:none!important}\n.cookie-bar{display:none!important}\n.cookie-consent{display:none!important}\n.cookie-consent-banner{display:none!important}\n.cookie-law-info-bar{display:none!important}\n.cookie-notice{display:none!important}\n.cookiebanner{display:none!important}\n.didomi-popup-container{display:none!important}\n.gdpr-banner{display:none!important}\n.moove_gdpr_cookie_info_bar{display:none!important}\n.onetrust-pc-dark-filter{display:none!important}\n.qc-cmp2-summary-info{display:none!important}\n.truste_overlay{display:none!important}\n[class*=\"cookie-banner\"]{display:none!important}\n[class*=\"cookie-consent\"]{display:none!important}\n[class*=\"cookie-notice\"]{display:none!important}\n[id*=\"cookie-banner\"]{display:none!important}\n[id*=\"cookie-consent\"]{display:none!important}\n[id*=\"cookie-notice\"]{display:none!important}",
+            "shieldGuard": true,
+            "adScript": false,
+            "s2c": null
+          }
+        },
+        "token_checks": {
+          "post_received": true,
+          "post_fields_ok": true,
+          "cookie_set": true,
+          "welcome_authorized": true,
+          "client_probe_received": true
+        },
+        "typed_ok": true,
+        "server": {
+          "request_count": 6,
+          "path_counts": {
+            "/login": 2,
+            "/favicon.ico": 2,
+            "/welcome": 1,
+            "/api/client-probe": 1
+          },
+          "posts": [
+            {
+              "path": "/login",
+              "body": "username=s3user&password=s3pass-correcta",
+              "form": {
+                "username": "s3user",
+                "password": "s3pass-correcta"
+              }
+            }
+          ],
+          "client_probes": [
+            {
+              "readyState": "loading",
+              "href": "http://127.0.0.1:36581/welcome",
+              "title": "S3 Login OK",
+              "bodyTextLen": 125,
+              "cookieVisible": "",
+              "scripts": 1,
+              "images": 0,
+              "iframes": 0,
+              "videos": 0
+            }
+          ],
+          "welcome_authorized": true,
+          "login_status": 303,
+          "user_agents": [
+            "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Servo/0.9.0 Firefox/153.0"
+          ]
+        },
+        "all_checks_ok": true
+      },
+      "screenshot": {
+        "path": "screenshots/local-login.png",
+        "width": 1024,
+        "height": 768,
+        "bytes": 16956,
+        "window_geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 768
+        },
+        "mean_rgb": [
+          238.09,
+          246.72,
+          238.26
+        ],
+        "stddev_rgb": [
+          19.79,
+          16.0,
+          18.22
+        ],
+        "gray_range": [
+          38,
+          255
+        ],
+        "uniform_color": false
+      },
+      "result_file": "results/local-login.json",
+      "elapsed_s": 7.14
+    },
+    "wikipedia": {
+      "category": "referencia",
+      "url": "https://es.wikipedia.org/wiki/Rust",
+      "final_title": "Rust - Wikipedia, la enciclopedia libre",
+      "observed_statuses": [
+        "HeadParsed",
+        "Complete"
+      ],
+      "time_to_complete_s": 2.167,
+      "timeout": false,
+      "completed_within_timebox": true,
+      "exit_code": 0,
+      "exit_via": "ctrl_q",
+      "crash_lines": 0,
+      "panics": 0,
+      "console_count": 6,
+      "console_errors": [
+        {
+          "level": "Warn",
+          "message": "(new ReferenceError(\"IntersectionObserver is not defined\", \"https://es.wikipedia.org/w/load.php?lang=es&modules=ext.centralNotice.bannerHistoryLogger%2CchoiceData%2Cdisplay%2CgeoIP%2CimpressionDiet%2CkvStore%2ClegacySupport%2CstartUp%7Cext.centralauth.ForeignApi%2Ccentralautologin%7Cext.checkUser.cl"
+        },
+        {
+          "level": "Warn",
+          "message": "(new ReferenceError(\"IntersectionObserver is not defined\", \"https://es.wikipedia.org/w/load.php?lang=es&modules=ext.centralNotice.bannerHistoryLogger%2CchoiceData%2Cdisplay%2CgeoIP%2CimpressionDiet%2CkvStore%2ClegacySupport%2CstartUp%7Cext.centralauth.ForeignApi%2Ccentralautologin%7Cext.checkUser.cl"
+        }
+      ],
+      "shields_blocked": 0,
+      "metrics": {
+        "process_count": 1,
+        "thread_count": 51,
+        "pss_mib": 288.93,
+        "private_mib": 268.32,
+        "cpu_pct_one_core": 193.79
+      },
+      "probe_initial": {
+        "readyState": "interactive",
+        "href": "https://es.wikipedia.org/wiki/Rust",
+        "title": "Rust - Wikipedia, la enciclopedia libre",
+        "bodyTextLen": 1407,
+        "bodyHtmlLen": 51712,
+        "scripts": 15,
+        "images": 6,
+        "iframes": 0,
+        "links": 107,
+        "stylesheets": 7,
+        "videoCount": 0,
+        "videos": [],
+        "resourceCount": 16,
+        "canvases": 0,
+        "cookieLen": 60,
+        "bodySample": "Ir al contenido Menú principal Buscar Apariencia Donaciones Crear una cuenta Acceder Rust 30 idiomas Artículo Discusión Leer Editar Ver historial Guardar Herramientas Esta página de desambiguación enumera artículos que tienen títulos simila",
+        "error": null
+      },
+      "delayed_probe": null,
+      "login": null,
+      "screenshot": {
+        "path": "screenshots/wikipedia.png",
+        "width": 1024,
+        "height": 768,
+        "bytes": 98328,
+        "window_geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 768
+        },
+        "mean_rgb": [
+          245.36,
+          246.01,
+          247.37
+        ],
+        "stddev_rgb": [
+          37.56,
+          35.49,
+          32.76
+        ],
+        "gray_range": [
+          0,
+          255
+        ],
+        "uniform_color": false
+      },
+      "result_file": "results/wikipedia.json",
+      "elapsed_s": 6.73
+    },
+    "github": {
+      "category": "desarrollo",
+      "url": "https://github.com/",
+      "final_title": "GitHub · Change is constant. GitHub keeps you ahead. · GitHub · GitHub",
+      "observed_statuses": [
+        "HeadParsed"
+      ],
+      "time_to_complete_s": null,
+      "timeout": true,
+      "completed_within_timebox": false,
+      "exit_code": 0,
+      "exit_via": "ctrl_q",
+      "crash_lines": 0,
+      "panics": 0,
+      "console_count": 4,
+      "console_errors": [
+        {
+          "level": "Error",
+          "message": "Error at https://github.githubassets.com/assets/96683-4e0d0bbb3a2d927d.js:139:7689 IntersectionObserver is not defined"
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://github.githubassets.com/assets/96683-4e0d0bbb3a2d927d.js:139:7689 IntersectionObserver is not defined"
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://github.githubassets.com/assets/96683-4e0d0bbb3a2d927d.js:139:7689 IntersectionObserver is not defined"
+        }
+      ],
+      "shields_blocked": 0,
+      "metrics": {
+        "process_count": 1,
+        "thread_count": 48,
+        "pss_mib": 461.01,
+        "private_mib": 437.73,
+        "cpu_pct_one_core": 217.96
+      },
+      "probe_initial": null,
+      "delayed_probe": null,
+      "login": null,
+      "screenshot": {
+        "path": "screenshots/github.png",
+        "width": 1024,
+        "height": 768,
+        "bytes": 9515,
+        "window_geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 768
+        },
+        "mean_rgb": [
+          252.66,
+          253.0,
+          253.18
+        ],
+        "stddev_rgb": [
+          22.68,
+          19.24,
+          19.44
+        ],
+        "gray_range": [
+          0,
+          255
+        ],
+        "uniform_color": false
+      },
+      "result_file": "results/github.json",
+      "elapsed_s": 33.64
+    },
+    "hackernews": {
+      "category": "noticias",
+      "url": "https://news.ycombinator.com/",
+      "final_title": "Hacker News",
+      "observed_statuses": [
+        "HeadParsed",
+        "Complete"
+      ],
+      "time_to_complete_s": 2.509,
+      "timeout": false,
+      "completed_within_timebox": true,
+      "exit_code": 0,
+      "exit_via": "ctrl_q",
+      "crash_lines": 0,
+      "panics": 0,
+      "console_count": 1,
+      "console_errors": [],
+      "shields_blocked": 0,
+      "metrics": {
+        "process_count": 1,
+        "thread_count": 48,
+        "pss_mib": 230.11,
+        "private_mib": 209.59,
+        "cpu_pct_one_core": 0.0
+      },
+      "probe_initial": {
+        "readyState": "complete",
+        "href": "https://news.ycombinator.com/",
+        "title": "Hacker News",
+        "bodyTextLen": 3937,
+        "bodyHtmlLen": 31995,
+        "scripts": 1,
+        "images": 2,
+        "iframes": 0,
+        "links": 199,
+        "stylesheets": 2,
+        "videoCount": 0,
+        "videos": [],
+        "resourceCount": 5,
+        "canvases": 0,
+        "cookieLen": 0,
+        "bodySample": "Hacker Newsnew | past | comments | ask | show | jobs | submit login 1. \"I can't give you that tokenizer\" (claude.ai) 1314 points by ubutler 5 hours ago | 401 comments 2. Kimi K3.2 Flash (kimi.ai) 300 points by tocariimaa 2 hours ago | 75 co",
+        "error": null
+      },
+      "delayed_probe": null,
+      "login": null,
+      "screenshot": {
+        "path": "screenshots/hackernews.png",
+        "width": 1024,
+        "height": 768,
+        "bytes": 123906,
+        "window_geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 768
+        },
+        "mean_rgb": [
+          241.23,
+          237.48,
+          229.61
+        ],
+        "stddev_rgb": [
+          30.98,
+          38.44,
+          48.21
+        ],
+        "gray_range": [
+          0,
+          255
+        ],
+        "uniform_color": false
+      },
+      "result_file": "results/hackernews.json",
+      "elapsed_s": 7.0
+    },
+    "google-docs": {
+      "category": "productividad",
+      "url": "https://docs.google.com/",
+      "final_title": "Acceso: Cuentas de Google",
+      "observed_statuses": [
+        "HeadParsed",
+        "Complete"
+      ],
+      "time_to_complete_s": 4.059,
+      "timeout": false,
+      "completed_within_timebox": true,
+      "exit_code": 0,
+      "exit_via": "ctrl_q",
+      "crash_lines": 0,
+      "panics": 0,
+      "console_count": 4,
+      "console_errors": [],
+      "shields_blocked": 0,
+      "metrics": {
+        "process_count": 1,
+        "thread_count": 75,
+        "pss_mib": 340.87,
+        "private_mib": 319.92,
+        "cpu_pct_one_core": 6.63
+      },
+      "probe_initial": {
+        "readyState": "interactive",
+        "href": "https://accounts.google.com/v3/signin/identifier?continue=https://docs.google.com/&emr=1&followup=https://docs.google.com/&osid=1&passive=1209600&flowName=GlifWebSignIn&flowEntry=ServiceLogin&dsh=S1228745542:1797915705386284",
+        "title": "Acceso: Cuentas de Google",
+        "bodyTextLen": 301,
+        "bodyHtmlLen": 309210,
+        "scripts": 25,
+        "images": 2,
+        "iframes": 2,
+        "links": 4,
+        "stylesheets": 6,
+        "videoCount": 0,
+        "videos": [],
+        "resourceCount": 42,
+        "canvases": 0,
+        "cookieLen": 0,
+        "bodySample": "Cargando Accede a tu cuenta Usa tu Cuenta de Google Correo electrónico o teléfono ¿Olvidaste el correo electrónico? ¿Esta no es tu computadora? Usa una ventana privada para acceder. Más información para usar el modo de invitado Siguiente Cr",
+        "error": null
+      },
+      "delayed_probe": null,
+      "login": null,
+      "screenshot": {
+        "path": "screenshots/google-docs.png",
+        "width": 1024,
+        "height": 768,
+        "bytes": 31193,
+        "window_geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 768
+        },
+        "mean_rgb": [
+          243.24,
+          246.12,
+          249.88
+        ],
+        "stddev_rgb": [
+          26.75,
+          21.26,
+          16.19
+        ],
+        "gray_range": [
+          0,
+          255
+        ],
+        "uniform_color": false
+      },
+      "result_file": "results/google-docs.json",
+      "elapsed_s": 8.45
+    },
+    "youtube": {
+      "category": "medios",
+      "url": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+      "final_title": "Big Buck Bunny - YouTube",
+      "observed_statuses": [
+        "HeadParsed",
+        "Complete"
+      ],
+      "time_to_complete_s": 8.145,
+      "timeout": false,
+      "completed_within_timebox": true,
+      "exit_code": 0,
+      "exit_via": "ctrl_q",
+      "crash_lines": 0,
+      "panics": 0,
+      "console_count": 17,
+      "console_errors": [
+        {
+          "level": "Error",
+          "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAABAAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHpbLbQqJrgg4Fc9YJjqiX7Ebedaw/m=late,app:2427:116 ki"
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAABAAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHpbLbQqJrgg4Fc9YJjqiX7Ebedaw/m=late,app:2427:116 ki"
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAABAAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHpbLbQqJrgg4Fc9YJjqiX7Ebedaw/m=late,app:2427:116 ki"
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAABAAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHpbLbQqJrgg4Fc9YJjqiX7Ebedaw/m=late,app:2427:116 ki"
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAABAAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHpbLbQqJrgg4Fc9YJjqiX7Ebedaw/m=late,app:2427:116 ki"
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAABAAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHpbLbQqJrgg4Fc9YJjqiX7Ebedaw/m=late,app:2427:116 ki"
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAABAAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHpbLbQqJrgg4Fc9YJjqiX7Ebedaw/m=late,app:2427:116 ki"
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAABAAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHpbLbQqJrgg4Fc9YJjqiX7Ebedaw/m=late,app:2427:116 ki"
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAABAAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHpbLbQqJrgg4Fc9YJjqiX7Ebedaw/m=late,app:2427:116 ki"
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAABAAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHpbLbQqJrgg4Fc9YJjqiX7Ebedaw/m=late,app:2427:116 ki"
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://www.youtube.com/s/_/ytmainappweb/_/js/k=ytmainappweb.base_module_set.en_US.MvPHkR1xCvA.2021.O/am=AAAAAABAAAAABEBq/d=1/exm=base/ed=1/br=1/rs=AGKMywHpbLbQqJrgg4Fc9YJjqiX7Ebedaw/m=late,app:2427:116 ki"
+        }
+      ],
+      "shields_blocked": 5,
+      "metrics": {
+        "process_count": 1,
+        "thread_count": 53,
+        "pss_mib": 566.95,
+        "private_mib": 546.11,
+        "cpu_pct_one_core": 54.63
+      },
+      "probe_initial": {
+        "readyState": "interactive",
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "title": "Big Buck Bunny - YouTube",
+        "bodyTextLen": 76,
+        "bodyHtmlLen": 568539,
+        "scripts": 52,
+        "images": 4,
+        "iframes": 1,
+        "links": 16,
+        "stylesheets": 15,
+        "videoCount": 1,
+        "videos": [
+          {
+            "readyState": 0,
+            "networkState": 0,
+            "error": null,
+            "errorMessage": "",
+            "src": "",
+            "paused": true,
+            "videoWidth": 0,
+            "videoHeight": 0,
+            "duration": null,
+            "muted": false,
+            "autoplay": false,
+            "controls": false
+          }
+        ],
+        "resourceCount": 49,
+        "canvases": 0,
+        "cookieLen": 23,
+        "bodySample": "No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57",
+        "error": null
+      },
+      "delayed_probe": {
+        "readyState": "complete",
+        "href": "https://www.youtube.com/watch?v=YE7VzlLtp-4",
+        "title": "Big Buck Bunny - YouTube",
+        "bodyTextLen": 105,
+        "bodyHtmlLen": 633137,
+        "scripts": 53,
+        "images": 6,
+        "iframes": 2,
+        "links": 18,
+        "stylesheets": 20,
+        "videoCount": 1,
+        "videos": [
+          {
+            "readyState": 0,
+            "networkState": 0,
+            "error": null,
+            "errorMessage": "",
+            "src": "",
+            "paused": true,
+            "videoWidth": 0,
+            "videoHeight": 0,
+            "duration": null,
+            "muted": false,
+            "autoplay": false,
+            "controls": false
+          }
+        ],
+        "resourceCount": 175,
+        "canvases": 0,
+        "cookieLen": 23,
+        "bodySample": "VE Omitir navegación Acceder No puedes reproducir este video en tu navegador. Más información 0:00 / 9:57"
+      },
+      "login": null,
+      "screenshot": {
+        "path": "screenshots/youtube.png",
+        "width": 1024,
+        "height": 768,
+        "bytes": 29642,
+        "window_geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 768
+        },
+        "mean_rgb": [
+          196.6,
+          196.59,
+          196.62
+        ],
+        "stddev_rgb": [
+          94.75,
+          94.74,
+          94.73
+        ],
+        "gray_range": [
+          0,
+          255
+        ],
+        "uniform_color": false
+      },
+      "result_file": "results/youtube.json",
+      "elapsed_s": 17.32
+    },
+    "mercadolibre": {
+      "category": "comercio",
+      "url": "https://www.mercadolibre.com.ar/",
+      "final_title": "Mercado Libre Argentina - Envíos Gratis en el día",
+      "observed_statuses": [
+        "HeadParsed",
+        "Complete"
+      ],
+      "time_to_complete_s": 5.381,
+      "timeout": false,
+      "completed_within_timebox": true,
+      "exit_code": 0,
+      "exit_via": "ctrl_q",
+      "crash_lines": 0,
+      "panics": 0,
+      "console_count": 9,
+      "console_errors": [
+        {
+          "level": "Error",
+          "message": "Unhandled promise rejection: (new ReferenceError(\"IntersectionObserver is not defined\", \"https://http2.mlstatic.com/frontend-assets/adn-frontend-library/video-simple-banner.1.12.9.js\", 2))"
+        },
+        {
+          "level": "Warn",
+          "message": "No valid entry type provided to observe()."
+        },
+        {
+          "level": "Warn",
+          "message": "No valid entry type provided to observe()."
+        },
+        {
+          "level": "Warn",
+          "message": "[GSI_LOGGER]: Your client application uses one of the Google One Tap prompt UI status methods that may stop functioning when FedCM becomes mandatory. Refer to the migration guide to update your code accordingly and opt-in to FedCM to test your changes. Learn more: https://developers.google.com/ident"
+        },
+        {
+          "level": "Error",
+          "message": "Error at :0:0 ResizeObserver loop completed with undelivered notifications."
+        },
+        {
+          "level": "Error",
+          "message": "Error at :0:0 ResizeObserver loop completed with undelivered notifications."
+        }
+      ],
+      "shields_blocked": 1,
+      "metrics": {
+        "process_count": 1,
+        "thread_count": 146,
+        "pss_mib": 549.47,
+        "private_mib": 528.09,
+        "cpu_pct_one_core": 88.05
+      },
+      "probe_initial": {
+        "readyState": "interactive",
+        "href": "https://www.mercadolibre.com.ar/",
+        "title": "Mercado Libre Argentina - Envíos Gratis en el día",
+        "bodyTextLen": 4777,
+        "bodyHtmlLen": 324553,
+        "scripts": 85,
+        "images": 74,
+        "iframes": 1,
+        "links": 263,
+        "stylesheets": 13,
+        "videoCount": 0,
+        "videos": [],
+        "resourceCount": 134,
+        "canvases": 0,
+        "cookieLen": 247,
+        "bodySample": "Saltar al contenido Menú de atajos Saltar a Saltar el contenido Comentar sobre accesibilidad Métodos abreviados de teclado Buscar Mayús + / Mis compras Alt / Opción + Mayús + P Carrito Alt / Opción + Mayús + C Abrir/cerrar el menú de atajos",
+        "error": null
+      },
+      "delayed_probe": null,
+      "login": null,
+      "screenshot": {
+        "path": "screenshots/mercadolibre.png",
+        "width": 1024,
+        "height": 768,
+        "bytes": 240156,
+        "window_geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 768
+        },
+        "mean_rgb": [
+          223.16,
+          223.95,
+          181.99
+        ],
+        "stddev_rgb": [
+          63.27,
+          61.98,
+          86.52
+        ],
+        "gray_range": [
+          0,
+          255
+        ],
+        "uniform_color": false
+      },
+      "result_file": "results/mercadolibre.json",
+      "elapsed_s": 10.13
+    },
+    "aliexpress": {
+      "category": "comercio",
+      "url": "https://www.aliexpress.com/",
+      "final_title": "AliExpress - Compra online de Electrónica, Moda, Casa y jardín, Deportes y ocio, Motor y seguridad, y más. - AliExpress - AliExpress",
+      "observed_statuses": [
+        "HeadParsed",
+        "Complete"
+      ],
+      "time_to_complete_s": 7.548,
+      "timeout": false,
+      "completed_within_timebox": true,
+      "exit_code": 0,
+      "exit_via": "ctrl_q",
+      "crash_lines": 0,
+      "panics": 0,
+      "console_count": 153,
+      "console_errors": [
+        {
+          "level": "Error",
+          "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:77:775 uncaught exception: OperationError: fetchStart hasn't been implemented."
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+        },
+        {
+          "level": "Warn",
+          "message": "Setting secure=true because sameSite=None requires secure cookies"
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://es.aliexpress.com/?gatewayAdapt=glo2esp:82:1090 uncaught exception: OperationError: fetchStart hasn't been implemented."
+        }
+      ],
+      "shields_blocked": 4,
+      "metrics": {
+        "process_count": 1,
+        "thread_count": 64,
+        "pss_mib": 581.68,
+        "private_mib": 559.85,
+        "cpu_pct_one_core": 180.6
+      },
+      "probe_initial": {
+        "readyState": "interactive",
+        "href": "https://es.aliexpress.com/?gatewayAdapt=glo2esp",
+        "title": "AliExpress - Compra online de Electrónica, Moda, Casa y jardín, Deportes y ocio, Motor y seguridad, y más. - AliExpress - AliExpress",
+        "bodyTextLen": 16224,
+        "bodyHtmlLen": 296269,
+        "scripts": 52,
+        "images": 28,
+        "iframes": 1,
+        "links": 138,
+        "stylesheets": 12,
+        "videoCount": 0,
+        "videos": [],
+        "resourceCount": 101,
+        "canvases": 1,
+        "cookieLen": 612,
+        "bodySample": "Saltar a Contenido principal Atajos de teclado Buscar opt + / Cesta shift + opt + C Mostrar/Ocultar atajos shift + opt + Z Para navegar entre artículos, utiliza las flechas hacia arriba o hacia abajo de tu teclado. AliExpress 0 Todas las ca",
+        "error": null
+      },
+      "delayed_probe": null,
+      "login": null,
+      "screenshot": {
+        "path": "screenshots/aliexpress.png",
+        "width": 1024,
+        "height": 768,
+        "bytes": 141736,
+        "window_geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 768
+        },
+        "mean_rgb": [
+          196.87,
+          219.05,
+          242.78
+        ],
+        "stddev_rgb": [
+          98.22,
+          58.8,
+          39.89
+        ],
+        "gray_range": [
+          0,
+          255
+        ],
+        "uniform_color": false
+      },
+      "result_file": "results/aliexpress.json",
+      "elapsed_s": 12.28
+    },
+    "reddit": {
+      "category": "red-social",
+      "url": "https://www.reddit.com/",
+      "final_title": "Reddit",
+      "observed_statuses": [
+        "HeadParsed",
+        "Complete",
+        "Started"
+      ],
+      "time_to_complete_s": 0.536,
+      "timeout": false,
+      "completed_within_timebox": true,
+      "exit_code": 0,
+      "exit_via": "ctrl_q",
+      "crash_lines": 0,
+      "panics": 0,
+      "console_count": 20,
+      "console_errors": [
+        {
+          "level": "Error",
+          "message": "Error at https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=BMlnvMqNfR,DGPisoaFEk,K5QPjwhXIg:22:4846 IntersectionObserver is not defined"
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=BMlnvMqNfR,DGPisoaFEk,K5QPjwhXIg:22:4846 IntersectionObserver is not defined"
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=BMlnvMqNfR,DGPisoaFEk,K5QPjwhXIg:22:4846 IntersectionObserver is not defined"
+        },
+        {
+          "level": "Error",
+          "message": "Unhandled promise rejection: (new ReferenceError(\"IntersectionObserver is not defined\", \"https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=BMlnvMqNfR,DGPisoaFEk,K5QPjwhXIg\", 22))"
+        },
+        {
+          "level": "Error",
+          "message": "Unhandled promise rejection: (new ReferenceError(\"IntersectionObserver is not defined\", \"https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=BMlnvMqNfR,DGPisoaFEk,K5QPjwhXIg\", 22))"
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=BMlnvMqNfR,DGPisoaFEk,K5QPjwhXIg:22:4846 IntersectionObserver is not defined"
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=-bnF9Xfid7,-iGRs937in,-p1UZkReOQ,0ziKKi8P3l,1lkuhpiuSk,1pa03MEOZG,37mzr7OH8T,48ujDgs3ht,64xxTNcrHy,B-N61CjeHn,B1wmkHWOuw,B20z3usFra,B5RFZnBwdN,B8e9BGI8jX,B9AQDjE1LT,BCh-_PqQiV,BDKx28JIHW,BDL2lppnEC,BDOe-RWYQQ,BEQ4-AR9ra,BFysd9uyPq,"
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=BMlnvMqNfR,DGPisoaFEk,K5QPjwhXIg:22:4846 IntersectionObserver is not defined"
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=BMlnvMqNfR,DGPisoaFEk,K5QPjwhXIg:54:50842 IntersectionObserver is not defined"
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=-bnF9Xfid7,-iGRs937in,-p1UZkReOQ,0ziKKi8P3l,1lkuhpiuSk,1pa03MEOZG,37mzr7OH8T,48ujDgs3ht,64xxTNcrHy,B-N61CjeHn,B1wmkHWOuw,B20z3usFra,B5RFZnBwdN,B8e9BGI8jX,B9AQDjE1LT,BCh-_PqQiV,BDKx28JIHW,BDL2lppnEC,BDOe-RWYQQ,BEQ4-AR9ra,BFysd9uyPq,"
+        },
+        {
+          "level": "Warn",
+          "message": "No valid entry type provided to observe()."
+        },
+        {
+          "level": "Warn",
+          "message": "No valid entry type provided to observe()."
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=BMlnvMqNfR,DGPisoaFEk,K5QPjwhXIg:22:4846 IntersectionObserver is not defined"
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=BMlnvMqNfR,DGPisoaFEk,K5QPjwhXIg:22:4846 IntersectionObserver is not defined"
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=BMlnvMqNfR,DGPisoaFEk,K5QPjwhXIg:22:4846 IntersectionObserver is not defined"
+        },
+        {
+          "level": "Error",
+          "message": "Unhandled promise rejection: (new ReferenceError(\"IntersectionObserver is not defined\", \"https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=BMlnvMqNfR,DGPisoaFEk,K5QPjwhXIg\", 22))"
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://www.redditstatic.com/js/concat?prefix=es-ES/&chunks=BiTj6ttnVu,CMavYQ04yN,CPTuSx7aBm,DBIif40oj5,DMQ48fyahi,DY7IKgODGS,Nxb3Iqonf5,vioFEnP3Yi:5:34612 IntersectionObserver is not defined"
+        }
+      ],
+      "shields_blocked": 0,
+      "metrics": {
+        "process_count": 1,
+        "thread_count": 68,
+        "pss_mib": 340.88,
+        "private_mib": 320.23,
+        "cpu_pct_one_core": 148.82
+      },
+      "probe_initial": {
+        "readyState": "complete",
+        "href": "https://www.reddit.com/",
+        "title": "Reddit",
+        "bodyTextLen": 0,
+        "bodyHtmlLen": 6374,
+        "scripts": 1,
+        "images": 0,
+        "iframes": 0,
+        "links": 0,
+        "stylesheets": 2,
+        "videoCount": 0,
+        "videos": [],
+        "resourceCount": 0,
+        "canvases": 0,
+        "cookieLen": 29,
+        "bodySample": "",
+        "error": null
+      },
+      "delayed_probe": null,
+      "login": null,
+      "screenshot": {
+        "path": "screenshots/reddit.png",
+        "width": 1024,
+        "height": 768,
+        "bytes": 282960,
+        "window_geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 768
+        },
+        "mean_rgb": [
+          185.93,
+          180.06,
+          174.14
+        ],
+        "stddev_rgb": [
+          93.93,
+          99.16,
+          106.35
+        ],
+        "gray_range": [
+          0,
+          255
+        ],
+        "uniform_color": false
+      },
+      "result_file": "results/reddit.json",
+      "elapsed_s": 5.83
+    },
+    "mastodon": {
+      "category": "red-social",
+      "url": "https://mastodon.social/",
+      "final_title": "Mastodon.social",
+      "observed_statuses": [
+        "HeadParsed",
+        "Complete"
+      ],
+      "time_to_complete_s": 1.996,
+      "timeout": false,
+      "completed_within_timebox": true,
+      "exit_code": 0,
+      "exit_via": "ctrl_q",
+      "crash_lines": 0,
+      "panics": 0,
+      "console_count": 7,
+      "console_errors": [
+        {
+          "level": "Error",
+          "message": "(new ReferenceError(\"IntersectionObserver is not defined\", \"https://mastodon.social/packs/ImmutablePropTypes-DqkAwYrG.js\", 2))"
+        },
+        {
+          "level": "Error",
+          "message": "Unhandled promise rejection: (new ReferenceError(\"indexedDB is not defined\", \"blob:https://mastodon.social/8da675a7-3633-43d6-90ee-9b5f37df25da\", 1))"
+        },
+        {
+          "level": "Error",
+          "message": "Unhandled promise rejection: (new ReferenceError(\"indexedDB is not defined\", \"blob:https://mastodon.social/8da675a7-3633-43d6-90ee-9b5f37df25da\", 1))"
+        },
+        {
+          "level": "Error",
+          "message": "Unhandled promise rejection: (new ReferenceError(\"indexedDB is not defined\", \"blob:https://mastodon.social/8da675a7-3633-43d6-90ee-9b5f37df25da\", 1))"
+        },
+        {
+          "level": "Error",
+          "message": "(new ReferenceError(\"indexedDB is not defined\", \"https://mastodon.social/packs/render-D7ZuIQKT.js\", 4))"
+        }
+      ],
+      "shields_blocked": 0,
+      "metrics": {
+        "process_count": 1,
+        "thread_count": 50,
+        "pss_mib": 309.38,
+        "private_mib": 288.66,
+        "cpu_pct_one_core": 52.06
+      },
+      "probe_initial": {
+        "readyState": "complete",
+        "href": "https://mastodon.social/",
+        "title": "Mastodon.social",
+        "bodyTextLen": 0,
+        "bodyHtmlLen": 417,
+        "scripts": 5,
+        "images": 0,
+        "iframes": 0,
+        "links": 0,
+        "stylesheets": 27,
+        "videoCount": 0,
+        "videos": [],
+        "resourceCount": 142,
+        "canvases": 0,
+        "cookieLen": 0,
+        "bodySample": "",
+        "error": null
+      },
+      "delayed_probe": null,
+      "login": null,
+      "screenshot": {
+        "path": "screenshots/mastodon.png",
+        "width": 1024,
+        "height": 768,
+        "bytes": 24345,
+        "window_geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 768
+        },
+        "mean_rgb": [
+          248.12,
+          244.6,
+          249.63
+        ],
+        "stddev_rgb": [
+          8.82,
+          20.53,
+          20.4
+        ],
+        "gray_range": [
+          47,
+          248
+        ],
+        "uniform_color": false
+      },
+      "result_file": "results/mastodon.json",
+      "elapsed_s": 6.38
+    },
+    "openstreetmap": {
+      "category": "webapp-js",
+      "url": "https://www.openstreetmap.org/",
+      "final_title": "OpenStreetMap",
+      "observed_statuses": [
+        "HeadParsed",
+        "Complete"
+      ],
+      "time_to_complete_s": 1.14,
+      "timeout": false,
+      "completed_within_timebox": true,
+      "exit_code": 0,
+      "exit_via": "ctrl_q",
+      "crash_lines": 0,
+      "panics": 0,
+      "console_count": 4,
+      "console_errors": [
+        {
+          "level": "Error",
+          "message": "Error at https://www.openstreetmap.org/assets/turbo-c17cce38062be94687ab3e688cf14213be635ee2b55e63d9d5778659fab0c27b.js:5:20857 IntersectionObserver is not defined"
+        },
+        {
+          "level": "Error",
+          "message": "Error at https://www.openstreetmap.org/assets/turbo-c17cce38062be94687ab3e688cf14213be635ee2b55e63d9d5778659fab0c27b.js:5:20857 IntersectionObserver is not defined"
+        }
+      ],
+      "shields_blocked": 0,
+      "metrics": {
+        "process_count": 1,
+        "thread_count": 69,
+        "pss_mib": 338.23,
+        "private_mib": 317.49,
+        "cpu_pct_one_core": 128.64
+      },
+      "probe_initial": {
+        "readyState": "loading",
+        "href": "https://www.openstreetmap.org/",
+        "title": "",
+        "bodyTextLen": 0,
+        "bodyHtmlLen": 0,
+        "scripts": 4,
+        "images": 0,
+        "iframes": 0,
+        "links": 0,
+        "stylesheets": 0,
+        "videoCount": 0,
+        "videos": [],
+        "resourceCount": 22,
+        "canvases": 0,
+        "cookieLen": 0,
+        "bodySample": "",
+        "error": null
+      },
+      "delayed_probe": null,
+      "login": null,
+      "screenshot": {
+        "path": "screenshots/openstreetmap.png",
+        "width": 1024,
+        "height": 768,
+        "bytes": 419441,
+        "window_geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 768
+        },
+        "mean_rgb": [
+          202.91,
+          219.12,
+          210.62
+        ],
+        "stddev_rgb": [
+          47.18,
+          36.9,
+          43.68
+        ],
+        "gray_range": [
+          0,
+          255
+        ],
+        "uniform_color": false
+      },
+      "result_file": "results/openstreetmap.json",
+      "elapsed_s": 5.89
+    },
+    "excalidraw": {
+      "category": "webapp-js",
+      "url": "https://excalidraw.com/",
+      "final_title": "Excalidraw Whiteboard",
+      "observed_statuses": [
+        "HeadParsed",
+        "Complete"
+      ],
+      "time_to_complete_s": 3.953,
+      "timeout": false,
+      "completed_within_timebox": true,
+      "exit_code": 0,
+      "exit_via": "ctrl_q",
+      "crash_lines": 0,
+      "panics": 0,
+      "console_count": 10,
+      "console_errors": [
+        {
+          "level": "Error",
+          "message": "Unhandled promise rejection: (new ReferenceError(\"indexedDB is not defined\", \"https://excalidraw.com/assets/index-9_ZP4zcW.js\", 271))"
+        },
+        {
+          "level": "Error",
+          "message": "Unhandled promise rejection: (new ReferenceError(\"indexedDB is not defined\", \"https://excalidraw.com/assets/index-9_ZP4zcW.js\", 271))"
+        },
+        {
+          "level": "Error",
+          "message": "Unhandled promise rejection: (new ReferenceError(\"indexedDB is not defined\", \"https://excalidraw.com/assets/index-9_ZP4zcW.js\", 271))"
+        },
+        {
+          "level": "Error",
+          "message": "error during library migration: indexedDB is not defined"
+        },
+        {
+          "level": "Error",
+          "message": "couldn't persist library update: indexedDB is not defined {\"deletedItems\": ({}), \"addedItems\": ({}), \"updatedItems\": ({})}"
+        },
+        {
+          "level": "Error",
+          "message": "Unhandled promise rejection: (new ReferenceError(\"indexedDB is not defined\", \"https://excalidraw.com/assets/index-9_ZP4zcW.js\", 271))"
+        },
+        {
+          "level": "Error",
+          "message": "Unhandled promise rejection: (new TypeError(\"n.add is not a function\", \"https://excalidraw.com/assets/index-9_ZP4zcW.js\", 154))"
+        },
+        {
+          "level": "Error",
+          "message": "Unhandled promise rejection: (new ReferenceError(\"indexedDB is not defined\", \"https://excalidraw.com/assets/index-9_ZP4zcW.js\", 271))"
+        }
+      ],
+      "shields_blocked": 0,
+      "metrics": {
+        "process_count": 1,
+        "thread_count": 59,
+        "pss_mib": 340.35,
+        "private_mib": 319.9,
+        "cpu_pct_one_core": 0.0
+      },
+      "probe_initial": {
+        "readyState": "complete",
+        "href": "https://excalidraw.com/",
+        "title": "Excalidraw Whiteboard",
+        "bodyTextLen": 317,
+        "bodyHtmlLen": 55044,
+        "scripts": 7,
+        "images": 0,
+        "iframes": 0,
+        "links": 2,
+        "stylesheets": 4,
+        "videoCount": 0,
+        "videos": [],
+        "resourceCount": 51,
+        "canvases": 2,
+        "cookieLen": 0,
+        "bodySample": "Excalidraw Your drawings are saved in your browser's storage. Browser storage can be cleared unexpectedly. Save your work to a file regularly to avoid losing it. Open Ctrl+O Help ? Live collaboration... Sign up To move canvas, hold Scroll w",
+        "error": null
+      },
+      "delayed_probe": null,
+      "login": null,
+      "screenshot": {
+        "path": "screenshots/excalidraw.png",
+        "width": 1024,
+        "height": 768,
+        "bytes": 32833,
+        "window_geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 768
+        },
+        "mean_rgb": [
+          253.42,
+          253.41,
+          253.7
+        ],
+        "stddev_rgb": [
+          12.08,
+          12.15,
+          10.68
+        ],
+        "gray_range": [
+          0,
+          255
+        ],
+        "uniform_color": false
+      },
+      "result_file": "results/excalidraw.json",
+      "elapsed_s": 8.35
+    }
+  },
+  "cleanup": {
+    "xvfb_stopped": true,
+    "killed_leftovers": [],
+    "remaining_servo_marked": []
+  },
+  "failures": []
+}

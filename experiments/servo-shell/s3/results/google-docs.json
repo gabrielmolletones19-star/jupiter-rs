@@ -1,0 +1,273 @@
+{
+  "scenario": "google-docs",
+  "category": "productividad",
+  "url": "https://docs.google.com/",
+  "note": "Google Docs sin login: comprobar si carga la app o redirige a login público.",
+  "multiprocess": false,
+  "timebox_s": 20,
+  "exit_after_s": 36,
+  "binary": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+  "command_preview": [
+    "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+    "--width",
+    "1024",
+    "--height",
+    "768",
+    "--exit-after-seconds",
+    "36",
+    "--no-sleep",
+    "--post-load-js",
+    "<PROBE_JS>",
+    "https://docs.google.com/"
+  ],
+  "probe_delayed_ms": 0,
+  "started_at": "2026-12-22T05:01:44.744696+00:00",
+  "xdotool_calls": 5,
+  "window_ready": true,
+  "window_ready_s": 0.107,
+  "initial_load_found": true,
+  "initial_load_time_s": 4.059,
+  "timeout": false,
+  "metrics": {
+    "root_pid": 107895,
+    "interval_seconds": 3.018,
+    "process_count": 1,
+    "thread_count": 75,
+    "pss_mib": 340.87,
+    "rss_mib": 371.25,
+    "private_mib": 319.92,
+    "shared_clean_mib": 51.33,
+    "shared_dirty_mib": 0.0,
+    "cpu_delta_ticks": 20,
+    "cpu_pct_one_core": 6.63,
+    "processes": [
+      {
+        "pid": 107895,
+        "ppid": 107198,
+        "comm": "servo-s2-shell",
+        "threads": 75,
+        "pss_mib": 340.87,
+        "rss_mib": 371.25,
+        "private_mib": 319.92,
+        "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --exit-after-seconds 36 --no-sleep --post-load-js (function(){function __s3p(){try{var vs=[],vv=document.querySel"
+      }
+    ]
+  },
+  "snapshot_summary": {
+    "title": "Acceso: Cuentas de Google",
+    "url": "https://accounts.google.com/v3/signin/identifier?continue=https://docs.google.com/&emr=1&followup=https://docs.google.com/&osid=1&passive=1209600&flowName=GlifWebSignIn&flowEntry=ServiceLogin&dsh=S1228745542:1797915705386284",
+    "page": "",
+    "error": null,
+    "bodyText_len": 301,
+    "bodyText_sample": "Cargando Accede a tu cuenta Usa tu Cuenta de Google Correo electrónico o teléfono ¿Olvidaste el correo electrónico? ¿Esta no es tu computadora? Usa una ventana privada para acceder. Más información para usar el modo de invitado Siguiente Crear cuenta Español (Latinoamérica) AyudaPrivacidadCondiciones",
+    "text_len": 4000,
+    "text_sample": "CargandoAccede a tu cuentaUsa tu Cuenta de GoogleCorreo electrónico o teléfono¿Olvidaste el correo electrónico?Escribe el texto que escuches o veas¿Esta no es tu computadora? Usa una ventana privada para acceder. Más información para usar el modo de invitadoSiguienteCrear cuenta Para uso personalPara mi hijo o hijaPara el trabajo o mi negociowindow.wiz_progress&&window.wiz_progress();window.wiz_ti",
+    "link_count": 4,
+    "links_sample": [
+      {
+        "href": "https://support.google.com/accounts?p=signin_privatebrowsing&hl=es-419",
+        "text": "Más información para usar el modo de invitado"
+      },
+      {
+        "href": "https://support.google.com/accounts?hl=es-419&p=account_iph",
+        "text": "Ayuda"
+      },
+      {
+        "href": "https://accounts.google.com/TOS?loc=VE&hl=es-419&privacy=true",
+        "text": "Privacidad"
+      },
+      {
+        "href": "https://accounts.google.com/TOS?loc=VE&hl=es-419",
+        "text": "Condiciones"
+      }
+    ],
+    "probe_coords": {},
+    "form_values": {
+      "identifierId": {
+        "value": ""
+      },
+      "ca": {
+        "value": ""
+      },
+      "ct": {
+        "value": ""
+      },
+      "fidoUserHandle": {
+        "value": ""
+      }
+    },
+    "forms": [],
+    "scrollY": 0,
+    "has_search_input": false,
+    "fixtures": {
+      "shieldCss": "#CybotCookiebotDialog{display:none!important}\n#CybotCookiebotDialogBodyUnderlay{display:none!important}\n#cmplz-cookiebanner-container{display:none!important}\n#consent-banner{display:none!important}\n#cookie-banner{display:none!important}\n#cookie-consent{display:none!important}\n#cookie-law-info-bar{display:none!important}\n#cookie-notice{display:none!important}\n#cookieConsent{display:none!important}\n#cookiebanner{display:none!important}\n#cookiebar{display:none!important}\n#cookiescript_badge{display:none!important}\n#cookiescript_injected{display:none!important}\n#didomi-host{display:none!important}\n#gdpr-banner{display:none!important}\n#moove_gdpr_cookie_info_bar{display:none!important}\n#onetrust-banner-sdk{display:none!important}\n#onetrust-consent-sdk{display:none!important}\n#qc-cmp2-container{display:none!important}\n#truste-consent-track{display:none!important}\n#wt-cli-cookie-bar{display:none!important}\n.cli-modal-backdrop{display:none!important}\n.cmplz-cookiebanner{display:none!important}\n.consent-banner{display:none!important}\n.cookie-banner{display:none!important}\n.cookie-bar{display:none!important}\n.cookie-consent{display:none!important}\n.cookie-consent-banner{display:none!important}\n.cookie-law-info-bar{display:none!important}\n.cookie-notice{display:none!important}\n.cookiebanner{display:none!important}\n.didomi-popup-container{display:none!important}\n.gdpr-banner{display:none!important}\n.moove_gdpr_cookie_info_bar{display:none!important}\n.onetrust-pc-dark-filter{display:none!important}\n.qc-cmp2-summary-info{display:none!important}\n.truste_overlay{display:none!important}\n[class*=\"cookie-banner\"]{display:none!important}\n[class*=\"cookie-consent\"]{display:none!important}\n[class*=\"cookie-notice\"]{display:none!important}\n[id*=\"cookie-banner\"]{display:none!important}\n[id*=\"cookie-consent\"]{display:none!important}\n[id*=\"cookie-notice\"]{display:none!important}",
+      "shieldGuard": true,
+      "adScript": false,
+      "s2c": null
+    }
+  },
+  "screenshot": {
+    "path": "screenshots/google-docs.png",
+    "width": 1024,
+    "height": 768,
+    "bytes": 31193,
+    "window_geometry": {
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 768
+    },
+    "mean_rgb": [
+      243.24,
+      246.12,
+      249.88
+    ],
+    "stddev_rgb": [
+      26.75,
+      21.26,
+      16.19
+    ],
+    "gray_range": [
+      0,
+      255
+    ],
+    "uniform_color": false
+  },
+  "exit_code": 0,
+  "exit_via": "ctrl_q",
+  "elapsed_total_s": 8.451,
+  "log_file": "results/google-docs.log",
+  "load_events": [
+    {
+      "t": 0.939,
+      "tab": 1,
+      "status": "HeadParsed"
+    },
+    {
+      "t": 4.059,
+      "tab": 1,
+      "status": "Complete"
+    }
+  ],
+  "main_tab_id": 1,
+  "observed_statuses": [
+    "HeadParsed",
+    "Complete"
+  ],
+  "time_to_head_parsed_s": 0.939,
+  "time_to_complete_s": 4.059,
+  "time_to_stopped_s": null,
+  "completed_within_timebox": true,
+  "post_load_evals": [
+    {
+      "t": 4.063,
+      "line": "S2_EVAL tab=1 post_load {\"readyState\":\"interactive\",\"href\":\"https://accounts.google.com/v3/signin/identifier?continue=https://docs.google.com/&emr=1&followup=https://docs.google.com/&osid=1&passive=1209600&flowName=GlifWebSignIn&flowEntry=ServiceLogin&dsh=S1228745542:1797915705386284\",\"title\":\"Acceso: Cuentas de Google\",\"bodyTextLen\":301,\"bodyHtmlLen\":309210,\"scripts\":25,\"images\":2,\"iframes\":2,\"links\":4,\"stylesheets\":6,\"videoCount\":0,\"videos\":[],\"resourceCount\":42,\"canvases\":0,\"cookieLen\":0,\"bod",
+      "value": {
+        "readyState": "interactive",
+        "href": "https://accounts.google.com/v3/signin/identifier?continue=https://docs.google.com/&emr=1&followup=https://docs.google.com/&osid=1&passive=1209600&flowName=GlifWebSignIn&flowEntry=ServiceLogin&dsh=S1228745542:1797915705386284",
+        "title": "Acceso: Cuentas de Google",
+        "bodyTextLen": 301,
+        "bodyHtmlLen": 309210,
+        "scripts": 25,
+        "images": 2,
+        "iframes": 2,
+        "links": 4,
+        "stylesheets": 6,
+        "videoCount": 0,
+        "videos": [],
+        "resourceCount": 42,
+        "canvases": 0,
+        "cookieLen": 0,
+        "bodySample": "Cargando Accede a tu cuenta Usa tu Cuenta de Google Correo electrónico o teléfono ¿Olvidaste el correo electrónico? ¿Esta no es tu computadora? Usa una ventana privada para acceder. Más información para usar el modo de invitado Siguiente Cr"
+      }
+    }
+  ],
+  "post_load_probe": {
+    "readyState": "interactive",
+    "href": "https://accounts.google.com/v3/signin/identifier?continue=https://docs.google.com/&emr=1&followup=https://docs.google.com/&osid=1&passive=1209600&flowName=GlifWebSignIn&flowEntry=ServiceLogin&dsh=S1228745542:1797915705386284",
+    "title": "Acceso: Cuentas de Google",
+    "bodyTextLen": 301,
+    "bodyHtmlLen": 309210,
+    "scripts": 25,
+    "images": 2,
+    "iframes": 2,
+    "links": 4,
+    "stylesheets": 6,
+    "videoCount": 0,
+    "videos": [],
+    "resourceCount": 42,
+    "canvases": 0,
+    "cookieLen": 0,
+    "bodySample": "Cargando Accede a tu cuenta Usa tu Cuenta de Google Correo electrónico o teléfono ¿Olvidaste el correo electrónico? ¿Esta no es tu computadora? Usa una ventana privada para acceder. Más información para usar el modo de invitado Siguiente Cr"
+  },
+  "post_load_time_s": 4.063,
+  "probe_initial": {
+    "readyState": "interactive",
+    "href": "https://accounts.google.com/v3/signin/identifier?continue=https://docs.google.com/&emr=1&followup=https://docs.google.com/&osid=1&passive=1209600&flowName=GlifWebSignIn&flowEntry=ServiceLogin&dsh=S1228745542:1797915705386284",
+    "title": "Acceso: Cuentas de Google",
+    "bodyTextLen": 301,
+    "bodyHtmlLen": 309210,
+    "scripts": 25,
+    "images": 2,
+    "iframes": 2,
+    "links": 4,
+    "stylesheets": 6,
+    "videoCount": 0,
+    "videos": [],
+    "resourceCount": 42,
+    "canvases": 0,
+    "cookieLen": 0,
+    "bodySample": "Cargando Accede a tu cuenta Usa tu Cuenta de Google Correo electrónico o teléfono ¿Olvidaste el correo electrónico? ¿Esta no es tu computadora? Usa una ventana privada para acceder. Más información para usar el modo de invitado Siguiente Cr",
+    "error": null
+  },
+  "titles": [
+    {
+      "t": 0.938,
+      "tab": 1,
+      "title": ""
+    },
+    {
+      "t": 0.938,
+      "tab": 1,
+      "title": "Acceso: Cuentas de Google"
+    }
+  ],
+  "urls": [
+    {
+      "t": 0.777,
+      "tab": 1,
+      "url": "https://accounts.google.com/v3/signin/identifier?continue=https://docs.google.com/&emr=1&followup=https://docs.google.co...len=224"
+    },
+    {
+      "t": 3.026,
+      "tab": 1,
+      "url": "https://accounts.google.com/v3/signin/identifier?continue=https://docs.google.com/&emr=1&followup=https://docs.google.co...len=224"
+    },
+    {
+      "t": 3.837,
+      "tab": 1,
+      "url": "https://accounts.google.com/v3/signin/identifier?continue=https://docs.google.com/&emr=1&followup=https://docs.google.co...len=224"
+    },
+    {
+      "t": 3.837,
+      "tab": 1,
+      "url": "https://accounts.google.com/v3/signin/identifier?continue=https://docs.google.com/&emr=1&followup=https://docs.google.co...len=224"
+    }
+  ],
+  "final_title": "Acceso: Cuentas de Google",
+  "final_url": "https://accounts.google.com/v3/signin/identifier?continue=https://docs.google.com/&emr=1&followup=https://docs.google.com/&osid=1&passive=1209600&flowName=GlifWebSignIn&flowEntry=ServiceLogin&dsh=S1228745542:1797915705386284",
+  "console": {
+    "count": 4,
+    "by_level": {
+      "Log": 4
+    },
+    "error_warn_samples": []
+  },
+  "shell_errors": [],
+  "crashes": [],
+  "panics": [],
+  "shields_blocked_count": 0,
+  "child_process_lines": [
+    "No ingreses ni pegues ningún código que no entiendas."
+  ]
+}
