@@ -612,13 +612,13 @@ SO/entornos distintos como si fueran el mismo benchmark.
         reales/paleta, 128/128 checks mono/mp).
   - [x] Servo S3 (matriz de 15 escenarios reales, `7f4e9a9`; 0 crashes; APIs faltantes
         documentadas) → siguiente **S4 medios/GPU**.
-- [x] **S4b/S2d + WebGL/WebGPU** (`e5457ce`): WebGL1/2 reales (llvmpipe), WebGPU
-      adapter/device, audio aislado con sink nulo, MSE/YouTube bloqueado por falta de
-      `MediaSource`, historial propio tras dormir/restore; 9/9 salidas 0; **no promocionar**.
-  - [x] Servo S4 (medios/GPU/YouTube, WebGL/WebGPU, audio aislado, historial) → siguiente
-        **S5 evaluación/puerta** y/o pulir pendientes. 
+  - [x] Servo S4a/S4b/S2d (`45451ab`, `e5457ce`): `media-gstreamer` (playback local
+        VP9/VP8/H.264+AAC y H.264 progresivo remoto OK), WebGL1/2 reales con llvmpipe, WebGPU
+        adapter/device, audio aislado PipeWire sink nulo, historial propio 14/14 tras dormir/
+        restore; YouTube bloqueado por falta de `MediaSource`/MSE; **no promocionar**.
+  - [ ] Servo **S5 evaluación/puerta** (y pulir pendientes si procede).
 - **Fase D**:
-  - [ ] Servo S4 medios/GPU y decisión “modo ligero” vs laboratorio.
+  - [ ] Decisión “modo ligero” vs laboratorio con datos S0–S4b.
   - [ ] Funciones de producto restantes (clima/perfil/updater/Doom/H.264) según prioridad.
   - [ ] Revisión periódica de releases de Servo y ecosistema Rust.
 
