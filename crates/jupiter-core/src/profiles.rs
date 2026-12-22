@@ -467,7 +467,7 @@ pub fn render_page(
     html.push_str("<body><main class=\"shell\">");
     html.push_str(&crate::page_theme::brand(brand_tag));
     let subtitle = format!(
-        "{} {} · activo: {}. Cada perfil guarda su config, sesión, historial, marcadores, contraseñas y perfil CEF.",
+        "{} {} · activo: {}. Cada perfil guarda su config, sesión, historial, marcadores, contraseñas y perfil web.",
         set.list.len(),
         if set.list.len() == 1 {
             "perfil"

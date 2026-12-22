@@ -1,20 +1,26 @@
-//! Shell experimental S2a (Jupiter Rust, hito S2) sobre Servo 0.9.0 embebido.
+//! Shell experimental S2b (Jupiter Rust, hito S2) sobre Servo 0.9.0 embebido.
 //!
-//! Parte de S1 y añade el primer slice real del núcleo Rust compartido:
-//! - `jupiter_core::config` para config.txt (`load`/`save`), sesión
-//!   (`read_session`/`write_session`) y validación de ajustes;
-//! - esquema interno `jupiter://` registrado con `ProtocolRegistry` /
-//!   `ProtocolHandler` de Servo 0.9.0: `jupiter://newtab` y
-//!   `jupiter://settings` (formulario GET que guarda la config y recarga);
-//! - sesión persistente en `<data_dir>/session.txt` (solo http/https/file)
-//!   y `--restore-session` para reabrir las pestañas guardadas;
-//! - el resto de S1: varias `WebView`/pestañas, barra Ctrl+L en overlay
-//!   `data:`, atajos, historial, `--multiprocess` y cierre limpio.
+//! Evoluciona S2a reutilizando de verdad el núcleo ampliado `jupiter-core`:
+//! - `config` (`load`/`save`, sesión `read_session`/`write_session`);
+//! - páginas internas compartidas servidas en `jupiter://`: `newtab`,
+//!   `settings`, `history`, `bookmarks`, `downloads`, `games`, `palette`,
+//!   `shields`, `passwords`, `profiles` y `updates` (render de `jupiter-core`
+//!   con `page_theme` y marca `RUST · SERVO`);
+//! - persistencia real de config, historial (`history::record`/`update_title`)
+//!   y marcadores (`Ctrl+D` con `bookmarks::toggle`) en el data dir;
+//! - un shim JS común traduce los enlaces/formularios internos
+//!   `https://jupiter.invalid/...` de las páginas de `jupiter-core` al esquema
+//!   `jupiter://` (el submit nativo a esquema propio no dispara el handler en
+//!   Servo 0.9.0);
+//! - el resto de S1/S2a: varias `WebView`/pestañas, barra Ctrl+L en overlay
+//!   `data:` (con `jupiter_core::html::data_url`), atajos, sesión/restore,
+//!   `--multiprocess` y cierre limpio.
 //!
-//! Pendiente para S2b: `page_theme` compartido, historial, marcadores,
-//! Escudos, paleta, juegos y restauración de `page_state`.
+//! Pendiente para S2c/S3: bloqueo real de Escudos en peticiones, descargas
+//! nativas, `page_state`/Memory Saver, chrome persistente y animación.
 
 use std::cell::{Cell, RefCell};
+use std::collections::HashSet;
 use std::env;
 use std::error::Error;
 use std::future::{Future, ready};
@@ -22,11 +28,15 @@ use std::io::Write;
 use std::path::PathBuf;
 use std::pin::Pin;
 use std::rc::Rc;
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
 use euclid::Scale;
 use http::header::{CONTENT_TYPE, HeaderValue};
-use jupiter_core::config as core_config;
+use jupiter_core::{
+    bookmarks, config as core_config, downloads, games, history, html as core_html, newtab,
+    page_theme, palette, passwords, profiles, settings, shields, shields_page, update,
+};
 use servo::protocol_handler::{
     DoneChannel, FetchContext, HttpStatus, NetworkError, ProtocolHandler, ProtocolRegistry,
     Request, ResourceFetchTiming, Response, ResponseBody,
@@ -53,8 +63,7 @@ use winit::keyboard::{
 use winit::raw_window_handle::{HasDisplayHandle, HasWindowHandle};
 use winit::window::{Window, WindowId};
 
-const NEWTAB_TITLE: &str = "Nueva pestaña — Jupiter";
-const SETTINGS_TITLE: &str = "Ajustes — Jupiter";
+const BRAND_TAG: &str = "RUST · SERVO";
 
 fn emit(line: impl AsRef<str>) {
     let stdout = std::io::stdout();
@@ -108,257 +117,292 @@ fn js_string(value: &str) -> String {
     format!("\"{}\"", json_escape(value))
 }
 
-/// Construye una URL `data:text/html;charset=utf-8,...` con percent-encoding
-/// completo (solo quedan literales los caracteres no reservados).
-fn data_html_url(html: &str) -> Url {
-    let mut out = String::from("data:text/html;charset=utf-8,");
-    for byte in html.as_bytes() {
-        let b = *byte;
-        if b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'~') {
-            out.push(b as char);
-        } else {
-            out.push_str(&format!("%{b:02X}"));
-        }
-    }
-    Url::parse(&out).expect("data URL interna siempre válida")
+fn internal_url(route: &str) -> Url {
+    Url::parse(&format!("jupiter://{route}")).expect("URL interna jupiter:// válida")
 }
 
 fn newtab_url() -> Url {
-    Url::parse("jupiter://newtab").expect("URL interna jupiter://newtab válida")
+    internal_url("newtab")
 }
 
-fn accent_hex(accent: &str) -> &'static str {
-    match accent {
-        "blue" => "#3b82f6",
-        "emerald" => "#10b981",
-        "amber" => "#f59e0b",
-        "rose" => "#f43f5e",
-        _ => "#8b5cf6",
-    }
-}
-
-/// Fondo y texto de las páginas internas según `page_theme`.
-fn theme_colors(theme: &str) -> (&'static str, &'static str) {
-    match theme {
-        "black" => ("#000000", "#e5e7eb"),
-        "ocean" => ("#062b3d", "#dbeafe"),
-        "sunset" => ("#3a1c2e", "#ffe4e6"),
-        _ => ("#1a1635", "#e2e8f0"),
-    }
-}
-
-const NEWTAB_TEMPLATE: &str = r##"<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<title>Nueva pestaña — Jupiter</title>
-<style>
-  :root { --accent: __ACCENT__; --bg: __BG__; --fg: __FG__; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; min-height: 100%; }
-  body { background: var(--bg); color: var(--fg); font-family: sans-serif;
-         display: flex; align-items: center; justify-content: center; }
-  main { width: min(700px, 92vw); padding: 28px; text-align: center; }
-  h1 { font-size: 30px; margin: 0 0 8px; }
-  #subtitle { opacity: 0.8; margin: 0 0 22px; font-size: 14px; }
-  #search-form { display: flex; gap: 8px; }
-  #q { flex: 1; font-size: 18px; padding: 12px 14px; border-radius: 10px;
-       border: 2px solid var(--accent); background: rgba(0, 0, 0, 0.28); color: inherit; }
-  #search-btn { font-size: 16px; padding: 0 18px; border-radius: 10px; border: 0;
-                background: var(--accent); color: #fff; cursor: pointer; }
-  #info { margin-top: 22px; font-size: 13px; opacity: 0.85; line-height: 1.55; }
-  code { background: rgba(255, 255, 255, 0.12); padding: 2px 5px; border-radius: 4px; }
-</style>
-</head>
-<body data-page="newtab" data-accent="__ACCENT_NAME__" data-theme="__THEME_NAME__" data-search-engine="__SEARCH_ENGINE__" data-search-base="__SEARCH_URL__">
-<main>
-  <h1 id="newtab-title">Nueva pestaña · Jupiter Servo</h1>
-  <p id="subtitle">Página interna <code>jupiter://newtab</code> servida por <code>jupiter-core</code>.</p>
-  <form id="search-form" action="__SEARCH_URL__" method="get">
-    <input id="q" name="q" type="search" autofocus autocomplete="off"
-           placeholder="Buscar en __SEARCH_ENGINE__"
-           data-probe="search-input">
-    <button id="search-btn" type="submit" data-probe="search-btn">Buscar</button>
-  </form>
-  <p id="info">Buscador: <strong id="engine-label">__SEARCH_ENGINE__</strong> ·
-     Acento: <strong id="accent-label">__ACCENT_NAME__</strong> ·
-     Tema: <strong id="theme-label">__THEME_NAME__</strong><br>
-     Ctrl+L abre <code>jupiter://settings</code> · Ctrl+T nueva pestaña · Ctrl+W cerrar · Ctrl+Q salir</p>
-</main>
-<script>
-window.__jupiterPage = 'newtab';
-window.__jupiterInfo = {
-  page: 'newtab',
-  accent: '__ACCENT_NAME__',
-  pageTheme: '__THEME_NAME__',
-  searchEngine: '__SEARCH_ENGINE__',
-  searchBase: __SEARCH_URL_JS__
-};
+/// Shim común inyectado en las páginas de `jupiter-core` servidas por
+/// `jupiter://`: traduce los enlaces y formularios `https://jupiter.invalid/...`
+/// (que el núcleo usa para no depender del motor) al esquema interno y resuelve
+/// las acciones de navegación de la paleta (`go`, `close`, páginas internas).
+const PAGE_SHIM_JS: &str = r##"
 (function () {
-  var form = document.getElementById('search-form');
-  form.addEventListener('submit', function (e) {
+  'use strict';
+  window.__jupiterShim = true;
+  var JUP = 'https://jupiter.invalid';
+  var BASE_MAP = {
+    '/set': 'jupiter://settings',
+    '': 'jupiter://settings',
+    '/newtab': 'jupiter://newtab',
+    '/palette': 'jupiter://palette',
+    '/shields': 'jupiter://shields',
+    '/history': 'jupiter://history',
+    '/bookmarks': 'jupiter://bookmarks',
+    '/bookmarks/import': 'jupiter://bookmarks?notice=import_pendiente',
+    '/downloads': 'jupiter://downloads',
+    '/games': 'jupiter://games',
+    '/passwords': 'jupiter://passwords',
+    '/passwords/import': 'jupiter://passwords?notice=import_pendiente',
+    '/profiles': 'jupiter://profiles',
+    '/update': 'jupiter://updates',
+    '/updates': 'jupiter://updates'
+  };
+  var PALETTE_MAP = {
+    'history': 'jupiter://history',
+    'bookmarks': 'jupiter://bookmarks',
+    'settings': 'jupiter://settings',
+    'shields': 'jupiter://shields',
+    'games': 'jupiter://games',
+    'downloads': 'jupiter://downloads',
+    'updates': 'jupiter://updates',
+    'passwords': 'jupiter://passwords',
+    'profiles': 'jupiter://profiles',
+    'newtab': 'jupiter://newtab'
+  };
+  function safeDecode(s) {
+    try { return decodeURIComponent(s); } catch (e) { return s; }
+  }
+  function splitQuery(raw) {
+    var hash = '';
+    var hi = raw.indexOf('#');
+    if (hi >= 0) { hash = raw.slice(hi); raw = raw.slice(0, hi); }
+    var qi = raw.indexOf('?');
+    var path = qi >= 0 ? raw.slice(0, qi) : raw;
+    var query = qi >= 0 ? raw.slice(qi + 1) : '';
+    return { path: path, query: query, hash: hash };
+  }
+  function getParam(query, name) {
+    var parts = query.split('&');
+    for (var i = 0; i < parts.length; i++) {
+      var kv = parts[i].split('=');
+      if (safeDecode(kv[0] || '') === name) {
+        return safeDecode((kv.slice(1).join('=') || '').replace(/\+/g, ' '));
+      }
+    }
+    return null;
+  }
+  function mapInternal(raw) {
+    if (!raw || raw.indexOf(JUP) !== 0) return null;
+    var rest = raw.slice(JUP.length);
+    var sp = splitQuery(rest);
+    if (sp.path === '/palette') {
+      var action = getParam(sp.query, 'action');
+      if (action && PALETTE_MAP[action]) return PALETTE_MAP[action];
+    }
+    var base = BASE_MAP[sp.path];
+    if (!base) {
+      if (sp.path.indexOf('/palette') === 0) base = 'jupiter://palette';
+      else if (sp.path.indexOf('/bookmarks') === 0) base = 'jupiter://bookmarks';
+      else if (sp.path.indexOf('/passwords') === 0) base = 'jupiter://passwords';
+      else if (sp.path.indexOf('/profiles') === 0) base = 'jupiter://profiles';
+      else if (sp.path.indexOf('/update') === 0) base = 'jupiter://updates';
+      else base = 'jupiter://newtab';
+    }
+    if (sp.query) base += (base.indexOf('?') >= 0 ? '&' : '?') + sp.query;
+    return base + sp.hash;
+  }
+  function rewriteAll(root) {
+    var scope = root || document;
+    var links = scope.querySelectorAll('a[href]');
+    for (var i = 0; i < links.length; i++) {
+      var href = links[i].getAttribute('href') || '';
+      var mapped = mapInternal(href);
+      if (mapped) links[i].setAttribute('href', mapped);
+    }
+    var forms = scope.querySelectorAll('form[action]');
+    for (var j = 0; j < forms.length; j++) {
+      var action = forms[j].getAttribute('action') || '';
+      var mappedForm = mapInternal(action);
+      if (mappedForm) forms[j].setAttribute('action', mappedForm);
+    }
+    var bases = scope.querySelectorAll('[data-base]');
+    for (var k = 0; k < bases.length; k++) {
+      var b = bases[k].getAttribute('data-base') || '';
+      if (b === JUP + '/palette') bases[k].setAttribute('data-base', 'jupiter://palette');
+    }
+  }
+  function resolveGo(rawQuery) {
+    var q = getParam(rawQuery, 'q');
+    if (!q) return null;
+    var info = window.__jupiterInfo || {};
+    var searchBase = info.searchBase || 'https://www.google.com/search?q=';
+    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(q)) return q;
+    if (/^(localhost|127\.0\.0\.1)(:\d+)?(\/.*)?$/i.test(q)) return 'http://' + q;
+    if (!/\s/.test(q) && /^[\w-]+(\.[\w-]+)+(:\d+)?(\/.*)?$/.test(q)) return 'https://' + q;
+    return searchBase + encodeURIComponent(q);
+  }
+  function closePalette() {
+    if (window.history && window.history.length > 1) window.history.back();
+    else location.href = 'jupiter://newtab';
+  }
+  function handlePaletteClick(raw, ev) {
+    var rest = null;
+    if (raw.indexOf(JUP + '/palette') === 0) rest = raw.slice((JUP + '/palette').length);
+    else if (raw.indexOf('jupiter://palette') === 0) rest = raw.slice('jupiter://palette'.length);
+    else return false;
+    var sp = splitQuery(rest);
+    var action = getParam(sp.query, 'action');
+    if (!action) return false;
+    if (action === 'go') {
+      var target = resolveGo(sp.query);
+      if (target) { ev.preventDefault(); location.href = target; }
+      return true;
+    }
+    if (action === 'close') {
+      ev.preventDefault();
+      closePalette();
+      return true;
+    }
+    if (PALETTE_MAP[action]) {
+      ev.preventDefault();
+      location.href = PALETTE_MAP[action];
+      return true;
+    }
+    if (action === 'activate' || action === 'bookmarks-bar') {
+      ev.preventDefault();
+      try { console.log('S2B_PALETTE_UNSUPPORTED ' + action); } catch (e) {}
+      return true;
+    }
+    return false;
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target;
+    while (el && el.nodeName !== 'A') el = el.parentElement;
+    if (!el) return;
+    var href = el.getAttribute('href') || '';
+    if (handlePaletteClick(href, e)) return;
+    if (href.indexOf(JUP) === 0) {
+      var mapped = mapInternal(href);
+      if (mapped) { e.preventDefault(); location.href = mapped; }
+    }
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === 'Escape' || e.key === 'Esc') && window.__jupiterPage === 'palette') {
+      e.preventDefault();
+      e.stopPropagation();
+      closePalette();
+    }
+  }, true);
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form || form.nodeName !== 'FORM') return;
+    var action = form.getAttribute('action') || '';
+    if (action.indexOf(JUP) !== 0 && action.indexOf('jupiter://') !== 0) return;
     e.preventDefault();
-    var q = document.getElementById('q').value.trim();
-    if (!q) { return; }
-    location.href = __SEARCH_URL_JS__ + encodeURIComponent(q);
-  });
+    var mapped = action.indexOf(JUP) === 0 ? mapInternal(action) : action;
+    if (!mapped) return;
+    var target = mapped;
+    var params = [];
+    var els = form.querySelectorAll('input, select, textarea');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (!el.name || el.disabled) continue;
+      if ((el.type === 'checkbox' || el.type === 'radio') && !el.checked) continue;
+      params.push(encodeURIComponent(el.name) + '=' + encodeURIComponent(el.value == null ? '' : String(el.value)));
+    }
+    if (params.length) target += (target.indexOf('?') >= 0 ? '&' : '?') + params.join('&');
+    location.href = target;
+  }, true);
+  function boot() { rewriteAll(document); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
-</script>
-</body>
-</html>
 "##;
 
-fn newtab_html(cfg: &core_config::Config) -> String {
-    let accent = accent_hex(&cfg.accent);
-    let (bg, fg) = theme_colors(&cfg.page_theme);
-    let search_url = cfg.search_url();
-    let search_js = js_string(search_url);
-    NEWTAB_TEMPLATE
-        .replace("__ACCENT__", accent)
-        .replace("__BG__", bg)
-        .replace("__FG__", fg)
-        .replace("__ACCENT_NAME__", &html_escape_attr(&cfg.accent))
-        .replace("__THEME_NAME__", &html_escape_attr(&cfg.page_theme))
-        .replace("__SEARCH_ENGINE__", &html_escape_attr(&cfg.search_engine))
-        .replace("__SEARCH_URL_JS__", &search_js)
-        .replace("__SEARCH_URL__", &html_escape_attr(search_url))
-}
-
-const SETTINGS_TEMPLATE: &str = r##"<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<title>Ajustes — Jupiter</title>
-<style>
-  :root { --accent: __ACCENT__; --bg: __BG__; --fg: __FG__; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
-  body { background: var(--bg); color: var(--fg); font-family: sans-serif; }
-  main { max-width: 820px; margin: 20px auto; padding: 0 20px; }
-  h1 { font-size: 26px; margin: 0 0 6px; }
-  #lead { margin: 0 0 14px; font-size: 14px; opacity: 0.85; }
-  #settings-form fieldset { border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 10px;
-    padding: 8px 12px 10px; margin: 0 0 10px; }
-  #settings-form legend { padding: 0 6px; font-weight: bold; color: var(--accent); }
-  .opts { display: flex; flex-wrap: wrap; gap: 6px 14px; }
-  .opt { display: inline-flex; align-items: center; gap: 5px; font-size: 14px;
-         padding: 4px 8px; border-radius: 7px; background: rgba(255, 255, 255, 0.08); }
-  .opt input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
-  #save { margin-top: 6px; font-size: 16px; padding: 9px 18px; border: 0; border-radius: 9px;
-          background: var(--accent); color: #fff; cursor: pointer; }
-  #status { margin-top: 12px; font-size: 13px; opacity: 0.85; line-height: 1.5; }
-  code { background: rgba(255, 255, 255, 0.12); padding: 2px 5px; border-radius: 4px; }
-</style>
-</head>
-<body data-page="settings" data-accent="__ACCENT_NAME__" data-theme="__THEME_NAME__" data-search-engine="__SEARCH_ENGINE__">
-<main>
-  <h1 id="settings-title">Ajustes · Jupiter Servo</h1>
-  <p id="lead">Página interna <code>jupiter://settings</code>. Los cambios se guardan en
-     <code>config.txt</code> del directorio de datos y se aplican al recargar.</p>
-  <form id="settings-form" action="jupiter://settings" method="get">
-    <fieldset>
-      <legend>Acento</legend>
-      <div class="opts">__ACCENT_OPTIONS__</div>
-    </fieldset>
-    <fieldset>
-      <legend>Fondo de páginas internas (page_theme)</legend>
-      <div class="opts">__THEME_OPTIONS__</div>
-    </fieldset>
-    <fieldset>
-      <legend>Buscador (search_engine)</legend>
-      <div class="opts">__ENGINE_OPTIONS__</div>
-    </fieldset>
-    <button id="save" type="submit" data-probe="save">Guardar ajustes</button>
-  </form>
-  <p id="status">Configuración actual: acento <strong>__ACCENT_NAME__</strong>,
-     tema <strong>__THEME_NAME__</strong>, buscador <strong>__SEARCH_ENGINE__</strong>.</p>
-</main>
-<script>
-window.__jupiterPage = 'settings';
-window.__jupiterInfo = {
-  page: 'settings',
-  accent: '__ACCENT_NAME__',
-  pageTheme: '__THEME_NAME__',
-  searchEngine: '__SEARCH_ENGINE__'
-};
-(function () {
-  var form = document.getElementById('settings-form');
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var names = ['accent', 'page_theme', 'search_engine'];
-    var parts = [];
-    for (var i = 0; i < names.length; i++) {
-      var el = form.querySelector('input[name="' + names[i] + '"]:checked');
-      if (el) { parts.push(names[i] + '=' + encodeURIComponent(el.value)); }
+/// Inyecta en una página de `jupiter-core` los metadatos de la página/config
+/// (`window.__jupiterInfo`) y el shim de rutas internas antes de `</body>`.
+fn inject_page_assets(mut html: String, page: &str, cfg: &core_config::Config) -> String {
+    let info = format!(
+        "window.__jupiterPage={};window.__jupiterInfo={{page:{},accent:{},pageTheme:{},searchEngine:{},searchBase:{}}};",
+        js_string(page),
+        js_string(page),
+        js_string(&cfg.accent),
+        js_string(&cfg.page_theme),
+        js_string(&cfg.search_engine),
+        js_string(cfg.search_url()),
+    );
+    let script = format!("<script>{info}{PAGE_SHIM_JS}</script>");
+    if let Some(pos) = html.rfind("</body>") {
+        html.insert_str(pos, &script);
+    } else {
+        html.push_str(&script);
     }
-    location.href = 'jupiter://settings?' + parts.join('&');
-  });
-})();
-</script>
-</body>
-</html>
-"##;
-
-fn radio_option(name: &str, value: &str, label: &str, selected: &str) -> String {
-    let checked = if selected == value { " checked" } else { "" };
-    let id = format!("{name}-{value}");
-    format!(
-        "<label class=\"opt\" for=\"{id}\"><input type=\"radio\" id=\"{id}\" name=\"{name}\" value=\"{value}\" data-probe=\"{id}\"{checked}><span>{label}</span></label>"
-    )
+    html
 }
 
-fn radio_group(name: &str, options: &[(&str, &str)], selected: &str) -> String {
-    options
-        .iter()
-        .map(|(value, label)| radio_option(name, value, label, selected))
-        .collect::<Vec<_>>()
-        .join("\n      ")
+fn not_found_html(cfg: &core_config::Config, route: &str) -> String {
+    let mut html = String::new();
+    html.push_str(&page_theme::page_start_config(
+        "No encontrado — Jupiter",
+        ".shell{padding-top:38px}",
+        cfg,
+    ));
+    html.push_str("<body><main class=\"shell\">");
+    html.push_str(&page_theme::brand(BRAND_TAG));
+    html.push_str("<header class=\"page-head\"><div><p class=\"eyebrow\">Error 404</p><h1>Página interna no encontrada</h1><p class=\"subtitle\"><code>jupiter://");
+    html.push_str(&html_escape_attr(route));
+    html.push_str("</code></p></div></header><p><a href=\"jupiter://newtab\">jupiter://newtab</a></p></main></body></html>");
+    inject_page_assets(html, "notfound", cfg)
 }
 
-fn settings_html(cfg: &core_config::Config) -> String {
-    let accent = accent_hex(&cfg.accent);
-    let (bg, fg) = theme_colors(&cfg.page_theme);
-    let accent_options = radio_group(
-        "accent",
-        &[
-            ("violet", "Violeta"),
-            ("blue", "Azul"),
-            ("emerald", "Esmeralda"),
-            ("amber", "Ámbar"),
-            ("rose", "Rosa"),
-        ],
-        &cfg.accent,
-    );
-    let theme_options = radio_group(
-        "page_theme",
-        &[
-            ("aurora", "Aurora"),
-            ("black", "Negro"),
-            ("ocean", "Océano"),
-            ("sunset", "Atardecer"),
-        ],
-        &cfg.page_theme,
-    );
-    let engine_options = radio_group(
-        "search_engine",
-        &[
-            ("google", "Google"),
-            ("duckduckgo", "DuckDuckGo"),
-            ("bing", "Bing"),
-        ],
-        &cfg.search_engine,
-    );
-    SETTINGS_TEMPLATE
-        .replace("__ACCENT__", accent)
-        .replace("__BG__", bg)
-        .replace("__FG__", fg)
-        .replace("__ACCENT_NAME__", &html_escape_attr(&cfg.accent))
-        .replace("__THEME_NAME__", &html_escape_attr(&cfg.page_theme))
-        .replace("__SEARCH_ENGINE__", &html_escape_attr(&cfg.search_engine))
-        .replace("__ACCENT_OPTIONS__", &accent_options)
-        .replace("__THEME_OPTIONS__", &theme_options)
-        .replace("__ENGINE_OPTIONS__", &engine_options)
+fn persist_config(cfg: &core_config::Config, reason: &str) -> bool {
+    match core_config::save(cfg) {
+        Ok(()) => {
+            emit(format!(
+                "S2_EVENT config_saved accent={} page_theme={} search_engine={} path={} reason={}",
+                cfg.accent,
+                cfg.page_theme,
+                cfg.search_engine,
+                core_config::data_dir().join("config.txt").display(),
+                reason
+            ));
+            true
+        }
+        Err(error) => {
+            emit(format!(
+                "S2_WARN config_save_error error={}",
+                json_escape(&error.to_string())
+            ));
+            false
+        }
+    }
 }
+
+/// Instantánea de pestañas que el handler de `jupiter://palette` lee desde el
+/// hilo de red de Servo para construir los `palette::TabItem`.
+#[derive(Clone, Debug)]
+struct RuntimeTab {
+    id: u32,
+    title: String,
+    url: String,
+    active: bool,
+}
+
+#[derive(Default)]
+struct JupiterRuntime {
+    tabs: Mutex<Vec<RuntimeTab>>,
+}
+
+impl JupiterRuntime {
+    fn set_tabs(&self, tabs: Vec<RuntimeTab>) {
+        if let Ok(mut guard) = self.tabs.lock() {
+            *guard = tabs;
+        }
+    }
+
+    fn tabs(&self) -> Vec<RuntimeTab> {
+        self.tabs
+            .lock()
+            .map(|guard| guard.clone())
+            .unwrap_or_default()
+    }
+}
+
+static SHIELDS: OnceLock<shields::Shields> = OnceLock::new();
 
 /// Handler del esquema interno `jupiter://` registrado en `ServoBuilder`.
 ///
@@ -367,7 +411,9 @@ fn settings_html(cfg: &core_config::Config) -> String {
 /// `Response` con `ResponseBody::Done(bytes)`, cabecera `Content-Type` y
 /// `HttpStatus`. El registro se fusiona con los protocolos internos
 /// (`data`, `blob`, `file`) dentro de `Servo::new`.
-struct JupiterProtocol;
+struct JupiterProtocol {
+    runtime: Arc<JupiterRuntime>,
+}
 
 impl ProtocolHandler for JupiterProtocol {
     fn load<'a>(
@@ -376,7 +422,7 @@ impl ProtocolHandler for JupiterProtocol {
         _done_chan: &mut DoneChannel,
         _context: &FetchContext,
     ) -> Pin<Box<dyn Future<Output = Response> + Send + 'a>> {
-        let response = jupiter_response(request);
+        let response = jupiter_response(request, &self.runtime);
         Box::pin(ready(response))
     }
 
@@ -385,7 +431,7 @@ impl ProtocolHandler for JupiterProtocol {
     }
 }
 
-fn jupiter_response(request: &Request) -> Response {
+fn jupiter_response(request: &Request, runtime: &JupiterRuntime) -> Response {
     let current = request.current_url();
     let parsed = match Url::parse(current.as_str()) {
         Ok(url) => url,
@@ -401,88 +447,283 @@ fn jupiter_response(request: &Request) -> Response {
     let host = parsed.host_str().unwrap_or("").to_ascii_lowercase();
     let path = parsed.path().trim_matches('/').to_ascii_lowercase();
     let route = if host.is_empty() { path } else { host };
+    let query = parsed.query().unwrap_or("");
 
-    let (status, _title, html) = match route.as_str() {
+    let mut status = HttpStatus::default();
+    let html = match route.as_str() {
         "newtab" => {
-            let cfg = core_config::load();
-            emit(format!(
-                "S2_EVENT jupiter_page route=newtab accent={} page_theme={} search_engine={}",
-                cfg.accent, cfg.page_theme, cfg.search_engine
-            ));
-            (HttpStatus::default(), NEWTAB_TITLE, newtab_html(&cfg))
-        }
-        "settings" => {
             let mut cfg = core_config::load();
-            let mut saw_param = false;
-            for (key, value) in parsed.query_pairs() {
-                match key.as_ref() {
-                    "accent" => {
-                        if let Some(normalized) = core_config::normalize_accent(value.as_ref()) {
-                            cfg.accent = normalized;
-                            saw_param = true;
-                        }
-                    }
-                    "page_theme" => {
-                        if let Some(normalized) = core_config::normalize_page_theme(value.as_ref())
-                        {
-                            cfg.page_theme = normalized;
-                            saw_param = true;
-                        }
-                    }
-                    "search_engine" => {
-                        if let Some(normalized) =
-                            core_config::normalize_search_engine(value.as_ref())
-                        {
-                            cfg.search_engine = normalized;
-                            saw_param = true;
-                        }
-                    }
-                    _ => {}
-                }
-            }
+            let mut changed = false;
             let mut saved = false;
-            if saw_param {
-                match core_config::save(&cfg) {
-                    Ok(()) => {
-                        saved = true;
-                        emit(format!(
-                            "S2_EVENT config_saved accent={} page_theme={} search_engine={} path={}",
-                            cfg.accent,
-                            cfg.page_theme,
-                            cfg.search_engine,
-                            core_config::data_dir().join("config.txt").display()
-                        ));
-                    }
-                    Err(error) => emit(format!(
-                        "S2_WARN config_save_error error={}",
-                        json_escape(&error.to_string())
-                    )),
+            if !query.is_empty() {
+                changed = newtab::apply_action_to(&mut cfg, query);
+                if changed {
+                    saved = persist_config(&cfg, "newtab");
                 }
             }
             emit(format!(
-                "S2_EVENT jupiter_page route=settings query={} saved={} accent={} page_theme={} search_engine={}",
-                parsed.query().is_some(),
+                "S2_EVENT jupiter_page route=newtab query={} changed={} saved={} accent={} page_theme={} search_engine={}",
+                !query.is_empty(),
+                changed,
                 saved,
                 cfg.accent,
                 cfg.page_theme,
                 cfg.search_engine
             ));
-            (HttpStatus::default(), SETTINGS_TITLE, settings_html(&cfg))
+            inject_page_assets(newtab::render_page(&cfg, BRAND_TAG), "newtab", &cfg)
+        }
+        "settings" => {
+            let mut cfg = core_config::load();
+            let mut changed = false;
+            let mut saved = false;
+            if !query.is_empty() {
+                changed = settings::apply_query_to(&mut cfg, query);
+                if changed {
+                    saved = persist_config(&cfg, "settings");
+                }
+            }
+            emit(format!(
+                "S2_EVENT jupiter_page route=settings query={} changed={} saved={} accent={} page_theme={} search_engine={}",
+                !query.is_empty(),
+                changed,
+                saved,
+                cfg.accent,
+                cfg.page_theme,
+                cfg.search_engine
+            ));
+            inject_page_assets(settings::render_page(&cfg, BRAND_TAG), "settings", &cfg)
+        }
+        "history" => {
+            let cfg = core_config::load();
+            let entries = history::recent();
+            let count = entries.len();
+            emit(format!("S2_EVENT jupiter_page route=history count={count}"));
+            inject_page_assets(
+                history::render_page(&entries, &cfg, BRAND_TAG),
+                "history",
+                &cfg,
+            )
+        }
+        "bookmarks" => {
+            let cfg = core_config::load();
+            let notice = parsed.query_pairs().find_map(|(key, value)| {
+                let key_str: &str = key.as_ref();
+                if key_str == "notice" {
+                    let value_str: &str = value.as_ref();
+                    Some(match value_str {
+                        "import_pendiente" => "La importación nativa de marcadores (diálogo de archivo) queda pendiente en Servo (S2c).".to_string(),
+                        other => other.to_string(),
+                    })
+                } else {
+                    None
+                }
+            });
+            let all = bookmarks::all();
+            let count = all.len();
+            let html = match notice.as_deref() {
+                Some(text) => bookmarks::render_page_with_notice(&all, &cfg, BRAND_TAG, Some(text)),
+                None => bookmarks::render_page(&all, &cfg, BRAND_TAG),
+            };
+            emit(format!(
+                "S2_EVENT jupiter_page route=bookmarks count={count} notice={}",
+                notice.is_some()
+            ));
+            inject_page_assets(html, "bookmarks", &cfg)
+        }
+        "downloads" => {
+            let cfg = core_config::load();
+            let records = downloads::list();
+            let dir = downloads::download_dir().to_string_lossy().into_owned();
+            let count = records.len();
+            emit(format!(
+                "S2_EVENT jupiter_page route=downloads count={count} dir={}",
+                json_escape(&dir)
+            ));
+            inject_page_assets(
+                downloads::render_page(&records, &dir, &cfg, BRAND_TAG),
+                "downloads",
+                &cfg,
+            )
+        }
+        "games" => {
+            let cfg = core_config::load();
+            emit("S2_EVENT jupiter_page route=games".to_owned());
+            inject_page_assets(games::render_page(&cfg, BRAND_TAG), "games", &cfg)
+        }
+        "palette" => {
+            let cfg = core_config::load();
+            let tabs: Vec<palette::TabItem> = runtime
+                .tabs()
+                .into_iter()
+                .map(|tab| palette::TabItem {
+                    id: tab.id,
+                    title: tab.title,
+                    url: tab.url,
+                    active: tab.active,
+                    sleeping: false,
+                })
+                .collect();
+            let marks: Vec<bookmarks::Bookmark> =
+                bookmarks::all().into_iter().rev().take(40).collect();
+            let mut seen = HashSet::new();
+            let hist: Vec<history::HistoryEntry> = history::recent()
+                .into_iter()
+                .filter(|entry| seen.insert(entry.url.clone()))
+                .take(40)
+                .collect();
+            let engine_name = match cfg.search_engine.as_str() {
+                "duckduckgo" => "DuckDuckGo",
+                "bing" => "Bing",
+                _ => "Google",
+            };
+            let action = parsed
+                .query_pairs()
+                .find_map(|(key, value)| {
+                    let key_str: &str = key.as_ref();
+                    (key_str == "action").then(|| value.into_owned())
+                })
+                .unwrap_or_default();
+            emit(format!(
+                "S2_EVENT jupiter_page route=palette tabs={} bookmarks={} history={} action={}",
+                tabs.len(),
+                marks.len(),
+                hist.len(),
+                json_escape(&action)
+            ));
+            inject_page_assets(
+                palette::render_page(&tabs, &marks, &hist, engine_name, &cfg),
+                "palette",
+                &cfg,
+            )
+        }
+        "shields" => {
+            let mut cfg = core_config::load();
+            let shields = SHIELDS.get_or_init(|| shields::Shields::new(cfg.shields_enabled));
+            let mut site = String::new();
+            if let Some((site_norm, pairs)) =
+                shields_page::parse_action(&format!("https://jupiter.invalid/shields?{query}"))
+            {
+                if !site_norm.is_empty() {
+                    site = site_norm.clone();
+                }
+                if !query.is_empty() {
+                    let (changed, reset_stats) =
+                        shields_page::apply_action_to(&mut cfg, &site_norm, &pairs);
+                    if changed {
+                        let _ = persist_config(&cfg, "shields");
+                    }
+                    if reset_stats {
+                        shields.reset_stats();
+                    }
+                }
+            }
+            if site.is_empty() {
+                let active_url = runtime
+                    .tabs()
+                    .into_iter()
+                    .find(|tab| tab.active)
+                    .map(|tab| tab.url)
+                    .unwrap_or_default();
+                site = shields::site_of(&active_url);
+            }
+            shields.set_enabled(cfg.shields_enabled);
+            shields.set_allowlist(&cfg.shields_allowlist);
+            shields.set_page_filters(cfg.cosmetic_filters, cfg.scriptlets, cfg.cookie_notices);
+            let total = shields.total_stats();
+            let site_stats = shields.site_stats(&site);
+            let site_allowed = shields.is_allowlisted(&site);
+            emit(format!(
+                "S2_EVENT jupiter_page route=shields site={} global={} allowlist={}",
+                json_escape(&site),
+                cfg.shields_enabled,
+                cfg.shields_allowlist.len()
+            ));
+            inject_page_assets(
+                shields_page::render_page(
+                    &site,
+                    &cfg,
+                    &total,
+                    &site_stats,
+                    &cfg.shields_allowlist,
+                    shields.engine_kind(),
+                    site_allowed,
+                    BRAND_TAG,
+                ),
+                "shields",
+                &cfg,
+            )
+        }
+        "passwords" => {
+            let cfg = core_config::load();
+            let mut notice = None;
+            let mut notice_param = false;
+            for (key, value) in parsed.query_pairs() {
+                let key_str: &str = key.as_ref();
+                if key_str == "notice" {
+                    notice_param = true;
+                    let value_str: &str = value.as_ref();
+                    notice = Some(match value_str {
+                        "import_pendiente" => "La importación nativa de CSV (diálogo de archivo) queda pendiente en Servo (S2c).".to_string(),
+                        other => other.to_string(),
+                    });
+                }
+            }
+            if !query.is_empty() && !notice_param {
+                notice = passwords::apply_action(query);
+            }
+            let status = passwords::status();
+            let entries = passwords::entries();
+            emit(format!(
+                "S2_EVENT jupiter_page route=passwords entries={} notice={}",
+                entries.len(),
+                notice.is_some()
+            ));
+            inject_page_assets(
+                passwords::render_page(&status, &entries, notice.as_deref(), &cfg, BRAND_TAG),
+                "passwords",
+                &cfg,
+            )
+        }
+        "profiles" => {
+            let cfg = core_config::load();
+            let (notice, restart) = if query.is_empty() {
+                (None, false)
+            } else {
+                profiles::apply_action(query)
+            };
+            if restart {
+                emit("S2_EVENT profile_restart pending=true".to_owned());
+            }
+            let base = core_config::base_data_dir();
+            let set = profiles::load_from(&base);
+            emit(format!(
+                "S2_EVENT jupiter_page route=profiles count={} restart_pending={}",
+                set.list.len(),
+                restart
+            ));
+            inject_page_assets(
+                profiles::render_page(&set, notice.as_deref(), &cfg, BRAND_TAG),
+                "profiles",
+                &cfg,
+            )
+        }
+        "updates" => {
+            let cfg = core_config::load();
+            emit("S2_EVENT jupiter_page route=updates".to_owned());
+            inject_page_assets(
+                update::render_page(env!("CARGO_PKG_VERSION"), &cfg, BRAND_TAG),
+                "updates",
+                &cfg,
+            )
         }
         other => {
             emit(format!(
                 "S2_EVENT jupiter_page route=unknown route={}",
                 json_escape(other)
             ));
-            let html = format!(
-                "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><title>No encontrado — Jupiter</title></head><body><h1>Página interna no encontrada</h1><p><code>jupiter://{}</code></p><p><a href=\"jupiter://newtab\">jupiter://newtab</a></p></body></html>",
-                html_escape_attr(other)
-            );
-            (
-                HttpStatus::new_raw(404, b"Not Found".to_vec()),
-                "No encontrado — Jupiter",
-                html,
-            )
+            status = HttpStatus::new_raw(404, b"Not Found".to_vec());
+            let cfg = core_config::load();
+            not_found_html(&cfg, other)
         }
     };
 
@@ -561,7 +802,7 @@ Escribe una URL (http://, https://, file://, data:, jupiter://) o una ruta local
 </html>
 "##
     );
-    data_html_url(&html)
+    Url::parse(&core_html::data_url(&html)).expect("data URL interna siempre válida")
 }
 
 #[derive(Clone, Debug)]
@@ -594,10 +835,14 @@ fn print_usage(program: &str) {
            --post-load-js SCRIPT     Evalúa SCRIPT al primer Complete de la pestaña activa\n\
            --help                    Muestra esta ayuda\n\
          \n\
-         Páginas internas: jupiter://newtab y jupiter://settings (esquema ProtocolRegistry).\n\
+         Páginas internas (esquema ProtocolRegistry, render de jupiter-core):\n\
+           jupiter://newtab  settings  history  bookmarks  downloads  games  palette\n\
+           jupiter://shields  passwords  profiles  updates\n\
          \n\
          Atajos (con foco en la ventana):\n\
            Ctrl+L dirección   Ctrl+T nueva pestaña   Ctrl+W cerrar pestaña\n\
+           Ctrl+D añadir/quitar marcador   Ctrl+H historial   Ctrl+Shift+O marcadores\n\
+           Ctrl+K paleta   Ctrl+, ajustes\n\
            Ctrl+Tab / Ctrl+Shift+Tab cambiar pestaña   Ctrl+1..9 ir a pestaña\n\
            Alt+Izquierda atrás   Alt+Derecha adelante   Ctrl+R / F5 recargar\n\
            Ctrl+Q salir   F9 snapshot JS de la pestaña activa   F10 volcar estado"
@@ -805,9 +1050,31 @@ struct AppState {
     config: Config,
     proxy: EventLoopProxy<UserEvent>,
     post_load_done: Cell<bool>,
+    runtime: Arc<JupiterRuntime>,
 }
 
 impl AppState {
+    fn sync_runtime_tabs(&self) {
+        let active_index = self.active.get();
+        let snapshot: Vec<RuntimeTab> = {
+            let tabs = self.tabs.borrow();
+            tabs.iter()
+                .enumerate()
+                .map(|(index, tab)| RuntimeTab {
+                    id: tab.id,
+                    title: tab.webview.page_title().unwrap_or_default(),
+                    url: tab
+                        .webview
+                        .url()
+                        .map(|url| url.to_string())
+                        .unwrap_or_default(),
+                    active: active_index == Some(index),
+                })
+                .collect()
+        };
+        self.runtime.set_tabs(snapshot);
+    }
+
     fn tab_id(&self, webview: &WebView) -> Option<u32> {
         self.tabs
             .borrow()
@@ -890,6 +1157,7 @@ impl AppState {
             "S2_EVENT tab_switch from={from} to={target_id} index={index} reason={reason}"
         ));
         self.window.request_redraw();
+        self.sync_runtime_tabs();
     }
 
     fn push_existing_tab(
@@ -922,6 +1190,7 @@ impl AppState {
             webview.hide();
             webview.set_focused(false);
         }
+        self.sync_runtime_tabs();
     }
 
     fn create_tab(self: &Rc<Self>, url: Url, activate: bool, reason: &str) {
@@ -981,6 +1250,7 @@ impl AppState {
         drop(closed_tab);
         self.active.set(None);
         if remaining == 0 {
+            self.sync_runtime_tabs();
             emit("S2_EVENT tabs_empty exit=true");
             let _ = self.proxy.send_event(UserEvent::Exit);
             return;
@@ -1026,6 +1296,50 @@ impl AppState {
             webview.can_go_forward()
         ));
         self.servo.spin_event_loop();
+    }
+
+    fn open_internal_route(self: &Rc<Self>, route: &str, reason: &str) {
+        let Some((tab_id, _, webview)) = self.active_tab() else {
+            return;
+        };
+        let url = internal_url(route);
+        emit(format!(
+            "S2_EVENT navigate tab={tab_id} url={} reason={reason}",
+            abbrev_url(&url)
+        ));
+        webview.load(url);
+        self.servo.spin_event_loop();
+    }
+
+    fn toggle_bookmark(&self) {
+        let Some((tab_id, _, webview)) = self.active_tab() else {
+            emit(
+                "S2_EVENT bookmark_toggle tab=0 marked=false changed=false reason=no_active_tab"
+                    .to_owned(),
+            );
+            return;
+        };
+        let url = webview.url().map(|url| url.to_string()).unwrap_or_default();
+        let title = webview.page_title().unwrap_or_default();
+        let is_web = url.starts_with("http://") || url.starts_with("https://");
+        if !is_web {
+            emit(format!(
+                "S2_EVENT bookmark_toggle tab={tab_id} url={} marked=false changed=false reason=not_web_url",
+                json_escape(&url)
+            ));
+            return;
+        }
+        let was_marked = bookmarks::contains(&url);
+        let marked = bookmarks::toggle(&url, &title);
+        let count = bookmarks::all().len();
+        emit(format!(
+            "S2_EVENT bookmark_toggle tab={tab_id} url={} title={} marked={} changed={} count={}",
+            json_escape(&url),
+            json_escape(&title),
+            marked,
+            was_marked != marked,
+            count
+        ));
     }
 
     fn enter_address_mode(self: &Rc<Self>) {
@@ -1168,40 +1482,99 @@ impl AppState {
         const SNAPSHOT_JS: &str = r##"(function(){
   try {
     var info = window.__jupiterInfo || {};
+    var body = document.body;
+    var rootStyle = getComputedStyle(document.documentElement);
+    var bodyStyle = body ? getComputedStyle(body) : null;
+    function center(el) {
+      var r = el.getBoundingClientRect();
+      return {
+        x: Math.round(r.x + r.width / 2),
+        y: Math.round(r.y + r.height / 2),
+        w: Math.round(r.width),
+        h: Math.round(r.height)
+      };
+    }
     var probes = {};
     var probeEls = document.querySelectorAll('[data-probe]');
     for (var p = 0; p < probeEls.length; p++) {
-      var pe = probeEls[p];
-      var pr = pe.getBoundingClientRect();
-      probes[pe.getAttribute('data-probe')] = {
-        x: Math.round(pr.x + pr.width / 2),
-        y: Math.round(pr.y + pr.height / 2)
-      };
+      probes[probeEls[p].getAttribute('data-probe')] = center(probeEls[p]);
+    }
+    var links = [];
+    var anchors = document.querySelectorAll('a[href]');
+    for (var a = 0; a < anchors.length; a++) {
+      var c = center(anchors[a]);
+      if (c.w <= 0 || c.h <= 0) continue;
+      links.push({
+        href: anchors[a].getAttribute('href') || '',
+        text: (anchors[a].innerText || anchors[a].textContent || '').trim().replace(/\s+/g, ' ').slice(0, 140),
+        cls: String(anchors[a].className || ''),
+        x: c.x,
+        y: c.y
+      });
+    }
+    var entries = [];
+    var entryEls = document.querySelectorAll('.entry');
+    for (var j = 0; j < entryEls.length; j++) {
+      var e = entryEls[j];
+      var t = e.querySelector('.title');
+      var u = e.querySelector('.url');
+      var ae = e.querySelector('a');
+      entries.push({
+        title: t ? (t.textContent || '').trim() : '',
+        url: u ? (u.textContent || '').trim() : (ae ? (ae.getAttribute('href') || '') : '')
+      });
+    }
+    var activeOptions = [];
+    var onEls = document.querySelectorAll('.opt.on');
+    for (var k = 0; k < onEls.length; k++) {
+      activeOptions.push(onEls[k].getAttribute('href') || '');
     }
     var checked = {};
     var radios = document.querySelectorAll('input[type="radio"]:checked');
     for (var i = 0; i < radios.length; i++) {
       checked[radios[i].name] = radios[i].value;
     }
-    var body = document.body;
-    var form = document.getElementById('search-form');
+    var forms = [];
+    var formEls = document.querySelectorAll('form');
+    for (var f = 0; f < formEls.length; f++) {
+      forms.push({
+        id: formEls[f].id || '',
+        action: formEls[f].getAttribute('action') || '',
+        method: (formEls[f].getAttribute('method') || 'get').toLowerCase()
+      });
+    }
+    var brandEls = document.querySelectorAll('.brand .tag, .topbar .pill');
     var h1 = document.querySelector('h1');
+    var searchForm = document.querySelector('form.search, #search-form');
     return JSON.stringify({
       title: document.title,
       url: location.href,
       page: window.__jupiterPage || (body ? body.dataset.page : '') || '',
-      accent: (body ? body.dataset.accent : '') || info.accent || '',
-      pageTheme: (body ? body.dataset.theme : '') || info.pageTheme || '',
-      searchEngine: (body ? body.dataset.searchEngine : '') || info.searchEngine || '',
-      searchBase: form ? form.getAttribute('action') : (info.searchBase || ''),
-      h1: h1 ? h1.textContent : '',
-      bodyText: body ? (body.innerText || '').replace(/\s+/g, ' ').slice(0, 400) : '',
-      hasSearchInput: !!document.getElementById('q'),
+      accent: info.accent || (body ? (body.dataset.accent || '') : '') || '',
+      pageTheme: info.pageTheme || (body ? (body.dataset.theme || '') : '') || '',
+      searchEngine: info.searchEngine || '',
+      searchBase: info.searchBase || (searchForm ? (searchForm.getAttribute('action') || '') : ''),
+      h1: h1 ? (h1.textContent || '').trim() : '',
+      brandTag: brandEls.length ? (brandEls[0].textContent || '').trim() : '',
+      bodyText: body ? (body.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 1400) : '',
+      text: body ? (body.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 4000) : '',
+      bg: bodyStyle ? bodyStyle.backgroundColor : '',
+      bgToken: rootStyle.getPropertyValue('--bg').trim(),
+      accentColor: rootStyle.getPropertyValue('--accent').trim(),
+      scrollY: Math.round(window.scrollY || 0),
+      hasSearchInput: !!document.querySelector('input[name="q"], #q'),
       hasSettingsForm: !!document.getElementById('settings-form'),
+      hasShim: !!window.__jupiterShim,
       checked: checked,
-      bg: body ? getComputedStyle(body).backgroundColor : '',
-      accentColor: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
-      probes: probes
+      links: links,
+      entries: entries,
+      activeOptions: activeOptions,
+      probes: probes,
+      forms: forms,
+      hooks: {
+        widgets: typeof window.__jupiterWidgets,
+        games: typeof window.__jupiterGames
+      }
     });
   } catch (e) {
     return JSON.stringify({error: String(e)});
@@ -1323,6 +1696,31 @@ impl AppState {
                     let _ = self.proxy.send_event(UserEvent::Exit);
                     return true;
                 }
+                PhysicalKey::Code(KeyCode::KeyD) if !shift => {
+                    emit("S2_EVENT shortcut key=ctrl+d".to_owned());
+                    self.toggle_bookmark();
+                    return true;
+                }
+                PhysicalKey::Code(KeyCode::KeyH) if !shift => {
+                    emit("S2_EVENT shortcut key=ctrl+h".to_owned());
+                    self.open_internal_route("history", "ctrl_h");
+                    return true;
+                }
+                PhysicalKey::Code(KeyCode::KeyK) if !shift => {
+                    emit("S2_EVENT shortcut key=ctrl+k".to_owned());
+                    self.open_internal_route("palette", "ctrl_k");
+                    return true;
+                }
+                PhysicalKey::Code(KeyCode::KeyO) if shift => {
+                    emit("S2_EVENT shortcut key=ctrl+shift+o".to_owned());
+                    self.open_internal_route("bookmarks", "ctrl_shift_o");
+                    return true;
+                }
+                PhysicalKey::Code(KeyCode::Comma) if !shift => {
+                    emit("S2_EVENT shortcut key=ctrl+comma".to_owned());
+                    self.open_internal_route("settings", "ctrl_comma");
+                    return true;
+                }
                 PhysicalKey::Code(KeyCode::Tab) => {
                     let key = if shift { "ctrl+shift+tab" } else { "ctrl+tab" };
                     emit(format!("S2_EVENT shortcut key={key}"));
@@ -1419,6 +1817,31 @@ impl AppState {
                         let _ = self.proxy.send_event(UserEvent::Exit);
                         return true;
                     }
+                    "d" if !shift => {
+                        emit("S2_EVENT shortcut key=ctrl+d".to_owned());
+                        self.toggle_bookmark();
+                        return true;
+                    }
+                    "h" if !shift => {
+                        emit("S2_EVENT shortcut key=ctrl+h".to_owned());
+                        self.open_internal_route("history", "ctrl_h");
+                        return true;
+                    }
+                    "k" if !shift => {
+                        emit("S2_EVENT shortcut key=ctrl+k".to_owned());
+                        self.open_internal_route("palette", "ctrl_k");
+                        return true;
+                    }
+                    "o" if shift => {
+                        emit("S2_EVENT shortcut key=ctrl+shift+o".to_owned());
+                        self.open_internal_route("bookmarks", "ctrl_shift_o");
+                        return true;
+                    }
+                    "," if !shift => {
+                        emit("S2_EVENT shortcut key=ctrl+comma".to_owned());
+                        self.open_internal_route("settings", "ctrl_comma");
+                        return true;
+                    }
                     "1" => {
                         self.select_tab(0, "ctrl_digit");
                         return true;
@@ -1444,6 +1867,9 @@ impl WebViewDelegate for AppState {
     fn notify_url_changed(&self, webview: WebView, url: Url) {
         let tag = self.webview_tag(&webview);
         emit(format!("S2_EVENT url tab={tag} url={}", abbrev_url(&url)));
+        if tag != "addr" {
+            self.sync_runtime_tabs();
+        }
     }
 
     fn notify_page_title_changed(&self, webview: WebView, title: Option<String>) {
@@ -1466,10 +1892,27 @@ impl WebViewDelegate for AppState {
                 }
             }
         }
-        emit(format!(
-            "S2_EVENT title tab={tag} {}",
-            title.unwrap_or_default()
-        ));
+        let title_text = title.unwrap_or_default();
+        if tag != "addr" {
+            if let Some(tab_id) = self.tab_id(&webview) {
+                if let Some(url) = webview.url() {
+                    let raw = url.as_str();
+                    if (raw.starts_with("http://") || raw.starts_with("https://"))
+                        && !title_text.trim().is_empty()
+                    {
+                        history::update_title(raw, &title_text);
+                        bookmarks::update_title(raw, &title_text);
+                        emit(format!(
+                            "S2_EVENT history_title tab={tab_id} url={} title={}",
+                            json_escape(raw),
+                            json_escape(&title_text)
+                        ));
+                    }
+                }
+            }
+            self.sync_runtime_tabs();
+        }
+        emit(format!("S2_EVENT title tab={tag} {title_text}"));
     }
 
     fn notify_load_status_changed(&self, webview: WebView, status: LoadStatus) {
@@ -1481,18 +1924,35 @@ impl WebViewDelegate for AppState {
             }
             return;
         }
-        if let Some(tab_id) = self.tab_id(&webview) {
-            if self.config.post_load_js.is_some()
-                && !self.post_load_done.get()
-                && matches!(status, LoadStatus::Complete | LoadStatus::Stopped)
-                && self
-                    .active_tab()
-                    .is_some_and(|(active_id, _, _)| active_id == tab_id)
-            {
-                self.post_load_done.set(true);
-                let _ = self.proxy.send_event(UserEvent::PostLoad { tab_id });
+        let Some(tab_id) = self.tab_id(&webview) else {
+            self.sync_runtime_tabs();
+            return;
+        };
+        if matches!(status, LoadStatus::Complete) {
+            if let Some(url) = webview.url() {
+                let raw = url.as_str();
+                if raw.starts_with("http://") || raw.starts_with("https://") {
+                    let title = webview.page_title().unwrap_or_default();
+                    history::record(raw, &title);
+                    emit(format!(
+                        "S2_EVENT history_record tab={tab_id} url={} title={}",
+                        json_escape(raw),
+                        json_escape(&title)
+                    ));
+                }
             }
         }
+        if self.config.post_load_js.is_some()
+            && !self.post_load_done.get()
+            && matches!(status, LoadStatus::Complete | LoadStatus::Stopped)
+            && self
+                .active_tab()
+                .is_some_and(|(active_id, _, _)| active_id == tab_id)
+        {
+            self.post_load_done.set(true);
+            let _ = self.proxy.send_event(UserEvent::PostLoad { tab_id });
+        }
+        self.sync_runtime_tabs();
     }
 
     fn notify_history_changed(&self, webview: WebView, entries: Vec<Url>, current: usize) {
@@ -1599,9 +2059,15 @@ impl ApplicationHandler<UserEvent> for App {
             preferences.network_http_proxy_uri = String::new();
             preferences.network_https_proxy_uri = String::new();
 
+            let runtime = Arc::new(JupiterRuntime::default());
             let mut protocols = ProtocolRegistry::with_internal_protocols();
             protocols
-                .register("jupiter", JupiterProtocol)
+                .register(
+                    "jupiter",
+                    JupiterProtocol {
+                        runtime: Arc::clone(&runtime),
+                    },
+                )
                 .expect("registro del esquema jupiter://");
 
             let servo = ServoBuilder::default()
@@ -1682,6 +2148,7 @@ impl ApplicationHandler<UserEvent> for App {
                 config: config.clone(),
                 proxy,
                 post_load_done: Cell::new(false),
+                runtime,
             });
 
             emit(format!(

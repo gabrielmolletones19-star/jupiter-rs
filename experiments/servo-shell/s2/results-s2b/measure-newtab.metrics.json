@@ -1,0 +1,26 @@
+{
+  "generated_at": "2026-12-22T00:15:35.615068+00:00",
+  "root_pid": 42582,
+  "interval_seconds": 4.018,
+  "process_count": 1,
+  "thread_count": 47,
+  "pss_mib": 257.02,
+  "rss_mib": 287.57,
+  "private_mib": 236.25,
+  "shared_clean_mib": 51.32,
+  "shared_dirty_mib": 0.0,
+  "cpu_delta_ticks": 0,
+  "cpu_pct_one_core": 0.0,
+  "processes": [
+    {
+      "pid": 42582,
+      "ppid": 41112,
+      "comm": "servo-s2-shell",
+      "threads": 47,
+      "pss_mib": 257.02,
+      "rss_mib": 287.57,
+      "private_mib": 236.25,
+      "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --exit-after-seconds 12"
+    }
+  ]
+}

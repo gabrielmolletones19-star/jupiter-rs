@@ -1,11 +1,12 @@
 # Laboratorio Servo (`experiments/servo-shell`)
 
 > Rama experimental, **no se mergea a `master`**. Plan general: [`docs/PLAN-RAMAS.md`](../../docs/PLAN-RAMAS.md).
-> Estado: **2026-12-20 — S0, S1 y S2a completados con salvedades; build limpio validado y
-> `MOZJS_FROM_SOURCE=1` OK con clang-19** (S2 sigue `[ ]`: falta S2b)
-> (shell mínimo en [`s0/`](s0/REPORT.md), navegación multitab en [`s1/`](s1/REPORT.md) y
-> primer slice del núcleo compartido `jupiter-core` en [`s2/`](s2/REPORT.md); mediciones
-> reales en Xvfb; sin integración con la UI de `master` todavía; build limpio y
+> Estado: **2026-12-21 — S0, S1, S2a y S2b completados con salvedades; build limpio validado y
+> `MOZJS_FROM_SOURCE=1` OK con clang-19** (S2 sigue `[ ]`: queda S2c de bloqueo real de
+> Escudos/descargas nativas/`page_state`/chrome persistente)
+> (shell mínimo en [`s0/`](s0/REPORT.md), navegación multitab en [`s1/`](s1/REPORT.md),
+> S2a en [`s2/REPORT.md`](s2/REPORT.md) y S2b en [`s2/REPORT-S2B.md`](s2/REPORT-S2B.md);
+> mediciones reales en Xvfb; sin integración con la UI de `master` todavía; build limpio y
 > SpiderMonkey desde fuente en [`clean-build/REPORT.md`](clean-build/REPORT.md)).
 
 ## Objetivo
@@ -206,6 +207,48 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
   `s2/results/*.json`; resumen numérico en
   [`docs/BENCHMARK.md`](../../docs/BENCHMARK.md#servo-090-embebido--s2a-núcleo-compartido-jupiter-core-linuxxvfb-2026-12-20-experimental).
 
+## Hallazgos S2b (2026-12-21)
+
+- **Núcleo ampliado reutilizado de verdad en `s2/` (`servo-s2-shell`):** las plantillas HTML
+  propias de newtab/settings se sustituyeron por `jupiter_core`:
+  `newtab::render_page`, `settings::render_page` + `settings::apply_query_to` +
+  `config::save`, `history::render_page` + `history::record`/`update_title`,
+  `bookmarks::render_page` + `bookmarks::toggle` (`Ctrl+D`), `downloads::render_page`,
+  `games::render_page` y `palette::render_page` (pestañas reales como `palette::TabItem`
+  desde una instantánea `Arc<JupiterRuntime>` compartida con el handler). Además
+  `jupiter://shields`, `passwords`, `profiles` y `updates` renderizan con sus módulos;
+  `page_theme` compartido en todas las páginas, `html::data_url` en la barra Ctrl+L y marca
+  `RUST · SERVO` (sin arrastrar “CEF” en el HTML servido). Solo se neutralizaron dos textos
+  visibles de `jupiter-core` que mencionaban CEF (Mica en settings y subtítulo de profiles).
+- **Persistencia real:** `config.txt` (load/save/apply_query_to), `history.txt` (registro al
+  `LoadStatus::Complete` de URLs http(s) y `update_title` al título), `bookmarks.txt`
+  (`bookmarks::toggle` con `Ctrl+D`, alta/baja/alta) y `session.txt` (formato S2a intacto:
+  solo http(s)/file, `--restore-session` con índice activo remapeado). `Cargo.lock`
+  actualizado para las dependencias del `jupiter-core` ampliado (`adblock`, `ureq`, etc.);
+  `--locked` compila.
+- **Hallazgo API de Servo 0.9.0 / shim:** las páginas de `jupiter-core` usan enlaces y
+  formularios `https://jupiter.invalid/...` (dominio que nunca sale a la red en CEF); en
+  Servo 0.9.0 no hay `on_before_browse`, así que se inyecta antes de `</body>` un shim JS
+  común (`window.__jupiterInfo` + `PAGE_SHIM_JS`) que reescribe enlaces/`form[action]`/
+  `[data-base]` al esquema `jupiter://` y navega con `location.href` (el submit nativo a
+  esquema propio sigue sin disparar el handler, como en S2a). Para acciones de paleta el
+  shim resuelve `go` (URL o buscador de config), `close` y navegación a páginas internas;
+  `activate`/`newtab`/`bookmarks-bar` quedan pendientes y se registran como
+  `S2B_PALETTE_UNSUPPORTED`. Las opciones de settings que quedan fuera del viewport se
+  pulsan tras scroll real con rueda `xdotool` (botones 4/5) en el smoke.
+- **Atajos nuevos:** `Ctrl+D` marcador, `Ctrl+H` historial, `Ctrl+Shift+O` marcadores,
+  `Ctrl+K` paleta y `Ctrl+,` ajustes; se mantienen Ctrl+L/T/W/Tab/1..9/R/Q, Alt+Izq/Der,
+  F5, F9 y F10.
+- **Build y smoke S2b:** **clang 18.1.3, `env -i`, `PKG_CONFIG=/usr/bin/pkg-config`, `--locked`, target propio: 34:37,37 de pared, target 3207,0 MiB (3,13 GiB), binario 154,33 MiB (161 830 768 B), sha256 `07ca8fe7…c01c`, 0 warnings** (+9:58 y +1,82 MiB sobre S2a por las dependencias del núcleo ampliado) · smoke en Xvfb aislado (`s2/scripts/smoke_s2b.py`,
+  HOME/XDG bajo `/tmp/opencode/s2b-home`, marcador `JUPITER_S2B_TEST=1`):
+  **`s2b` y `s2b-mp`: 47/47 checks cada uno**, 144 llamadas `xdotool`, 0 huérfanos, salida 0 en ambos arranques; config/history/bookmarks/sesión, Ctrl+D alta-baja-alta, paleta con `TabItem` reales y páginas extras OK · medición `jupiter://newtab` con core: 1 proceso/47 hilos/**257,02 MiB PSS**/236,25 privada/0,0 % CPU/0,175–0,225 s (repetición 254,87 MiB; +~16 MiB PSS vs S2a); `--multiprocess` 2 procesos/54 hilos/**261,40 MiB PSS**/224,27 privada (repetición 261,44 MiB; CPU 0–3,98 % ruidosa).
+  Detalle completo en [`s2/REPORT-S2B.md`](s2/REPORT-S2B.md) y `s2/results-s2b/*.json`.
+- **Pendiente S2c/S3:** bloqueo real de Escudos en peticiones/subrecursos (la página ya
+  sincroniza config/allowlist, sin lista actualizada ni inyección), handler nativo de
+  descargas, importación nativa de marcadores/CSV, `page_state`/Memory Saver, chrome
+  persistente/animación/popups, ejecución completa de acciones de paleta y después S3
+  (matriz de webs reales).
+
 ## Hallazgos build limpio (2026-12-20)
 
 - **Build limpio normal de S0: viable y medido desde `target/` vacío** con el toolchain C++
@@ -278,17 +321,21 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
     151,41 MiB) y pasó smoke local/http/self-test (3/3 OK, 0 huérfanos).
   - Salida: `clean-build/scripts/{build-clean.sh,smoke.py}`, `clean-build/results/*.json`,
     `clean-build/results/mozjs-src/*.json` y `clean-build/REPORT.md`.
-- [ ] **S2 — Núcleo Rust compartido** — *S2a hecho (2026-12-20); falta S2b:
-      `page_theme`/`history`/`bookmarks`/`shields`/paleta/juegos/restaurar `page_state`/chrome*
+- [ ] **S2 — Núcleo Rust compartido** — *S2a y S2b hechos (2026-12-20/21); falta S2c:
+      bloqueo real de Escudos/descargas nativas/`page_state`/chrome persistente*
   - [x] **S2a — Primer slice real (`s2/`, `servo-s2-shell`)**: dependencia path
     `jupiter-core`; `config::load/save`, `Session`/`read_session`/`write_session` y
     validación reutilizados; esquema `jupiter://` con `ProtocolRegistry`/`ProtocolHandler`
     (`newtab` + `settings` GET por formulario que guarda y recarga); sesión `session.txt`
     con `--restore-session`; smoke Xvfb aislado 27/27 checks en mono y `--multiprocess`;
     build limpio 24:39,32 y medición 1 pestaña newtab. Detalle en [`s2/REPORT.md`](s2/REPORT.md).
-  - [ ] **S2b — Resto del núcleo**: extraer `page_theme` a `jupiter-core`, `history`,
-    `bookmarks`, `shields` (`adblock-rust`), paleta, juegos, `page_state`/Memory Saver,
-    chrome mínimo persistente, popups/cierre y animación/timers.
+  - [x] **S2b — Núcleo ampliado en el shell (`s2/`)**: `newtab`/`settings`/`history`/
+    `bookmarks`/`downloads`/`games`/`palette` (y extras `shields`/`passwords`/`profiles`/
+    `updates`) con render de `jupiter-core` y marca `RUST · SERVO`; config/history/bookmarks/
+    sesión persistentes con core; shim `jupiter.invalid` → `jupiter://`; Ctrl+D/H/K/Shift+O/
+    coma; smoke Xvfb `s2b` y `s2b-mp`; medición newtab con core. Pendiente para S2c:
+    bloqueo real de Escudos, descargas nativas, importación nativa, `page_state`/Memory
+    Saver, chrome persistente, popups y animación/timers.
   - [ ] Interfaz de motor (`EngineBackend`) fuera de CEF y backend Servo.
 - [ ] **S3 — Matriz de compatibilidad**
   - Local, Wikipedia, GitHub, Hacker News, Google Docs, YouTube 1080p, formularios/login.
@@ -403,3 +450,14 @@ en la misma máquina, sin empeorar CPU/1080p, y pasar la matriz de webs de lectu
   S2b** (`page_theme` compartido, history/bookmarks/shields/palette/juegos,
   `page_state`/Memory Saver, chrome, popups/cierre, animación). Detalle en
   [`s2/REPORT.md`](s2/REPORT.md), `s2/results/*.json` y `docs/BENCHMARK.md`.
+- **2026-12-21 — S2b ejecutado:** `s2/` sustituye sus plantillas HTML por los módulos de
+  `jupiter-core` (`newtab`, `settings`, `history`, `bookmarks`, `downloads`, `games`,
+  `palette` y extras `shields`/`passwords`/`profiles`/`updates`), con `page_theme` y marca
+  `RUST · SERVO`; registra historial real, `Ctrl+D` con `bookmarks::toggle`, config con
+  `apply_query_to`+`config::save`, paleta con `TabItem` reales y sesión/restore S2a. El shim
+  JS común traduce `https://jupiter.invalid/...` a `jupiter://...` y el smoke real en Xvfb
+  aislado con `xdotool` (`s2b` y `s2b-mp`) verifica clics con scroll, persistencia y 0
+  huérfanos: **34:37,37** de build, binario 154,33 MiB/0 warnings; `s2b` y `s2b-mp` **47/47** checks cada uno, salida 0 y 0 huérfanos; `jupiter://newtab` 257,02 MiB PSS/47 hilos (mp 261,40 MiB/54 hilos); +~16 MiB PSS frente a S2a. Detalle en
+  [`s2/REPORT-S2B.md`](s2/REPORT-S2B.md), `s2/results-s2b/*.json` y `docs/BENCHMARK.md`.
+  Siguiente: **S2c** (bloqueo real de Escudos/descargas nativas/`page_state`/chrome
+  persistente) y **S3** (matriz de compatibilidad).

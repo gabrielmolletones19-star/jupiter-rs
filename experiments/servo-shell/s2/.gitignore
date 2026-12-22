@@ -1,4 +1,5 @@
 /target/
 /build.log
 /results/*.log
+/results-s2b/*.log
 __pycache__/

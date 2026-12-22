@@ -1,0 +1,36 @@
+{
+  "generated_at": "2026-12-22T00:16:00.826446+00:00",
+  "root_pid": 42796,
+  "interval_seconds": 4.018,
+  "process_count": 2,
+  "thread_count": 54,
+  "pss_mib": 261.4,
+  "rss_mib": 312.03,
+  "private_mib": 224.27,
+  "shared_clean_mib": 87.76,
+  "shared_dirty_mib": 0.0,
+  "cpu_delta_ticks": 16,
+  "cpu_pct_one_core": 3.98,
+  "processes": [
+    {
+      "pid": 42796,
+      "ppid": 41112,
+      "comm": "servo-s2-shell",
+      "threads": 39,
+      "pss_mib": 202.61,
+      "rss_mib": 238.46,
+      "private_mib": 173.97,
+      "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --width 1024 --height 768 --exit-after-seconds 12 --multiprocess"
+    },
+    {
+      "pid": 42839,
+      "ppid": 42796,
+      "comm": "servo-s2-shell",
+      "threads": 15,
+      "pss_mib": 58.8,
+      "rss_mib": 73.56,
+      "private_mib": 50.3,
+      "cmdline": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell --content-process /tmp/.tmpNUcisw/socket"
+    }
+  ]
+}

@@ -144,6 +144,46 @@ medios/GPU real (llvmpipe), sin `page_theme` compartido ni `page_state` todavía
 comparable 1:1 con CEF** y S2 sigue `[ ]` (falta S2b: page_theme/history/bookmarks/
 shields/palette/juegos/restaurar snapshot).
 
+## Servo 0.9.0 — S2b núcleo ampliado en shell (Linux/Xvfb, 2026-12-21, experimental)
+
+Rama `experiments/servo-shell` (sin merge ni promoción): `s2/` (`servo-s2-shell`) sustituye
+sus plantillas propias por páginas de `jupiter-core` (`newtab`, `settings`, `history`,
+`bookmarks`, `downloads`, `games`, `palette` y extras `shields`/`passwords`/`profiles`/
+`updates`) con `page_theme` y marca `RUST · SERVO`; historial/marcadores/config/sesión se
+persisten en el data dir temporal con el núcleo y el shim JS común resuelve las acciones
+`https://jupiter.invalid/...` al esquema `jupiter://`. Build limpio normal con clang 18 y
+target propio; Xvfb aislado 1280×800, Mesa llvmpipe, ventana 1024×768, release. Detalle,
+comandos y salidas reales en
+[`experiments/servo-shell/s2/REPORT-S2B.md`](../experiments/servo-shell/s2/REPORT-S2B.md).
+
+| Escenario S2b (`jupiter://newtab`, Xvfb) | Procs | Hilos | PSS | RSS | Privada | Compartida limpia | CPU | Arranque window_ready/load |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Monoproceso | 1 | 47 | **257,02 MiB** | 287,57 MiB | 236,25 MiB | 51,32 MiB | 0,0 % | 0,175 s / 0,225 s |
+| Monoproceso (repetición) | 1 | 47 | 254,87 MiB | 285,41 MiB | 234,12 MiB | 51,29 MiB | 0,0 % | 0,172 s / 0,244 s |
+| `--multiprocess` | 2 | 54 | **261,40 MiB** | 312,03 MiB | 224,27 MiB | 87,76 MiB | 3,98 %* | 0,180 s / 0,240 s |
+| `--multiprocess` (repetición) | 2 | 54 | 261,44 MiB | 311,55 MiB | 224,88 MiB | 86,67 MiB | 0,0 %* | 0,185 s / 0,242 s |
+
+- **Build limpio normal (clang 18, `env -i`, `--locked`, target propio, jobs=2):** 34:37,37
+  de pared, target 3207,0 MiB (3,13 GiB), binario **161 830 768 B (154,33 MiB)** sha256
+  `07ca8fe7…c01c`, 0 warnings. Frente a S2a: +9:58 y +1,82 MiB por `adblock`/`ureq`/…
+  (núcleo ampliado) y target vacío.
+- **Smoke real en Xvfb aislado (`s2/scripts/smoke_s2b.py --scenario all`):** `s2b` y
+  `s2b-mp` **47/47 checks** cada uno, 144 llamadas `xdotool`, salida 0 y 0 huérfanos
+  (`JUPITER_S2B_TEST=1`). Verifica newtab/settings/history/bookmarks/downloads/games/
+  palette (`TabItem` reales y acción Historial) y extras shields/passwords/profiles con
+  render de `jupiter-core`; `config.txt`, `history.txt` (2 visitas B/C con título),
+  `bookmarks.txt` (Ctrl+D alta/baja/alta), `session.txt` (file+HTTP, sin `jupiter://`),
+  `--restore-session` y persistencia de config/historial/marcadores tras reinicio.
+- **Frente a S2a:** +16,0 MiB PSS/+8,7 privada en mono (241,02 → 257,02 / 227,59 →
+  236,25 MiB) y +16,4 PSS/+9,1 privada en mp (244,99 → 261,40 / 215,18 → 224,27 MiB);
+  mismos 1 proceso/47 hilos (2/54 mp) y 0,0 % CPU en mono (mp 0–3,98 % ruidosa). PSS
+  entre pasadas 254,87–259,15 MiB mono y 260,03–265,80 MiB mp. El sobrecoste se explica
+  por el núcleo ampliado enlazado (binario +1,82 MiB) y la página newtab compartida más
+  rica (widgets/DOM/CSS/JS), no por procesos/hilos extra. Sigue **sin comparación 1:1 con
+  CEF** (sin medios/GPU real, Xvfb llvmpipe, sin chrome persistente); S2c pendiente:
+  bloqueo real de Escudos, descargas nativas, `page_state`/Memory Saver, chrome
+  persistente/popups/animación y S3 (matriz de webs reales).
+
 ## Servo — build limpio y SpiderMonkey desde fuente (Linux, 2026-12-20, experimental)
 
 Rama `experiments/servo-shell` (`clean-build/`, commits `ff4152f` y `7b82022`, sin merge).

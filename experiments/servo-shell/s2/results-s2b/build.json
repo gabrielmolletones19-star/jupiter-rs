@@ -1,0 +1,23 @@
+{
+  "generated_at": "2026-12-22T00:10:51Z",
+  "package": "servo-s2-shell",
+  "servo_version": "=0.9.0",
+  "build": "build limpio normal (env -i, clang 18, mozjs_sys precompilado, target dir propio)",
+  "command": "./scripts/build.sh",
+  "rc": 0,
+  "elapsed_seconds": 2077.37,
+  "elapsed_minutes": 34.62,
+  "max_rss_kb": 3878104,
+  "warnings_in_build": 0,
+  "target_dir": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target",
+  "log_file": "results-s2b/build.log",
+  "note": "S2b: nucleo ampliado jupiter-core en paginas jupiter://, persistencia config/history/bookmarks, shim jupiter.invalid, smoke Xvfb s2b/s2b-mp y medicion newtab",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+  "binary_path": "/tmp/opencode/wt-servo2/experiments/servo-shell/s2/target/release/servo-s2-shell",
+  "binary_bytes": 161830768,
+  "binary_mib": 154.33,
+  "binary_sha256": "07ca8fe7aec1877185d99561fe076efee070cf0ffc4dbef59df22c2163cdc01c",
+  "target_size_bytes": 3362780738,
+  "target_size_mib": 3207.0
+}

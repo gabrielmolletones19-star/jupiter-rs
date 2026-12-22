@@ -370,7 +370,7 @@ pub fn render_page(cfg: &Config, brand_tag: &str) -> String {
     ));
     look.push_str(&row(
         "Mica en el marco (Windows 11)",
-        "Fondo translúcido del sistema (experimental, solo Windows 11; DWM lo acepta, CEF Views lo tapa)",
+        "Fondo translúcido del sistema (experimental, solo Windows 11; DWM lo acepta, la vista web lo tapa)",
         &format!(
             "{}{}",
             opt("Activado", cfg.mica, "mica=1"),
