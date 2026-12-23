@@ -44,14 +44,14 @@ Verifica los archivos con
 verificar el hash (la firma de código sigue pendiente, issue
 [#105](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/105)).
 
-**Estado**: beta experimental (v0.2.2). 183 tests, CI Windows MSVC + Linux (tests, build y
+**Estado**: beta experimental (v0.2.2). 185 tests, CI Windows MSVC + Linux (tests, build y
 `clippy -D warnings`), releases automáticas con artefactos Windows y Linux. Lo que funciona y lo
 que falta está en [`CHANGELOG.md`](CHANGELOG.md), [`docs/MAPA.md`](docs/MAPA.md) y
 [`docs/CODECS.md`](docs/CODECS.md). Para probar y reportar, sigue
 [`docs/TESTING.md`](docs/TESTING.md).
 
 **Cómo se hizo**: proyecto personal desarrollado en gran parte con asistencia intensiva de IA,
-con revisión humana, pruebas (`183 tests`), `clippy -D warnings`, CI Windows/Linux y mediciones
+con revisión humana, pruebas (`185 tests`), `clippy -D warnings`, CI Windows/Linux y mediciones
 propias. Las decisiones de producto, la validación de las releases y la responsabilidad sobre
 el código son del autor.
 
