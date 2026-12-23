@@ -4,20 +4,50 @@
 [![License: Attribution required](https://img.shields.io/badge/License-Attribution%20required-blue.svg)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/gabrielmolletones19-star/jupiter-rs)](https://github.com/gabrielmolletones19-star/jupiter-rs/releases)
 
-Novedades por versión: [`CHANGELOG.md`](CHANGELOG.md).
+> **Beta experimental temprana · v0.2.1** — proyecto personal en desarrollo activo.
+> **No es 100 % Rust ni un motor web propio**: la interfaz nativa, el shell y la lógica están en
+> Rust; el renderizado web es **CEF/Chromium** (C++). No lo uses aún como tu único navegador:
+> Windows va sin firma (SmartScreen avisa), la bóveda de contraseñas es experimental (prueba con
+> credenciales falsas) y faltan H.264/AAC/DRM, extensiones y arrastrar pestañas.
+>
+> [Descargar v0.2.1](#descargas-beta) · [Cómo probar y reportar](docs/TESTING.md) ·
+> [Discussions](https://github.com/gabrielmolletones19-star/jupiter-rs/discussions) ·
+> [Issues](https://github.com/gabrielmolletones19-star/jupiter-rs/issues) ·
+> [Ayudar](#quieres-ayudar)
 
-**Autor:** [Gabriel Molletones](https://github.com/gabrielmolletones19-star)
+Novedades por versión: [`CHANGELOG.md`](CHANGELOG.md). **Autor:**
+[Gabriel Molletones](https://github.com/gabrielmolletones19-star)
 ([@gabrielmolletones19-star](https://github.com/gabrielmolletones19-star)) — ver
-[`AUTHORS.md`](AUTHORS.md) y [`CITATION.cff`](CITATION.cff) para citar o dar crédito al
-proyecto.
+[`AUTHORS.md`](AUTHORS.md) y [`CITATION.cff`](CITATION.cff) para citar o dar crédito.
 
-Navegador hecho en **Rust + CEF (Chromium Embedded Framework)** con **interfaz nativa en Rust**
-(widgets de CEF Views): sin React, sin Electron, sin Node, sin servidor HTTP local y sin capa IPC
-para la barra. Meta: ser el navegador más optimizado posible (RAM/CPU/GPU) sin renunciar a
-compatibilidad para un usuario promedio y con adblock (incluido YouTube).
+Jupiter Rust es un navegador de escritorio para **Windows y Linux** con **interfaz nativa en
+Rust** (widgets CEF Views): sin React, sin Electron, sin Node en la barra, sin servidor HTTP
+local y sin capa IPC para la UI. El motor web es **CEF/Chromium** (el mismo motor en ambos SO).
+Objetivo: buen rendimiento (RAM/CPU/GPU) con una experiencia cuidada, adblock (incluido YouTube)
+e i18n es/en/ru.
 
-Proyecto entre amigos: la rama principal es **Chromium (CEF)**; las ideas experimentales de motor
-se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
+## Descargas (beta)
+
+| Plataforma | Archivo | Tamaño | Notas |
+|---|---|---:|---|
+| **Windows 10/11 x64** | [`JupiterRust-setup-0.2.1.exe`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.1/JupiterRust-setup-0.2.1.exe) | 144,7 MB | Instalador Inno Setup; **sin firma** (SmartScreen) |
+| **Windows portable** | [`JupiterRust-0.2.1-portable.zip`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.1/JupiterRust-0.2.1-portable.zip) | 199,0 MB | Descomprimir y ejecutar; datos en `data\` |
+| **Linux x64** | [`JupiterRust-0.2.1-linux-x64.tar.gz`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.1/JupiterRust-0.2.1-linux-x64.tar.gz) | 388,0 MB | Portable con runtime CEF; `./jupiter-rs.sh` |
+
+Todo está en la **[release v0.2.1](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.1)**.
+Verifica los archivos con
+[`SHA256SUMS.txt`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.1/SHA256SUMS.txt)
+(Windows) o
+[`SHA256SUMS-linux.txt`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.1/SHA256SUMS-linux.txt)
+(Linux). En Windows, SmartScreen: **Más información → Ejecutar de todas formas** solo tras
+verificar el hash (la firma de código sigue pendiente, issue
+[#105](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/105)).
+
+**Estado**: beta experimental (v0.2.1). 180 tests, CI Windows MSVC + Linux (tests, build y
+`clippy -D warnings`), releases automáticas con artefactos Windows y Linux. Lo que funciona y lo
+que falta está en [`CHANGELOG.md`](CHANGELOG.md), [`docs/MAPA.md`](docs/MAPA.md) y
+[`docs/CODECS.md`](docs/CODECS.md). Para probar y reportar, sigue
+[`docs/TESTING.md`](docs/TESTING.md).
 
 ## Capturas
 
@@ -26,13 +56,28 @@ se exploran aparte (ver [Motores y experimentos](#motores-y-experimentos)).
 | <img src="docs/capturas/despues-clima-inicio-windows.png" alt="Inicio de Jupiter Rust con widgets" width="420"> | <img src="docs/capturas/despues-incognito-aviso-windows.png" alt="Nueva pestaña en modo incógnito" width="420"> |
 | **Juegos (Doom raycaster)** | **Privacidad y borrado de datos** |
 | <img src="docs/capturas/despues-juegos-doom-windows.png" alt="Doom offline en la página Juegos" width="420"> | <img src="docs/capturas/despues-privacidad-borrar-datos-windows.png" alt="Página Privacidad" width="420"> |
+| **Temas predefinidos (Linux x64, CEF real)** | **Ajustes: Apariencia** |
+| <img src="docs/capturas/despues-temas-miniaturas-linux.png" alt="Ajustes con miniaturas de temas en Linux x64" width="420"> | <img src="docs/capturas/despues-ajustes-apariencia-windows.png" alt="Ajustes: Apariencia y temas" width="420"> |
 
 Más capturas de cada bloque están en [`docs/capturas/`](docs/capturas) y en
 [`docs/BENCHMARK.md`](docs/BENCHMARK.md).
 
+## ¿Quieres ayudar?
+
+- **Probar**: sigue la [guía de pruebas beta](docs/TESTING.md) (10–15 min) y cuéntanos tu
+  experiencia en [Discussions](https://github.com/gabrielmolletones19-star/jupiter-rs/discussions)
+  o abre un [issue](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/new/choose).
+  Necesitamos sobre todo testers en Windows 10/11 y Linux X11/Wayland.
+- **Contribuir**: busca etiquetas `good first issue` / `help wanted`: empaquetado Linux
+  (`.deb`/AppImage/`.desktop`), Wayland/VA-API, accesibilidad
+  ([#109](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/109)), arrastrar
+  pestañas ([#108](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/108)), tests,
+  i18n y documentación. Empieza por [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- **Difundir**: comparte la release con quien pueda probarla; los límites están avisados arriba.
+
 ## Qué hace hoy
 
-- **Interfaz 100 % Rust** (`src/native_ui.rs`): barra de pestañas, botones atrás/adelante/recargar,
+- **Interfaz nativa 100 % Rust** (`src/native_ui.rs`): barra de pestañas, botones atrás/adelante/recargar,
   campo de direcciones nativo (Enter navega o busca con el buscador configurado), Escudos,
   Memory Saver y ajustes. Barra **más ostentosa** (PR #52): orbe de Jupiter con gradiente en la
   barra de pestañas, pestaña activa tipo pill tintada con el acento configurado, botones de

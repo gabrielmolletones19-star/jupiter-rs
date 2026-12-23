@@ -5,6 +5,14 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-22 (PR #125)**: **preparación del lanzamiento beta**: README convertido en landing
+  (aviso beta/experimental y «no es 100 % Rust ni motor propio», tabla de descargas
+  Windows/Linux con enlaces directos, captura real de temas en Linux/CEF, sección ¿Quieres
+  ayudar?); nueva guía `docs/TESTING.md` (prueba de 10–15 min, credenciales falsas, cómo
+  reportar y límites conocidos); `docs/LANZAMIENTO.md` reescrito con orden de canales (amigos →
+  r/rust → Mastodon/X → comunidades hispanas → r/browsers/r/Windows/r/linux y Show HN más
+  adelante) y posts listos y honestos en ES/EN. Sin cambios de código; `git diff --check`
+  limpio; docs sin referencias a proyectos privados.
 - **2026-12-22 (PR #123)**: **release Linux x64**: `scripts/package-linux.sh` empaqueta
   `JupiterRust-<v>-linux-x64.tar.gz` con binario, runtime CEF (`libcef.so`, paks, locales,
   SwiftShader/Vulkan), `jupiter-rs.sh` (fija `LD_LIBRARY_PATH`), `portable.txt` (datos en

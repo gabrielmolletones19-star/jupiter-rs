@@ -2,151 +2,238 @@
 
 Estado a 2026-12-22:
 
-- **v0.2.1 publicada** (instalador + portable + `SHA256SUMS.txt`).
-- **GitHub Discussions activadas** (categorías Announcements, General, Ideas, Polls, Q&A,
-  Show and tell) con la discusión de bienvenida
+- **v0.2.1 publicada** con Windows (`setup.exe` + portable `.zip`) y **Linux x64 portable**
+  (`JupiterRust-0.2.1-linux-x64.tar.gz`) + checksums (`SHA256SUMS.txt`,
+  `SHA256SUMS-linux.txt`).
+- **README tipo landing**: aviso de beta/experimental, «no es 100 % Rust ni motor propio»,
+  descargas, captura real de temas en Linux/CEF, límites y cómo ayudar.
+- **[`docs/TESTING.md`](../docs/TESTING.md)**: guía de pruebas de 10–15 min y cómo reportar.
+- **GitHub Discussions** activadas con discusión de bienvenida
   [#103](https://github.com/gabrielmolletones19-star/jupiter-rs/discussions/103).
-- **Issues de roadmap abiertos** para que la comunidad tenga por dónde entrar:
-  - [#104](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/104) i18n fase 4
-    (Contraseñas, Perfiles, Actualizaciones, Juegos) — `good first issue`
+- **Issues de roadmap**:
   - [#105](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/105) firmar
     instalador/ejecutable (SmartScreen) — `help wanted`
   - [#106](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/106) H.264/AAC y
     DRM/Widevine — decisión de producto
   - [#107](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/107) probar GUI en
-    Linux en vivo — `help wanted`
+    Linux en vivo (X11/Wayland, VA-API, diálogos) — `help wanted`
   - [#108](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/108) arrastrar
     pestañas con el ratón — `good first issue`
   - [#109](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/109) auditoría de
-    accesibilidad con lector de pantalla
-- README con aviso de SmartScreen y enlace a Discussions; plantilla de issues con acceso a
-  Discussions.
-- Señales actuales: 0 stars, 0 forks, 0 issues (antes de este roadmap), 5 views / 1 visitante
-  único, 3 descargas de assets de la release. Los 1 582 clones / 359 «únicos» de Traffic son
-  casi seguro bots/escáneres (0 referrers, ratio clones/visitas extremo).
+    accesibilidad con lector de pantalla — `good first issue`
+  - #104 (i18n fase 4) cerrado al completarse en PRs #98–#115.
+- Documentación limpiada de referencias a proyectos privados ajenos.
 
-## Recomendación
+## Orden recomendado de canales
 
-**Lanzar ya, en beta abierta y en dos oleadas**, sin esperar a la firma ni a H.264/AAC/DRM:
+1. **GitHub**: release v0.2.1 + Discussion #103 + issues etiquetados (base de todo).
+2. **Oleada 1 — amigos/contactos** (WhatsApp/Telegram/LinkedIn): pedir uso real en tareas
+   cotidianas y reportar fricción; incluye no técnicos y sirve para pulir onboarding.
+3. **Oleada 2 — comunidad técnica**: **r/rust** (inglés, el mejor para testers y
+   contribuidores), **Mastodon/Fosstodon** y **X** con GIF/captura; comunidades hispanas de
+   Rust/software libre (Discord/Telegram).
+4. **Más adelante (2–4 semanas)**: **r/browsers**, **r/Windows**, **r/linux** (texto adaptado y
+   empaquetado real), **Show HN** cuando el landing/GIF estén rodados y ojalá con firma Windows;
+   enviar propuesta a *This Week in Rust*.
 
-1. **Oleada 1 (amigos y contactos, incluidos no técnicos)**: pedirles que usen el instalador
-   para tareas reales (correo, YouTube, banca, compras, PDF, WhatsApp Web) y que reporten en
-   Issues/Discussions lo que no entiendan o falle. Es la mejor fuente de feedback de «usuario
-   promedio» y no depende de la firma.
-2. **Oleada 2 (público técnico: LinkedIn, X, comunidades de Rust)**: publicar el post de
-   lanzamiento con el aviso de SmartScreen y los límites conocidos delante. Esperar unos días
-   tras la oleada 1 para corregir la fricción más obvia antes de abrir a más gente.
+No publicar el mismo texto en cinco sitios el mismo día; leer reglas de autopromoción de cada
+subreddit y responder a los comentarios. La firma de código y H.264/AAC/DRM pueden tardar
+semanas o meses: no son bloqueantes para una beta si se avisan de entrada.
 
-No esperar a «tenerlo más completo»: el proyecto ya tiene instalador, portable, README con
-capturas, CI, licencia, 3 idiomas, plantillas de issues y Discussions. La firma de código y los
-códecs propietarios pueden tardar semanas o meses y están avisados como límites conocidos.
+## Reglas de mensaje (importante)
+
+- Decir siempre **beta experimental temprana**, no navegador estable ni «el más optimizado».
+- **No decir «navegador en Rust» a secas**: es **UI nativa/shell en Rust + CEF/Chromium**
+  (C++). No es 100 % Rust ni un motor propio.
+- Avisar de límites antes de que pregunten: H.264/AAC/DRM ausentes (AV1/VP9 sí; fallback
+  «Abrir en el navegador del sistema»), sin extensiones Chrome, PDF externo, Windows sin firma
+  (SmartScreen), bóveda de contraseñas experimental (usar credenciales falsas), Linux validado
+  en Xvfb pero falta escritorio real/Wayland/VA-API, arrastrar pestañas pendiente.
+- Licencia **JRAL-1.0**: atribución visible obligatoria, uso comercial permitido, **no OSI**;
+  decirlo para que nadie se sienta engañado.
+- No pedir instalar como navegador principal; pedir 10–15 min de prueba y feedback honesto.
 
 ## Checklist antes de publicar
 
-- [x] Release v0.2.1 con assets y `SHA256SUMS.txt`.
+- [x] Release v0.2.1 con Windows + Linux, tamaños y SHA-256 verificados.
+- [x] README landing con aviso beta, descargas, capturas, límites y cómo ayudar.
+- [x] `docs/TESTING.md` con guía de prueba y reporte.
 - [x] Discussions activadas + discusión de bienvenida (#103).
-- [x] Issues de roadmap con etiquetas (#104–#108, #109).
-- [x] Aviso de SmartScreen en README y en el texto de bienvenida.
-- [x] Seguridad de comunidad activada: reporte privado de vulnerabilidades
-      (`PUT /private-vulnerability-reporting`), Dependabot alerts y security updates, secret
-      scanning con push protection y security policy. Code scanning (CodeQL) queda pendiente:
-      con Rust + CEF el build es pesado; configurarlo con cuidado o más adelante.
-- [x] `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1) enlazado en README y CONTRIBUTING para
-      completar Community Standards.
-- [x] Ramas limpias: `delete_branch_on_merge` activado y las 104 ramas de PRs mergeados
-      borradas en GitHub; solo quedan `master` y las 5 `experiments/*` (trabajo no fusionado).
-- [ ] Adjuntar 1 captura o GIF corto en el post de LinkedIn/X (opcional; las del README sirven).
-- [ ] Publicar el post (los textos de abajo) y responder a los primeros comentarios.
-- [ ] A los 3–7 días: mirar descargas de la release, views/referrers y issues nuevos.
+- [x] Issues de roadmap con etiquetas; #104 cerrado.
+- [x] Aviso de SmartScreen y pasos en README/TESTING.
+- [x] Seguridad de comunidad activada y `CODE_OF_CONDUCT.md`.
+- [x] Documentación sin referencias a proyectos privados ajenos.
+- [x] CI Windows MSVC + Linux en verde; assets Linux/Windows en la release.
+- [ ] Grabar GIF de 15–25 s (pestañas, temas, incógnito, Doom al final) para X/Mastodon.
+- [ ] Oleada 1 (amigos/contactos) y responder feedback.
+- [ ] Oleada 2 (r/rust + Mastodon/X + comunidades hispanas).
+- [ ] A los 3–7 días: revisar descargas, views y issues; agradecer y etiquetar contribuidores.
 
 ## Textos listos para copiar
 
+### r/rust (inglés)
+
+**Título:**
+
+> Jupiter Rust – beta desktop browser with a native Rust + CEF Views UI (not a from-scratch engine); looking for testers and feedback
+
+**Cuerpo:**
+
+> Hi r/rust,
+>
+> I’m building Jupiter Rust, an early-beta desktop browser. I want to be upfront: **it is not
+> 100% Rust and it is not a new browser engine**. The native shell, toolbar, tabs,
+> settings/internal pages, Memory Saver, adblock integration, password vault and updater are
+> written in Rust using CEF Views; web rendering and the web platform come from **CEF
+> (Chromium Embedded Framework)**.
+>
+> It is experimental and still missing a lot: official CEF builds don’t include H.264/AAC/DRM
+> (YouTube works via AV1/VP9, and there is an “Open in system browser” fallback), Chrome
+> extensions aren’t supported, Windows binaries are unsigned (SmartScreen warns), Linux has a
+> portable tar.gz but has mostly been tested under Xvfb (real X11/Wayland/VA-API testing is
+> pending), and dragging tabs with the mouse isn’t implemented yet. The password vault/autofill
+> is experimental — please use dummy credentials, not real ones. Don’t use it as your only
+> browser.
+>
+> What’s in v0.2.1:
+> - Native Rust UI on CEF Views (no React/Electron/Node UI layer)
+> - Windows 10/11 installer + portable zip; Linux x64 portable tar.gz
+> - Adblock, Memory Saver, real incognito, downloads (pause/resume/cancel),
+>   history/bookmark import, profiles, themes, es/en/ru UI, internal pages (including Doom as a
+>   break)
+> - CI with tests + clippy on Windows MSVC and Linux; benchmarks and limitations documented in
+>   the repo
+>
+> Release (beta, unsigned): https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.1
+> Source/docs/known issues: https://github.com/gabrielmolletones19-star/jupiter-rs
+> Testing guide: https://github.com/gabrielmolletones19-star/jupiter-rs/blob/master/docs/TESTING.md
+> Discussions: https://github.com/gabrielmolletones19-star/jupiter-rs/discussions
+>
+> I’m looking for:
+> - Windows 10/11 and Linux testers: does it start, render your daily sites, download files,
+>   and behave with your GPU/compositor?
+> - Honest UX/performance feedback, especially on the native UI and settings/themes flow.
+> - Contributors: Linux packaging/testing, accessibility, tests, docs, profiling, or
+>   experiments with alternative engines (WebView2 and Servo PoCs live in separate branches;
+>   CEF stays the main engine for now).
+>
+> Please use the issue template for bugs and include OS/version/steps; no cookies or personal
+> data in logs.
+>
+> (Disclosure: personal project. License is JRAL-1.0, an attribution-required license, not
+> OSI-approved; commercial use is allowed with visible credit — see LICENSE.)
+>
+> Thanks for reading — even “I tried it and X broke” is useful.
+
+### Mastodon / X (español)
+
+> 🪐 **Beta experimental de Jupiter Rust** — navegador de escritorio con **UI nativa en Rust
+> sobre CEF/Chromium** (no es 100 % Rust ni un motor propio: el render lo pone CEF).
+>
+> v0.2.1 beta para Windows y Linux x64. Falta mucho: códecs H.264/AAC/DRM, extensiones, firma
+> de código, arrastrar pestañas… No lo uses como navegador principal todavía; y si pruebas la
+> bóveda de contraseñas, usa datos falsos.
+>
+> Busco testers y feedback honesto. También ayuda en packaging Linux, accesibilidad, tests o
+> experimentos de motor en ramas aparte.
+>
+> ⬇️ https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.1
+> 🧪 https://github.com/gabrielmolletones19-star/jupiter-rs/blob/master/docs/TESTING.md
+> 💬 https://github.com/gabrielmolletones19-star/jupiter-rs/discussions
+>
+> Licencia JRAL-1.0 (atribución visible, no OSI). #Rust #Linux #Windows #Desarrollo
+
+Para X adjuntar GIF de 15–20 s; hilo de 2 posts: uno visual y otro técnico («qué es Rust, qué es
+CEF, qué falta»).
+
+### X (inglés, corto)
+
+> Jupiter Rust v0.2.1 beta is out 🪐 — a desktop browser with a **native Rust UI on top of
+> CEF/Chromium** (not 100% Rust, not a new engine). Windows + Linux x64.
+>
+> Early and experimental: no H.264/DRM yet, unsigned Windows build, many rough edges. Looking
+> for testers and honest feedback, not daily-driver users yet.
+>
+> https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.1
+
 ### LinkedIn (español)
 
-> **Lancé Jupiter Rust: un navegador de escritorio escrito en Rust con CEF/Chromium** 🦀
+> **Lancé la beta experimental de Jupiter Rust** — un navegador de escritorio con interfaz
+> nativa en Rust sobre CEF/Chromium.
 >
-> Llevo tiempo construyéndolo como proyecto de portafolio: interfaz nativa con CEF Views (sin
-> Electron ni React en la barra), lógica en Rust, Escudos/adblock, Memory Saver, modo incógnito
-> real, descargas, contraseñas con bóveda local, perfiles, paleta de comandos, menú ☰, ajustes
-> con barra lateral y buscador, y español/inglés/ruso con detección automática.
+> Quiero ser claro: **no es 100 % Rust ni un motor propio**. La barra, pestañas, Escudos,
+> Memory Saver, ajustes, perfiles, contraseñas, actualizador y páginas internas están en Rust;
+> el renderizado web lo pone CEF/Chromium. Está en beta temprana y le falta bastante: códecs
+> H.264/AAC y DRM, extensiones de Chrome, firma de código (SmartScreen avisa), arrastrar
+> pestañas y pruebas en escritorio Linux real/Wayland.
 >
-> Acabo de publicar la **v0.2.1 en beta abierta** para Windows (instalador y portable):
+> Ya están Windows (instalador y portable) y Linux x64 portable:
 > https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.1
 >
-> Es un proyecto personal con licencia de atribución visible (JRAL-1.0) y necesito feedback
-> real: bugs, cosas que no se entiendan, sugerencias. El instalador aún no está firmado, así
-> que Windows puede avisar con SmartScreen (Más información → Ejecutar de todas formas); y
-> H.264/AAC/DRM y extensiones de Chrome no son compatibles con el CEF oficial (YouTube y la
-> mayoría de webs sí van).
->
-> Si lo pruebas, cuéntame en GitHub Discussions o abre un issue. ¡Gracias! 🙌
-
-### X / Twitter (español)
-
-> Lancé **Jupiter Rust** v0.2.1 🦀: navegador de escritorio en Rust + CEF/Chromium, UI nativa,
-> adblock, Memory Saver, incógnito, 3 idiomas (es/en/ru) y menú ☰. Beta abierta Windows
-> (instalador/portable, sin firma aún: SmartScreen avisa). Feedback y bugs:
-> https://github.com/gabrielmolletones19-star/jupiter-rs
-
-### X / Twitter (inglés)
-
-> Jupiter Rust v0.2.1 is out 🦀: a desktop browser built in Rust + CEF/Chromium with a native
-> toolbar, adblock, Memory Saver, real incognito, es/en/ru UI and a ☰ menu. Open Windows beta
-> (unsigned: SmartScreen may warn). Feedback/bugs:
-> https://github.com/gabrielmolletones19-star/jupiter-rs
-
-### Reddit (tentativo; leer reglas del subreddit antes)
-
-Subreddits razonables: r/rust (mejor en el hilo periódico de *Show and tell* o con etiqueta
-`Show and tell` si las reglas lo permiten), r/browsers, r/opensource, r/Windows. **No publiques el
-mismo día en todos**: empieza por uno o dos, lee sus reglas de autopromoción y responde a los
-comentarios (allí son muy directos con lo de «otro navegador»; lleva los límites conocidos por
-delante).
-
-Título:
-
-> Jupiter Rust — a desktop browser written in Rust with a native CEF Views toolbar (open beta,
-> Windows)
-
-Cuerpo (inglés):
-
-> Hi! I've been building **Jupiter Rust**, a desktop browser written in Rust that uses
-> CEF/Chromium as the engine but keeps the toolbar/tabs native in Rust (no Electron, no React
-> chrome). It's a personal portfolio project, now in **open beta**.
->
-> What works: native tabs, real incognito, Shields/adblock, Memory Saver, downloads with
-> pause/resume/cancel, history, bookmarks, passwords vault, profiles, Ctrl+K command palette,
-> settings with sidebar + search, es/en/ru UI with auto-detection, ☰ menu, update checker.
->
-> Known limits: the installer is **unsigned** (Windows SmartScreen may warn → More info → Run
-> anyway; SHA-256 in `SHA256SUMS.txt`), no H.264/AAC/DRM in the official CEF build (YouTube
-> works with AV1/VP9; some MP4/DRM sites don't), Chrome extensions not supported, Linux compiles
-> in CI but the GUI is untested.
->
-> Download: https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.1
-> Feedback/bugs: https://github.com/gabrielmolletones19-star/jupiter-rs/discussions and Issues.
-> There's an "Open in system browser" fallback in the ☰ menu for sites that need codecs/DRM.
-> Thanks for trying it!
-
-### Facebook (español, tono personal)
-
-> Les cuento que llevo un tiempo haciendo **Jupiter Rust**, un navegador de escritorio en Rust
-> con motor CEF/Chromium. Ya está en **beta abierta** para Windows (instalador/portable):
-> https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.1
->
-> Tiene pestañas nativas, modo incógnito, bloqueo de anuncios, ahorro de memoria, descargas,
-> contraseñas, perfiles, español/inglés/ruso y un menú ☰ con las opciones. El instalador aún no
-> está firmado, así que Windows va a mostrar un aviso (Más información → Ejecutar de todas
-> formas). YouTube va bien; algunas webs con vídeo H.264/DRM no van todavía.
->
-> Si lo prueban, cualquier cosa que no se entienda o falle me la dicen o la abren aquí:
-> https://github.com/gabrielmolletones19-star/jupiter-rs/issues ¡Gracias! 🙌
+> No lo uses como navegador principal todavía (y si pruebas la bóveda de contraseñas, usa datos
+> falsos). Busco testers que lo prueben 10–15 minutos y cuenten qué falla o qué no se entiende,
+> y gente que quiera aportar en packaging Linux, accesibilidad, tests o documentación. Guía de
+> pruebas: https://github.com/gabrielmolletones19-star/jupiter-rs/blob/master/docs/TESTING.md
+> Feedback: https://github.com/gabrielmolletones19-star/jupiter-rs/discussions
+> Licencia JRAL-1.0 (atribución visible, no OSI). ¡Gracias! 🙌
 
 ### Mensaje corto para amigos (WhatsApp/Telegram)
 
-> Epale, estoy probando un navegador que hice en Rust (Jupiter Rust). ¿Me lo instalas y lo usas
-> un rato como tu navegador normal (YouTube, WhatsApp Web, PDF, compras…)? Está en:
+> Epale, estoy probando la beta de un navegador que hice (Jupiter Rust): la interfaz está en
+> Rust y el motor es CEF/Chromium, así que no es 100 % Rust ni un motor propio. Está
+> experimental y le falta mucho (vídeos H.264/DRM, firma, etc.), así que no lo uses como tu
+> navegador principal todavía.
+>
+> ¿Me lo instalas y lo usas un rato para probar (YouTube, WhatsApp Web, PDF, compras…)? Está
+> para Windows y Linux:
 > https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.1
-> Windows va a decir «Windows protegió tu PC» porque aún no lo firmé: Más información →
-> Ejecutar de todas formas. Cualquier cosa rara o que no se entienda, me la dices o la abres
-> aquí: https://github.com/gabrielmolletones19-star/jupiter-rs/issues
+> En Windows va a decir «Windows protegió tu PC» porque aún no lo firmé: Más información →
+> Ejecutar de todas formas (verifica el hash si quieres). Si la bóveda de contraseñas pide
+> crear una, usa una contraseña falsa.
+> Cualquier cosa rara o que no se entienda, me la dices o la abres aquí:
+> https://github.com/gabrielmolletones19-star/jupiter-rs/issues ¡Gracias! 🙌
+
+### Facebook (español, tono personal)
+
+> Les cuento que llevo un tiempo haciendo **Jupiter Rust**, un navegador de escritorio con
+> interfaz nativa en Rust sobre CEF/Chromium (no es 100 % Rust ni un motor propio). Ya está en
+> beta experimental para Windows y Linux:
+> https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.1
+>
+> Tiene pestañas nativas, modo incógnito, bloqueo de anuncios, ahorro de memoria, descargas,
+> perfiles, y español/inglés/ruso. Le falta bastante (vídeos H.264/DRM, extensión de Chrome,
+> firma, etc.), así que no lo usen como navegador principal todavía. Si lo prueban, cualquier
+> cosa que no se entienda o falle me la dicen o la abren aquí:
+> https://github.com/gabrielmolletones19-star/jupiter-rs/issues ¡Gracias! 🙌
+
+### Show HN (más adelante, cuando esté rodado el landing/GIF)
+
+**Título:**
+
+> Show HN: Jupiter Rust – A native Rust UI on top of CEF (early beta)
+
+**Primer comentario:**
+
+> Author here. Jupiter Rust is a desktop browser whose shell/UI (tabs, toolbar, settings,
+> internal pages, Memory Saver, adblock integration, updater) is written in Rust using CEF
+> Views, while rendering/web platform comes from CEF/Chromium. It’s not 100% Rust and not a
+> new engine.
+>
+> It’s an early beta: Windows and Linux x64 builds are available (unsigned on Windows;
+> SmartScreen warns). Known limits: official CEF builds lack H.264/AAC/DRM (YouTube works via
+> AV1/VP9, and there’s an “open in system browser” fallback), no Chrome extensions, Linux
+> tested mostly under Xvfb so real desktop/Wayland/VA-API reports are very welcome, password
+> vault is experimental (use dummy credentials).
+>
+> What I’d like feedback on: native UI/UX, startup and RAM/CPU behavior, Linux packaging, and
+> whether the honest beta framing is clear. Repo/docs/testing guide in the links; happy to
+> answer technical questions.
+
+### Notas para r/browsers, r/Windows y r/linux (más adelante)
+
+- **r/browsers**: enfocar en el navegador y sus límites (H.264/DRM, extensiones, firma), no en
+  «Rust»; pedir testers y feedback de UX; enlazar release y TESTING.
+- **r/Windows**: instalador/portable, SmartScreen y qué falta de firma; pedir reportes en
+  Windows 10/11 con GPU/driver.
+- **r/linux**: portable Linux x64, dependencias, X11/Wayland/VA-API; pedir testers para #107 y
+  proponer `.deb`/AppImage como contribución, dejando claro que es beta.
