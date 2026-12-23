@@ -640,6 +640,22 @@ LD_LIBRARY_PATH=target/release ./target/release/jupiter-rs
 
 Para desarrollo (`cargo run`) Cargo ya pone la ruta de `libcef.so`. Al ejecutar el binario
 directamente hay que pasar `LD_LIBRARY_PATH` como arriba (o copiarlo junto al runtime de CEF).
+
+**Release portable Linux x64** (generada con `scripts/package-linux.sh` y publicada en GitHub
+Releases como `JupiterRust-<versión>-linux-x64.tar.gz` + `SHA256SUMS-linux.txt`):
+
+```bash
+sha256sum -c SHA256SUMS-linux.txt
+tar -xzf JupiterRust-0.2.1-linux-x64.tar.gz
+cd JupiterRust-0.2.1-linux-x64
+./jupiter-rs.sh          # fija LD_LIBRARY_PATH y ejecuta ./jupiter-rs
+```
+
+Incluye el runtime CEF (`libcef.so`, locales, paks, SwiftShader/Vulkan) y `portable.txt`
+(datos en `./data` junto al ejecutable; bórralo para usar `~/.local/share/JupiterRust`).
+Requiere las bibliotecas de sistema habituales de Chromium/GTK 3 (en Debian/Ubuntu:
+`libgtk-3-0 libnss3 libasound2 libgbm1 libx11-6 libxcomposite1 libxdamage1 libxrandr2
+libatk-bridge2.0-0 libcups2 libpango-1.0-0 libcairo2 libxkbcommon0 libatspi2.0-0`).
 `build.rs` fuerza en Linux que `libcef.so` sea el primer `DT_NEEDED` (antes que `libc.so.6`);
 si no, CEF 158 aborta al arrancar con «close symbol missing» cuando una dependencia nativa
 como `ring` adelanta `-lc` en el enlazado.
@@ -766,16 +782,23 @@ Validado en vivo el 2026-12-22:
   con `JupiterRust-0.2.1-portable.zip` (198 973 531 B, SHA-256
   `201f20e143b2022f85b66751a793e1176afc9960ca5ad001ded40272914c592b`),
   `JupiterRust-setup-0.2.1.exe` (144 714 833 B, SHA-256
-  `d12b385e2265504c7dbf682e796be3e980098fd53ad3bec42b2db324cdd2d80c`) y `SHA256SUMS.txt`
-  (los digests publicados por GitHub coinciden con el archivo).
+  `d12b385e2265504c7dbf682e796be3e980098fd53ad3bec42b2db324cdd2d80c`) y `SHA256SUMS.txt`;
+  asset Linux x64 añadido después: `JupiterRust-0.2.1-linux-x64.tar.gz` (387 959 860 B,
+  SHA-256 `94c7ffe313791ce0fbfff6b6c5e1c8dfcca88511d7b7fd8cb6e18ee462dd1666`,
+  `SHA256SUMS-linux.txt`), compilado con `scripts/package-linux.sh` y probado desde el
+  paquete extraído en Xvfb (`portable.txt` → datos en `./data`, segunda instancia, sin
+  huérfanos).
 
 ## Distribución Windows (portable e instalador)
 
 Última release publicada: **[v0.2.1](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.1)**
 (2026-12-22), generada por el workflow de release automática: `JupiterRust-setup-0.2.1.exe`
-(144 714 833 B) y `JupiterRust-0.2.1-portable.zip` (198 973 531 B) con `SHA256SUMS.txt`.
-Incluye `LICENSE`, `THIRD-PARTY-NOTICES.md` y `CREDITS.html` en el paquete. La `v0.2.0` y
-`v0.1.0` quedan como releases históricas; ver [`CHANGELOG.md`](CHANGELOG.md).
+(144 714 833 B) y `JupiterRust-0.2.1-portable.zip` (198 973 531 B) con `SHA256SUMS.txt`;
+además `JupiterRust-0.2.1-linux-x64.tar.gz` (387 959 860 B, SHA-256
+`94c7ffe313791ce0fbfff6b6c5e1c8dfcca88511d7b7fd8cb6e18ee462dd1666`) con
+`SHA256SUMS-linux.txt`. Incluye `LICENSE`, `THIRD-PARTY-NOTICES.md` y `CREDITS.html` en el
+paquete. La `v0.2.0` y `v0.1.0` quedan como releases históricas; ver
+[`CHANGELOG.md`](CHANGELOG.md).
 
 > **Aviso de Windows SmartScreen (v0.2.1)**: el instalador y el portable **aún no están
 > firmados** con certificado de código. Al ejecutarlos, Windows puede mostrar «Windows protegió

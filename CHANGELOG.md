@@ -11,7 +11,11 @@ https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.1
 
 - `JupiterRust-setup-0.2.1.exe`: 144 714 833 B — SHA-256 `d12b385e2265504c7dbf682e796be3e980098fd53ad3bec42b2db324cdd2d80c`
 - `JupiterRust-0.2.1-portable.zip`: 198 973 531 B — SHA-256 `201f20e143b2022f85b66751a793e1176afc9960ca5ad001ded40272914c592b`
-- `SHA256SUMS.txt`: hashes verificados contra los digests de GitHub.
+- `JupiterRust-0.2.1-linux-x64.tar.gz`: 387 959 860 B — SHA-256 `94c7ffe313791ce0fbfff6b6c5e1c8dfcca88511d7b7fd8cb6e18ee462dd1666`
+  (portable Linux x64 con runtime CEF y `jupiter-rs.sh`, añadido en PR #123; validado desde
+  el paquete extraído en Xvfb con datos en `./data` e instancia única)
+- `SHA256SUMS.txt` (Windows) y `SHA256SUMS-linux.txt`: hashes verificados contra los digests
+  de GitHub.
 
 Release de mantenimiento y producto sobre v0.2.0 (Windows):
 
