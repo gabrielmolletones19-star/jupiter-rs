@@ -1315,6 +1315,24 @@ mod tests {
     }
 
     #[test]
+    fn query_selects_status_buttons_and_reset_restores_auto() {
+        let mut cfg = Config::default();
+        assert_eq!(cfg.status_buttons, "auto");
+        assert!(apply_query_to(&mut cfg, "status_buttons=always"));
+        assert_eq!(cfg.status_buttons, "always");
+        assert!(apply_query_to(&mut cfg, "status_buttons=never"));
+        assert_eq!(cfg.status_buttons, "never");
+        assert!(!apply_query_to(&mut cfg, "status_buttons=basura"));
+        assert_eq!(cfg.status_buttons, "never");
+        let html = render_page(&cfg, "Rust · CEF");
+        assert!(html.contains("Botones de Memory Saver y Descargas"));
+        assert!(html.contains("href=\"https://jupiter.invalid/set?status_buttons=never\""));
+        assert!(html.contains("href=\"https://jupiter.invalid/set?status_buttons=auto\""));
+        assert!(apply_query_to(&mut cfg, "reset=1"));
+        assert_eq!(cfg.status_buttons, "auto");
+    }
+
+    #[test]
     fn page_shows_weather_place_escaped() {
         let cfg = Config {
             weather_enabled: true,
