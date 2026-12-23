@@ -403,6 +403,7 @@ shields.subtitle=Bloqueo de anuncios y rastreadores con adblock-rust ·
 shields.engine_lists=listas completas (EasyList + EasyPrivacy + uBO)
 shields.engine_basic=lista básica integrada
 shields.reset_stats=Reiniciar contadores
+shields.open_page=Ver página completa
 shields.current_site=Sitio actual
 shields.no_site=Sin sitio web
 shields.disabled=Escudos desactivados

@@ -401,6 +401,7 @@ shields.subtitle=Блокировка рекламы и трекеров с adbl
 shields.engine_lists=полные списки (EasyList + EasyPrivacy + uBO)
 shields.engine_basic=встроенный базовый список
 shields.reset_stats=Сбросить счётчики
+shields.open_page=Открыть страницу
 shields.current_site=Текущий сайт
 shields.no_site=Нет сайта
 shields.disabled=Щит отключён

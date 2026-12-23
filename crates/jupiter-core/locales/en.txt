@@ -401,6 +401,7 @@ shields.subtitle=Ad and tracker blocking with adblock-rust ·
 shields.engine_lists=full lists (EasyList + EasyPrivacy + uBO)
 shields.engine_basic=built-in basic list
 shields.reset_stats=Reset counters
+shields.open_page=Open full page
 shields.current_site=Current site
 shields.no_site=No website
 shields.disabled=Shields disabled

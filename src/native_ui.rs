@@ -59,7 +59,11 @@ enum Action {
     ToggleBookmark,
     OpenBookmark(usize),
     OpenBookmarksPage,
-    OpenShields,
+    ToggleShieldsPopup,
+    ShieldsToggleSite,
+    ShieldsToggleGlobal,
+    ShieldsOpenPage,
+    ShieldsResetStats,
     ToggleKeepAwake,
     SleepActive,
     CloseTab(u32),
@@ -129,6 +133,7 @@ fn add_menu_item(model: &MenuModel, id: i32, key: &str, shortcut: &str) {
 }
 
 fn open_app_menu() {
+    close_shields_popup();
     wrap_menu_model_delegate! {
         struct AppMenuDelegate;
         impl MenuModelDelegate {
@@ -715,7 +720,7 @@ pub fn build(window: &Window) {
         });
     let shields_initial = tf("nav.shields_label", &["0"]);
     let shields_btn = make_button(
-        Action::OpenShields,
+        Action::ToggleShieldsPopup,
         &shields_initial,
         116,
         32,
@@ -883,6 +888,7 @@ pub fn build(window: &Window) {
             shields_btn,
             plus_btn,
             menu_btn,
+            shields_popup: None,
             suggest_panel,
             suggest_buttons: Vec::new(),
             suggest_height,
@@ -920,6 +926,16 @@ pub fn apply_window_theme() {
 }
 
 fn on_action(action: Action) {
+    if !matches!(
+        action,
+        Action::ToggleShieldsPopup
+            | Action::ShieldsToggleSite
+            | Action::ShieldsToggleGlobal
+            | Action::ShieldsOpenPage
+            | Action::ShieldsResetStats
+    ) {
+        close_shields_popup();
+    }
     match action {
         Action::Back => crate::browser::active_back(),
         Action::Forward => crate::browser::active_forward(),
@@ -933,7 +949,43 @@ fn on_action(action: Action) {
             }
         }
         Action::OpenBookmarksPage => crate::browser::open_bookmarks(),
-        Action::OpenShields => crate::browser::open_shields(),
+        Action::ToggleShieldsPopup => toggle_shields_popup(),
+        Action::ShieldsToggleSite => {
+            let site = active_shields_site();
+            if !site.is_empty() {
+                close_shields_popup();
+                let _ = crate::shields_page::handle_action(&format!(
+                    "https://jupiter.invalid/shields?site_toggle=1&site={site}"
+                ));
+                open_shields_popup();
+            }
+        }
+        Action::ShieldsToggleGlobal => {
+            let enabled = state()
+                .lock()
+                .ok()
+                .map(|st| st.config.shields_enabled)
+                .unwrap_or(true);
+            let site = active_shields_site();
+            close_shields_popup();
+            let _ = crate::shields_page::handle_action(&format!(
+                "https://jupiter.invalid/shields?global={}&site={site}",
+                if enabled { 0 } else { 1 }
+            ));
+            open_shields_popup();
+        }
+        Action::ShieldsOpenPage => {
+            close_shields_popup();
+            crate::browser::open_shields();
+        }
+        Action::ShieldsResetStats => {
+            let site = active_shields_site();
+            close_shields_popup();
+            let _ = crate::shields_page::handle_action(&format!(
+                "https://jupiter.invalid/shields?reset_stats=1&site={site}"
+            ));
+            open_shields_popup();
+        }
         Action::ToggleKeepAwake => crate::browser::toggle_keep_awake_active(),
         Action::SleepActive => crate::browser::sleep_active(),
         Action::CloseTab(id) => {
@@ -1263,6 +1315,7 @@ pub fn toggle_fullscreen() {
 /// nativas y pone la ventana en pantalla completa para que el `BrowserView` ocupe todo.
 /// Al salir restaura la UI y deja que la barra de marcadores decida su visibilidad.
 pub fn set_web_fullscreen(fullscreen: bool) {
+    close_shields_popup();
     let window = {
         let mut st = state().lock().unwrap();
         if st.web_fullscreen == fullscreen {
@@ -1291,6 +1344,320 @@ pub fn set_web_fullscreen(fullscreen: bool) {
     }
     if !fullscreen {
         refresh_bookmarks_bar();
+    }
+}
+
+const SHIELDS_POPUP_WIDTH: i32 = 360;
+const SHIELDS_POPUP_BG: u32 = 0xFF221D18;
+const SHIELDS_POPUP_BTN: u32 = 0xFF2C241D;
+
+wrap_panel_delegate! {
+    struct PopupDelegate {
+        width: i32,
+        height: Arc<AtomicI32>,
+        color: u32,
+    }
+    impl ViewDelegate {
+        fn preferred_size(&self, _view: Option<&mut View>) -> Size {
+            Size {
+                width: self.width,
+                height: self.height.load(Ordering::Relaxed),
+            }
+        }
+
+        fn on_theme_changed(&self, view: Option<&mut View>) {
+            if let Some(view) = view {
+                view.set_background_color(self.color);
+            }
+        }
+    }
+    impl PanelDelegate {}
+}
+
+fn make_popup_label(text: &str, height: i32, color: u32, font: &str) -> LabelButton {
+    let mut delegate = ActionButton::new(Action::Noop, SHIELDS_POPUP_BG, SHIELDS_POPUP_BG, SHIELDS_POPUP_BG);
+    let btn = label_button_create(Some(&mut delegate), Some(&CefString::from(text)))
+        .expect("label_button_create");
+    btn.set_minimum_size(Some(&Size {
+        width: 0,
+        height,
+    }));
+    btn.set_maximum_size(Some(&Size {
+        width: 4000,
+        height,
+    }));
+    btn.set_ink_drop_enabled(0);
+    btn.set_horizontal_alignment(HorizontalAlignment::LEFT);
+    btn.set_font_list(Some(&CefString::from(font)));
+    btn.set_enabled_text_colors(color);
+    View::from(&btn).set_background_color(SHIELDS_POPUP_BG);
+    btn
+}
+
+fn make_popup_button(action: Action, text: &str, color: u32) -> LabelButton {
+    let mut delegate = ActionButton::new(action, SHIELDS_POPUP_BTN, BG_HOVER, BG_PRESSED);
+    let btn = label_button_create(Some(&mut delegate), Some(&CefString::from(text)))
+        .expect("label_button_create");
+    btn.set_minimum_size(Some(&Size {
+        width: 0,
+        height: 30,
+    }));
+    btn.set_maximum_size(Some(&Size {
+        width: 4000,
+        height: 30,
+    }));
+    btn.set_ink_drop_enabled(0);
+    btn.set_horizontal_alignment(HorizontalAlignment::CENTER);
+    btn.set_font_list(Some(&CefString::from("Segoe UI, 12px")));
+    btn.set_enabled_text_colors(color);
+    View::from(&btn).set_background_color(SHIELDS_POPUP_BTN);
+    btn
+}
+
+fn popup_add_label(popup: &Panel, text: &str, height: i32, color: u32, font: &str) {
+    let btn = make_popup_label(text, height, color, font);
+    let mut view = View::from(&btn);
+    popup.add_child_view(Some(&mut view));
+}
+
+fn popup_add_button(popup: &Panel, action: Action, text: &str, color: u32) {
+    let btn = make_popup_button(action, text, color);
+    let mut view = View::from(&btn);
+    popup.add_child_view(Some(&mut view));
+}
+
+fn shields_category_key(label: &str) -> &'static str {
+    match label {
+        "Scripts" => "shields.cat_scripts",
+        "Imágenes" => "shields.cat_images",
+        "XHR/fetch" => "shields.cat_xhr",
+        "Subframes" => "shields.cat_subframes",
+        "Estilos" => "shields.cat_styles",
+        "Media" => "shields.cat_media",
+        "Fuentes" => "shields.cat_fonts",
+        _ => "shields.cat_other",
+    }
+}
+
+fn active_shields_site() -> String {
+    state()
+        .lock()
+        .ok()
+        .and_then(|st| {
+            st.active_tab()
+                .map(|tab| crate::shields::site_of(&tab.url))
+        })
+        .unwrap_or_default()
+}
+
+/// Cierra el popup de Escudos si está abierto. Devuelve `true` si lo cerró.
+pub fn close_shields_popup_if_open() -> bool {
+    let mut st = state().lock().unwrap();
+    if let Some(ui) = st.ui.as_mut()
+        && let Some(controller) = ui.shields_popup.take()
+    {
+        controller.destroy();
+        return true;
+    }
+    false
+}
+
+/// Cierra el popup de Escudos si está abierto.
+pub fn close_shields_popup() {
+    let _ = close_shields_popup_if_open();
+}
+
+/// Abre/cierra el popup nativo de Escudos bajo el botón de la barra.
+pub fn toggle_shields_popup() {
+    if !close_shields_popup_if_open() {
+        open_shields_popup();
+    }
+}
+
+/// Muestra un popup nativo (overlay) con el resumen de Escudos del sitio activo y acciones
+/// para activar/desactivar en el sitio o globalmente, abrir la página completa y reiniciar
+/// contadores.
+pub fn open_shields_popup() {
+    close_shields_popup();
+    let Some(window) = state().lock().ok().and_then(|st| st.window.clone()) else {
+        return;
+    };
+    let (cfg, site_norm, total, site_stats, site_allowed, enabled) = {
+        let Ok(st) = state().lock() else { return };
+        let site_norm = st
+            .active_tab()
+            .map(|tab| crate::shields::site_of(&tab.url))
+            .unwrap_or_default();
+        let site_allowed = !site_norm.is_empty() && st.shields.is_allowlisted(&site_norm);
+        (
+            st.config.clone(),
+            site_norm.clone(),
+            st.shields.total_stats(),
+            st.shields.site_stats(&site_norm),
+            site_allowed,
+            st.shields.enabled(),
+        )
+    };
+    let lang = cfg.lang();
+    let tr = |key: &'static str| -> &'static str { jupiter_core::i18n::t(lang, key) };
+    let accent_text = crate::page_theme::ui_accent(&cfg).1;
+    let height = Arc::new(AtomicI32::new(320));
+    let mut delegate = PopupDelegate::new(SHIELDS_POPUP_WIDTH, height.clone(), SHIELDS_POPUP_BG);
+    let Some(popup) = panel_create(Some(&mut delegate)) else {
+        return;
+    };
+    View::from(&popup).set_background_color(SHIELDS_POPUP_BG);
+    let _ = popup.set_to_box_layout(Some(&BoxLayoutSettings {
+        horizontal: 0,
+        cross_axis_alignment: AxisAlignment::STRETCH,
+        between_child_spacing: 4,
+        inside_border_horizontal_spacing: 16,
+        inside_border_vertical_spacing: 12,
+        ..Default::default()
+    }));
+
+    let mut used = 0i32;
+    popup_add_label(&popup, tr("shields.title"), 22, TEXT_ACTIVE, "Segoe UI Semibold, 14px");
+    used += 22 + 4;
+    if site_norm.is_empty() {
+        popup_add_label(
+            &popup,
+            tr("shields.no_site_active"),
+            18,
+            TEXT_DIM,
+            "Segoe UI, 12px",
+        );
+        used += 18 + 4;
+    } else {
+        let (status_key, status_color) = if !enabled {
+            ("shields.disabled", TEXT_OFF)
+        } else if site_allowed {
+            ("shields.allowlisted", TEXT_KEEP)
+        } else {
+            ("shields.protected", accent_text)
+        };
+        popup_add_label(
+            &popup,
+            &format!("{}  ·  {}", truncate(&site_norm, 36), tr(status_key)),
+            18,
+            status_color,
+            "Segoe UI Semibold, 12px",
+        );
+        used += 18 + 4;
+        popup_add_label(
+            &popup,
+            &format!("{} {}", site_stats.total(), tr("shields.blocked_on_site")),
+            24,
+            TEXT_ACTIVE,
+            "Segoe UI Semibold, 14px",
+        );
+        used += 24 + 4;
+        let breakdown = site_stats.breakdown();
+        if breakdown.is_empty() {
+            popup_add_label(
+                &popup,
+                tr("shields.site_empty"),
+                18,
+                TEXT_DIM,
+                "Segoe UI, 11px",
+            );
+            used += 18 + 4;
+        } else {
+            for (label, count) in breakdown {
+                let name = tr(shields_category_key(label));
+                popup_add_label(
+                    &popup,
+                    &format!("{name}   {count}"),
+                    18,
+                    TEXT_BOOKMARK,
+                    "Segoe UI, 11px",
+                );
+                used += 18 + 4;
+            }
+        }
+    }
+    let mut sep_delegate = BarDelegate::new(1, 0xFF3A2E24);
+    if let Some(sep) = panel_create(Some(&mut sep_delegate)) {
+        View::from(&sep).set_background_color(0xFF3A2E24);
+        let mut view = View::from(&sep);
+        popup.add_child_view(Some(&mut view));
+        used += 1 + 4;
+    }
+    let global_state = if enabled {
+        tr("shields.enabled")
+    } else {
+        tr("shields.disabled_plural")
+    };
+    popup_add_label(
+        &popup,
+        &format!(
+            "{} {} · {}",
+            total.total(),
+            tr("shields.blocked_total"),
+            global_state
+        ),
+        18,
+        TEXT_DIM,
+        "Segoe UI, 11px",
+    );
+    used += 18 + 4;
+    if !site_norm.is_empty() && enabled {
+        if site_allowed {
+            popup_add_button(&popup, Action::ShieldsToggleSite, tr("shields.activate_site"), accent_text);
+        } else {
+            popup_add_button(&popup, Action::ShieldsToggleSite, tr("shields.deactivate_site"), TEXT_KEEP);
+        }
+        used += 30 + 4;
+    }
+    popup_add_button(
+        &popup,
+        Action::ShieldsToggleGlobal,
+        if enabled {
+            tr("shields.disable_global")
+        } else {
+            tr("shields.enable_global")
+        },
+        TEXT_BOOKMARK,
+    );
+    used += 30 + 4;
+    popup_add_button(
+        &popup,
+        Action::ShieldsOpenPage,
+        tr("shields.open_page"),
+        accent_text,
+    );
+    used += 30 + 4;
+    popup_add_button(
+        &popup,
+        Action::ShieldsResetStats,
+        tr("shields.reset_stats"),
+        TEXT_DIM,
+    );
+    used += 30 + 4;
+
+    let total_height = 24 + (used - 4);
+    height.store(total_height, Ordering::Relaxed);
+    let mut popup_view = View::from(&popup);
+    let Some(controller) = window.add_overlay_view(
+        Some(&mut popup_view),
+        DockingMode::CUSTOM,
+        1,
+    ) else {
+        return;
+    };
+    let win_rect = window.bounds();
+    let x = (win_rect.width - SHIELDS_POPUP_WIDTH - 12).max(8);
+    controller.set_bounds(Some(&Rect {
+        x,
+        y: 86,
+        width: SHIELDS_POPUP_WIDTH,
+        height: total_height,
+    }));
+    controller.set_visible(1);
+    if let Ok(mut st) = state().lock()
+        && let Some(ui) = st.ui.as_mut()
+    {
+        ui.shields_popup = Some(controller);
     }
 }
 

@@ -5,6 +5,16 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-23 (PR #135)**: **popup nativo de Escudos** (overlay CEF Views) en vez de abrir una
+  pestaña al pulsar el botón Escudos: muestra sitio activo y estado, bloqueados en el sitio,
+  desglose por categoría traducido (`shields.cat_*`), total global, y acciones para
+  activar/desactivar en el sitio o globalmente, **Ver página completa** (`shields.open_page`
+  en es/en/ru) y **Reiniciar contadores**. Se abre/cierra con el botón (overlay `DockingMode::CUSTOM`
+  bajo la toolbar), Esc lo cierra (`handle_key` y `WindowDelegate`), acciones aplican con
+  `shields_page::handle_action` y reconstruyen el popup; se cierra al abrir menú, cambiar de
+  acción o entrar en pantalla completa. `NativeUi.shields_popup` guarda el `OverlayController`.
+  **181 tests OK**, release sin avisos; verificado con UIA (invocar botón) + captura PrintWindow
+  (abre, muestra datos y cierra con segundo clic).
 - **2026-12-23 (PR #134)**: **rework de la barra nativa**: se quita el botón de Ajustes (engranaje)
   duplicado (Ajustes sigue en el menú ☰ y en el chip de Memory Saver) y el orbe duplicado de la
   barra de pestañas (el logo ya está en la barra de título; «+» crea pestaña). Pestañas de

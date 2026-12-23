@@ -378,6 +378,12 @@ wrap_keyboard_handler! {
 
 fn handle_key(event: Option<&KeyEvent>) -> i32 {
     let Some(ev) = event else { return 0 };
+    if ev.type_ == KeyEventType::KEYDOWN
+        && ev.windows_key_code == 27
+        && crate::native_ui::close_shields_popup_if_open()
+    {
+        return 1;
+    }
     shortcuts::handle(ev.windows_key_code, ev.modifiers, ev.type_) as i32
 }
 
@@ -955,6 +961,12 @@ wrap_window_delegate! {
             event: Option<&KeyboardInputEvent>,
         ) -> i32 {
             let Some(ev) = event else { return 0 };
+            if ev.type_ == KeyEventType::KEYDOWN
+                && ev.windows_key_code == 27
+                && crate::native_ui::close_shields_popup_if_open()
+            {
+                return 1;
+            }
             shortcuts::handle(ev.windows_key_code, ev.modifiers, ev.type_) as i32
         }
 
