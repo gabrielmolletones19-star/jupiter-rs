@@ -13,6 +13,7 @@
 //!   min_free_mb=512       si la RAM libre del sistema baja de esto, se duermen inactivas (LRU); 0 = no
 //!   sleep_never=          dominios (coma) que nunca se duermen automáticamente (incluye subdominios)
 //!   show_bookmarks_bar=1  muestra la barra de marcadores (Ctrl+Mayús+B la alterna)
+//!   status_buttons=auto   botones Memory Saver y Descargas: auto | always | never
 //!   search_engine=google  buscador de la barra: google | duckduckgo | bing
 //!   shields_enabled=1     Escudos activados (bloqueo de anuncios/rastreadores)
 //!   shields_allowlist=    dominios donde los Escudos están desactivados (separados por coma)
@@ -54,6 +55,9 @@ pub struct Config {
     pub min_free_mb: u64,
     pub sleep_never: Vec<String>,
     pub show_bookmarks_bar: bool,
+    /// Visibilidad de los botones Memory Saver y Descargas en la barra:
+    /// `auto` (solo si hay actividad), `always` (siempre) o `never` (ocultos).
+    pub status_buttons: String,
     pub search_engine: String,
     pub shields_enabled: bool,
     pub shields_allowlist: Vec<String>,
@@ -84,6 +88,7 @@ impl Default for Config {
             min_free_mb: 512,
             sleep_never: Vec::new(),
             show_bookmarks_bar: true,
+            status_buttons: "auto".to_string(),
             search_engine: "google".to_string(),
             shields_enabled: true,
             shields_allowlist: Vec::new(),
@@ -232,6 +237,16 @@ pub fn normalize_theme_preset(v: &str) -> Option<String> {
     crate::page_theme::normalize_preset_id(v)
 }
 
+/// Normaliza la visibilidad de los botones Memory Saver y Descargas (`auto|always|never`).
+pub fn normalize_status_buttons(v: &str) -> Option<String> {
+    match v.trim().to_lowercase().as_str() {
+        "auto" | "automatico" | "automático" => Some("auto".to_string()),
+        "always" | "siempre" | "show" | "mostrar" => Some("always".to_string()),
+        "never" | "nunca" | "hidden" | "hide" | "ocultar" => Some("never".to_string()),
+        _ => None,
+    }
+}
+
 /// Normaliza el identificador de un acento de la interfaz.
 pub fn normalize_accent(v: &str) -> Option<String> {
     match v.trim().to_lowercase().as_str() {
@@ -271,6 +286,11 @@ pub fn parse_config(text: &str) -> Config {
             }
             "sleep_never" => cfg.sleep_never = parse_allowlist(v),
             "show_bookmarks_bar" => cfg.show_bookmarks_bar = parse_bool(v),
+            "status_buttons" => {
+                if let Some(s) = normalize_status_buttons(v) {
+                    cfg.status_buttons = s;
+                }
+            }
             "search_engine" => {
                 if let Some(e) = valid_engine(v) {
                     cfg.search_engine = e;
@@ -320,6 +340,7 @@ pub fn format_config(cfg: &Config) -> String {
          # min_free_mb: si la RAM libre baja de este umbral se duermen inactivas (LRU; 0 = no)\n\
          # sleep_never=dominio1.com,dominio2.com sitios que nunca se duermen automaticamente\n\
          # show_bookmarks_bar=1 muestra la barra de marcadores (Ctrl+Mayus+B)\n\
+         # status_buttons=auto|always|never botones Memory Saver y Descargas (auto = solo con actividad)\n\
          # search_engine=google|duckduckgo|bing buscador de la barra\n\
          # shields_enabled=1 activa los Escudos\n\
          # shields_allowlist=dominios donde los Escudos estan desactivados (coma)\n\
@@ -339,6 +360,7 @@ pub fn format_config(cfg: &Config) -> String {
          min_free_mb={}\n\
          sleep_never={}\n\
          show_bookmarks_bar={}\n\
+         status_buttons={}\n\
          search_engine={}\n\
          shields_enabled={}\n\
          shields_allowlist={}\n\
@@ -358,6 +380,7 @@ pub fn format_config(cfg: &Config) -> String {
         cfg.min_free_mb,
         cfg.sleep_never.join(","),
         cfg.show_bookmarks_bar as u8,
+        cfg.status_buttons,
         cfg.search_engine,
         cfg.shields_enabled as u8,
         cfg.shields_allowlist.join(","),

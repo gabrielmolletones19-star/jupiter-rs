@@ -5,6 +5,17 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-23 (PR #136)**: **popup de Escudos más compacto y botones de estado
+  auto-ocultables**: popup rediseñado (344 px, borde cálido, cabecera con icono, tarjeta de
+  estadísticas con total y desglose alineado, resumen global, botón principal del sitio,
+  enlaces fantasma Global/Reiniciar/Ver página completa; altura ~300 px). Nuevo
+  `Config::status_buttons` (`auto|always|never`, por defecto `auto`): los botones Memory Saver
+  y Descargas se ocultan si no hay actividad (pestañas dormidas/RAM liberada o descargas) y
+  solo aparecen cuando hay algo; en Ajustes → Navegación se elige **Automático / Siempre
+  visibles / Ocultar**. Normalización `normalize_status_buttons`, `KNOWN_CONFIG_KEYS`,
+  `apply_query_to`, serialización y claves es/en/ru (`settings.status_*`,
+  `shields.popup_global_on/off`). **182 tests OK**, release sin avisos; verificado con PrintWindow
+  (barra sin botones vacíos y popup nuevo) y UIA.
 - **2026-12-23 (PR #135)**: **popup nativo de Escudos** (overlay CEF Views) en vez de abrir una
   pestaña al pulsar el botón Escudos: muestra sitio activo y estado, bloqueados en el sitio,
   desglose por categoría traducido (`shields.cat_*`), total global, y acciones para

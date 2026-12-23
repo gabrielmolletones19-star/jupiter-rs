@@ -26,6 +26,7 @@ const KNOWN_CONFIG_KEYS: &[&str] = &[
     "min_free_mb",
     "sleep_never",
     "show_bookmarks_bar",
+    "status_buttons",
     "search_engine",
     "shields_enabled",
     "shields_allowlist",
@@ -220,6 +221,14 @@ pub fn apply_query_to(cfg: &mut Config, query: &str) -> bool {
                 let v = matches!(value, "1" | "true" | "on");
                 if cfg.show_bookmarks_bar != v {
                     cfg.show_bookmarks_bar = v;
+                    changed = true;
+                }
+            }
+            "status_buttons" => {
+                if let Some(mode) = config::normalize_status_buttons(value)
+                    && cfg.status_buttons != mode
+                {
+                    cfg.status_buttons = mode;
                     changed = true;
                 }
             }
@@ -787,6 +796,16 @@ pub fn render_page_with_section(
             "{}{}",
             opt(tr("settings.show"), cfg.show_bookmarks_bar, "show_bookmarks_bar=1"),
             opt(tr("settings.hide"), !cfg.show_bookmarks_bar, "show_bookmarks_bar=0")
+        ),
+    ));
+    nav.push_str(&row(
+        tr("settings.status_buttons"),
+        tr("settings.status_buttons_desc"),
+        &format!(
+            "{}{}{}",
+            opt(tr("settings.status_auto"), cfg.status_buttons == "auto", "status_buttons=auto"),
+            opt(tr("settings.status_always"), cfg.status_buttons == "always", "status_buttons=always"),
+            opt(tr("settings.status_never"), cfg.status_buttons == "never", "status_buttons=never")
         ),
     ));
     let mut weather = String::new();
