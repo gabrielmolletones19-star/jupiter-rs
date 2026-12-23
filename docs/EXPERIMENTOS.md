@@ -33,13 +33,26 @@ fuera de CEF) y licencias/riesgo de terceros.
   **No compilado en Windows**; Gabriel debe validarlo en su PC Linux.
 - Nota: WebKitGTK no existe como backend oficial en Windows (solo Linux/WPE).
 
-### `experiments/wry-tauri` (Windows + Linux, en curso)
-- Rama nueva desde `master`; crate PoC `experiments/wry-poc/` con `wry` (+ `tao`/`winit`).
-- Objetivo: evaluar `wry` (WebView2 en Windows, WebKitGTK en Linux) y la capa Tauri: peso,
-  arranque, memoria, multipestaña (varias WebViews), integración con la UI nativa y coste de
-  mantener un shell distinto por SO.
-- En curso (subagente): compilación Windows de la PoC si el tiempo alcanza + README/REPORT
-  con mediciones y cómo probar en Linux.
+### `experiments/wry-tauri` (Windows + Linux, avance inicial completado 2026-12-23)
+- Rama `experiments/wry-tauri` (`8253f47`), crate `experiments/wry-poc/` con `wry 0.58.2` +
+  `tao 0.38.0` (`devtools`), barra HTML + **3 WebViews hijas** (barra + 2 pestañas) en el
+  mismo `WebContext`, perfil en `%TEMP%\jupiter-wry-poc-profile`, atajos F5/F12/F6/Ctrl+L/
+  Ctrl+1-2/Alt+←→ y `--smoke` para autocierre. README, REPORT y captura en la rama.
+- **Windows (medido)**: compila y corre en release; exe **569 856 B (~557 KB)** sin runtime
+  WebView2; ventana 27–45 ms, barra lista 371–437 ms, 1.ª carga local 430–521 ms (remota
+  `example.com` 734 ms), cierre 25–49 ms sin procesos huérfanos. Memoria con 3 WebViews:
+  **415 MB WS / 209 MB privado en 10 procesos** (PoC 20 MB + 8 `msedgewebview2` 385 MB +
+  conhost 10 MB); la pestaña oculta con `set_visible(false)` sigue gastando su renderer.
+- **Limitaciones**: Linux (`gtk::Fixed` + `build_gtk`, WebKitGTK) escrito pero **no
+  compilado/validado**; `wry` no da intercepción de red tipo CEF (adblock requeriría
+  `webview2-com` en Windows y WebKitGTK en Linux, dos códigos); sin Widevine en WebView2 y
+  WebKitGTK depende de GStreamer; `tao` sin widgets (barra en HTML o toolkit aparte); sin
+  descarte de pestañas; atajos/DevTools no probados interactivamente del todo.
+- **Recomendación**: no migrar el navegador completo de CEF a wry/Tauri; sí vale como shell
+  ligero (~557 KB, arranque ~0,5 s) y, si se sigue, validar Linux, memoria a 10 pestañas y
+  `WebResourceRequested`. Prueba en Windows:
+  `cmd /c "scripts\build.cmd build --release --manifest-path experiments\wry-poc\Cargo.toml"`
+  (`CARGO_BUILD_JOBS=2`) y `experiments\wry-poc\target\release\jupiter-wry-poc.exe [URL] [--smoke]`.
 
 ## Ramas experimentales previas (no fusionadas)
 - `experiments/webview2-windows` (`c8e0f45`): PoC base de WebView2 Windows (ver arriba).
