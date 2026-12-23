@@ -1347,9 +1347,12 @@ pub fn set_web_fullscreen(fullscreen: bool) {
     }
 }
 
-const SHIELDS_POPUP_WIDTH: i32 = 360;
-const SHIELDS_POPUP_BG: u32 = 0xFF221D18;
-const SHIELDS_POPUP_BTN: u32 = 0xFF2C241D;
+const SHIELDS_POPUP_WIDTH: i32 = 344;
+const POPUP_BORDER: u32 = 0xFF3A2F26;
+const POPUP_BG: u32 = 0xFF1B1713;
+const POPUP_CARD: u32 = 0xFF231E19;
+const POPUP_BTN: u32 = 0xFF2E251E;
+const POPUP_LINK: u32 = 0xFFC8B8A6;
 
 wrap_panel_delegate! {
     struct PopupDelegate {
@@ -1374,8 +1377,15 @@ wrap_panel_delegate! {
     impl PanelDelegate {}
 }
 
-fn make_popup_label(text: &str, height: i32, color: u32, font: &str) -> LabelButton {
-    let mut delegate = ActionButton::new(Action::Noop, SHIELDS_POPUP_BG, SHIELDS_POPUP_BG, SHIELDS_POPUP_BG);
+fn make_popup_label(
+    text: &str,
+    height: i32,
+    color: u32,
+    font: &str,
+    bg: u32,
+    align: HorizontalAlignment,
+) -> LabelButton {
+    let mut delegate = ActionButton::new(Action::Noop, bg, bg, bg);
     let btn = label_button_create(Some(&mut delegate), Some(&CefString::from(text)))
         .expect("label_button_create");
     btn.set_minimum_size(Some(&Size {
@@ -1387,43 +1397,57 @@ fn make_popup_label(text: &str, height: i32, color: u32, font: &str) -> LabelBut
         height,
     }));
     btn.set_ink_drop_enabled(0);
-    btn.set_horizontal_alignment(HorizontalAlignment::LEFT);
+    btn.set_horizontal_alignment(align);
     btn.set_font_list(Some(&CefString::from(font)));
     btn.set_enabled_text_colors(color);
-    View::from(&btn).set_background_color(SHIELDS_POPUP_BG);
+    View::from(&btn).set_background_color(bg);
     btn
 }
 
-fn make_popup_button(action: Action, text: &str, color: u32) -> LabelButton {
-    let mut delegate = ActionButton::new(action, SHIELDS_POPUP_BTN, BG_HOVER, BG_PRESSED);
+fn make_popup_icon(icon: Icon, size: i32, rgb: [u8; 3], bg: u32) -> LabelButton {
+    let mut delegate = ActionButton::new(Action::Noop, bg, bg, bg);
+    let btn = label_button_create(Some(&mut delegate), Some(&CefString::from("")))
+        .expect("label_button_create");
+    btn.set_minimum_size(Some(&Size {
+        width: size,
+        height: size,
+    }));
+    btn.set_maximum_size(Some(&Size {
+        width: size,
+        height: size,
+    }));
+    btn.set_ink_drop_enabled(0);
+    View::from(&btn).set_background_color(bg);
+    apply_icon(&btn, icon, rgb);
+    btn
+}
+
+fn make_popup_button(
+    action: Action,
+    text: &str,
+    color: u32,
+    bg: u32,
+    hover: u32,
+    height: i32,
+    font: &str,
+) -> LabelButton {
+    let mut delegate = ActionButton::new(action, bg, hover, BG_PRESSED);
     let btn = label_button_create(Some(&mut delegate), Some(&CefString::from(text)))
         .expect("label_button_create");
     btn.set_minimum_size(Some(&Size {
         width: 0,
-        height: 30,
+        height,
     }));
     btn.set_maximum_size(Some(&Size {
         width: 4000,
-        height: 30,
+        height,
     }));
     btn.set_ink_drop_enabled(0);
     btn.set_horizontal_alignment(HorizontalAlignment::CENTER);
-    btn.set_font_list(Some(&CefString::from("Segoe UI, 12px")));
+    btn.set_font_list(Some(&CefString::from(font)));
     btn.set_enabled_text_colors(color);
-    View::from(&btn).set_background_color(SHIELDS_POPUP_BTN);
+    View::from(&btn).set_background_color(bg);
     btn
-}
-
-fn popup_add_label(popup: &Panel, text: &str, height: i32, color: u32, font: &str) {
-    let btn = make_popup_label(text, height, color, font);
-    let mut view = View::from(&btn);
-    popup.add_child_view(Some(&mut view));
-}
-
-fn popup_add_button(popup: &Panel, action: Action, text: &str, color: u32) {
-    let btn = make_popup_button(action, text, color);
-    let mut view = View::from(&btn);
-    popup.add_child_view(Some(&mut view));
 }
 
 fn shields_category_key(label: &str) -> &'static str {
@@ -1474,6 +1498,58 @@ pub fn toggle_shields_popup() {
     }
 }
 
+fn add_stat_row(card: &Panel, name: &str, count: &str) {
+    let mut delegate = BarDelegate::new(16, POPUP_CARD);
+    let Some(row) = panel_create(Some(&mut delegate)) else {
+        return;
+    };
+    View::from(&row).set_background_color(POPUP_CARD);
+    let _ = row.set_to_box_layout(Some(&BoxLayoutSettings {
+        horizontal: 1,
+        cross_axis_alignment: AxisAlignment::CENTER,
+        between_child_spacing: 4,
+        ..Default::default()
+    }));
+    let name_btn = make_popup_label(
+        name,
+        16,
+        TEXT_DIM,
+        "Segoe UI, 11px",
+        POPUP_CARD,
+        HorizontalAlignment::LEFT,
+    );
+    name_btn.set_minimum_size(Some(&Size {
+        width: 246,
+        height: 16,
+    }));
+    name_btn.set_maximum_size(Some(&Size {
+        width: 246,
+        height: 16,
+    }));
+    let count_btn = make_popup_label(
+        count,
+        16,
+        TEXT_ACTIVE,
+        "Segoe UI Semibold, 11px",
+        POPUP_CARD,
+        HorizontalAlignment::RIGHT,
+    );
+    count_btn.set_minimum_size(Some(&Size {
+        width: 36,
+        height: 16,
+    }));
+    count_btn.set_maximum_size(Some(&Size {
+        width: 36,
+        height: 16,
+    }));
+    let mut nv = View::from(&name_btn);
+    row.add_child_view(Some(&mut nv));
+    let mut cv = View::from(&count_btn);
+    row.add_child_view(Some(&mut cv));
+    let mut rv = View::from(&row);
+    card.add_child_view(Some(&mut rv));
+}
+
 /// Muestra un popup nativo (overlay) con el resumen de Escudos del sitio activo y acciones
 /// para activar/desactivar en el sitio o globalmente, abrir la página completa y reiniciar
 /// contadores.
@@ -1500,34 +1576,90 @@ pub fn open_shields_popup() {
     };
     let lang = cfg.lang();
     let tr = |key: &'static str| -> &'static str { jupiter_core::i18n::t(lang, key) };
-    let accent_text = crate::page_theme::ui_accent(&cfg).1;
+    let (accent_rgb, accent_text) = crate::page_theme::ui_accent(&cfg);
     let height = Arc::new(AtomicI32::new(320));
-    let mut delegate = PopupDelegate::new(SHIELDS_POPUP_WIDTH, height.clone(), SHIELDS_POPUP_BG);
-    let Some(popup) = panel_create(Some(&mut delegate)) else {
+    let mut outer_delegate = PopupDelegate::new(SHIELDS_POPUP_WIDTH, height.clone(), POPUP_BORDER);
+    let Some(outer) = panel_create(Some(&mut outer_delegate)) else {
         return;
     };
-    View::from(&popup).set_background_color(SHIELDS_POPUP_BG);
-    let _ = popup.set_to_box_layout(Some(&BoxLayoutSettings {
+    View::from(&outer).set_background_color(POPUP_BORDER);
+    let outer_layout = outer.set_to_box_layout(Some(&BoxLayoutSettings {
         horizontal: 0,
         cross_axis_alignment: AxisAlignment::STRETCH,
-        between_child_spacing: 4,
-        inside_border_horizontal_spacing: 16,
-        inside_border_vertical_spacing: 12,
+        between_child_spacing: 0,
+        inside_border_horizontal_spacing: 1,
+        inside_border_vertical_spacing: 1,
         ..Default::default()
     }));
 
-    let mut used = 0i32;
-    popup_add_label(&popup, tr("shields.title"), 22, TEXT_ACTIVE, "Segoe UI Semibold, 14px");
-    used += 22 + 4;
+    let inner_height = Arc::new(AtomicI32::new(300));
+    let mut inner_delegate = PopupDelegate::new(0, inner_height.clone(), POPUP_BG);
+    let Some(inner) = panel_create(Some(&mut inner_delegate)) else {
+        return;
+    };
+    View::from(&inner).set_background_color(POPUP_BG);
+    let _ = inner.set_to_box_layout(Some(&BoxLayoutSettings {
+        horizontal: 0,
+        cross_axis_alignment: AxisAlignment::STRETCH,
+        between_child_spacing: 6,
+        inside_border_horizontal_spacing: 14,
+        inside_border_vertical_spacing: 12,
+        ..Default::default()
+    }));
+    let mut inner_view = View::from(&inner);
+    outer.add_child_view(Some(&mut inner_view));
+    if let Some(layout) = outer_layout {
+        layout.set_flex_for_view(Some(&mut inner_view), 1);
+    }
+
+    let mut content_height = 0i32;
+    let mut child_count = 0i32;
+
+    // Cabecera: icono escudo + título.
+    let mut header_delegate = BarDelegate::new(22, POPUP_BG);
+    if let Some(header) = panel_create(Some(&mut header_delegate)) {
+        View::from(&header).set_background_color(POPUP_BG);
+        let header_layout = header.set_to_box_layout(Some(&BoxLayoutSettings {
+            horizontal: 1,
+            cross_axis_alignment: AxisAlignment::CENTER,
+            between_child_spacing: 6,
+            ..Default::default()
+        }));
+        let icon = make_popup_icon(Icon::Shield, 16, accent_rgb, POPUP_BG);
+        let title = make_popup_label(
+            tr("shields.title"),
+            22,
+            TEXT_ACTIVE,
+            "Segoe UI Semibold, 13px",
+            POPUP_BG,
+            HorizontalAlignment::LEFT,
+        );
+        let mut iv = View::from(&icon);
+        header.add_child_view(Some(&mut iv));
+        let mut tv = View::from(&title);
+        header.add_child_view(Some(&mut tv));
+        if let Some(layout) = header_layout {
+            layout.set_flex_for_view(Some(&mut View::from(&title)), 1);
+        }
+        let mut hv = View::from(&header);
+        inner.add_child_view(Some(&mut hv));
+        content_height += 22;
+        child_count += 1;
+    }
+
     if site_norm.is_empty() {
-        popup_add_label(
-            &popup,
+        let label = make_popup_label(
             tr("shields.no_site_active"),
             18,
             TEXT_DIM,
-            "Segoe UI, 12px",
+            "Segoe UI, 11px",
+            POPUP_BG,
+            HorizontalAlignment::LEFT,
         );
-        used += 18 + 4;
+        let mut v = View::from(&label);
+        inner.add_child_view(Some(&mut v));
+        content_height += 18;
+        child_count += 1;
     } else {
         let (status_key, status_color) = if !enabled {
             ("shields.disabled", TEXT_OFF)
@@ -1536,110 +1668,233 @@ pub fn open_shields_popup() {
         } else {
             ("shields.protected", accent_text)
         };
-        popup_add_label(
-            &popup,
-            &format!("{}  ·  {}", truncate(&site_norm, 36), tr(status_key)),
-            18,
-            status_color,
-            "Segoe UI Semibold, 12px",
-        );
-        used += 18 + 4;
-        popup_add_label(
-            &popup,
-            &format!("{} {}", site_stats.total(), tr("shields.blocked_on_site")),
-            24,
-            TEXT_ACTIVE,
-            "Segoe UI Semibold, 14px",
-        );
-        used += 24 + 4;
-        let breakdown = site_stats.breakdown();
-        if breakdown.is_empty() {
-            popup_add_label(
-                &popup,
-                tr("shields.site_empty"),
+        let mut site_delegate = BarDelegate::new(34, POPUP_BG);
+        if let Some(site_block) = panel_create(Some(&mut site_delegate)) {
+            View::from(&site_block).set_background_color(POPUP_BG);
+            let _ = site_block.set_to_box_layout(Some(&BoxLayoutSettings {
+                horizontal: 0,
+                cross_axis_alignment: AxisAlignment::STRETCH,
+                between_child_spacing: 1,
+                ..Default::default()
+            }));
+            let domain = make_popup_label(
+                &truncate(&site_norm, 40),
                 18,
-                TEXT_DIM,
-                "Segoe UI, 11px",
+                TEXT_ACTIVE,
+                "Segoe UI Semibold, 14px",
+                POPUP_BG,
+                HorizontalAlignment::LEFT,
             );
-            used += 18 + 4;
-        } else {
-            for (label, count) in breakdown {
-                let name = tr(shields_category_key(label));
-                popup_add_label(
-                    &popup,
-                    &format!("{name}   {count}"),
-                    18,
-                    TEXT_BOOKMARK,
-                    "Segoe UI, 11px",
+            let status = make_popup_label(
+                tr(status_key),
+                13,
+                status_color,
+                "Segoe UI Semibold, 11px",
+                POPUP_BG,
+                HorizontalAlignment::LEFT,
+            );
+            let mut dv = View::from(&domain);
+            site_block.add_child_view(Some(&mut dv));
+            let mut sv = View::from(&status);
+            site_block.add_child_view(Some(&mut sv));
+            let mut bv = View::from(&site_block);
+            inner.add_child_view(Some(&mut bv));
+            content_height += 34;
+            child_count += 1;
+        }
+
+        let breakdown = site_stats.breakdown();
+        let rows = breakdown.len().max(1) as i32;
+        let stats_card_height = 16 + 24 + 16 * rows + 2 * rows;
+        let mut card_delegate =
+            PopupDelegate::new(0, Arc::new(AtomicI32::new(stats_card_height)), POPUP_CARD);
+        if let Some(card) = panel_create(Some(&mut card_delegate)) {
+            View::from(&card).set_background_color(POPUP_CARD);
+            let _ = card.set_to_box_layout(Some(&BoxLayoutSettings {
+                horizontal: 0,
+                cross_axis_alignment: AxisAlignment::STRETCH,
+                between_child_spacing: 2,
+                inside_border_horizontal_spacing: 10,
+                inside_border_vertical_spacing: 8,
+                ..Default::default()
+            }));
+            let mut big_row_delegate = BarDelegate::new(24, POPUP_CARD);
+            if let Some(big_row) = panel_create(Some(&mut big_row_delegate)) {
+                View::from(&big_row).set_background_color(POPUP_CARD);
+                let big_layout = big_row.set_to_box_layout(Some(&BoxLayoutSettings {
+                    horizontal: 1,
+                    cross_axis_alignment: AxisAlignment::CENTER,
+                    between_child_spacing: 8,
+                    ..Default::default()
+                }));
+                let big = make_popup_label(
+                    &site_stats.total().to_string(),
+                    24,
+                    TEXT_ACTIVE,
+                    "Segoe UI Semibold, 18px",
+                    POPUP_CARD,
+                    HorizontalAlignment::LEFT,
                 );
-                used += 18 + 4;
+                big.set_minimum_size(Some(&Size {
+                    width: 44,
+                    height: 24,
+                }));
+                big.set_maximum_size(Some(&Size {
+                    width: 44,
+                    height: 24,
+                }));
+                let caption = make_popup_label(
+                    tr("shields.blocked_on_site"),
+                    24,
+                    TEXT_DIM,
+                    "Segoe UI, 11px",
+                    POPUP_CARD,
+                    HorizontalAlignment::LEFT,
+                );
+                let mut bv = View::from(&big);
+                big_row.add_child_view(Some(&mut bv));
+                let mut cv = View::from(&caption);
+                big_row.add_child_view(Some(&mut cv));
+                if let Some(layout) = big_layout {
+                    layout.set_flex_for_view(Some(&mut View::from(&caption)), 1);
+                }
+                let mut brv = View::from(&big_row);
+                card.add_child_view(Some(&mut brv));
             }
+            if breakdown.is_empty() {
+                add_stat_row(&card, tr("shields.site_empty"), "");
+            } else {
+                for (label, count) in breakdown {
+                    add_stat_row(
+                        &card,
+                        tr(shields_category_key(label)),
+                        &count.to_string(),
+                    );
+                }
+            }
+            let mut card_view = View::from(&card);
+            inner.add_child_view(Some(&mut card_view));
+            content_height += stats_card_height;
+            child_count += 1;
         }
     }
-    let mut sep_delegate = BarDelegate::new(1, 0xFF3A2E24);
-    if let Some(sep) = panel_create(Some(&mut sep_delegate)) {
-        View::from(&sep).set_background_color(0xFF3A2E24);
-        let mut view = View::from(&sep);
-        popup.add_child_view(Some(&mut view));
-        used += 1 + 4;
-    }
+
+    // Resumen global.
     let global_state = if enabled {
         tr("shields.enabled")
     } else {
         tr("shields.disabled_plural")
     };
-    popup_add_label(
-        &popup,
-        &format!(
-            "{} {} · {}",
-            total.total(),
-            tr("shields.blocked_total"),
-            global_state
-        ),
-        18,
+    let global_text = format!(
+        "{} {} · {}",
+        total.total(),
+        tr("shields.blocked_total"),
+        global_state
+    );
+    let global_label = make_popup_label(
+        &global_text,
+        14,
         TEXT_DIM,
         "Segoe UI, 11px",
+        POPUP_BG,
+        HorizontalAlignment::LEFT,
     );
-    used += 18 + 4;
+    let mut gv = View::from(&global_label);
+    inner.add_child_view(Some(&mut gv));
+    content_height += 14;
+    child_count += 1;
+
+    // Botón principal del sitio.
     if !site_norm.is_empty() && enabled {
-        if site_allowed {
-            popup_add_button(&popup, Action::ShieldsToggleSite, tr("shields.activate_site"), accent_text);
+        let (text, color) = if site_allowed {
+            (tr("shields.activate_site"), accent_text)
         } else {
-            popup_add_button(&popup, Action::ShieldsToggleSite, tr("shields.deactivate_site"), TEXT_KEEP);
-        }
-        used += 30 + 4;
+            (tr("shields.deactivate_site"), TEXT_KEEP)
+        };
+        let btn = make_popup_button(
+            Action::ShieldsToggleSite,
+            text,
+            color,
+            POPUP_BTN,
+            BG_HOVER,
+            28,
+            "Segoe UI Semibold, 11px",
+        );
+        let mut v = View::from(&btn);
+        inner.add_child_view(Some(&mut v));
+        content_height += 28;
+        child_count += 1;
     }
-    popup_add_button(
-        &popup,
-        Action::ShieldsToggleGlobal,
-        if enabled {
-            tr("shields.disable_global")
-        } else {
-            tr("shields.enable_global")
-        },
-        TEXT_BOOKMARK,
-    );
-    used += 30 + 4;
-    popup_add_button(
-        &popup,
+
+    // Fila de acciones secundarias: global + reiniciar.
+    let mut row_delegate = BarDelegate::new(24, POPUP_BG);
+    if let Some(row) = panel_create(Some(&mut row_delegate)) {
+        View::from(&row).set_background_color(POPUP_BG);
+        let row_layout = row.set_to_box_layout(Some(&BoxLayoutSettings {
+            horizontal: 1,
+            cross_axis_alignment: AxisAlignment::CENTER,
+            between_child_spacing: 4,
+            ..Default::default()
+        }));
+        let global_btn = make_popup_button(
+            Action::ShieldsToggleGlobal,
+            if enabled {
+                tr("shields.popup_global_on")
+            } else {
+                tr("shields.popup_global_off")
+            },
+            POPUP_LINK,
+            POPUP_BG,
+            BG_HOVER,
+            24,
+            "Segoe UI, 11px",
+        );
+        let reset_btn = make_popup_button(
+            Action::ShieldsResetStats,
+            tr("shields.reset_stats"),
+            POPUP_LINK,
+            POPUP_BG,
+            BG_HOVER,
+            24,
+            "Segoe UI, 11px",
+        );
+        let mut gbv = View::from(&global_btn);
+        row.add_child_view(Some(&mut gbv));
+        let mut rbv = View::from(&reset_btn);
+        row.add_child_view(Some(&mut rbv));
+        if let Some(layout) = row_layout {
+            layout.set_flex_for_view(Some(&mut View::from(&global_btn)), 1);
+            layout.set_flex_for_view(Some(&mut View::from(&reset_btn)), 1);
+        }
+        let mut rv = View::from(&row);
+        inner.add_child_view(Some(&mut rv));
+        content_height += 24;
+        child_count += 1;
+    }
+
+    // Enlace a la página completa.
+    let open_btn = make_popup_button(
         Action::ShieldsOpenPage,
         tr("shields.open_page"),
         accent_text,
+        POPUP_BG,
+        BG_HOVER,
+        24,
+        "Segoe UI, 11px",
     );
-    used += 30 + 4;
-    popup_add_button(
-        &popup,
-        Action::ShieldsResetStats,
-        tr("shields.reset_stats"),
-        TEXT_DIM,
-    );
-    used += 30 + 4;
+    let mut ov = View::from(&open_btn);
+    inner.add_child_view(Some(&mut ov));
+    content_height += 24;
+    child_count += 1;
 
-    let total_height = 24 + (used - 4);
+    let inner_used = content_height + 6 * (child_count.saturating_sub(1));
+    let total_height = inner_used + 24 + 2;
+    inner_height.store(inner_used + 24, Ordering::Relaxed);
     height.store(total_height, Ordering::Relaxed);
-    let mut popup_view = View::from(&popup);
+
+    let mut outer_view = View::from(&outer);
     let Some(controller) = window.add_overlay_view(
-        Some(&mut popup_view),
+        Some(&mut outer_view),
         DockingMode::CUSTOM,
         1,
     ) else {
@@ -1922,12 +2177,39 @@ pub fn refresh_chrome() {
     ui.shields_btn.set_accessible_name(Some(&CefString::from(
         tf("nav.shields_state", &[&shields_text]).as_str(),
     )));
-    apply_memory_button(ui, st.sleeps, st.freed_mb);
+    apply_memory_button(ui, &st.config.status_buttons, st.sleeps, st.freed_mb);
     let (total_dl, active_dl) = crate::downloads::summary();
-    apply_downloads_button(ui, total_dl, active_dl);
+    apply_downloads_button(ui, &st.config.status_buttons, total_dl, active_dl);
 }
 
-fn apply_memory_button(ui: &crate::state::NativeUi, sleeps: u32, freed_mb: u64) {
+fn status_btn_show(mode: &str, active: bool) -> bool {
+    match mode {
+        "always" => true,
+        "never" => false,
+        _ => active,
+    }
+}
+
+fn set_btn_visible(ui: &crate::state::NativeUi, btn: &LabelButton, show: bool) {
+    let view = View::from(btn);
+    if (view.is_visible() != 0) != show {
+        view.set_visible(if show { 1 } else { 0 });
+        ui.toolbar.layout();
+        View::from(&ui.toolbar).invalidate_layout();
+    }
+}
+
+fn apply_memory_button(
+    ui: &crate::state::NativeUi,
+    mode: &str,
+    sleeps: u32,
+    freed_mb: u64,
+) {
+    set_btn_visible(
+        ui,
+        &ui.memory_btn,
+        status_btn_show(mode, sleeps > 0 || freed_mb > 0),
+    );
     let text = crate::memory::indicator_text(sleeps, freed_mb);
     let color = if sleeps == 0 { TEXT_DIM } else { TEXT_PLAY };
     let sleeps_s = sleeps.to_string();
@@ -1949,9 +2231,15 @@ fn apply_memory_button(ui: &crate::state::NativeUi, sleeps: u32, freed_mb: u64) 
 
 fn apply_downloads_button(
     ui: &crate::state::NativeUi,
+    mode: &str,
     total: usize,
     active_percent: Option<i32>,
 ) {
+    set_btn_visible(
+        ui,
+        &ui.downloads_btn,
+        status_btn_show(mode, total > 0 || active_percent.is_some()),
+    );
     let text = crate::downloads::indicator_text(total, active_percent);
     let color = if total == 0 {
         TEXT_DIM
@@ -1982,14 +2270,14 @@ pub fn refresh_downloads_indicator() {
     let st = state().lock().unwrap();
     let Some(ui) = st.ui.as_ref() else { return };
     let (total, active) = crate::downloads::summary();
-    apply_downloads_button(ui, total, active);
+    apply_downloads_button(ui, &st.config.status_buttons, total, active);
 }
 
 /// Actualiza solo el indicador de RAM liberada (cuando termina la medición tras dormir).
 pub fn refresh_memory_indicator() {
     let st = state().lock().unwrap();
     let Some(ui) = st.ui.as_ref() else { return };
-    apply_memory_button(ui, st.sleeps, st.freed_mb);
+    apply_memory_button(ui, &st.config.status_buttons, st.sleeps, st.freed_mb);
 }
 
 fn shields_button_state(
@@ -2121,5 +2409,14 @@ mod tests {
         assert_eq!(mix_color(0xFF00_0000, [0xFF, 0x80, 0x00], 0.5), 0xFF80_4000);
         assert_eq!(mix_color(0xFF11_2233, [0x11, 0x22, 0x33], 0.0), 0xFF11_2233);
         assert_eq!(mix_color(0xFF11_2233, [0x11, 0x22, 0x33], 1.0), 0xFF11_2233);
+    }
+
+    #[test]
+    fn status_buttons_visibility_modes() {
+        assert!(!status_btn_show("auto", false));
+        assert!(status_btn_show("auto", true));
+        assert!(status_btn_show("always", false));
+        assert!(!status_btn_show("never", true));
+        assert!(!status_btn_show("desconocido", false));
     }
 }
