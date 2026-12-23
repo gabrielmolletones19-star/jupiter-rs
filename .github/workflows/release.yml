@@ -30,9 +30,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
+      # Solo caché de Cargo (registry/bin), no `target`: al guardar la caché, rust-cache
+      # limpia archivos de runtime no gestionados por Cargo (p. ej. `target\release\libcef.dll`)
+      # y un run posterior restaura fingerprints "frescos" sin el runtime CEF, haciendo fallar
+      # el empaquetado con «Falta libcef.dll». Sin cache-targets cada release compila limpio.
       - uses: Swatinem/rust-cache@v2
         with:
           key: windows-release
+          cache-targets: false
       - name: Resolve tag, publish flag and version
         shell: pwsh
         run: |
