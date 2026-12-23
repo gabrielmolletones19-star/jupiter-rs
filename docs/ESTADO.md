@@ -5,6 +5,16 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-22 (PR #127)**: **empaquetado `.deb` Linux + `.desktop` e icono**:
+  `assets/jupiter-rs.desktop` validado con `desktop-file-validate`;
+  `scripts/package-linux.sh` genera además `JupiterRust-<v>-linux-x64.deb` (runtime CEF en
+  `/usr/lib/jupiter-rs`, wrapper `/usr/bin/jupiter-rs`, `.desktop`, icono 256 px, docs,
+  `Depends` GTK/NSS/X11/ALSA, `md5sums`, xz) e incluye su hash en `SHA256SUMS-linux.txt`.
+  Probado localmente: `.deb` 271 207 072 B (0.2.1), `dpkg-deb --info/--contents/-x` OK y
+  arranque desde extraído en Xvfb (`Nueva pestaña`, datos en XDG, 0 huérfanos). Job Linux de
+  `release.yml` sube también `.deb` + checksum. **180 tests OK**, clippy y build release sin
+  avisos, `git diff --check` limpio. Las English screenshots y la traducción de
+  nombres/descripciones de temas + `lang` del HTML van en el siguiente bloque.
 - **2026-12-22 (PR #125)**: **preparación del lanzamiento beta**: README convertido en landing
   (aviso beta/experimental y «no es 100 % Rust ni motor propio», tabla de descargas
   Windows/Linux con enlaces directos, captura real de temas en Linux/CEF, sección ¿Quieres

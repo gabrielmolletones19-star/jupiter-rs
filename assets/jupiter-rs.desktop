@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Jupiter Rust
+Comment=Navegador web experimental con UI nativa en Rust sobre CEF/Chromium
+Exec=jupiter-rs %U
+Icon=jupiter-rs
+Terminal=false
+Categories=Network;WebBrowser;
+StartupNotify=true
+StartupWMClass=jupiter-rs
+MimeType=text/html;text/xml;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
