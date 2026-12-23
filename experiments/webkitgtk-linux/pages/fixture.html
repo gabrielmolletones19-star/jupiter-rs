@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixture WebKitGTK - Jupiter PoC</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, "Segoe UI", Cantarell, sans-serif;
+    background: #17130f; color: #efe7db; line-height: 1.5;
+  }
+  header {
+    padding: 20px 28px; border-bottom: 1px solid #3a2f24;
+    background: #201911; display: flex; align-items: center; gap: 14px;
+  }
+  .logo {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, #d98b3a, #7f4b1f);
+    display: grid; place-items: center; font-weight: 700; color: #1b130c;
+  }
+  h1 { font-size: 19px; margin: 0; font-weight: 650; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 28px 120px; }
+  section {
+    background: #211b14; border: 1px solid #3a2f24; border-radius: 12px;
+    padding: 16px 18px; margin: 0 0 16px;
+  }
+  h2 { font-size: 15px; margin: 0 0 10px; color: #f0b266; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #31271e; vertical-align: top; }
+  th { width: 42%; color: #c9bba8; font-weight: 500; }
+  td { font-family: ui-monospace, "DejaVu Sans Mono", monospace; word-break: break-word; }
+  .ok { color: #8fd18a; } .no { color: #e47a6c; } .warn { color: #e8c46a; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  input {
+    background: #17130f; color: #efe7db; border: 1px solid #4a3b2d;
+    border-radius: 8px; padding: 8px 10px; min-width: 210px;
+  }
+  button, a.btn {
+    background: #d98b3a; color: #1b130c; border: 0; border-radius: 8px;
+    padding: 8px 13px; font-weight: 650; cursor: pointer; text-decoration: none;
+    font-size: 13.5px; display: inline-block;
+  }
+  button.secondary { background: #3a2f24; color: #efe7db; }
+  a { color: #f0b266; }
+  .links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  /* Anuncio de prueba: el script de usuario debe ocultar #AC_ad y .ad-slot */
+  #AC_ad {
+    background: #5a1f1f; border: 1px dashed #e47a6c; color: #ffd9d4;
+    padding: 12px 28px; text-align: center; font-weight: 600;
+  }
+  .ad-slot {
+    margin-top: 10px; padding: 14px; text-align: center; border-radius: 10px;
+    background: #3b2330; border: 1px dashed #d48aa9; color: #f3c6d8;
+  }
+  /* Banner de cookies de prueba: también debe ocultarlo el script cosmético */
+  #cookie-banner {
+    position: fixed; inset: auto 0 0 0; z-index: 10;
+    background: #2b231a; border-top: 1px solid #5a4632;
+    padding: 14px 24px; display: flex; gap: 14px; align-items: center;
+    justify-content: center; box-shadow: 0 -8px 24px rgba(0, 0, 0, .35);
+  }
+  small { color: #a89780; }
+</style>
+</head>
+<body>
+  <div id="AC_ad">ANUNCIO DE PRUEBA #AC_ad (si lo ves, --no-cosmetic o el script no se inyectó)</div>
+
+  <header>
+    <div class="logo">J</div>
+    <div>
+      <h1>Jupiter WebKitGTK PoC · fixture local</h1>
+      <small>Prueba de script cosmético, JavaScript, almacenamiento y códecs</small>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>Escudos / script de usuario</h2>
+      <table>
+        <tr><th>Marca window.__JUPITER_WK_INIT__</th><td id="st-init">midiendo…</td></tr>
+        <tr><th>#AC_ad (display calculado)</th><td id="st-ad">midiendo…</td></tr>
+        <tr><th>#cookie-banner (display calculado)</th><td id="st-cookie">midiendo…</td></tr>
+        <tr><th>style#jupiter-wk-cosmetic</th><td id="st-style">midiendo…</td></tr>
+      </table>
+      <div class="ad-slot">Espacio publicitario .ad-slot (también se oculta)</div>
+    </section>
+
+    <section>
+      <h2>Entorno y compatibilidad</h2>
+      <table>
+        <tr><th>navigator.userAgent</th><td id="st-ua">…</td></tr>
+        <tr><th>Plataforma / hardwareConcurrency / memoria</th><td id="st-plat">…</td></tr>
+        <tr><th>userAgentData (Chromium) / secureContext</th><td id="st-uad">…</td></tr>
+        <tr><th>MediaSource.isTypeSupported: H.264 (avc1)</th><td id="st-h264">…</td></tr>
+        <tr><th>MediaSource.isTypeSupported: AAC (mp4a)</th><td id="st-aac">…</td></tr>
+        <tr><th>MediaSource.isTypeSupported: VP9 (vp09)</th><td id="st-vp9">…</td></tr>
+        <tr><th>MediaSource.isTypeSupported: AV1 (av01)</th><td id="st-av1">…</td></tr>
+        <tr><th>MediaSource.isTypeSupported: HEVC (hvc1)</th><td id="st-hevc">…</td></tr>
+        <tr><th>mediaCapabilities H.264 1080p60</th><td id="st-mc-h264">…</td></tr>
+        <tr><th>mediaCapabilities AV1 4K60</th><td id="st-mc-av1">…</td></tr>
+        <tr><th>EME Widevine (com.widevine.alpha)</th><td id="st-widevine">…</td></tr>
+        <tr><th>EME ClearKey (org.w3.clearkey)</th><td id="st-clearkey">…</td></tr>
+        <tr><th>WebGL / WebGL2</th><td id="st-webgl">…</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>Formulario y localStorage</h2>
+      <div class="row">
+        <input id="txt" placeholder="Escribe algo aquí…" value="hola Jupiter">
+        <button id="btn-storage" class="secondary">Probar localStorage</button>
+        <span id="st-storage"><small>sin probar</small></span>
+      </div>
+    </section>
+
+    <section>
+      <h2>Enlaces y vídeo</h2>
+      <div class="links">
+        <a class="btn" href="https://example.com/" target="_blank" rel="noopener">example.com (target=_blank)</a>
+        <a class="btn" href="https://www.youtube.com/watch?v=aqz-KE-bpKQ" target="_blank" rel="noopener">YouTube Big Buck Bunny 4K</a>
+        <a class="btn" href="https://html5test.com/" target="_blank" rel="noopener">html5test</a>
+      </div>
+      <p><small>Los enlaces <code>target=_blank</code> se abren en la misma vista (<code>POPUP_SAME_TAB</code> en el log).</small></p>
+    </section>
+  </main>
+
+  <div id="cookie-banner">
+    <span>Este sitio usa cookies de prueba (banner #cookie-banner).</span>
+    <button id="cookie-ok">Aceptar</button>
+  </div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const set = (id, text, cls) => {
+    const el = $(id);
+    if (!el) return;
+    el.textContent = text;
+    if (cls) el.className = cls;
+  };
+  const yn = (ok) => {
+    set(ok ? 'ok' : 'no', ok ? 'sí' : 'no');
+  };
+
+  $('cookie-ok').addEventListener('click', () => {
+    $('cookie-banner').style.setProperty('display', 'none', 'important');
+  });
+
+  $('btn-storage').addEventListener('click', () => {
+    try {
+      const value = $('txt').value;
+      localStorage.setItem('jupiter_wk_probe', value);
+      const back = localStorage.getItem('jupiter_wk_probe');
+      set('st-storage', back === value ? 'localStorage OK: ' + JSON.stringify(back) : 'localStorage devolvió otro valor', back === value ? 'ok' : 'warn');
+    } catch (err) {
+      set('st-storage', 'localStorage ERROR: ' + err, 'no');
+    }
+  });
+
+  const probeMedia = (id, type) => {
+    try {
+      const ok = typeof MediaSource !== 'undefined' && MediaSource.isTypeSupported(type);
+      set(id, ok ? 'sí · ' + type : 'no · ' + type, ok ? 'ok' : 'no');
+    } catch (err) {
+      set(id, 'error: ' + err, 'no');
+    }
+  };
+
+  const probeCap = (id, cfg) => {
+    if (!navigator.mediaCapabilities || !navigator.mediaCapabilities.decodingInfo) {
+      set(id, 'mediaCapabilities no disponible', 'warn');
+      return;
+    }
+    navigator.mediaCapabilities.decodingInfo(cfg).then((res) => {
+      set(id, `supported=${res.supported} smooth=${res.smooth} powerEfficient=${res.powerEfficient}`,
+        res.supported ? (res.smooth ? 'ok' : 'warn') : 'no');
+    }).catch((err) => set(id, 'error: ' + err, 'no'));
+  };
+
+  const probeEme = (id, keySystem) => {
+    if (!navigator.requestMediaKeySystemAccess) {
+      set(id, 'EME no disponible', 'warn');
+      return;
+    }
+    const config = [{
+      initDataTypes: ['cenc'],
+      videoCapabilities: [{ contentType: 'video/mp4; codecs="avc1.42E01E"', robustness: '' }],
+      audioCapabilities: [{ contentType: 'audio/mp4; codecs="mp4a.40.2"', robustness: '' }]
+    }];
+    navigator.requestMediaKeySystemAccess(keySystem, config).then(
+      (access) => set(id, 'sí · keySystem=' + access.keySystem, 'ok'),
+      (err) => set(id, 'no · ' + (err && err.message ? err.message : err), 'no')
+    );
+  };
+
+  const probeWebgl = () => {
+    try {
+      const c = document.createElement('canvas');
+      const gl2 = c.getContext('webgl2');
+      const gl1 = gl2 || c.getContext('webgl');
+      if (!gl1) { set('st-webgl', 'no disponible', 'no'); return; }
+      const dbg = gl1.getExtension('WEBGL_debug_renderer_info');
+      const renderer = dbg ? gl1.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl1.getParameter(gl1.RENDERER);
+      set('st-webgl', (gl2 ? 'WebGL2' : 'WebGL1') + ' · ' + renderer, 'ok');
+    } catch (err) {
+      set('st-webgl', 'error: ' + err, 'no');
+    }
+  };
+
+  const init = () => {
+    const init = window.__JUPITER_WK_INIT__;
+    set('st-init', init ? 'sí (' + init + ')' : 'no (script de usuario ausente)', init ? 'ok' : 'no');
+    const ad = document.querySelector('#AC_ad');
+    const cookie = document.querySelector('#cookie-banner');
+    const adDisplay = ad ? getComputedStyle(ad).display : 'sin elemento';
+    const cookieDisplay = cookie ? getComputedStyle(cookie).display : 'sin elemento';
+    set('st-ad', adDisplay, adDisplay === 'none' ? 'ok' : 'warn');
+    set('st-cookie', cookieDisplay, cookieDisplay === 'none' ? 'ok' : 'warn');
+    set('st-style', document.querySelector('style#jupiter-wk-cosmetic') ? 'presente' : 'ausente',
+      document.querySelector('style#jupiter-wk-cosmetic') ? 'ok' : 'warn');
+
+    set('st-ua', navigator.userAgent);
+    set('st-plat', `${navigator.platform || '?'} · cores=${navigator.hardwareConcurrency || '?'} · deviceMemory=${navigator.deviceMemory || '?'}`);
+    set('st-uad', `userAgentData=${!!navigator.userAgentData} · secureContext=${window.isSecureContext}`);
+
+    probeMedia('st-h264', 'video/mp4; codecs="avc1.640028"');
+    probeMedia('st-aac', 'audio/mp4; codecs="mp4a.40.2"');
+    probeMedia('st-vp9', 'video/webm; codecs="vp09.00.51.08"');
+    probeMedia('st-av1', 'video/mp4; codecs="av01.0.13M.08"');
+    probeMedia('st-hevc', 'video/mp4; codecs="hvc1.1.6.L93.B0"');
+
+    probeCap('st-mc-h264', { type: 'file', video: { contentType: 'video/mp4; codecs="avc1.640028"', width: 1920, height: 1080, bitrate: 8000000, framerate: 60 } });
+    probeCap('st-mc-av1', { type: 'file', video: { contentType: 'video/mp4; codecs="av01.0.13M.08"', width: 3840, height: 2160, bitrate: 20000000, framerate: 60 } });
+
+    probeEme('st-widevine', 'com.widevine.alpha');
+    probeEme('st-clearkey', 'org.w3.clearkey');
+    probeWebgl();
+  };
+
+  if (document.readyState === 'complete') setTimeout(init, 120);
+  else window.addEventListener('load', () => setTimeout(init, 120), { once: true });
+})();
+</script>
+</body>
+</html>

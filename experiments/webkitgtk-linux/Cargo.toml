@@ -1,0 +1,20 @@
+[package]
+name = "jupiter-webkitgtk-poc"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.70"
+publish = false
+description = "PoC experimental de Jupiter Rust con WebKitGTK/WPE (Linux)"
+
+# Crate independiente: no forma parte del workspace raíz de Jupiter Rust.
+[workspace]
+
+[[bin]]
+name = "jupiter-webkitgtk-poc"
+path = "src/main.rs"
+
+[dependencies]
+gtk = "0.18"
+# v2_26 habilita todo lo anterior: UserScript (2.6), WebContext efímero (2.16),
+# EME (2.20), media capabilities (2.22) y settings de medios (2.26).
+webkit2gtk = { version = "=2.0.2", features = ["v2_26"] }
