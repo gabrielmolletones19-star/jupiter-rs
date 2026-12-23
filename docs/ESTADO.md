@@ -5,6 +5,16 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-22 (PR #123)**: **release Linux x64**: `scripts/package-linux.sh` empaqueta
+  `JupiterRust-<v>-linux-x64.tar.gz` con binario, runtime CEF (`libcef.so`, paks, locales,
+  SwiftShader/Vulkan), `jupiter-rs.sh` (fija `LD_LIBRARY_PATH`), `portable.txt` (datos en
+  `./data`), README/LICENSE/aviso/icono y `SHA256SUMS-linux.txt`. Asset subido a v0.2.1:
+  `JupiterRust-0.2.1-linux-x64.tar.gz` (387 959 860 B, SHA-256
+  `94c7ffe313791ce0fbfff6b6c5e1c8dfcca88511d7b7fd8cb6e18ee462dd1666`). Validado desde el
+  tar extraído en Xvfb aislado sin `LD_LIBRARY_PATH` externo: título «Nueva pestaña», segunda
+  instancia rc=0 abre «Ajustes», datos en `<extraído>/data` y nada en `$HOME`. Workflow de
+  release añade job Linux x64 (`needs: windows`) que corre tests, empaqueta, sube artifact y
+  publica el asset en la release (para próximas versiones).
 - **2026-12-22 (PR #120–#122)**: **release v0.2.1 publicada**:
   https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.1 (2026-12-23T00:19Z)
   con `JupiterRust-setup-0.2.1.exe` (144 714 833 B, SHA-256
