@@ -38,18 +38,21 @@ fuera de CEF) y licencias/riesgo de terceros.
   ~56 MiB WS; no es más ligero en memoria.
 
 ### `experiments/webkitgtk-linux` (Linux, PoC lista para probar 2026-12-23)
-- Rama `experiments/webkitgtk-linux` (`4e8078c`): crate `experiments/webkitgtk-linux/` con
+- Rama `experiments/webkitgtk-linux` (`e74d2fa`): crate `experiments/webkitgtk-linux/` con
   `webkit2gtk 2.0.2` + `gtk 0.18`, `src/main.rs`, `pages/fixture.html`, `scripts/measure.sh`,
-  `README.md` y `REPORT.md`.
-- Incluye ventana WebView, perfil temporal (`--temp-profile`), URL por `--url`, log y script
-  de medición (procesos/RSS/CPU/arranque). Solo cosméticos vía `UserScript`; sin bloqueo de
-  red real (`UserContentFilter` no está expuesto en el crate 2.0.2).
+  `scripts/run-linux.sh`, `RESULTADOS-LINUX.md`, `README.md` y `REPORT.md`.
+- Incluye ventana WebView, perfil temporal (`--temp-profile`), URL por `--url`, log,
+  `--smoke <SEG>`/`--auto-close` (autocierre limpio con `glib::timeout_add_seconds_local_once`),
+  y `measure.sh` con `--hw-accel`, `--no-cosmetic`, `--maximized`, `--fullscreen`. Solo
+  cosméticos vía `UserScript`; sin bloqueo de red real (`UserContentFilter` no está expuesto
+  en el crate 2.0.2). API revisada contra la fuente de `webkit2gtk 2.0.2`/`gtk 0.18.2` y
+  sintaxis comprobada con `rustc`/`bash -n`, pero **sin compilar contra GTK/WebKit**.
 - **Pendiente de Gabriel en Linux (X270/Mint)**: instalar `build-essential pkg-config
-  libgtk-3-dev libwebkit2gtk-4.1-dev` + plugins GStreamer, compilar `cargo build --release
-  --locked` dentro de `experiments/webkitgtk-linux`, ejecutar
-  `./target/release/jupiter-webkitgtk-poc --temp-profile --url https://www.youtube.com/watch?v=aqz-KE-bpKQ --log /tmp/wk.log`
-  y medir con `scripts/measure.sh --label "YouTube 1080p60" --url ...`. **No compilado en
-  Windows**; puede requerir ajustes menores de API/`webkit2gtk-4.1`.
+  libgtk-3-dev libwebkit2gtk-4.1-dev` + plugins GStreamer y ejecutar el comando único:
+  `cd experiments/webkitgtk-linux && chmod +x scripts/run-linux.sh scripts/measure.sh && ./scripts/run-linux.sh --fixture --label "reposo fixture" --smoke 15 --seconds 10`
+  (para YouTube: añade `--url "https://www.youtube.com/watch?v=aqz-KE-bpKQ" --label "YouTube 1080p60" --smoke 25 --seconds 15 --settle 8`).
+  `run-linux.sh` compila, ejecuta con timeout/perfil temporal, mide y va rellenando
+  `RESULTADOS-LINUX.md` (plantilla con todo «pendiente»).
 - **Conclusión previa**: promete distribución ligera vía libs del sistema, H.264/AAC con
   GStreamer y menos peso que CEF, pero DRM/Widevine limitado y el shell CEF Views obligaría a
   rehacer la UI en GTK/otro shell. Criterio de promoción a modo ligero Linux: bajar ≥30 %
