@@ -757,18 +757,27 @@ Validado en vivo el 2026-12-22:
   con `JupiterRust-0.2.0-portable.zip` (198 751 295 B, SHA-256
   `bc244b820e5f95b1efa3c4621b08e132b6552f5f6f09fc306ff4d3120d231c37`),
   `JupiterRust-setup-0.2.0.exe` (144 636 186 B, SHA-256
-  `af7a18fb597e854c65d8a44a8c85ed16d167da8fa1de482f116eb47033bf0b95`) y `SHA256SUMS.txt`
+  `af7a18fb597e854c65d8a44a8c85ed16d167da8fa1de482f116eb47033bf0b95`) y `SHA256SUMS.txt`.
+- Dry-run `v0.2.1` (run `51203652876`): **OK en 5m49s**. El primer run del tag (`51204744563`)
+  falló al empaquetar porque la caché de `target` de Rust limpiaba `libcef.dll`; corregido con
+  `cache-targets: false` (PR #121). Release real `v0.2.1` (run `51205208235`, relanzada con
+  `workflow_dispatch`): **OK en 9m43s**, publicación creada:
+  [Jupiter Rust 0.2.1](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.1)
+  con `JupiterRust-0.2.1-portable.zip` (198 973 531 B, SHA-256
+  `201f20e143b2022f85b66751a793e1176afc9960ca5ad001ded40272914c592b`),
+  `JupiterRust-setup-0.2.1.exe` (144 714 833 B, SHA-256
+  `d12b385e2265504c7dbf682e796be3e980098fd53ad3bec42b2db324cdd2d80c`) y `SHA256SUMS.txt`
   (los digests publicados por GitHub coinciden con el archivo).
 
 ## Distribución Windows (portable e instalador)
 
-Última release publicada: **[v0.2.0](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.0)**
-(2026-12-22), generada por el workflow de release automática: `JupiterRust-setup-0.2.0.exe`
-(144 636 186 B) y `JupiterRust-0.2.0-portable.zip` (198 751 295 B) con `SHA256SUMS.txt`.
-Incluye `LICENSE`, `THIRD-PARTY-NOTICES.md` y `CREDITS.html` en el paquete. La `v0.1.0` se
-mantuvo como primera release histórica; ver [`CHANGELOG.md`](CHANGELOG.md).
+Última release publicada: **[v0.2.1](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.1)**
+(2026-12-22), generada por el workflow de release automática: `JupiterRust-setup-0.2.1.exe`
+(144 714 833 B) y `JupiterRust-0.2.1-portable.zip` (198 973 531 B) con `SHA256SUMS.txt`.
+Incluye `LICENSE`, `THIRD-PARTY-NOTICES.md` y `CREDITS.html` en el paquete. La `v0.2.0` y
+`v0.1.0` quedan como releases históricas; ver [`CHANGELOG.md`](CHANGELOG.md).
 
-> **Aviso de Windows SmartScreen (v0.2.0)**: el instalador y el portable **aún no están
+> **Aviso de Windows SmartScreen (v0.2.1)**: el instalador y el portable **aún no están
 > firmados** con certificado de código. Al ejecutarlos, Windows puede mostrar «Windows protegió
 > tu PC»; pulsa **Más información → Ejecutar de todas formas** (o usa el portable) y, si
 > quieres, verifica el SHA-256 con `SHA256SUMS.txt`. La firma está en el issue
@@ -793,7 +802,9 @@ releases/latest`), muestra la versión instalada y, si hay una nueva, enlaza el 
 `JupiterRust-setup-*.exe` (o el portable `*-portable.zip`) con su tamaño y SHA-256 (digest que
 expone GitHub) para que lo descargue el gestor nativo de descargas o el **aplicador nativo**
 («Instalar automáticamente»: descarga con Rust, verifica SHA-256, lanza el instalador y reinicia).
-La primera release está publicada:
+La última release publicada es
+**https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.1** (2026-12-22);
+la primera release fue
 **https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.1.0** (2026-12-22) con
 `JupiterRust-setup-0.1.0.exe` (143 879 582 B, digest
 `sha256:bad94eafdf28076c4f959687e0a4204627c50e4832c7f5fec259551e85c817d1`) y
@@ -824,8 +835,8 @@ presencias o sufres comportamiento inaceptable, repórtalo en privado a
 - **¿Preguntas, experiencias o ideas?** Pásate por
   [GitHub Discussions](https://github.com/gabrielmolletones19-star/jupiter-rs/discussions)
   (categorías Ideas, Q&A y Show and tell); para bugs concretos, mejor un issue. Si quieres
-  empezar a contribuir, hay issues marcados como *good first issue* (i18n fase 4, arrastrar
-  pestañas, accesibilidad, etc.).
+  empezar a contribuir, hay issues marcados como *good first issue* (arrastrar pestañas,
+  accesibilidad, etc.).
 - **¿Una idea o mejora?** Usa la plantilla de propuesta (o Ideas en Discussions); si puedes
   implementarla, manda un PR (ver [`CONTRIBUTING.md`](CONTRIBUTING.md)). El CI de GitHub
   Actions prueba Windows MSVC y Linux x64 con cada PR.
@@ -836,7 +847,7 @@ presencias o sufres comportamiento inaceptable, repórtalo en privado a
   o en la documentación del producto.
 - **Descargas y versiones**: el instalador y el portable se publican en
   [GitHub Releases](https://github.com/gabrielmolletones19-star/jupiter-rs/releases) (última
-  publicada: **v0.2.0**; ver [`CHANGELOG.md`](CHANGELOG.md)). Indica
+  publicada: **v0.2.1**; ver [`CHANGELOG.md`](CHANGELOG.md)). Indica
   siempre la versión o commit que probaste; `master` es la rama estable CEF y los experimentos
   viven en ramas `experiments/*`.
 

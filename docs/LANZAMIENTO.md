@@ -1,8 +1,8 @@
-# Lanzamiento de la beta abierta (v0.2.0) — plan y textos
+# Lanzamiento de la beta abierta (v0.2.1) — plan y textos
 
 Estado a 2026-12-22:
 
-- **v0.2.0 publicada** (instalador + portable + `SHA256SUMS.txt`).
+- **v0.2.1 publicada** (instalador + portable + `SHA256SUMS.txt`).
 - **GitHub Discussions activadas** (categorías Announcements, General, Ideas, Polls, Q&A,
   Show and tell) con la discusión de bienvenida
   [#103](https://github.com/gabrielmolletones19-star/jupiter-rs/discussions/103).
@@ -43,7 +43,7 @@ códecs propietarios pueden tardar semanas o meses y están avisados como límit
 
 ## Checklist antes de publicar
 
-- [x] Release v0.2.0 con assets y `SHA256SUMS.txt`.
+- [x] Release v0.2.1 con assets y `SHA256SUMS.txt`.
 - [x] Discussions activadas + discusión de bienvenida (#103).
 - [x] Issues de roadmap con etiquetas (#104–#108, #109).
 - [x] Aviso de SmartScreen en README y en el texto de bienvenida.
@@ -70,8 +70,8 @@ códecs propietarios pueden tardar semanas o meses y están avisados como límit
 > real, descargas, contraseñas con bóveda local, perfiles, paleta de comandos, menú ☰, ajustes
 > con barra lateral y buscador, y español/inglés/ruso con detección automática.
 >
-> Acabo de publicar la **v0.2.0 en beta abierta** para Windows (instalador y portable):
-> https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.0
+> Acabo de publicar la **v0.2.1 en beta abierta** para Windows (instalador y portable):
+> https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.1
 >
 > Es un proyecto personal con licencia de atribución visible (JRAL-1.0) y necesito feedback
 > real: bugs, cosas que no se entiendan, sugerencias. El instalador aún no está firmado, así
@@ -83,14 +83,14 @@ códecs propietarios pueden tardar semanas o meses y están avisados como límit
 
 ### X / Twitter (español)
 
-> Lancé **Jupiter Rust** v0.2.0 🦀: navegador de escritorio en Rust + CEF/Chromium, UI nativa,
+> Lancé **Jupiter Rust** v0.2.1 🦀: navegador de escritorio en Rust + CEF/Chromium, UI nativa,
 > adblock, Memory Saver, incógnito, 3 idiomas (es/en/ru) y menú ☰. Beta abierta Windows
 > (instalador/portable, sin firma aún: SmartScreen avisa). Feedback y bugs:
 > https://github.com/gabrielmolletones19-star/jupiter-rs
 
 ### X / Twitter (inglés)
 
-> Jupiter Rust v0.2.0 is out 🦀: a desktop browser built in Rust + CEF/Chromium with a native
+> Jupiter Rust v0.2.1 is out 🦀: a desktop browser built in Rust + CEF/Chromium with a native
 > toolbar, adblock, Memory Saver, real incognito, es/en/ru UI and a ☰ menu. Open Windows beta
 > (unsigned: SmartScreen may warn). Feedback/bugs:
 > https://github.com/gabrielmolletones19-star/jupiter-rs
@@ -123,7 +123,7 @@ Cuerpo (inglés):
 > works with AV1/VP9; some MP4/DRM sites don't), Chrome extensions not supported, Linux compiles
 > in CI but the GUI is untested.
 >
-> Download: https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.0
+> Download: https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.1
 > Feedback/bugs: https://github.com/gabrielmolletones19-star/jupiter-rs/discussions and Issues.
 > There's an "Open in system browser" fallback in the ☰ menu for sites that need codecs/DRM.
 > Thanks for trying it!
@@ -132,7 +132,7 @@ Cuerpo (inglés):
 
 > Les cuento que llevo un tiempo haciendo **Jupiter Rust**, un navegador de escritorio en Rust
 > con motor CEF/Chromium. Ya está en **beta abierta** para Windows (instalador/portable):
-> https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.0
+> https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.1
 >
 > Tiene pestañas nativas, modo incógnito, bloqueo de anuncios, ahorro de memoria, descargas,
 > contraseñas, perfiles, español/inglés/ruso y un menú ☰ con las opciones. El instalador aún no
@@ -146,7 +146,7 @@ Cuerpo (inglés):
 
 > Epale, estoy probando un navegador que hice en Rust (Jupiter Rust). ¿Me lo instalas y lo usas
 > un rato como tu navegador normal (YouTube, WhatsApp Web, PDF, compras…)? Está en:
-> https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.0
+> https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.1
 > Windows va a decir «Windows protegió tu PC» porque aún no lo firmé: Más información →
 > Ejecutar de todas formas. Cualquier cosa rara o que no se entienda, me la dices o la abres
 > aquí: https://github.com/gabrielmolletones19-star/jupiter-rs/issues
