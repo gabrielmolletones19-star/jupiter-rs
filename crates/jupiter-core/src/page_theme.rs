@@ -672,9 +672,12 @@ fn page_start_with_css(
     extra_css: &str,
     theme_css_text: &str,
     dark: bool,
+    lang_code: &str,
 ) -> String {
     let mut out = String::with_capacity(4096 + extra_css.len());
-    out.push_str("<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\">");
+    out.push_str("<!doctype html><html lang=\"");
+    out.push_str(lang_code);
+    out.push_str("\"><head><meta charset=\"utf-8\">");
     out.push_str(if dark {
         "<meta name=\"color-scheme\" content=\"dark\">"
     } else {
@@ -695,13 +698,20 @@ fn page_start_with_css(
 
 /// Abre el documento con estilos base, tokens del tema indicado y CSS de la página.
 pub fn page_start(title: &str, extra_css: &str, accent_id: &str, bg_id: &str) -> String {
-    page_start_with_css(title, extra_css, &theme_css(accent_id, bg_id), true)
+    page_start_with_css(title, extra_css, &theme_css(accent_id, bg_id), true, "es")
 }
 
 /// Abre el documento con el acento, fondo, preset y `theme.conf` de la configuración indicada.
 pub fn page_start_config(title: &str, extra_css: &str, cfg: &Config) -> String {
     let theme = resolve_theme(cfg);
-    page_start_with_css(title, extra_css, &render_theme_css(&theme), theme.dark)
+    let lang = cfg.lang();
+    page_start_with_css(
+        title,
+        extra_css,
+        &render_theme_css(&theme),
+        theme.dark,
+        lang.code,
+    )
 }
 
 fn escape_brand_tag(tag: &str) -> String {

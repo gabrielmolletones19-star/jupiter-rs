@@ -369,6 +369,24 @@ kbd{font:inherit;font-size:11px;font-weight:650;color:var(--text);padding:2px 6p
 .theme-card.on .theme-meta strong{color:var(--accent-text)}
 "#;
 
+/// Texto localizado de un preset de tema (`theme.<id>.name` / `theme.<id>.description`),
+/// con el nombre/descripción del JSON embebido como respaldo.
+fn preset_text(
+    lang: crate::i18n::Lang,
+    preset: &crate::page_theme::ThemePreset,
+    field: &str,
+) -> String {
+    let key = format!("theme.{}.{}", preset.id, field);
+    if let Some(value) = crate::i18n::lookup(lang, &key) {
+        return value.to_string();
+    }
+    if field == "name" {
+        preset.name.clone()
+    } else {
+        preset.description.clone()
+    }
+}
+
 /// Genera el HTML de ajustes a partir de la config y la marca del motor (función pura para pruebas).
 pub fn render_page(cfg: &Config, brand_tag: &str) -> String {
     render_page_with_notice(cfg, brand_tag, None)
@@ -734,8 +752,8 @@ pub fn render_page_with_section(
         let cls = if on { "theme-card on" } else { "theme-card" };
         let aria = if on { " aria-current=\"true\"" } else { "" };
         let id = escape_html(&preset.id);
-        let name = escape_html(&preset.name);
-        let desc = escape_html(&preset.description);
+        let name = escape_html(&preset_text(lang, preset, "name"));
+        let desc = escape_html(&preset_text(lang, preset, "description"));
         let accent = escape_html(&preset.accent);
         let accent_2 = escape_html(&preset.accent_2);
         let bg = escape_html(&preset.bg);
@@ -1316,4 +1334,25 @@ mod tests {
         let cef = render_page(&cfg, "Rust · CEF");
         assert!(cef.contains("Rust · CEF"));
     }
+    #[test]
+    fn theme_presets_render_localized_names_and_descriptions() {
+        let en = Config {
+            language: "en".to_string(),
+            ..Config::default()
+        };
+        let html = render_page(&en, "CEF");
+        assert!(html.contains("<html lang=\"en\">"));
+        assert!(html.contains("<strong>Obsidian</strong>"));
+        assert!(html.contains("Neutral dark with lavender accents"));
+        assert!(!html.contains("Oscura neutra con acentos lavanda"));
+        let ru = Config {
+            language: "ru".to_string(),
+            ..Config::default()
+        };
+        let html = render_page(&ru, "CEF");
+        assert!(html.contains("<html lang=\"ru\">"));
+        assert!(html.contains("<strong>Обсидиан</strong>"));
+        assert!(html.contains("Нейтральная тёмная тема с лавандовыми акцентами"));
+    }
+
 }
