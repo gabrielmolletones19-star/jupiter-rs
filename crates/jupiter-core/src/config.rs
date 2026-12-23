@@ -19,8 +19,8 @@
 //!   cosmetic_filters=1    filtros cosméticos (ocultar anuncios/huecos con CSS)
 //!   scriptlets=1          scriptlets (pequeños JS de bloqueo de anuncios/rastreadores)
 //!   cookie_notices=1      ocultar avisos/banners de cookies
-//!   accent=violet         acento de la interfaz: violet | blue | emerald | amber | rose
-//!   page_theme=aurora     fondo de páginas internas: aurora | black | ocean | sunset
+//!   accent=rust           acento de la interfaz: rust | violet | blue | emerald | amber | rose
+//!   page_theme=tierra     fondo de páginas internas: tierra | aurora | black | ocean | sunset
 //!   theme_preset=         preset de tema embebido (vacío = ninguno; ver Ajustes)
 //!   mica=0                fondo Mica de Windows 11 (experimental; 0/1, solo Windows)
 //!   weather_enabled=0     widget de clima en el inicio (opt-in; consulta Open-Meteo)
@@ -90,8 +90,8 @@ impl Default for Config {
             cosmetic_filters: true,
             scriptlets: true,
             cookie_notices: true,
-            accent: "violet".to_string(),
-            page_theme: "aurora".to_string(),
+            accent: "rust".to_string(),
+            page_theme: "tierra".to_string(),
             theme_preset: String::new(),
             mica: false,
             weather_enabled: false,
@@ -215,7 +215,9 @@ fn parse_allowlist(value: &str) -> Vec<String> {
 /// Normaliza el identificador de un fondo de páginas internas.
 pub fn normalize_page_theme(v: &str) -> Option<String> {
     match v.trim().to_lowercase().as_str() {
-        "aurora" | "default" => Some("aurora".to_string()),
+        "tierra" | "earth" => Some("tierra".to_string()),
+        "aurora" => Some("aurora".to_string()),
+        "default" => Some(crate::page_theme::DEFAULT_BG.to_string()),
         "black" | "negro" | "oled" => Some("black".to_string()),
         "ocean" | "oceano" | "océano" => Some("ocean".to_string()),
         "sunset" | "atardecer" => Some("sunset".to_string()),
@@ -233,6 +235,7 @@ pub fn normalize_theme_preset(v: &str) -> Option<String> {
 /// Normaliza el identificador de un acento de la interfaz.
 pub fn normalize_accent(v: &str) -> Option<String> {
     match v.trim().to_lowercase().as_str() {
+        "rust" | "oxido" | "óxido" | "terracota" => Some("rust".to_string()),
         "violet" | "violeta" | "purple" | "morado" => Some("violet".to_string()),
         "blue" | "azul" => Some("blue".to_string()),
         "emerald" | "green" | "verde" | "esmeralda" => Some("emerald".to_string()),
@@ -323,8 +326,8 @@ pub fn format_config(cfg: &Config) -> String {
          # cosmetic_filters=1 filtros cosmeticos (CSS) de las listas\n\
          # scriptlets=1 scriptlets JS de bloqueo\n\
          # cookie_notices=1 ocultar avisos de cookies\n\
-         # accent=violet|blue|emerald|amber|rose acento de la interfaz\n\
-         # page_theme=aurora|black|ocean|sunset fondo de las paginas internas\n\
+         # accent=rust|violet|blue|emerald|amber|rose acento de la interfaz\n\
+         # page_theme=tierra|aurora|black|ocean|sunset fondo de las paginas internas\n\
          # theme_preset= preset de tema embebido (vacio = ninguno; ver Ajustes)\n\
          # mica=0 fondo Mica de Windows 11 (experimental, solo Windows)\n\
          # weather_enabled=0/1 widget de clima en el inicio (opt-in, consulta Open-Meteo)\n\

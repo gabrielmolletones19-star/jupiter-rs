@@ -35,6 +35,7 @@
 
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
+| `feat/visual-zen-rustico-gabriel-windows` | feature | PR #131 (2026-12-23) | Pase visual Zen rústico fase 1: defaults `rust`/`tierra`, CSS plano cálido en páginas internas (Nueva pestaña, Ajustes, Paleta, Descargas, Juegos), capturas nuevas y copy «interfaz en Rust sobre CEF/Chromium»; 181 tests. |
 | `feat/i18n-actualizaciones-juegos-gabriel-windows` | feature | PR #115 (2026-12-22) | Cierra i18n fase 4: Actualizaciones (página, JS, avisos del aplicador y errores) y Juegos (2048/Serpiente/Doom) en es/en/ru; 180 tests. |
 | `feat/i18n-contrasenas-gabriel-windows` | feature | PR #114 (2026-12-22) | Contraseñas en es/en/ru (`passwords.*`: página, JS, avisos, errores y diálogo de importación); 178 tests. |
 | `feat/i18n-perfiles-reddit-gabriel-windows` | feature | PR #113 (2026-12-22) | Perfiles en es/en/ru (`profiles.*`, `apply_query_lang`/`*_lang`) y textos de Reddit/Facebook en `docs/LANZAMIENTO.md`; 177 tests. |

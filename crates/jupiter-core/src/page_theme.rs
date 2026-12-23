@@ -9,9 +9,9 @@ use std::sync::OnceLock;
 use crate::config::Config;
 
 /// Acento por defecto (coincide con los tokens base de `BASE_CSS`).
-pub const DEFAULT_ACCENT: &str = "violet";
+pub const DEFAULT_ACCENT: &str = "rust";
 /// Fondo por defecto de las páginas internas.
-pub const DEFAULT_BG: &str = "aurora";
+pub const DEFAULT_BG: &str = "tierra";
 
 /// Paleta de acento de la interfaz (páginas internas y detalles de la barra nativa).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -30,6 +30,18 @@ pub struct AccentPalette {
 
 /// Acentos disponibles (ids canónicos de `config.txt`).
 pub const ACCENTS: &[AccentPalette] = &[
+    AccentPalette {
+        id: "rust",
+        label: "Óxido",
+        accent: "#c0714b",
+        accent_2: "#d99a73",
+        accent_rgb: "192,113,75",
+        accent_2_rgb: "217,154,115",
+        text: "#f0cfb8",
+        text_rgb: "240,207,184",
+        rgb: [0xF0, 0xCF, 0xB8],
+        u32_text: 0xFFF0_CFB8,
+    },
     AccentPalette {
         id: "violet",
         label: "Violeta",
@@ -111,6 +123,13 @@ pub struct PageBackground {
 }
 
 pub const BACKGROUNDS: &[PageBackground] = &[
+    PageBackground {
+        id: "tierra",
+        label: "Tierra",
+        bg: "#15120f",
+        glow_1: "transparent",
+        glow_2: "transparent",
+    },
     PageBackground {
         id: "aurora",
         label: "Aurora",
@@ -528,13 +547,13 @@ fn render_theme_css(theme: &ResolvedTheme) -> String {
         theme.glow_2
     );
     if theme.dark {
-        css.push_str("color-scheme:dark;--accent-contrast:#141824;");
+        css.push_str("color-scheme:dark;--accent-contrast:#17120e;");
     } else {
         let surface = lighten(theme.bg_rgb, 0.55);
         let surface_2 = lighten(theme.bg_rgb, 0.72);
         let surface_3 = lighten(theme.bg_rgb, 0.88);
         css.push_str(&format!(
-            "color-scheme:light;--accent-contrast:#ffffff;--surface:{};--surface-2:{};--surface-3:{};--border:rgba(24,28,36,.12);--border-strong:rgba(24,28,36,.22);--text:#232730;--text-strong:#11141a;--muted:#5d6472;--faint:#7b8290;--shadow:0 20px 48px rgba(40,32,18,.14);--success:#1f7a4d;--warning:#8a5a00;--danger:#b3261e;",
+            "color-scheme:light;--accent-contrast:#ffffff;--surface:{};--surface-2:{};--surface-3:{};--border:rgba(40,32,24,.14);--border-strong:rgba(40,32,24,.24);--text:#2b241d;--text-strong:#18130e;--muted:#6b6156;--faint:#8a7f72;--shadow:none;--success:#2f7a55;--warning:#8a5a00;--danger:#b3261e;",
             hex_str(surface),
             hex_str(surface_2),
             hex_str(surface_3)
@@ -553,6 +572,7 @@ pub fn theme_css_for(cfg: &Config) -> String {
 /// devuelve el propio id.
 pub fn accent_label(lang: crate::i18n::Lang, id: &str) -> String {
     let key = match id {
+        "rust" => "theme.accent.rust",
         "violet" => "theme.accent.violet",
         "blue" => "theme.accent.blue",
         "emerald" => "theme.accent.emerald",
@@ -566,6 +586,7 @@ pub fn accent_label(lang: crate::i18n::Lang, id: &str) -> String {
 /// Etiqueta traducida de un fondo de páginas internas por su id (`aurora`, `black`, …).
 pub fn background_label(lang: crate::i18n::Lang, id: &str) -> String {
     let key = match id {
+        "tierra" => "theme.bg.tierra",
         "aurora" => "theme.bg.aurora",
         "black" => "theme.bg.black",
         "ocean" => "theme.bg.ocean",
@@ -598,70 +619,67 @@ pub fn ui_accent(cfg: &Config) -> ([u8; 3], u32) {
 /// Tokens y componentes base que comparten las páginas internas.
 pub const BASE_CSS: &str = r#"
 :root{
-  --bg:#0b0d12;
-  --bg-glow-1:rgba(124,108,255,.18);
-  --bg-glow-2:rgba(159,184,255,.10);
-  --surface:#11131b;
-  --surface-2:#191d28;
-  --surface-3:#1f2433;
-  --border:rgba(255,255,255,.08);
-  --border-strong:rgba(255,255,255,.14);
-  --text:#eef1f7;
-  --text-strong:#fbfcff;
-  --muted:#8e96ac;
-  --faint:#6f788c;
-  --accent:#7c6cff;
-  --accent-2:#9fb8ff;
-  --accent-rgb:124,108,255;
-  --accent-2-rgb:159,184,255;
-  --accent-text:#d6d0ff;
-  --accent-text-rgb:214,208,255;
-  --accent-soft:rgba(124,108,255,.14);
-  --accent-contrast:#141824;
-  --success:#7ee2a8;
-  --warning:#ffd28a;
-  --danger:#ff8b8b;
-  --shadow:0 24px 70px rgba(0,0,0,.38);
-  --radius:18px;
+  --bg:#15120f;
+  --bg-glow-1:transparent;
+  --bg-glow-2:transparent;
+  --surface:#1b1713;
+  --surface-2:#221d18;
+  --surface-3:#2a241e;
+  --border:rgba(255,241,225,.09);
+  --border-strong:rgba(255,241,225,.16);
+  --text:#e9e1d5;
+  --text-strong:#faf4ea;
+  --muted:#a59a8b;
+  --faint:#7e7467;
+  --accent:#c0714b;
+  --accent-2:#d99a73;
+  --accent-rgb:192,113,75;
+  --accent-2-rgb:217,154,115;
+  --accent-text:#f0cfb8;
+  --accent-text-rgb:240,207,184;
+  --accent-soft:rgba(192,113,75,.14);
+  --accent-contrast:#17120e;
+  --success:#8ec7a4;
+  --warning:#e2b46f;
+  --danger:#e08a80;
+  --shadow:none;
+  --radius:12px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
 html{color-scheme:dark}
 body{
-  background:
-    radial-gradient(900px 520px at 12% -8%,var(--bg-glow-1),transparent 62%),
-    radial-gradient(900px 560px at 92% 4%,var(--bg-glow-2),transparent 58%),
-    var(--bg);
+  background:var(--bg);
   color:var(--text);
   font-family:'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,sans-serif;
   line-height:1.45;
   -webkit-font-smoothing:antialiased;
 }
-::selection{background:rgba(var(--accent-rgb),.35);color:#fff}
-::-webkit-scrollbar{width:12px;height:12px}
+::selection{background:rgba(var(--accent-rgb),.32);color:#fff}
+::-webkit-scrollbar{width:11px;height:11px}
 ::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:#232838;border-radius:999px;border:3px solid var(--bg)}
-::-webkit-scrollbar-thumb:hover{background:#30374d}
+::-webkit-scrollbar-thumb{background:#2e2720;border-radius:999px;border:3px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:#3d342b}
 a{color:inherit}
 .shell{max-width:980px;margin:0 auto;padding:22px 26px 72px}
-.brand{display:flex;align-items:center;gap:10px;margin-bottom:34px;font-weight:700;letter-spacing:-.01em}
-.orb{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffe2b0 0%,#f3a35c 42%,#c86f38 76%,#8f4a25 100%);box-shadow:0 0 22px rgba(232,149,74,.42);flex:0 0 auto}
-.brand .tag{font-size:10px;letter-spacing:.10em;text-transform:uppercase;color:var(--accent-text);background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.30);padding:4px 9px;border-radius:999px;font-weight:650}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:32px;font-weight:650;letter-spacing:-.01em}
+.orb{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e7b48c 0%,#b86d48 58%,#7d4528 100%);box-shadow:none;flex:0 0 auto}
+.brand .tag{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:transparent;border:1px solid var(--border);padding:3px 8px;border-radius:6px;font-weight:650}
 .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;flex-wrap:wrap;margin-bottom:22px}
 .eyebrow{margin:0 0 7px;color:var(--accent-text);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
-h1{margin:0;font-size:34px;line-height:1.08;letter-spacing:-.025em;background:linear-gradient(120deg,var(--text-strong) 20%,var(--accent-text) 62%,var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{margin:0;font-size:32px;line-height:1.1;letter-spacing:-.02em;font-weight:700;color:var(--text-strong)}
 .subtitle{margin:8px 0 0;color:var(--muted);font-size:13.5px}
 .search{position:relative;flex:1;min-width:250px;max-width:380px}
-.search svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted);pointer-events:none}
-.search input{width:100%;height:42px;border-radius:13px;border:1px solid var(--border);background:linear-gradient(180deg,var(--surface-2),var(--surface));color:var(--text-strong);font-size:13.5px;padding:0 16px 0 42px;outline:none;box-shadow:0 10px 30px rgba(0,0,0,.22);transition:border-color .15s,box-shadow .15s}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted);pointer-events:none}
+.search input{width:100%;height:40px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text-strong);font-size:13.5px;padding:0 14px 0 38px;outline:none;box-shadow:none;transition:border-color .15s}
 .search input::placeholder{color:var(--faint)}
-.search input:focus{border-color:rgba(var(--accent-rgb),.85);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.16),0 10px 30px rgba(0,0,0,.28)}
-.card{padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius);background:linear-gradient(180deg,var(--surface-2),var(--surface));box-shadow:var(--shadow)}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.15)}
+.card{padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);box-shadow:none}
 .hint{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;margin:0 0 16px}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);color:var(--text);font-size:11.5px;font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:7px;background:var(--surface-2);border:1px solid var(--border);color:var(--text);font-size:11.5px;font-weight:600}
 .empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:54px 20px;text-align:center;color:var(--muted);font-size:13.5px}
-.empty-icon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--accent-soft);border:1px solid rgba(var(--accent-rgb),.28);color:var(--accent-text)}
-.empty-icon svg{width:20px;height:20px}
+.empty-icon{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);border:1px solid rgba(var(--accent-rgb),.24);color:var(--accent-text)}
+.empty-icon svg{width:19px;height:19px}
 [hidden]{display:none !important}
 :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--accent-text) !important;outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
@@ -794,7 +812,7 @@ mod tests {
         assert!(css.contains("--bg:#0a0a0a"));
         assert!(css.contains("--accent-2:#00ff00"));
         assert!(css.contains("--accent-text:#abcdef"));
-        assert!(css.contains("--bg-glow-1:rgba(124,108,255,.18)"));
+        assert!(css.contains("--bg-glow-1:rgba(192,113,75,.18)"));
         assert!(css.contains("--bg-glow-2:rgba(0,255,0,.10)"));
         assert_eq!(ui_accent(&cfg), ([0xab, 0xcd, 0xef], 0xFFAB_CDEF));
     }
@@ -930,8 +948,8 @@ mod tests {
     fn preset_changes_theme_and_theme_conf_overrides_it() {
         let mut cfg = Config::default();
         let base_css = theme_css_for(&cfg);
-        assert!(base_css.contains("--accent:#7c6cff"));
-        assert!(base_css.contains("--bg:#0b0d12"));
+        assert!(base_css.contains("--accent:#c0714b"));
+        assert!(base_css.contains("--bg:#15120f"));
 
         cfg.accent = "rose".to_string();
         cfg.page_theme = "ocean".to_string();
@@ -991,7 +1009,7 @@ mod tests {
         assert!(css.contains("color-scheme:light"));
         assert!(css.contains("--accent-contrast:#ffffff"));
         assert!(css.contains("--surface:"));
-        assert!(css.contains("--text:#232730"));
+        assert!(css.contains("--text:#2b241d"));
         let html = page_start_config("Prueba", ".x{}", &cfg);
         assert!(html.contains("<meta name=\"color-scheme\" content=\"light\">"));
         assert!(html.contains("--surface:"));

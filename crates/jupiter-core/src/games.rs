@@ -16,41 +16,41 @@ const PAGE_CSS: &str = r#"
 .shell{max-width:980px}
 .games-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:18px}
 .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
-.tab{appearance:none;cursor:pointer;font:inherit;font-size:13px;font-weight:700;padding:9px 16px;border-radius:11px;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--border);transition:color .15s,border-color .15s,background .15s}
-.tab:hover{color:#fff;border-color:rgba(124,108,255,.55);background:rgba(124,108,255,.09)}
-.tab.on{color:#141824;background:linear-gradient(135deg,#d6d0ff,#9fb8ff);border-color:transparent;box-shadow:0 5px 16px rgba(124,108,255,.22)}
-.tab:focus-visible,.btn:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+.tab{appearance:none;cursor:pointer;font:inherit;font-size:13px;font-weight:600;padding:8px 14px;border-radius:8px;color:var(--muted);background:transparent;border:1px solid var(--border);transition:color .15s,border-color .15s,background .15s}
+.tab:hover{color:var(--text-strong);border-color:var(--border-strong);background:var(--surface-2)}
+.tab.on{color:var(--accent-contrast);background:var(--accent);border-color:transparent;box-shadow:none}
+.tab:focus-visible,.btn:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
 .panel{display:none}
 .panel.on{display:flex;flex-direction:column}
-.play-card{padding:20px 22px;gap:16px}
+.play-card{padding:18px 20px;gap:16px;background:var(--surface);border-radius:var(--radius);box-shadow:none}
 .game-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .scores{display:flex;gap:8px;flex-wrap:wrap}
-.score{display:flex;flex-direction:column;gap:1px;min-width:84px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid var(--border)}
+.score{display:flex;flex-direction:column;gap:1px;min-width:84px;padding:7px 11px;border-radius:9px;background:var(--surface-2);border:1px solid var(--border)}
 .score span{font-size:10px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:var(--muted)}
 .score strong{font-size:19px;line-height:1.1;color:var(--text-strong);font-variant-numeric:tabular-nums}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
-.btn{appearance:none;cursor:pointer;font:inherit;font-size:12.5px;font-weight:700;padding:9px 14px;border-radius:11px;color:var(--text);background:rgba(255,255,255,.05);border:1px solid var(--border);transition:filter .15s,border-color .15s,background .15s,color .15s}
-.btn:hover{color:#fff;border-color:rgba(124,108,255,.55);background:rgba(124,108,255,.10)}
-.btn.primary{color:#141824;background:linear-gradient(135deg,#d6d0ff,#9fb8ff);border-color:transparent;box-shadow:0 5px 16px rgba(124,108,255,.22)}
-.btn.primary:hover{filter:brightness(1.06);border-color:transparent;background:linear-gradient(135deg,#d6d0ff,#9fb8ff)}
+.btn{appearance:none;cursor:pointer;font:inherit;font-size:12.5px;font-weight:600;padding:8px 13px;border-radius:8px;color:var(--text);background:transparent;border:1px solid var(--border);transition:border-color .15s,background .15s,color .15s}
+.btn:hover{color:var(--text-strong);border-color:var(--border-strong);background:var(--surface-2)}
+.btn.primary{color:var(--accent-contrast);background:var(--accent);border-color:transparent;box-shadow:none}
+.btn.primary:hover{filter:none;border-color:transparent;background:var(--accent)}
 .game-area{display:flex;align-items:flex-start;justify-content:center;gap:22px;flex-wrap:wrap}
-.board2048{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(380px,84vw);aspect-ratio:1;padding:10px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid var(--border);box-shadow:var(--shadow);user-select:none}
-.cell{display:grid;place-items:center;min-width:0;min-height:0;border-radius:12px;background:rgba(255,255,255,.045);font-weight:800;font-size:clamp(20px,4.6vw,32px);line-height:1;color:var(--text-strong);font-variant-numeric:tabular-nums;transition:background .08s,color .08s}
-.cell.t2{background:rgba(255,255,255,.065)}
-.cell.t4{background:rgba(255,255,255,.10)}
-.cell.t8{background:rgba(159,184,255,.16);color:#dfe7ff}
-.cell.t16{background:rgba(159,184,255,.25);color:#eef3ff}
-.cell.t32{background:rgba(124,108,255,.34);color:#f2efff}
-.cell.t64{background:rgba(124,108,255,.48);color:#fff}
-.cell.t128{background:linear-gradient(135deg,#7c6cff,#9fb8ff);color:#10131c}
-.cell.t256{background:linear-gradient(135deg,#8f7dff,#bcd0ff);color:#10131c}
-.cell.t512{background:linear-gradient(135deg,#ffd28a,#ff9d6c);color:#1c1206}
-.cell.t1024{background:linear-gradient(135deg,#ff9d6c,#ff6b6b);color:#210909}
-.cell.t2048,.cell.tbig{background:linear-gradient(135deg,#7ee2a8,#63d5a8);color:#072116}
+.board2048{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(380px,84vw);aspect-ratio:1;padding:8px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);box-shadow:none;user-select:none}
+.cell{display:grid;place-items:center;min-width:0;min-height:0;border-radius:8px;background:var(--surface-3);font-weight:700;font-size:clamp(20px,4.6vw,30px);line-height:1;color:var(--text-strong);font-variant-numeric:tabular-nums;transition:background .08s,color .08s}
+.cell.t2{background:rgba(var(--accent-rgb),.10)}
+.cell.t4{background:rgba(var(--accent-rgb),.18)}
+.cell.t8{background:rgba(var(--accent-rgb),.28);color:var(--text-strong)}
+.cell.t16{background:rgba(var(--accent-rgb),.40);color:var(--text-strong)}
+.cell.t32{background:rgba(var(--accent-rgb),.55);color:var(--text-strong)}
+.cell.t64{background:rgba(var(--accent-rgb),.72);color:var(--text-strong)}
+.cell.t128{background:var(--accent);color:var(--accent-contrast)}
+.cell.t256{background:var(--accent-2);color:var(--accent-contrast)}
+.cell.t512{background:var(--warning);color:#1c1206}
+.cell.t1024{background:#d98a5c;color:#1c1206}
+.cell.t2048,.cell.tbig{background:var(--success);color:#072116}
 .cell.pop{animation:pop .12s ease}
 @keyframes pop{0%{transform:scale(.92)}100%{transform:scale(1)}}
-#snake-canvas{display:block;width:min(420px,86vw);aspect-ratio:1;height:auto;border-radius:18px;border:1px solid var(--border);background:#0b0e15;box-shadow:var(--shadow);touch-action:none}
-#doom-canvas{display:block;width:min(640px,86vw);aspect-ratio:16/10;height:auto;border-radius:18px;border:1px solid var(--border);background:#0b0e15;box-shadow:var(--shadow);touch-action:none;cursor:crosshair;image-rendering:pixelated}
+#snake-canvas{display:block;width:min(420px,86vw);aspect-ratio:1;height:auto;border-radius:12px;border:1px solid var(--border);background:#12100d;box-shadow:none;touch-action:none}
+#doom-canvas{display:block;width:min(640px,86vw);aspect-ratio:16/10;height:auto;border-radius:12px;border:1px solid var(--border);background:#12100d;box-shadow:none;touch-action:none;cursor:crosshair;image-rendering:pixelated}
 .side{flex:1;min-width:190px;max-width:260px;display:flex;flex-direction:column;gap:10px}
 .status{margin:0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--text-strong);font-size:13px;font-weight:650;line-height:1.35}
 .status.win{color:#b9f5d9;border-color:rgba(126,226,168,.32);background:rgba(126,226,168,.08)}
@@ -238,23 +238,23 @@ const SCRIPT: &str = r#"
   function drawSnake() {
     if (!ctx) return;
     var W = COLS * CELL;
-    ctx.fillStyle = '#0b0e15';
+    ctx.fillStyle = '#12100d';
     ctx.fillRect(0, 0, W, W);
-    ctx.strokeStyle = 'rgba(255,255,255,.035)';
+    ctx.strokeStyle = 'rgba(255,241,225,.045)';
     ctx.lineWidth = 1;
     for (var i = 1; i < COLS; i++) {
       ctx.beginPath(); ctx.moveTo(i * CELL, 0); ctx.lineTo(i * CELL, W); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(0, i * CELL); ctx.lineTo(W, i * CELL); ctx.stroke();
     }
     if (snake.food) {
-      ctx.fillStyle = '#ff9d6c';
+      ctx.fillStyle = '#d99a73';
       ctx.beginPath();
       ctx.arc(snake.food.x * CELL + CELL / 2, snake.food.y * CELL + CELL / 2, CELL * 0.34, 0, Math.PI * 2);
       ctx.fill();
     }
     for (var j = 0; j < snake.body.length; j++) {
       var seg = snake.body[j];
-      ctx.fillStyle = j === 0 ? '#d6d0ff' : (j % 2 === 0 ? '#8f7fef' : '#7c6cff');
+      ctx.fillStyle = j === 0 ? '#f0cfb8' : (j % 2 === 0 ? '#d99a73' : '#c0714b');
       var x = seg.x * CELL + 2, y = seg.y * CELL + 2, s = CELL - 4;
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(x, y, s, s, 5);
