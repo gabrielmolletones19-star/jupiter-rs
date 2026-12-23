@@ -6,7 +6,15 @@ Todas las versiones relevantes de Jupiter Rust. Formato basado en
 
 ## [0.2.2] — 2026-12-22
 
-Cuarta release pública (Windows + Linux), publicada con el workflow automático:
+Cuarta release pública (Windows + Linux), publicada con el workflow de release automático
+(run `51214987758`, Windows 12m25s + Linux 10m23s):
+https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.2
+
+- `JupiterRust-setup-0.2.2.exe`: 144 716 879 B — SHA-256 `466e0ce52acebbf9ee376561a83d9bf71d278ced14c825b61b58e1c76411e7c7`
+- `JupiterRust-0.2.2-portable.zip`: 198 980 378 B — SHA-256 `6b42ce67af8062d044c0145c4929af8e33a245c8ce3562150b4e2db7469fec0a`
+- `JupiterRust-0.2.2-linux-x64.tar.gz`: 388 026 520 B — SHA-256 `aeccb3866cd14c7be1968d6a6ca7564f8e7274f41b5a6a9c44567ec02bd13dc2`
+- `JupiterRust-0.2.2-linux-x64.deb`: 271 295 128 B — SHA-256 `33462cbf14b75626aebc6bed3edffbfbaf29bf04d379631ada03f99da51eda60`
+- `SHA256SUMS.txt` y `SHA256SUMS-linux.txt`: hashes verificados contra los digests de GitHub.
 
 - **Linux `.deb`** (`JupiterRust-0.2.2-linux-x64.deb`): instala runtime CEF en
   `/usr/lib/jupiter-rs`, lanzador `/usr/bin/jupiter-rs`, `.desktop`, icono 256 px y

@@ -30,10 +30,10 @@ e i18n es/en/ru.
 
 | Plataforma | Archivo | Tamaño | Notas |
 |---|---|---:|---|
-| **Windows 10/11 x64** | [`JupiterRust-setup-0.2.2.exe`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.2/JupiterRust-setup-0.2.2.exe) | ~145 MB | Instalador Inno Setup; **sin firma** (SmartScreen) |
-| **Windows portable** | [`JupiterRust-0.2.2-portable.zip`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.2/JupiterRust-0.2.2-portable.zip) | ~199 MB | Descomprimir y ejecutar; datos en `data\` |
-| **Linux x64 portable** | [`JupiterRust-0.2.2-linux-x64.tar.gz`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.2/JupiterRust-0.2.2-linux-x64.tar.gz) | ~388 MB | Portable con runtime CEF; `./jupiter-rs.sh` |
-| **Linux x64 .deb** | [`JupiterRust-0.2.2-linux-x64.deb`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.2/JupiterRust-0.2.2-linux-x64.deb) | ~271 MB | Instalador Debian/Ubuntu con `.desktop` e icono |
+| **Windows 10/11 x64** | [`JupiterRust-setup-0.2.2.exe`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.2/JupiterRust-setup-0.2.2.exe) | 144,7 MB | Instalador Inno Setup; **sin firma** (SmartScreen) |
+| **Windows portable** | [`JupiterRust-0.2.2-portable.zip`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.2/JupiterRust-0.2.2-portable.zip) | 199,0 MB | Descomprimir y ejecutar; datos en `data\` |
+| **Linux x64 portable** | [`JupiterRust-0.2.2-linux-x64.tar.gz`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.2/JupiterRust-0.2.2-linux-x64.tar.gz) | 388,0 MB | Portable con runtime CEF; `./jupiter-rs.sh` |
+| **Linux x64 .deb** | [`JupiterRust-0.2.2-linux-x64.deb`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.2/JupiterRust-0.2.2-linux-x64.deb) | 271,3 MB | Instalador Debian/Ubuntu con `.desktop` e icono |
 
 Todo está en la **[release v0.2.2](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.2)**.
 Verifica los archivos con
@@ -715,7 +715,8 @@ libatk-bridge2.0-0 libcups2 libpango-1.0-0 libcairo2 libxkbcommon0 libatspi2.0-0
 `/usr/bin/jupiter-rs`, `.desktop`, icono en `/usr/share/icons/hicolor` y documentación en
 `/usr/share/doc/jupiter-rs`; los datos de usuario van a `~/.local/share/JupiterRust`. Se puede
 probar sin instalar con `dpkg-deb -x <archivo>.deb <carpeta>` y ejecutando
-`<carpeta>/usr/bin/jupiter-rs`.
+`<carpeta>/usr/bin/jupiter-rs`. En Debian/Ubuntu: `sudo apt install
+./JupiterRust-0.2.2-linux-x64.deb`.
 `build.rs` fuerza en Linux que `libcef.so` sea el primer `DT_NEEDED` (antes que `libc.so.6`);
 si no, CEF 158 aborta al arrancar con «close symbol missing» cuando una dependencia nativa
 como `ring` adelanta `-lc` en el enlazado.
@@ -848,19 +849,30 @@ Validado en vivo el 2026-12-22:
   `SHA256SUMS-linux.txt`), compilado con `scripts/package-linux.sh` y probado desde el
   paquete extraído en Xvfb (`portable.txt` → datos en `./data`, segunda instancia, sin
   huérfanos).
+- Release real `v0.2.2` (run `51214987758`, tag con nuevo job Linux): **Windows 12m25s + Linux
+  10m23s**, publicación creada:
+  [Jupiter Rust 0.2.2](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.2)
+  con `JupiterRust-setup-0.2.2.exe` (144 716 879 B, SHA-256
+  `466e0ce52acebbf9ee376561a83d9bf71d278ced14c825b61b58e1c76411e7c7`),
+  `JupiterRust-0.2.2-portable.zip` (198 980 378 B, SHA-256
+  `6b42ce67af8062d044c0145c4929af8e33a245c8ce3562150b4e2db7469fec0a`),
+  `JupiterRust-0.2.2-linux-x64.tar.gz` (388 026 520 B, SHA-256
+  `aeccb3866cd14c7be1968d6a6ca7564f8e7274f41b5a6a9c44567ec02bd13dc2`),
+  `JupiterRust-0.2.2-linux-x64.deb` (271 295 128 B, SHA-256
+  `33462cbf14b75626aebc6bed3edffbfbaf29bf04d379631ada03f99da51eda60`) y checksums
+  `SHA256SUMS.txt`/`SHA256SUMS-linux.txt` (digests verificados contra GitHub).
 
 ## Distribución Windows (portable e instalador)
 
-Última release publicada: **[v0.2.1](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.1)**
-(2026-12-22), generada por el workflow de release automática: `JupiterRust-setup-0.2.1.exe`
-(144 714 833 B) y `JupiterRust-0.2.1-portable.zip` (198 973 531 B) con `SHA256SUMS.txt`;
-además `JupiterRust-0.2.1-linux-x64.tar.gz` (387 959 860 B, SHA-256
-`94c7ffe313791ce0fbfff6b6c5e1c8dfcca88511d7b7fd8cb6e18ee462dd1666`) con
-`SHA256SUMS-linux.txt`. Incluye `LICENSE`, `THIRD-PARTY-NOTICES.md` y `CREDITS.html` en el
-paquete. La `v0.2.0` y `v0.1.0` quedan como releases históricas; ver
-[`CHANGELOG.md`](CHANGELOG.md).
+Última release publicada: **[v0.2.2](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.2)**
+(2026-12-22), generada por el workflow de release automática con jobs Windows y Linux:
+`JupiterRust-setup-0.2.2.exe` (144 716 879 B), `JupiterRust-0.2.2-portable.zip`
+(198 980 378 B) con `SHA256SUMS.txt`; `JupiterRust-0.2.2-linux-x64.tar.gz` (388 026 520 B),
+`JupiterRust-0.2.2-linux-x64.deb` (271 295 128 B) con `SHA256SUMS-linux.txt`. Incluye
+`LICENSE`, `THIRD-PARTY-NOTICES.md` y `CREDITS.html` en el paquete. La `v0.2.1`, `v0.2.0` y
+`v0.1.0` quedan como releases históricas; ver [`CHANGELOG.md`](CHANGELOG.md).
 
-> **Aviso de Windows SmartScreen (v0.2.1)**: el instalador y el portable **aún no están
+> **Aviso de Windows SmartScreen (v0.2.2)**: el instalador y el portable **aún no están
 > firmados** con certificado de código. Al ejecutarlos, Windows puede mostrar «Windows protegió
 > tu PC»; pulsa **Más información → Ejecutar de todas formas** (o usa el portable) y, si
 > quieres, verifica el SHA-256 con `SHA256SUMS.txt`. La firma está en el issue
@@ -886,7 +898,7 @@ releases/latest`), muestra la versión instalada y, si hay una nueva, enlaza el 
 expone GitHub) para que lo descargue el gestor nativo de descargas o el **aplicador nativo**
 («Instalar automáticamente»: descarga con Rust, verifica SHA-256, lanza el instalador y reinicia).
 La última release publicada es
-**https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.1** (2026-12-22);
+**https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.2** (2026-12-22);
 la primera release fue
 **https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.1.0** (2026-12-22) con
 `JupiterRust-setup-0.1.0.exe` (143 879 582 B, digest
@@ -930,7 +942,7 @@ presencias o sufres comportamiento inaceptable, repórtalo en privado a
   o en la documentación del producto.
 - **Descargas y versiones**: el instalador y el portable se publican en
   [GitHub Releases](https://github.com/gabrielmolletones19-star/jupiter-rs/releases) (última
-  publicada: **v0.2.1**; ver [`CHANGELOG.md`](CHANGELOG.md)). Indica
+  publicada: **v0.2.2**; ver [`CHANGELOG.md`](CHANGELOG.md)). Indica
   siempre la versión o commit que probaste; `master` es la rama estable CEF y los experimentos
   viven en ramas `experiments/*`.
 
