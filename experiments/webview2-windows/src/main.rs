@@ -1,16 +1,19 @@
-//! Jupiter WebView2 PoC (solo Windows): ventana Win32 mínima + WebView2.
+//! Jupiter WebView2 PoC (solo Windows): ventana Win32 mínima + WebView2 multipestaña.
 //!
 //! Demuestra el mismo núcleo de producto sobre el runtime Edge WebView2 instalado:
 //! arranque rápido en una ventana mínima, página de inicio interna (`data:`), navegación,
 //! script de inicialización (equivalente a cosméticos/YouTube) y bloqueo de recursos por
-//! `WebResourceRequested`, más atajos F5 / Alt+←/→ / F12.
+//! `WebResourceRequested`, más **pestañas reales**: cada pestaña es su propio
+//! `ICoreWebView2Controller`/`ICoreWebView2` emparentado al mismo HWND, con barra GDI mínima
+//! (clic para cambiar/cerrar, botón `+`) y atajos Ctrl+T / Ctrl+W / Ctrl+Tab / Ctrl+1..9
+//! además de F5 / Alt+←/→ / F12.
 //!
 //! No es Rust puro (usa Blink/V8/Edge WebView2), no sustituye a CEF en Linux y no se mergea
 //! a `master`: es la PoC de recursos de `experiments/webview2-windows`.
 
 #![windows_subsystem = "windows"]
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::env;
 use std::fs::{self, OpenOptions};
 use std::io::Write;
@@ -26,27 +29,58 @@ use webview2_com::{
     NavigationStartingEventHandler, NewWindowRequestedEventHandler,
     WebResourceRequestedEventHandler, take_pwstr,
 };
-use windows::Win32::Foundation::{E_FAIL, E_POINTER, HINSTANCE, HWND, LPARAM, LRESULT, RECT, WPARAM};
-use windows::core::BOOL;
-use windows::Win32::Graphics::Gdi::UpdateWindow;
+use windows::Win32::Foundation::{
+    COLORREF, E_FAIL, E_POINTER, HINSTANCE, HWND, LPARAM, LRESULT, RECT, WPARAM,
+};
+use windows::Win32::Graphics::Gdi::{
+    BeginPaint, CLEARTYPE_QUALITY, CLIP_DEFAULT_PRECIS, CreateFontW, CreateSolidBrush,
+    DEFAULT_CHARSET, DEFAULT_PITCH, DRAW_TEXT_FORMAT, DT_CENTER, DT_END_ELLIPSIS, DT_LEFT,
+    DT_NOPREFIX, DT_SINGLELINE, DT_VCENTER, DeleteObject, DrawTextW, EndPaint, FillRect, HDC, HFONT,
+    HGDIOBJ,
+    InvalidateRect, OUT_DEFAULT_PRECIS, PAINTSTRUCT, SelectObject, SetBkColor, SetBkMode,
+    SetTextColor, TRANSPARENT, UpdateWindow, VARIABLE_PITCH,
+};
 use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::HiDpi;
-use windows::Win32::UI::Input::KeyboardAndMouse::SetFocus;
+use windows::Win32::UI::Input::KeyboardAndMouse::{GetKeyState, SetFocus};
 use windows::Win32::UI::WindowsAndMessaging::{
     self, CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetClientRect,
-    GetMessageW, GetWindowRect, MSG, PostQuitMessage, RegisterClassW, SW_SHOW, SetWindowPos,
-    SetWindowTextW, ShowWindow, TranslateMessage, WNDCLASSW, WS_OVERLAPPEDWINDOW, WS_VISIBLE,
+    GetMessageW, GetWindowRect, MSG, PostMessageW, PostQuitMessage, RegisterClassW, SW_SHOW,
+    SetWindowPos, SetWindowTextW, ShowWindow, TranslateMessage, WNDCLASSW, WS_OVERLAPPEDWINDOW,
+    WS_VISIBLE,
 };
-use windows::core::{PCWSTR, PWSTR, w};
+use windows::core::{BOOL, PCWSTR, PWSTR, w};
 
 static START: OnceLock<Instant> = OnceLock::new();
 static LOG_FILE: OnceLock<Mutex<Option<fs::File>>> = OnceLock::new();
 
-thread_local! {
-    static CONTROLLER: RefCell<Option<ICoreWebView2Controller>> = const { RefCell::new(None) };
-    static WEBVIEW: RefCell<Option<ICoreWebView2>> = const { RefCell::new(None) };
+struct Tab {
+    id: u32,
+    controller: ICoreWebView2Controller,
+    #[allow(dead_code)]
+    webview: ICoreWebView2,
+    title: String,
+    url: String,
 }
+
+thread_local! {
+    static TABS: RefCell<Vec<Tab>> = const { RefCell::new(Vec::new()) };
+    static ACTIVE: Cell<usize> = const { Cell::new(0) };
+    static ENVIRONMENT: RefCell<Option<ICoreWebView2Environment>> = const { RefCell::new(None) };
+    static START_PAGE: RefCell<String> = const { RefCell::new(String::new()) };
+    static DPI: Cell<u32> = const { Cell::new(96) };
+    static MAIN_HWND: Cell<Option<HWND>> = const { Cell::new(None) };
+    static NEXT_ID: Cell<u32> = const { Cell::new(1) };
+    static CREATING: Cell<bool> = const { Cell::new(false) };
+}
+
+const BAR_DIP: f64 = 34.0;
+
+const WM_APP_NEW_TAB: u32 = WindowsAndMessaging::WM_APP + 1;
+const WM_APP_CLOSE_TAB: u32 = WindowsAndMessaging::WM_APP + 2;
+const WM_APP_CYCLE_TAB: u32 = WindowsAndMessaging::WM_APP + 3;
+const WM_APP_SELECT_TAB: u32 = WindowsAndMessaging::WM_APP + 4;
 
 const START_HTML: &str = r##"<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><title>Nueva pestaña — Jupiter WebView2</title><style>
 :root{--bg:#0b0d12;--surface:#161a25;--border:rgba(255,255,255,.09);--text:#eef1f7;--muted:#8e96ac;--accent:#7c6cff;--accent2:#9fb8ff}
@@ -164,6 +198,319 @@ fn html_data_url(html: &str) -> String {
     out
 }
 
+const fn color(r: u8, g: u8, b: u8) -> COLORREF {
+    COLORREF(r as u32 | ((g as u32) << 8) | ((b as u32) << 16))
+}
+
+fn scale() -> f64 {
+    DPI.with(|d| d.get()) as f64 / 96.0
+}
+
+fn bar_h() -> i32 {
+    ((BAR_DIP * scale()).round() as i32).max(24)
+}
+
+fn tab_display_title(title: &str, url: &str) -> String {
+    if !title.trim().is_empty() {
+        return title.trim().to_string();
+    }
+    if url.is_empty() || url.starts_with("data:") {
+        return "Nueva pestaña".to_string();
+    }
+    let rest = url
+        .strip_prefix("https://")
+        .or_else(|| url.strip_prefix("http://"))
+        .unwrap_or(url);
+    rest.split('/').next().unwrap_or(rest).to_string()
+}
+
+struct BarLayout {
+    tabs: Vec<(i32, i32)>,
+    plus: (i32, i32),
+    close_w: i32,
+}
+
+fn compute_layout(width: i32, n: usize) -> BarLayout {
+    let s = scale();
+    let pad = (6.0 * s) as i32;
+    let plus_w = (36.0 * s) as i32;
+    let close_w = (28.0 * s) as i32;
+    let avail = (width - pad * 2 - plus_w).max(0);
+    let max_w = (232.0 * s) as i32;
+    let tab_w = if n == 0 {
+        0
+    } else {
+        (avail / n as i32).min(max_w)
+    };
+    let mut tabs = Vec::with_capacity(n);
+    let mut x = pad;
+    for _ in 0..n {
+        tabs.push((x, x + tab_w));
+        x += tab_w;
+    }
+    let plus = (x, x + plus_w);
+    BarLayout {
+        tabs,
+        plus,
+        close_w,
+    }
+}
+
+fn invalidate_bar(hwnd: HWND) {
+    let mut cr = RECT::default();
+    unsafe {
+        let _ = GetClientRect(hwnd, &mut cr);
+    }
+    let bar = RECT {
+        left: 0,
+        top: 0,
+        right: cr.right,
+        bottom: bar_h(),
+    };
+    unsafe {
+        let _ = InvalidateRect(Some(hwnd), Some(&bar), false);
+    }
+}
+
+fn active_index() -> usize {
+    ACTIVE.with(|a| a.get())
+}
+
+fn active_tab_id() -> Option<u32> {
+    let idx = active_index();
+    TABS.with(|t| t.borrow().get(idx).map(|tab| tab.id))
+}
+
+fn apply_layout(hwnd: HWND) {
+    let mut cr = RECT::default();
+    unsafe {
+        let _ = GetClientRect(hwnd, &mut cr);
+    }
+    let w = cr.right - cr.left;
+    let h = cr.bottom - cr.top;
+    let bar = bar_h();
+    let bounds = RECT {
+        left: 0,
+        top: bar,
+        right: w,
+        bottom: h.max(bar),
+    };
+    let active = active_index();
+    TABS.with(|t| {
+        let tabs = t.borrow();
+        for (i, tab) in tabs.iter().enumerate() {
+            let visible = i == active;
+            unsafe {
+                let _ = tab.controller.SetBounds(bounds);
+                let _ = tab.controller.SetIsVisible(visible);
+            }
+        }
+    });
+}
+
+fn focus_controller() {
+    let idx = active_index();
+    let ctrl = TABS.with(|t| t.borrow().get(idx).map(|tab| tab.controller.clone()));
+    if let Some(c) = ctrl {
+        unsafe {
+            let _ = c.MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
+        }
+    }
+}
+
+fn focus_active() {
+    if let Some(hwnd) = MAIN_HWND.with(|h| h.get()) {
+        unsafe {
+            let _ = SetFocus(Some(hwnd));
+        }
+    }
+    focus_controller();
+}
+
+fn update_window_title(hwnd: HWND) {
+    let title = TABS.with(|t| {
+        let tabs = t.borrow();
+        let idx = active_index();
+        if let Some(tab) = tabs.get(idx) {
+            let count = tabs.len();
+            let disp = tab_display_title(&tab.title, &tab.url);
+            if count > 1 {
+                format!("{disp} - Jupiter Rust (WebView2 PoC) [{}/{count}]", idx + 1)
+            } else {
+                format!("{disp} - Jupiter Rust (WebView2 PoC)")
+            }
+        } else {
+            "Jupiter Rust · WebView2 PoC".to_string()
+        }
+    });
+    let w = wide(&title);
+    unsafe {
+        let _ = SetWindowTextW(hwnd, PCWSTR(w.as_ptr()));
+    }
+}
+
+unsafe fn draw_ui_text(hdc: HDC, text: &str, rect: &mut RECT, fmt: DRAW_TEXT_FORMAT) {
+    let mut w = wide(text);
+    let len = w.len().saturating_sub(1);
+    let _ = unsafe { DrawTextW(hdc, &mut w[..len], rect, fmt) };
+}
+
+fn paint_tabs(hwnd: HWND) {
+    let active = active_index();
+    let n = TABS.with(|t| t.borrow().len());
+    let tabs_data: Vec<(u32, String)> = TABS.with(|t| {
+        t.borrow()
+            .iter()
+            .map(|tab| (tab.id, tab_display_title(&tab.title, &tab.url)))
+            .collect()
+    });
+    let mut cr = RECT::default();
+    unsafe {
+        let _ = GetClientRect(hwnd, &mut cr);
+    }
+    let width = cr.right - cr.left;
+    let height = cr.bottom - cr.top;
+    let bar = bar_h();
+    let s = scale();
+    let layout = compute_layout(width, n);
+
+    unsafe {
+        let mut ps = PAINTSTRUCT::default();
+        let hdc: HDC = BeginPaint(hwnd, &mut ps);
+        if hdc.0.is_null() {
+            return;
+        }
+        let bg = CreateSolidBrush(color(13, 15, 22));
+        let bar_rect = RECT {
+            left: 0,
+            top: 0,
+            right: width,
+            bottom: bar,
+        };
+        FillRect(hdc, &bar_rect, bg);
+        let content_bg = CreateSolidBrush(color(11, 13, 18));
+        let content_rect = RECT {
+            left: 0,
+            top: bar,
+            right: width,
+            bottom: height,
+        };
+        FillRect(hdc, &content_rect, content_bg);
+        let _ = DeleteObject(HGDIOBJ(bg.0));
+        let _ = DeleteObject(HGDIOBJ(content_bg.0));
+
+        let font: HFONT = CreateFontW(
+            -((13.0 * s).round() as i32),
+            0,
+            0,
+            0,
+            600,
+            0,
+            0,
+            0,
+            DEFAULT_CHARSET,
+            OUT_DEFAULT_PRECIS,
+            CLIP_DEFAULT_PRECIS,
+            CLEARTYPE_QUALITY,
+            (DEFAULT_PITCH.0 | VARIABLE_PITCH.0) as u32,
+            w!("Segoe UI Variable Text"),
+        );
+        let old_font = SelectObject(hdc, HGDIOBJ(font.0));
+        let _ = SetBkMode(hdc, TRANSPARENT);
+        let _ = SetBkColor(hdc, color(13, 15, 22));
+
+        for (i, (x0, x1)) in layout.tabs.iter().enumerate() {
+            let is_active = i == active;
+            let fill = CreateSolidBrush(if is_active {
+                color(34, 39, 55)
+            } else {
+                color(18, 21, 31)
+            });
+            let tab_rect = RECT {
+                left: *x0,
+                top: 0,
+                right: *x1,
+                bottom: bar,
+            };
+            FillRect(hdc, &tab_rect, fill);
+            let _ = DeleteObject(HGDIOBJ(fill.0));
+            if is_active {
+                let accent = CreateSolidBrush(color(124, 108, 255));
+                let accent_rect = RECT {
+                    left: *x0,
+                    top: bar - (3.0 * s).round() as i32,
+                    right: *x1,
+                    bottom: bar,
+                };
+                FillRect(hdc, &accent_rect, accent);
+                let _ = DeleteObject(HGDIOBJ(accent.0));
+            }
+            let (_, title) = &tabs_data[i];
+            let label = format!("  {title}");
+            let mut tr = RECT {
+                left: *x0 + (4.0 * s) as i32,
+                top: 0,
+                right: *x1 - layout.close_w,
+                bottom: bar,
+            };
+            let _ = SetTextColor(
+                hdc,
+                if is_active {
+                    color(238, 241, 247)
+                } else {
+                    color(142, 150, 172)
+                },
+            );
+            draw_ui_text(
+                hdc,
+                &label,
+                &mut tr,
+                DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX,
+            );
+            let mut cr_close = RECT {
+                left: *x1 - layout.close_w,
+                top: 0,
+                right: *x1,
+                bottom: bar,
+            };
+            let _ = SetTextColor(
+                hdc,
+                if is_active {
+                    color(214, 220, 235)
+                } else {
+                    color(112, 120, 142)
+                },
+            );
+            draw_ui_text(
+                hdc,
+                "×",
+                &mut cr_close,
+                DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX,
+            );
+        }
+
+        if n > 0 {
+            let mut plus_rect = RECT {
+                left: layout.plus.0,
+                top: 0,
+                right: layout.plus.1,
+                bottom: bar,
+            };
+            let _ = SetTextColor(hdc, color(176, 184, 206));
+            draw_ui_text(
+                hdc,
+                "+",
+                &mut plus_rect,
+                DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX,
+            );
+        }
+
+        let _ = SelectObject(hdc, old_font);
+        let _ = DeleteObject(HGDIOBJ(font.0));
+        let _ = EndPaint(hwnd, &ps);
+    }
+}
+
 unsafe extern "system" fn window_proc(
     hwnd: HWND,
     msg: u32,
@@ -172,21 +519,23 @@ unsafe extern "system" fn window_proc(
 ) -> LRESULT {
     match msg {
         WindowsAndMessaging::WM_SIZE => {
-            let mut rect = RECT::default();
-            let _ = unsafe { GetClientRect(hwnd, &mut rect) };
-            let controller = CONTROLLER.with(|c| c.borrow().clone());
-            if let Some(controller) = controller {
-                let _ = unsafe { controller.SetBounds(rect) };
-            }
+            apply_layout(hwnd);
+            invalidate_bar(hwnd);
             LRESULT(0)
         }
         WindowsAndMessaging::WM_SETFOCUS => {
-            let controller = CONTROLLER.with(|c| c.borrow().clone());
-            if let Some(controller) = controller {
-                let _ = unsafe {
-                    controller.MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC)
-                };
-            }
+            focus_controller();
+            LRESULT(0)
+        }
+        WindowsAndMessaging::WM_PAINT => {
+            paint_tabs(hwnd);
+            LRESULT(0)
+        }
+        WindowsAndMessaging::WM_ERASEBKGND => LRESULT(1),
+        WindowsAndMessaging::WM_LBUTTONDOWN => {
+            let x = (l_param.0 & 0xFFFF) as u16 as i16 as i32;
+            let y = ((l_param.0 >> 16) & 0xFFFF) as u16 as i16 as i32;
+            handle_bar_click(hwnd, x, y);
             LRESULT(0)
         }
         WindowsAndMessaging::WM_CLOSE => {
@@ -194,18 +543,519 @@ unsafe extern "system" fn window_proc(
             LRESULT(0)
         }
         WindowsAndMessaging::WM_DESTROY => {
-            let controller = CONTROLLER.with(|c| c.borrow_mut().take());
-            if let Some(controller) = controller {
-                let _ = unsafe { controller.Close() };
-            }
-            WEBVIEW.with(|w| {
-                let _ = w.borrow_mut().take();
+            close_all_tabs();
+            ENVIRONMENT.with(|e| {
+                let _ = e.borrow_mut().take();
             });
             unsafe { PostQuitMessage(0) };
             LRESULT(0)
         }
+        WM_APP_NEW_TAB => {
+            let start = START_PAGE.with(|s| s.borrow().clone());
+            if let Err(e) = new_tab_flow(hwnd, Some(start), true) {
+                log(&format!("ERROR new tab: {e}"));
+            }
+            LRESULT(0)
+        }
+        WM_APP_CLOSE_TAB => {
+            close_tab(hwnd, w_param.0);
+            LRESULT(0)
+        }
+        WM_APP_CYCLE_TAB => {
+            let dir = if w_param.0 == usize::MAX { -1 } else { 1 };
+            cycle_tab(hwnd, dir);
+            LRESULT(0)
+        }
+        WM_APP_SELECT_TAB => {
+            select_tab(hwnd, w_param.0, "msg");
+            LRESULT(0)
+        }
         _ => unsafe { DefWindowProcW(hwnd, msg, w_param, l_param) },
     }
+}
+
+fn handle_bar_click(hwnd: HWND, x: i32, y: i32) {
+    if y >= bar_h() {
+        return;
+    }
+    let mut cr = RECT::default();
+    unsafe {
+        let _ = GetClientRect(hwnd, &mut cr);
+    }
+    let width = cr.right - cr.left;
+    let n = TABS.with(|t| t.borrow().len());
+    let layout = compute_layout(width, n);
+    if x >= layout.plus.0 && x < layout.plus.1 {
+        log("CLICK plus new tab");
+        unsafe {
+            let _ = PostMessageW(Some(hwnd), WM_APP_NEW_TAB, WPARAM(0), LPARAM(0));
+        }
+        return;
+    }
+    for (i, (x0, x1)) in layout.tabs.iter().enumerate() {
+        if x >= *x0 && x < *x1 {
+            if x >= x1 - layout.close_w {
+                log(&format!("CLICK close tab idx={i}"));
+                unsafe {
+                    let _ = PostMessageW(Some(hwnd), WM_APP_CLOSE_TAB, WPARAM(i), LPARAM(0));
+                }
+            } else {
+                log(&format!("CLICK tab idx={i}"));
+                unsafe {
+                    let _ = PostMessageW(Some(hwnd), WM_APP_SELECT_TAB, WPARAM(i), LPARAM(0));
+                }
+            }
+            return;
+        }
+        if x < *x0 {
+            break;
+        }
+    }
+}
+
+fn close_all_tabs() {
+    let tabs: Vec<Tab> = TABS.with(|t| t.borrow_mut().drain(..).collect());
+    for tab in tabs {
+        unsafe {
+            let _ = tab.controller.Close();
+        }
+    }
+    ACTIVE.with(|a| a.set(0));
+}
+
+fn select_tab(hwnd: HWND, idx: usize, why: &str) {
+    let len = TABS.with(|t| t.borrow().len());
+    if len == 0 {
+        return;
+    }
+    let idx = idx.min(len - 1);
+    let prev = active_index();
+    ACTIVE.with(|a| a.set(idx));
+    apply_layout(hwnd);
+    focus_active();
+    update_window_title(hwnd);
+    invalidate_bar(hwnd);
+    let id = active_tab_id().unwrap_or(0);
+    log(&format!(
+        "TAB_SELECT [t{id}] {}/{} {} {}",
+        idx + 1,
+        len,
+        if prev == idx { "mismo" } else { "cambio" },
+        why
+    ));
+}
+
+fn cycle_tab(hwnd: HWND, dir: i32) {
+    let len = TABS.with(|t| t.borrow().len());
+    if len == 0 {
+        return;
+    }
+    let cur = active_index() as i32;
+    let next = (cur + dir).rem_euclid(len as i32) as usize;
+    select_tab(hwnd, next, if dir < 0 { "Ctrl+Shift+Tab" } else { "Ctrl+Tab" });
+}
+
+fn close_tab(hwnd: HWND, idx: usize) {
+    let removed = TABS.with(|t| {
+        let mut tabs = t.borrow_mut();
+        if idx < tabs.len() {
+            Some(tabs.remove(idx))
+        } else {
+            None
+        }
+    });
+    let Some(tab) = removed else { return };
+    let len_after = TABS.with(|t| t.borrow().len());
+    let active_before = active_index();
+    let new_active = if len_after == 0 {
+        0
+    } else if idx < active_before {
+        active_before - 1
+    } else if idx == active_before {
+        active_before.min(len_after - 1)
+    } else {
+        active_before
+    };
+    ACTIVE.with(|a| a.set(new_active));
+    unsafe {
+        let _ = tab.controller.Close();
+    }
+    log(&format!(
+        "TAB_CLOSE [t{}] idx={idx} restan={len_after}",
+        tab.id
+    ));
+    if len_after == 0 {
+        log("LAST_TAB_CLOSED");
+        unsafe {
+            let _ = DestroyWindow(hwnd);
+        }
+        return;
+    }
+    apply_layout(hwnd);
+    focus_active();
+    update_window_title(hwnd);
+    invalidate_bar(hwnd);
+}
+
+fn update_tab_title(id: u32, title: &str) -> bool {
+    let is_active = TABS.with(|t| {
+        let mut tabs = t.borrow_mut();
+        let idx = active_index();
+        for (i, tab) in tabs.iter_mut().enumerate() {
+            if tab.id == id {
+                tab.title = title.to_string();
+                return i == idx;
+            }
+        }
+        false
+    });
+    is_active
+}
+
+fn update_tab_url(id: u32, url: &str) {
+    TABS.with(|t| {
+        let mut tabs = t.borrow_mut();
+        for tab in tabs.iter_mut() {
+            if tab.id == id {
+                tab.url = url.to_string();
+                break;
+            }
+        }
+    });
+}
+
+fn new_tab_flow(hwnd: HWND, url: Option<String>, activate: bool) -> PocResult<()> {
+    if CREATING.with(|c| c.replace(true)) {
+        log("TAB_BUSY");
+        return Ok(());
+    }
+    let res = create_tab(hwnd, url, activate);
+    CREATING.with(|c| c.set(false));
+    res
+}
+
+fn create_tab(hwnd: HWND, url: Option<String>, activate: bool) -> PocResult<()> {
+    let env = ENVIRONMENT
+        .with(|e| e.borrow().clone())
+        .ok_or("sin ICoreWebView2Environment")?;
+    let target = url.unwrap_or_else(|| START_PAGE.with(|s| s.borrow().clone()));
+
+    let controller = {
+        let (tx, rx) = mpsc::channel();
+        let env2 = env.clone();
+        CreateCoreWebView2ControllerCompletedHandler::wait_for_async_operation(
+            Box::new(move |handler| unsafe {
+                env2.CreateCoreWebView2Controller(hwnd, &handler)
+                    .map_err(webview2_com::Error::WindowsError)
+            }),
+            Box::new(move |error_code, controller| -> windows::core::Result<()> {
+                error_code?;
+                tx.send(controller.ok_or_else(|| windows::core::Error::from(E_POINTER)))
+                    .map_err(|_| windows::core::Error::from(E_FAIL))?;
+                Ok(())
+            }),
+        )?;
+        rx.recv()
+            .map_err(|_| webview2_com::Error::SendError)??
+    };
+    let webview = unsafe { controller.CoreWebView2()? };
+    let id = NEXT_ID.with(|n| {
+        let v = n.get();
+        n.set(v.saturating_add(1));
+        v
+    });
+    log(&format!("TAB_CREATE [t{id}] url={}", short_url(&target)));
+
+    setup_tab_handlers(hwnd, id, &controller, &webview, &env)?;
+
+    let tab = Tab {
+        id,
+        controller: controller.clone(),
+        webview: webview.clone(),
+        title: String::new(),
+        url: String::new(),
+    };
+    let idx = TABS.with(|t| {
+        let mut tabs = t.borrow_mut();
+        tabs.push(tab);
+        tabs.len() - 1
+    });
+    if activate {
+        ACTIVE.with(|a| a.set(idx));
+    }
+    apply_layout(hwnd);
+    if activate {
+        focus_active();
+        update_window_title(hwnd);
+    }
+    invalidate_bar(hwnd);
+    let total = TABS.with(|t| t.borrow().len());
+    log(&format!(
+        "TAB_READY [t{id}] idx={idx} activa={activate} total={total} viewport={}x{}",
+        {
+            let mut cr = RECT::default();
+            unsafe {
+                let _ = GetClientRect(hwnd, &mut cr);
+            }
+            cr.right - cr.left
+        },
+        {
+            let mut cr = RECT::default();
+            unsafe {
+                let _ = GetClientRect(hwnd, &mut cr);
+            }
+            (cr.bottom - cr.top) - bar_h()
+        }
+    ));
+
+    let target_wide = wide(&target);
+    log(&format!("NAVIGATE [t{id}] {}", short_url(&target)));
+    unsafe { webview.Navigate(PCWSTR(target_wide.as_ptr()))? };
+    Ok(())
+}
+
+fn setup_tab_handlers(
+    hwnd: HWND,
+    id: u32,
+    controller: &ICoreWebView2Controller,
+    webview: &ICoreWebView2,
+    env: &ICoreWebView2Environment,
+) -> PocResult<()> {
+    let mut token = 0i64;
+
+    // Script de inicio (cosméticos / preparación de página antes de sus scripts).
+    let init_js = wide(INIT_JS);
+    {
+        let wv = webview.clone();
+        AddScriptToExecuteOnDocumentCreatedCompletedHandler::wait_for_async_operation(
+            Box::new(move |handler| unsafe {
+                wv.AddScriptToExecuteOnDocumentCreated(PCWSTR(init_js.as_ptr()), &handler)
+                    .map_err(webview2_com::Error::WindowsError)
+            }),
+            Box::new(|error_code, _id| -> windows::core::Result<()> {
+                error_code?;
+                Ok(())
+            }),
+        )?;
+    }
+    log(&format!("INIT_SCRIPT_READY [t{id}]"));
+
+    let title_handler = DocumentTitleChangedEventHandler::create(Box::new(move |sender, _args| {
+        if let Some(wv) = sender {
+            let mut ptr = PWSTR::null();
+            if unsafe { wv.DocumentTitle(&mut ptr) }.is_ok() {
+                let title = take_pwstr(ptr);
+                if !title.is_empty() {
+                    let is_active = update_tab_title(id, &title);
+                    log(&format!("TITLE [t{id}] {}", short_url(&title)));
+                    if is_active {
+                        update_window_title(hwnd);
+                    }
+                    invalidate_bar(hwnd);
+                }
+            }
+        }
+        Ok(())
+    }));
+    unsafe { webview.add_DocumentTitleChanged(&title_handler, &mut token)? };
+
+    let start_handler = NavigationStartingEventHandler::create(Box::new(move |_sender, args| {
+        if let Some(args) = args {
+            let mut ptr = PWSTR::null();
+            if unsafe { args.Uri(&mut ptr) }.is_ok() {
+                let uri = take_pwstr(ptr);
+                update_tab_url(id, &uri);
+                log(&format!("NAV_START [t{id}] {}", short_url(&uri)));
+                invalidate_bar(hwnd);
+            }
+        }
+        Ok(())
+    }));
+    unsafe { webview.add_NavigationStarting(&start_handler, &mut token)? };
+
+    let completed_handler = NavigationCompletedEventHandler::create(Box::new(move |_sender, args| {
+        let mut ok = false;
+        if let Some(args) = args {
+            let mut b = BOOL(0);
+            if unsafe { args.IsSuccess(&mut b) }.is_ok() {
+                ok = b.as_bool();
+            }
+        }
+        log(&format!("NAV_DONE [t{id}] success={ok}"));
+        Ok(())
+    }));
+    unsafe { webview.add_NavigationCompleted(&completed_handler, &mut token)? };
+
+    let popup_handler = NewWindowRequestedEventHandler::create(Box::new(move |sender, args| {
+        if let Some(args) = args {
+            let mut ptr = PWSTR::null();
+            if unsafe { args.Uri(&mut ptr) }.is_ok() {
+                let uri = take_pwstr(ptr);
+                let _ = unsafe { args.SetHandled(true) };
+                log(&format!("POPUP_SAME_TAB [t{id}] {}", short_url(&uri)));
+                if let Some(wv) = sender {
+                    let w = wide(&uri);
+                    let _ = unsafe { wv.Navigate(PCWSTR(w.as_ptr())) };
+                }
+            }
+        }
+        Ok(())
+    }));
+    unsafe { webview.add_NewWindowRequested(&popup_handler, &mut token)? };
+
+    // Bloqueo de recursos (equivalente mínimo a Escudos): responde 403 a anuncios locales
+    // y dominios de anuncios conocidos sin salir a la red.
+    let env_for_block = env.clone();
+    unsafe {
+        webview.AddWebResourceRequestedFilter(w!("*"), COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL)?;
+    }
+    let block_handler = WebResourceRequestedEventHandler::create(Box::new(move |_sender, args| {
+        unsafe {
+            if let Some(args) = args {
+                if let Ok(request) = args.Request() {
+                    let mut ptr = PWSTR::null();
+                    if request.Uri(&mut ptr).is_ok() {
+                        let uri = take_pwstr(ptr);
+                        if should_block(&uri) {
+                            let response = env_for_block.CreateWebResourceResponse(
+                                None::<&windows::Win32::System::Com::IStream>,
+                                403,
+                                w!("Blocked"),
+                                w!("Content-Type: text/plain"),
+                            );
+                            if let Ok(response) = response {
+                                let _ = args.SetResponse(&response);
+                                log(&format!("BLOCKED [t{id}] {}", short_url(&uri)));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Ok(())
+    }));
+    unsafe { webview.add_WebResourceRequested(&block_handler, &mut token)? };
+    log(&format!("BLOCKER_READY [t{id}]"));
+
+    // Atajos propios: Ctrl+T (nueva), Ctrl+W (cerrar), Ctrl+Tab / Ctrl+Shift+Tab,
+    // Ctrl+1..9 (seleccionar), F5/Ctrl+R (recargar), Alt+←/→, F12 (DevTools).
+    let accel_wv = webview.clone();
+    let accel_handler = AcceleratorKeyPressedEventHandler::create(Box::new(move |_sender, args| {
+        let Some(args) = args else { return Ok(()) };
+        let mut kind = COREWEBVIEW2_KEY_EVENT_KIND_KEY_DOWN;
+        let mut vk = 0u32;
+        let mut lparam = 0i32;
+        unsafe {
+            let _ = args.KeyEventKind(&mut kind);
+            if kind != COREWEBVIEW2_KEY_EVENT_KIND_KEY_DOWN {
+                return Ok(());
+            }
+            let _ = args.VirtualKey(&mut vk);
+            let _ = args.KeyEventLParam(&mut lparam);
+        }
+        let alt = (lparam & (1 << 29)) != 0;
+        let ctrl = unsafe { GetKeyState(0x11) } < 0;
+        let shift = unsafe { GetKeyState(0x10) } < 0;
+
+        if ctrl && !alt {
+            match vk {
+                0x54 => {
+                    let _ = unsafe { args.SetHandled(true) };
+                    log("KEY Ctrl+T new tab");
+                    unsafe {
+                        let _ = PostMessageW(Some(hwnd), WM_APP_NEW_TAB, WPARAM(0), LPARAM(0));
+                    }
+                    return Ok(());
+                }
+                0x57 => {
+                    let _ = unsafe { args.SetHandled(true) };
+                    let idx = active_index();
+                    log(&format!("KEY Ctrl+W close tab idx={idx}"));
+                    unsafe {
+                        let _ = PostMessageW(
+                            Some(hwnd),
+                            WM_APP_CLOSE_TAB,
+                            WPARAM(idx),
+                            LPARAM(0),
+                        );
+                    }
+                    return Ok(());
+                }
+                0x09 => {
+                    let _ = unsafe { args.SetHandled(true) };
+                    log(if shift {
+                        "KEY Ctrl+Shift+Tab prev tab"
+                    } else {
+                        "KEY Ctrl+Tab next tab"
+                    });
+                    unsafe {
+                        let _ = PostMessageW(
+                            Some(hwnd),
+                            WM_APP_CYCLE_TAB,
+                            WPARAM(if shift { usize::MAX } else { 1 }),
+                            LPARAM(0),
+                        );
+                    }
+                    return Ok(());
+                }
+                0x31..=0x39 => {
+                    let _ = unsafe { args.SetHandled(true) };
+                    let len = TABS.with(|t| t.borrow().len());
+                    if len > 0 {
+                        let idx = if vk == 0x39 {
+                            len - 1
+                        } else {
+                            (vk - 0x31) as usize
+                        };
+                        log(&format!("KEY Ctrl+{} select idx={idx}", vk - 0x30));
+                        unsafe {
+                            let _ = PostMessageW(
+                                Some(hwnd),
+                                WM_APP_SELECT_TAB,
+                                WPARAM(idx),
+                                LPARAM(0),
+                            );
+                        }
+                    }
+                    return Ok(());
+                }
+                0x52 => {
+                    let _ = unsafe { accel_wv.Reload() };
+                    let _ = unsafe { args.SetHandled(true) };
+                    log(&format!("KEY Ctrl+R reload [t{id}]"));
+                    return Ok(());
+                }
+                _ => {}
+            }
+        }
+
+        match vk {
+            0x74 => {
+                let _ = unsafe { accel_wv.Reload() };
+                let _ = unsafe { args.SetHandled(true) };
+                log(&format!("KEY F5 reload [t{id}]"));
+            }
+            0x25 if alt => {
+                let _ = unsafe { accel_wv.GoBack() };
+                let _ = unsafe { args.SetHandled(true) };
+                log(&format!("KEY Alt+Left back [t{id}]"));
+            }
+            0x27 if alt => {
+                let _ = unsafe { accel_wv.GoForward() };
+                let _ = unsafe { args.SetHandled(true) };
+                log(&format!("KEY Alt+Right forward [t{id}]"));
+            }
+            0x7B => {
+                let _ = unsafe { accel_wv.OpenDevToolsWindow() };
+                let _ = unsafe { args.SetHandled(true) };
+                log(&format!("KEY F12 devtools [t{id}]"));
+            }
+            _ => {}
+        }
+        Ok(())
+    }));
+    unsafe { controller.add_AcceleratorKeyPressed(&accel_handler, &mut token)? };
+    Ok(())
 }
 
 type PocResult<T> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -213,6 +1063,7 @@ type PocResult<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 fn main() -> PocResult<()> {
     let args: Vec<String> = env::args().collect();
     let mut url_arg: Option<String> = None;
+    let mut extra_tabs: Vec<String> = Vec::new();
     let mut user_data_arg: Option<String> = None;
     let mut log_arg: Option<String> = None;
     let mut i = 1;
@@ -222,6 +1073,12 @@ fn main() -> PocResult<()> {
                 i += 1;
                 if let Some(v) = args.get(i) {
                     url_arg = Some(v.clone());
+                }
+            }
+            "--tab" => {
+                i += 1;
+                if let Some(v) = args.get(i) {
+                    extra_tabs.push(v.clone());
                 }
             }
             "--user-data" => {
@@ -269,6 +1126,9 @@ fn main() -> PocResult<()> {
         HiDpi::SetProcessDpiAwareness(HiDpi::PROCESS_PER_MONITOR_DPI_AWARE)?;
     }
 
+    let start_page = html_data_url(START_HTML);
+    START_PAGE.with(|s| *s.borrow_mut() = start_page);
+
     let hinstance = unsafe { HINSTANCE(GetModuleHandleW(None)?.0) };
     let class_name = w!("JupiterWebView2Poc");
     let window_class = WNDCLASSW {
@@ -295,9 +1155,18 @@ fn main() -> PocResult<()> {
             None,
         )?
     };
+    MAIN_HWND.with(|h| h.set(Some(hwnd)));
 
-    // Ajustar el área cliente a 1266×754 DIP (1582×942 físicos a 125 %), el mismo viewport
-    // que la ventana CEF de Jupiter a 1280×860, para que la medición de página sea comparable.
+    let dpi = {
+        let d = unsafe { HiDpi::GetDpiForWindow(hwnd) };
+        if d == 0 { 96 } else { d }
+    };
+    DPI.with(|d| d.set(dpi));
+    log(&format!("DPI dpi={dpi} bar_h={}", bar_h()));
+
+    // Ajustar el área cliente a 1266×754 DIP (1582×942 físicos a 125 %) de página, el mismo
+    // viewport que la ventana CEF de Jupiter a 1280×860, más la altura de la barra de
+    // pestañas para que el área de página siga siendo comparable.
     {
         let mut wr = RECT::default();
         let mut cr = RECT::default();
@@ -314,7 +1183,7 @@ fn main() -> PocResult<()> {
                 175,
                 5,
                 1582 + extra_w,
-                942 + extra_h,
+                942 + bar_h() + extra_h,
                 WindowsAndMessaging::SWP_NOZORDER | WindowsAndMessaging::SWP_NOACTIVATE,
             )?;
         }
@@ -370,217 +1239,29 @@ fn main() -> PocResult<()> {
         rx.recv()
             .map_err(|_| webview2_com::Error::SendError)??
     };
+    ENVIRONMENT.with(|e| *e.borrow_mut() = Some(environment));
     log("ENV_READY");
 
-    let controller = {
-        let (tx, rx) = mpsc::channel();
-        let env = environment.clone();
-        CreateCoreWebView2ControllerCompletedHandler::wait_for_async_operation(
-            Box::new(move |handler| unsafe {
-                env.CreateCoreWebView2Controller(hwnd, &handler)
-                    .map_err(webview2_com::Error::WindowsError)
-            }),
-            Box::new(move |error_code, controller| -> windows::core::Result<()> {
-                error_code?;
-                tx.send(controller.ok_or_else(|| windows::core::Error::from(E_POINTER)))
-                    .map_err(|_| windows::core::Error::from(E_FAIL))?;
-                Ok(())
-            }),
-        )?;
-        rx.recv()
-            .map_err(|_| webview2_com::Error::SendError)??
-    };
-
-    let mut client_rect = RECT::default();
-    unsafe { GetClientRect(hwnd, &mut client_rect)? };
-    unsafe {
-        controller.SetBounds(client_rect)?;
-        controller.SetIsVisible(true)?;
+    let target = url_arg.unwrap_or_else(|| START_PAGE.with(|s| s.borrow().clone()));
+    new_tab_flow(hwnd, Some(target), true)?;
+    for extra in extra_tabs {
+        if let Err(e) = new_tab_flow(hwnd, Some(extra), false) {
+            log(&format!("ERROR extra tab: {e}"));
+        }
     }
-    let webview = unsafe { controller.CoreWebView2()? };
-    log(&format!(
-        "CONTROLLER_READY viewport={}x{}",
-        client_rect.right - client_rect.left,
-        client_rect.bottom - client_rect.top
-    ));
-    CONTROLLER.with(|c| {
-        *c.borrow_mut() = Some(controller.clone());
-    });
-    WEBVIEW.with(|w| {
-        *w.borrow_mut() = Some(webview.clone());
-    });
 
-    // Script de inicio (cosméticos / preparación de página antes de sus scripts).
-    let init_js = wide(INIT_JS);
-    {
-        let wv = webview.clone();
-        AddScriptToExecuteOnDocumentCreatedCompletedHandler::wait_for_async_operation(
-            Box::new(move |handler| unsafe {
-                wv.AddScriptToExecuteOnDocumentCreated(PCWSTR(init_js.as_ptr()), &handler)
-                    .map_err(webview2_com::Error::WindowsError)
-            }),
-            Box::new(|error_code, _id| -> windows::core::Result<()> {
-                error_code?;
-                Ok(())
-            }),
-        )?;
-    }
-    log("INIT_SCRIPT_READY");
-
-    let mut token = 0i64;
-    let title_handler = DocumentTitleChangedEventHandler::create(Box::new(move |sender, _args| {
-        if let Some(wv) = sender {
-            let mut ptr = PWSTR::null();
-            if unsafe { wv.DocumentTitle(&mut ptr) }.is_ok() {
-                let title = take_pwstr(ptr);
-                if !title.is_empty() {
-                    let full = format!("{title} - Jupiter Rust (WebView2 PoC)");
-                    let w = wide(&full);
-                    unsafe {
-                        let _ = SetWindowTextW(hwnd, PCWSTR(w.as_ptr()));
-                    }
-                    log(&format!("TITLE {}", short_url(&title)));
-                }
-            }
-        }
-        Ok(())
-    }));
-    unsafe { webview.add_DocumentTitleChanged(&title_handler, &mut token)? };
-
-    let start_handler = NavigationStartingEventHandler::create(Box::new(|_sender, args| {
-        if let Some(args) = args {
-            let mut ptr = PWSTR::null();
-            if unsafe { args.Uri(&mut ptr) }.is_ok() {
-                log(&format!("NAV_START {}", short_url(&take_pwstr(ptr))));
-            }
-        }
-        Ok(())
-    }));
-    unsafe { webview.add_NavigationStarting(&start_handler, &mut token)? };
-
-    let completed_handler = NavigationCompletedEventHandler::create(Box::new(|_sender, args| {
-        let mut ok = false;
-        if let Some(args) = args {
-            let mut b = BOOL(0);
-            if unsafe { args.IsSuccess(&mut b) }.is_ok() {
-                ok = b.as_bool();
-            }
-        }
-        log(&format!("NAV_DONE success={ok}"));
-        Ok(())
-    }));
-    unsafe { webview.add_NavigationCompleted(&completed_handler, &mut token)? };
-
-    let popup_handler = NewWindowRequestedEventHandler::create(Box::new(|sender, args| {
-        if let Some(args) = args {
-            let mut ptr = PWSTR::null();
-            if unsafe { args.Uri(&mut ptr) }.is_ok() {
-                let uri = take_pwstr(ptr);
-                let _ = unsafe { args.SetHandled(true) };
-                log(&format!("POPUP_SAME_TAB {}", short_url(&uri)));
-                if let Some(wv) = sender {
-                    let w = wide(&uri);
-                    let _ = unsafe { wv.Navigate(PCWSTR(w.as_ptr())) };
-                }
-            }
-        }
-        Ok(())
-    }));
-    unsafe { webview.add_NewWindowRequested(&popup_handler, &mut token)? };
-
-    // Bloqueo de recursos (equivalente mínimo a Escudos): responde 403 a anuncios locales
-    // y dominios de anuncios conocidos sin salir a la red cuando se cancela.
-    let env_for_block = environment.clone();
-    unsafe {
-        webview.AddWebResourceRequestedFilter(
-            w!("*"),
-            COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL,
-        )?;
-    }
-    let block_handler = WebResourceRequestedEventHandler::create(Box::new(move |_sender, args| {
-        unsafe {
-            if let Some(args) = args {
-                if let Ok(request) = args.Request() {
-                    let mut ptr = PWSTR::null();
-                    if request.Uri(&mut ptr).is_ok() {
-                        let uri = take_pwstr(ptr);
-                        if should_block(&uri) {
-                            let response = env_for_block.CreateWebResourceResponse(
-                                None::<&windows::Win32::System::Com::IStream>,
-                                403,
-                                w!("Blocked"),
-                                w!("Content-Type: text/plain"),
-                            );
-                            if let Ok(response) = response {
-                                let _ = args.SetResponse(&response);
-                                log(&format!("BLOCKED {}", short_url(&uri)));
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        Ok(())
-    }));
-    unsafe { webview.add_WebResourceRequested(&block_handler, &mut token)? };
-    log("BLOCKER_READY");
-
-    // Atajos propios: F5 recargar, Alt+←/→ historial, F12 DevTools.
-    let accel_handler = AcceleratorKeyPressedEventHandler::create(Box::new(|sender, args| {
-        let Some(args) = args else { return Ok(()) };
-        let mut kind = COREWEBVIEW2_KEY_EVENT_KIND_KEY_DOWN;
-        let mut vk = 0u32;
-        let mut lparam = 0i32;
-        unsafe {
-            let _ = args.KeyEventKind(&mut kind);
-            if kind != COREWEBVIEW2_KEY_EVENT_KIND_KEY_DOWN {
-                return Ok(());
-            }
-            let _ = args.VirtualKey(&mut vk);
-            let _ = args.KeyEventLParam(&mut lparam);
-        }
-        let alt = (lparam & (1 << 29)) != 0;
-        let _controller = sender;
-        let webview = WEBVIEW.with(|w| w.borrow().clone());
-        let Some(wv) = webview else { return Ok(()) };
-        match vk {
-            0x74 => {
-                let _ = unsafe { wv.Reload() };
-                let _ = unsafe { args.SetHandled(true) };
-                log("KEY F5 reload");
-            }
-            0x25 if alt => {
-                let _ = unsafe { wv.GoBack() };
-                let _ = unsafe { args.SetHandled(true) };
-                log("KEY Alt+Left back");
-            }
-            0x27 if alt => {
-                let _ = unsafe { wv.GoForward() };
-                let _ = unsafe { args.SetHandled(true) };
-                log("KEY Alt+Right forward");
-            }
-            0x7B => {
-                let _ = unsafe { wv.OpenDevToolsWindow() };
-                let _ = unsafe { args.SetHandled(true) };
-                log("KEY F12 devtools");
-            }
-            _ => {}
-        }
-        Ok(())
-    }));
-    unsafe { controller.add_AcceleratorKeyPressed(&accel_handler, &mut token)? };
-
-    let target = url_arg.unwrap_or_else(|| html_data_url(START_HTML));
-    let target_wide = wide(&target);
-    log(&format!("NAVIGATE {}", short_url(&target)));
-    unsafe { webview.Navigate(PCWSTR(target_wide.as_ptr()))? };
     unsafe {
         let _ = ShowWindow(hwnd, SW_SHOW);
         let _ = UpdateWindow(hwnd);
         let _ = SetFocus(Some(hwnd));
-        let _ = controller.MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
     }
-    log("WINDOW_SHOWN");
+    focus_active();
+    update_window_title(hwnd);
+    invalidate_bar(hwnd);
+    log(&format!(
+        "WINDOW_SHOWN tabs={}",
+        TABS.with(|t| t.borrow().len())
+    ));
 
     let mut msg = MSG::default();
     loop {
@@ -593,13 +1274,7 @@ fn main() -> PocResult<()> {
             DispatchMessageW(&msg);
         }
     }
-    let ctrl = CONTROLLER.with(|c| c.borrow_mut().take());
-    if let Some(ctrl) = ctrl {
-        let _ = unsafe { ctrl.Close() };
-    }
-    WEBVIEW.with(|w| {
-        let _ = w.borrow_mut().take();
-    });
+    close_all_tabs();
     log("EXIT");
     Ok(())
 }

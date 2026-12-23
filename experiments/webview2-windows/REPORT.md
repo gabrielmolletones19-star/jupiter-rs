@@ -100,6 +100,62 @@ Nota: al navegar desde YouTube a `example.com` en la **misma vista**, el rendere
 7 procesos / 338 MB WS. CEF también retiene caché tras 4K, pero aquí se hace explícito que el
 PoC no tiene aún Memory Saver/paginación ni chrome nativa.
 
+## Avance 2026-12-23 — multipestaña real en la PoC
+
+Rama `experiments/webview2-windows-avances` (sobre `origin/experiments/webview2-windows`).
+`src/main.rs` pasa de una única vista a **N `ICoreWebView2Controller` emparentados al mismo
+HWND** (una WebView2 completa por pestaña):
+
+- Estructura `Tab { id, controller, webview, title, url }` en `Vec` con índice activo;
+  `SetBounds`/`SetIsVisible` dejan visible solo la activa, que ocupa el área bajo la barra.
+- Barra de pestañas nativa **GDI** (`WM_PAINT`): título (elidido), `×` por pestaña, botón `+`,
+  pestaña activa con fondo y subrayado acento; hit-test en `WM_LBUTTONDOWN`. Alto = 34 DIP
+  (43 px a 125 %); se suma a la altura de la ventana para que el viewport de página siga
+  siendo 1582×942 físicos (1266×754 CSS).
+- Cada pestaña registra su propio script de inicio, bloqueador `WebResourceRequested`,
+  `DocumentTitleChanged`, `NavigationStarting/Completed`, `NewWindowRequested` y
+  `AcceleratorKeyPressed`; los logs y el título de ventana llevan `[tN]` / `[n/N]`.
+- Atajos (en `AcceleratorKeyPressed`, con `GetKeyState`): `Ctrl+T`, `Ctrl+W`, `Ctrl+Tab`,
+  `Ctrl+Shift+Tab`, `Ctrl+1..8`, `Ctrl+9`, `Ctrl+R`/`F5`, `Alt+←/→`, `F12`. Cerrar la última
+  pestaña cierra la ventana.
+- Foco al cambiar/crear pestaña: `SetFocus(hwnd)` + `MoveFocus(PROGRAMMATIC)`. Sin ello, tras
+  crear una pestaña las teclas se perdían en el HWND principal.
+- Nueva opción `--tab <url>` repetible (abre pestañas extra en segundo plano al arrancar) y
+  botón `+`/`Ctrl+T` abren la página interna. `/json/list` de CDP expone **un target `page`
+  por pestaña** (comprobado con 4 pestañas).
+- Release: **440 320 B** (~430 KB, +31 KB frente a la PoC de una vista).
+
+Prueba automatizada (teclado real con `keybd_event` y clics por `PostMessage` en la ventana):
+abrir con clic en `+` (2 pestañas), clic en pestaña, `Ctrl+T` ×2 (hasta 3-4), `Ctrl+Tab`,
+`Ctrl+Shift+Tab`, `Ctrl+2`, `Ctrl+9`, `F5` (recarga con `NAV_START/NAV_DONE`), clic en `×`,
+`Ctrl+W` hasta vaciar pestañas → `LAST_TAB_CLOSED` + `EXIT`, proceso cerrado y **0**
+`msedgewebview2.exe` restantes con ese perfil. Nota: la sesión de prueba debe poner la
+ventana realmente en primer plano (`AttachThreadInput` + `SetForegroundWindow`); si no,
+`keybd_event` va a otra ventana. Captura verificada con `PrintWindow`:
+`docs/capturas/despues-webview2-pestanas-windows.png`.
+
+Medición rápida con `bench.ps1` (release, perfil temporal nuevo, ventana real, 8 s tras 4-6 s
+de reposo, CDP apagado, pestañas = página interna):
+
+| Escenario (reposo) | Procesos | WS | Privada | CPU (% total 12 hilos) | De un núcleo |
+|---|---:|---:|---:|---:|---:|
+| WebView2 · 1 pestaña inicio | 7 | 327 MiB | 160 MiB | 0,11 % | 0,01 |
+| WebView2 · 3 pestañas inicio (2 ocultas) | 9 | 439 MiB | 232 MiB | 0,05 % | 0,01 |
+
+Cada pestaña oculta extra en la página interna añade **~1 renderer (proceso), ~56 MiB WS y
+~36 MiB privada** (2 renderers extra: 53+52 MiB WS; GPU +~31 MiB privada; browser +4 MiB).
+No hay descarte de pestañas ocultas todavía.
+
+Límites y siguientes pasos de esta iteración:
+1. `window.open` sigue redirigiendo a la misma pestaña (se podría abrir pestaña nueva si es
+   `NewWindowRequested` con `SetHandled`); sin menú/arrastrar pestañas, overflow horizontal,
+   favicons/spinner ni restauración de sesión.
+2. Barra GDI sin `WM_DPICHANGED`; temas claro/oscuro fijos y alto 34 DIP.
+3. Medir la misma matriz de pestañas contra CEF en Windows (1/3/5 pestañas inicio y webs
+   reales) y probar Memory Saver/descarte de WebView2 inactivas (`SetIsVisible(false)` ya
+   aplicado; falta liberar o hibernar) para ver si reduce el coste por pestaña.
+4. Validar DRM/Widevine, login real y la matriz S3 antes de decidir si merece canal opcional.
+
 ## Decisión y siguientes pasos
 
 **No se promociona a backend principal de Windows ni se mergea a `master`.** La puerta pedía
@@ -117,8 +173,8 @@ acepta el runtime de Edge y se valida una matriz más amplia). Si se continúa:
 2. Probar flags de rendimiento en `CoreWebView2EnvironmentOptions` (p. ej.
    `--disable-direct-composition`, límites de procesos/GPU) para ver si baja el 0,42 núcleo en
    4K sin romper hardware decode.
-3. Añadir chrome/tabs nativas (o evaluar pestañas WebView2) y medir arranque/memoria con
-   varias pestañas, formularios/login reales, DRM/Widevine y política de actualizaciones del
-   runtime Edge.
+3. Añadir chrome/tabs nativas (avance 2026-12-23: multipestaña básica con barra GDI y atajos
+   ya en la PoC) y medir arranque/memoria con varias pestañas, formularios/login reales,
+   DRM/Widevine y política de actualizaciones del runtime Edge.
 4. Repetir la matriz S3 (10 webs representativas) y decidir si merece un canal opcional; no
    sustituye a CEF en Linux ni es Rust puro (Blink/V8/Edge).
