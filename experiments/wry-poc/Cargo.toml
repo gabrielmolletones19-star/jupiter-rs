@@ -1,0 +1,24 @@
+[package]
+name = "jupiter-wry-poc"
+version = "0.1.0"
+edition = "2024"
+description = "PoC experimental de navegador ligero con wry (WebView2 en Windows, WebKitGTK en Linux) para evaluar una alternativa a CEF en Jupiter"
+publish = false
+
+# Crate independiente: no forma parte del workspace de jupiter-rs
+[workspace]
+
+[dependencies]
+wry = { version = "0.58", features = ["devtools"] }
+tao = "0.38"
+
+# En Linux, wry usa WebKitGTK + GTK 3 (misma versión de gtk que tao 0.38).
+[target.'cfg(any(target_os = "linux", target_os = "dragonfly", target_os = "freebsd", target_os = "openbsd", target_os = "netbsd"))'.dependencies]
+gtk = "0.19"
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+strip = true
+codegen-units = 1
+panic = "abort"

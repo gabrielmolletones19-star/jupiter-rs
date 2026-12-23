@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inicio - Jupiter Wry PoC</title>
+<style>
+  :root { color-scheme: dark; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+    background: #0f1115; color: #e8eaed;
+  }
+  h1 { margin: 0 0 4px; font-size: 30px; letter-spacing: -0.5px; }
+  p { margin: 0 0 22px; color: #9aa0a6; }
+  .links { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; max-width: 620px; }
+  a {
+    color: #8ab4f8; text-decoration: none; padding: 9px 16px;
+    border: 1px solid #3c4043; border-radius: 9px; background: #1a1d23;
+  }
+  a:hover { background: #242830; border-color: #5f6368; }
+  .tips { margin-top: 28px; color: #7f858c; font-size: 12.5px; text-align: center; }
+  code { background: #1a1d23; padding: 1px 6px; border-radius: 4px; color: #c6d4f7; }
+</style>
+</head>
+<body>
+  <h1>Jupiter · Wry PoC</h1>
+  <p>WebView2 en Windows · WebKitGTK en Linux · 2 pestañas de prueba</p>
+  <div class="links">
+    <a href="https://example.com">example.com</a>
+    <a href="https://www.wikipedia.org">wikipedia.org</a>
+    <a href="https://developer.mozilla.org">MDN</a>
+    <a href="https://github.com/tauri-apps/wry">wry en GitHub</a>
+  </div>
+  <div class="tips">
+    <code>Ctrl+L</code>/<code>F6</code> barra de URL · <code>Ctrl+T</code> cambia de pestaña (cicla) ·
+    <code>Ctrl+1</code>/<code>Ctrl+2</code> pestañas · <code>F5</code> recargar ·
+    <code>F12</code> DevTools · <code>Alt+←</code>/<code>Alt+→</code> atrás/adelante
+  </div>
+</body>
+</html>

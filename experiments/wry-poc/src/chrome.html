@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Jupiter Wry PoC</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    font: 12px/1.2 "Segoe UI", system-ui, sans-serif;
+    background: #202124; color: #e8eaed;
+    display: flex; align-items: center; gap: 6px;
+    padding: 0 8px; height: 46px;
+    border-bottom: 1px solid #3c4043;
+    user-select: none;
+  }
+  button {
+    background: #35363a; color: #e8eaed; border: 0; border-radius: 6px;
+    height: 28px; min-width: 28px; padding: 0 8px; cursor: pointer;
+    font-size: 13px;
+  }
+  button:hover { background: #4a4c50; }
+  #tabs { display: flex; gap: 4px; max-width: 40%; overflow: hidden; }
+  .tab {
+    height: 30px; max-width: 160px; min-width: 70px; padding: 0 10px;
+    background: #2c2d30; border-radius: 8px 8px 0 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    line-height: 30px; cursor: pointer; color: #bdc1c6;
+    border: 1px solid transparent; border-bottom: 0;
+  }
+  .tab.active { background: #3c4043; color: #fff; border-color: #5f6368; }
+  #url {
+    flex: 1; height: 30px; border-radius: 15px; border: 1px solid #5f6368;
+    background: #292a2d; color: #e8eaed; padding: 0 14px; outline: none;
+    font: 13px "Segoe UI", system-ui, sans-serif;
+  }
+  #url:focus { border-color: #8ab4f8; background: #202124; }
+  #status { color: #9aa0a6; font-size: 11px; max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+</style>
+</head>
+<body>
+  <button id="back" title="Atrás (Alt+Izq)">◀</button>
+  <button id="fwd" title="Adelante (Alt+Der)">▶</button>
+  <button id="reload" title="Recargar (F5)">⟳</button>
+  <div id="tabs">
+    <div class="tab active" id="tab0" title="Pestaña 1 (Ctrl+1)">Inicio</div>
+    <div class="tab" id="tab1" title="Pestaña 2 (Ctrl+2)">Inicio</div>
+  </div>
+  <input id="url" spellcheck="false" autocomplete="off" placeholder="Escribe una URL (Ctrl+L / F6)" />
+  <span id="status">listo</span>
+  <button id="devtools" title="DevTools (F12)">{ }</button>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const ipc = (msg) => window.ipc.postMessage(msg);
+  const urlInput = $("url");
+
+  // Llamada desde Rust con evaluate_script
+  window.setChrome = function (url, title, active, tabCount) {
+    document.title = title || "Jupiter Wry PoC";
+    if (document.activeElement !== urlInput) urlInput.value = url || "";
+    for (let i = 0; i < 2; i++) {
+      const el = $("tab" + i);
+      if (!el) continue;
+      el.style.display = (i < tabCount) ? "" : "none";
+      el.classList.toggle("active", i === active);
+      if (i === active && title) el.textContent = title;
+    }
+  };
+
+  window.setStatus = function (txt) {
+    $("status").textContent = txt;
+    $("status").title = txt;
+  };
+
+  $("back").onclick = () => ipc("back");
+  $("fwd").onclick = () => ipc("forward");
+  $("reload").onclick = () => ipc("reload");
+  $("devtools").onclick = () => ipc("devtools");
+  $("tab0").onclick = () => ipc("tab|0");
+  $("tab1").onclick = () => ipc("tab|1");
+
+  urlInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const v = urlInput.value.trim();
+      if (v) ipc("navigate|" + v);
+      urlInput.blur();
+      ipc("focus-content");
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      urlInput.blur();
+      ipc("focus-content");
+    }
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "F6" || (e.ctrlKey && e.key.toLowerCase() === "l")) {
+      e.preventDefault(); urlInput.focus(); urlInput.select();
+    } else if (e.key === "F5") { e.preventDefault(); ipc("reload"); }
+    else if (e.key === "F12") { e.preventDefault(); ipc("devtools"); }
+    else if (e.ctrlKey && e.key === "Tab") { e.preventDefault(); ipc("cycle-tab"); }
+    else if (e.ctrlKey && (e.key === "1" || e.key === "2")) { e.preventDefault(); ipc("tab|" + (e.key - 1)); }
+  });
+</script>
+</body>
+</html>
