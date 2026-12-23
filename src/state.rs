@@ -442,7 +442,9 @@ mod tests {
         );
         assert_eq!(sleeping_title("https://[::1]:8765/"), "[::1]");
         assert_eq!(sleeping_title("https://user@example.net/"), "example.net");
-        assert_eq!(sleeping_title("about:blank"), "Nueva pestaña");
-        assert_eq!(sleeping_title(""), "Nueva pestaña");
+        // El título de pestaña nueva sigue el idioma activo (no depende del locale del runner).
+        let new_tab = jupiter_core::i18n::ta("nav.tab_new");
+        assert_eq!(sleeping_title("about:blank"), new_tab);
+        assert_eq!(sleeping_title(""), new_tab);
     }
 }
