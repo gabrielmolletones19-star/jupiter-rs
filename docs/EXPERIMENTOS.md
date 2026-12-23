@@ -66,26 +66,33 @@ fuera de CEF) y licencias/riesgo de terceros.
   PSS/procesos y aguantar YouTube/webs habituales.
 - Nota: WebKitGTK no existe como backend oficial en Windows (solo Linux/WPE).
 
-### `experiments/wry-tauri` (Windows + Linux, avance inicial completado 2026-12-23)
-- Rama `experiments/wry-tauri` (`8253f47`), crate `experiments/wry-poc/` con `wry 0.58.2` +
-  `tao 0.38.0` (`devtools`), barra HTML + **3 WebViews hijas** (barra + 2 pestañas) en el
-  mismo `WebContext`, perfil en `%TEMP%\jupiter-wry-poc-profile`, atajos F5/F12/F6/Ctrl+L/
-  Ctrl+1-2/Alt+←→ y `--smoke` para autocierre. README, REPORT y captura en la rama.
-- **Windows (medido)**: compila y corre en release; exe **569 856 B (~557 KB)** sin runtime
-  WebView2; ventana 27–45 ms, barra lista 371–437 ms, 1.ª carga local 430–521 ms (remota
-  `example.com` 734 ms), cierre 25–49 ms sin procesos huérfanos. Memoria con 3 WebViews:
-  **415 MB WS / 209 MB privado en 10 procesos** (PoC 20 MB + 8 `msedgewebview2` 385 MB +
-  conhost 10 MB); la pestaña oculta con `set_visible(false)` sigue gastando su renderer.
-- **Limitaciones**: Linux (`gtk::Fixed` + `build_gtk`, WebKitGTK) escrito pero **no
-  compilado/validado**; `wry` no da intercepción de red tipo CEF (adblock requeriría
-  `webview2-com` en Windows y WebKitGTK en Linux, dos códigos); sin Widevine en WebView2 y
-  WebKitGTK depende de GStreamer; `tao` sin widgets (barra en HTML o toolkit aparte); sin
-  descarte de pestañas; atajos/DevTools no probados interactivamente del todo.
+### `experiments/wry-tauri` (Windows + Linux, 1/3/5 pestañas y descarte 2026-12-23)
+- Rama `experiments/wry-tauri` (`121206f`), crate `experiments/wry-poc/` con `wry 0.58.2` +
+  `tao 0.38.0` (`devtools`), barra HTML + WebViews hijas en el mismo `WebContext`, perfil en
+  `%TEMP%\jupiter-wry-poc-profile`, atajos y `--smoke`. Añadido `--tabs 1|3|5|9` con fixtures
+  locales (`about:poc-fixture-N`, 500 tarjetas, sin red), barra dinámica, `--policy hide|discard`
+  (ocultar vs destruir/recrear la WebView al cambiar de pestaña), `--cycle-tabs`,
+  `scripts/medir-memoria.ps1` y captura con 5 pestañas. Descarte+recreación validado con ciclo
+  2→3→4→5→1 y salida limpia (0 procesos restantes).
+- **Memoria (`hide`, WS / privada)**: 1 pestaña **413,4 / 221,7 MB** (7 WebView2); 3
+  **515,3 / 280,1 MB** (9); 5 **631,8 / 342,3 MB** (11); cada pestaña oculta viva ~55 MB WS y
+  ~30 MB privada. **`discard` (muestra a 4,2 s)**: 1 **397,4 / 214,0 MB**; 3 **407,1 / 228,1
+  MB**; 5 **408,5 / 226,0 MB** (siempre 7 WebView2); con 5 pestañas ahorra **223 MB WS y
+  116 MB privada** (la liberación de procesos tarda ~1 s+; a 0,6 s aún quedaban 461,8 MB y
+  8 procesos). Arranque 1/3/5 pestañas ~0,71 / 1,11 / 1,35 s; cierre ~30 ms.
+- **Hallazgo**: en Windows `with_html` (`NavigateToString`) no ejecuta `<script>` inline; la
+  barra va en `chrome.js` inyectado con `with_initialization_script`. El descarte pierde
+  estado JS/scroll y obliga a recargar la URL.
+- **Limitaciones**: Linux (GTK3/WebKitGTK) sigue sin compilar/validar; `wry` no da
+  intercepción de red tipo CEF (adblock requeriría `webview2-com` en Windows y WebKitGTK en
+  Linux, dos códigos); sin Widevine en WebView2 y WebKitGTK depende de GStreamer; `tao` sin
+  widgets (barra en HTML o toolkit aparte); Tauri 2.13.1 añadiría CLI/IPC/plugins/updater/
+  bundler pero el motor y la memoria serían los mismos; atajos/DevTools no probados a mano.
 - **Recomendación**: no migrar el navegador completo de CEF a wry/Tauri; sí vale como shell
-  ligero (~557 KB, arranque ~0,5 s) y, si se sigue, validar Linux, memoria a 10 pestañas y
-  `WebResourceRequested`. Prueba en Windows:
-  `cmd /c "scripts\build.cmd build --release --manifest-path experiments\wry-poc\Cargo.toml"`
-  (`CARGO_BUILD_JOBS=2`) y `experiments\wry-poc\target\release\jupiter-wry-poc.exe [URL] [--smoke]`.
+  ligero (~557 KB, arranque ~0,5 s) y el descarte de pestañas reduce mucho la RAM, pero el
+  adblock/DRM/códecs siguen siendo el talón de Aquiles. Probar:
+  `experiments\wry-poc\target\release\jupiter-wry-poc.exe --tabs 5 --policy discard --cycle-tabs --close-after-ms 8000`
+  y `powershell -NoProfile -ExecutionPolicy Bypass -File experiments\wry-poc\scripts\medir-memoria.ps1 -Tabs 5 -Policy discard`.
 
 ## Ramas experimentales previas (no fusionadas)
 - `experiments/webview2-windows` (`c8e0f45`): PoC base de WebView2 Windows (ver arriba).
