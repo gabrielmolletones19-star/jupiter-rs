@@ -1226,11 +1226,11 @@ fn set_find_bar_visible(window: Option<&Window>, ui: &NativeUi, show: bool) {
             let mut v = View::from(&ui.find_bar);
             window.add_child_view_at(Some(&mut v), FIND_BAR_INDEX);
         }
-    } else if !show && attached {
-        if let Some(window) = window {
-            let mut v = View::from(&ui.find_bar);
-            window.remove_child_view(Some(&mut v));
-        }
+    } else if !show && attached
+        && let Some(window) = window
+    {
+        let mut v = View::from(&ui.find_bar);
+        window.remove_child_view(Some(&mut v));
     }
     let flag = if show { 1 } else { 0 };
     for view in [
