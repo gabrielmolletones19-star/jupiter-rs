@@ -27,7 +27,7 @@ use webview2_com::{
     CreateCoreWebView2EnvironmentCompletedHandler, DocumentTitleChangedEventHandler,
     Microsoft::Web::WebView2::Win32::*, NavigationCompletedEventHandler,
     NavigationStartingEventHandler, NewWindowRequestedEventHandler,
-    WebResourceRequestedEventHandler, take_pwstr,
+    TrySuspendCompletedHandler, WebResourceRequestedEventHandler, take_pwstr,
 };
 use windows::Win32::Foundation::{
     COLORREF, E_FAIL, E_POINTER, HINSTANCE, HWND, LPARAM, LRESULT, RECT, WPARAM,
@@ -50,7 +50,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     SetWindowPos, SetWindowTextW, ShowWindow, TranslateMessage, WNDCLASSW, WS_OVERLAPPEDWINDOW,
     WS_VISIBLE,
 };
-use windows::core::{BOOL, PCWSTR, PWSTR, w};
+use windows::core::{BOOL, Interface, PCWSTR, PWSTR, w};
 
 static START: OnceLock<Instant> = OnceLock::new();
 static LOG_FILE: OnceLock<Mutex<Option<fs::File>>> = OnceLock::new();
@@ -58,10 +58,11 @@ static LOG_FILE: OnceLock<Mutex<Option<fs::File>>> = OnceLock::new();
 struct Tab {
     id: u32,
     controller: ICoreWebView2Controller,
-    #[allow(dead_code)]
     webview: ICoreWebView2,
     title: String,
     url: String,
+    activated: bool,
+    suspended: bool,
 }
 
 thread_local! {
@@ -73,6 +74,9 @@ thread_local! {
     static MAIN_HWND: Cell<Option<HWND>> = const { Cell::new(None) };
     static NEXT_ID: Cell<u32> = const { Cell::new(1) };
     static CREATING: Cell<bool> = const { Cell::new(false) };
+    static SUSPEND_ENABLED: Cell<bool> = const { Cell::new(true) };
+    static PENDING_POPUPS: RefCell<std::collections::VecDeque<String>> =
+        RefCell::new(std::collections::VecDeque::new());
 }
 
 const BAR_DIP: f64 = 34.0;
@@ -81,6 +85,7 @@ const WM_APP_NEW_TAB: u32 = WindowsAndMessaging::WM_APP + 1;
 const WM_APP_CLOSE_TAB: u32 = WindowsAndMessaging::WM_APP + 2;
 const WM_APP_CYCLE_TAB: u32 = WindowsAndMessaging::WM_APP + 3;
 const WM_APP_SELECT_TAB: u32 = WindowsAndMessaging::WM_APP + 4;
+const WM_APP_NEW_TAB_URL: u32 = WindowsAndMessaging::WM_APP + 5;
 
 const START_HTML: &str = r##"<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><title>Nueva pestaña — Jupiter WebView2</title><style>
 :root{--bg:#0b0d12;--surface:#161a25;--border:rgba(255,255,255,.09);--text:#eef1f7;--muted:#8e96ac;--accent:#7c6cff;--accent2:#9fb8ff}
@@ -281,7 +286,117 @@ fn active_tab_id() -> Option<u32> {
     TABS.with(|t| t.borrow().get(idx).map(|tab| tab.id))
 }
 
-fn apply_layout(hwnd: HWND) {
+struct TabSnap {
+    id: u32,
+    controller: ICoreWebView2Controller,
+    webview: ICoreWebView2,
+    activated: bool,
+    suspended: bool,
+}
+
+fn webview_is_suspended(webview: &ICoreWebView2) -> bool {
+    match webview.cast::<ICoreWebView2_3>() {
+        Ok(wv3) => {
+            let mut b = BOOL(0);
+            match unsafe { wv3.IsSuspended(&mut b) } {
+                Ok(()) => b.as_bool(),
+                Err(_) => false,
+            }
+        }
+        Err(_) => false,
+    }
+}
+
+fn set_memory_level(id: u32, webview: &ICoreWebView2, low: bool) {
+    let want = if low { "LOW" } else { "NORMAL" };
+    match webview.cast::<ICoreWebView2_19>() {
+        Ok(wv19) => {
+            let level = if low {
+                COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW
+            } else {
+                COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL
+            };
+            match unsafe { wv19.SetMemoryUsageTargetLevel(level) } {
+                Ok(()) => {
+                    let mut back = COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL(0);
+                    let read = unsafe { wv19.MemoryUsageTargetLevel(&mut back) }
+                        .map(|_| back.0)
+                        .unwrap_or(-1);
+                    log(&format!("MEM_LEVEL [t{id}] {want} readback={read}"));
+                }
+                Err(e) => log(&format!("MEM_LEVEL_ERR [t{id}] {want} {e}")),
+            }
+        }
+        Err(_) => log(&format!("MEM_LEVEL_UNAVAILABLE [t{id}]")),
+    }
+}
+
+fn suspend_tab(id: u32, webview: &ICoreWebView2) -> bool {
+    if webview_is_suspended(webview) {
+        return true;
+    }
+    let Ok(wv3) = webview.cast::<ICoreWebView2_3>() else {
+        log(&format!("SUSPEND_UNSUPPORTED [t{id}]"));
+        return false;
+    };
+    set_memory_level(id, webview, true);
+    let wv3_for_op = wv3.clone();
+    let res = TrySuspendCompletedHandler::wait_for_async_operation(
+        Box::new(move |handler| unsafe {
+            wv3_for_op
+                .TrySuspend(&handler)
+                .map_err(webview2_com::Error::WindowsError)
+        }),
+        Box::new(move |error_code, completed| -> windows::core::Result<()> {
+            error_code?;
+            log(&format!("SUSPEND_DONE [t{id}] completed={completed}"));
+            Ok(())
+        }),
+    );
+    match res {
+        Ok(()) => {
+            let now = webview_is_suspended(webview);
+            log(&format!("SUSPEND [t{id}] suspended={now}"));
+            now
+        }
+        Err(e) => {
+            log(&format!("SUSPEND_ERR [t{id}] {e}"));
+            false
+        }
+    }
+}
+
+fn resume_tab(id: u32, webview: &ICoreWebView2) {
+    if !webview_is_suspended(webview) {
+        return;
+    }
+    match webview.cast::<ICoreWebView2_3>() {
+        Ok(wv3) => match unsafe { wv3.Resume() } {
+            Ok(()) => log(&format!(
+                "RESUME [t{id}] suspended_after={}",
+                webview_is_suspended(webview)
+            )),
+            Err(e) => log(&format!("RESUME_ERR [t{id}] {e}")),
+        },
+        Err(e) => log(&format!("RESUME_UNSUPPORTED [t{id}] {e}")),
+    }
+}
+
+fn mark_tab_state(id: u32, activated: Option<bool>, suspended: Option<bool>) {
+    TABS.with(|t| {
+        let mut tabs = t.borrow_mut();
+        if let Some(tab) = tabs.iter_mut().find(|tab| tab.id == id) {
+            if let Some(a) = activated {
+                tab.activated = a;
+            }
+            if let Some(s) = suspended {
+                tab.suspended = s;
+            }
+        }
+    });
+}
+
+fn apply_layout(hwnd: HWND, manage_suspend: bool) {
     let mut cr = RECT::default();
     unsafe {
         let _ = GetClientRect(hwnd, &mut cr);
@@ -296,16 +411,48 @@ fn apply_layout(hwnd: HWND) {
         bottom: h.max(bar),
     };
     let active = active_index();
-    TABS.with(|t| {
-        let tabs = t.borrow();
-        for (i, tab) in tabs.iter().enumerate() {
-            let visible = i == active;
+    let snapshot: Vec<TabSnap> = TABS.with(|t| {
+        t.borrow()
+            .iter()
+            .map(|tab| TabSnap {
+                id: tab.id,
+                controller: tab.controller.clone(),
+                webview: tab.webview.clone(),
+                activated: tab.activated,
+                suspended: tab.suspended,
+            })
+            .collect()
+    });
+    let suspend_managed = manage_suspend && SUSPEND_ENABLED.with(|s| s.get());
+    for (i, tab) in snapshot.iter().enumerate() {
+        let visible = i == active;
+        if visible {
+            if suspend_managed {
+                let was = tab.suspended || webview_is_suspended(&tab.webview);
+                if was {
+                    resume_tab(tab.id, &tab.webview);
+                }
+                if was || tab.activated {
+                    set_memory_level(tab.id, &tab.webview, false);
+                }
+                mark_tab_state(tab.id, Some(true), Some(false));
+            }
             unsafe {
                 let _ = tab.controller.SetBounds(bounds);
-                let _ = tab.controller.SetIsVisible(visible);
+                let _ = tab.controller.SetIsVisible(true);
+            }
+        } else {
+            unsafe {
+                let _ = tab.controller.SetBounds(bounds);
+                let _ = tab.controller.SetIsVisible(false);
+            }
+            if suspend_managed && tab.activated && !tab.suspended {
+                if suspend_tab(tab.id, &tab.webview) {
+                    mark_tab_state(tab.id, None, Some(true));
+                }
             }
         }
-    });
+    }
 }
 
 fn focus_controller() {
@@ -519,7 +666,7 @@ unsafe extern "system" fn window_proc(
 ) -> LRESULT {
     match msg {
         WindowsAndMessaging::WM_SIZE => {
-            apply_layout(hwnd);
+            apply_layout(hwnd, false);
             invalidate_bar(hwnd);
             LRESULT(0)
         }
@@ -568,6 +715,16 @@ unsafe extern "system" fn window_proc(
         }
         WM_APP_SELECT_TAB => {
             select_tab(hwnd, w_param.0, "msg");
+            LRESULT(0)
+        }
+        WM_APP_NEW_TAB_URL => {
+            let url = PENDING_POPUPS.with(|q| q.borrow_mut().pop_front());
+            if let Some(url) = url {
+                log(&format!("POPUP_OPEN_TAB {}", short_url(&url)));
+                if let Err(e) = new_tab_flow(hwnd, Some(url), true) {
+                    log(&format!("ERROR popup tab: {e}"));
+                }
+            }
             LRESULT(0)
         }
         _ => unsafe { DefWindowProcW(hwnd, msg, w_param, l_param) },
@@ -631,7 +788,7 @@ fn select_tab(hwnd: HWND, idx: usize, why: &str) {
     let idx = idx.min(len - 1);
     let prev = active_index();
     ACTIVE.with(|a| a.set(idx));
-    apply_layout(hwnd);
+    apply_layout(hwnd, true);
     focus_active();
     update_window_title(hwnd);
     invalidate_bar(hwnd);
@@ -691,7 +848,7 @@ fn close_tab(hwnd: HWND, idx: usize) {
         }
         return;
     }
-    apply_layout(hwnd);
+    apply_layout(hwnd, true);
     focus_active();
     update_window_title(hwnd);
     invalidate_bar(hwnd);
@@ -774,6 +931,8 @@ fn create_tab(hwnd: HWND, url: Option<String>, activate: bool) -> PocResult<()> 
         webview: webview.clone(),
         title: String::new(),
         url: String::new(),
+        activated: false,
+        suspended: false,
     };
     let idx = TABS.with(|t| {
         let mut tabs = t.borrow_mut();
@@ -783,7 +942,7 @@ fn create_tab(hwnd: HWND, url: Option<String>, activate: bool) -> PocResult<()> 
     if activate {
         ACTIVE.with(|a| a.set(idx));
     }
-    apply_layout(hwnd);
+    apply_layout(hwnd, activate);
     if activate {
         focus_active();
         update_window_title(hwnd);
@@ -886,16 +1045,16 @@ fn setup_tab_handlers(
     }));
     unsafe { webview.add_NavigationCompleted(&completed_handler, &mut token)? };
 
-    let popup_handler = NewWindowRequestedEventHandler::create(Box::new(move |sender, args| {
+    let popup_handler = NewWindowRequestedEventHandler::create(Box::new(move |_sender, args| {
         if let Some(args) = args {
             let mut ptr = PWSTR::null();
             if unsafe { args.Uri(&mut ptr) }.is_ok() {
                 let uri = take_pwstr(ptr);
                 let _ = unsafe { args.SetHandled(true) };
-                log(&format!("POPUP_SAME_TAB [t{id}] {}", short_url(&uri)));
-                if let Some(wv) = sender {
-                    let w = wide(&uri);
-                    let _ = unsafe { wv.Navigate(PCWSTR(w.as_ptr())) };
+                log(&format!("POPUP_NEW_TAB [t{id}] {}", short_url(&uri)));
+                PENDING_POPUPS.with(|q| q.borrow_mut().push_back(uri));
+                unsafe {
+                    let _ = PostMessageW(Some(hwnd), WM_APP_NEW_TAB_URL, WPARAM(0), LPARAM(0));
                 }
             }
         }
@@ -1066,9 +1225,13 @@ fn main() -> PocResult<()> {
     let mut extra_tabs: Vec<String> = Vec::new();
     let mut user_data_arg: Option<String> = None;
     let mut log_arg: Option<String> = None;
+    let mut no_suspend = false;
     let mut i = 1;
     while i < args.len() {
         match args[i].as_str() {
+            "--no-suspend" => {
+                no_suspend = true;
+            }
             "--url" => {
                 i += 1;
                 if let Some(v) = args.get(i) {
@@ -1109,6 +1272,13 @@ fn main() -> PocResult<()> {
     });
     init_log(&log_path);
     log(&format!("START pid={}", std::process::id()));
+    if no_suspend {
+        SUSPEND_ENABLED.with(|s| s.set(false));
+    }
+    log(&format!(
+        "SUSPEND_SETTING enabled={}",
+        SUSPEND_ENABLED.with(|s| s.get())
+    ));
 
     let local_app_data = env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)

@@ -7,7 +7,7 @@ Windows) para medir si conviene como backend alternativo a CEF en Windows. **No 
 - Dependencias fijadas: `webview2-com = "=0.39.1"`, `windows = "0.62"` (resuelto `0.62.2`),
   `WebView2LoaderStatic` enlazado estáticamente; Rust 1.100.1, edición 2024.
 - Runtime usado: **Microsoft Edge WebView2 Runtime 159.0.4402.72** (instalado en el sistema).
-- Binario release: **440 320 B** (~430 KB), sin DLLs propias de CEF.
+- Binario release: **459 776 B** (~449 KB), sin DLLs propias de CEF.
 
 ## Qué demuestra
 
@@ -23,6 +23,11 @@ Windows) para medir si conviene como backend alternativo a CEF en Windows. **No 
   - `F5` / `Ctrl+R` recargar, `Alt+←/→` atrás/adelante, `F12` DevTools (DevTools de la pestaña activa).
   - Al crear o cambiar de pestaña se aplica `SetBounds` + `SetIsVisible` (solo la activa visible),
     foco con `SetFocus(hwnd)` + `MoveFocus(PROGRAMMATIC)` y título de ventana con `[n/N]`.
+  - **Suspensión de pestañas ocultas**: al ocultar una pestaña ya activada se pone
+    `SetIsVisible(false)`, se baja `ICoreWebView2_19::SetMemoryUsageTargetLevel(LOW)` y se
+    llama a `ICoreWebView2_3::TrySuspend`; al reactivarla se hace `Resume()`, nivel `NORMAL`
+    y `SetIsVisible(true)`. Se registra `MEM_LEVEL`, `SUSPEND_DONE`, `SUSPEND`, `RESUME` y se
+    comprueba con `IsSuspended`. Flag `--no-suspend` para medir A/B sin suspensión.
 - Página de inicio interna (`data:text/html`) con buscador, accesos y estética Jupiter; las
   pestañas nuevas (`Ctrl+T` / `+`) abren esa misma página.
 - Script de inicialización (`AddScriptToExecuteOnDocumentCreated`) por pestaña antes de los
@@ -31,14 +36,16 @@ Windows) para medir si conviene como backend alternativo a CEF en Windows. **No 
 - Bloqueo de recursos por pestaña con `AddWebResourceRequestedFilter` +
   `add_WebResourceRequested` (responde 403 a `/ad.png` y dominios de anuncios; el servidor ni
   recibe la petición).
-- Título de cada pestaña con `add_DocumentTitleChanged` (también en pestañas ocultas) y
-  `window.open` / `NewWindowRequested` se resuelve en la misma pestaña (PoC).
+- Título de cada pestaña con `add_DocumentTitleChanged` (también en pestañas ocultas).
+- `window.open` / `NewWindowRequested`: `SetHandled(true)`, encola la URL y abre una
+  **pestaña nueva activa** (`POPUP_NEW_TAB`, `POPUP_OPEN_TAB`, `TAB_CREATE`).
 - CDP opt-in solo si se define `JUPITER_WV2_CDP_PORT` (se pasa como
   `--remote-debugging-port=N --remote-allow-origins=*` al entorno WebView2). Cada pestaña
   aparece como su propio target `page` en `/json/list`.
 - Log de marcas de tiempo en `--log <archivo>` (o `%TEMP%\jupiter-wv2-poc.log`) con
   `[tN]` por pestaña (`TAB_CREATE`, `TAB_READY`, `TAB_SELECT`, `TAB_CLOSE`, `CLICK ...`,
-  `KEY ...`, `NAV_START/NAV_DONE`, `TITLE`, `BLOCKED`, `LAST_TAB_CLOSED`, `EXIT`).
+  `KEY ...`, `NAV_START/NAV_DONE`, `TITLE`, `BLOCKED`, `SUSPEND_SETTING`, `MEM_LEVEL`,
+  `SUSPEND_DONE`, `SUSPEND`, `RESUME`, `POPUP_NEW_TAB`, `LAST_TAB_CLOSED`, `EXIT`).
 
 ## Uso
 
@@ -62,9 +69,20 @@ experiments\webview2-windows\target\release\jupiter-webview2-poc.exe `
 
 Prueba manual de multipestaña: abrir con la página interna, pulsar `+` o `Ctrl+T` dos veces,
 alternar con `Ctrl+Tab`/`Ctrl+Shift+Tab`/`Ctrl+2`/clic en pestaña, cerrar con `×` o `Ctrl+W`
-(incluida la última, que cierra la ventana). Comprobar en el log `TAB_CREATE`, `TAB_READY`,
-`TAB_SELECT`, `TAB_CLOSE`, `LAST_TAB_CLOSED`, `EXIT` y que no quedan procesos
-`jupiter-webview2-poc` ni `msedgewebview2` con ese `--user-data-dir`.
+(incluida la última, que cierra la ventana). Al cambiar de pestaña deben aparecer en el log
+`MEM_LEVEL [tN] LOW readback=1`, `SUSPEND_DONE completed=true`, `SUSPEND [tN]
+suspended=true` para la oculta y `RESUME [tN] suspended_after=false` al volver; `F5`
+funciona tras reanudar. Un `window.open` desde la página abre pestaña nueva
+(`POPUP_NEW_TAB`). Comprobar `TAB_CREATE`, `TAB_READY`, `TAB_SELECT`, `TAB_CLOSE`,
+`LAST_TAB_CLOSED`, `EXIT` y que no quedan procesos `jupiter-webview2-poc` ni
+`msedgewebview2` con ese `--user-data-dir`.
+
+Medición A/B de suspensión (misma secuencia de clics en `+`; `--no-suspend` desactiva la
+suspensión y deja las ocultas cargadas):
+
+```powershell
+powershell -File experiments\webview2-windows\bench.ps1 -Seconds 8 -UserDataPattern "wv2-bench-susp" -Nota "3 tabs"
+```
 
 Medición de procesos (incluye los `msedgewebview2.exe` cuyo `--user-data-dir` contiene el
 patrón indicado):
@@ -79,18 +97,23 @@ powershell -File experiments\webview2-windows\bench.ps1 -Seconds 15 -UserDataPat
   reparten el ancho (mínimo visual ~el ancho disponible/n) y el título se elide.
 - Sin favicons, spinner de carga ni restauración de sesión; la barra es GDI y no reacciona a
   `WM_DPICHANGED` (DPI fijado al crear la ventana).
-- Cada pestaña es una WebView2 completa (renderer propio): las pestañas ocultas siguen
-  cargadas en memoria; aún no hay descarte/Memory Saver.
-- `window.open` sigue abriéndose en la misma pestaña; no hay menú contextual de pestaña.
+- Cada pestaña es una WebView2 completa (renderer propio). La suspensión (`TrySuspend` +
+  `MemoryUsageTargetLevel LOW`) recorta el working set de las ocultas (~66 MiB con 2
+  ocultas) pero **no mata renderers ni baja la memoria privada**; falta descarte completo
+  (destruir/recrear controller) para eso. Las pestañas `--tab` iniciales no se suspenden
+  hasta el primer cambio de pestaña.
+- Sin menú contextual de pestaña; `window.open` ignora features/tamaño de ventana y abre
+  pestaña nueva en la misma ventana.
 
 ## Resultado y decisión
 
 Ver **[`REPORT.md`](REPORT.md)** y `docs/BENCHMARK.md`. Resumen: gana en distribución
-(~430 KB vs ~435 MB de CEF), arranque (~0,6 s vs ~1,7 s) y códecs (H.264/AAC + AV1/VP9 4K
+(~450 KB vs ~435 MB de CEF), arranque (~0,6 s vs ~1,7 s) y códecs (H.264/AAC + AV1/VP9 4K
 con `powerEfficient=true`), pero en reposo usa **7 procesos / 327 MiB WS vs 5 / 307 MiB** de
 CEF y en YouTube 4K60 AV1 gasta **0,42 de un núcleo vs 0,24** (aunque con ~15 % menos WS y
 ~26 % menos memoria privada). Con 3 pestañas de inicio en reposo sube a **9 procesos /
-439 MiB WS / 232 MiB privada** (~56 MiB WS y ~36 MiB privada por pestaña oculta extra).
-**No supera la puerta** (≥30 % menos RAM y procesos): se queda como laboratorio/posible modo
-ligero Windows, no como backend principal. Captura multipestaña:
-`docs/capturas/despues-webview2-pestanas-windows.png`.
+444 MiB WS / 237 MiB privada** sin suspender (~56 MiB WS y ~36 MiB privada por pestaña oculta
+extra); suspendiendo las 2 ocultas baja a **9 procesos / 378 MiB WS / 244 MiB privada**
+(−15 % WS, misma privada y mismos procesos). **No supera la puerta** (≥30 % menos RAM y
+procesos): se queda como laboratorio/posible modo ligero Windows, no como backend principal.
+Captura multipestaña: `docs/capturas/despues-webview2-pestanas-windows.png`.

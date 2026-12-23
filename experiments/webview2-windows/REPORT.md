@@ -34,7 +34,8 @@ Rama experimental `experiments/webview2-windows` (sin merge a `master`). Equipo:
   `googlesyndication.com` (sustituto mínimo de `adblock-rust`/`ResourceRequestHandler`).
 - `add_AcceleratorKeyPressed` + `WM_SETFOCUS` → `MoveFocus(PROGRAMMATIC)`: `F5` (recargar),
   `Alt+←/→` (atrás/adelante), `F12` (DevTools); `window.open` → `NewWindowRequested` se
-  redirige a la misma vista (`POPUP_SAME_TAB`).
+  redirigía a la misma vista (`POPUP_SAME_TAB`; desde el avance de suspensión abre pestaña
+  nueva con `POPUP_NEW_TAB`).
 - `add_DocumentTitleChanged` actualiza el título de la ventana y lo registra.
 
 No usa `jupiter-core` todavía (queda como siguiente paso reutilizar `config`/`page_state` y
@@ -144,17 +145,73 @@ de reposo, CDP apagado, pestañas = página interna):
 
 Cada pestaña oculta extra en la página interna añade **~1 renderer (proceso), ~56 MiB WS y
 ~36 MiB privada** (2 renderers extra: 53+52 MiB WS; GPU +~31 MiB privada; browser +4 MiB).
-No hay descarte de pestañas ocultas todavía.
+En este primer corte no había suspensión/descarte de pestañas ocultas (ver abajo).
 
 Límites y siguientes pasos de esta iteración:
-1. `window.open` sigue redirigiendo a la misma pestaña (se podría abrir pestaña nueva si es
-   `NewWindowRequested` con `SetHandled`); sin menú/arrastrar pestañas, overflow horizontal,
-   favicons/spinner ni restauración de sesión.
+1. Sin menú/arrastrar pestañas, overflow horizontal, favicons/spinner ni restauración de
+   sesión.
 2. Barra GDI sin `WM_DPICHANGED`; temas claro/oscuro fijos y alto 34 DIP.
 3. Medir la misma matriz de pestañas contra CEF en Windows (1/3/5 pestañas inicio y webs
-   reales) y probar Memory Saver/descarte de WebView2 inactivas (`SetIsVisible(false)` ya
-   aplicado; falta liberar o hibernar) para ver si reduce el coste por pestaña.
+   reales) y probar suspensión/descarte de WebView2 inactivas.
 4. Validar DRM/Widevine, login real y la matriz S3 antes de decidir si merece canal opcional.
+
+## Avance 2026-12-23 (2) — suspensión de pestañas ocultas y `window.open` en pestaña nueva
+
+Mismo crate release; el binario pasa a **459 776 B** (~449 KB, +19 KB sobre el corte
+anterior por la lógica de suspensión y popups). Al ocultar una pestaña que ya estuvo activa
+se aplica, en este orden:
+
+1. `ICoreWebView2Controller::SetIsVisible(false)` y `ICoreWebView2Controller::IsVisible`
+   conceptualmente oculta la vista.
+2. `ICoreWebView2_19::SetMemoryUsageTargetLevel(COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW)`
+   con lectura de verificación (`readback=1` en el runtime 159); al reactivar se pone
+   `NORMAL` (`readback=0`).
+3. `ICoreWebView2_3::TrySuspend` (completado con `TrySuspendCompletedHandler`, se registra
+   `SUSPEND_DONE completed=true` y se comprueba `ICoreWebView2_3::IsSuspended`).
+
+Al activar una pestaña suspendida se llama primero a `ICoreWebView2_3::Resume()`
+(`suspended_after=false`), se devuelve el nivel de memoria a `NORMAL`, se hace visible, se
+restaura el foco y se comprueba con `F5` que la página reanudada sigue navegando. Las
+pestañas nuevas abiertas en segundo plano (`--tab`) no se suspenden hasta que se cambia de
+pestaña por primera vez (así cargan su URL). Flag `--no-suspend` para A/B y depuración; log
+`SUSPEND_SETTING enabled=...`.
+
+`NewWindowRequested` / `window.open`: ahora responde `SetHandled(true)`, encola la URL en
+`PENDING_POPUPS` y publica `WM_APP_NEW_TAB_URL`; el bucle abre una pestaña nueva activa
+(`POPUP_NEW_TAB [tN]` → `POPUP_OPEN_TAB` → `TAB_CREATE`/`TAB_READY`) y suspende la anterior.
+Probado con CDP `Runtime.evaluate("window.open('data:text/html,<title>PopupTab</title>…')")`:
+creó `t4`, `TITLE [t4] PopupTab`, `NAV_DONE success=true`.
+
+Medición con `bench.ps1` (release, perfil temporal nuevo, ventana real 1582×942, 8 s tras 4 s
+de reposo, CDP apagado, pestañas = página interna creadas con clic en `+`):
+
+| Escenario (reposo) | Procesos | WS | Privada | CPU (% total 12 hilos) | De un núcleo |
+|---|---:|---:|---:|---:|---:|
+| 1 pestaña (normal) | 7 | 328 MiB | 159 MiB | 0,18 % | 0,02 |
+| 3 pestañas, `--no-suspend` (2 ocultas activas) | 9 | 444 MiB | 237 MiB | 0,07 % | 0,01 |
+| 3 pestañas, con suspensión (2 ocultas suspendidas) | 9 | **378 MiB** | 244 MiB | 0,03 % | ~0,00 |
+
+Δ con 2 pestañas ocultas suspendidas frente a no suspendidas: **−66 MiB WS (−15 %)**; los
+dos renderers suspendidos bajan de ~53 MiB WS cada uno a 15–16 MiB WS. **No baja el número
+de procesos** (siguen 9: los renderers no se matan) y la memoria privada queda igual (~244
+vs 237 MiB, dentro del ruido/overhead de `MemoryUsageTargetLevel LOW` y del muestreo): la
+suspensión recorta sobre todo working set/renderizado, no libera commit privado. El
+renderer activo sigue en ~54 MiB WS / 21 MiB privada. `TrySuspend` tarda ~5–15 ms según log;
+cambiar de pestaña y recargar `F5` tras `Resume` funciona, y cerrar la activa reanuda la
+oculta que queda. Cierre limpio: 0 procesos `jupiter-webview2-poc` y 0 `msedgewebview2`
+del perfil tras cerrar la ventana.
+
+Límites actuales de la suspensión:
+- Solo se suspenden pestañas ocultas que ya fueron activas; las `--tab` iniciales cargan
+  completas hasta el primer cambio. No se suspende la pestaña activa.
+- No hay descarte completo (destruir el controller y recrearlo al volver): suspender mantiene
+  renderer y commit privado. Siguiente paso si se quiere bajar más: probar descarte/recarga
+  al reactivar (perdiendo estado JS/scroll) o hibernación con snapshot.
+- Si `TrySuspend` devuelve `completed=false` (p. ej. diálogo/DevTools/descarga activos) la
+  pestaña sigue viva y se registra `SUSPEND [tN] suspended=false`; se reintenta en el
+  siguiente cambio.
+- `MemoryUsageTargetLevel LOW` depende de `ICoreWebView2_19`; si el runtime no lo expone se
+  registra `MEM_LEVEL_UNAVAILABLE` y se continúa con `TrySuspend`.
 
 ## Decisión y siguientes pasos
 
