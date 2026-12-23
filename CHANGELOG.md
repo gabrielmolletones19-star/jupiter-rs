@@ -4,6 +4,39 @@ Todas las versiones relevantes de Jupiter Rust. Formato basado en
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado
 [semver](https://semver.org/lang/es/).
 
+## [0.2.1] — 2026-12-22
+
+Release de mantenimiento y producto sobre v0.2.0 (Windows):
+
+- **Idiomas es / en / ruso completos** con auto-detección de variantes (PR #98–#115):
+  barra nativa, menú ☰, Ajustes, Nueva pestaña, Paleta, Privacidad, Escudos, Historial,
+  Marcadores, Descargas, Perfiles, Contraseñas, Actualizaciones y Juegos (2048, Serpiente,
+  Doom).
+- **Interfaz**: Ajustes rediseñados con barra lateral y buscador; menú ☰; barra con más aire
+  y separación; **miniaturas ricas de temas** dibujadas con CSS en Ajustes (PR #101, #102,
+  #117).
+- **Accesibilidad**: nombres accesibles UIA en todos los controles de la barra nativa
+  (PR #95).
+- **Descargas**: pausar, reanudar y cancelar desde la página Descargas (PR #96).
+- **Compatibilidad**: el navegador se identifica como Google Chrome en Client Hints/JS para
+  webs como WhatsApp/Meta (PR #99); fallback «Abrir en el navegador del sistema» en el menú ☰
+  y seguimiento de códecs/DRM en `docs/CODECS.md` (PR #112).
+- **Calidad**: CI Linux ejecuta `cargo clippy --release --locked --all-targets -- -D
+  warnings` (0 avisos) y acciones actualizadas a v7 (PR #118); corregido test dependiente del
+  locale que rompía CI Windows (PR #116).
+- **Linux**: corregido el arranque con `ring` (la bóveda de contraseñas metía `libc` antes que
+  `libcef.so` en `DT_NEEDED` y CEF abortaba con «close symbol missing»); `build.rs` fija ahora
+  `libcef.so` como primer `DT_NEEDED` y el CI lo verifica (PR #119). Instancia única por
+  socket Unix validada en GUI real bajo Xvfb (PR #119).
+- **Comunidad**: aviso de SmartScreen, GitHub Discussions, plantillas de issues, código de
+  conducta y seguridad documentada (PR #110–#111).
+
+### Limitaciones conocidas
+
+- H.264/AAC y DRM/Widevine no están en el CEF oficial; PDF con visor externo; arrastrar
+  pestañas con ratón pendiente; binarios sin firma de código (SmartScreen puede avisar;
+  verifica `SHA256SUMS.txt`).
+
 ## [0.2.0] — 2026-12-22
 
 Segunda release pública (publicada con el workflow de release automática, run `51131407741`):
