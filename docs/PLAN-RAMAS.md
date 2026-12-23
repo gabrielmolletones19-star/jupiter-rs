@@ -35,6 +35,7 @@
 
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
+| `feat/escudos-popup-gabriel-windows` | feature | PR #135 (2026-12-23) | Popup/overlay nativo de Escudos bajo el botón (resumen del sitio, desglose, global, activar/desactivar sitio/global, ver página completa, reiniciar); Esc y toggle lo cierran; 181 tests + verificación UIA/PrintWindow. |
 | `feat/barra-nativa-rework-gabriel-windows` | feature | PR #134 (2026-12-23) | Rework de barra nativa: sin engranaje duplicado ni orbe en pestañas, 38+1+46 px, iconos fantasma cálidos, contadores compactos, caption DWM cálido; 181 tests + captura PrintWindow. |
 | `fix/pantalla-completa-html-gabriel-windows` | fix | PR #133 (2026-12-23) | Pantalla completa HTML/YouTube: `on_fullscreen_mode_change` → oculta UI nativa y pone la ventana en pantalla completa; restaura al salir; 181 tests + smoke CDP. |
 | `feat/visual-zen-rustico-fase2-gabriel-windows` | feature | PR #132 (2026-12-23) | Pase visual Zen rústico fase 2: barra/menú con colores cálidos en `native_ui.rs` y páginas internas restantes con superficies planas y botones sólidos; 181 tests. |

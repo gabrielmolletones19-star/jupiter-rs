@@ -175,6 +175,8 @@ pub struct NativeUi {
     pub shields_btn: LabelButton,
     pub plus_btn: LabelButton,
     pub menu_btn: LabelButton,
+    /// Popup nativo de Escudos (overlay bajo el botón Escudos); `None` si está cerrado.
+    pub shields_popup: Option<OverlayController>,
     /// Panel desplegable de autocompletado (debajo de la barra de direcciones).
     pub suggest_panel: Panel,
     pub suggest_buttons: Vec<LabelButton>,
