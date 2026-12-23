@@ -5,6 +5,15 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-23 (PR #132)**: **pase visual Zen rústico, fase 2: barra nativa y páginas internas
+  restantes**: colores de la barra/menú en `src/native_ui.rs` (ventana `#0f0d0b`, tabstrip
+  `#12100d`, toolbar `#1a1612`, campo `#221d18`, hover/pressed cálidos, textos crema/lino,
+  divisor `#302820`) y tinte de pestaña activa con el acento; Marcadores, Historial, Escudos,
+  Contraseñas, Perfiles, Actualizaciones y Privacidad pasan a superficies planas cálidas
+  (botones sólidos con `--accent`/`--accent-contrast`, entradas en `--surface`, inputs en
+  `--surface-2`, badges planos, barras sólidas, avisos con `--success`, radios 8–10 px, sin
+  degradados ni sombras). **181 tests OK** (167 core + 14 bin), release y clippy sin avisos.
+  Sin release ni anuncios publicados (decisión: probar antes).
 - **2026-12-23 (PR #131)**: **pase visual Zen rústico (fase 1: landing, Nueva pestaña, Ajustes,
   Paleta, Descargas y Juegos)**: nuevos defaults **acento `rust` (Óxido) + fondo `tierra`**
   (`Config`, `ACCENTS`, `BACKGROUNDS`, normalización y etiquetas es/en/ru); `BASE_CSS` pasa a

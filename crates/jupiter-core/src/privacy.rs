@@ -152,7 +152,7 @@ fn escape_html(text: &str) -> String {
 const PAGE_CSS: &str = r#"
 .shell{max-width:900px}
 .card{padding:18px 20px;margin-bottom:14px}
-.notice{margin:0 0 14px;padding:11px 14px;border-radius:12px;border:1px solid rgba(126,226,168,.28);background:rgba(126,226,168,.08);color:#c9f3da;font-size:12.5px;font-weight:600}
+.notice{margin:0 0 14px;padding:11px 14px;border-radius:9px;border:1px solid rgba(142,199,164,.28);background:rgba(142,199,164,.08);color:var(--success);font-size:12.5px;font-weight:600}
 .lead{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:4px 0 14px}
 .lead p{margin:0;color:var(--muted);font-size:13px;line-height:1.5;max-width:520px}
 .item{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--border)}
