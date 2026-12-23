@@ -94,43 +94,29 @@ binario sin `media-gstreamer`. Siguiente **S4 medios/GPU** y S2d (chrome/popups/
 
 Fases 2–6, rediseño visual (6b), Fase 7 completa (7a + 7b), arranque dormido + favicons, paleta `Ctrl+K` (8a-1), inicio con widgets/temas/Mica (8a-2), DevTools integrado + CDP opt-in (8a-3), juegos offline (8a-4), Memory Saver v3 (8a-5), descargas nativas (8a-6), capa `EngineBackend` (8a-7/7b), crate compartido `jupiter-core` (8a-7c) y Ajustes (PR #38) integrados en `master` vía PRs #8-#17, #22, #24, #26, #28, #30, #32, #34, #36, #38, #40, #42 y #44 (**88 tests** = 18 bin + 70 core en Windows/MSVC; carril 0 validado en vivo en Windows el 2026-12-21: inicio con widgets/audio/Mica, DevTools/inspección, Juegos (smoke), Memory Saver v3, descargas nativas y smoke de `EngineBackend`; **PoC WebView2** 8a-10 medida en `experiments/webview2-windows` sin promocionar). En laboratorio aparte: **S0 y S1 de Servo** completados con salvedades + **build limpio validado** (`7b82022`, sin merge; 1 pestaña 236,78 MiB PSS, 3 pestañas 243,63 MiB en 1 proceso, mp 3 p 261,02 MiB/4 procs; clang 18 normal 25:13 y `MOZJS_FROM_SOURCE=1` clang-19 46:42); siguiente hito S2b con el núcleo compartido. Y **carril 4 flags CEF** medido en `experiments/cef-flags-gabriel-linux` (`9cc7431`, sin merge, ninguno promocionado). Paleta ya está en `jupiter-core` (PR #28, extracción cerrada). `EngineBackend` suma DevTools e inspección (PR #30 mergeado, `c9032bf`, `38a0a0a`). Memoria ya está en `jupiter-core` (PR #32 mergeado, `0e3d54f`, `c0490bf`; 84 tests = 41 bin + 43 core). Descargas ya está en `jupiter-core` (PR #34 mergeado, `c53c3f4`, `a71a01e`, 2026-12-21; 85 tests = 38 bin + 47 core). Nueva pestaña ya está en `jupiter-core` (PR #36 mergeado, `c1f5ad0`, `4b2b040`, 2026-12-21; 86 tests = 34 bin + 52 core en `master`). Ajustes ya está en `jupiter-core` (PR #38 mergeado, `126b993`, `d67c2e5`, 2026-12-21; 87 tests = 25 bin + 62 core). Autocompletado ya está en `jupiter-core` (PR #40 mergeado, `2e191ea`, `13e4907`, 2026-12-21; 87 tests = 25 bin + 62 core). Página de Escudos ya está en `jupiter-core` (PR #42 mergeado, `1437dc0`, `a22eb35`, 2026-12-21; 88 tests = 22 bin + 66 core). Favicons ya están en `jupiter-core` (PR #44 mergeado, `9901b1c`, `549ddee`, 2026-12-21; 88 tests = 18 bin + 70 core; `image` en core y binario solo con `cef` + `jupiter-core`). YouTube y la lógica pura de atajos también están en `jupiter-core` (PR #50 mergeado, `15b951c`, `6d66cc7`, 2026-12-21; 88 tests = 18 bin + 70 core; `src/shortcuts.rs` conserva `handle`/`run` como fachada CEF). Clima opcional en el inicio (PR #57 mergeado, `dd3731f`, 2026-12-21; 94 tests = 11 bin + 83 core; desactivado no añade widget ni red; captura `despues-clima-inicio-windows.png`). Perfil aislado y modo portable (PR #60 mergeado, `4de0b9c`, 2026-12-21; perfil CEF en `<datos>/cef` y `portable.txt` → `<exe>/data`; 95 tests = 11 bin + 84 core). Instancia única y URLs por argv (PR #61 mergeado, `b0565a9`, 2026-12-21; 96 tests). Tema personalizado `theme.conf` (PR #63 mergeado, `7465a42`, 2026-12-21). Clic en pestaña/× sin crash y título de ventana fijo (PR #64 mergeado, `08809cb`, 2026-12-21). Reabrir pestaña cerrada Ctrl+Mayús+T (PR #67 mergeado, `aeaa61f`, 2026-12-21; 100 tests = 13 bin + 87 core). Pendientes reales: `EngineBackend` (backends WebView2/Servo; ciclo de vida de vista/pestaña en PR #53, ventana/sesión en PR #54, cargas internas en PR #55, inyección/snapshot en PR #46, descargas/permisos en PR #48 y DevTools/inspección en PR #30 ya hechos), reutilizar todo el núcleo (incluidos `autocomplete`, `shields_page`, `favicon`, `youtube` y la lógica pura de `shortcuts`) en Servo S2b, rendimiento real y producto restante (updater/instaladores/Doom/H.264-AAC; falta socket Unix para instancia única en Linux).
 
-## 2. Migración a Rust: qué hay hecho, qué falta y qué no se puede migrar
+## 2. Cobertura funcional: qué hay hecho, qué falta y qué no se puede migrar
 
-### 2.1 Medición de cobertura (2026-12-21)
+### 2.1 Funciones implementadas
 
-De los 12 módulos propios de `mi-navegador` (Jupiter Electron), el estado actual es:
+El shell, la interfaz nativa (widgets CEF Views), la lógica de navegación, la gestión de
+pestañas/Memory Saver, Escudos, descargas, perfiles, contraseñas, actualizador, i18n y las
+páginas internas están escritos en Rust (`src/` + `crates/jupiter-core`). El renderizado web y
+la plataforma web los aporta CEF/Chromium (C++); las tablas de `docs/BENCHMARK.md` recogen las
+mediciones propias y las limitaciones conocidas (H.264/AAC/DRM, extensiones, PDF externo,
+arrastrar pestañas con ratón).
 
-- **✅ Migrados o resueltos en Rust: 8** (`index.ts`, `store.ts`, `history.ts`, `adblock.ts`, `favicon.ts`, `updater.ts`, `games.ts` con 2048/Serpiente/Doom, `preload/*`).
-- **🟡 Parciales: 3** (`system.ts`, `renderer/*`, `scripts/electron-builder.yml`).
-- **⬜ Pendiente: 0**.
-- **🔒 No se puede migrar: 1** (`extensions.ts`).
+### 2.2 Pendientes principales
 
-En porcentaje ponderado: **11 de los 12 módulos propios (92 %) ya tienen su equivalente en Rust** (8 completos + 3 parciales) y **1 es imposible en CEF 158** (`extensions.ts`). Además del mapa de módulos, todo el núcleo compartido (`crates/jupiter-core`), la barra nativa y las páginas internas son Rust puro (**159 tests OK**, 14 bin + 145 core; 2026-12-22). Lo que **no** está en Rust es el motor web de terceros (Chromium/CEF en C++), los widgets CEF Views y los drivers/códecs del sistema: en la sección 3 se detalla qué sí podemos optimizar de cada uno sin migrarlo.
-
-Mapeo directo módulo a módulo:
-
-| Jupiter Electron (TS/React) | Qué hace | Destino Rust | Estado |
-|---|---|---|---|
-| `src/main/index.ts` | Ventana, pestañas, atajos | `browser.rs`, `client.rs`, `shortcuts.rs` | ✅ ventana (redimensionable/minimizable, barra de título solo con logo, PR #62/#65), pestañas (clicar/cerrar sin crash, acciones diferidas PR #64), instancia única y URLs por `argv` (named pipe Windows PR #61, socket Unix Linux/macOS PR #83), atajos (incl. mover pestaña Ctrl+Mayús+Pág. y nueva privada Ctrl+Mayús+N) |
-| `src/main/store.ts` | Ajustes/sesión/fondos/marcadores en disco | `config.rs` + `bookmarks.rs` + `settings.rs` + `page_theme.rs` | ✅ `config.txt`, `session.txt`, `bookmarks.txt`, ajustes, acentos/fondos, **clima opcional** (PR #57), **tema personalizado `theme.conf`** (PR #63), **perfil CEF aislado y modo portable** (`portable.txt` → `<exe>/data`, PR #60), **perfiles múltiples** (PR #73) y **bóveda de contraseñas cifrada + importar CSV + autollenado/guardado en webs** (PR #72/#74) |
-| `src/main/history.ts` | Historial + sugerencias | `history.rs` + `history_import.rs` + `autocomplete.rs` | ✅ historial en disco + página `Ctrl+H` + sugerencias en dirección + **importar historial de Chrome/Chromium/Edge/Brave/Firefox (SQLite)** con diálogo «Elegir archivo…» (PR #78) |
-| `src/main/downloads.ts` + privacidad | Descargas y borrado de datos | `downloads.rs` + `privacy.rs` + modo incógnito | ✅ descargas nativas con página y botón `↓ N` + **Abrir/Abrir PDF externo/Abrir carpeta/Vaciar lista** (PR #80) + **pausar/reanudar/cancelar** descargas (PR #96) + página **Privacidad** para borrar historial, cookies, caché (en caliente y al arrancar) y lista de descargas (PR #80) + **modo incógnito real** (`Ctrl+Mayús+N`, `RequestContext` en memoria; PR #82) |
-| `src/main/adblock.ts` (Ghostery) | Escudos: listas, allowlist, cookies, stats | `crates/jupiter-core/src/shields.rs` + `shields_page.rs` (`adblock-rust`, fachada CEF `src/shields_page.rs`) | ✅ red + YouTube + allowlist + stats por sitio/tipo + cosméticos + scriptlets + avisos de cookies |
-| `src/main/extensions.ts` | Extensiones Chrome descomprimidas | CEF `RequestContext::LoadExtension` | 🔒 API eliminada en Chromium M128; CEF 158 no trae LoadExtension ni CefExtensionHandler (tampoco Chrome Web Store). Alternativa: reimplementar funciones concretas de forma nativa |
-| `src/main/updater.ts` | Auto-update GitHub Releases | `update.rs` + aplicador nativo + `scripts/release-windows.ps1` | ✅ **página Actualizaciones** (PR #69) + **aplicador nativo** (PR #75) + **instalador Inno Setup compilado/probado y release v0.1.0 publicada** con setup y portable (PR #77): consulta GitHub Releases, compara semver, descarga con Rust en `<datos>/updates/`, verifica SHA-256 contra el digest de GitHub, lanza el instalador con `--apply-update`/`--after`; smoke real con GitHub («Estás al día»); falta solo firma de código (certificado) y CI/release automático |
-| `src/main/system.ts` | GPU/Mica/info sistema | `app.rs` + `win_chrome.rs` + `build.rs` | 🟡 GPU flags hechos; Mica DWM best-effort medido en Victus (attr 38 2↔1; sin efecto visible bajo vistas CEF Views opacas, opt-in apagado); añadidos **icono propio, `ProductName`/manifest `SegmentHeap` y modo GUI sin consola** (PR #58) y logo visible en ventana/barra/taskbar (PR #59) |
-| `src/main/favicon.ts` | Favicons de pestañas | `crates/jupiter-core/src/favicon.rs` (reexportado como `crate::favicon`) + `on_favicon_urlchange` + `CefImage` 16/32 px | ✅ icono real en pestañas (PNG/ICO/`data:`, caché; las dormidas lo cargan al despertar) |
-| `src/main/games.ts` | Doom/arcade offline | páginas internas + descarga | ✅ 2048, Serpiente y **Doom (raycaster propio, PR #79)** en `crates/jupiter-core/src/games.rs` (fachada `src/games.rs`, Ctrl+K → Juegos); sin red ni assets externos (las descargas web ya son nativas en `downloads.rs`) |
-| `src/preload/*` | Puente `window.api` | **ya no hace falta** con UI nativa | ✅ eliminado |
-| `src/renderer/*` (React: pestañas, barra, inicio, ajustes, widgets, historial, marcadores, paleta) | Toda la interfaz | Widgets nativos (barra) + **páginas internas HTML** (inicio, historial, marcadores, ajustes, Escudos, paleta, juegos, descargas, privacidad, Actualizaciones) renderizadas bajo demanda en una pestaña | 🟡 casi todo hecho (`data:`): inicio con widgets/clima, temas/acento/`theme.conf`, historial (con importar, PR #78), marcadores (con importar HTML, PR #71), contraseñas (bóveda cifrada + CSV + autollenado/guardado, PR #72/#74), perfiles múltiples (PR #73), ajustes, Escudos, paleta (`Ctrl+K`), juegos offline 2048/Serpiente/Doom (PR #79), descargas con abrir/PDF/carpeta (PR #80), **Privacidad/borrar datos** (PR #80), Actualizaciones + aplicador nativo (PR #69/#75), modo incógnito real con aviso en la nueva pestaña (PR #82/#84), barra nativa ostentosa y logo 3D; faltan arrastrar pestañas con ratón y pulir accesibilidad |
-| `scripts/*`, `electron-builder.yml` | Iconos, instaladores | `build.rs`, `assets/`, `scripts/`, `installer/` | 🟡 icono 3D propio + `make-icon.ps1`, `render-icon-sculta.mjs`, manifest `SegmentHeap`, `windows_subsystem = "windows"`, scripts `build.cmd`/`build.sh`/`bench.ps1`, **portable `.zip` validado** (PR #68), **instalador Inno Setup compilado con 6.7.3 y probado** (137,2 MB, PR #77), `scripts/release-windows.ps1`, **release v0.1.0 publicada** (PR #77) y **CI GitHub Actions Windows+Linux** (PR #88, run `51122122689` OK); faltan firma de código y publicación automática de releases |
-
-### 2.2 Qué falta por migrar (orden propuesto)
-
-1. **Firma de código**: Inno Setup 6.7.3, el instalador `JupiterRust-setup-0.1.0.exe` probado, la release `v0.1.0` publicada con setup + portable (digests SHA-256), el aplicador nativo (PR #77), el **CI de tests/builds Windows+Linux (PR #88)**, la **licencia MIT y plantillas de comunidad (PR #89)** y la **release automática para tags `v*` (PR #90)** ya están. Falta el certificado de firma (SmartScreen muestra «editor desconocido») y validar el workflow con dry-run/v0.2.0.
-2. ✅ **Socket Unix para instancia única en Linux/macOS** (PR #83; en Windows el named pipe funciona desde PR #61; compila y pasa tests en Linux vía CI PR #88; falta prueba GUI en vivo de 2 instancias en Linux).
-3. **Decisión H.264/AAC** (sección 3).
-4. Opcional: arrastrar pestañas con el ratón, ventana privada separada, miniaturas ricas de los presets de tema JSON (ya embebidos en PR #76), i18n Fluent, CI con clippy `-D warnings` (ideas en `docs/REFERENCIA-YTM-RS.md`) y sincronización entre dispositivos.
+1. **Firma de código** (certificado Authenticode; SmartScreen sigue avisando) y publicación
+   automática de releases Windows + Linux (el workflow ya genera setup, portable, tar.gz Linux
+   y checksums; falta la firma).
+2. **Prueba en escritorio Linux real** (X11/Wayland, GPU/VA-API con hardware compatible y
+   diálogos nativos; la GUI y la instancia única ya se validaron en Xvfb con el paquete Linux).
+3. **Decisión H.264/AAC y DRM** (ver `docs/CODECS.md`; fallback «Abrir en el navegador del
+   sistema» ya disponible).
+4. Opcional: arrastrar pestañas con ratón, auditoría completa de accesibilidad con lector de
+   pantalla, más idiomas, paquetes `.deb`/`.rpm`/AppImage y explorar backends alternativos en
+   `experiments/*` con métricas.
 
 ### 2.3 Navegador para «usuario promedio»: medición honesta (2026-12-21)
 
@@ -258,7 +244,7 @@ checklist de recuperación están en **[docs/PLAN-EJECUCION.md](PLAN-EJECUCION.m
   GUI sin consola en Windows; PR #59: logo visible en ventana/barra; PR #60: perfil aislado y
   modo portable; PR #61: instancia única y URLs por argv; PR #62: ventana redimensionable y
   minimizable; PR #63: tema personalizado `theme.conf`; PR #64: clic en pestaña/× sin crash y
-  título de ventana fijo; PR #65: barra de título sin texto; PR #66: mapa de migración y
+  título de ventana fijo; PR #65: barra de título sin texto; PR #66: mapa de cobertura y
   palancas de optimización; PR #67: reabrir pestaña cerrada Ctrl+Mayús+T; PR #68: portable e
   instalador Windows; PR #69: página de Actualizaciones con GitHub Releases). Siguiente:
   reutilizar el núcleo en Servo S2b y backends WebView2/Servo

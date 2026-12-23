@@ -4,7 +4,7 @@
 > **Si retomas en una sesión nueva, lee primero este archivo, `docs/ESTADO.md` y
 > `docs/PLAN-RAMAS.md`**, y después `README.md`, `docs/MAPA.md`, `docs/BENCHMARK.md`,
 > `CONTRIBUTING.md`, `git status`, `git branch -a` y `git worktree list`.
-> Última actualización: **2026-12-22** (release Linux x64 empaquetada y subida a v0.2.1 + job Linux en workflow PR #123; antes release v0.2.1 publicada + docs PR #120–#122, fix caché release #121, validación GUI Linux 11/11 páginas y socket; antes fix crítico Linux `libcef` antes que `libc` PR #119 y CI con clippy `-D warnings` PR #118; antes miniaturas ricas de temas PR #117; antes fix CI Windows PR #116; i18n fase 4 completada: Actualizaciones y Juegos PR #115; antes Contraseñas PR #114; antes Perfiles y textos Reddit/Facebook PR #113; antes seguimiento de códecs/DRM y fallback «Abrir en el navegador del sistema» PR #112; antes barra más cuidada e i18n fase 3 PR #102; antes UI tipo Brave: barra, menú ☰ y Ajustes con sidebar/buscador PR #101, i18n fase 2: Nueva pestaña y Paleta PR #100, identificación como Google Chrome para WhatsApp/Meta PR #99, i18n es/en/ru con auto-detección de variantes PR #98, puerta abierta a Yeison/Tarek PR #97, pausar/reanudar/cancelar descargas PR #96, release v0.2.0 publicada y docs PR #94; antes Autoría/citación PR #93, Licencia JRAL-1.0 PR #92, Versión 0.2.0 PR #91, Release automática PR #90, Comunidad PR #89, CI PR #88, Accesibilidad básica PR #87, Solo HTTPS opt-in PR #86, Exportar/importar ajustes PR #85, Aviso de incógnito PR #84, Socket Unix PR #83, Modo incógnito real PR #82, Reordenar pestañas PR #81, Privacidad/borrar datos + abrir descargas y PDF externo PR #80, Doom offline PR #79, importar historial de Chrome/Edge/Brave/Firefox PR #78, instalador Inno Setup compilado/probado + release v0.1.0 publicada + análisis Madify PR #77, presets de tema JSON PR #76 en `feat/temas-presets-json-gabriel-linux`, aplicador nativo de actualizaciones + script de release PR #75, autollenado y guardado de contraseñas en webs PR #74, perfiles múltiples con UI PR #73, bóveda local de contraseñas cifrada + importar CSV PR #72, importar marcadores HTML PR #71, docs cobertura usuario promedio PR #70, página de Actualizaciones PR #69, empaquetado portable e instalador PR #68, reabrir pestaña cerrada PR #67 `aeaa61f`, mapa de migración/optimización PR #66 `69904a4`, barra de título sin texto PR #65, botones diferidos/título fijo PR #64 `08809cb`, tema `theme.conf` PR #63 `7465a42`, ventana redimensionable/minimizable PR #62 `0af8d90`, instancia única/URLs PR #61 `b0565a9`, perfil/portable PR #60 `4de0b9c`, logo visible PR #59 `2791349`, icono/SegmentHeap/GUI PR #58 `3776a31`, clima opcional PR #57 `dd3731f`, rendimiento de nueva pestaña/`data:` PR #56 `b08c29c`, cargas internas PR #55 `b931ecc`, ventana/sesión PR #54 `03b434d`, ciclo de vida de vista/pestaña PR #53 `45b622c`, barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
+> Última actualización: **2026-12-22** (release Linux x64 empaquetada y subida a v0.2.1 + job Linux en workflow PR #123; antes release v0.2.1 publicada + docs PR #120–#122, fix caché release #121, validación GUI Linux 11/11 páginas y socket; antes fix crítico Linux `libcef` antes que `libc` PR #119 y CI con clippy `-D warnings` PR #118; antes miniaturas ricas de temas PR #117; antes fix CI Windows PR #116; i18n fase 4 completada: Actualizaciones y Juegos PR #115; antes Contraseñas PR #114; antes Perfiles y textos Reddit/Facebook PR #113; antes seguimiento de códecs/DRM y fallback «Abrir en el navegador del sistema» PR #112; antes barra más cuidada e i18n fase 3 PR #102; antes UI tipo Brave: barra, menú ☰ y Ajustes con sidebar/buscador PR #101, i18n fase 2: Nueva pestaña y Paleta PR #100, identificación como Google Chrome para WhatsApp/Meta PR #99, i18n es/en/ru con auto-detección de variantes PR #98, puerta abierta a Yeison/Tarek PR #97, pausar/reanudar/cancelar descargas PR #96, release v0.2.0 publicada y docs PR #94; antes Autoría/citación PR #93, Licencia JRAL-1.0 PR #92, Versión 0.2.0 PR #91, Release automática PR #90, Comunidad PR #89, CI PR #88, Accesibilidad básica PR #87, Solo HTTPS opt-in PR #86, Exportar/importar ajustes PR #85, Aviso de incógnito PR #84, Socket Unix PR #83, Modo incógnito real PR #82, Reordenar pestañas PR #81, Privacidad/borrar datos + abrir descargas y PDF externo PR #80, Doom offline PR #79, importar historial de Chrome/Edge/Brave/Firefox PR #78, instalador Inno Setup compilado/probado + release v0.1.0 publicada + análisis Madify PR #77, presets de tema JSON PR #76 en `feat/temas-presets-json-gabriel-linux`, aplicador nativo de actualizaciones + script de release PR #75, autollenado y guardado de contraseñas en webs PR #74, perfiles múltiples con UI PR #73, bóveda local de contraseñas cifrada + importar CSV PR #72, importar marcadores HTML PR #71, docs cobertura usuario promedio PR #70, página de Actualizaciones PR #69, empaquetado portable e instalador PR #68, reabrir pestaña cerrada PR #67 `aeaa61f`, mapa de cobertura/optimización PR #66 `69904a4`, barra de título sin texto PR #65, botones diferidos/título fijo PR #64 `08809cb`, tema `theme.conf` PR #63 `7465a42`, ventana redimensionable/minimizable PR #62 `0af8d90`, instancia única/URLs PR #61 `b0565a9`, perfil/portable PR #60 `4de0b9c`, logo visible PR #59 `2791349`, icono/SegmentHeap/GUI PR #58 `3776a31`, clima opcional PR #57 `dd3731f`, rendimiento de nueva pestaña/`data:` PR #56 `b08c29c`, cargas internas PR #55 `b931ecc`, ventana/sesión PR #54 `03b434d`, ciclo de vida de vista/pestaña PR #53 `45b622c`, barra nativa más ostentosa PR #52 `9bfae4c`; YouTube y atajos puros en `jupiter-core`, PR #50 mergeado `15b951c`, `6d66cc7`; Descargas y permisos en `EngineBackend`, PR #48 mergeado `6c9c3d0`, `4abd391`; Inyección de Escudos y snapshot en `EngineBackend`, PR #46 mergeado `2cb67c2`, `8d76fd8`; Favicons en `jupiter-core`, PR #44 mergeado `9901b1c`, `549ddee`; Página de Escudos PR #42 `1437dc0`, `a22eb35`; Autocompletado PR #40 `2e191ea`, `13e4907`; Ajustes PR #38 `126b993`, `d67c2e5`; Nueva pestaña PR #36 `c1f5ad0`, `4b2b040`; Descargas PR #34 `c53c3f4`, `a71a01e`; Memoria PR #32 `0e3d54f`; DevTools/inspección PR #30 `c9032bf`; Paleta PR #28).
 
 ## 1. Cómo retomar en 60 segundos
 
@@ -27,7 +27,7 @@
   **`1558324` (S5 evaluación/puerta: se queda en laboratorio, no promocionar)**. Todo subido a
   origin.
 
-- Repo principal: `/home/gabriel/Descargas/mi-navegador/jupiter-rs`.
+- Repo principal: `jupiter-rs` (este repositorio; remoto `origin`).
 - `master` = PR #75 (aplicador nativo de actualizaciones + script de release) sobre PR #74
   (autollenado y guardado de contraseñas en webs), PR #73 (perfiles múltiples con UI), PR #72
   (bóveda local de contraseñas cifrada + importar CSV), PR #71 (importar marcadores HTML),
@@ -47,8 +47,8 @@
   #92, #93, #94, #95 y #96; limpio y subido.
   **159 tests OK** (14 bin + 145 core) en local y en CI; release sin warnings en Windows/MSVC
   y Linux x64.
-- **No tocar** `mi-navegador/`, `Documentos/jupiter`, ventanas reales del escritorio ni
-  OpenCode. Pruebas de UI solo en Xvfb aislado (`xdotool`/CDP) o contra Jupiter.
+- **No tocar** otros proyectos ajenos a este repositorio, ventanas reales del escritorio
+  ni OpenCode. Pruebas de UI solo en Xvfb aislado (`xdotool`/CDP) o contra Jupiter.
 - Toolchain:
   `export PATH="$HOME/.cargo/bin:$HOME/.local/share/mamba/envs/rust-build/bin:$PATH"`.
 - CDP es **opt-in**: solo se abre con `JUPITER_CDP_PORT>0` (apagado por defecto).
@@ -1292,12 +1292,12 @@ SO/entornos distintos como si fueran el mismo benchmark.
     pestaña; taskbar/alt-tab conservan icono y `ProductName` del exe). **98 tests OK** (sin
     cambio de conteo), release sin warnings, `git diff --check` limpio; verificado
     `GetWindowText` vacío y captura `docs/capturas/despues-barra-sin-titulo-windows.png`.
-  - **Mapa de migración a Rust y optimización de lo no-Rust (docs, 2026-12-21)**:
-    `docs/MAPA.md` actualiza la cobertura de módulos de `mi-navegador` (6 ✅, 4 🟡, 1 ⬜,
-    1 🔒; ~83 % con equivalente Rust), concreta pendientes (updater/instalador, Doom, socket
-    Unix, decisión H.264/AAC, presets/i18n/CI) y añade la tabla de palancas para lo que no está
-    en Rust (Chromium/CEF, CEF Views, códecs, extensiones, Gecko, contenido web, drivers):
-    qué controla el shell, qué está aplicado y próximos pasos medibles. Docs only.
+  - **Cobertura funcional y palancas de optimización (docs, 2026-12-21)**:
+    `docs/MAPA.md` actualiza la cobertura funcional, concreta pendientes (updater/instalador,
+    Doom, socket Unix, decisión H.264/AAC, presets/i18n/CI) y añade la tabla de palancas para
+    lo que no está en Rust (Chromium/CEF, CEF Views, códecs, extensiones, Gecko, contenido
+    web, drivers): qué controla el shell, qué está aplicado y próximos pasos medibles. Docs
+    only.
   - **Reabrir pestaña cerrada Ctrl+Mayús+T (PR #67, rama
     `feat/reabrir-pestana-cerrada-gabriel-windows`, código `aeaa61f`, 2026-12-21)**:
     `Command::ReopenClosedTab` en `shortcuts.rs` (+test); `AppState::closed_tabs` y
@@ -1394,7 +1394,7 @@ SO/entornos distintos como si fueran el mismo benchmark.
     optimización medida de nueva pestaña/`data:`, clima opcional en el inicio, icono/manifest
     SegmentHeap y logo visible en Windows, perfil aislado/portable, instancia única/URLs,
     ventana redimensionable/minimizable, tema personalizado `theme.conf`, acciones de botones
-    diferidas, barra de título solo con logo/botones, mapa de migración/optimización al día,
+    diferidas, barra de título solo con logo/botones, mapa de cobertura/optimización al día,
     reabrir pestaña cerrada, empaquetado portable/instalador y página de Actualizaciones;
     siguientes bloques: aplicador nativo de actualizaciones (descarga + SHA-256 +
     `--apply-update`) y compilar instalador con ISCC, Doom offline, presets de tema JSON/i18n/CI
@@ -1522,8 +1522,8 @@ SO/entornos distintos como si fueran el mismo benchmark.
 4. Si hay worktrees en `/tmp/opencode`, mirar sus ramas/commits; si no, comprobar origin.
 5. Seguir el primer checkbox sin terminar de la sección **Fases de trabajo** y actualizar
    este archivo al cerrar cada bloque.
-6. Recordar: no tocar `mi-navegador/`, `Documentos/jupiter` ni ventanas reales; pruebas UI
-   solo en Xvfb aislado/contra Jupiter; CDP solo con `JUPITER_CDP_PORT>0`.
+6. Recordar: no tocar proyectos ajenos ni ventanas reales; pruebas UI solo en Xvfb
+   aislado/contra Jupiter; CDP solo con `JUPITER_CDP_PORT>0`.
 
 ### 2026-12-22 — Miniaturas ricas de temas (PR #117) y fix CI Windows (PR #116)
 

@@ -1214,7 +1214,7 @@ Validación Windows/MSVC: `scripts\build.cmd test --release --locked` **88 tests
 
 PR #52 (`feat/chrome-ostentoso-gabriel-windows`, commit de código `9bfae4c`): rediseño visual de
 `src/native_ui.rs`, `src/icons.rs`, `src/win_chrome.rs`, `src/state.rs` y `src/browser.rs` para
-acercar la barra CEF Views al cuidado del Jupiter Electron. Incluye orbe de Jupiter 26×26 con
+acercar la barra CEF Views al cuidado del diseño de interfaz anterior. Incluye orbe de Jupiter 26×26 con
 gradiente radial (`orb_pixels`), pestaña activa tipo pill tintada dinámicamente con el acento
 (contenido de la pestaña reconstruido al cambiar activo/acento), barra de pestañas de 44 px,
 toolbar de 56 px con botones en chips oscuros, campo de direcciones más ancho, chips de
