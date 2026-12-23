@@ -5,6 +5,23 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-22 (PR #120–#122)**: **release v0.2.1 publicada**:
+  https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.1 (2026-12-23T00:19Z)
+  con `JupiterRust-setup-0.2.1.exe` (144 714 833 B, SHA-256
+  `d12b385e2265504c7dbf682e796be3e980098fd53ad3bec42b2db324cdd2d80c`),
+  `JupiterRust-0.2.1-portable.zip` (198 973 531 B, SHA-256
+  `201f20e143b2022f85b66751a793e1176afc9960ca5ad001ded40272914c592b`) y `SHA256SUMS.txt`.
+  Bump 0.2.1 + CHANGELOG en PR #120 (`Cargo.toml`, `jupiter-core`, `Cargo.lock`, `.iss`).
+  Dry-run `51203652876` OK (5m49s); el primer run del tag `51204744563` falló al empaquetar
+  porque `Swatinem/rust-cache` con `cache-targets: true` limpiaba `target\release\libcef.dll`
+  al guardar la caché y el run siguiente restauraba fingerprints frescos sin runtime CEF; PR
+  #121 lo corrige con `cache-targets: false` y el run `51205208235` publicó en 9m43s (todos
+  los pasos OK, digests de GitHub coinciden con el archivo). Validación GUI Linux en Xvfb
+  aislado: 11/11 páginas internas/externas abiertas por segunda instancia (Nueva pestaña,
+  HTTP local, Ajustes, Descargas, Historial, Privacidad, Perfiles, Contraseñas,
+  Actualizaciones, Juegos y Escudos), captura CDP de Ajustes→Apariencia con 11 miniaturas de
+  temas visibles en CEF, instancia única socket 0600 rc=0 y 0 huérfanos. **180 tests OK**,
+  clippy `-D warnings` y build release sin warnings; docs release en PR #122.
 - **2026-12-22 (PR #119)**: **fix crítico de arranque en Linux con `ring` (y prueba GUI real
   del socket Unix)**. `ring` (bóveda de contraseñas, PR #72) mete `libc` como dependencia
   nativa; sus atributos `#[link]` emiten `-lc -lm -lrt -lpthread` antes de `-lcef` y dejan

@@ -6,6 +6,13 @@ Todas las versiones relevantes de Jupiter Rust. Formato basado en
 
 ## [0.2.1] — 2026-12-22
 
+Tercera release pública (publicada con el workflow de release automática, run `51205208235`):
+https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.1
+
+- `JupiterRust-setup-0.2.1.exe`: 144 714 833 B — SHA-256 `d12b385e2265504c7dbf682e796be3e980098fd53ad3bec42b2db324cdd2d80c`
+- `JupiterRust-0.2.1-portable.zip`: 198 973 531 B — SHA-256 `201f20e143b2022f85b66751a793e1176afc9960ca5ad001ded40272914c592b`
+- `SHA256SUMS.txt`: hashes verificados contra los digests de GitHub.
+
 Release de mantenimiento y producto sobre v0.2.0 (Windows):
 
 - **Idiomas es / en / ruso completos** con auto-detección de variantes (PR #98–#115):
@@ -30,6 +37,13 @@ Release de mantenimiento y producto sobre v0.2.0 (Windows):
   socket Unix validada en GUI real bajo Xvfb (PR #119).
 - **Comunidad**: aviso de SmartScreen, GitHub Discussions, plantillas de issues, código de
   conducta y seguridad documentada (PR #110–#111).
+
+### Corregido en el workflow de release
+
+- El primer run de `v0.2.1` falló en el empaquetado porque `Swatinem/rust-cache` limpiaba
+  `target\release\libcef.dll` al guardar la caché y el run siguiente restauraba fingerprints
+  frescos sin el runtime CEF; se desactivó `cache-targets` en release (PR #121) y el run
+  `51205208235` publicó los assets en 9m43s. Dry-run previo `51203652876` OK en 5m49s.
 
 ### Limitaciones conocidas
 
