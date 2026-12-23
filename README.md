@@ -5,10 +5,10 @@
 [![Release](https://img.shields.io/github/v/release/gabrielmolletones19-star/jupiter-rs)](https://github.com/gabrielmolletones19-star/jupiter-rs/releases)
 
 > **Beta experimental temprana · v0.2.2** — proyecto personal en desarrollo activo.
-> **No es 100 % Rust ni un motor web propio**: la interfaz nativa, el shell y la lógica están en
-> Rust; el renderizado web es **CEF/Chromium** (C++). No lo uses aún como tu único navegador:
-> Windows va sin firma (SmartScreen avisa), la bóveda de contraseñas es experimental (prueba con
-> credenciales falsas) y faltan H.264/AAC/DRM, extensiones y arrastrar pestañas.
+> **Interfaz nativa en Rust sobre CEF/Chromium (C++)**: no es un motor web propio ni 100 % Rust;
+> el shell y la UI están en Rust, el renderizado web es Chromium. No lo uses aún como tu único
+> navegador: Windows va sin firma (SmartScreen avisa), la bóveda de contraseñas es experimental
+> (prueba con credenciales falsas) y faltan H.264/AAC/DRM, extensiones y arrastrar pestañas.
 >
 > [Descargar v0.2.2](#descargas-beta) · [Cómo probar y reportar](docs/TESTING.md) ·
 > [Discussions](https://github.com/gabrielmolletones19-star/jupiter-rs/discussions) ·
@@ -21,10 +21,10 @@ Novedades por versión: [`CHANGELOG.md`](CHANGELOG.md). **Autor:**
 [`AUTHORS.md`](AUTHORS.md) y [`CITATION.cff`](CITATION.cff) para citar o dar crédito.
 
 Jupiter Rust es un navegador de escritorio para **Windows y Linux** con **interfaz nativa en
-Rust** (widgets CEF Views): sin React, sin Electron, sin Node en la barra, sin servidor HTTP
-local y sin capa IPC para la UI. El motor web es **CEF/Chromium** (el mismo motor en ambos SO).
-Objetivo: buen rendimiento (RAM/CPU/GPU) con una experiencia cuidada, adblock (incluido YouTube)
-e i18n es/en/ru.
+Rust** (widgets CEF Views) sobre el motor **CEF/Chromium**: sin React, sin Electron, sin Node en
+la barra, sin servidor HTTP local y sin capa IPC para la UI. La identidad visual es sobria y
+cálida (tema **Tierra** con acento **Óxido** por defecto, superficies planas y sin brillos).
+Objetivo: buen rendimiento (RAM/CPU/GPU), adblock (incluido YouTube) e i18n es/en/ru.
 
 ## Descargas (beta)
 
@@ -57,16 +57,13 @@ el código son del autor.
 
 ## Capturas
 
-| Inicio con widgets | Modo incógnito |
+| Inicio (tema Tierra · acento Óxido) | Ajustes: Apariencia y temas |
 |---|---|
-| <img src="docs/capturas/despues-clima-inicio-windows.png" alt="Inicio de Jupiter Rust con widgets" width="420"> | <img src="docs/capturas/despues-incognito-aviso-windows.png" alt="Nueva pestaña en modo incógnito" width="420"> |
-| **Juegos (Doom raycaster)** | **Privacidad y borrado de datos** |
-| <img src="docs/capturas/despues-juegos-doom-windows.png" alt="Doom offline en la página Juegos" width="420"> | <img src="docs/capturas/despues-privacidad-borrar-datos-windows.png" alt="Página Privacidad" width="420"> |
-| **Temas predefinidos (Linux x64, CEF real)** | **Ajustes: Apariencia** |
-| <img src="docs/capturas/despues-temas-miniaturas-linux.png" alt="Ajustes con miniaturas de temas en Linux x64" width="420"> | <img src="docs/capturas/despues-ajustes-apariencia-windows.png" alt="Ajustes: Apariencia y temas" width="420"> |
+| <img src="docs/capturas/nuevo-inicio-rustico-windows.png" alt="Nueva pestaña con widgets, tema Tierra y acento Óxido" width="420"> | <img src="docs/capturas/nuevo-ajustes-apariencia-rustico-windows.png" alt="Ajustes: Apariencia con temas y acento Óxido" width="420"> |
 
-Más capturas de cada bloque están en [`docs/capturas/`](docs/capturas) y en
-[`docs/BENCHMARK.md`](docs/BENCHMARK.md). Capturas en inglés (para posts y foros):
+Más capturas de bloques anteriores (modo incógnito, Juegos, Privacidad, temas, etc.) están en
+[`docs/capturas/`](docs/capturas) y en [`docs/BENCHMARK.md`](docs/BENCHMARK.md); las de inglés
+de la versión anterior siguen en
 [inicio](docs/capturas/despues-inicio-widgets-linux-en.png) y
 [Ajustes/Temas](docs/capturas/despues-temas-miniaturas-linux-en.png).
 
@@ -87,13 +84,10 @@ Más capturas de cada bloque están en [`docs/capturas/`](docs/capturas) y en
 
 - **Interfaz nativa 100 % Rust** (`src/native_ui.rs`): barra de pestañas, botones atrás/adelante/recargar,
   campo de direcciones nativo (Enter navega o busca con el buscador configurado), Escudos,
-  Memory Saver y ajustes. Barra **más ostentosa** (PR #52): orbe de Jupiter con gradiente en la
-  barra de pestañas, pestaña activa tipo pill tintada con el acento configurado, botones de
-  navegación en chips oscuros, campo de dirección más ancho, chips de Escudos/Memory/Descargas
-  con acentos, iconos más claros, hover cuidado y caption/borde Win11 alineados con la nueva
-  paleta (`src/win_chrome.rs`). Captura:
-  `docs/capturas/despues-barra-ostentosa-windows.png`. Cada clic llama directo a las funciones
-  de `browser.rs`; no hay renderer para la UI.
+  Memory Saver y ajustes. Barra nativa sobria y plana con orbe de Jupiter, pestaña activa
+  tintada con el acento configurado, botones de navegación y chips de Escudos/Memory/Descargas
+  (`src/win_chrome.rs` para caption/borde Win11). Cada clic llama directo a las funciones de
+  `browser.rs`; no hay renderer para la UI.
 - **Pestañas**: crear (+), cambiar y cerrar (×); cada pestaña es un `BrowserView` (proceso renderer
   propio). Popups y `target="_blank"` abren pestaña nueva; cerrar la última abre una nueva.
 - **Icono y binario Windows** (`build.rs`, `winresource`, `assets/icon.ico`): icono propio de

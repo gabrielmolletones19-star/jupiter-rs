@@ -5,6 +5,17 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-23 (PR #131)**: **pase visual Zen rústico (fase 1: landing, Nueva pestaña, Ajustes,
+  Paleta, Descargas y Juegos)**: nuevos defaults **acento `rust` (Óxido) + fondo `tierra`**
+  (`Config`, `ACCENTS`, `BACKGROUNDS`, normalización y etiquetas es/en/ru); `BASE_CSS` pasa a
+  superficies planas cálidas (sin glows, degradados en títulos/tarjetas/botones ni sombras),
+  radios 12 px y tipografía sobria; Nueva pestaña con accesos neutros, widgets planos y
+  botones sólidos; Ajustes con sidebar/tarjetas planas y miniaturas sin brillo; Paleta plana;
+  barra de progreso de Descargas con `--accent`; Juegos con colores del tema; subtítulo del
+  inicio aclara «Interfaz en Rust · motor Chromium». README: titular «Interfaz nativa en Rust
+  sobre CEF/Chromium», capturas nuevas `nuevo-inicio-rustico-windows.png` y
+  `nuevo-ajustes-apariencia-rustico-windows.png`. **181 tests OK** (167 core + 14 bin), release
+  y clippy sin avisos. Siguiente fase visual: barra nativa/menú y páginas internas restantes.
 - **2026-12-22 (PR #130)**: **release v0.2.2 publicada** con job Linux nuevo:
   https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.2
   (2026-12-23T01:19Z; run `51214987758`: Windows 12m25s + Linux 10m23s, todos los pasos OK).

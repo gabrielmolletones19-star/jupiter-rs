@@ -526,12 +526,12 @@ const PAGE_CSS: &str = r#"
 .dl-name{font-size:13.5px;font-weight:650;color:var(--text-strong);word-break:break-all}
 .dl-state{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;border:1px solid var(--border);color:var(--muted);background:rgba(255,255,255,.04)}
 .dl-state.ok{color:#9ff0c6;background:rgba(126,226,168,.10);border-color:rgba(126,226,168,.28)}
-.dl-state.run{color:#cfc8ff;background:rgba(124,108,255,.14);border-color:rgba(124,108,255,.34)}
+.dl-state.run{color:var(--accent-text);background:rgba(var(--accent-rgb),.12);border-color:rgba(var(--accent-rgb),.30)}
 .dl-state.pause{color:#ffe3a3;background:rgba(255,196,84,.12);border-color:rgba(255,196,84,.32)}
 .dl-state.bad{color:#ffd0d0;background:rgba(255,139,139,.10);border-color:rgba(255,139,139,.28)}
 .dl-meta{font-size:12px;color:var(--muted);word-break:break-all}
 .dl-progress{height:7px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
-.dl-progress span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#7c6cff,#9fb8ff)}
+.dl-progress span{display:block;height:100%;border-radius:999px;background:var(--accent)}
 .dl-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:2px}
 .dl-btn{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:9px;font-size:11.5px;font-weight:700;text-decoration:none;color:var(--accent-text);background:rgba(var(--accent-rgb),.10);border:1px solid rgba(var(--accent-rgb),.32);transition:background .15s,border-color .15s}
 .dl-btn:hover{background:rgba(var(--accent-rgb),.16);border-color:rgba(var(--accent-rgb),.5)}
