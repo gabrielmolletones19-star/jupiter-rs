@@ -4,6 +4,23 @@ Todas las versiones relevantes de Jupiter Rust. Formato basado en
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado
 [semver](https://semver.org/lang/es/).
 
+## [0.2.2] — 2026-12-22
+
+Cuarta release pública (Windows + Linux), publicada con el workflow automático:
+
+- **Linux `.deb`** (`JupiterRust-0.2.2-linux-x64.deb`): instala runtime CEF en
+  `/usr/lib/jupiter-rs`, lanzador `/usr/bin/jupiter-rs`, `.desktop`, icono 256 px y
+  documentación; `Depends` GTK/NSS/X11/ALSA; hash en `SHA256SUMS-linux.txt`.
+- **i18n de presets de tema**: nombres y descripciones de los 10 temas traducidos en es/en/ru
+  (`theme.<id>.name` / `.description`, con respaldo en el JSON embebido).
+- **`<html lang>` correcto**: las páginas internas emiten el idioma activo de `Config` en vez
+  de `es` fijo.
+- **Lanzamiento**: README tipo landing (aviso beta/experimental/no 100 % Rust, descargas
+  Windows + Linux, guía `docs/TESTING.md`, «Cómo se hizo» con divulgación de asistencia de IA
+  y revisión/pruebas humanas), posts finales en `docs/LANZAMIENTO.md` y capturas reales en
+  inglés (`despues-inicio-widgets-linux-en.png`, `despues-temas-miniaturas-linux-en.png`).
+- **181 tests OK** (167 core + 14 bin), clippy `-D warnings` y build release sin avisos.
+
 ## [0.2.1] — 2026-12-22
 
 Tercera release pública (publicada con el workflow de release automática, run `51205208235`):

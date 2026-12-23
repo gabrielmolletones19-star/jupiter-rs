@@ -1,10 +1,10 @@
 ; Instalador de Jupiter Rust para Windows (Inno Setup 6).
 ; Generar antes el payload con:  powershell -NoProfile -ExecutionPolicy Bypass -File scripts\package-windows.ps1 -SkipBuild
-; Compilar:  iscc /DAppVersion=0.2.1 installer\jupiter-rs.iss
+; Compilar:  iscc /DAppVersion=0.2.2 installer\jupiter-rs.iss
 ; Salida:    dist\JupiterRust-setup-<version>.exe
 
 #ifndef AppVersion
-  #define AppVersion "0.2.1"
+  #define AppVersion "0.2.2"
 #endif
 #define AppName "Jupiter Rust"
 #define AppExe "jupiter-rs.exe"
