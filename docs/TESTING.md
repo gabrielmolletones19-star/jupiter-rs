@@ -9,16 +9,16 @@ buscamos testers que lo usen un rato en situaciones reales y nos cuenten qué fu
 >   credenciales falsas.
 > - Windows va **sin firma de código**: es normal que SmartScreen muestre «Windows protegió tu
 >   PC». Pulsa **Más información → Ejecutar de todas formas** solo si descargaste el archivo de
->   la [release oficial](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.1)
+>   la [release oficial](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.2)
 >   y verificaste su SHA-256.
 > - No envíes cookies, tokens, contraseñas ni capturas con datos personales en issues o
 >   discussions.
 
 ## Descargar y arrancar
 
-- **Windows 10/11 x64**: `JupiterRust-setup-0.2.1.exe` (instalador) o
-  `JupiterRust-0.2.1-portable.zip` (descomprimir y ejecutar `jupiter-rs.exe`; datos en `data\`).
-- **Linux x64**: `JupiterRust-0.2.1-linux-x64.tar.gz`; verifica con `sha256sum -c
+- **Windows 10/11 x64**: `JupiterRust-setup-0.2.2.exe` (instalador) o
+  `JupiterRust-0.2.2-portable.zip` (descomprimir y ejecutar `jupiter-rs.exe`; datos en `data\`).
+- **Linux x64**: `JupiterRust-0.2.2-linux-x64.tar.gz`; verifica con `sha256sum -c
   SHA256SUMS-linux.txt`, extrae y ejecuta `./jupiter-rs.sh`. Incluye `portable.txt` (datos en
   `./data`; bórralo para usar `~/.local/share/JupiterRust`). Dependencias de sistema en el
   README.
@@ -57,7 +57,7 @@ Marca lo que vayas probando y anota lo raro (no hace falta hacerlo todo):
 
 - **Bug concreto**: abre un
   [issue con la plantilla](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/new/choose)
-  indicando: versión (`v0.2.1`), SO y versión, X11/Wayland o Windows, GPU/driver si aplica,
+  indicando: versión (`v0.2.2`), SO y versión, X11/Wayland o Windows, GPU/driver si aplica,
   pasos exactos, resultado esperado y real. Si puedes, adjunta captura **sin datos personales**.
 - **Experiencia general / dudas / ideas**: usa
   [GitHub Discussions](https://github.com/gabrielmolletones19-star/jupiter-rs/discussions) o la

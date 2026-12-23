@@ -4,13 +4,13 @@
 [![License: Attribution required](https://img.shields.io/badge/License-Attribution%20required-blue.svg)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/gabrielmolletones19-star/jupiter-rs)](https://github.com/gabrielmolletones19-star/jupiter-rs/releases)
 
-> **Beta experimental temprana · v0.2.1** — proyecto personal en desarrollo activo.
+> **Beta experimental temprana · v0.2.2** — proyecto personal en desarrollo activo.
 > **No es 100 % Rust ni un motor web propio**: la interfaz nativa, el shell y la lógica están en
 > Rust; el renderizado web es **CEF/Chromium** (C++). No lo uses aún como tu único navegador:
 > Windows va sin firma (SmartScreen avisa), la bóveda de contraseñas es experimental (prueba con
 > credenciales falsas) y faltan H.264/AAC/DRM, extensiones y arrastrar pestañas.
 >
-> [Descargar v0.2.1](#descargas-beta) · [Cómo probar y reportar](docs/TESTING.md) ·
+> [Descargar v0.2.2](#descargas-beta) · [Cómo probar y reportar](docs/TESTING.md) ·
 > [Discussions](https://github.com/gabrielmolletones19-star/jupiter-rs/discussions) ·
 > [Issues](https://github.com/gabrielmolletones19-star/jupiter-rs/issues) ·
 > [Ayudar](#quieres-ayudar)
@@ -30,20 +30,21 @@ e i18n es/en/ru.
 
 | Plataforma | Archivo | Tamaño | Notas |
 |---|---|---:|---|
-| **Windows 10/11 x64** | [`JupiterRust-setup-0.2.1.exe`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.1/JupiterRust-setup-0.2.1.exe) | 144,7 MB | Instalador Inno Setup; **sin firma** (SmartScreen) |
-| **Windows portable** | [`JupiterRust-0.2.1-portable.zip`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.1/JupiterRust-0.2.1-portable.zip) | 199,0 MB | Descomprimir y ejecutar; datos en `data\` |
-| **Linux x64** | [`JupiterRust-0.2.1-linux-x64.tar.gz`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.1/JupiterRust-0.2.1-linux-x64.tar.gz) | 388,0 MB | Portable con runtime CEF; `./jupiter-rs.sh` |
+| **Windows 10/11 x64** | [`JupiterRust-setup-0.2.2.exe`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.2/JupiterRust-setup-0.2.2.exe) | ~145 MB | Instalador Inno Setup; **sin firma** (SmartScreen) |
+| **Windows portable** | [`JupiterRust-0.2.2-portable.zip`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.2/JupiterRust-0.2.2-portable.zip) | ~199 MB | Descomprimir y ejecutar; datos en `data\` |
+| **Linux x64 portable** | [`JupiterRust-0.2.2-linux-x64.tar.gz`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.2/JupiterRust-0.2.2-linux-x64.tar.gz) | ~388 MB | Portable con runtime CEF; `./jupiter-rs.sh` |
+| **Linux x64 .deb** | [`JupiterRust-0.2.2-linux-x64.deb`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.2/JupiterRust-0.2.2-linux-x64.deb) | ~271 MB | Instalador Debian/Ubuntu con `.desktop` e icono |
 
-Todo está en la **[release v0.2.1](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.1)**.
+Todo está en la **[release v0.2.2](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.2)**.
 Verifica los archivos con
-[`SHA256SUMS.txt`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.1/SHA256SUMS.txt)
+[`SHA256SUMS.txt`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.2/SHA256SUMS.txt)
 (Windows) o
-[`SHA256SUMS-linux.txt`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.1/SHA256SUMS-linux.txt)
+[`SHA256SUMS-linux.txt`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.2/SHA256SUMS-linux.txt)
 (Linux). En Windows, SmartScreen: **Más información → Ejecutar de todas formas** solo tras
 verificar el hash (la firma de código sigue pendiente, issue
 [#105](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/105)).
 
-**Estado**: beta experimental (v0.2.1). 181 tests, CI Windows MSVC + Linux (tests, build y
+**Estado**: beta experimental (v0.2.2). 181 tests, CI Windows MSVC + Linux (tests, build y
 `clippy -D warnings`), releases automáticas con artefactos Windows y Linux. Lo que funciona y lo
 que falta está en [`CHANGELOG.md`](CHANGELOG.md), [`docs/MAPA.md`](docs/MAPA.md) y
 [`docs/CODECS.md`](docs/CODECS.md). Para probar y reportar, sigue
