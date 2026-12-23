@@ -781,6 +781,8 @@ pub fn build(window: &Window) {
     View::from(&find_input).set_background_color(BG_FIELD);
     find_input.apply_text_color(TEXT_ACTIVE, None);
     let find_label = make_button(Action::Noop, "", 76, 28, TEXT_DIM, BG_TABSTRIP);
+    // El contador de resultados es texto informativo, no un control: fuera del orden de Tab.
+    View::from(&find_label).set_focusable(0);
     find_label.set_accessible_name(Some(&CefString::from(tr("nav.find_results_name"))));
     let find_prev_btn = make_button(Action::FindPrev, "‹", 30, 28, TEXT_ACTIVE, BG_TABSTRIP);
     find_prev_btn.set_tooltip_text(Some(&CefString::from(tr("nav.find_prev"))));
@@ -812,6 +814,17 @@ pub fn build(window: &Window) {
         layout.set_flex_for_view(Some(&mut View::from(&find_input)), 1);
     }
     View::from(&find_bar).set_visible(0);
+    // Ocultar también cada control hijo: con solo ocultar el panel, el campo de texto
+    // seguía apareciendo en el árbol UIA como «Buscar en la página».
+    for child in [
+        View::from(&find_input),
+        View::from(&find_label),
+        View::from(&find_prev_btn),
+        View::from(&find_next_btn),
+        View::from(&find_close_btn),
+    ] {
+        child.set_visible(0);
+    }
 
     // ---- Panel de autocompletado (debajo de la barra de direcciones, oculto) ----
     let suggest_height = Arc::new(AtomicI32::new(0));
@@ -855,10 +868,8 @@ pub fn build(window: &Window) {
         let mut v = View::from(&toolbar);
         window.add_child_view(Some(&mut v));
     }
-    {
-        let mut v = View::from(&find_bar);
-        window.add_child_view(Some(&mut v));
-    }
+    // La barra de búsqueda no se añade hasta que se abre (Ctrl+F): así sus controles
+    // ocultos no existen en el árbol UIA ni pueden recibir foco antes de tiempo.
     {
         let mut v = View::from(&suggest_panel);
         window.add_child_view(Some(&mut v));
@@ -1017,6 +1028,33 @@ fn shorten_url(url: &str) -> String {
     truncate(s.trim_end_matches('/'), 70)
 }
 
+/// Nombre accesible de una sugerencia del autocompletado (puro: idioma explícito).
+fn suggestion_accessible_name(
+    lang: jupiter_core::i18n::Lang,
+    title: &str,
+    url: &str,
+    bookmark: bool,
+    selected: bool,
+) -> String {
+    let key = match (bookmark, selected) {
+        (true, true) => "nav.suggestion_bookmark_selected",
+        (true, false) => "nav.suggestion_bookmark",
+        (false, true) => "nav.suggestion_selected",
+        (false, false) => "nav.suggestion_name",
+    };
+    jupiter_core::i18n::tf(lang, key, &[title, url])
+}
+
+/// Título visible para una sugerencia (título del historial/marcador o URL compacta).
+fn suggestion_title(title: &str, url: &str) -> String {
+    let title = title.trim();
+    if title.is_empty() {
+        shorten_url(url)
+    } else {
+        title.to_string()
+    }
+}
+
 /// Rehace el panel de autocompletado según lo escrito en la dirección (historial + marcadores).
 pub fn update_suggestions(query: &str) {
     let suggestions = if query.trim().is_empty() {
@@ -1045,7 +1083,8 @@ pub fn update_suggestions(query: &str) {
     }
     ui.suggest_height
         .store((count as i32) * SUGGEST_ROW_HEIGHT, Ordering::Relaxed);
-    let rows: Vec<(usize, String, String)> = ui
+    let lang = jupiter_core::i18n::active();
+    let rows: Vec<(usize, String, String, String, bool)> = ui
         .suggestions
         .iter()
         .enumerate()
@@ -1056,10 +1095,10 @@ pub fn update_suggestions(query: &str) {
                 truncate(&s.title, 44),
                 shorten_url(&s.url)
             );
-            (i, label, s.url.clone())
+            (i, label, s.url.clone(), suggestion_title(&s.title, &s.url), s.bookmark)
         })
         .collect();
-    for (i, label, url) in rows {
+    for (i, label, url, title, bookmark) in rows {
         let mut delegate = ActionButton::new(Action::AcceptSuggestion(i), BG_FIELD, BG_HOVER, BG_PRESSED);
         let Some(btn) =
             label_button_create(Some(&mut delegate), Some(&CefString::from(label.as_str())))
@@ -1076,6 +1115,8 @@ pub fn update_suggestions(query: &str) {
             height: SUGGEST_ROW_HEIGHT,
         }));
         btn.set_tooltip_text(Some(&CefString::from(url.as_str())));
+        let name = suggestion_accessible_name(lang, &title, &url, bookmark, false);
+        btn.set_accessible_name(Some(&CefString::from(name.as_str())));
         btn.set_enabled_text_colors(TEXT_BOOKMARK);
         View::from(&btn).set_background_color(BG_FIELD);
         let mut view = View::from(&btn);
@@ -1125,9 +1166,15 @@ pub fn suggestion_move(delta: i32) -> bool {
     };
     ui.suggestion_index = Some(next);
     let selected_bg = mix_color(BG_FIELD, accent_rgb, 0.30);
+    let lang = jupiter_core::i18n::active();
     for (i, btn) in ui.suggest_buttons.iter().enumerate() {
         let selected = i == next;
         btn.set_enabled_text_colors(if selected { accent_text } else { TEXT_BOOKMARK });
+        if let Some(s) = ui.suggestions.get(i) {
+            let title = suggestion_title(&s.title, &s.url);
+            let name = suggestion_accessible_name(lang, &title, &s.url, s.bookmark, selected);
+            btn.set_accessible_name(Some(&CefString::from(name.as_str())));
+        }
         let view = View::from(btn);
         view.set_background_color(if selected { selected_bg } else { BG_FIELD });
     }
@@ -1165,13 +1212,56 @@ pub fn close_suggestions() {
     View::from(&ui.suggest_panel).invalidate_layout();
 }
 
+/// Índice de la barra de búsqueda en la ventana: debajo de la toolbar (pestañas, divisor,
+/// toolbar) y encima de sugerencias/marcadores/contenido web.
+const FIND_BAR_INDEX: i32 = 3;
+
+/// Muestra u oculta la barra de búsqueda en página. Al ocultarla se quita de la ventana
+/// (no solo `set_visible`): CEF seguía exponiendo el campo de texto oculto en UIA.
+fn set_find_bar_visible(window: Option<&Window>, ui: &NativeUi, show: bool) {
+    let bar = View::from(&ui.find_bar);
+    let attached = bar.parent_view().is_some();
+    if show && !attached {
+        if let Some(window) = window {
+            let mut v = View::from(&ui.find_bar);
+            window.add_child_view_at(Some(&mut v), FIND_BAR_INDEX);
+        }
+    } else if !show && attached {
+        if let Some(window) = window {
+            let mut v = View::from(&ui.find_bar);
+            window.remove_child_view(Some(&mut v));
+        }
+    }
+    let flag = if show { 1 } else { 0 };
+    for view in [
+        View::from(&ui.find_bar),
+        View::from(&ui.find_input),
+        View::from(&ui.find_label),
+        View::from(&ui.find_prev_btn),
+        View::from(&ui.find_next_btn),
+        View::from(&ui.find_close_btn),
+    ] {
+        view.set_visible(flag);
+    }
+    View::from(&ui.find_bar).invalidate_layout();
+    if let Some(window) = window {
+        if show {
+            // Recién adjunta a la ventana: forzar layout para que el campo tenga bounds
+            // antes de pedirle el foco (si no, el foco se queda en la página).
+            window.layout();
+        } else {
+            window.invalidate_layout();
+        }
+    }
+}
+
 /// Muestra la barrita de búsqueda en página y enfoca su campo.
 pub fn show_find_bar() {
     {
         let st = state().lock().unwrap();
+        let window = st.window.clone();
         let Some(ui) = st.ui.as_ref() else { return };
-        View::from(&ui.find_bar).set_visible(1);
-        View::from(&ui.find_bar).invalidate_layout();
+        set_find_bar_visible(window.as_ref(), ui, true);
         View::from(&ui.find_input).request_focus();
         ui.find_input.select_all(0);
     }
@@ -1181,9 +1271,9 @@ pub fn show_find_bar() {
 /// Oculta la barrita de búsqueda en página.
 pub fn hide_find_bar() {
     let st = state().lock().unwrap();
+    let window = st.window.clone();
     let Some(ui) = st.ui.as_ref() else { return };
-    View::from(&ui.find_bar).set_visible(0);
-    View::from(&ui.find_bar).invalidate_layout();
+    set_find_bar_visible(window.as_ref(), ui, false);
     ui.find_input.set_text(Some(&CefString::from("")));
     ui.find_label.set_text(Some(&CefString::from("")));
 }
@@ -1330,10 +1420,15 @@ pub fn set_web_fullscreen(fullscreen: bool) {
             if let Some(line) = &ui.divider {
                 View::from(line).set_visible(show);
             }
-            View::from(&ui.find_bar).set_visible(0);
+            if fullscreen {
+                set_find_bar_visible(st.window.as_ref(), ui, false);
+            }
             View::from(&ui.suggest_panel).set_visible(0);
             if fullscreen {
                 View::from(&ui.bookmarks_bar).set_visible(0);
+                for btn in &ui.bookmark_bar_buttons {
+                    View::from(btn).set_visible(0);
+                }
             }
         }
         st.window.clone()
@@ -1401,6 +1496,8 @@ fn make_popup_label(
     btn.set_font_list(Some(&CefString::from(font)));
     btn.set_enabled_text_colors(color);
     View::from(&btn).set_background_color(bg);
+    // Etiqueta informativa: no debe entrar en el orden de Tab ni leerse como botón pulsable.
+    View::from(&btn).set_focusable(0);
     btn
 }
 
@@ -1418,6 +1515,8 @@ fn make_popup_icon(icon: Icon, size: i32, rgb: [u8; 3], bg: u32) -> LabelButton 
     }));
     btn.set_ink_drop_enabled(0);
     View::from(&btn).set_background_color(bg);
+    // Icono decorativo del popup: fuera del orden de Tab.
+    View::from(&btn).set_focusable(0);
     apply_icon(&btn, icon, rgb);
     btn
 }
@@ -1489,6 +1588,21 @@ pub fn close_shields_popup_if_open() -> bool {
 /// Cierra el popup de Escudos si está abierto.
 pub fn close_shields_popup() {
     let _ = close_shields_popup_if_open();
+}
+
+/// Cierra el popup de Escudos al pulsar Esc y devuelve el foco al botón Escudos.
+pub fn close_shields_popup_on_escape() -> bool {
+    if !close_shields_popup_if_open() {
+        return false;
+    }
+    let btn = state()
+        .lock()
+        .ok()
+        .and_then(|st| st.ui.as_ref().map(|ui| ui.shields_btn.clone()));
+    if let Some(btn) = btn {
+        View::from(&btn).request_focus();
+    }
+    true
 }
 
 /// Abre/cierra el popup nativo de Escudos bajo el botón de la barra.
@@ -1614,6 +1728,9 @@ pub fn open_shields_popup() {
 
     let mut content_height = 0i32;
     let mut child_count = 0i32;
+    // Primer control accionable del popup: recibe el foco al abrirlo para que el lector
+    // de pantalla y el teclado entren directamente en el panel.
+    let mut focus_target: Option<View> = None;
 
     // Cabecera: icono escudo + título.
     let mut header_delegate = BarDelegate::new(22, POPUP_BG);
@@ -1820,6 +1937,8 @@ pub fn open_shields_popup() {
             28,
             "Segoe UI Semibold, 11px",
         );
+        btn.set_accessible_name(Some(&CefString::from(text)));
+        focus_target = Some(View::from(&btn));
         let mut v = View::from(&btn);
         inner.add_child_view(Some(&mut v));
         content_height += 28;
@@ -1858,6 +1977,15 @@ pub fn open_shields_popup() {
             24,
             "Segoe UI, 11px",
         );
+        global_btn.set_accessible_name(Some(&CefString::from(if enabled {
+            tr("shields.popup_global_on")
+        } else {
+            tr("shields.popup_global_off")
+        })));
+        reset_btn.set_accessible_name(Some(&CefString::from(tr("shields.reset_stats"))));
+        if focus_target.is_none() {
+            focus_target = Some(View::from(&global_btn));
+        }
         let mut gbv = View::from(&global_btn);
         row.add_child_view(Some(&mut gbv));
         let mut rbv = View::from(&reset_btn);
@@ -1882,6 +2010,10 @@ pub fn open_shields_popup() {
         24,
         "Segoe UI, 11px",
     );
+    open_btn.set_accessible_name(Some(&CefString::from(tr("shields.open_page"))));
+    if focus_target.is_none() {
+        focus_target = Some(View::from(&open_btn));
+    }
     let mut ov = View::from(&open_btn);
     inner.add_child_view(Some(&mut ov));
     content_height += 24;
@@ -1914,6 +2046,9 @@ pub fn open_shields_popup() {
     {
         ui.shields_popup = Some(controller);
     }
+    if let Some(target) = focus_target {
+        target.request_focus();
+    }
 }
 
 fn truncate(s: &str, max: usize) -> String {
@@ -1932,7 +2067,6 @@ fn tab_label(tab: &Tab) -> String {
     // de idioma una pestaña de inicio ya abierta siga mostrando el nombre traducido.
     let is_new_tab = title.is_empty()
         || title == "about:blank"
-        || title == "Nueva pestaña"
         || jupiter_core::i18n::LANGUAGES.iter().any(|l| {
             title == jupiter_core::i18n::t(*l, "nav.tab_new")
                 || title == jupiter_core::i18n::t(*l, "nav.tab_new_private")
@@ -1946,6 +2080,11 @@ fn tab_label(tab: &Tab) -> String {
     } else {
         truncate(title, 24)
     }
+}
+
+/// Nombre accesible de una pestaña: `<estado>: <título><sufijo privada>` (puro).
+fn tab_accessible_name(state_label: &str, title: &str, private_suffix: &str) -> String {
+    format!("{state_label}: {title}{private_suffix}")
 }
 
 /// Crea/actualiza los botones de cada pestaña y los reordena en la barra.
@@ -2048,8 +2187,7 @@ pub fn refresh_tabs() {
                 tip = format!("{}\n{tip}", tr("nav.tab_private_tip"));
             }
             btn.set_tooltip_text(Some(&CefString::from(tip.as_str())));
-            let accessible = format!(
-                "{}: {}{}",
+            let accessible = tab_accessible_name(
                 if active {
                     tr("nav.tab_active")
                 } else if tab.sleeping {
@@ -2057,12 +2195,12 @@ pub fn refresh_tabs() {
                 } else {
                     tr("nav.tab_plain")
                 },
-                label,
+                &label,
                 if tab.incognito {
                     tr("nav.tab_private_suffix")
                 } else {
                     ""
-                }
+                },
             );
             btn.set_accessible_name(Some(&CefString::from(accessible.as_str())));
             if let Some(close) = &tab.close_btn {
@@ -2194,6 +2332,8 @@ fn set_btn_visible(ui: &crate::state::NativeUi, btn: &LabelButton, show: bool) {
     let view = View::from(btn);
     if (view.is_visible() != 0) != show {
         view.set_visible(if show { 1 } else { 0 });
+        // Un botón oculto no debe quedar en el recorrido de foco ni en el árbol accesible.
+        view.set_focusable(if show { 1 } else { 0 });
         ui.toolbar.layout();
         View::from(&ui.toolbar).invalidate_layout();
     }
@@ -2418,5 +2558,44 @@ mod tests {
         assert!(status_btn_show("always", false));
         assert!(!status_btn_show("never", true));
         assert!(!status_btn_show("desconocido", false));
+    }
+
+    #[test]
+    fn tab_accessible_name_combines_state_title_and_privacy() {
+        assert_eq!(
+            tab_accessible_name("Pestaña activa", "GitHub", ""),
+            "Pestaña activa: GitHub"
+        );
+        assert_eq!(
+            tab_accessible_name("Pestaña dormida", "example.com", ""),
+            "Pestaña dormida: example.com"
+        );
+        assert_eq!(
+            tab_accessible_name("Pestaña activa", "Nueva pestaña privada", " (privada)"),
+            "Pestaña activa: Nueva pestaña privada (privada)"
+        );
+    }
+
+    #[test]
+    fn suggestion_accessible_name_marks_bookmark_and_selection() {
+        let es = jupiter_core::i18n::spanish();
+        let en = jupiter_core::i18n::english();
+        let plain = suggestion_accessible_name(es, "Rust", "https://rust-lang.org", false, false);
+        assert_eq!(plain, "Sugerencia: Rust — https://rust-lang.org");
+        assert!(plain.contains("Rust") && plain.contains("https://rust-lang.org"));
+        let selected =
+            suggestion_accessible_name(es, "Rust", "https://rust-lang.org", false, true);
+        assert!(selected.starts_with("Sugerencia seleccionada:"));
+        let bookmark =
+            suggestion_accessible_name(en, "Docs", "https://docs.rs", true, false);
+        assert_eq!(bookmark, "Suggested bookmark: Docs — https://docs.rs");
+        let bookmark_sel =
+            suggestion_accessible_name(en, "Docs", "https://docs.rs", true, true);
+        assert!(bookmark_sel.starts_with("Selected bookmark:"));
+        assert_eq!(
+            suggestion_title("  ", "https://www.example.com/"),
+            "example.com"
+        );
+        assert_eq!(suggestion_title("  Rust  ", "https://rust-lang.org"), "Rust");
     }
 }

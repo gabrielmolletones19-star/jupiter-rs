@@ -169,11 +169,11 @@ wrap_run_file_dialog_callback! {
     }
 }
 
-fn config_filters() -> CefStringList {
+fn config_filters(lang: jupiter_core::i18n::Lang) -> CefStringList {
     let mut filters = CefStringList::new();
-    filters.append("Configuración de Jupiter (*.txt)");
+    filters.append(jupiter_core::i18n::t(lang, "settings.filter_config"));
     filters.append("*.txt");
-    filters.append("Todos los archivos (*.*)");
+    filters.append(jupiter_core::i18n::t(lang, "settings.filter_all"));
     filters.append("*.*");
     filters
 }
@@ -183,12 +183,13 @@ pub fn prompt_export(browser: &mut Browser, tab_id: u32) {
     let Some(host) = browser.host() else {
         return;
     };
-    let title = CefString::from("Exportar ajustes (config.txt)");
+    let lang = crate::page_theme::current_config().lang();
+    let title = CefString::from(jupiter_core::i18n::t(lang, "settings.export_dialog_title"));
     // Ruta por defecto en Descargas (carpeta conocida por el diálogo nativo).
     let default_path = jupiter_core::downloads::download_dir().join("jupiter-config.txt");
     let default_text = default_path.to_string_lossy().into_owned();
     let default_name = CefString::from(default_text.as_str());
-    let mut filters = config_filters();
+    let mut filters = config_filters(lang);
     let mut callback = SettingsExportDialog::new(tab_id);
     host.run_file_dialog(
         FileDialogMode::SAVE,
@@ -204,8 +205,9 @@ pub fn prompt_import(browser: &mut Browser, tab_id: u32) {
     let Some(host) = browser.host() else {
         return;
     };
-    let title = CefString::from("Importar ajustes (config.txt)");
-    let mut filters = config_filters();
+    let lang = crate::page_theme::current_config().lang();
+    let title = CefString::from(jupiter_core::i18n::t(lang, "settings.import_dialog_title"));
+    let mut filters = config_filters(lang);
     let mut callback = SettingsImportDialog::new(tab_id);
     host.run_file_dialog(
         FileDialogMode::OPEN,

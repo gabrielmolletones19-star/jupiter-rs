@@ -380,7 +380,7 @@ fn handle_key(event: Option<&KeyEvent>) -> i32 {
     let Some(ev) = event else { return 0 };
     if ev.type_ == KeyEventType::KEYDOWN
         && ev.windows_key_code == 27
-        && crate::native_ui::close_shields_popup_if_open()
+        && crate::native_ui::close_shields_popup_on_escape()
     {
         return 1;
     }
@@ -963,7 +963,7 @@ wrap_window_delegate! {
             let Some(ev) = event else { return 0 };
             if ev.type_ == KeyEventType::KEYDOWN
                 && ev.windows_key_code == 27
-                && crate::native_ui::close_shields_popup_if_open()
+                && crate::native_ui::close_shields_popup_on_escape()
             {
                 return 1;
             }

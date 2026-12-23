@@ -83,11 +83,12 @@ pub fn prompt_import(browser: &mut Browser, tab_id: u32) {
     let Some(host) = browser.host() else {
         return;
     };
-    let title = CefString::from("Importar historial (History de Chrome/Edge/Brave o places.sqlite de Firefox)");
+    let lang = crate::page_theme::current_config().lang();
+    let title = CefString::from(jupiter_core::i18n::t(lang, "history.dialog_title"));
     let mut filters = CefStringList::new();
-    filters.append("Bases de historial (History, places.sqlite, *.sqlite, *.db)");
+    filters.append(jupiter_core::i18n::t(lang, "history.filter_db"));
     filters.append("History;places.sqlite;*.sqlite;*.db");
-    filters.append("Todos los archivos (*.*)");
+    filters.append(jupiter_core::i18n::t(lang, "history.filter_all"));
     filters.append("*.*");
     let mut callback = HistoryImportDialog::new(tab_id);
     host.run_file_dialog(

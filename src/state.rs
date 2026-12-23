@@ -134,8 +134,9 @@ pub fn push_closed_tab(stack: &mut Vec<ClosedTab>, tab: ClosedTab) {
 
 /// Título provisional de una pestaña restaurada dormida: el dominio, sin `www.`.
 pub fn sleeping_title(url: &str) -> String {
+    let new_tab = || jupiter_core::i18n::ta("nav.tab_new").to_string();
     let Some((_, rest)) = url.split_once("://") else {
-        return "Nueva pestaña".to_string();
+        return new_tab();
     };
     let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
     let mut host = authority.rsplit('@').next().unwrap_or(authority);
@@ -148,7 +149,7 @@ pub fn sleeping_title(url: &str) -> String {
     }
     let host = host.strip_prefix("www.").unwrap_or(host);
     if host.is_empty() || host.len() > 40 {
-        "Nueva pestaña".to_string()
+        new_tab()
     } else {
         host.to_string()
     }
