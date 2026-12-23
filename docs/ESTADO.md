@@ -5,6 +5,13 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-23 (PR #133)**: **pantalla completa HTML (YouTube) arreglada**: `TabDisplayHandler`
+  implementa `on_fullscreen_mode_change` y emite `EngineEvent::FullscreenChanged`; en la pestaña
+  activa, `native_ui::set_web_fullscreen` oculta pestañas, franja/divisor, toolbar, buscar,
+  sugerencias y marcadores, pone la ventana en pantalla completa (`set_fullscreen(1)`) y al
+  salir restaura la UI y la barra de marcadores. `NativeUi` guarda gap/divisor y `AppState`
+  `web_fullscreen`. Verificado por CDP con un botón `requestFullscreen()` real: el viewport
+  pasa de 1266×752 a 1536×864 y vuelve al salir. **181 tests OK**, release sin avisos.
 - **2026-12-23 (PR #132)**: **pase visual Zen rústico, fase 2: barra nativa y páginas internas
   restantes**: colores de la barra/menú en `src/native_ui.rs` (ventana `#0f0d0b`, tabstrip
   `#12100d`, toolbar `#1a1612`, campo `#221d18`, hover/pressed cálidos, textos crema/lino,

@@ -159,6 +159,9 @@ pub fn sleeping_title(url: &str) -> String {
 pub struct NativeUi {
     pub tabstrip: Panel,
     pub toolbar: Panel,
+    /// Franja de separación (7 px) y línea divisoria (1 px) entre pestañas y barra.
+    pub gap: Option<Panel>,
+    pub divider: Option<Panel>,
     pub orb_btn: LabelButton,
     pub bookmarks_bar: Panel,
     pub bookmark_bar_buttons: Vec<LabelButton>,
@@ -201,6 +204,9 @@ pub struct AppState {
     pub browser_to_tab: HashMap<i32, u32>,
     pub shields: Arc<Shields>,
     pub ui: Option<NativeUi>,
+    /// `true` mientras una página (p. ej. vídeo de YouTube) está en pantalla completa HTML:
+    /// la UI nativa se oculta y la ventana pasa a pantalla completa.
+    pub web_fullscreen: bool,
     pub config: Config,
     /// Resultado de la última búsqueda en página (`on_find_result`).
     pub find_count: i32,
@@ -232,6 +238,7 @@ impl AppState {
             browser_to_tab: HashMap::new(),
             shields,
             ui: None,
+            web_fullscreen: false,
             config,
             find_count: 0,
             find_ordinal: 0,
