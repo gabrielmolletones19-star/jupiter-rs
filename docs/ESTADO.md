@@ -5,6 +5,34 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-23 (rama `feat/accesibilidad-auditoria-gabriel-windows`, issue #109)**: **auditoría
+  UIA real de la UI nativa y mejoras de accesibilidad**: auditoría con UI Automation sobre el
+  exe release y perfil temporal. Hallazgos: (1) la barra de búsqueda oculta exponía su campo
+  `Edit` «Buscar en la página» en el árbol UIA (aunque no enfocable) y el contador «Resultados
+  de búsqueda» entraba en el orden de Tab; (2) el popup de Escudos exponía todas sus etiquetas e
+  icono como botones enfocables, el foco al abrirlo se quedaba en el botón Escudos de la barra y
+  Esc no lo devolvía; (3) las sugerencias de autocompletado no tenían nombre accesible
+  localizado explícito ni estado de selección; (4) títulos de diálogos nativos de
+  exportar/importar ajustes, historial y marcadores y sus filtros estaban fijos en español, y
+  `sleeping_title` devolvía «Nueva pestaña» fijo; (5) el menú tenía puntuación final inconsistente
+  (`Buscar en la página.` / `…`). Cambios: `native_ui.rs` quita la barra de búsqueda de la
+  ventana al ocultarla y la readjunta con `add_child_view_at` + `layout()` al mostrarla (foco
+  real en el campo, ausencia total en UIA al cerrar), hace no enfocables las etiquetas/iconos
+  del popup y el contador de búsqueda, enfoca el primer botón accionable del popup al abrirlo y
+  devuelve el foco a Escudos con Esc (`close_shields_popup_on_escape`), nombra las sugerencias
+  con claves `nav.suggestion*` (incluye seleccionada/marcador) y marca ocultos no enfocables
+  (`set_btn_visible`); `settings.rs`/`history.rs`/`bookmarks.rs` traducen títulos y filtros de
+  diálogos; `state.rs` traduce el título de pestaña nueva dormida; `locales/{es,en,ru}.txt`
+  actualizan claves nuevas y menú; helpers puros `tab_accessible_name`,
+  `suggestion_accessible_name` y `suggestion_title` con 2 tests nuevos. **185 tests OK** (17 bin
+  + 168 core), release sin avisos, `git diff --check` limpio; smoke UIA: barra buscar ausente al
+  inicio y tras cerrar, al abrir el foco cae en su `Edit`, popup con etiquetas
+  `focusable=False` y foco en «Desactivar globalmente», barra en inglés con Memory/Descargas
+  (`status_buttons=always`) correctamente nombradas. **Pendiente**: CEF LabelButton no expone
+  rol ni estados checked/selected (las etiquetas del popup siguen saliendo como `Button` no
+  enfocables; el estado activo/selección va en el nombre accesible); validar sugerencias en vivo
+  con teclado real (no se pueden teclear sin entrada sintética) y prueba final con lector de
+  pantalla (NVDA/Narrator); sin PR/merge todavía.
 - **2026-12-23 (PR #137)**: **registro de experimentos y test de `status_buttons`**:
   `docs/EXPERIMENTOS.md` centraliza las ramas `experiments/*` (WebView2, WebKitGTK Linux,
   wry/Tauri, Servo, egui), criterios de comparación con CEF y estado de los avances de

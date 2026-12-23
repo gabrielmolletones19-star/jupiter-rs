@@ -54,11 +54,12 @@ pub fn prompt_import(browser: &mut Browser, tab_id: u32) {
     let Some(host) = browser.host() else {
         return;
     };
-    let title = CefString::from("Importar marcadores HTML (Chrome, Edge, Firefox)");
+    let lang = crate::page_theme::current_config().lang();
+    let title = CefString::from(jupiter_core::i18n::t(lang, "bookmarks.dialog_title"));
     let mut filters = CefStringList::new();
-    filters.append("Archivos HTML (*.html;*.htm)");
+    filters.append(jupiter_core::i18n::t(lang, "bookmarks.filter_html"));
     filters.append("*.html;*.htm");
-    filters.append("Todos los archivos (*.*)");
+    filters.append(jupiter_core::i18n::t(lang, "bookmarks.filter_all"));
     filters.append("*.*");
     let mut callback = BookmarkImportDialog::new(tab_id);
     host.run_file_dialog(

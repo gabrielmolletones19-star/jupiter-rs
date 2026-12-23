@@ -35,6 +35,7 @@
 
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
+| `feat/accesibilidad-auditoria-gabriel-windows` | feature | issue #109 (2026-12-23, sin PR aún) | Auditoría UIA de la UI nativa (issue #109): barra de búsqueda oculta fuera del árbol UIA y con foco al abrir, etiquetas/icono del popup de Escudos no enfocables, foco en la primera acción del popup y retorno con Esc, nombres accesibles localizados de sugerencias con estado, botones ocultos no enfocables, helpers puros y 2 tests nuevos, títulos/filtros de diálogos nativos y `sleeping_title` i18n; **185 tests** (17 bin + 168 core), release sin avisos, smoke UIA (es/en). Pendiente: rol/estado CEF no expuesto, lector de pantalla real. |
 | `docs/experimentos-pendientes-gabriel-windows` | docs | PR #137 (2026-12-23) | `docs/EXPERIMENTOS.md` (seguimiento de ramas `experiments/*` y subagentes), enlace en README y test de `status_buttons`; 183 tests. |
 | `feat/escudos-popup-compacto-botones-estado-gabriel-windows` | feature | PR #136 (2026-12-23) | Popup de Escudos compacto (344 px, tarjeta de stats, enlaces fantasma) y `status_buttons=auto|always|never` para ocultar Memory Saver/Descargas vacíos con opción en Ajustes → Navegación; 182 tests. |
 | `feat/escudos-popup-gabriel-windows` | feature | PR #135 (2026-12-23) | Popup/overlay nativo de Escudos bajo el botón (resumen del sitio, desglose, global, activar/desactivar sitio/global, ver página completa, reiniciar); Esc y toggle lo cierran; 181 tests + verificación UIA/PrintWindow. |
