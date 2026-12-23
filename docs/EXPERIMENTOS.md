@@ -24,13 +24,23 @@ fuera de CEF) y licencias/riesgo de terceros.
 - En curso (subagente): avance de la PoC (multipestaña/barra/navegación) + informe en
   `experiments/webview2-windows/README.md`/`REPORT.md` de la rama. Pendiente de evaluar.
 
-### `experiments/webkitgtk-linux` (Linux, en curso)
-- Rama nueva desde `master`; crate PoC en `experiments/webkitgtk-linux/` con WebKitGTK.
-- Objetivo: medir en Linux si WebKitGTK (libs del sistema) es realmente más ligero que CEF
-  en RAM/distribución, con qué límites de códecs (GStreamer) y DRM, y qué implicaría cambiar
-  el shell (GTK/otro) al no haber CEF Views sin CEF.
-- En curso (subagente): código PoC + README/REPORT con pasos para compilar y medir en Linux.
-  **No compilado en Windows**; Gabriel debe validarlo en su PC Linux.
+### `experiments/webkitgtk-linux` (Linux, PoC lista para probar 2026-12-23)
+- Rama `experiments/webkitgtk-linux` (`4e8078c`): crate `experiments/webkitgtk-linux/` con
+  `webkit2gtk 2.0.2` + `gtk 0.18`, `src/main.rs`, `pages/fixture.html`, `scripts/measure.sh`,
+  `README.md` y `REPORT.md`.
+- Incluye ventana WebView, perfil temporal (`--temp-profile`), URL por `--url`, log y script
+  de medición (procesos/RSS/CPU/arranque). Solo cosméticos vía `UserScript`; sin bloqueo de
+  red real (`UserContentFilter` no está expuesto en el crate 2.0.2).
+- **Pendiente de Gabriel en Linux (X270/Mint)**: instalar `build-essential pkg-config
+  libgtk-3-dev libwebkit2gtk-4.1-dev` + plugins GStreamer, compilar `cargo build --release
+  --locked` dentro de `experiments/webkitgtk-linux`, ejecutar
+  `./target/release/jupiter-webkitgtk-poc --temp-profile --url https://www.youtube.com/watch?v=aqz-KE-bpKQ --log /tmp/wk.log`
+  y medir con `scripts/measure.sh --label "YouTube 1080p60" --url ...`. **No compilado en
+  Windows**; puede requerir ajustes menores de API/`webkit2gtk-4.1`.
+- **Conclusión previa**: promete distribución ligera vía libs del sistema, H.264/AAC con
+  GStreamer y menos peso que CEF, pero DRM/Widevine limitado y el shell CEF Views obligaría a
+  rehacer la UI en GTK/otro shell. Criterio de promoción a modo ligero Linux: bajar ≥30 %
+  PSS/procesos y aguantar YouTube/webs habituales.
 - Nota: WebKitGTK no existe como backend oficial en Windows (solo Linux/WPE).
 
 ### `experiments/wry-tauri` (Windows + Linux, avance inicial completado 2026-12-23)
