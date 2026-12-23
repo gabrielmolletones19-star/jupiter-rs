@@ -13,29 +13,36 @@ fuera de CEF) y licencias/riesgo de terceros.
 
 ## Ramas activas (2026-12-23)
 
-### `experiments/webview2-windows-avances` (Windows, multipestaña completada 2026-12-23)
-- Rama `experiments/webview2-windows-avances` (`56a038d`), base `experiments/webview2-windows`
+### `experiments/webview2-windows-avances` (Windows, multipestaña + suspensión 2026-12-23)
+- Rama `experiments/webview2-windows-avances` (`3559852`), base `experiments/webview2-windows`
   (`c8e0f45`), crate `experiments/webview2-windows/` con `webview2-com = "=0.39.1"` y
   `windows = "0.62.2"`.
-- **Avance**: multipestaña real con varios `ICoreWebView2Controller` en el mismo HWND y barra
-  GDI mínima (título, `×`, `+`, activa resaltada), clic para cambiar/cerrar/abrir y atajos
+- **Multipestaña** (`56a038d`): varios `ICoreWebView2Controller` en el mismo HWND y barra GDI
+  mínima (título, `×`, `+`, activa resaltada), clic para cambiar/cerrar/abrir y atajos
   `Ctrl+T`, `Ctrl+W`, `Ctrl+Tab`, `Ctrl+Shift+Tab`, `Ctrl+1..9`, `Ctrl+R/F5`, `Alt+←/→`,
   `F12`; cada pestaña con su WebView2, script de inicio, bloqueador y título; `--tab <url>`
-  repetible y un target CDP por pestaña. Compiló release (**440 320 B**) y pasó prueba
-  automatizada (clics, crear/cambiar/cerrar hasta la última, 0 procesos `msedgewebview2`
-  restantes). Captura en la rama (`docs/capturas/despues-webview2-pestanas-windows.png`).
-- **Medido**: 1 pestaña inicio = 7 proc / 327 MiB WS / 160 MiB privada; 3 pestañas inicio =
-  9 proc / 439 MiB WS / 232 MiB privada (~56 MiB WS y ~36 MiB privada por pestaña oculta
-  extra). Base: exe 409 KB vs ~435 MB CEF; arranque ~0,6 s vs ~1,7 s; códecs H.264/AAC/AV1/VP9
+  repetible y un target CDP por pestaña. `window.open`/`NewWindowRequested` ya abre pestaña
+  nueva activa (`POPUP_NEW_TAB`, probado por CDP).
+- **Suspensión de pestañas ocultas** (`3559852`): `SetIsVisible(false)` +
+  `ICoreWebView2_19::SetMemoryUsageTargetLevel(LOW/NORMAL)` + `ICoreWebView2_3::TrySuspend`/
+  `Resume` (readback OK en runtime 159), flag `--no-suspend`; reanudación con F5 y cierre
+  limpio (0 procesos restantes). Release **459 776 B (~449 KB)**.
+- **Medido en reposo (8 s, perfil temporal)**: 1 pestaña = 7 proc / 328 MiB WS / 159 MiB
+  privada; 3 pestañas sin suspender = 9 / 444 MiB WS / 237 MiB privada; 3 pestañas con 2
+  ocultas suspendidas = 9 / **378 MiB WS** / 244 MiB privada (−66 MiB WS, −15 %; privada y
+  procesos iguales; renderers ocultos bajan de ~53 a 15–16 MiB WS; `TrySuspend` ~5–15 ms).
+  Base: exe 409 KB vs ~435 MB CEF; arranque ~0,6 s vs ~1,7 s; códecs H.264/AAC/AV1/VP9
   hardware y DRM PlayReady/Widevine vía Edge; en reposo 7 proc / 327 MiB WS vs CEF 5 / 307 MiB;
   YouTube 4K60 AV1 1103 MiB WS y 0,42 núcleo vs 1289 MiB y 0,24 (menos memoria, +75 % CPU).
-- **Pendiente**: `window.open` sigue en la misma pestaña; sin arrastrar/reordenar, overflow,
-  favicons ni descarte de pestañas ocultas (`WM_DPICHANGED` no manejado); falta comparar
-  1/3/5 pestañas contra CEF y validar DRM/login reales. Probar:
-  `experiments\webview2-windows\target\release\jupiter-webview2-poc.exe --user-data "$env:TEMP\wv2-ud" --log "$env:TEMP\wv2.log" --tab "https://example.com/" --tab "https://example.org/"`.
-- **Lectura**: sigue siendo el mejor candidato Windows-lite por distribución/arranque/códecs,
-  pero la RAM en reposo no baja de CEF (7 vs 5 proc, +20 MiB WS) y cada pestaña oculta suma
-  ~56 MiB WS; no es más ligero en memoria.
+- **Pendiente**: descarte completo (destruir/recrear controller) para bajar privada y
+  procesos; suspender también las pestañas `--tab` iniciales antes del primer cambio; sin
+  arrastrar/reordenar, overflow, favicons ni `WM_DPICHANGED`; falta comparar 1/3/5 pestañas
+  contra CEF y validar DRM/login reales. Probar:
+  `experiments\webview2-windows\target\release\jupiter-webview2-poc.exe --user-data "$env:TEMP\wv2-ud" --log "$env:TEMP\wv2.log"`
+  (mirar `MEM_LEVEL`, `SUSPEND`, `RESUME` en el log; comparar con `--no-suspend`).
+- **Lectura**: mejor candidato Windows-lite por distribución/arranque/códecs; la suspensión
+  recorta ~15 % WS con 3 pestañas, pero sigue sin bajar de CEF en RAM en reposo (7 vs 5 proc,
+  +20 MiB WS) y la privada no baja hasta que se implemente descarte real.
 
 ### `experiments/webkitgtk-linux` (Linux, PoC lista para probar 2026-12-23)
 - Rama `experiments/webkitgtk-linux` (`e74d2fa`): crate `experiments/webkitgtk-linux/` con
