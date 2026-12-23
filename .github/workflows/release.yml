@@ -158,6 +158,7 @@ jobs:
           name: JupiterRust-${{ env.VERSION }}-linux-x64
           path: |
             dist/JupiterRust-*-linux-x64.tar.gz
+            dist/JupiterRust-*-linux-x64.deb
             dist/SHA256SUMS-linux.txt
           retention-days: 14
       - name: Publish Linux asset on GitHub Release
@@ -167,5 +168,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release upload "$TAG" "dist/JupiterRust-$VERSION-linux-x64.tar.gz" "dist/SHA256SUMS-linux.txt" --clobber
+          gh release upload "$TAG" \
+            "dist/JupiterRust-$VERSION-linux-x64.tar.gz" \
+            "dist/JupiterRust-$VERSION-linux-x64.deb" \
+            "dist/SHA256SUMS-linux.txt" --clobber
           echo "Asset Linux subido a https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/$TAG"

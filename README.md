@@ -701,6 +701,13 @@ Incluye el runtime CEF (`libcef.so`, locales, paks, SwiftShader/Vulkan) y `porta
 Requiere las bibliotecas de sistema habituales de Chromium/GTK 3 (en Debian/Ubuntu:
 `libgtk-3-0 libnss3 libasound2 libgbm1 libx11-6 libxcomposite1 libxdamage1 libxrandr2
 libatk-bridge2.0-0 libcups2 libpango-1.0-0 libcairo2 libxkbcommon0 libatspi2.0-0`).
+
+`scripts/package-linux.sh` genera además `JupiterRust-<versión>-linux-x64.deb` (cuando
+`dpkg-deb` está disponible): instala en `/usr/lib/jupiter-rs`, crea el lanzador
+`/usr/bin/jupiter-rs`, `.desktop`, icono en `/usr/share/icons/hicolor` y documentación en
+`/usr/share/doc/jupiter-rs`; los datos de usuario van a `~/.local/share/JupiterRust`. Se puede
+probar sin instalar con `dpkg-deb -x <archivo>.deb <carpeta>` y ejecutando
+`<carpeta>/usr/bin/jupiter-rs`.
 `build.rs` fuerza en Linux que `libcef.so` sea el primer `DT_NEEDED` (antes que `libc.so.6`);
 si no, CEF 158 aborta al arrancar con «close symbol missing» cuando una dependencia nativa
 como `ring` adelanta `-lc` en el enlazado.
