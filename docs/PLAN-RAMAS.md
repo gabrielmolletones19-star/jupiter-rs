@@ -35,6 +35,7 @@
 
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
+| `fix/pantalla-completa-html-gabriel-windows` | fix | PR #133 (2026-12-23) | Pantalla completa HTML/YouTube: `on_fullscreen_mode_change` → oculta UI nativa y pone la ventana en pantalla completa; restaura al salir; 181 tests + smoke CDP. |
 | `feat/visual-zen-rustico-fase2-gabriel-windows` | feature | PR #132 (2026-12-23) | Pase visual Zen rústico fase 2: barra/menú con colores cálidos en `native_ui.rs` y páginas internas restantes con superficies planas y botones sólidos; 181 tests. |
 | `feat/visual-zen-rustico-gabriel-windows` | feature | PR #131 (2026-12-23) | Pase visual Zen rústico fase 1: defaults `rust`/`tierra`, CSS plano cálido en páginas internas (Nueva pestaña, Ajustes, Paleta, Descargas, Juegos), capturas nuevas y copy «interfaz en Rust sobre CEF/Chromium»; 181 tests. |
 | `feat/i18n-actualizaciones-juegos-gabriel-windows` | feature | PR #115 (2026-12-22) | Cierra i18n fase 4: Actualizaciones (página, JS, avisos del aplicador y errores) y Juegos (2048/Serpiente/Doom) en es/en/ru; 180 tests. |

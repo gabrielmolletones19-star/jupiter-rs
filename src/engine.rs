@@ -611,6 +611,8 @@ pub enum EngineEvent {
         activate: bool,
         incognito: bool,
     },
+    /// Una pestaña entró o salió de pantalla completa HTML (vídeo, presentaciones…).
+    FullscreenChanged { tab_id: u32, fullscreen: bool },
 }
 
 /// Destino de los eventos neutrales. En producción es el núcleo (`CoreEventSink`); en tests
@@ -684,6 +686,16 @@ impl EngineEventSink for CoreEventSink {
                         activate,
                         incognito,
                     );
+                }
+            }
+            EngineEvent::FullscreenChanged { tab_id, fullscreen } => {
+                let is_active = crate::state::state()
+                    .lock()
+                    .ok()
+                    .map(|st| st.active_id == Some(tab_id))
+                    .unwrap_or(false);
+                if is_active {
+                    crate::native_ui::set_web_fullscreen(fullscreen);
                 }
             }
         }
@@ -1126,6 +1138,10 @@ mod tests {
                 url: "https://example.org/".into(),
                 activate: true,
                 incognito: false,
+            },
+            EngineEvent::FullscreenChanged {
+                tab_id: 3,
+                fullscreen: true,
             },
         ];
         for event in events.clone() {

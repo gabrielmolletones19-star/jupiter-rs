@@ -428,6 +428,19 @@ wrap_display_handler! {
             });
         }
 
+        // Pantalla completa HTML (botón de YouTube, API Fullscreen): oculta la UI nativa y
+        // pone la ventana en pantalla completa; al salir restaura las barras.
+        fn on_fullscreen_mode_change(
+            &self,
+            _browser: Option<&mut Browser>,
+            fullscreen: i32,
+        ) {
+            engine::dispatch_event(EngineEvent::FullscreenChanged {
+                tab_id: self.tab_id,
+                fullscreen: fullscreen != 0,
+            });
+        }
+
         // Canal ligero JS -> Rust (sin Message Router): el script inyectado avisa por consola
         // si la pestaña está reproduciendo audio/vídeo, para que Memory Saver no la duerma.
         fn on_console_message(

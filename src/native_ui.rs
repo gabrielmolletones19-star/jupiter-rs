@@ -881,19 +881,19 @@ pub fn build(window: &Window) {
     }
     // Franja de separación entre las pestañas y la barra de URL (aire tipo Brave):
     // 7 px del fondo de la ventana + 1 px de línea divisoria sutil.
-    {
-        let mut gap_delegate = BarDelegate::new(7, BG_WINDOW);
-        if let Some(gap) = panel_create(Some(&mut gap_delegate)) {
-            View::from(&gap).set_background_color(BG_WINDOW);
-            let mut v = View::from(&gap);
-            window.add_child_view(Some(&mut v));
-        }
-        let mut line_delegate = BarDelegate::new(1, 0xFF302820);
-        if let Some(line) = panel_create(Some(&mut line_delegate)) {
-            View::from(&line).set_background_color(0xFF302820);
-            let mut v = View::from(&line);
-            window.add_child_view(Some(&mut v));
-        }
+    let mut gap_delegate = BarDelegate::new(7, BG_WINDOW);
+    let gap_panel = panel_create(Some(&mut gap_delegate));
+    if let Some(gap) = &gap_panel {
+        View::from(gap).set_background_color(BG_WINDOW);
+        let mut v = View::from(gap);
+        window.add_child_view(Some(&mut v));
+    }
+    let mut line_delegate = BarDelegate::new(1, 0xFF302820);
+    let divider_panel = panel_create(Some(&mut line_delegate));
+    if let Some(line) = &divider_panel {
+        View::from(line).set_background_color(0xFF302820);
+        let mut v = View::from(line);
+        window.add_child_view(Some(&mut v));
     }
     {
         let mut v = View::from(&toolbar);
@@ -917,6 +917,8 @@ pub fn build(window: &Window) {
         st.ui = Some(NativeUi {
             tabstrip,
             toolbar,
+            gap: gap_panel,
+            divider: divider_panel,
             orb_btn,
             bookmarks_bar,
             bookmark_bar_buttons: Vec::new(),
@@ -1306,6 +1308,44 @@ pub fn toggle_fullscreen() {
     if let Some(window) = st.window.as_ref() {
         let fullscreen = window.is_fullscreen() != 0;
         window.set_fullscreen(if fullscreen { 0 } else { 1 });
+    }
+}
+
+/// Entra o sale de pantalla completa HTML (vídeo de YouTube, etc.): oculta las barras
+/// nativas y pone la ventana en pantalla completa para que el `BrowserView` ocupe todo.
+/// Al salir restaura la UI y deja que la barra de marcadores decida su visibilidad.
+pub fn set_web_fullscreen(fullscreen: bool) {
+    let window = {
+        let mut st = state().lock().unwrap();
+        if st.web_fullscreen == fullscreen {
+            return;
+        }
+        st.web_fullscreen = fullscreen;
+        let show = if fullscreen { 0 } else { 1 };
+        if let Some(ui) = st.ui.as_ref() {
+            for view in [View::from(&ui.tabstrip), View::from(&ui.toolbar)] {
+                view.set_visible(show);
+            }
+            if let Some(gap) = &ui.gap {
+                View::from(gap).set_visible(show);
+            }
+            if let Some(line) = &ui.divider {
+                View::from(line).set_visible(show);
+            }
+            View::from(&ui.find_bar).set_visible(0);
+            View::from(&ui.suggest_panel).set_visible(0);
+            if fullscreen {
+                View::from(&ui.bookmarks_bar).set_visible(0);
+            }
+        }
+        st.window.clone()
+    };
+    if let Some(window) = window {
+        window.set_fullscreen(if fullscreen { 1 } else { 0 });
+        window.invalidate_layout();
+    }
+    if !fullscreen {
+        refresh_bookmarks_bar();
     }
 }
 
