@@ -5,6 +5,9 @@ Estado a 2026-12-22:
 - **v0.2.1 publicada** con Windows (`setup.exe` + portable `.zip`) y **Linux x64 portable**
   (`JupiterRust-0.2.1-linux-x64.tar.gz`) + checksums (`SHA256SUMS.txt`,
   `SHA256SUMS-linux.txt`).
+- **Capturas en inglés** listas en `docs/capturas/despues-inicio-widgets-linux-en.png` y
+  `docs/capturas/despues-temas-miniaturas-linux-en.png` (i18n de temas y `lang` del HTML
+  corregidos).
 - **README tipo landing**: aviso de beta/experimental, «no es 100 % Rust ni motor propio»,
   descargas, captura real de temas en Linux/CEF, límites y cómo ayudar.
 - **[`docs/TESTING.md`](../docs/TESTING.md)**: guía de pruebas de 10–15 min y cómo reportar.
@@ -51,6 +54,9 @@ semanas o meses: no son bloqueantes para una beta si se avisan de entrada.
   en Xvfb pero falta escritorio real/Wayland/VA-API, arrastrar pestañas pendiente.
 - Licencia **JRAL-1.0**: atribución visible obligatoria, uso comercial permitido, **no OSI**;
   decirlo para que nadie se sienta engañado.
+- **Asistencia de IA**: decirlo con naturalidad («desarrollado en gran parte con asistencia
+  intensiva de IA, con revisión/pruebas/CI humanos»); no poner «vibecoded» como bandera ni
+  ocultarlo si preguntan.
 - No pedir instalar como navegador principal; pedir 10–15 min de prueba y feedback honesto.
 
 ## Checklist antes de publicar
@@ -120,8 +126,9 @@ semanas o meses: no son bloqueantes para una beta si se avisan de entrada.
 > Please use the issue template for bugs and include OS/version/steps; no cookies or personal
 > data in logs.
 >
-> (Disclosure: personal project. License is JRAL-1.0, an attribution-required license, not
-> OSI-approved; commercial use is allowed with visible credit — see LICENSE.)
+> (Disclosure: personal project, developed with heavy AI assistance and human review/testing.
+> License is JRAL-1.0, an attribution-required license, not OSI-approved; commercial use is
+> allowed with visible credit — see LICENSE.)
 >
 > Thanks for reading — even “I tried it and X broke” is useful.
 

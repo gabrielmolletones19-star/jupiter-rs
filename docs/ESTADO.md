@@ -5,6 +5,15 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-22 (PR #128)**: **i18n de presets de tema + `lang` del HTML + capturas en inglés**:
+  `page_theme::page_start_config` emite `<html lang="<cfg.lang()>">` (antes fijo `es`);
+  Ajustes traduce nombre y descripción de los 10 presets de tema con claves
+  `theme.<id>.name`/`.description` en es/en/ru (respaldo en JSON); test nuevo en
+  `settings.rs` (en/ru y `lang`), **181 tests OK** (167 core + 14 bin), clippy y build release
+  sin avisos. Capturas reales en CEF con `language=en` añadidas:
+  `docs/capturas/despues-inicio-widgets-linux-en.png` y
+  `docs/capturas/despues-temas-miniaturas-linux-en.png`; README documenta «Cómo se hizo»
+  (asistencia intensiva de IA con revisión/pruebas humanas) y enlaces a capturas en inglés.
 - **2026-12-22 (PR #127)**: **empaquetado `.deb` Linux + `.desktop` e icono**:
   `assets/jupiter-rs.desktop` validado con `desktop-file-validate`;
   `scripts/package-linux.sh` genera además `JupiterRust-<v>-linux-x64.deb` (runtime CEF en

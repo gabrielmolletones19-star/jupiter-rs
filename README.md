@@ -43,11 +43,16 @@ Verifica los archivos con
 verificar el hash (la firma de código sigue pendiente, issue
 [#105](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/105)).
 
-**Estado**: beta experimental (v0.2.1). 180 tests, CI Windows MSVC + Linux (tests, build y
+**Estado**: beta experimental (v0.2.1). 181 tests, CI Windows MSVC + Linux (tests, build y
 `clippy -D warnings`), releases automáticas con artefactos Windows y Linux. Lo que funciona y lo
 que falta está en [`CHANGELOG.md`](CHANGELOG.md), [`docs/MAPA.md`](docs/MAPA.md) y
 [`docs/CODECS.md`](docs/CODECS.md). Para probar y reportar, sigue
 [`docs/TESTING.md`](docs/TESTING.md).
+
+**Cómo se hizo**: proyecto personal desarrollado en gran parte con asistencia intensiva de IA,
+con revisión humana, pruebas (`181 tests`), `clippy -D warnings`, CI Windows/Linux y mediciones
+propias. Las decisiones de producto, la validación de las releases y la responsabilidad sobre
+el código son del autor.
 
 ## Capturas
 
@@ -60,7 +65,9 @@ que falta está en [`CHANGELOG.md`](CHANGELOG.md), [`docs/MAPA.md`](docs/MAPA.md
 | <img src="docs/capturas/despues-temas-miniaturas-linux.png" alt="Ajustes con miniaturas de temas en Linux x64" width="420"> | <img src="docs/capturas/despues-ajustes-apariencia-windows.png" alt="Ajustes: Apariencia y temas" width="420"> |
 
 Más capturas de cada bloque están en [`docs/capturas/`](docs/capturas) y en
-[`docs/BENCHMARK.md`](docs/BENCHMARK.md).
+[`docs/BENCHMARK.md`](docs/BENCHMARK.md). Capturas en inglés (para posts y foros):
+[inicio](docs/capturas/despues-inicio-widgets-linux-en.png) y
+[Ajustes/Temas](docs/capturas/despues-temas-miniaturas-linux-en.png).
 
 ## ¿Quieres ayudar?
 
