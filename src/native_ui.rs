@@ -17,23 +17,23 @@ fn tf(key: &str, args: &[&str]) -> String {
     jupiter_core::i18n::tfa(key, args)
 }
 
-const BG_WINDOW: u32 = 0xFF080A10;
-const BG_TABSTRIP: u32 = 0xFF090B13;
-const BG_TOOLBAR: u32 = 0xFF101423;
-const BG_BOOKMARKS: u32 = 0xFF0C0F1A;
-const BG_FIELD: u32 = 0xFF171D30;
-const BG_NAV: u32 = 0xFF151A2C;
-const BG_CHIP: u32 = 0xFF1B2037;
-const BG_HOVER: u32 = 0xFF252D4A;
-const BG_PRESSED: u32 = 0xFF2F3A60;
-const BG_TAB_HOVER: u32 = 0xFF151A2B;
-const TEXT_BOOKMARK: u32 = 0xFFD9E1F2;
+const BG_WINDOW: u32 = 0xFF0F0D0B;
+const BG_TABSTRIP: u32 = 0xFF12100D;
+const BG_TOOLBAR: u32 = 0xFF1A1612;
+const BG_BOOKMARKS: u32 = 0xFF14110E;
+const BG_FIELD: u32 = 0xFF221D18;
+const BG_NAV: u32 = 0xFF1E1A15;
+const BG_CHIP: u32 = 0xFF28221C;
+const BG_HOVER: u32 = 0xFF342C24;
+const BG_PRESSED: u32 = 0xFF41362B;
+const BG_TAB_HOVER: u32 = 0xFF1E1A15;
+const TEXT_BOOKMARK: u32 = 0xFFE9E1D5;
 const MAX_BAR_BOOKMARKS: usize = 12;
-const TEXT_ACTIVE: u32 = 0xFFF7F9FF;
-const TEXT_DIM: u32 = 0xFF9AA5C2;
-const TEXT_OFF: u32 = 0xFF727D9B;
-const TEXT_KEEP: u32 = 0xFFFFD28A;
-const TEXT_PLAY: u32 = 0xFF7EE2A8;
+const TEXT_ACTIVE: u32 = 0xFFFAF4EA;
+const TEXT_DIM: u32 = 0xFFA59A8B;
+const TEXT_OFF: u32 = 0xFF7E7467;
+const TEXT_KEEP: u32 = 0xFFE2B46F;
+const TEXT_PLAY: u32 = 0xFF8EC7A4;
 const RGB_ICON: [u8; 3] = [0xE0, 0xE7, 0xFA];
 const RGB_DIM: [u8; 3] = [0x93, 0x9F, 0xBD];
 const RGB_OFF: [u8; 3] = [0x72, 0x7D, 0x9B];
@@ -888,9 +888,9 @@ pub fn build(window: &Window) {
             let mut v = View::from(&gap);
             window.add_child_view(Some(&mut v));
         }
-        let mut line_delegate = BarDelegate::new(1, 0xFF1B2238);
+        let mut line_delegate = BarDelegate::new(1, 0xFF302820);
         if let Some(line) = panel_create(Some(&mut line_delegate)) {
-            View::from(&line).set_background_color(0xFF1B2238);
+            View::from(&line).set_background_color(0xFF302820);
             let mut v = View::from(&line);
             window.add_child_view(Some(&mut v));
         }
@@ -1349,7 +1349,7 @@ pub fn refresh_tabs() {
     }
     let active_id = st.active_id;
     let (accent_rgb, accent_text) = crate::page_theme::ui_accent(&st.config);
-    let active_bg = mix_color(0xFF121627, accent_rgb, 0.30);
+    let active_bg = mix_color(0xFF1B1713, accent_rgb, 0.22);
     let active_hover = mix_color(active_bg, [0xFF, 0xFF, 0xFF], 0.08);
     let active_press = mix_color(active_bg, [0xFF, 0xFF, 0xFF], 0.16);
     let mut removed: Vec<View> = Vec::new();
