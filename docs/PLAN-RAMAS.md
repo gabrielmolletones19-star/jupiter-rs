@@ -20,8 +20,9 @@
    `docs/BENCHMARK.md` (procesos, PSS/WS, CPU; si aplica GPU/frames/arranque).
 5. **Cada PR indica**: qué hace, archivos/dueños, cómo se probó (SO), medición y pendientes
    (p. ej. si no se compiló en Windows/MSVC).
-6. **No tocar** `mi-navegador/` ni `Documentos/jupiter` (Electron pausado). Pruebas de UI
-   solo en Xvfb aislado o contra Jupiter vía CDP; nunca controlar ventanas del escritorio real.
+6. **No tocar** otros proyectos ajenos a este repositorio ni ventanas reales del escritorio.
+   Pruebas de UI solo en Xvfb aislado o contra Jupiter vía CDP; nunca controlar ventanas del
+   escritorio real.
 7. **Nada de binarios/secretos** en el repo; CEF/Servo se descargan al compilar.
 8. **Documentación viva**: al cerrar un bloque se actualizan `README.md`, `docs/ESTADO.md`,
    `docs/MAPA.md` y `docs/BENCHMARK.md` (y `CONTRIBUTING.md` si cambian reglas/contratos).
