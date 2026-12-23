@@ -35,6 +35,7 @@
 
 | Rama | Tipo | Estado | Qué contiene / siguiente paso |
 |---|---|---|---|
+| `docs/experimentos-pendientes-gabriel-windows` | docs | PR #137 (2026-12-23) | `docs/EXPERIMENTOS.md` (seguimiento de ramas `experiments/*` y subagentes), enlace en README y test de `status_buttons`; 183 tests. |
 | `feat/escudos-popup-compacto-botones-estado-gabriel-windows` | feature | PR #136 (2026-12-23) | Popup de Escudos compacto (344 px, tarjeta de stats, enlaces fantasma) y `status_buttons=auto|always|never` para ocultar Memory Saver/Descargas vacíos con opción en Ajustes → Navegación; 182 tests. |
 | `feat/escudos-popup-gabriel-windows` | feature | PR #135 (2026-12-23) | Popup/overlay nativo de Escudos bajo el botón (resumen del sitio, desglose, global, activar/desactivar sitio/global, ver página completa, reiniciar); Esc y toggle lo cierran; 181 tests + verificación UIA/PrintWindow. |
 | `feat/barra-nativa-rework-gabriel-windows` | feature | PR #134 (2026-12-23) | Rework de barra nativa: sin engranaje duplicado ni orbe en pestañas, 38+1+46 px, iconos fantasma cálidos, contadores compactos, caption DWM cálido; 181 tests + captura PrintWindow. |

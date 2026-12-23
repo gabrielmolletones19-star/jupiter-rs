@@ -5,6 +5,11 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-23 (PR #137)**: **registro de experimentos y test de `status_buttons`**:
+  `docs/EXPERIMENTOS.md` centraliza las ramas `experiments/*` (WebView2, WebKitGTK Linux,
+  wry/Tauri, Servo, egui), criterios de comparación con CEF y estado de los avances de
+  subagentes; README enlaza el documento. Test en `settings.rs` para `status_buttons`
+  (`always`/`never`/inválido/reset y enlaces en Ajustes). **183 tests OK** (15 bin + 168 core).
 - **2026-12-23 (PR #136)**: **popup de Escudos más compacto y botones de estado
   auto-ocultables**: popup rediseñado (344 px, borde cálido, cabecera con icono, tarjeta de
   estadísticas con total y desglose alineado, resumen global, botón principal del sitio,

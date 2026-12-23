@@ -44,14 +44,14 @@ Verifica los archivos con
 verificar el hash (la firma de código sigue pendiente, issue
 [#105](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/105)).
 
-**Estado**: beta experimental (v0.2.2). 181 tests, CI Windows MSVC + Linux (tests, build y
+**Estado**: beta experimental (v0.2.2). 183 tests, CI Windows MSVC + Linux (tests, build y
 `clippy -D warnings`), releases automáticas con artefactos Windows y Linux. Lo que funciona y lo
 que falta está en [`CHANGELOG.md`](CHANGELOG.md), [`docs/MAPA.md`](docs/MAPA.md) y
 [`docs/CODECS.md`](docs/CODECS.md). Para probar y reportar, sigue
 [`docs/TESTING.md`](docs/TESTING.md).
 
 **Cómo se hizo**: proyecto personal desarrollado en gran parte con asistencia intensiva de IA,
-con revisión humana, pruebas (`181 tests`), `clippy -D warnings`, CI Windows/Linux y mediciones
+con revisión humana, pruebas (`183 tests`), `clippy -D warnings`, CI Windows/Linux y mediciones
 propias. Las decisiones de producto, la validación de las releases y la responsabilidad sobre
 el código son del autor.
 
@@ -653,6 +653,8 @@ de la versión anterior siguen en
 - **Códec H.264/AAC**: el build oficial de CEF 158 no los trae (sí VP9, AV1, Opus, MP3). El
   seguimiento de alternativas (WebView2/Edge, decodificación del SO, builds con códecs, fallback
   «Abrir en el navegador del sistema» del menú ☰) está en [`docs/CODECS.md`](docs/CODECS.md).
+  El estado de las ramas experimentales (WebView2, WebKitGTK Linux, wry/Tauri, Servo, egui) y
+  sus mediciones está en [`docs/EXPERIMENTOS.md`](docs/EXPERIMENTOS.md).
   YouTube va perfecto con AV1/VP9; para MP4 H.264/AAC (X, Instagram, muchas webs) hay que decidir:
   build de CEF con códecs propietarios (compilar desde fuente es muy pesado; hay builds de
   comunidad como `godwinmix-cef`, con riesgo de terceros) o WebView2/Edge en Windows (trae códecs
