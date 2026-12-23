@@ -90,6 +90,7 @@ struct Options {
     fullscreen: bool,
     hw_accel: HwAccel,
     cosmetic: bool,
+    smoke: Option<u32>,
 }
 
 impl Default for Options {
@@ -103,6 +104,7 @@ impl Default for Options {
             fullscreen: false,
             hw_accel: HwAccel::Auto,
             cosmetic: true,
+            smoke: None,
         }
     }
 }
@@ -141,6 +143,16 @@ impl Options {
                 "--no-cosmetic" => {
                     opts.cosmetic = false;
                 }
+                "--smoke" | "--auto-close" => {
+                    let value = next_value(&mut args, "--smoke")?;
+                    let seconds: u32 = value
+                        .parse()
+                        .map_err(|_| format!("valor inválido para --smoke: '{value}'"))?;
+                    if !(1..=3600).contains(&seconds) {
+                        return Err("--smoke debe estar entre 1 y 3600 segundos".to_string());
+                    }
+                    opts.smoke = Some(seconds);
+                }
                 other if other.starts_with('-') => {
                     return Err(format!("opción desconocida: {other}"));
                 }
@@ -178,6 +190,7 @@ Opciones:
   --fullscreen             Arranca en pantalla completa.
   --hw-accel <modo>        auto|always|never (política de aceleración de WebKitGTK).
   --no-cosmetic            No inyecta el script cosmético de prueba.
+  --smoke <SEGUNDOS>       Autocierre limpio tras N segundos (1..3600); útil para smoke tests.
   -h, --help               Muestra esta ayuda.
 
 Sin URL abre una fixture interna con anuncios y banner de cookies.
@@ -539,6 +552,15 @@ fn main() {
         "VENTANA visible maximized={} fullscreen={}",
         opts.maximized, opts.fullscreen
     ));
+
+    if let Some(seconds) = opts.smoke {
+        let log_smoke = log.clone();
+        log_smoke.event(&format!("SMOKE autocierre programado segundos={seconds}"));
+        glib::timeout_add_seconds_local_once(seconds, move || {
+            log_smoke.event("SMOKE_TIMEOUT autocierre");
+            gtk::main_quit();
+        });
+    }
 
     match &opts.url {
         Some(url) => {

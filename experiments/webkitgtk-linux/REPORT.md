@@ -194,7 +194,9 @@ sistema. Consecuencias:
 
 ## 4. Plan de validación y criterios de promoción
 
-1. **Compilar** en el X270 (`cargo build --release --locked`) y corregir lo que falle
+1. **Compilar y smoke** en el X270 con `scripts/run-linux.sh --fixture` (hace
+   `cargo build --release --locked`, prueba con `--temp-profile --smoke N` bajo
+   `timeout` y guarda el resumen en `RESULTADOS-LINUX.md`); corregir lo que falle
    (anotar diff de API si lo hay). Confirmar `ls -lh` del binario y `ldd` (librerías
    del sistema usadas).
 2. **Fixture**: abrir sin URL y comprobar marca `__JUPITER_WK_INIT__ = sí (1)`,

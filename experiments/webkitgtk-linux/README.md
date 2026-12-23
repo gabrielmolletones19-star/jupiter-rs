@@ -7,9 +7,34 @@ como motor alternativo más ligero que CEF en Linux. Rama experimental
 > **Estado: NO COMPILADO NI EJECUTADO EN WINDOWS.** Este crate se escribió en el
 > equipo Windows (Victus) sin acceso a las librerías de WebKitGTK/GTK. El `Cargo.toml`,
 > el `Cargo.lock` y las APIs se contrastaron con el código fuente publicado de
-> `webkit2gtk 2.0.2` y `gtk 0.18.2`, y la sintaxis del `.rs` se comprobó con `rustc`
-> (sin enlazar crates); **falta compilarlo y validarlo en el Linux real (ThinkPad X270 /
-> Linux Mint Xfce)**. Ver «[Posibles ajustes en Linux](#posibles-ajustes-en-linux)».
+> `webkit2gtk 2.0.2` y `gtk 0.18.2` y con docs.rs/crates.io (ver «Revisión de API»),
+> y la sintaxis del `.rs` se comprobó con `rustc` (sin enlazar crates); **falta
+> compilarlo y validarlo en el Linux real (ThinkPad X270 / Linux Mint Xfce)**. Ver
+> «[Posibles ajustes en Linux](#posibles-ajustes-en-linux)». No hay mediciones todavía:
+> la plantilla está en [`RESULTADOS-LINUX.md`](RESULTADOS-LINUX.md).
+
+## Prueba en Linux en un comando
+
+Desde `experiments/webkitgtk-linux` (instala antes las dependencias de abajo):
+
+```bash
+chmod +x scripts/run-linux.sh scripts/measure.sh
+./scripts/run-linux.sh --fixture --label "reposo fixture" --smoke 15 --seconds 10
+```
+
+`run-linux.sh` hace todo el ciclo: `cargo build --release --locked`, smoke test con
+perfil temporal, `--smoke N` (autocierre limpio) y `timeout` externo, llama a
+`scripts/measure.sh` (procesos, PSS/RSS/privada, CPU, arranque y cierre) y **añade el
+resumen con fecha y entorno a [`RESULTADOS-LINUX.md`](RESULTADOS-LINUX.md)**. Para
+YouTube:
+
+```bash
+./scripts/run-linux.sh --url "https://www.youtube.com/watch?v=aqz-KE-bpKQ" \
+  --label "YouTube 1080p60" --smoke 25 --seconds 15 --settle 8
+```
+
+Si solo quieres probar a mano sin medir: `./target/release/jupiter-webkitgtk-poc
+--temp-profile --smoke 15 --url https://example.com/ --log /tmp/wk.log`.
 
 ## Qué demuestra
 
@@ -48,7 +73,9 @@ el peso de distribución, códecs y la viabilidad técnica del shell GTK.
 | `Cargo.lock` | Lockfile generado con `cargo generate-lockfile` (mismas versiones de crates en Linux). |
 | `src/main.rs` | Toda la PoC (~520 líneas comentadas en español). |
 | `pages/fixture.html` | Fixture local autónoma de anuncios/cookies + sondas de códecs/EME/WebGL. |
+| `scripts/run-linux.sh` | Comando único Linux: build + smoke con `--smoke`/`timeout` + `measure.sh` + resumen en `RESULTADOS-LINUX.md`. |
 | `scripts/measure.sh` | Medición Linux: procesos, PSS/RSS/privada, CPU y arranque. |
+| `RESULTADOS-LINUX.md` | Plantilla de resultados (fecha/equipo/tabla/checklist) **pendiente de ejecutar en Linux**. |
 | `REPORT.md` | Hipótesis y evaluación previa (distribución, códecs, DRM, compatibilidad, shell). |
 
 ## Dependencias del sistema
@@ -57,30 +84,50 @@ La PoC enlaza contra **`webkit2gtk-4.1`** (GTK3 + libsoup3) y **GTK3**. No funci
 `libwebkit2gtk-4.0-dev` (libsoup2). Rust ≥ 1.70 (edición 2021); `pkg-config` debe
 encontrar `webkit2gtk-4.1` y `gtk+-3.0`.
 
-### Debian / Ubuntu / Linux Mint
+### Linux Mint / Debian / Ubuntu (paquetes exactos)
+
+Para **Linux Mint 22 (base Ubuntu 24.04)** / **Debian 12+** / **Ubuntu 24.04+**:
 
 ```bash
 sudo apt update
-sudo apt install build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev
-
-# Códecs/medios vía GStreamer (recomendado para YouTube y H.264/AAC)
-sudo apt install gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
-                 gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly \
-                 gstreamer1.0-libav gstreamer1.0-vaapi
-
-# Medición (opcional)
-sudo apt install procps psmisc sysstat time
+sudo apt install -y \
+  build-essential pkg-config \
+  libgtk-3-dev libwebkit2gtk-4.1-dev \
+  gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
+  gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly \
+  gstreamer1.0-libav gstreamer1.0-vaapi \
+  procps psmisc sysstat time
 ```
 
-- En Linux Mint 21 / Ubuntu 22.04 comprueba que exista `libwebkit2gtk-4.1-dev`; si el
-  repo solo trae `4.0`, añade una fuente con `4.1` o usa Mint 22 / Ubuntu 24.04. El
-  paquete `4.1` está en Ubuntu desde 22.04 (actualizado) y en 24.04 de serie.
+Qué aporta cada grupo:
+
+| Paquete(s) | Para qué |
+|---|---|
+| `build-essential pkg-config` | Enlazar Rust y detectar `webkit2gtk-4.1`/`gtk+-3.0`. |
+| `libgtk-3-dev libwebkit2gtk-4.1-dev` | Cabeceras y `.pc` de GTK3 y WebKitGTK 4.1 (libsoup3). **No sirve `libwebkit2gtk-4.0-dev`** (libsoup2). |
+| `gstreamer1.0-plugins-base/good/bad/ugly` + `gstreamer1.0-libav` | Medios: VP9/AV1/Opus según plugins, **H.264/AAC con `libav`** y `vaapi`. |
+| `gstreamer1.0-vaapi` | Decodificación por hardware VA-API (Intel HD 520: H.264/VP8/VP9; AV1 no por HW). |
+| `procps psmisc sysstat time` | `ps`/`pgrep`, `ps_mem`, `pidstat`, `time` para medir. |
+
+- **Linux Mint 21 / Ubuntu 22.04**: comprueba antes si existe `libwebkit2gtk-4.1-dev`
+  (`apt-cache policy libwebkit2gtk-4.1-dev`). Si solo hay `libwebkit2gtk-4.0-dev`
+  (API 4.0, libsoup2), este crate no compila tal cual; usa **Mint 22 / Ubuntu 24.04** o
+  una fuente/backport con `4.1`. En Ubuntu 22.04 actualizado suele estar `4.1`, pero
+  conviene verificarlo.
+- **H.264/AAC**: si la fixture dice `no` o YouTube no reproduce, instala
+  `gstreamer1.0-libav` y/o `gstreamer1.0-plugins-ugly` y comprueba con
+  `gst-inspect-1.0 | grep -E 'avdec_h264|avdec_aac|openh264'`. En Debian, `libav` está
+  en `main`; las patentes H.264/AAC son responsabilidad del usuario/distro.
 - Comprueba versiones antes de compilar:
 
 ```bash
 pkg-config --modversion webkit2gtk-4.1   # esperado >= 2.36 (Mint 22 suele traer 2.44/2.48)
 pkg-config --modversion gtk+-3.0
+gst-inspect-1.0 | grep -E 'avdec_h264|avdec_aac|vp9dec|av1dec|dav1d|vaapidecodebin'
 ```
+
+Si falta algún paquete de cabeceras, el error de Cargo sale del `build.rs` de
+`webkit2gtk-sys` (`pkg-config` no encuentra `webkit2gtk-4.1` o `gtk+-3.0`).
 
 ### Fedora
 
@@ -162,9 +209,43 @@ Opciones (`--help`):
 | `--maximized` / `--fullscreen` | Arranca maximizada / pantalla completa. |
 | `--hw-accel auto\|always\|never` | Política de aceleración de WebKit (`OnDemand` por defecto). |
 | `--no-cosmetic` | No inyecta el script cosmético (para comparar en la fixture). |
+| `--smoke <SEGUNDOS>` (`--auto-close`) | Autocierre limpio tras N segundos (1..3600); deja `SMOKE_TIMEOUT` y `SALIDA` en el log. Lo usa `run-linux.sh`. |
 
 Atajos: `F5` recargar · `F11` pantalla completa · `F12` abrir/cerrar DevTools ·
 `Alt+←` atrás · `Alt+→` adelante · `Ctrl+Q` salir.
+
+### Qué mirar al probar en Linux (checklist)
+
+1. **Fixture** (`./scripts/run-linux.sh --fixture` o sin URL): debe salir
+   `window.__JUPITER_WK_INIT__ = sí (1)`, `#AC_ad` y `#cookie-banner` en
+   `display: none`, y `style#jupiter-wk-cosmetic = presente`. Con `--no-cosmetic`
+   tienen que verse el anuncio y el banner (comprueba que el script hace algo).
+2. **H.264/AAC y códecs**: en la fixture mira `MediaSource` H.264 (avc1), AAC (mp4a),
+   VP9, AV1, HEVC y `mediaCapabilities` H.264 1080p60 / AV1 4K60. Un «sí» en
+   `isTypeSupported` es buena señal, pero lo definitivo es que YouTube reproduzca con
+   audio; si H.264/AAC salen «no», faltan plugins GStreamer (`gstreamer1.0-libav`/`ugly`).
+3. **YouTube 1080p y 4K**: prueba
+   `https://www.youtube.com/watch?v=aqz-KE-bpKQ` (Big Buck Bunny 4K60). En «Estadísticas
+   para nerds» anota códec (`av01`/`vp09`/`avc1`), resolución/60 fps, frames perdidos y
+   si el audio suena. En el X270 (HD 520) el 4K cae a software o va justo; compara sobre
+   todo 1080p60 y anota el 4K como limitación/éxito.
+4. **RAM / CPU / procesos**: usa la salida de `measure.sh` (PSS/RSS/privada, nº de
+   procesos, CPU en % de 1 núcleo) y compárala con CEF en la misma máquina/sesión
+   (referencia `docs/BENCHMARK.md`: 8 proc / 423 MiB PSS / 0,7 % en reposo; YouTube
+   1080p60 AV1 1058 MiB / 162,6 %; 4K60 VP9 1380 MiB / 276,1 %).
+5. **Arranque**: `INICIO → LOAD_FINISHED` en el log (ms) y `/usr/bin/time -f '%e'` de
+   pared con perfil temporal nuevo; espera ~4–8 s tras `LOAD_FINISHED` antes de medir.
+6. **Cierre limpio**: `--smoke` o `Ctrl+Q`/cerrar ventana; deben quedar **0 procesos**
+   (`procesos vivos tras cerrar: 0` en `measure.sh`; `pgrep -af 'jupiter-webkitgtk-poc|WebKitWebProcess|WebKitNetworkProcess'` vacío).
+7. **Estabilidad y atajos**: F5 recarga, F11 pantalla completa, F12 abre/cierra
+   DevTools, Alt+←/→ navegan, enlaces `target=_blank` se abren en la misma vista
+   (`POPUP_SAME_TAB`), `--fullscreen` oculta la barra. Sin caídas de `WebKitWebProcess`.
+8. **DRM**: se espera Widevine «no» y ClearKey «sí»; anótalo, no es un fallo de la PoC.
+9. **Otras webs**: `example.com`, Wikipedia, GitHub, HN, X/Instagram, WhatsApp Web…
+   anota fallos y si el UA de WebKit obliga a parchear cabeceras como en CEF.
+10. **Resultados**: `run-linux.sh` ya añade el bloque a `RESULTADOS-LINUX.md`; copia el
+    resumen a la tabla de la plantilla si quieres la vista compacta. Sin ejecución real
+    en Linux, todo sigue «pendiente».
 
 Variables de entorno útiles:
 
@@ -241,6 +322,48 @@ PSS / 162,6 %; 4K60 VP9 1380 MiB / 276,1 %):
   muestra como `procesos vivos tras cerrar`).
 - No usar `--no-cosmetic` para la medición estándar (el script no lo activa).
 
+## Revisión de API (docs.rs / crates.io / fuente 2.0.2)
+
+Como en Windows no se puede compilar contra GTK/WebKit, se revisó `src/main.rs` llamada
+por llamada contra el código fuente de `webkit2gtk 2.0.2`, `gtk 0.18.2`, `gdk 0.18.2`,
+`glib 0.18.5` descargados de crates.io, y contra docs.rs/crates.io (docs.rs no pudo
+generar la doc de 2.0.2; se contrastó con la 3.1.0 y la doc alternativa
+`tauri-webkit2gtk`, mismos nombres de método donde aplica):
+
+- **Rasgos de extensión importados explícitamente** (si falta uno, el método no existe
+  aunque el tipo sí): `SettingsExt`, `WebViewExt`, `WebViewExtManual`,
+  `UserContentManagerExt`, `NavigationPolicyDecisionExt`, `PolicyDecisionExt`,
+  **`URIRequestExt`** (necesario para `request.uri()` en `decide-policy`),
+  `WebInspectorExt`.
+- Constructores/estado: `WebView::new_with_context_and_user_content_manager` (rasgo
+  `WebViewExtManual`), `web_view.settings()` → `Option<Settings>`,
+  `UserContentManager::new` + `UserScript::new(.., AllFrames, Start, &[], &[])`,
+  `WebContext::new_ephemeral` (v2_16), `WebsiteDataManager::builder()
+  .base_data_directory(..).base_cache_directory(..).build()` +
+  `WebContext::with_website_data_manager` (v2_10).
+- Settings con `features = ["v2_26"]`: `set_enable_media` (v2_26),
+  `set_enable_media_capabilities` (v2_22), `set_enable_encrypted_media` (v2_20),
+  `set_enable_mediasource|media_stream` (v2_4), `set_enable_write_console_messages_to_stdout`
+  (v2_2, entra por v2_4), `set_enable_developer_extras`, `set_enable_fullscreen`,
+  `set_enable_webgl`, `set_enable_webaudio`, `set_media_playback_requires_user_gesture`,
+  `set_enable_smooth_scrolling`, `set_hardware_acceleration_policy(OnDemand|Always|Never)`.
+- Señales GTK 0.18: `connect_delete_event`/`connect_key_press_event` devuelven
+  `glib::Propagation` (no `Inhibit`), `gdk::EventKey::keyval()` devuelve `gdk::keys::Key`
+  (se compara con `gdk::keys::constants::{F5,F11,F12,Left,Right,q}`) y `state()` devuelve
+  `gdk::ModifierType` con `contains(MOD1_MASK|CONTROL_MASK)`.
+- `WebViewExt::connect_enter_fullscreen|connect_leave_fullscreen` devuelven `bool`; el
+  closure devuelve `true`; `inspector()` → `Option<WebInspector>` con
+  `show`/`close`/`connect_closed`.
+- `--smoke`: `glib::timeout_add_seconds_local_once(u32, FnOnce)` existe en glib 0.18.5
+  (verificado en `source.rs`); se programa tras mostrar la ventana y llama a
+  `gtk::main_quit()` dejando `SMOKE_TIMEOUT` y `SALIDA` en el log.
+- `Cargo.lock` generado con Cargo (79 paquetes; una sola versión de `glib`/`gtk`/`gdk`,
+  compatible entre `gtk 0.18` y `webkit2gtk 2.0.2`). La sintaxis de `main.rs` se comprobó
+  con `rustc` (solo errores esperados de crates no enlazados; sin errores de sintaxis).
+
+Aun así, si en Linux aparece un error de compilación de API, anótalo en
+`RESULTADOS-LINUX.md` y corrígelo allí; este README no puede sustituir al compilador real.
+
 ## Posibles ajustes en Linux
 
 Puntos a revisar si la compilación o ejecución difieren (no verificados en Windows):
@@ -276,8 +399,15 @@ Puntos a revisar si la compilación o ejecución difieren (no verificados en Win
    `webkit2gtk 2.0.2` no genera `UserContentFilter`/`add_filter` (aparece ignorado en
    el binding); para bloquear peticiones reales haría falta FFI a
    `webkit_user_content_manager_add_filter`/`UserContentFilterStore` o una WebExtension.
-10. **`scripts/measure.sh`**: si `awk`/`sed` o `ls /proc/[0-9]*` fallan en tu shell,
-    usa las instrucciones manuales; el cálculo de PSS/CPU es el mismo.
+10. **`scripts/measure.sh` / `scripts/run-linux.sh`**: si `awk`/`sed` o `ls /proc/[0-9]*`
+    fallan en tu shell, usa las instrucciones manuales; el cálculo de PSS/CPU es el
+    mismo. `run-linux.sh` requiere `timeout` (GNU coreutils, ya en Mint/Debian) y
+    `python3` solo si usas `--http-fixture`; `--fixture` (por defecto) no necesita
+    red. Si un script se queda colgado, `Ctrl+C` limpia el servidor HTTP temporal y el
+    perfil temporal (`trap EXIT`).
+11. **`RESULTADOS-LINUX.md`**: `run-linux.sh` **añade** bloques al final; no borra la
+    plantilla ni ejecuciones anteriores. Revisa el bloque generado antes de darlo por
+    bueno (sobre todo si el smoke salió `REVISAR`).
 
 ## Cómo reportar la validación
 
@@ -285,9 +415,10 @@ Al probar en Linux, adjunta al PR/nota:
 
 - `uname -a`, distro, versión de `webkit2gtk-4.1` (`pkg-config --modversion`),
   versión de Rust, `gst-inspect-1.0` filtrado (códecs) y `glxinfo -B`/GPU.
-- Salida de `scripts/measure.sh` para fixture, `example.com`, YouTube 1080p60 y 4K60,
-  y comparación con CEF en la misma máquina.
+- Salida de `scripts/run-linux.sh` / `scripts/measure.sh` para fixture, `example.com`,
+  YouTube 1080p60 y 4K60, y comparación con CEF en la misma máquina.
 - Captura/valores de la fixture (cosméticos ocultos, códecs, EME, WebGL).
 - Correcciones de API si el build falló, antes de valorar resultados.
 
-Ver la hipótesis, evaluación previa y criterios de promoción en **[`REPORT.md`](REPORT.md)**.
+Ver la hipótesis, evaluación previa y criterios de promoción en **[`REPORT.md`](REPORT.md)**
+y los resultados reales (pendientes) en **[`RESULTADOS-LINUX.md`](RESULTADOS-LINUX.md)**.

@@ -3,6 +3,8 @@
 #
 # Uso:
 #   scripts/measure.sh [--url URL] [--seconds N] [--settle N] [--bin RUTA] [--label TEXTO]
+#                      [--hw-accel auto|always|never] [--no-cosmetic]
+#                      [--maximized] [--fullscreen]
 #
 # La app se lanza con --temp-profile y un --log temporal; se identifican todos los
 # procesos de WebKit (app y sus hijos: WebProcess/NetworkProcess/...) por árbol de PPid
@@ -19,6 +21,10 @@ SECONDS_WINDOW=10
 SETTLE=4
 LABEL="escenario"
 KEEP=0
+HW_ACCEL=""
+NO_COSMETIC=0
+MAXIMIZED=0
+FULLSCREEN=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -27,9 +33,13 @@ while [[ $# -gt 0 ]]; do
     --settle) SETTLE="${2:?falta segundos de asentamiento}"; shift 2 ;;
     --bin) BIN="${2:?falta ruta del binario}"; shift 2 ;;
     --label) LABEL="${2:?falta etiqueta}"; shift 2 ;;
+    --hw-accel) HW_ACCEL="${2:?falta modo}"; shift 2 ;;
+    --no-cosmetic) NO_COSMETIC=1; shift ;;
+    --maximized) MAXIMIZED=1; shift ;;
+    --fullscreen) FULLSCREEN=1; shift ;;
     --keep) KEEP=1; shift ;;
     -h|--help)
-      sed -n '2,12p' "$0"; exit 0 ;;
+      sed -n '2,13p' "$0"; exit 0 ;;
     *) echo "opción desconocida: $1" >&2; exit 2 ;;
   esac
 done
@@ -50,6 +60,18 @@ LOG="$TMP/app.log"
 ARGS=(--temp-profile --log "$LOG")
 if [[ -n "$URL" ]]; then
   ARGS+=(--url "$URL")
+fi
+if [[ -n "$HW_ACCEL" ]]; then
+  ARGS+=(--hw-accel "$HW_ACCEL")
+fi
+if [[ "$NO_COSMETIC" -eq 1 ]]; then
+  ARGS+=(--no-cosmetic)
+fi
+if [[ "$MAXIMIZED" -eq 1 ]]; then
+  ARGS+=(--maximized)
+fi
+if [[ "$FULLSCREEN" -eq 1 ]]; then
+  ARGS+=(--fullscreen)
 fi
 
 echo "[bench] label=$LABEL url=${URL:-fixture-interno} segundos=$SECONDS_WINDOW settle=$SETTLE"
