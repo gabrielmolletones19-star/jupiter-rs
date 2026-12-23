@@ -244,7 +244,7 @@ checklist de recuperación están en **[docs/PLAN-EJECUCION.md](PLAN-EJECUCION.m
   GUI sin consola en Windows; PR #59: logo visible en ventana/barra; PR #60: perfil aislado y
   modo portable; PR #61: instancia única y URLs por argv; PR #62: ventana redimensionable y
   minimizable; PR #63: tema personalizado `theme.conf`; PR #64: clic en pestaña/× sin crash y
-  título de ventana fijo; PR #65: barra de título sin texto; PR #66: mapa de migración y
+  título de ventana fijo; PR #65: barra de título sin texto; PR #66: mapa de cobertura y
   palancas de optimización; PR #67: reabrir pestaña cerrada Ctrl+Mayús+T; PR #68: portable e
   instalador Windows; PR #69: página de Actualizaciones con GitHub Releases). Siguiente:
   reutilizar el núcleo en Servo S2b y backends WebView2/Servo
