@@ -5,6 +5,15 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-23 (PR #134)**: **rework de la barra nativa**: se quita el botón de Ajustes (engranaje)
+  duplicado (Ajustes sigue en el menú ☰ y en el chip de Memory Saver) y el orbe duplicado de la
+  barra de pestañas (el logo ya está en la barra de título; «+» crea pestaña). Pestañas de
+  38 px sin franja de 7 px, solo línea divisoria de 1 px; toolbar de 46 px con iconos
+  fantasma (fondo igual a la barra, hover/pressed cálidos) en vez de chips rectangulares,
+  campo de dirección más protagonista, iconos en crema/taupe (fuera el azul frío), textos y
+  contadores compactos (120/56/116 px), pestaña activa tintada al 20 % con el acento; menú
+  anclado a `y+86`; `win_chrome` con caption/borde cálidos; icono `Gear` retirado. **181 tests
+  OK**, release sin avisos; captura revisada con `PrintWindow`.
 - **2026-12-23 (PR #133)**: **pantalla completa HTML (YouTube) arreglada**: `TabDisplayHandler`
   implementa `on_fullscreen_mode_change` y emite `EngineEvent::FullscreenChanged`; en la pestaña
   activa, `native_ui::set_web_fullscreen` oculta pestañas, franja/divisor, toolbar, buscar,
