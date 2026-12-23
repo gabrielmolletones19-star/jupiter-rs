@@ -5,6 +5,17 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-22 (PR #130)**: **release v0.2.2 publicada** con job Linux nuevo:
+  https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.2
+  (2026-12-23T01:19Z; run `51214987758`: Windows 12m25s + Linux 10m23s, todos los pasos OK).
+  Assets: `JupiterRust-setup-0.2.2.exe` (144 716 879 B, sha256 `466e0ce5…11e7c7`),
+  `JupiterRust-0.2.2-portable.zip` (198 980 378 B, sha256 `6b42ce67…9fec0a`),
+  `JupiterRust-0.2.2-linux-x64.tar.gz` (388 026 520 B, sha256 `aeccb386…bd13dc2`),
+  `JupiterRust-0.2.2-linux-x64.deb` (271 295 128 B, sha256 `33462cbf…51eda60`) y checksums.
+  Incluye `.deb` con `.desktop`/icono, presets de tema traducidos es/en/ru, `<html lang>`
+  correcto, landing/guía de pruebas/divulgación de IA y capturas en inglés. Release notes
+  humanas editadas; README/CHANGELOG/TESTING/LANZAMIENTO/ESTADO/PLAN actualizados. **181 tests
+  OK**, clippy y build release sin avisos.
 - **2026-12-22 (PR #128)**: **i18n de presets de tema + `lang` del HTML + capturas en inglés**:
   `page_theme::page_start_config` emite `<html lang="<cfg.lang()>">` (antes fijo `es`);
   Ajustes traduce nombre y descripción de los 10 presets de tema con claves

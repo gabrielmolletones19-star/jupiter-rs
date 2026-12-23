@@ -18,10 +18,11 @@ buscamos testers que lo usen un rato en situaciones reales y nos cuenten qué fu
 
 - **Windows 10/11 x64**: `JupiterRust-setup-0.2.2.exe` (instalador) o
   `JupiterRust-0.2.2-portable.zip` (descomprimir y ejecutar `jupiter-rs.exe`; datos en `data\`).
-- **Linux x64**: `JupiterRust-0.2.2-linux-x64.tar.gz`; verifica con `sha256sum -c
-  SHA256SUMS-linux.txt`, extrae y ejecuta `./jupiter-rs.sh`. Incluye `portable.txt` (datos en
-  `./data`; bórralo para usar `~/.local/share/JupiterRust`). Dependencias de sistema en el
-  README.
+- **Linux x64**: `JupiterRust-0.2.2-linux-x64.tar.gz` (verifica con `sha256sum -c
+  SHA256SUMS-linux.txt`, extrae y ejecuta `./jupiter-rs.sh`; incluye `portable.txt` con datos
+  en `./data`, bórralo para usar `~/.local/share/JupiterRust`) o el paquete
+  `JupiterRust-0.2.2-linux-x64.deb` (`sudo apt install ./JupiterRust-0.2.2-linux-x64.deb`;
+  crea lanzador, `.desktop` e icono). Dependencias de sistema en el README.
 - Verifica los hashes con `SHA256SUMS.txt` / `SHA256SUMS-linux.txt` (Windows:
   `certutil -hashfile <archivo> SHA256`; Linux: `sha256sum`).
 
