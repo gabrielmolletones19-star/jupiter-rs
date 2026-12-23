@@ -19,14 +19,12 @@ fn tf(key: &str, args: &[&str]) -> String {
 
 const BG_WINDOW: u32 = 0xFF0F0D0B;
 const BG_TABSTRIP: u32 = 0xFF12100D;
-const BG_TOOLBAR: u32 = 0xFF1A1612;
+const BG_TOOLBAR: u32 = 0xFF191511;
 const BG_BOOKMARKS: u32 = 0xFF14110E;
 const BG_FIELD: u32 = 0xFF221D18;
-const BG_NAV: u32 = 0xFF1E1A15;
-const BG_CHIP: u32 = 0xFF28221C;
-const BG_HOVER: u32 = 0xFF342C24;
-const BG_PRESSED: u32 = 0xFF41362B;
-const BG_TAB_HOVER: u32 = 0xFF1E1A15;
+const BG_HOVER: u32 = 0xFF2E251E;
+const BG_PRESSED: u32 = 0xFF3A2E24;
+const BG_TAB_HOVER: u32 = 0xFF1C1814;
 const TEXT_BOOKMARK: u32 = 0xFFE9E1D5;
 const MAX_BAR_BOOKMARKS: usize = 12;
 const TEXT_ACTIVE: u32 = 0xFFFAF4EA;
@@ -34,11 +32,11 @@ const TEXT_DIM: u32 = 0xFFA59A8B;
 const TEXT_OFF: u32 = 0xFF7E7467;
 const TEXT_KEEP: u32 = 0xFFE2B46F;
 const TEXT_PLAY: u32 = 0xFF8EC7A4;
-const RGB_ICON: [u8; 3] = [0xE0, 0xE7, 0xFA];
-const RGB_DIM: [u8; 3] = [0x93, 0x9F, 0xBD];
-const RGB_OFF: [u8; 3] = [0x72, 0x7D, 0x9B];
-const RGB_KEEP: [u8; 3] = [0xFF, 0xD2, 0x8A];
-const SUGGEST_ROW_HEIGHT: i32 = 36;
+const RGB_ICON: [u8; 3] = [0xE9, 0xE1, 0xD5];
+const RGB_DIM: [u8; 3] = [0xA5, 0x9A, 0x8B];
+const RGB_OFF: [u8; 3] = [0x7E, 0x74, 0x67];
+const RGB_KEEP: [u8; 3] = [0xE2, 0xB4, 0x6F];
+const SUGGEST_ROW_HEIGHT: i32 = 34;
 
 /// Mezcla un color ARGB oscuro con un RGB de acento (para tintes de pestaña/chips).
 fn mix_color(base: u32, rgb: [u8; 3], amount: f32) -> u32 {
@@ -178,8 +176,8 @@ fn open_app_menu() {
     // Bajo la barra, alineado con el borde derecho de la ventana (esquina superior derecha
     // del menú anclada a ese punto).
     let pt = Point {
-        x: win_rect.x + win_rect.width - 14,
-        y: win_rect.y + 106,
+        x: win_rect.x + win_rect.width - 10,
+        y: win_rect.y + 86,
     };
     window.show_menu(Some(&mut model), Some(&pt), MenuAnchorPosition::TOPRIGHT);
 }
@@ -540,23 +538,6 @@ fn make_icon_button_custom(
     btn
 }
 
-fn apply_orb(btn: &LabelButton) {
-    let pix = icons::premultiply_rgba(icons::LOGO_32);
-    if let Some(mut img) = image_create() {
-        img.add_bitmap(
-            1.0,
-            icons::LOGO_32_SIZE as i32,
-            icons::LOGO_32_SIZE as i32,
-            ColorType::RGBA_8888,
-            AlphaType::PREMULTIPLIED,
-            Some(&pix),
-        );
-        btn.set_image(ButtonState::NORMAL, Some(&mut img));
-        btn.set_image(ButtonState::HOVERED, Some(&mut img));
-        btn.set_image(ButtonState::PRESSED, Some(&mut img));
-    }
-}
-
 /// Pone el logo de Jupiter como icono de la ventana (titlebar/alt-tab en CEF Views).
 fn apply_window_icon(window: &Window) {
     use cef::ImplWindow;
@@ -587,34 +568,25 @@ fn apply_window_icon(window: &Window) {
 pub fn build(window: &Window) {
     apply_window_icon(window);
     // ---- Barra de pestañas (42 px), separada de la barra de herramientas ----
-    let mut tabs_delegate = BarDelegate::new(42, BG_TABSTRIP);
+    let mut tabs_delegate = BarDelegate::new(38, BG_TABSTRIP);
     let tabstrip = panel_create(Some(&mut tabs_delegate)).expect("panel de pestañas");
     View::from(&tabstrip).set_background_color(BG_TABSTRIP);
     let _ = tabstrip.set_to_box_layout(Some(&BoxLayoutSettings {
         horizontal: 1,
         cross_axis_alignment: AxisAlignment::CENTER,
         between_child_spacing: 4,
-        inside_border_horizontal_spacing: 12,
+        inside_border_horizontal_spacing: 10,
         ..Default::default()
     }));
-
-    let orb_btn = make_button(Action::NewTab, "", 32, 32, TEXT_ACTIVE, BG_TABSTRIP);
-    apply_orb(&orb_btn);
-    orb_btn.set_tooltip_text(Some(&CefString::from(tr("nav.orb_tip"))));
-    orb_btn.set_accessible_name(Some(&CefString::from(tr("nav.orb_name"))));
-    {
-        let mut v = View::from(&orb_btn);
-        tabstrip.add_child_view(Some(&mut v));
-    }
 
     let plus_btn = make_icon_button(
         Action::NewTab,
         Icon::Plus,
         RGB_ICON,
         None,
-        30,
-        30,
-        BG_CHIP,
+        28,
+        28,
+        BG_TABSTRIP,
     );
     plus_btn.set_tooltip_text(Some(&CefString::from(tr("nav.new_tab"))));
     plus_btn.set_accessible_name(Some(&CefString::from(tr("nav.new_tab"))));
@@ -623,16 +595,16 @@ pub fn build(window: &Window) {
         tabstrip.add_child_view(Some(&mut v));
     }
 
-    // ---- Barra de herramientas (58 px): más aire lateral y vertical que antes ----
-    let mut bar_delegate = BarDelegate::new(58, BG_TOOLBAR);
+    // ---- Barra de herramientas (46 px): iconos fantasma y campo de dirección ----
+    let mut bar_delegate = BarDelegate::new(46, BG_TOOLBAR);
     let toolbar = panel_create(Some(&mut bar_delegate)).expect("panel de barra");
     View::from(&toolbar).set_background_color(BG_TOOLBAR);
     let toolbar_layout = toolbar.set_to_box_layout(Some(&BoxLayoutSettings {
         horizontal: 1,
         cross_axis_alignment: AxisAlignment::CENTER,
-        between_child_spacing: 8,
-        inside_border_horizontal_spacing: 16,
-        inside_border_vertical_spacing: 8,
+        between_child_spacing: 6,
+        inside_border_horizontal_spacing: 12,
+        inside_border_vertical_spacing: 6,
         ..Default::default()
     }));
 
@@ -641,9 +613,9 @@ pub fn build(window: &Window) {
         Icon::Back,
         RGB_ICON,
         Some(RGB_OFF),
-        34,
-        34,
-        BG_NAV,
+        32,
+        32,
+        BG_TOOLBAR,
     );
     back_btn.set_tooltip_text(Some(&CefString::from(tr("nav.back_tip"))));
     back_btn.set_accessible_name(Some(&CefString::from(tr("nav.back_name"))));
@@ -652,9 +624,9 @@ pub fn build(window: &Window) {
         Icon::Forward,
         RGB_ICON,
         Some(RGB_OFF),
-        34,
-        34,
-        BG_NAV,
+        32,
+        32,
+        BG_TOOLBAR,
     );
     forward_btn.set_tooltip_text(Some(&CefString::from(tr("nav.forward_tip"))));
     forward_btn.set_accessible_name(Some(&CefString::from(tr("nav.forward_name"))));
@@ -663,9 +635,9 @@ pub fn build(window: &Window) {
         Icon::Reload,
         RGB_ICON,
         None,
-        34,
-        34,
-        BG_NAV,
+        32,
+        32,
+        BG_TOOLBAR,
     );
     reload_btn.set_tooltip_text(Some(&CefString::from(tr("nav.reload_tip"))));
     reload_btn.set_accessible_name(Some(&CefString::from(tr("nav.reload_name"))));
@@ -682,9 +654,9 @@ pub fn build(window: &Window) {
         Icon::Star,
         RGB_ICON,
         Some(RGB_OFF),
-        34,
-        34,
-        BG_NAV,
+        32,
+        32,
+        BG_TOOLBAR,
     );
     bookmark_btn.set_tooltip_text(Some(&CefString::from(tr("nav.bookmark_add"))));
     bookmark_btn.set_accessible_name(Some(&CefString::from(tr("nav.bookmark_add"))));
@@ -694,9 +666,9 @@ pub fn build(window: &Window) {
         Icon::Pin,
         RGB_ICON,
         None,
-        34,
-        34,
-        BG_NAV,
+        32,
+        32,
+        BG_TOOLBAR,
     );
     keep_btn.set_tooltip_text(Some(&CefString::from(tr("nav.keep_awake_tip"))));
     keep_btn.set_accessible_name(Some(&CefString::from(tr("nav.keep_awake_name"))));
@@ -705,9 +677,9 @@ pub fn build(window: &Window) {
         Icon::Moon,
         RGB_ICON,
         None,
-        34,
-        34,
-        BG_NAV,
+        32,
+        32,
+        BG_TOOLBAR,
     );
     sleep_btn.set_tooltip_text(Some(&CefString::from(tr("nav.sleep_now_tip"))));
     sleep_btn.set_accessible_name(Some(&CefString::from(tr("nav.sleep_now_name"))));
@@ -715,10 +687,10 @@ pub fn build(window: &Window) {
     let memory_btn = make_button(
         Action::OpenSettings,
         "◌ 0 · ~0 MB",
-        132,
-        34,
+        120,
+        32,
         TEXT_DIM,
-        BG_CHIP,
+        BG_TOOLBAR,
     );
     memory_btn.set_tooltip_text(Some(&CefString::from(tr("nav.memory_tip"))));
     memory_btn.set_accessible_name(Some(&CefString::from(tr("nav.memory_name"))));
@@ -726,10 +698,10 @@ pub fn build(window: &Window) {
     let downloads_btn = make_button(
         Action::OpenDownloads,
         "↓ 0",
-        86,
-        34,
+        56,
+        32,
         TEXT_DIM,
-        BG_CHIP,
+        BG_TOOLBAR,
     );
     downloads_btn.set_tooltip_text(Some(&CefString::from(tr("nav.downloads_tip"))));
     downloads_btn.set_accessible_name(Some(&CefString::from(tr("nav.downloads_name"))));
@@ -745,26 +717,14 @@ pub fn build(window: &Window) {
     let shields_btn = make_button(
         Action::OpenShields,
         &shields_initial,
-        132,
-        34,
+        116,
+        32,
         shield_color,
-        BG_CHIP,
+        BG_TOOLBAR,
     );
     apply_icon(&shields_btn, Icon::Shield, RGB_ICON);
     shields_btn.set_tooltip_text(Some(&CefString::from(tr("nav.shields_tip"))));
     shields_btn.set_accessible_name(Some(&CefString::from(tr("nav.shields_name"))));
-
-    let settings_btn = make_icon_button(
-        Action::OpenSettings,
-        Icon::Gear,
-        RGB_ICON,
-        None,
-        34,
-        34,
-        BG_NAV,
-    );
-    settings_btn.set_tooltip_text(Some(&CefString::from(tr("nav.settings"))));
-    settings_btn.set_accessible_name(Some(&CefString::from(tr("nav.settings"))));
 
     // Botón de menú principal (☰), al estilo del menú hamburguesa de Brave/Chrome.
     let menu_btn = make_icon_button(
@@ -772,9 +732,9 @@ pub fn build(window: &Window) {
         Icon::Menu,
         RGB_ICON,
         None,
-        34,
-        34,
-        BG_NAV,
+        32,
+        32,
+        BG_TOOLBAR,
     );
     menu_btn.set_tooltip_text(Some(&CefString::from(tr("menu.button_tip"))));
     menu_btn.set_accessible_name(Some(&CefString::from(tr("menu.button_name"))));
@@ -790,7 +750,6 @@ pub fn build(window: &Window) {
         View::from(&memory_btn),
         View::from(&downloads_btn),
         View::from(&shields_btn),
-        View::from(&settings_btn),
         View::from(&menu_btn),
     ] {
         toolbar.add_child_view(Some(&mut child));
@@ -816,12 +775,12 @@ pub fn build(window: &Window) {
     find_input.set_accessible_name(Some(&CefString::from(tr("nav.find_name"))));
     View::from(&find_input).set_background_color(BG_FIELD);
     find_input.apply_text_color(TEXT_ACTIVE, None);
-    let find_label = make_button(Action::Noop, "", 76, 28, TEXT_DIM, BG_NAV);
+    let find_label = make_button(Action::Noop, "", 76, 28, TEXT_DIM, BG_TABSTRIP);
     find_label.set_accessible_name(Some(&CefString::from(tr("nav.find_results_name"))));
-    let find_prev_btn = make_button(Action::FindPrev, "‹", 30, 28, TEXT_ACTIVE, BG_NAV);
+    let find_prev_btn = make_button(Action::FindPrev, "‹", 30, 28, TEXT_ACTIVE, BG_TABSTRIP);
     find_prev_btn.set_tooltip_text(Some(&CefString::from(tr("nav.find_prev"))));
     find_prev_btn.set_accessible_name(Some(&CefString::from(tr("nav.find_prev"))));
-    let find_next_btn = make_button(Action::FindNext, "›", 30, 28, TEXT_ACTIVE, BG_NAV);
+    let find_next_btn = make_button(Action::FindNext, "›", 30, 28, TEXT_ACTIVE, BG_TABSTRIP);
     find_next_btn.set_tooltip_text(Some(&CefString::from(tr("nav.find_next"))));
     find_next_btn.set_accessible_name(Some(&CefString::from(tr("nav.find_next"))));
     let find_close_btn = make_icon_button(
@@ -879,19 +838,11 @@ pub fn build(window: &Window) {
         let mut v = View::from(&tabstrip);
         window.add_child_view(Some(&mut v));
     }
-    // Franja de separación entre las pestañas y la barra de URL (aire tipo Brave):
-    // 7 px del fondo de la ventana + 1 px de línea divisoria sutil.
-    let mut gap_delegate = BarDelegate::new(7, BG_WINDOW);
-    let gap_panel = panel_create(Some(&mut gap_delegate));
-    if let Some(gap) = &gap_panel {
-        View::from(gap).set_background_color(BG_WINDOW);
-        let mut v = View::from(gap);
-        window.add_child_view(Some(&mut v));
-    }
-    let mut line_delegate = BarDelegate::new(1, 0xFF302820);
+    // Línea divisoria de 1 px entre las pestañas y la barra de URL.
+    let mut line_delegate = BarDelegate::new(1, 0xFF2A221C);
     let divider_panel = panel_create(Some(&mut line_delegate));
     if let Some(line) = &divider_panel {
-        View::from(line).set_background_color(0xFF302820);
+        View::from(line).set_background_color(0xFF2A221C);
         let mut v = View::from(line);
         window.add_child_view(Some(&mut v));
     }
@@ -917,9 +868,7 @@ pub fn build(window: &Window) {
         st.ui = Some(NativeUi {
             tabstrip,
             toolbar,
-            gap: gap_panel,
             divider: divider_panel,
-            orb_btn,
             bookmarks_bar,
             bookmark_bar_buttons: Vec::new(),
             address,
@@ -933,7 +882,6 @@ pub fn build(window: &Window) {
             downloads_btn,
             shields_btn,
             plus_btn,
-            settings_btn,
             menu_btn,
             suggest_panel,
             suggest_buttons: Vec::new(),
@@ -1326,9 +1274,6 @@ pub fn set_web_fullscreen(fullscreen: bool) {
             for view in [View::from(&ui.tabstrip), View::from(&ui.toolbar)] {
                 view.set_visible(show);
             }
-            if let Some(gap) = &ui.gap {
-                View::from(gap).set_visible(show);
-            }
             if let Some(line) = &ui.divider {
                 View::from(line).set_visible(show);
             }
@@ -1389,9 +1334,9 @@ pub fn refresh_tabs() {
     }
     let active_id = st.active_id;
     let (accent_rgb, accent_text) = crate::page_theme::ui_accent(&st.config);
-    let active_bg = mix_color(0xFF1B1713, accent_rgb, 0.22);
-    let active_hover = mix_color(active_bg, [0xFF, 0xFF, 0xFF], 0.08);
-    let active_press = mix_color(active_bg, [0xFF, 0xFF, 0xFF], 0.16);
+    let active_bg = mix_color(0xFF1C1814, accent_rgb, 0.20);
+    let active_hover = mix_color(active_bg, [0xFF, 0xF7, 0xEC], 0.07);
+    let active_press = mix_color(active_bg, [0xFF, 0xF7, 0xEC], 0.14);
     let mut removed: Vec<View> = Vec::new();
     for tab in st.tabs.iter_mut() {
         let active = active_id == Some(tab.id);
@@ -1748,10 +1693,6 @@ pub fn refresh_shields_button() {
 pub fn refresh_language() {
     let st = state().lock().unwrap();
     let Some(ui) = st.ui.as_ref() else { return };
-    ui.orb_btn
-        .set_tooltip_text(Some(&CefString::from(tr("nav.orb_tip"))));
-    ui.orb_btn
-        .set_accessible_name(Some(&CefString::from(tr("nav.orb_name"))));
     ui.plus_btn
         .set_tooltip_text(Some(&CefString::from(tr("nav.new_tab"))));
     ui.plus_btn
@@ -1780,10 +1721,6 @@ pub fn refresh_language() {
         .set_tooltip_text(Some(&CefString::from(tr("nav.sleep_now_tip"))));
     ui.sleep_btn
         .set_accessible_name(Some(&CefString::from(tr("nav.sleep_now_name"))));
-    ui.settings_btn
-        .set_tooltip_text(Some(&CefString::from(tr("nav.settings"))));
-    ui.settings_btn
-        .set_accessible_name(Some(&CefString::from(tr("nav.settings"))));
     ui.menu_btn
         .set_tooltip_text(Some(&CefString::from(tr("menu.button_tip"))));
     ui.menu_btn

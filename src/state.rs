@@ -159,10 +159,8 @@ pub fn sleeping_title(url: &str) -> String {
 pub struct NativeUi {
     pub tabstrip: Panel,
     pub toolbar: Panel,
-    /// Franja de separación (7 px) y línea divisoria (1 px) entre pestañas y barra.
-    pub gap: Option<Panel>,
+    /// Línea divisoria (1 px) entre pestañas y barra.
     pub divider: Option<Panel>,
-    pub orb_btn: LabelButton,
     pub bookmarks_bar: Panel,
     pub bookmark_bar_buttons: Vec<LabelButton>,
     pub address: Textfield,
@@ -176,7 +174,6 @@ pub struct NativeUi {
     pub downloads_btn: LabelButton,
     pub shields_btn: LabelButton,
     pub plus_btn: LabelButton,
-    pub settings_btn: LabelButton,
     pub menu_btn: LabelButton,
     /// Panel desplegable de autocompletado (debajo de la barra de direcciones).
     pub suggest_panel: Panel,

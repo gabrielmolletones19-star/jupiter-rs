@@ -74,12 +74,12 @@ pub fn apply(window: &Window) {
         // DWMWA_WINDOW_CORNER_PREFERENCE = 33; DWMWCP_ROUND = 2.
         let round: i32 = 2;
         set(33, &round as *const i32 as *const c_void, 4);
-        // COLORREF = 0x00BBGGRR: borde #2A3048, caption #090B13, texto #EFF2FF.
-        let border: u32 = 0x0048_302A;
+        // COLORREF = 0x00BBGGRR: borde #2E261F, caption #12100D, texto #FAF4EA.
+        let border: u32 = 0x001F_262E;
         set(34, &border as *const u32 as *const c_void, 4);
-        let caption: u32 = 0x0013_0B09;
+        let caption: u32 = 0x000D_1012;
         set(35, &caption as *const u32 as *const c_void, 4);
-        let text: u32 = 0x00FF_F2EF;
+        let text: u32 = 0x00EA_F4FA;
         set(36, &text as *const u32 as *const c_void, 4);
 
         // Fondo Mica (opt-in en Ajustes; experimental en CEF Views porque las vistas
