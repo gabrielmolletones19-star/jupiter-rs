@@ -4,14 +4,19 @@ PoC mínima de navegador en **Rust + WebKitGTK 4.1 (GTK3)** para evaluar WebKitG
 como motor alternativo más ligero que CEF en Linux. Rama experimental
 `experiments/webkitgtk-linux`; **no se mergea a `master`**.
 
-> **Estado: NO COMPILADO NI EJECUTADO EN WINDOWS.** Este crate se escribió en el
-> equipo Windows (Victus) sin acceso a las librerías de WebKitGTK/GTK. El `Cargo.toml`,
-> el `Cargo.lock` y las APIs se contrastaron con el código fuente publicado de
-> `webkit2gtk 2.0.2` y `gtk 0.18.2` y con docs.rs/crates.io (ver «Revisión de API»),
-> y la sintaxis del `.rs` se comprobó con `rustc` (sin enlazar crates); **falta
-> compilarlo y validarlo en el Linux real (ThinkPad X270 / Linux Mint Xfce)**. Ver
-> «[Posibles ajustes en Linux](#posibles-ajustes-en-linux)». No hay mediciones todavía:
-> la plantilla está en [`RESULTADOS-LINUX.md`](RESULTADOS-LINUX.md).
+> **Estado: COMPILADO Y MEDIDO EN LINUX (2026-12-24, Xvfb/llvmpipe).** La PoC se
+> escribió inicialmente en Windows (Victus) sin GTK3/WebKitGTK; el 2026-12-24 se
+> compiló en Linux Mint 22.2 con WebKitGTK 2.52.6 + GTK 3.24.41 (corregido
+> `WebViewExt::settings` ambiguo) y se ejecutó bajo Xvfb: fixture y `example.com`
+> cargan y cierran limpios, y YouTube carga la página (reproducción real de vídeo aún
+> no verificada). Sin GPU real (llvmpipe) y pendiente la matriz completa de códecs,
+> DRM, atajos y webs reales. Ver [`RESULTADOS-LINUX.md`](RESULTADOS-LINUX.md).
+>
+> **Resumen medido (Xvfb, perfil temporal, ventana 10–15 s):** binario **678 784 B**;
+> fixture **3 proc / 186,4 MiB PSS / 3,6 % de un núcleo / arranque 1063 ms**;
+> `example.com` **3 proc / 188,2 MiB PSS / 0,0 % / 1154 ms**; YouTube (solo carga de
+> página) **4 proc / 789,9 MiB PSS / 19,3 % / 9735 ms**; **0 procesos huérfanos** al
+> cerrar. No es comparable 1:1 con CEF todavía (falta reproducir vídeo y GPU real).
 
 ## Prueba en Linux en un comando
 

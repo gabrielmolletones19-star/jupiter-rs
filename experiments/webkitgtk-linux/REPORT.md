@@ -255,3 +255,29 @@ cara, se queda como laboratorio documentado (como Servo y WebView2) y no se merg
 - Estado del repo: `docs/BENCHMARK.md` (línea base CEF Linux X270), `docs/CODECS.md`,
   `src/engine.rs` (`EngineBackend`), rama `experiments/webview2-windows` (PoC análoga
   en Windows y formato de medición).
+
+
+## Validación real en Linux (2026-12-24, Xvfb/llvmpipe)
+
+Se compiló en Linux Mint 22.2 (x86_64) con WebKitGTK 2.52.6, GTK 3.24.41 y Rust
+1.100.1. Único ajuste de compilación: `web_view.settings()` era ambiguo entre
+`WebViewExt` y `WidgetExt`; se desambiguó a `WebViewExt::settings(&web_view)`.
+Queda un warning de API obsoleta (`NavigationPolicyDecisionExt::request`).
+
+| Escenario (Xvfb, perfil temporal) | Procesos | PSS | RSS sumado | Privada | CPU (% 1 núcleo) | Arranque | Cierre |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Fixture interno en reposo | 3 | 186,4 MiB | 383,2 MiB | 133,4 MiB | 3,6 % | 1063 ms | 0 vivos |
+| `https://example.com/` | 3 | 188,2 MiB | 395,9 MiB | 132,3 MiB | 0,0 % | 1154 ms | 0 vivos |
+| YouTube (carga de página, sin verificar playback) | 4 | 789,9 MiB | 1076,8 MiB | 705,1 MiB | 19,3 % | 9735 ms | 0 vivos |
+
+- Binario release: **678 784 B**; enlaza WebKitGTK/GTK del sistema (no empaqueta motor).
+- Entorno sin GPU real: OpenGL llvmpipe (Mesa 25.2.8) y Xvfb; el CPU de la fixture
+  (3,6 %) incluye compositing software. Los códecs GStreamer detectados incluyen
+  `avdec_h264`, `avdec_aac`, `vp9dec`, `av1dec`, `vaapidecodebin`, `vah264dec`.
+- Referencia CEF de la misma máquina en `docs/BENCHMARK.md` (reposo nueva pestaña):
+  8 procesos / 423 MiB PSS / 0,7 % de un núcleo. WebKitGTK PoC se ve mucho más ligero
+  en reposo (3 proc / ~186–188 MiB), pero **no es aún una comparación justa**: falta
+  reproducir YouTube de verdad, probar WebGL/códecs/DRM y escritorio con GPU real.
+- Conclusión provisional: la hipótesis de peso/RAM se sostiene en reposo; la
+  integración con la UI nativa CEF Views (que no existe en WebKitGTK) y la paridad de
+  webs/medios siguen siendo el coste grande. Se mantiene como laboratorio Linux.

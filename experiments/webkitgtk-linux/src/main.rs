@@ -342,7 +342,7 @@ fn main() {
 
     let web_view: WebView =
         WebView::new_with_context_and_user_content_manager(&context, &user_content);
-    let settings = web_view.settings().expect("el WebView debe tener Settings");
+    let settings = WebViewExt::settings(&web_view).expect("el WebView debe tener Settings");
 
     settings.set_enable_javascript(true);
     settings.set_enable_developer_extras(true);
