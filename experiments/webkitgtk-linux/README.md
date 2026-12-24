@@ -15,19 +15,24 @@ como motor alternativo más ligero que CEF en Linux. Rama experimental
 > la fixture: `MediaSource` sí para H.264/AAC/VP9/AV1/HEVC, `mediaCapabilities`
 > H.264/AV1 soportadas, WebGL2 operativo (llvmpipe), cosméticos OK y **EME no
 > disponible** (ni Widevine ni ClearKey: este build de WebKitGTK no expone
-> `requestMediaKeySystemAccess`). Sin GPU real, sin sonido audible verificado y
-> pendientes atajos/webs reales. Ver [`RESULTADOS-LINUX.md`](RESULTADOS-LINUX.md).
+> `requestMediaKeySystemAccess`). En esta GPU Skylake no hay VA-API para VP9/AV1; con
+> `--force-h264` YouTube usa **H.264 + VA-API (`vah264dec`)** y el PSS a 1080p60 baja de
+> 1102,6 a **953,1 MiB** (−13,6 %), por debajo de CEF `master` (1058–1146 MiB). Sin
+> sonido audible verificado y pendientes atajos/webs reales. Ver
+> [`RESULTADOS-LINUX.md`](RESULTADOS-LINUX.md).
 >
-> **Resumen medido (Xvfb, perfil temporal):** binario **699 552 B**; fixture **3 proc /
+> **Resumen medido (Xvfb, perfil temporal):** binario **701 528 B**; fixture **3 proc /
 > 186,4 MiB PSS / 3,6 % de un núcleo / arranque 1063 ms**; `example.com` **3 proc /
 > 188,2 MiB PSS / 0,0 % / 1154 ms**; YouTube cargando página **4 proc / 789,9 MiB PSS /
 > 19,3 % / 9735 ms**; YouTube reproduciendo en Xvfb (480p30 VP9) **4 proc / 859,3 MiB
 > PSS / 94,4 % de un núcleo con llvmpipe / 0 frames perdidos**; YouTube 1080p60 VP9 en
 > display real X11 **4 proc / 1102,6 MiB PSS / 1439,8 MiB RSS / 165,7 % de un núcleo /
-> 1 frame perdido de 503** (vs CEF `master` 1080p60: 1146 MiB PSS VP9 o 1058 MiB PSS AV1
-> en la misma máquina; en reposo CEF 423 MiB vs WebKitGTK ~186–227 MiB); **0 procesos
+> 1 frame perdido de 503**; con `--force-h264` + VA-API **4 proc / 953,1 MiB PSS /
+> 1291,9 MiB RSS / 159,1 % de un núcleo / 0 perdidos de 537** (vídeo local H.264 1080p60:
+> 197,2 MiB PSS / 31,7 % CPU); vs CEF `master` 1080p60: 1146 MiB PSS VP9 o 1058 MiB PSS
+> AV1 en la misma máquina; en reposo CEF 423 MiB vs WebKitGTK ~186–227 MiB); **0 procesos
 > huérfanos** al cerrar. No es comparable 1:1 todavía (CEF es el navegador completo y
-> WebKitGTK una PoC mínima; falta verificar VA-API/sonido).
+> WebKitGTK una PoC mínima; falta verificar sonido).
 
 ## Prueba en Linux en un comando
 
@@ -232,6 +237,7 @@ Opciones (`--help`):
 | `--hw-accel auto\|always\|never` | Política de aceleración de WebKit (`OnDemand` por defecto). |
 | `--no-cosmetic` | No inyecta el script cosmético (para comparar en la fixture). |
 | `--window-size <WxH>` | Tamaño inicial de ventana (por defecto `1280x860`). |
+| `--force-h264` | Oculta VP9/AV1/HEVC a `MediaSource`/`mediaCapabilities` para que YouTube use H.264 y VA-API (`vah264dec`); baja el PSS ~14 % a 1080p en esta GPU. |
 | `--media-probe` | Sondea cada 2 s el `<video>` y, en YouTube, `getStatsForNerds()` (`MEDIA sample=...`). |
 | `--smoke <SEGUNDOS>` (`--auto-close`) | Autocierre limpio tras N segundos (1..3600); deja `SMOKE_TIMEOUT` y `SALIDA` en el log. Lo usa `run-linux.sh`. |
 

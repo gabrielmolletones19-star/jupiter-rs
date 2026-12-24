@@ -7,7 +7,9 @@
 > en la matriz funcional. **Reproducción real de YouTube verificada** con
 > `--media-probe` + gesto real (`xdotool`): VP9 + Opus/E-AC-3, frames avanzando y 0
 > perdidos; YouTube eligió 480p30–720p60 por ABR en Xvfb (no 1080p/4K). Quedan
-> pendientes los atajos interactivos y las webs reales.
+> pendientes los atajos interactivos y las webs reales. **Optimización H.264 + VA-API**
+> (`--force-h264`, 2026-12-24): en esta GPU Skylake no hay VA-API para VP9/AV1; forzando
+> H.264 YouTube usa `vah264dec` y el PSS a 1080p60 baja de **1102,6 a 953,1 MiB** (−13,6 %).
 
 ## Cómo se rellena
 
@@ -50,6 +52,8 @@ salida de `run-linux.sh`). Los valores son **pendientes** hasta que se ejecute e
 | YouTube (solo página cargada, sin reproducir) | 2026-12-24 | 4 | 789,9 | 1076,8 | 705,1 | 19,3 % | 9735 | 0 | ✅ título carga |
 | YouTube reproduciendo (Big Buck Bunny 4K60, ABR 480p30, Xvfb/llvmpipe) | 2026-12-24 | 4 | 859,3 | 1151,9 | 773,8 | 94,4 % | 9292 | 0 | ✅ VP9+EC-3, 0 frames perdidos |
 | YouTube 1080p60 VP9 (display real X11, perfil persistente) | 2026-12-24 | 4 | 1102,6 | 1439,8 | 999,9 | 165,7 % | 4208 | 0 | ✅ 1920×1080@60 VP9+EC-3, 1 frame perdido de 503 |
+| YouTube 1080p60 H.264 VA-API (`--force-h264`, display real) | 2026-12-24 | 4 | 953,1 | 1291,9 | 849,5 | 159,1 % | 5284 | 0 | ✅ `avc1.64002A` (299)+EC-3, 0 perdidos de 537 |
+| Vídeo local H.264 1080p60 (VA-API, sin YouTube) | 2026-12-24 | 3 | 197,2 | 387,6 | 136,4 | 31,7 % | 1190 | 0 | ✅ 0 perdidos de 212 |
 | YouTube 4K60 real | _(pendiente)_ | — | — | — | — | — | — | — | ⚠️ no seleccionado en Xvfb; falta probar 4K real |
 | Fixture con `--no-cosmetic` | _(pendiente)_ | — | — | — | — | — | — | — | — |
 
@@ -72,7 +76,7 @@ VP9 8 / 1380 MiB / 276,1 %. La PoC WebKitGTK ya está medida en Xvfb (ver tabla 
 | EME Widevine / ClearKey | Widevine probable no; ClearKey probable sí | ❌ ambos: `EME no disponible` | `navigator.requestMediaKeySystemAccess` no existe en este WebKitGTK 2.52.6 de Ubuntu |
 | WebGL / WebGL2 | renderer (VA-API/Mesa/llvmpipe) | ✅ `WebGL2 · Apple GPU` | render software llvmpipe (Mesa 25.2.8); falta GPU real |
 | `example.com` | carga y título `Example Domain` | ✅ carga y título `Example Domain` | 3 proc / 188,2 MiB PSS |
-| YouTube 1080p60 | vídeo+audio fluidos; códec real | ✅ **reproduce 1080p60 real en display X11**: 1920×1080@60 VP9 (`vp09...303`) + E-AC-3, 1 frame perdido de 503; en Xvfb ABR eligió 480p30–720p60 | display real: 4 proc / **1102,6 MiB PSS** / 165,7 % CPU (1 núcleo) |
+| YouTube 1080p60 | vídeo+audio fluidos; códec real | ✅ **reproduce 1080p60 real en display X11**: VP9 (`vp09...303`) + E-AC-3, 1 perdido de 503; con `--force-h264` + VA-API (`avc1.64002A`) 0 perdidos de 537 | VP9: 4 proc / **1102,6 MiB PSS** / 165,7 % CPU; H.264 VA-API: 4 proc / **953,1 MiB PSS** / 159,1 % CPU |
 | YouTube 4K60 | reproducción aceptable o limitación anotada | ⚠️ no seleccionado por ABR en Xvfb; el vídeo 4K60 se reprodujo a 480p30/720p60 VP9 | 4K real pendiente de probar en display real |
 | Atajos F5/F11/F12/Alt+←/→/Ctrl+Q | funcionan | ⚠️ espacio (play/pause de YouTube) sí con `xdotool`; resto pendiente | falta prueba interactiva (Xvfb/xdotool) |
 | Cierre limpio | 0 procesos huérfanos | ✅ 0 vivos en las 3 ejecuciones | |
@@ -153,6 +157,44 @@ YouTube y dejarla reproduciendo; medición de 8 s con `smaps_rollup` + ticks de
 - **Audio:** pista E-AC-3 reproducida en el escritorio real (no se midió calidad sonora).
 - El perfil persistente recordó la calidad 1080p; en una carga anónima nueva el ABR
   puede elegir 480p30–720p60 (ver sección anterior).
+
+### Optimización H.264 + VA-API (`--force-h264`, 2026-12-24)
+
+**Diagnóstico de esta GPU (Intel HD 520, Skylake):**
+- `vainfo` (iHD 24.1.0 y también i965) expone VA-API para **H.264, HEVC y VP8**, pero
+  **no para VP9 ni AV1**. El plugin `va` de GStreamer no trae `vavp9dec`; `msdkvp9dec`
+  tiene rank `none` y falla al inicializar. Por tanto, VP9 se decodifica por software con
+  `vp9dec` (libvpx, rank 256), que es mucho más costoso que H.264.
+- En cambio, H.264 tiene `vah264dec` (rank 257, VA-API) y `GST_DEBUG=GST_ELEMENT_FACTORY:5`
+  confirma que WebKitGTK crea `vah264dec` cuando YouTube sirve `avc1`.
+- El vídeo local H.264 1080p60 con `vah264dec` (sin YouTube) consume solo **197,2 MiB
+  PSS y 31,7 % de un núcleo** (0 frames perdidos de 212): el pipeline VA-API es ligero;
+  el peso restante de YouTube es su página JS/DOM + búfer MSE (~48 s) + compositor.
+
+**Cambio en la PoC:** `--force-h264` inyecta un `UserScript` que oculta VP9/AV1/HEVC a
+`MediaSource.isTypeSupported` y `navigator.mediaCapabilities.decodingInfo`, forzando a
+YouTube a elegir `avc1` (H.264). Comparación en display real X11 (mismo vídeo, 1080p):
+
+| Variante (display real X11, 2026-12-24) | Procs | PSS | RSS sumado | Privada | CPU (% 1 núcleo) | Códec / frames |
+|---|---:|---:|---:|---:|---:|---|
+| WebKitGTK VP9 (sin flag) | 4 | 1102,6 MiB | 1439,8 MiB | 999,9 MiB | 165,7 % | VP9 + E-AC-3; 1 perdido de 503 |
+| **WebKitGTK H.264 VA-API (`--force-h264`)** | 4 | **953,1 MiB** | 1291,9 MiB | 849,5 MiB | **159,1 %** | `avc1.64002A` + E-AC-3; **0 de 537** |
+| WebKitGTK vídeo local H.264 1080p60 | 3 | 197,2 MiB | 387,6 MiB | 136,4 MiB | 31,7 % | `avc1` local; 0 de 212 |
+| CEF `master` 1080p60 VP9 (`docs/BENCHMARK.md`) | 8 | 1146 MiB | — | — | 123,6 % | VP9 |
+| CEF `master` 1080p60 AV1 (`docs/BENCHMARK.md`) | 8 | 1058 MiB | — | — | 162,6 % | AV1 |
+
+- **Ganancia:** −149,5 MiB PSS (−13,6 %), −147,9 MiB RSS y −150,4 MiB privada frente a
+  VP9 en la misma PoC; CPU −6,6 puntos (159,1 % vs 165,7 %). **0 frames perdidos**.
+- **Frente a CEF `master`:** WebKitGTK H.264 queda **~193 MiB por debajo** de CEF VP9
+  (1146 MiB PSS) y **~105 MiB por debajo** de CEF AV1 (1058 MiB PSS); el CPU queda similar
+  a CEF AV1 (159,1 % vs 162,6 %) y por encima de CEF VP9 (123,6 %). CEF es el navegador
+  completo; WebKitGTK sigue siendo una PoC mínima.
+- `--hw-accel always` no ayudó: 1011,0 MiB PSS / 175,3 % CPU y YouTube bajó a 480p60 en
+  esa corrida; `on-demand` (defecto) es mejor.
+- **Trade-off:** H.264 comprime peor que VP9/AV1 (más ancho de banda) y en GPUs con VA-API
+  VP9/AV1 conviene usar esos códecs; en esta Skylake no hay soporte VA-API para VP9/AV1,
+  así que H.264 es la única vía de aceleración por hardware. El audio sigue siendo E-AC-3
+  y no se verificó sonido audible en entorno aislado (en display real se reprodujo).
 
 ## Ejecuciones registradas (las añade `scripts/run-linux.sh`)
 

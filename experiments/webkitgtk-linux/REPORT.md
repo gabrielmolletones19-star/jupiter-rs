@@ -344,3 +344,32 @@ mismo vídeo Big Buck Bunny 4K60) durante 8 s de reproducción:
   VP9, +45 MiB vs AV1); la ventaja de WebKitGTK está en reposo (~186–227 MiB vs 423 MiB).
   El CPU de WebKitGTK es mayor (165,7 % vs 123,6 % con VP9); comparación no 1:1 (CEF es
   navegador completo; WebKitGTK es PoC mínima; no se verificó uso de VA-API).
+
+### Optimización H.264 + VA-API (`--force-h264`, 2026-12-24)
+
+En el X270 (Intel HD 520, Skylake) `vainfo` (iHD e i965) **no expone VA-API para VP9
+ni AV1** (sí H.264, HEVC y VP8); `msdkvp9dec` tiene rank `none` y falla, y el plugin
+`va` de GStreamer no trae `vavp9dec`. VP9 se decodifica por software (`vp9dec`), mientras
+que H.264 usa `vah264dec` (confirmado con `GST_DEBUG=GST_ELEMENT_FACTORY:5`).
+
+`--force-h264` inyecta un `UserScript` que rechaza VP9/AV1/HEVC en
+`MediaSource.isTypeSupported` y `mediaCapabilities.decodingInfo`; YouTube elige `avc1`:
+
+| Variante (display real X11) | Procs | PSS | RSS sumado | Privada | CPU (% 1 núcleo) | Códec / frames |
+|---|---:|---:|---:|---:|---:|---|
+| VP9 (sin flag) | 4 | 1102,6 MiB | 1439,8 MiB | 999,9 MiB | 165,7 % | VP9 + E-AC-3; 1 perdido de 503 |
+| **H.264 VA-API (`--force-h264`)** | 4 | **953,1 MiB** | 1291,9 MiB | 849,5 MiB | **159,1 %** | `avc1.64002A` + E-AC-3; 0 de 537 |
+| Vídeo local H.264 1080p60 | 3 | 197,2 MiB | 387,6 MiB | 136,4 MiB | 31,7 % | `avc1` local; 0 de 212 |
+
+- Ahorro frente a VP9: **−149,5 MiB PSS (−13,6 %)**, −147,9 MiB RSS, −150,4 MiB privada;
+  CPU −6,6 puntos; **0 frames perdidos**.
+- Frente a CEF `master` (misma máquina): CEF 1080p60 VP9 1146 MiB PSS / 123,6 % CPU; AV1
+  1058 MiB PSS / 162,6 % CPU. WebKitGTK H.264 queda ~105–193 MiB por debajo en PSS y con
+  CPU similar a CEF AV1; la comparación no es 1:1 (CEF es navegador completo).
+- El vídeo local H.264 1080p60 (sin YouTube) gasta solo 197,2 MiB PSS / 31,7 % CPU: el
+  pipeline VA-API es ligero; el peso de YouTube es la página JS/DOM + búfer MSE (~48 s)
+  + compositor.
+- `--hw-accel always` fue peor (1011,0 MiB PSS / 175,3 % CPU, ABR bajó a 480p60 en esa
+  corrida); se mantiene `on-demand`. Trade-off: H.264 comprime peor que VP9/AV1; en GPUs
+  con VA-API para VP9/AV1 conviene usar esos códecs. Audio E-AC-3 reproducido; no se
+  verificó sonido audible en entorno aislado.

@@ -47,6 +47,35 @@ const COSMETIC_USER_SCRIPT: &str = r#"
 })();
 "#;
 
+/// Script de usuario para forzar H.264 en YouTube: oculta VP9/AV1/HEVC a
+/// `MediaSource.isTypeSupported` y `mediaCapabilities.decodingInfo` para que el
+/// reproductor elija `avc1` (decodificable por VA-API `vah264dec` en esta GPU).
+const FORCE_H264_USER_SCRIPT: &str = r#"
+(() => {
+  try {
+    if (window.__JUPITER_FORCE_H264__) return;
+    window.__JUPITER_FORCE_H264__ = 1;
+    const reject = /vp0?9|av01|hev1|hvc1|dvh1|dvhe/i;
+    if (window.MediaSource && MediaSource.isTypeSupported) {
+      const orig = MediaSource.isTypeSupported.bind(MediaSource);
+      MediaSource.isTypeSupported = function (type) {
+        return reject.test(String(type)) ? false : orig(type);
+      };
+    }
+    if (navigator.mediaCapabilities && navigator.mediaCapabilities.decodingInfo) {
+      const origDec = navigator.mediaCapabilities.decodingInfo.bind(navigator.mediaCapabilities);
+      navigator.mediaCapabilities.decodingInfo = function (cfg) {
+        const ct = cfg && cfg.video ? String(cfg.video.contentType || '') : '';
+        if (reject.test(ct)) {
+          return Promise.resolve({ supported: false, smooth: false, powerEfficient: false });
+        }
+        return origDec(cfg);
+      };
+    }
+  } catch (e) {}
+})();
+"#;
+
 /// Sonda JS para páginas con `<video>` (YouTube): estado del elemento y, si existe
 /// el reproductor de YouTube (`#movie_player`), su estado y estadísticas para nerds.
 const MEDIA_PROBE_JS: &str = r#"(function(){
@@ -122,6 +151,7 @@ struct Options {
     fullscreen: bool,
     hw_accel: HwAccel,
     cosmetic: bool,
+    force_h264: bool,
     window_size: Option<(i32, i32)>,
     media_probe: bool,
     smoke: Option<u32>,
@@ -138,6 +168,7 @@ impl Default for Options {
             fullscreen: false,
             hw_accel: HwAccel::Auto,
             cosmetic: true,
+            force_h264: false,
             window_size: None,
             media_probe: false,
             smoke: None,
@@ -195,6 +226,9 @@ impl Options {
                     }
                     opts.window_size = Some((w, h));
                 }
+                "--force-h264" => {
+                    opts.force_h264 = true;
+                }
                 "--media-probe" => {
                     opts.media_probe = true;
                 }
@@ -246,6 +280,7 @@ Opciones:
   --hw-accel <modo>        auto|always|never (política de aceleración de WebKitGTK).
   --no-cosmetic            No inyecta el script cosmético de prueba.
   --window-size <WxH>      Tamaño inicial de ventana (por defecto 1280x860).
+  --force-h264             Oculta VP9/AV1/HEVC a MediaSource para forzar H.264 (VA-API).
   --media-probe            Sondea cada 2 s el <video> (YouTube: estado, códec, frames).
   --smoke <SEGUNDOS>       Autocierre limpio tras N segundos (1..3600); útil para smoke tests.
   -h, --help               Muestra esta ayuda.
@@ -396,6 +431,17 @@ fn main() {
     } else {
         log.event("SCRIPT cosmético desactivado (--no-cosmetic)");
     }
+    if opts.force_h264 {
+        let script = UserScript::new(
+            FORCE_H264_USER_SCRIPT,
+            UserContentInjectedFrames::AllFrames,
+            UserScriptInjectionTime::Start,
+            &[],
+            &[],
+        );
+        user_content.add_script(&script);
+        log.event("SCRIPT forzar H.264 registrado (VP9/AV1/HEVC ocultos a MediaSource)");
+    }
 
     let web_view: WebView =
         WebView::new_with_context_and_user_content_manager(&context, &user_content);
@@ -486,6 +532,7 @@ fn main() {
     let log_load = log.clone();
     let window_load = window.clone();
     let media_probe = opts.media_probe;
+    let media_probe_started = Rc::new(Cell::new(false));
     web_view.connect_load_changed(move |view, event| {
         match event {
             LoadEvent::Started => {
@@ -525,7 +572,8 @@ fn main() {
                     });
                 }
                 // Sonda periódica de <video> para YouTube y otras páginas con reproductor.
-                if media_probe {
+                if media_probe && !media_probe_started.get() {
+                    media_probe_started.set(true);
                     let view_media = view.clone();
                     let log_media = log_load.clone();
                     let samples = Rc::new(Cell::new(0u32));
