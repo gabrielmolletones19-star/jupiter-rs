@@ -48,8 +48,9 @@ salida de `run-linux.sh`). Los valores son **pendientes** hasta que se ejecute e
 | Fixture interno en reposo | 2026-12-24 | 3 | 186,4 | 383,2 | 133,4 | 3,6 % | 1063 | 0 | ✅ Xvfb/llvmpipe |
 | `example.com` en reposo | 2026-12-24 | 3 | 188,2 | 395,9 | 132,3 | 0,0 % | 1154 | 0 | ✅ carga `Example Domain` |
 | YouTube (solo página cargada, sin reproducir) | 2026-12-24 | 4 | 789,9 | 1076,8 | 705,1 | 19,3 % | 9735 | 0 | ✅ título carga |
-| YouTube reproduciendo (Big Buck Bunny 4K60, ABR 480p30) | 2026-12-24 | 4 | 859,3 | 1151,9 | 773,8 | 94,4 % | 9292 | 0 | ✅ VP9+EC-3, 0 frames perdidos; CPU llvmpipe |
-| YouTube 4K60 real | _(pendiente)_ | — | — | — | — | — | — | — | ⚠️ YouTube ABR no lo seleccionó en Xvfb |
+| YouTube reproduciendo (Big Buck Bunny 4K60, ABR 480p30, Xvfb/llvmpipe) | 2026-12-24 | 4 | 859,3 | 1151,9 | 773,8 | 94,4 % | 9292 | 0 | ✅ VP9+EC-3, 0 frames perdidos |
+| YouTube 1080p60 VP9 (display real X11, perfil persistente) | 2026-12-24 | 4 | 1102,6 | 1439,8 | 999,9 | 165,7 % | 4208 | 0 | ✅ 1920×1080@60 VP9+EC-3, 1 frame perdido de 503 |
+| YouTube 4K60 real | _(pendiente)_ | — | — | — | — | — | — | — | ⚠️ no seleccionado en Xvfb; falta probar 4K real |
 | Fixture con `--no-cosmetic` | _(pendiente)_ | — | — | — | — | — | — | — | — |
 
 Referencia **de CEF** en la misma máquina (ya medida en `docs/BENCHMARK.md`, X270,
@@ -71,8 +72,8 @@ VP9 8 / 1380 MiB / 276,1 %. La PoC WebKitGTK ya está medida en Xvfb (ver tabla 
 | EME Widevine / ClearKey | Widevine probable no; ClearKey probable sí | ❌ ambos: `EME no disponible` | `navigator.requestMediaKeySystemAccess` no existe en este WebKitGTK 2.52.6 de Ubuntu |
 | WebGL / WebGL2 | renderer (VA-API/Mesa/llvmpipe) | ✅ `WebGL2 · Apple GPU` | render software llvmpipe (Mesa 25.2.8); falta GPU real |
 | `example.com` | carga y título `Example Domain` | ✅ carga y título `Example Domain` | 3 proc / 188,2 MiB PSS |
-| YouTube 1080p60 | vídeo+audio fluidos; códec real | ✅ **reproduce vídeo real** VP9 (`vp09.00.51.08`) + audio Opus/E-AC-3; 0 frames perdidos; ABR eligió **480p30–720p60** (no 1080p) en Xvfb | ver «Reproducción real de YouTube»; CPU 94,4 % de 1 núcleo a 480p30 (llvmpipe), 859,3 MiB PSS |
-| YouTube 4K60 | reproducción aceptable o limitación anotada | ⚠️ no seleccionado por ABR en Xvfb; el vídeo 4K60 se reprodujo a 480p30/720p60 VP9 | 4K real pendiente de GPU/escritorio |
+| YouTube 1080p60 | vídeo+audio fluidos; códec real | ✅ **reproduce 1080p60 real en display X11**: 1920×1080@60 VP9 (`vp09...303`) + E-AC-3, 1 frame perdido de 503; en Xvfb ABR eligió 480p30–720p60 | display real: 4 proc / **1102,6 MiB PSS** / 165,7 % CPU (1 núcleo) |
+| YouTube 4K60 | reproducción aceptable o limitación anotada | ⚠️ no seleccionado por ABR en Xvfb; el vídeo 4K60 se reprodujo a 480p30/720p60 VP9 | 4K real pendiente de probar en display real |
 | Atajos F5/F11/F12/Alt+←/→/Ctrl+Q | funcionan | ⚠️ espacio (play/pause de YouTube) sí con `xdotool`; resto pendiente | falta prueba interactiva (Xvfb/xdotool) |
 | Cierre limpio | 0 procesos huérfanos | ✅ 0 vivos en las 3 ejecuciones | |
 | Webs reales (Wikipedia, GitHub, HN, X, WhatsApp Web, etc.) | anotar fallos/parches | _(pendiente)_ | |
@@ -123,6 +124,35 @@ Resultados de las ejecuciones con reproducción confirmada:
   reprodujo en las ejecuciones anteriores).
 - El atajo **espacio** de YouTube (play/pause) funcionó al enviarlo con `xdotool`
   sobre la ventana; el resto de atajos propios sigue pendiente de prueba interactiva.
+
+### Display real X11: 1080p60 (2026-12-24, ThinkPad X270 / Intel HD 520)
+
+Prueba con el mismo equipo y vídeo que `docs/BENCHMARK.md` (Big Buck Bunny 4K60,
+`aqz-KE-bpKQ`), en el escritorio real (`DISPLAY=:0.0`, perfil persistente
+`/tmp/opencode/wk-desktop-profile`, `hw_accel=on-demand`), tras elegir 1080p en
+YouTube y dejarla reproduciendo; medición de 8 s con `smaps_rollup` + ticks de
+`/proc/<pid>/stat`:
+
+| Navegador (misma máquina) | Procesos | PSS | RSS sumado | Privada | CPU (% 1 núcleo) | Códec / frames |
+|---|---:|---:|---:|---:|---:|---|
+| **WebKitGTK PoC 1080p60** (2026-12-24, display real) | **4** | **1102,6 MiB** | 1439,8 MiB | 999,9 MiB | **165,7 %** | VP9 (`vp09...303`) + E-AC-3; 1 perdido de 503 |
+| CEF `master` 1080p60 VP9 (2026-12-18, `docs/BENCHMARK.md`) | 8 | 1146 MiB | — | — | 123,6 % | VP9 (`vp09.00.51.08`) |
+| CEF `master` 1080p60 AV1 (`docs/BENCHMARK.md`) | 8 | 1058 MiB | — | — | 162,6 % | AV1 (`av01.0.09M.08`) |
+| CEF `master` reposo nueva pestaña (`docs/BENCHMARK.md`) | 8 | 423 MiB | 928 MiB | — | 0,7 % | — |
+
+- Desglose WebKitGTK: `WebKitWebProcess` del vídeo **956,8 MiB PSS** (919,1 privada),
+  proceso de la app 49,9, otro `WebKitWebProcess` (¿barra/auxiliar?) 62,5,
+  `WebKitNetworkProcess` 33,3. **0 procesos vivos** al cerrar (`rc=0`, `SALIDA`).
+- **Comparación RAM:** a 1080p60 VP9 el PSS es **~43 MiB menor** que CEF VP9 (−3,8 %)
+  y **~45 MiB mayor** que CEF AV1 (+4,2 %): prácticamente empatados. La gran ventaja de
+  WebKitGTK sigue estando **en reposo** (~186–227 MiB PSS frente a 423 MiB de CEF).
+- **CPU:** 165,7 % de un núcleo frente a 123,6 % de CEF VP9 (y ~162,6 % de CEF AV1);
+  el render/decode de WebKitGTK es más costoso en esta prueba. No es 1:1: CEF `master`
+  es el navegador completo (UI, pestañas, Escudos) y WebKitGTK es una PoC mínima de una
+  vista; además no se verificó si WebKitGTK usa VA-API en este escritorio.
+- **Audio:** pista E-AC-3 reproducida en el escritorio real (no se midió calidad sonora).
+- El perfil persistente recordó la calidad 1080p; en una carga anónima nueva el ABR
+  puede elegir 480p30–720p60 (ver sección anterior).
 
 ## Ejecuciones registradas (las añade `scripts/run-linux.sh`)
 

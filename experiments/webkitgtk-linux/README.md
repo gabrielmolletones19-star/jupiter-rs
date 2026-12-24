@@ -21,9 +21,13 @@ como motor alternativo más ligero que CEF en Linux. Rama experimental
 > **Resumen medido (Xvfb, perfil temporal):** binario **699 552 B**; fixture **3 proc /
 > 186,4 MiB PSS / 3,6 % de un núcleo / arranque 1063 ms**; `example.com` **3 proc /
 > 188,2 MiB PSS / 0,0 % / 1154 ms**; YouTube cargando página **4 proc / 789,9 MiB PSS /
-> 19,3 % / 9735 ms**; YouTube reproduciendo (480p30 VP9) **4 proc / 859,3 MiB PSS /
-> 94,4 % de un núcleo con llvmpipe / 0 frames perdidos**; **0 procesos huérfanos** al
-> cerrar. No es comparable 1:1 con CEF todavía (falta GPU/VA-API real y sonido).
+> 19,3 % / 9735 ms**; YouTube reproduciendo en Xvfb (480p30 VP9) **4 proc / 859,3 MiB
+> PSS / 94,4 % de un núcleo con llvmpipe / 0 frames perdidos**; YouTube 1080p60 VP9 en
+> display real X11 **4 proc / 1102,6 MiB PSS / 1439,8 MiB RSS / 165,7 % de un núcleo /
+> 1 frame perdido de 503** (vs CEF `master` 1080p60: 1146 MiB PSS VP9 o 1058 MiB PSS AV1
+> en la misma máquina; en reposo CEF 423 MiB vs WebKitGTK ~186–227 MiB); **0 procesos
+> huérfanos** al cerrar. No es comparable 1:1 todavía (CEF es el navegador completo y
+> WebKitGTK una PoC mínima; falta verificar VA-API/sonido).
 
 ## Prueba en Linux en un comando
 

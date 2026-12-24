@@ -327,3 +327,20 @@ play/pause), la PoC **reproduce YouTube de verdad**:
   `xdotool`; faltan F5/F11/F12/Alt+←/→/Ctrl+Q y webs reales.
 
 Script reproducible: `scripts/test-youtube-linux.py <url> <W> <H> <label> [smoke_s]`.
+
+### Display real X11: 1080p60 (2026-12-24, ThinkPad X270)
+
+Midiendo en el escritorio real (perfil persistente, calidad 1080p elegida en YouTube,
+mismo vídeo Big Buck Bunny 4K60) durante 8 s de reproducción:
+
+- **4 procesos**, **1102,6 MiB PSS** / 1439,8 MiB RSS sumado / 999,9 MiB privada,
+  **165,7 % de un núcleo**, **1 frame perdido de 503**, VP9 (`vp09...303`) + E-AC-3,
+  `currentTime` avanzando, 0 vivos al cerrar.
+- Desglose: `WebKitWebProcess` del vídeo 956,8 MiB PSS (919,1 privada); app 49,9;
+  otro `WebKitWebProcess` 62,5; `WebKitNetworkProcess` 33,3.
+- **Frente a CEF `master` en la misma máquina** (`docs/BENCHMARK.md`): 1080p60 VP9 CEF
+  1146 MiB PSS / 123,6 % CPU (8 procs); 1080p60 AV1 CEF 1058 MiB PSS / 162,6 % CPU;
+  reposo CEF 423 MiB PSS. En 1080p60 el PSS queda prácticamente empatado (−43 MiB vs
+  VP9, +45 MiB vs AV1); la ventaja de WebKitGTK está en reposo (~186–227 MiB vs 423 MiB).
+  El CPU de WebKitGTK es mayor (165,7 % vs 123,6 % con VP9); comparación no 1:1 (CEF es
+  navegador completo; WebKitGTK es PoC mínima; no se verificó uso de VA-API).
