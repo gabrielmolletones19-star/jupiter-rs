@@ -44,9 +44,9 @@ fuera de CEF) y licencias/riesgo de terceros.
   recorta ~15 % WS con 3 pestañas, pero sigue sin bajar de CEF en RAM en reposo (7 vs 5 proc,
   +20 MiB WS) y la privada no baja hasta que se implemente descarte real.
 
-### `experiments/webkitgtk-linux` (Linux, compilada y medida 2026-12-24)
+### `experiments/webkitgtk-linux` (Linux, compilada, medida y YouTube reproducido 2026-12-24)
 
-- Rama `experiments/webkitgtk-linux` (`94a2130`, antes `e74d2fa`): crate
+- Rama `experiments/webkitgtk-linux` (`e4da38b`, antes `1f2e31f`/`94a2130`): crate
   `experiments/webkitgtk-linux/` con `webkit2gtk 2.0.2` + `gtk 0.18`, `src/main.rs`,
   `pages/fixture.html`, `scripts/measure.sh`, `scripts/run-linux.sh`, `RESULTADOS-LINUX.md`,
   `README.md` y `REPORT.md`.
@@ -69,14 +69,27 @@ fuera de CEF) y licencias/riesgo de terceros.
   `mediaCapabilities` H.264 1080p60 y AV1 4K60 `supported=true smooth=true`; **WebGL2
   operativo** (render software llvmpipe); **EME no disponible**: ni Widevine ni ClearKey,
   este WebKitGTK 2.52.6 de Ubuntu no expone `navigator.requestMediaKeySystemAccess`.
+- **Reproducción real de YouTube (`e4da38b`, 2026-12-24, Xvfb/llvmpipe)**: nuevos
+  `--media-probe` (estado de `<video>` + `getStatsForNerds()` cada 2 s), `--window-size`
+  y `scripts/test-youtube-linux.py` (clic real con `xdotool`). Big Buck Bunny 4K60
+  (`aqz-KE-bpKQ`) **reproduce vídeo real**: VP9 (`vp09.00.51.08`) + audio Opus/E-AC-3,
+  `playerState=1`, `currentTime` avanzando y **0 frames perdidos** (720p60: 330 frames;
+  720p30: 183; 480p30: 284 en 9,4 s). ABR de YouTube eligió 480p30–720p60 en Xvfb (no
+  1080p/4K). Medición reproduciendo (480p30, 1280×860): **4 procs / 859,3 MiB PSS /
+  1151,9 MiB RSS / 773,8 MiB privada / 94,4 % de un núcleo (llvmpipe sin GPU/VA-API) /
+  0 vivos al cerrar**. Audio negociado pero **sonido audible sin verificar** (entorno sin
+  servidor de audio: `[ALSOFT] Failed to connect PipeWire`). Algunas cargas anónimas
+  seguidas dieron `videoData.errorCode="auth"` (bot-check de YouTube) y se resolvió
+  reintentando; no es fallo de códecs. Atajo espacio de YouTube OK con `xdotool`.
 - **Lectura**: en reposo la hipótesis de peso/RAM se sostiene con fuerza (3 proc/~186–188 MiB PSS
-  frente a la referencia CEF de la misma máquina: 8 proc/423 MiB PSS/0,7 % CPU), y los códecs
-  H.264/AAC/VP9/AV1/HEVC están presentes; pero no es una comparación 1:1 todavía: falta
-  reproducción real de vídeo, DRM (no hay EME), atajos y escritorio con GPU real. Sigue siendo
-  el candidato más interesante para un modo ligero Linux, con el coste de rehacer la UI (CEF
-  Views no existe en WebKitGTK) y de mantener otro motor.
-- **Pendiente**: reproducción real YouTube 1080p60/4K60 con GPU/VA-API, atajos interactivos,
-  `--no-cosmetic`, webs reales y decidir si merece un shell GTK propio; no se mergea a `master`.
+  frente a la referencia CEF de la misma máquina: 8 proc/423 MiB PSS/0,7 % CPU), los códecs
+  H.264/AAC/VP9/AV1/HEVC están presentes y YouTube ya reproduce vídeo real; pero no es una
+  comparación 1:1 todavía: falta GPU/VA-API real, sonido audible, DRM (no hay EME), atajos y
+  escritorio. Sigue siendo el candidato más interesante para un modo ligero Linux, con el
+  coste de rehacer la UI (CEF Views no existe en WebKitGTK) y de mantener otro motor.
+- **Pendiente**: YouTube 1080p60/4K60 reales con GPU/VA-API, audio audible en escritorio,
+  atajos interactivos F5/F11/F12/Alt+←/→/Ctrl+Q, `--no-cosmetic`, webs reales y decidir si
+  merece un shell GTK propio; no se mergea a `master`.
 
 ### `experiments/wry-tauri` (Windows + Linux, 1/3/5 pestañas y descarte 2026-12-23/24)
 - Rama `experiments/wry-tauri` (`4912ab9`, antes `121206f`), crate `experiments/wry-poc/` con `wry 0.58.2` +

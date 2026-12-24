@@ -1729,3 +1729,12 @@ SO/entornos distintos como si fueran el mismo benchmark.
   4/6/8 procs · 243,7/292,5/356,5 MiB PSS; `discard` 1/3/5 = 4 procs · ~227 MiB PSS ·
   ~552 MiB RSS (5 pestañas: −129,5 MiB PSS / 36 % y −4 procs); 0 vivos; nuevo
   `scripts/medir-memoria-linux.py`. Sin merge a `master`.
+
+### 2026-12-24 — Reproducción real de YouTube en WebKitGTK (PR #151)
+
+- `experiments/webkitgtk-linux` (`e4da38b`): añadidos `--media-probe`, `--window-size` y
+  `scripts/test-youtube-linux.py`; YouTube Big Buck Bunny 4K60 reproduce VP9 + Opus/E-AC-3
+  con 0 frames perdidos (720p60/720p30/480p30 elegidos por ABR; no 1080p/4K en Xvfb).
+  Medición reproduciendo (480p30, 1280×860): 4 procs / 859,3 MiB PSS / 1151,9 MiB RSS /
+  773,8 MiB privada / 94,4 % de un núcleo (llvmpipe) / 0 vivos. Sonido audible sin verificar;
+  cargas anónimas repetidas pueden dar `errorCode="auth"` (bot-check de YouTube).
