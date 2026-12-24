@@ -4,6 +4,28 @@ Todas las versiones relevantes de Jupiter Rust. Formato basado en
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado
 [semver](https://semver.org/lang/es/).
 
+## [0.2.3] — 2026-12-24
+
+Quinta release pública (Windows + Linux), centrada en el rediseño visual y la accesibilidad:
+
+- **Pase visual Zen rústico** (fases 1 y 2, PR #131/#132): tema Tierra y acento Óxido por
+  defecto, páginas internas planas y cálidas, barra nativa y captions oscuros cálidos.
+- **Rework de la barra nativa** (PR #134): sin engranaje/orbe duplicados, pestañas y toolbar
+  más ligeras, iconos cálidos y campo de dirección protagonista.
+- **Popup nativo de Escudos** (PR #135/#136): overlay compacto con estadísticas, acciones por
+  sitio/globales y «Ver página completa»; botones Memory Saver/Descargas auto-ocultables
+  (`status_buttons=auto|always|never` en Ajustes → Navegación).
+- **Pantalla completa HTML** corregida (PR #133): oculta la UI nativa y pone la ventana en
+  pantalla completa.
+- **Accesibilidad UIA** (PR #144): foco/Esc en barra de búsqueda y popup, controles ocultos
+  fuera del árbol, sugerencias con nombres accesibles, diálogos traducidos y textos i18n.
+- **CI**: fixes de clippy (`set_find_bar_visible`, PR #146) y del test dependiente de locale en
+  Windows (`sleeping_title_uses_host_of_url`, PR #147). **185 tests OK**.
+- **Experimentos** documentados en `docs/EXPERIMENTOS.md` (WebView2 multipestaña/suspensión,
+  WebKitGTK Linux, wry/Tauri, Servo, egui) sin tocar `master`.
+- **Capturas actualizadas** al nuevo diseño en español e inglés (Linux/Windows) y README
+  actualizado.
+
 ## [0.2.2] — 2026-12-22
 
 Cuarta release pública (Windows + Linux), publicada con el workflow de release automático

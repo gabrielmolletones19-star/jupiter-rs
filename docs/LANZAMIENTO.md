@@ -1,13 +1,19 @@
-# Lanzamiento de la beta abierta (v0.2.2) — plan y textos
+# Lanzamiento de la beta abierta (v0.2.3) — plan y textos
 
 Estado a 2026-12-22:
 
-- **v0.2.2 publicada** con Windows (`setup.exe` + portable `.zip`) y **Linux x64 portable**
+- **v0.2.3 publicada** con Windows (`setup.exe` + portable `.zip`) y **Linux x64 portable**
   (`JupiterRust-0.2.1-linux-x64.tar.gz`) + checksums (`SHA256SUMS.txt`,
   `SHA256SUMS-linux.txt`).
-- **Capturas en inglés** listas en `docs/capturas/despues-inicio-widgets-linux-en.png` y
-  `docs/capturas/despues-temas-miniaturas-linux-en.png` (i18n de temas y `lang` del HTML
-  corregidos).
+- **Capturas nuevas del diseño Zen rústico** (v0.2.3):
+  - Español: `docs/capturas/nuevo-inicio-rustico-windows.png`,
+    `docs/capturas/nuevo-ajustes-apariencia-rustico-windows.png`,
+    `docs/capturas/despues-inicio-widgets-linux.png` y
+    `docs/capturas/despues-temas-miniaturas-linux.png`.
+  - Inglés: `docs/capturas/despues-inicio-widgets-linux-en.png` y
+    `docs/capturas/despues-temas-miniaturas-linux-en.png`.
+  - Recomendadas para el post de Facebook (3): inicio Windows nuevo, ajustes/temas Linux nuevo y
+    (opcional) `docs/capturas/despues-juegos-doom-windows.png` como sorpresa.
 - **README tipo landing**: aviso de beta/experimental, «no es 100 % Rust ni motor propio»,
   descargas, captura real de temas en Linux/CEF, límites y cómo ayudar.
 - **[`docs/TESTING.md`](../docs/TESTING.md)**: guía de pruebas de 10–15 min y cómo reportar.
@@ -29,7 +35,7 @@ Estado a 2026-12-22:
 
 ## Orden recomendado de canales
 
-1. **GitHub**: release v0.2.2 + Discussion #103 + issues etiquetados (base de todo).
+1. **GitHub**: release v0.2.3 + Discussion #103 + issues etiquetados (base de todo).
 2. **Oleada 1 — amigos/contactos** (WhatsApp/Telegram/LinkedIn): pedir uso real en tareas
    cotidianas y reportar fricción; incluye no técnicos y sirve para pulir onboarding.
 3. **Oleada 2 — comunidad técnica**: **r/rust** (inglés, el mejor para testers y
@@ -61,7 +67,7 @@ semanas o meses: no son bloqueantes para una beta si se avisan de entrada.
 
 ## Checklist antes de publicar
 
-- [x] Release v0.2.2 con Windows + Linux, tamaños y SHA-256 verificados.
+- [x] Release v0.2.3 con Windows + Linux, tamaños y SHA-256 verificados.
 - [x] README landing con aviso beta, descargas, capturas, límites y cómo ayudar.
 - [x] `docs/TESTING.md` con guía de prueba y reporte.
 - [x] Discussions activadas + discusión de bienvenida (#103).
@@ -101,7 +107,7 @@ semanas o meses: no son bloqueantes para una beta si se avisan de entrada.
 > is experimental — please use dummy credentials, not real ones. Don’t use it as your only
 > browser.
 >
-> What’s in v0.2.2:
+> What’s in v0.2.3:
 > - Native Rust UI on CEF Views (no React/Electron/Node UI layer)
 > - Windows 10/11 installer + portable zip; Linux x64 portable tar.gz
 > - Adblock, Memory Saver, real incognito, downloads (pause/resume/cancel),
@@ -110,7 +116,7 @@ semanas o meses: no son bloqueantes para una beta si se avisan de entrada.
 > - CI with tests + clippy on Windows MSVC and Linux; benchmarks and limitations documented in
 >   the repo
 >
-> Release (beta, unsigned): https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.2
+> Release (beta, unsigned): https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.3
 > Source/docs/known issues: https://github.com/gabrielmolletones19-star/jupiter-rs
 > Testing guide: https://github.com/gabrielmolletones19-star/jupiter-rs/blob/master/docs/TESTING.md
 > Discussions: https://github.com/gabrielmolletones19-star/jupiter-rs/discussions
@@ -137,14 +143,14 @@ semanas o meses: no son bloqueantes para una beta si se avisan de entrada.
 > 🪐 **Beta experimental de Jupiter Rust** — navegador de escritorio con **UI nativa en Rust
 > sobre CEF/Chromium** (no es 100 % Rust ni un motor propio: el render lo pone CEF).
 >
-> v0.2.2 beta para Windows y Linux x64. Falta mucho: códecs H.264/AAC/DRM, extensiones, firma
+> v0.2.3 beta para Windows y Linux x64. Falta mucho: códecs H.264/AAC/DRM, extensiones, firma
 > de código, arrastrar pestañas… No lo uses como navegador principal todavía; y si pruebas la
 > bóveda de contraseñas, usa datos falsos.
 >
 > Busco testers y feedback honesto. También ayuda en packaging Linux, accesibilidad, tests o
 > experimentos de motor en ramas aparte.
 >
-> ⬇️ https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.2
+> ⬇️ https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.3
 > 🧪 https://github.com/gabrielmolletones19-star/jupiter-rs/blob/master/docs/TESTING.md
 > 💬 https://github.com/gabrielmolletones19-star/jupiter-rs/discussions
 >
@@ -155,13 +161,13 @@ CEF, qué falta»).
 
 ### X (inglés, corto)
 
-> Jupiter Rust v0.2.2 beta is out 🪐 — a desktop browser with a **native Rust UI on top of
+> Jupiter Rust v0.2.3 beta is out 🪐 — a desktop browser with a **native Rust UI on top of
 > CEF/Chromium** (not 100% Rust, not a new engine). Windows + Linux x64.
 >
 > Early and experimental: no H.264/DRM yet, unsigned Windows build, many rough edges. Looking
 > for testers and honest feedback, not daily-driver users yet.
 >
-> https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.2
+> https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.3
 
 ### LinkedIn (español)
 
@@ -175,7 +181,7 @@ CEF, qué falta»).
 > pestañas y pruebas en escritorio Linux real/Wayland.
 >
 > Ya están Windows (instalador y portable) y Linux x64 portable:
-> https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.2
+> https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.3
 >
 > No lo uses como navegador principal todavía (y si pruebas la bóveda de contraseñas, usa datos
 > falsos). Busco testers que lo prueben 10–15 minutos y cuenten qué falla o qué no se entiende,
@@ -193,7 +199,7 @@ CEF, qué falta»).
 >
 > ¿Me lo instalas y lo usas un rato para probar (YouTube, WhatsApp Web, PDF, compras…)? Está
 > para Windows y Linux:
-> https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.2
+> https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.3
 > En Windows va a decir «Windows protegió tu PC» porque aún no lo firmé: Más información →
 > Ejecutar de todas formas (verifica el hash si quieres). Si la bóveda de contraseñas pide
 > crear una, usa una contraseña falsa.
@@ -205,7 +211,7 @@ CEF, qué falta»).
 > Les cuento que llevo un tiempo haciendo **Jupiter Rust**, un navegador de escritorio con
 > interfaz nativa en Rust sobre CEF/Chromium (no es 100 % Rust ni un motor propio). Ya está en
 > beta experimental para Windows y Linux:
-> https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.2
+> https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.3
 >
 > Tiene pestañas nativas, modo incógnito, bloqueo de anuncios, ahorro de memoria, descargas,
 > perfiles, y español/inglés/ruso. Le falta bastante (vídeos H.264/DRM, extensión de Chrome,
