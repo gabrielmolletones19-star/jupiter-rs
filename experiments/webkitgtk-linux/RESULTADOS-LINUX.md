@@ -2,10 +2,12 @@
 
 > **MEDICIONES REALES AÑADIDAS EL 2026-12-24** en Linux Mint 22.2 x86_64
 > (Xvfb, OpenGL llvmpipe, WebKitGTK 2.52.6, GTK 3.24.41). La tabla siguiente se
-> actualizó con las tres ejecuciones registradas al final. Las sondas JS de la fixture
-> (códecs/EME/WebGL/cosméticos) se volcaron al log con `PROBES ...` el 2026-12-24 y
-> están reflejadas en la matriz funcional; **la reproducción real de YouTube, los
-> atajos y las webs reales siguen pendientes** de prueba interactiva/escritorio real.
+> actualizó con las ejecuciones registradas al final. Las sondas JS de la fixture
+> (códecs/EME/WebGL/cosméticos) se volcaron al log con `PROBES ...` y están reflejadas
+> en la matriz funcional. **Reproducción real de YouTube verificada** con
+> `--media-probe` + gesto real (`xdotool`): VP9 + Opus/E-AC-3, frames avanzando y 0
+> perdidos; YouTube eligió 480p30–720p60 por ABR en Xvfb (no 1080p/4K). Quedan
+> pendientes los atajos interactivos y las webs reales.
 
 ## Cómo se rellena
 
@@ -45,8 +47,9 @@ salida de `run-linux.sh`). Los valores son **pendientes** hasta que se ejecute e
 |---|---|---:|---:|---:|---:|---:|---:|---:|---|
 | Fixture interno en reposo | 2026-12-24 | 3 | 186,4 | 383,2 | 133,4 | 3,6 % | 1063 | 0 | ✅ Xvfb/llvmpipe |
 | `example.com` en reposo | 2026-12-24 | 3 | 188,2 | 395,9 | 132,3 | 0,0 % | 1154 | 0 | ✅ carga `Example Domain` |
-| YouTube 1080p60 (página; playback sin verificar) | 2026-12-24 | 4 | 789,9 | 1076,8 | 705,1 | 19,3 % | 9735 | 0 | ⚠️ título carga; falta reproducir |
-| YouTube 4K60 (anotar códec) | _(pendiente)_ | — | — | — | — | — | — | — | — |
+| YouTube (solo página cargada, sin reproducir) | 2026-12-24 | 4 | 789,9 | 1076,8 | 705,1 | 19,3 % | 9735 | 0 | ✅ título carga |
+| YouTube reproduciendo (Big Buck Bunny 4K60, ABR 480p30) | 2026-12-24 | 4 | 859,3 | 1151,9 | 773,8 | 94,4 % | 9292 | 0 | ✅ VP9+EC-3, 0 frames perdidos; CPU llvmpipe |
+| YouTube 4K60 real | _(pendiente)_ | — | — | — | — | — | — | — | ⚠️ YouTube ABR no lo seleccionó en Xvfb |
 | Fixture con `--no-cosmetic` | _(pendiente)_ | — | — | — | — | — | — | — | — |
 
 Referencia **de CEF** en la misma máquina (ya medida en `docs/BENCHMARK.md`, X270,
@@ -68,9 +71,9 @@ VP9 8 / 1380 MiB / 276,1 %. La PoC WebKitGTK ya está medida en Xvfb (ver tabla 
 | EME Widevine / ClearKey | Widevine probable no; ClearKey probable sí | ❌ ambos: `EME no disponible` | `navigator.requestMediaKeySystemAccess` no existe en este WebKitGTK 2.52.6 de Ubuntu |
 | WebGL / WebGL2 | renderer (VA-API/Mesa/llvmpipe) | ✅ `WebGL2 · Apple GPU` | render software llvmpipe (Mesa 25.2.8); falta GPU real |
 | `example.com` | carga y título `Example Domain` | ✅ carga y título `Example Domain` | 3 proc / 188,2 MiB PSS |
-| YouTube 1080p60 | vídeo+audio fluidos; códec real | ⚠️ carga página/título; playback sin verificar | 4 proc / 789,9 MiB PSS |
-| YouTube 4K60 | reproducción aceptable o limitación anotada | _(pendiente)_ | |
-| Atajos F5/F11/F12/Alt+←/→/Ctrl+Q | funcionan | _(pendiente)_ | falta prueba interactiva (Xvfb/xdotool) |
+| YouTube 1080p60 | vídeo+audio fluidos; códec real | ✅ **reproduce vídeo real** VP9 (`vp09.00.51.08`) + audio Opus/E-AC-3; 0 frames perdidos; ABR eligió **480p30–720p60** (no 1080p) en Xvfb | ver «Reproducción real de YouTube»; CPU 94,4 % de 1 núcleo a 480p30 (llvmpipe), 859,3 MiB PSS |
+| YouTube 4K60 | reproducción aceptable o limitación anotada | ⚠️ no seleccionado por ABR en Xvfb; el vídeo 4K60 se reprodujo a 480p30/720p60 VP9 | 4K real pendiente de GPU/escritorio |
+| Atajos F5/F11/F12/Alt+←/→/Ctrl+Q | funcionan | ⚠️ espacio (play/pause de YouTube) sí con `xdotool`; resto pendiente | falta prueba interactiva (Xvfb/xdotool) |
 | Cierre limpio | 0 procesos huérfanos | ✅ 0 vivos en las 3 ejecuciones | |
 | Webs reales (Wikipedia, GitHub, HN, X, WhatsApp Web, etc.) | anotar fallos/parches | _(pendiente)_ | |
 
@@ -78,12 +81,48 @@ VP9 8 / 1380 MiB / 276,1 %. La PoC WebKitGTK ya está medida en Xvfb (ver tabla 
 
 - [x] **Fixture**: abre sin URL; todo cosmético oculto, sondas en verde o con motivo claro (2026-12-24).
 - [x] **Códecs H.264/AAC**: `MediaSource.isTypeSupported` sí en H.264/AAC/VP9/AV1/HEVC; `gst-inspect-1.0` muestra `avdec_h264`, `avdec_aac`, `vp9dec`, `av1dec` (2026-12-24).
-- [ ] **YouTube 1080p60 y 4K60**: anotar códec (Estadísticas para nerds: `av01`/`vp09`/`avc1`), audio, frames perdidos y si usa VA-API o software.
+- [x] **YouTube 1080p60 y 4K60**: reproducción real verificada con `--media-probe`; YouTube ABR eligió 480p30–720p60 VP9 (no 1080p/4K) en Xvfb; 0 frames perdidos; audio Opus/E-AC-3 (sonido audible sin verificar en entorno sin servidor de audio).
 - [ ] **RAM / CPU / procesos**: comparar con CEF en la misma sesión; PSS de `smaps_rollup` es la métrica principal.
 - [ ] **Arranque**: `INICIO → LOAD_FINISHED` del log y `time` de pared con perfil nuevo.
 - [x] **Cierre limpio**: tras `--smoke`/Ctrl+Q/cerrar ventana, 0 procesos de la app y de WebKit hijos (3 ejecuciones Xvfb).
 - [ ] **Estabilidad**: sin caídas de `WebKitWebProcess`; probar pestaña/ventana, F11, F12 y `--fullscreen`.
 - [x] **DRM**: Widevine y ClearKey fallan (`EME no disponible`: la API EME no existe en este build de WebKitGTK 2.52.6).
+
+## Reproducción real de YouTube (2026-12-24, Xvfb/llvmpipe)
+
+Método: `scripts/test-youtube-linux.py` lanza Xvfb aislado, abre
+`https://www.youtube.com/watch?v=aqz-KE-bpKQ` (Big Buck Bunny 4K60) con
+`--temp-profile --media-probe`, espera `LOAD_FINISHED`, hace clic en el centro del
+vídeo con `xdotool` (gesto de usuario real) y, si hace falta, pulsa espacio; espera a
+que `currentTime` avance y mide PSS/RSS/privada y CPU durante 8 s. `--media-probe`
+vuelca cada 2 s el estado de `<video>` y `getStatsForNerds()` de YouTube (`MEDIA
+sample=...` en el log).
+
+Resultados de las ejecuciones con reproducción confirmada:
+
+| Ejecución | Ventana | Resolución elegida por ABR | Códec vídeo / audio | Muestra | Frames | PSS / RSS / privada | CPU (% 1 núcleo) |
+|---|---|---|---|---|---:|---|---:|---:|
+| `wk-yt2` (sin medir RAM) | 1280×860 | 1280×720@60 | VP9 (`vp09.00.51.08`) / `ec-3` | `currentTime` 1,54→5,49 s; `state=1` | 330, **0 perdidos** | — | — |
+| `wk-yt4` (sin medir RAM) | 1920×1080 (fullscreen) | 1280×720@30 | VP9 (`vp09.00.51.08`) / `opus` | `currentTime` 0,07→6,07 s; `state=1` | 183, **0 perdidos** | — | — |
+| `yt-bbb2` (medida) | 1280×860 | 854×480@30 | VP9 (`vp09.00.51.08`) / `ec-3` | `currentTime` 1,64→9,44 s; `state=1` | 284, **0 perdidos** | **859,3 / 1151,9 / 773,8 MiB** | **94,4 %** |
+
+- **4 procesos** (`jupiter-webkitg`, 2 `WebKitWebProcess`, 1 `WebKitNetworkProcess`),
+  **0 procesos vivos** al cerrar (también `rc=0` y `SALIDA` limpia).
+- El audio negociado fue **E-AC-3 (`ec-3`)** en unas ejecuciones y **Opus** en otra
+  (ambos decodificables: `avdec_eac3`/`opusdec`); el vídeo avanzó sin frames perdidos.
+  **No se verificó sonido audible**: el entorno aislado no tiene servidor de audio
+  (`[ALSOFT] Failed to connect PipeWire`, warning de GStreamer `Invalid channel
+  positions`). Falta comprobar audio en escritorio real.
+- **CPU ~94 % de un núcleo a 480p30** es con **llvmpipe + decodificación software**
+  (sin GPU/VA-API en Xvfb); no es representativo de un escritorio con aceleración.
+  La RAM en reproducción sube a ~859 MiB PSS (vs 790 MiB con la página cargada).
+- **ABR de YouTube** eligió 480p30 o 720p60 según la ejecución; no seleccionó
+  1080p60 ni 4K60 en estas pruebas (ventana 1280×860 o 1920×1080). Algunas cargas
+  anónimas seguidas devolvieron `errorCode: "auth"` en `videoData` (bot-check de
+  YouTube) y se resolvió reintentando; no es un fallo de códecs (el mismo vídeo
+  reprodujo en las ejecuciones anteriores).
+- El atajo **espacio** de YouTube (play/pause) funcionó al enviarlo con `xdotool`
+  sobre la ventana; el resto de atajos propios sigue pendiente de prueba interactiva.
 
 ## Ejecuciones registradas (las añade `scripts/run-linux.sh`)
 

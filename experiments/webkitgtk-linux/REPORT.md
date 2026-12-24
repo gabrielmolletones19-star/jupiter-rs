@@ -301,3 +301,29 @@ La fixture volcó sus resultados al log (`PROBES ...`) a los ~1,8 s de `LOAD_FIN
   WebKit; Mesa llvmpipe 25.2.8 por debajo).
 - **Pendiente:** reproducción real de vídeo (YouTube 1080p60/4K60 con VA-API/GPU real),
   atajos, `--no-cosmetic` y webs reales.
+
+### Reproducción real de YouTube (2026-12-24, Xvfb/llvmpipe)
+
+Con `--media-probe` (estado de `<video>` + `getStatsForNerds()` cada 2 s) y un gesto
+real de usuario con `xdotool` (clic en el centro del vídeo; a veces espacio para
+play/pause), la PoC **reproduce YouTube de verdad**:
+
+- **Big Buck Bunny 4K60** (`aqz-KE-bpKQ`): VP9 (`vp09.00.51.08`) + audio Opus o
+  E-AC-3 según la ejecución; `playerState=1`; `currentTime` avanzando; **0 frames
+  perdidos** (330 frames en 5,5 s a 720p60; 183 en 6 s a 720p30; 284 en 9,4 s a
+  480p30). ABR de YouTube eligió 480p30–720p60 en Xvfb, no 1080p/4K.
+- **Medición durante reproducción** (`yt-bbb2`, 480p30, ventana 1280×860):
+  **4 procesos** (app + 2 WebKitWebProcess + Network), **859,3 MiB PSS / 1151,9 MiB
+  RSS sumado / 773,8 MiB privada**, **94,4 % de un núcleo** y **0 procesos vivos** al
+  cerrar (`rc=0`, `SALIDA` limpia). La CPU es con decodificación + pintado software
+  llvmpipe sin GPU/VA-API; no representa escritorio con aceleración.
+- **Audio**: se negoció `ec-3` (E-AC-3) o `opus` (hay `avdec_eac3`/`opusdec` en
+  GStreamer), pero no se verificó sonido audible: el entorno aislado no tiene servidor
+  de audio (`[ALSOFT] Failed to connect PipeWire`, `GStreamer-Audio-WARNING Invalid
+  channel positions`).
+- **Fiabilidad**: algunas cargas anónimas seguidas devolvieron
+  `videoData.errorCode = "auth"` (bot-check de YouTube) y no iniciaron el reproductor;
+  reintentar lo resolvió. El atajo espacio de YouTube funciona al enviarlo con
+  `xdotool`; faltan F5/F11/F12/Alt+←/→/Ctrl+Q y webs reales.
+
+Script reproducible: `scripts/test-youtube-linux.py <url> <W> <H> <label> [smoke_s]`.

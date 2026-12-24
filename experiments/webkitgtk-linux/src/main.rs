@@ -47,6 +47,38 @@ const COSMETIC_USER_SCRIPT: &str = r#"
 })();
 "#;
 
+/// Sonda JS para páginas con `<video>` (YouTube): estado del elemento y, si existe
+/// el reproductor de YouTube (`#movie_player`), su estado y estadísticas para nerds.
+const MEDIA_PROBE_JS: &str = r#"(function(){
+  try {
+    var out = { href: location.href, title: document.title };
+    var v = document.querySelector('video');
+    if (!v) { out.video = null; return JSON.stringify(out); }
+    var q = v.getVideoPlaybackQuality ? v.getVideoPlaybackQuality() : null;
+    out.paused = v.paused;
+    out.ended = v.ended;
+    out.readyState = v.readyState;
+    out.networkState = v.networkState;
+    out.currentTime = Math.round(v.currentTime * 100) / 100;
+    out.duration = isFinite(v.duration) ? Math.round(v.duration * 10) / 10 : -1;
+    out.videoWidth = v.videoWidth;
+    out.videoHeight = v.videoHeight;
+    out.muted = v.muted;
+    out.volume = v.volume;
+    out.buffered = v.buffered.length ? Math.round(v.buffered.end(v.buffered.length - 1) * 10) / 10 : 0;
+    out.dropped = q ? q.droppedVideoFrames : -1;
+    out.total = q ? q.totalVideoFrames : -1;
+    out.error = v.error ? (v.error.code + ':' + v.error.message) : null;
+    var p = document.getElementById('movie_player');
+    if (p) {
+      try { out.playerState = p.getPlayerState(); } catch (e) {}
+      try { out.videoData = p.getVideoData(); } catch (e) {}
+      try { out.stats = p.getStatsForNerds(); } catch (e) {}
+    }
+    return JSON.stringify(out);
+  } catch (e) { return 'PROBE_EXCEPTION ' + e; }
+})()"#;
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum HwAccel {
     Auto,
@@ -90,6 +122,8 @@ struct Options {
     fullscreen: bool,
     hw_accel: HwAccel,
     cosmetic: bool,
+    window_size: Option<(i32, i32)>,
+    media_probe: bool,
     smoke: Option<u32>,
 }
 
@@ -104,6 +138,8 @@ impl Default for Options {
             fullscreen: false,
             hw_accel: HwAccel::Auto,
             cosmetic: true,
+            window_size: None,
+            media_probe: false,
             smoke: None,
         }
     }
@@ -142,6 +178,25 @@ impl Options {
                 }
                 "--no-cosmetic" => {
                     opts.cosmetic = false;
+                }
+                "--window-size" => {
+                    let value = next_value(&mut args, "--window-size")?;
+                    let (w, h) = value
+                        .split_once(['x', 'X'])
+                        .ok_or_else(|| format!("valor inválido para --window-size: '{value}' (usa ANCHOxALTO)"))?;
+                    let w: i32 = w
+                        .parse()
+                        .map_err(|_| format!("ancho inválido en --window-size: '{value}'"))?;
+                    let h: i32 = h
+                        .parse()
+                        .map_err(|_| format!("alto inválido en --window-size: '{value}'"))?;
+                    if !(320..=7680).contains(&w) || !(240..=4320).contains(&h) {
+                        return Err("--window-size fuera de rango (ancho 320..7680, alto 240..4320)".to_string());
+                    }
+                    opts.window_size = Some((w, h));
+                }
+                "--media-probe" => {
+                    opts.media_probe = true;
                 }
                 "--smoke" | "--auto-close" => {
                     let value = next_value(&mut args, "--smoke")?;
@@ -190,6 +245,8 @@ Opciones:
   --fullscreen             Arranca en pantalla completa.
   --hw-accel <modo>        auto|always|never (política de aceleración de WebKitGTK).
   --no-cosmetic            No inyecta el script cosmético de prueba.
+  --window-size <WxH>      Tamaño inicial de ventana (por defecto 1280x860).
+  --media-probe            Sondea cada 2 s el <video> (YouTube: estado, códec, frames).
   --smoke <SEGUNDOS>       Autocierre limpio tras N segundos (1..3600); útil para smoke tests.
   -h, --help               Muestra esta ayuda.
 
@@ -373,7 +430,8 @@ fn main() {
 
     let window = Window::new(WindowType::Toplevel);
     window.set_title("Jupiter WebKitGTK PoC");
-    window.set_default_size(1280, 860);
+    let (win_w, win_h) = opts.window_size.unwrap_or((1280, 860));
+    window.set_default_size(win_w, win_h);
     window.add(&web_view);
 
     let inspector_open = Rc::new(Cell::new(false));
@@ -427,6 +485,7 @@ fn main() {
     // Eventos de carga para log y título de ventana.
     let log_load = log.clone();
     let window_load = window.clone();
+    let media_probe = opts.media_probe;
     web_view.connect_load_changed(move |view, event| {
         match event {
             LoadEvent::Started => {
@@ -463,6 +522,34 @@ fn main() {
                                 Err(err) => log_probe.event(&format!("PROBES_ERROR {err}")),
                             }
                         });
+                    });
+                }
+                // Sonda periódica de <video> para YouTube y otras páginas con reproductor.
+                if media_probe {
+                    let view_media = view.clone();
+                    let log_media = log_load.clone();
+                    let samples = Rc::new(Cell::new(0u32));
+                    glib::timeout_add_seconds_local(2, move || {
+                        let n = samples.get();
+                        if n >= 25 {
+                            return glib::ControlFlow::Break;
+                        }
+                        samples.set(n + 1);
+                        let script = MEDIA_PROBE_JS;
+                        let log_sample = log_media.clone();
+                        view_media.run_javascript(
+                            script,
+                            None::<&webkit2gtk::gio::Cancellable>,
+                            move |res| match res {
+                                Ok(result) => {
+                                    if let Some(value) = result.js_value() {
+                                        log_sample.event(&format!("MEDIA sample={} {value}", n + 1));
+                                    }
+                                }
+                                Err(err) => log_sample.event(&format!("MEDIA_ERROR {err}")),
+                            },
+                        );
+                        glib::ControlFlow::Continue
                     });
                 }
             }

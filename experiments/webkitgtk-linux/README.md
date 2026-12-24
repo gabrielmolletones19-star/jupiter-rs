@@ -8,18 +8,22 @@ como motor alternativo más ligero que CEF en Linux. Rama experimental
 > escribió inicialmente en Windows (Victus) sin GTK3/WebKitGTK; el 2026-12-24 se
 > compiló en Linux Mint 22.2 con WebKitGTK 2.52.6 + GTK 3.24.41 (corregido
 > `WebViewExt::settings` ambiguo) y se ejecutó bajo Xvfb: fixture y `example.com`
-> cargan y cierran limpios, y YouTube carga la página (reproducción real de vídeo aún
-> no verificada). Sondas JS de la fixture: `MediaSource` sí para H.264/AAC/VP9/AV1/HEVC,
-> `mediaCapabilities` H.264/AV1 soportadas, WebGL2 operativo (llvmpipe), cosméticos OK y
-> **EME no disponible** (ni Widevine ni ClearKey: este build de WebKitGTK no expone
-> `requestMediaKeySystemAccess`). Sin GPU real y pendientes atajos/webs reales. Ver
-> [`RESULTADOS-LINUX.md`](RESULTADOS-LINUX.md).
+> cargan y cierran limpios, y **YouTube reproduce vídeo real** (VP9 + Opus/E-AC-3,
+> frames avanzando y 0 perdidos con `--media-probe` + gesto real de `xdotool`). YouTube
+> eligió 480p30–720p60 por ABR en Xvfb (no 1080p/4K); algunas cargas anónimas seguidas
+> devolvieron `errorCode: "auth"` (bot-check) y se resolvió reintentando. Sondas JS de
+> la fixture: `MediaSource` sí para H.264/AAC/VP9/AV1/HEVC, `mediaCapabilities`
+> H.264/AV1 soportadas, WebGL2 operativo (llvmpipe), cosméticos OK y **EME no
+> disponible** (ni Widevine ni ClearKey: este build de WebKitGTK no expone
+> `requestMediaKeySystemAccess`). Sin GPU real, sin sonido audible verificado y
+> pendientes atajos/webs reales. Ver [`RESULTADOS-LINUX.md`](RESULTADOS-LINUX.md).
 >
-> **Resumen medido (Xvfb, perfil temporal, ventana 10–15 s):** binario **678 784 B**;
-> fixture **3 proc / 186,4 MiB PSS / 3,6 % de un núcleo / arranque 1063 ms**;
-> `example.com` **3 proc / 188,2 MiB PSS / 0,0 % / 1154 ms**; YouTube (solo carga de
-> página) **4 proc / 789,9 MiB PSS / 19,3 % / 9735 ms**; **0 procesos huérfanos** al
-> cerrar. No es comparable 1:1 con CEF todavía (falta reproducir vídeo y GPU real).
+> **Resumen medido (Xvfb, perfil temporal):** binario **699 552 B**; fixture **3 proc /
+> 186,4 MiB PSS / 3,6 % de un núcleo / arranque 1063 ms**; `example.com` **3 proc /
+> 188,2 MiB PSS / 0,0 % / 1154 ms**; YouTube cargando página **4 proc / 789,9 MiB PSS /
+> 19,3 % / 9735 ms**; YouTube reproduciendo (480p30 VP9) **4 proc / 859,3 MiB PSS /
+> 94,4 % de un núcleo con llvmpipe / 0 frames perdidos**; **0 procesos huérfanos** al
+> cerrar. No es comparable 1:1 con CEF todavía (falta GPU/VA-API real y sonido).
 
 ## Prueba en Linux en un comando
 
@@ -39,6 +43,8 @@ YouTube:
 ```bash
 ./scripts/run-linux.sh --url "https://www.youtube.com/watch?v=aqz-KE-bpKQ" \
   --label "YouTube 1080p60" --smoke 25 --seconds 15 --settle 8
+# Reproducción real (clic de usuario con xdotool + sonda de vídeo + medición):
+python3 scripts/test-youtube-linux.py "https://www.youtube.com/watch?v=aqz-KE-bpKQ" 1280 860 youtube 45
 ```
 
 Si solo quieres probar a mano sin medir: `./target/release/jupiter-webkitgtk-poc
@@ -47,7 +53,10 @@ Si solo quieres probar a mano sin medir: `./target/release/jupiter-webkitgtk-poc
 ## Qué demuestra
 
 - Ventana GTK3 con un `WebView` de WebKitGTK ocupando toda la ventana (tamaño 1280×860,
-  opción `--maximized` / `--fullscreen`).
+  opciones `--window-size WxH`, `--maximized` / `--fullscreen`).
+- **Sonda de vídeo** (`--media-probe`): cada 2 s vuelca al log el estado de `<video>` y,
+  en YouTube, `getStatsForNerds()` (resolución, códecs, frames perdidos) con
+  `MEDIA sample=N {...}`.
 - Carga de URL por argumento (`--url` o posicional): YouTube 1080p/4K, `example.com`,
   fixture local con anuncios y cookie banner, o cualquier URL.
 - Sin URL abre una **fixture interna** (`pages/fixture.html`, embebida con `include_str!`)
@@ -79,12 +88,13 @@ el peso de distribución, códecs y la viabilidad técnica del shell GTK.
 |---|---|
 | `Cargo.toml` | Crate independiente (`[workspace]` propio), `webkit2gtk = "=2.0.2"` (features `v2_26`) y `gtk = "0.18"`. |
 | `Cargo.lock` | Lockfile generado con `cargo generate-lockfile` (mismas versiones de crates en Linux). |
-| `src/main.rs` | Toda la PoC (~520 líneas comentadas en español). |
+| `src/main.rs` | Toda la PoC (~690 líneas comentadas en español). |
 | `pages/fixture.html` | Fixture local autónoma de anuncios/cookies + sondas de códecs/EME/WebGL. |
 | `scripts/run-linux.sh` | Comando único Linux: build + smoke con `--smoke`/`timeout` + `measure.sh` + resumen en `RESULTADOS-LINUX.md`. |
 | `scripts/measure.sh` | Medición Linux: procesos, PSS/RSS/privada, CPU y arranque. |
-| `RESULTADOS-LINUX.md` | Plantilla de resultados (fecha/equipo/tabla/checklist) **pendiente de ejecutar en Linux**. |
-| `REPORT.md` | Hipótesis y evaluación previa (distribución, códecs, DRM, compatibilidad, shell). |
+| `scripts/test-youtube-linux.py` | Prueba de reproducción real de YouTube bajo Xvfb con `xdotool` y `--media-probe`; mide PSS/RSS/privada y CPU durante la reproducción. |
+| `RESULTADOS-LINUX.md` | Resultados reales en Linux: tabla, matriz funcional, reproducción YouTube y ejecuciones registradas. |
+| `REPORT.md` | Hipótesis, evaluación previa y validación real en Linux (incluye reproducción YouTube). |
 
 ## Dependencias del sistema
 
@@ -217,6 +227,8 @@ Opciones (`--help`):
 | `--maximized` / `--fullscreen` | Arranca maximizada / pantalla completa. |
 | `--hw-accel auto\|always\|never` | Política de aceleración de WebKit (`OnDemand` por defecto). |
 | `--no-cosmetic` | No inyecta el script cosmético (para comparar en la fixture). |
+| `--window-size <WxH>` | Tamaño inicial de ventana (por defecto `1280x860`). |
+| `--media-probe` | Sondea cada 2 s el `<video>` y, en YouTube, `getStatsForNerds()` (`MEDIA sample=...`). |
 | `--smoke <SEGUNDOS>` (`--auto-close`) | Autocierre limpio tras N segundos (1..3600); deja `SMOKE_TIMEOUT` y `SALIDA` en el log. Lo usa `run-linux.sh`. |
 
 Atajos: `F5` recargar · `F11` pantalla completa · `F12` abrir/cerrar DevTools ·
