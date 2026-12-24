@@ -5,6 +5,14 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-24 (PR #151 docs + rama `experiments/webkitgtk-linux` `e4da38b`)**: **YouTube
+  reproduce vídeo real** en la PoC WebKitGTK (Xvfb/llvmpipe): VP9 + Opus/E-AC-3,
+  `playerState=1`, 0 frames perdidos; ABR eligió 480p30–720p60 (no 1080p/4K). Medición
+  reproduciendo 480p30: 4 procs / 859,3 MiB PSS / 1151,9 MiB RSS / 94,4 % de un núcleo
+  (llvmpipe) / 0 vivos al cerrar. Nuevos `--media-probe`, `--window-size` y
+  `scripts/test-youtube-linux.py`. Audio audible sin verificar (sin servidor de audio);
+  algunas cargas anónimas dieron `errorCode="auth"` (bot-check) y se resolvió reintentando.
+  `docs/EXPERIMENTOS.md` actualizado; sin merge a `master`. **185 tests OK**.
 - **2026-12-24 (PR #150 docs + ramas `experiments/webkitgtk-linux` y `experiments/wry-tauri`)**:
   **WebKitGTK Linux** (`1f2e31f`) con sondas JS de la fixture: H.264/AAC/VP9/AV1/HEVC por
   GStreamer OK, `mediaCapabilities` H.264/AV1 OK, WebGL2 con llvmpipe OK, cosméticos OK y
