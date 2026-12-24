@@ -97,8 +97,8 @@ VP9 8 / 1380 MiB / 276,1 %. La PoC WebKitGTK ya está medida en Xvfb (ver tabla 
 - **Fecha/equipo:** 2026-12-24 09:46:44 -04 · `Linux Mint 22.2` · `Linux 7.0.0-44-generic x86_64`
 - **webkit2gtk-4.1:** 2.52.6 · **gtk+-3.0:** 3.24.41
 - **Rust/Cargo:** rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
-- **Códecs GStreamer detectados:** aacparse av1dec avdec_aac avdec_h264 faad openh264 vaapidecodebin vah264dec vah265dec vp9dec 
-- **GPU/render:** OpenGL renderer string: llvmpipe (LLVM 20.1.2, 256 bits);OpenGL version string: 4.5 (Compatibility Profile) Mesa 25.2.8-0ubuntu0.24.04.5; · render nodes: /dev/dri/renderD128 
+- **Códecs GStreamer detectados:** aacparse av1dec avdec_aac avdec_h264 faad openh264 vaapidecodebin vah264dec vah265dec vp9dec
+- **GPU/render:** OpenGL renderer string: llvmpipe (LLVM 20.1.2, 256 bits);OpenGL version string: 4.5 (Compatibility Profile) Mesa 25.2.8-0ubuntu0.24.04.5; · render nodes: /dev/dri/renderD128
 - **Build:** `cargo build --release --locked` OK · binario `678784` bytes
 - **Smoke (`--smoke 15`, timeout 40s, perfil temporal):** OK (rc=0, LOAD_FINISHED + autocierre + SALIDA)
   - `[+    192 ms] USER_AGENT Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15`
@@ -144,8 +144,8 @@ VP9 8 / 1380 MiB / 276,1 %. La PoC WebKitGTK ya está medida en Xvfb (ver tabla 
 - **Fecha/equipo:** 2026-12-24 09:47:26 -04 · `Linux Mint 22.2` · `Linux 7.0.0-44-generic x86_64`
 - **webkit2gtk-4.1:** 2.52.6 · **gtk+-3.0:** 3.24.41
 - **Rust/Cargo:** rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
-- **Códecs GStreamer detectados:** aacparse av1dec avdec_aac avdec_h264 faad openh264 vaapidecodebin vah264dec vah265dec vp9dec 
-- **GPU/render:** OpenGL renderer string: llvmpipe (LLVM 20.1.2, 256 bits);OpenGL version string: 4.5 (Compatibility Profile) Mesa 25.2.8-0ubuntu0.24.04.5; · render nodes: /dev/dri/renderD128 
+- **Códecs GStreamer detectados:** aacparse av1dec avdec_aac avdec_h264 faad openh264 vaapidecodebin vah264dec vah265dec vp9dec
+- **GPU/render:** OpenGL renderer string: llvmpipe (LLVM 20.1.2, 256 bits);OpenGL version string: 4.5 (Compatibility Profile) Mesa 25.2.8-0ubuntu0.24.04.5; · render nodes: /dev/dri/renderD128
 - **Build:** `cargo build --release --locked` OK · binario `678784` bytes
 - **Smoke (`--smoke 15`, timeout 40s, perfil temporal):** OK (rc=0, LOAD_FINISHED + autocierre + SALIDA)
   - `[+    199 ms] USER_AGENT Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15`
@@ -191,8 +191,8 @@ VP9 8 / 1380 MiB / 276,1 %. La PoC WebKitGTK ya está medida en Xvfb (ver tabla 
 - **Fecha/equipo:** 2026-12-24 09:48:06 -04 · `Linux Mint 22.2` · `Linux 7.0.0-44-generic x86_64`
 - **webkit2gtk-4.1:** 2.52.6 · **gtk+-3.0:** 3.24.41
 - **Rust/Cargo:** rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
-- **Códecs GStreamer detectados:** aacparse av1dec avdec_aac avdec_h264 faad openh264 vaapidecodebin vah264dec vah265dec vp9dec 
-- **GPU/render:** OpenGL renderer string: llvmpipe (LLVM 20.1.2, 256 bits);OpenGL version string: 4.5 (Compatibility Profile) Mesa 25.2.8-0ubuntu0.24.04.5; · render nodes: /dev/dri/renderD128 
+- **Códecs GStreamer detectados:** aacparse av1dec avdec_aac avdec_h264 faad openh264 vaapidecodebin vah264dec vah265dec vp9dec
+- **GPU/render:** OpenGL renderer string: llvmpipe (LLVM 20.1.2, 256 bits);OpenGL version string: 4.5 (Compatibility Profile) Mesa 25.2.8-0ubuntu0.24.04.5; · render nodes: /dev/dri/renderD128
 - **Build:** `cargo build --release --locked` OK · binario `678784` bytes
 - **Smoke (`--smoke 25`, timeout 50s, perfil temporal):** OK (rc=0, LOAD_FINISHED + autocierre + SALIDA)
   - `[+    198 ms] USER_AGENT Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15`
