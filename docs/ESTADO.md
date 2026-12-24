@@ -5,6 +5,14 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-24 (PR #152 docs + rama `experiments/webkitgtk-linux` `4119b08`)**: **YouTube
+  1080p60 real en display X11** medido en el X270: 1920×1080@60 VP9 + E-AC-3, 1 frame
+  perdido de 503; **4 procs / 1102,6 MiB PSS / 1439,8 MiB RSS / 999,9 privada / 165,7 % de
+  un núcleo / 0 vivos**. Comparado con CEF `master` misma máquina: 1080p60 VP9 1146 MiB
+  PSS/123,6 % CPU; AV1 1058 MiB/162,6 %; reposo 423 MiB. En 1080p el PSS queda empatado
+  (−43 MiB vs VP9, +45 MiB vs AV1) y el CPU es mayor; la ventaja de WebKitGTK sigue en
+  reposo (~186–227 MiB vs 423 MiB). Documentado en `docs/EXPERIMENTOS.md`; sin merge a
+  `master`. **185 tests OK**.
 - **2026-12-24 (PR #151 docs + rama `experiments/webkitgtk-linux` `e4da38b`)**: **YouTube
   reproduce vídeo real** en la PoC WebKitGTK (Xvfb/llvmpipe): VP9 + Opus/E-AC-3,
   `playerState=1`, 0 frames perdidos; ABR eligió 480p30–720p60 (no 1080p/4K). Medición

@@ -1738,3 +1738,11 @@ SO/entornos distintos como si fueran el mismo benchmark.
   Medición reproduciendo (480p30, 1280×860): 4 procs / 859,3 MiB PSS / 1151,9 MiB RSS /
   773,8 MiB privada / 94,4 % de un núcleo (llvmpipe) / 0 vivos. Sonido audible sin verificar;
   cargas anónimas repetidas pueden dar `errorCode="auth"` (bot-check de YouTube).
+
+### 2026-12-24 — YouTube 1080p60 en display real y comparación con CEF (PR #152)
+
+- `experiments/webkitgtk-linux` (`4119b08`): medición real 1080p60 en X270 (X11, perfil
+  persistente): 4 procs / 1102,6 MiB PSS / 1439,8 MiB RSS / 999,9 MiB privada / 165,7 % de
+  un núcleo / 1 frame perdido de 503, VP9 + E-AC-3, 0 vivos. Frente a CEF master
+  (`docs/BENCHMARK.md`): 1146 MiB PSS VP9 (123,6 % CPU) y 1058 MiB PSS AV1 (162,6 % CPU);
+  en 1080p el PSS queda empatado, la gran ventaja de WebKitGTK sigue en reposo.
