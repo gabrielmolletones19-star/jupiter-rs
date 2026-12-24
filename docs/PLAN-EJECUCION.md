@@ -1746,3 +1746,13 @@ SO/entornos distintos como si fueran el mismo benchmark.
   un núcleo / 1 frame perdido de 503, VP9 + E-AC-3, 0 vivos. Frente a CEF master
   (`docs/BENCHMARK.md`): 1146 MiB PSS VP9 (123,6 % CPU) y 1058 MiB PSS AV1 (162,6 % CPU);
   en 1080p el PSS queda empatado, la gran ventaja de WebKitGTK sigue en reposo.
+
+### 2026-12-24 — WebKitGTK H.264 + VA-API (`--force-h264`, PR #153)
+
+- `experiments/webkitgtk-linux` (`c05e1a5`): `--force-h264` fuerza H.264 en YouTube; en
+  la HD 520 (Skylake) no hay VA-API VP9/AV1, pero H.264 usa `vah264dec`. A 1080p60:
+  4 procs / 953,1 MiB PSS / 1291,9 MiB RSS / 849,5 MiB privada / 159,1 % CPU / 0 perdidos
+  de 537, frente a VP9 1102,6 MiB PSS / 165,7 % (−149,5 MiB PSS, −13,6 %). Vídeo local
+  H.264 1080p60: 197,2 MiB PSS / 31,7 % CPU. El peso restante de YouTube es su página +
+  búfer MSE (~48 s). Frente a CEF master 1080p60 (VP9 1146 / AV1 1058 MiB PSS), WebKitGTK
+  H.264 queda por debajo en PSS. Trade-off: H.264 comprime peor.

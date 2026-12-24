@@ -5,6 +5,16 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-24 (PR #153 docs + rama `experiments/webkitgtk-linux` `c05e1a5`)**: **WebKitGTK
+  H.264 + VA-API** con `--force-h264` en display real X270: YouTube 1080p60 `avc1.64002A`
+  con **4 procs / 953,1 MiB PSS / 1291,9 MiB RSS / 849,5 MiB privada / 159,1 % de un núcleo /
+  0 perdidos de 537**; frente a VP9 1102,6 MiB PSS / 165,7 %: **−149,5 MiB PSS (−13,6 %)**.
+  Vídeo local H.264 1080p60: 197,2 MiB PSS / 31,7 % CPU / 0 de 212 → el pipeline VA-API es
+  ligero y el peso de YouTube es página JS/DOM + búfer MSE (~48 s) + compositor. En esta
+  Skylake `vainfo` no expone VA-API para VP9/AV1 (`msdkvp9dec` falla); H.264 comprime peor
+  (trade-off). Frente a CEF master 1080p60 (VP9 1146 MiB / AV1 1058 MiB) queda ~105–193 MiB
+  por debajo en PSS. Documentado en `docs/EXPERIMENTOS.md`; sin merge a `master`. **185
+  tests OK**.
 - **2026-12-24 (PR #152 docs + rama `experiments/webkitgtk-linux` `4119b08`)**: **YouTube
   1080p60 real en display X11** medido en el X270: 1920×1080@60 VP9 + E-AC-3, 1 frame
   perdido de 503; **4 procs / 1102,6 MiB PSS / 1439,8 MiB RSS / 999,9 privada / 165,7 % de
