@@ -5,6 +5,12 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-24 (PR #148)**: **release v0.2.3** con el rediseño Zen rústico y accesibilidad:
+  tema Tierra/Óxido por defecto, barra nativa rework, popup nativo de Escudos + botones de
+  estado configurables, pantalla completa HTML corregida, auditoría UIA y fixes de CI. Capturas
+  actualizadas al nuevo diseño en español e inglés (`docs/capturas/despues-inicio-widgets-linux*.png`,
+  `despues-temas-miniaturas-linux*.png` y `nuevo-*-rustico-windows.png`) y README con tabla de
+  capturas Windows+Linux. **185 tests OK**, clippy y build release sin avisos.
 - **2026-12-23 (rama `feat/accesibilidad-auditoria-gabriel-windows`, issue #109)**: **auditoría
   UIA real de la UI nativa y mejoras de accesibilidad**: auditoría con UI Automation sobre el
   exe release y perfil temporal. Hallazgos: (1) la barra de búsqueda oculta exponía su campo
