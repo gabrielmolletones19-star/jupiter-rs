@@ -44,9 +44,9 @@ fuera de CEF) y licencias/riesgo de terceros.
   recorta ~15 % WS con 3 pestañas, pero sigue sin bajar de CEF en RAM en reposo (7 vs 5 proc,
   +20 MiB WS) y la privada no baja hasta que se implemente descarte real.
 
-### `experiments/webkitgtk-linux` (Linux, compilada, medida y YouTube 1080p60 reproducido 2026-12-24)
+### `experiments/webkitgtk-linux` (Linux, compilada, medida y YouTube 1080p60 con VA-API 2026-12-24)
 
-- Rama `experiments/webkitgtk-linux` (`4119b08`, antes `e4da38b`/`1f2e31f`/`94a2130`): crate
+- Rama `experiments/webkitgtk-linux` (`c05e1a5`, antes `4119b08`/`e4da38b`/`1f2e31f`/`94a2130`): crate
   `experiments/webkitgtk-linux/` con `webkit2gtk 2.0.2` + `gtk 0.18`, `src/main.rs`,
   `pages/fixture.html`, `scripts/measure.sh`, `scripts/run-linux.sh`, `RESULTADOS-LINUX.md`,
   `README.md` y `REPORT.md`.
@@ -92,14 +92,29 @@ fuera de CEF) y licencias/riesgo de terceros.
   AV1); la ventaja grande de WebKitGTK sigue en reposo (~186–227 MiB vs 423 MiB). El CPU
   es mayor (165,7 % vs 123,6 % VP9); comparación no 1:1 (CEF es navegador completo y
   WebKitGTK una PoC mínima; no se verificó uso de VA-API).
+- **Optimización H.264 + VA-API (`--force-h264`, `c05e1a5`)**: en la HD 520 (Skylake)
+  `vainfo` (iHD/i965) **no expone VA-API para VP9 ni AV1** (sí H.264/HEVC/VP8);
+  `msdkvp9dec` rank none y falla; VP9 cae a software (`vp9dec`). `--force-h264` oculta
+  VP9/AV1/HEVC a `MediaSource`/`mediaCapabilities` y YouTube elige H.264 (`avc1.64002A`),
+  que usa `vah264dec` (confirmado con `GST_DEBUG=GST_ELEMENT_FACTORY:5`). Resultado en
+  display real a 1080p60: **4 procs / 953,1 MiB PSS / 1291,9 MiB RSS / 849,5 MiB privada /
+  159,1 % de un núcleo / 0 frames perdidos de 537**, frente a VP9 (1102,6 MiB PSS /
+  165,7 % / 1 perdido de 503): **−149,5 MiB PSS (−13,6 %)** y −6,6 pp CPU. Vídeo local
+  H.264 1080p60 sin YouTube: **3 procs / 197,2 MiB PSS / 31,7 % CPU / 0 de 212** → el
+  pipeline VA-API es ligero; el peso de YouTube es su página JS/DOM + búfer MSE (~48 s)
+  + compositor. `--hw-accel always` fue peor (1011 MiB / 175,3 % CPU, ABR bajó a 480p60).
+  Frente a CEF `master` 1080p60 (VP9 1146 MiB PSS/123,6 % CPU; AV1 1058 MiB/162,6 %):
+  WebKitGTK H.264 queda **~105–193 MiB por debajo en PSS** y con CPU similar a CEF AV1;
+  trade-off: H.264 comprime peor y en GPUs con VA-API VP9/AV1 conviene usar esos códecs.
 - **Lectura**: en reposo la hipótesis de peso/RAM se sostiene con fuerza (3 proc/~186–188 MiB PSS
   frente a la referencia CEF de la misma máquina: 8 proc/423 MiB PSS/0,7 % CPU), los códecs
-  H.264/AAC/VP9/AV1/HEVC están presentes y YouTube reproduce 1080p60 real; pero a 1080p la
-  RAM se empata con CEF y el CPU es mayor en esta PoC; falta 4K real, VA-API/GPU, sonido
-  audible, DRM (no hay EME), atajos y paridad de navegador. Sigue siendo el candidato más
-  interesante para un modo ligero Linux, con el coste de rehacer la UI (CEF Views no existe
-  en WebKitGTK) y de mantener otro motor.
-- **Pendiente**: YouTube 4K60 real en display real, VA-API/sonido, atajos interactivos
+  H.264/AAC/VP9/AV1/HEVC están presentes y YouTube reproduce 1080p60 real; con H.264+VA-API
+  en esta Skylake la RAM a 1080p queda por debajo de CEF, aunque el CPU de YouTube sigue
+  siendo alto porque la página/búfer MSE pesan más que el propio pipeline de vídeo. Falta
+  4K real, sonido audible, DRM (no hay EME), atajos y paridad de navegador. Sigue siendo el
+  candidato más interesante para un modo ligero Linux, con el coste de rehacer la UI (CEF
+  Views no existe en WebKitGTK) y de mantener otro motor.
+- **Pendiente**: YouTube 4K60 real en display real, sonido audible, atajos interactivos
   F5/F11/F12/Alt+←/→/Ctrl+Q, `--no-cosmetic`, webs reales y decidir si merece un shell GTK
   propio; no se mergea a `master`.
 
