@@ -63,17 +63,23 @@ fuera de CEF) y licencias/riesgo de terceros.
     19,3 % / 9735 ms / 0 huérfanos.
   - Códecs GStreamer detectados: `avdec_h264`, `avdec_aac`, `vp9dec`, `av1dec`,
     `vaapidecodebin`, `vah264dec`, `vah265dec`; GPU real no probada (llvmpipe).
+- **Sondas JS de la fixture (`1f2e31f`, Xvfb/llvmpipe)**: script de usuario y cosméticos OK
+  (`__JUPITER_WK_INIT__=1`, `#AC_ad`/`#cookie-banner` en `display:none`); `MediaSource`
+  soporta H.264 (`avc1.640028`), AAC (`mp4a.40.2`), VP9, AV1 y HEVC vía GStreamer del sistema;
+  `mediaCapabilities` H.264 1080p60 y AV1 4K60 `supported=true smooth=true`; **WebGL2
+  operativo** (render software llvmpipe); **EME no disponible**: ni Widevine ni ClearKey,
+  este WebKitGTK 2.52.6 de Ubuntu no expone `navigator.requestMediaKeySystemAccess`.
 - **Lectura**: en reposo la hipótesis de peso/RAM se sostiene con fuerza (3 proc/~186–188 MiB PSS
-  frente a la referencia CEF de la misma máquina: 8 proc/423 MiB PSS/0,7 % CPU), pero no es una
-  comparación 1:1 todavía: falta reproducción real de vídeo, códecs/DRM, WebGL, atajos y
-  escritorio con GPU real. Sigue siendo el candidato más interesante para un modo ligero Linux,
-  con el coste de rehacer la UI (CEF Views no existe en WebKitGTK) y de mantener otro motor.
-- **Pendiente**: completar la matriz funcional de `RESULTADOS-LINUX.md`, probar en escritorio
-  real X11/Wayland con VA-API, medir YouTube 4K/reproducción, y decidir si merece un shell GTK
-  propio; no se mergea a `master`.
+  frente a la referencia CEF de la misma máquina: 8 proc/423 MiB PSS/0,7 % CPU), y los códecs
+  H.264/AAC/VP9/AV1/HEVC están presentes; pero no es una comparación 1:1 todavía: falta
+  reproducción real de vídeo, DRM (no hay EME), atajos y escritorio con GPU real. Sigue siendo
+  el candidato más interesante para un modo ligero Linux, con el coste de rehacer la UI (CEF
+  Views no existe en WebKitGTK) y de mantener otro motor.
+- **Pendiente**: reproducción real YouTube 1080p60/4K60 con GPU/VA-API, atajos interactivos,
+  `--no-cosmetic`, webs reales y decidir si merece un shell GTK propio; no se mergea a `master`.
 
-### `experiments/wry-tauri` (Windows + Linux, 1/3/5 pestañas y descarte 2026-12-23)
-- Rama `experiments/wry-tauri` (`121206f`), crate `experiments/wry-poc/` con `wry 0.58.2` +
+### `experiments/wry-tauri` (Windows + Linux, 1/3/5 pestañas y descarte 2026-12-23/24)
+- Rama `experiments/wry-tauri` (`4912ab9`, antes `121206f`), crate `experiments/wry-poc/` con `wry 0.58.2` +
   `tao 0.38.0` (`devtools`), barra HTML + WebViews hijas en el mismo `WebContext`, perfil en
   `%TEMP%\jupiter-wry-poc-profile`, atajos y `--smoke`. Añadido `--tabs 1|3|5|9` con fixtures
   locales (`about:poc-fixture-N`, 500 tarjetas, sin red), barra dinámica, `--policy hide|discard`
@@ -89,16 +95,27 @@ fuera de CEF) y licencias/riesgo de terceros.
 - **Hallazgo**: en Windows `with_html` (`NavigateToString`) no ejecuta `<script>` inline; la
   barra va en `chrome.js` inyectado con `with_initialization_script`. El descarte pierde
   estado JS/scroll y obliga a recargar la URL.
-- **Limitaciones**: Linux (GTK3/WebKitGTK) sigue sin compilar/validar; `wry` no da
-  intercepción de red tipo CEF (adblock requeriría `webview2-com` en Windows y WebKitGTK en
-  Linux, dos códigos); sin Widevine en WebView2 y WebKitGTK depende de GStreamer; `tao` sin
-  widgets (barra en HTML o toolkit aparte); Tauri 2.13.1 añadiría CLI/IPC/plugins/updater/
-  bundler pero el motor y la memoria serían los mismos; atajos/DevTools no probados a mano.
+- **Linux validado en Xvfb (2026-12-24, `4912ab9`)**: compila sin cambios en Linux Mint 22.2
+  con WebKitGTK 2.52.6 + GTK 3.24.41 (vía sysroot local de headers `.deb`, sin `sudo`),
+  binario release **923 504 B**; `example.com` carga y `--cycle-tabs` recrea pestañas con
+  `rc=0`. Memoria (Xvfb/llvmpipe, 4,2 s, `scripts/medir-memoria-linux.py`):
+  `hide` 1/3/5 pestañas = **4/6/8 procs · 243,7/292,5/356,5 MiB PSS · 25,8/19,4/19,9 % CPU**;
+  `discard` 1/3/5 = **4 procs · ~227 MiB PSS · ~552 MiB RSS · 21,8–29,6 % CPU** (plano);
+  con 5 pestañas `discard` ahorra **129,5 MiB PSS (36 %)** y 4 procesos, 0 vivos al cerrar.
+  Arranque: ventana 179–206 ms, barra lista 738–893 ms, 1ª carga 842–950 ms. CPU alto es de
+  llvmpipe (sin GPU real). Base 227 MiB vs 186 MiB de la PoC WebKitGTK directa por la barra HTML.
+- **Limitaciones**: sin EME/DRM en este WebKitGTK (ni Widevine ni ClearKey), sin Widevine en
+  WebView2 y códecs Linux dependen de GStreamer del sistema; `wry` no da intercepción de red
+  tipo CEF (adblock requeriría `webview2-com` en Windows y WebKitGTK en Linux, dos códigos);
+  `tao` sin widgets (barra en HTML o toolkit aparte); Tauri 2.13.1 añadiría CLI/IPC/plugins/
+  updater/bundler pero el motor y la memoria serían los mismos; atajos/DevTools no probados a
+  mano; sin captura Linux todavía.
 - **Recomendación**: no migrar el navegador completo de CEF a wry/Tauri; sí vale como shell
   ligero (~557 KB, arranque ~0,5 s) y el descarte de pestañas reduce mucho la RAM, pero el
   adblock/DRM/códecs siguen siendo el talón de Aquiles. Probar:
   `experiments\wry-poc\target\release\jupiter-wry-poc.exe --tabs 5 --policy discard --cycle-tabs --close-after-ms 8000`
   y `powershell -NoProfile -ExecutionPolicy Bypass -File experiments\wry-poc\scripts\medir-memoria.ps1 -Tabs 5 -Policy discard`.
+  En Linux: `python3 experiments/wry-poc/scripts/medir-memoria-linux.py` (Xvfb/WebKitGTK).
 
 ## Ramas experimentales previas (no fusionadas)
 - `experiments/webview2-windows` (`c8e0f45`): PoC base de WebView2 Windows (ver arriba).
