@@ -446,6 +446,25 @@ fn main() {
                     .unwrap_or_default();
                 window_load.set_title(&format!("{title} - Jupiter WebKitGTK PoC"));
                 log_load.event(&format!("LOAD_FINISHED uri={uri} title={title:?}"));
+                // En la fixture interna, volcar las sondas JS (códecs/EME/WebGL/cosméticos)
+                // al log cuando terminen los promises (mediaCapabilities/EME).
+                if uri.contains("jupiter-poc.local/fixture.html") {
+                    let view_probe = view.clone();
+                    let log_probe = log_load.clone();
+                    glib::timeout_add_local_once(std::time::Duration::from_millis(1800), move || {
+                        let script = r#"(function(){var out=[];document.querySelectorAll('[id^="st-"]').forEach(function(el){out.push(el.id+'='+el.textContent)});return out.join(' | ');})()"#;
+                        view_probe.run_javascript(script, None::<&webkit2gtk::gio::Cancellable>, move |res| {
+                            match res {
+                                Ok(result) => {
+                                    if let Some(value) = result.js_value() {
+                                        log_probe.event(&format!("PROBES {value}"));
+                                    }
+                                }
+                                Err(err) => log_probe.event(&format!("PROBES_ERROR {err}")),
+                            }
+                        });
+                    });
+                }
             }
             _ => {}
         }

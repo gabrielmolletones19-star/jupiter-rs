@@ -139,6 +139,7 @@
     if (!el) return;
     el.textContent = text;
     if (cls) el.className = cls;
+    try { console.log('[probe] ' + id + ' = ' + text); } catch (e) {}
   };
   const yn = (ok) => {
     set(ok ? 'ok' : 'no', ok ? 'sí' : 'no');

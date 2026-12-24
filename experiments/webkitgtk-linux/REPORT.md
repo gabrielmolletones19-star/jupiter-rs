@@ -281,3 +281,23 @@ Queda un warning de API obsoleta (`NavigationPolicyDecisionExt::request`).
 - Conclusión provisional: la hipótesis de peso/RAM se sostiene en reposo; la
   integración con la UI nativa CEF Views (que no existe en WebKitGTK) y la paridad de
   webs/medios siguen siendo el coste grande. Se mantiene como laboratorio Linux.
+
+### Sondas JS de la fixture (2026-12-24, Xvfb/llvmpipe)
+
+La fixture volcó sus resultados al log (`PROBES ...`) a los ~1,8 s de `LOAD_FINISHED`:
+
+- **Cosméticos/script de usuario:** `__JUPITER_WK_INIT__ = 1`, `#AC_ad` y
+  `#cookie-banner` en `display: none`, `<style>` cosmético presente.
+- **`MediaSource.isTypeSupported`:** H.264 (`avc1.640028`) **sí**, AAC (`mp4a.40.2`)
+  **sí**, VP9 (`vp09.00.51.08`) **sí**, AV1 (`av01.0.13M.08`) **sí**, HEVC
+  (`hvc1.1.6.L93.B0`) **sí** (plugins GStreamer del sistema: `avdec_h264`, `avdec_aac`,
+  `vp9dec`, `av1dec`, `vah265dec`…).
+- **`mediaCapabilities`:** H.264 1080p60 `supported=true smooth=true
+  powerEfficient=true`; AV1 4K60 `supported=true smooth=true powerEfficient=false`.
+- **EME:** Widevine y ClearKey → **`EME no disponible`**
+  (`navigator.requestMediaKeySystemAccess` no existe en este WebKitGTK 2.52.6 de
+  Ubuntu; el build no trae EME, aunque el setting `eme=true` esté activo).
+- **WebGL:** `WebGL2` operativo con renderer de software (`Apple GPU` reportado por
+  WebKit; Mesa llvmpipe 25.2.8 por debajo).
+- **Pendiente:** reproducción real de vídeo (YouTube 1080p60/4K60 con VA-API/GPU real),
+  atajos, `--no-cosmetic` y webs reales.

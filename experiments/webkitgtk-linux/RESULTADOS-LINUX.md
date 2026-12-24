@@ -2,8 +2,10 @@
 
 > **MEDICIONES REALES AÑADIDAS EL 2026-12-24** en Linux Mint 22.2 x86_64
 > (Xvfb, OpenGL llvmpipe, WebKitGTK 2.52.6, GTK 3.24.41). La tabla siguiente se
-> actualizó con las tres ejecuciones registradas al final; la matriz funcional
-> (códecs/DRM/atajos/webs) sigue pendiente de completar con reproducción real.
+> actualizó con las tres ejecuciones registradas al final. Las sondas JS de la fixture
+> (códecs/EME/WebGL/cosméticos) se volcaron al log con `PROBES ...` el 2026-12-24 y
+> están reflejadas en la matriz funcional; **la reproducción real de YouTube, los
+> atajos y las webs reales siguen pendientes** de prueba interactiva/escritorio real.
 
 ## Cómo se rellena
 
@@ -56,31 +58,32 @@ VP9 8 / 1380 MiB / 276,1 %. La PoC WebKitGTK ya está medida en Xvfb (ver tabla 
 
 | Prueba | Esperado / criterio | Resultado real | Notas |
 |---|---|---|---|
-| Fixture: `__JUPITER_WK_INIT__` | `sí (1)` | _(pendiente)_ | |
-| Fixture: `#AC_ad` y `#cookie-banner` | `display: none` con cosmético; visibles con `--no-cosmetic` | _(pendiente)_ | |
-| Fixture: `MediaSource` H.264 (avc1) | depende de plugins GStreamer (`gstreamer1.0-libav`) | _(pendiente)_ | |
-| Fixture: `MediaSource` AAC (mp4a) | depende de plugins GStreamer | _(pendiente)_ | |
-| Fixture: VP9 / AV1 / HEVC | anotar sí/no y plugin usado | _(pendiente)_ | |
-| `mediaCapabilities` H.264 1080p60 | `supported`/`smooth`/`powerEfficient` | _(pendiente)_ | |
-| EME Widevine / ClearKey | Widevine probable no; ClearKey probable sí | _(pendiente)_ | |
-| WebGL / WebGL2 | renderer (VA-API/Mesa/llvmpipe) | _(pendiente)_ | |
-| `example.com` | carga y título `Example Domain` | _(pendiente)_ | |
-| YouTube 1080p60 | vídeo+audio fluidos; códec real | _(pendiente)_ | |
+| Fixture: `__JUPITER_WK_INIT__` | `sí (1)` | ✅ `sí (1)` | `PROBES` del 2026-12-24 |
+| Fixture: `#AC_ad` y `#cookie-banner` | `display: none` con cosmético; visibles con `--no-cosmetic` | ✅ `none` / `none`, `st-style=presente` | falta probar `--no-cosmetic` |
+| Fixture: `MediaSource` H.264 (avc1) | depende de plugins GStreamer (`gstreamer1.0-libav`) | ✅ sí · `avc1.640028` | GStreamer `avdec_h264` |
+| Fixture: `MediaSource` AAC (mp4a) | depende de plugins GStreamer | ✅ sí · `mp4a.40.2` | GStreamer `avdec_aac` |
+| Fixture: VP9 / AV1 / HEVC | anotar sí/no y plugin usado | ✅ VP9 sí (`vp09.00.51.08`) · AV1 sí (`av01.0.13M.08`) · HEVC sí (`hvc1.1.6.L93.B0`) | plugins `vp9dec`, `av1dec`, `vah265dec` |
+| `mediaCapabilities` H.264 1080p60 | `supported`/`smooth`/`powerEfficient` | ✅ `supported=true smooth=true powerEfficient=true` | |
+| `mediaCapabilities` AV1 4K60 | `supported`/`smooth`/`powerEfficient` | ✅ `supported=true smooth=true powerEfficient=false` | |
+| EME Widevine / ClearKey | Widevine probable no; ClearKey probable sí | ❌ ambos: `EME no disponible` | `navigator.requestMediaKeySystemAccess` no existe en este WebKitGTK 2.52.6 de Ubuntu |
+| WebGL / WebGL2 | renderer (VA-API/Mesa/llvmpipe) | ✅ `WebGL2 · Apple GPU` | render software llvmpipe (Mesa 25.2.8); falta GPU real |
+| `example.com` | carga y título `Example Domain` | ✅ carga y título `Example Domain` | 3 proc / 188,2 MiB PSS |
+| YouTube 1080p60 | vídeo+audio fluidos; códec real | ⚠️ carga página/título; playback sin verificar | 4 proc / 789,9 MiB PSS |
 | YouTube 4K60 | reproducción aceptable o limitación anotada | _(pendiente)_ | |
-| Atajos F5/F11/F12/Alt+←/→/Ctrl+Q | funcionan | _(pendiente)_ | |
-| Cierre limpio | 0 procesos huérfanos | _(pendiente)_ | |
+| Atajos F5/F11/F12/Alt+←/→/Ctrl+Q | funcionan | _(pendiente)_ | falta prueba interactiva (Xvfb/xdotool) |
+| Cierre limpio | 0 procesos huérfanos | ✅ 0 vivos en las 3 ejecuciones | |
 | Webs reales (Wikipedia, GitHub, HN, X, WhatsApp Web, etc.) | anotar fallos/parches | _(pendiente)_ | |
 
 ### Qué mirar al probar (checklist)
 
-- [ ] **Fixture**: abre sin URL; todo cosmético oculto, sondas en verde o con motivo claro.
-- [ ] **Códecs H.264/AAC**: `gst-inspect-1.0 | grep -E 'avdec_h264|avdec_aac|vp9dec|av1dec|dav1d|vaapidecodebin'`; si faltan, instalar plugins antes de culpar al motor.
+- [x] **Fixture**: abre sin URL; todo cosmético oculto, sondas en verde o con motivo claro (2026-12-24).
+- [x] **Códecs H.264/AAC**: `MediaSource.isTypeSupported` sí en H.264/AAC/VP9/AV1/HEVC; `gst-inspect-1.0` muestra `avdec_h264`, `avdec_aac`, `vp9dec`, `av1dec` (2026-12-24).
 - [ ] **YouTube 1080p60 y 4K60**: anotar códec (Estadísticas para nerds: `av01`/`vp09`/`avc1`), audio, frames perdidos y si usa VA-API o software.
 - [ ] **RAM / CPU / procesos**: comparar con CEF en la misma sesión; PSS de `smaps_rollup` es la métrica principal.
 - [ ] **Arranque**: `INICIO → LOAD_FINISHED` del log y `time` de pared con perfil nuevo.
-- [ ] **Cierre limpio**: tras `--smoke`/Ctrl+Q/cerrar ventana, 0 procesos de la app y de WebKit hijos.
+- [x] **Cierre limpio**: tras `--smoke`/Ctrl+Q/cerrar ventana, 0 procesos de la app y de WebKit hijos (3 ejecuciones Xvfb).
 - [ ] **Estabilidad**: sin caídas de `WebKitWebProcess`; probar pestaña/ventana, F11, F12 y `--fullscreen`.
-- [ ] **DRM**: comprobar que Widevine falla (esperado) y anotar si ClearKey responde.
+- [x] **DRM**: Widevine y ClearKey fallan (`EME no disponible`: la API EME no existe en este build de WebKitGTK 2.52.6).
 
 ## Ejecuciones registradas (las añade `scripts/run-linux.sh`)
 

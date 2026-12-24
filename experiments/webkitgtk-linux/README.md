@@ -9,8 +9,11 @@ como motor alternativo más ligero que CEF en Linux. Rama experimental
 > compiló en Linux Mint 22.2 con WebKitGTK 2.52.6 + GTK 3.24.41 (corregido
 > `WebViewExt::settings` ambiguo) y se ejecutó bajo Xvfb: fixture y `example.com`
 > cargan y cierran limpios, y YouTube carga la página (reproducción real de vídeo aún
-> no verificada). Sin GPU real (llvmpipe) y pendiente la matriz completa de códecs,
-> DRM, atajos y webs reales. Ver [`RESULTADOS-LINUX.md`](RESULTADOS-LINUX.md).
+> no verificada). Sondas JS de la fixture: `MediaSource` sí para H.264/AAC/VP9/AV1/HEVC,
+> `mediaCapabilities` H.264/AV1 soportadas, WebGL2 operativo (llvmpipe), cosméticos OK y
+> **EME no disponible** (ni Widevine ni ClearKey: este build de WebKitGTK no expone
+> `requestMediaKeySystemAccess`). Sin GPU real y pendientes atajos/webs reales. Ver
+> [`RESULTADOS-LINUX.md`](RESULTADOS-LINUX.md).
 >
 > **Resumen medido (Xvfb, perfil temporal, ventana 10–15 s):** binario **678 784 B**;
 > fixture **3 proc / 186,4 MiB PSS / 3,6 % de un núcleo / arranque 1063 ms**;
