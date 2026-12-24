@@ -44,27 +44,33 @@ fuera de CEF) y licencias/riesgo de terceros.
   recorta ~15 % WS con 3 pestañas, pero sigue sin bajar de CEF en RAM en reposo (7 vs 5 proc,
   +20 MiB WS) y la privada no baja hasta que se implemente descarte real.
 
-### `experiments/webkitgtk-linux` (Linux, PoC lista para probar 2026-12-23)
-- Rama `experiments/webkitgtk-linux` (`e74d2fa`): crate `experiments/webkitgtk-linux/` con
-  `webkit2gtk 2.0.2` + `gtk 0.18`, `src/main.rs`, `pages/fixture.html`, `scripts/measure.sh`,
-  `scripts/run-linux.sh`, `RESULTADOS-LINUX.md`, `README.md` y `REPORT.md`.
-- Incluye ventana WebView, perfil temporal (`--temp-profile`), URL por `--url`, log,
-  `--smoke <SEG>`/`--auto-close` (autocierre limpio con `glib::timeout_add_seconds_local_once`),
-  y `measure.sh` con `--hw-accel`, `--no-cosmetic`, `--maximized`, `--fullscreen`. Solo
-  cosméticos vía `UserScript`; sin bloqueo de red real (`UserContentFilter` no está expuesto
-  en el crate 2.0.2). API revisada contra la fuente de `webkit2gtk 2.0.2`/`gtk 0.18.2` y
-  sintaxis comprobada con `rustc`/`bash -n`, pero **sin compilar contra GTK/WebKit**.
-- **Pendiente de Gabriel en Linux (X270/Mint)**: instalar `build-essential pkg-config
-  libgtk-3-dev libwebkit2gtk-4.1-dev` + plugins GStreamer y ejecutar el comando único:
-  `cd experiments/webkitgtk-linux && chmod +x scripts/run-linux.sh scripts/measure.sh && ./scripts/run-linux.sh --fixture --label "reposo fixture" --smoke 15 --seconds 10`
-  (para YouTube: añade `--url "https://www.youtube.com/watch?v=aqz-KE-bpKQ" --label "YouTube 1080p60" --smoke 25 --seconds 15 --settle 8`).
-  `run-linux.sh` compila, ejecuta con timeout/perfil temporal, mide y va rellenando
-  `RESULTADOS-LINUX.md` (plantilla con todo «pendiente»).
-- **Conclusión previa**: promete distribución ligera vía libs del sistema, H.264/AAC con
-  GStreamer y menos peso que CEF, pero DRM/Widevine limitado y el shell CEF Views obligaría a
-  rehacer la UI en GTK/otro shell. Criterio de promoción a modo ligero Linux: bajar ≥30 %
-  PSS/procesos y aguantar YouTube/webs habituales.
-- Nota: WebKitGTK no existe como backend oficial en Windows (solo Linux/WPE).
+### `experiments/webkitgtk-linux` (Linux, compilada y medida 2026-12-24)
+
+- Rama `experiments/webkitgtk-linux` (`94a2130`, antes `e74d2fa`): crate
+  `experiments/webkitgtk-linux/` con `webkit2gtk 2.0.2` + `gtk 0.18`, `src/main.rs`,
+  `pages/fixture.html`, `scripts/measure.sh`, `scripts/run-linux.sh`, `RESULTADOS-LINUX.md`,
+  `README.md` y `REPORT.md`.
+- **Compilada y ejecutada en Linux Mint 22.2 x86_64** con WebKitGTK 2.52.6, GTK 3.24.41 y Rust
+  1.100.1 (Xvfb, OpenGL llvmpipe, perfil temporal). Único arreglo de compilación:
+  `WebViewExt::settings(&web_view)` para desambiguar `settings()`; queda un warning de API
+  obsoleta (`NavigationPolicyDecisionExt::request`). Binario release **678 784 B**.
+- **Mediciones reales (Xvfb, ventana 10–15 s)**:
+  - Fixture interno en reposo: **3 procs / 186,4 MiB PSS / 133,4 privada / 3,6 % de un núcleo /
+    arranque 1063 ms / 0 huérfanos**.
+  - `https://example.com/`: **3 procs / 188,2 MiB PSS / 132,3 privada / 0,0 % / 1154 ms /
+    0 huérfanos** (carga `Example Domain`).
+  - YouTube (solo carga de página; playback real sin verificar): 4 procs / 789,9 MiB PSS /
+    19,3 % / 9735 ms / 0 huérfanos.
+  - Códecs GStreamer detectados: `avdec_h264`, `avdec_aac`, `vp9dec`, `av1dec`,
+    `vaapidecodebin`, `vah264dec`, `vah265dec`; GPU real no probada (llvmpipe).
+- **Lectura**: en reposo la hipótesis de peso/RAM se sostiene con fuerza (3 proc/~186–188 MiB PSS
+  frente a la referencia CEF de la misma máquina: 8 proc/423 MiB PSS/0,7 % CPU), pero no es una
+  comparación 1:1 todavía: falta reproducción real de vídeo, códecs/DRM, WebGL, atajos y
+  escritorio con GPU real. Sigue siendo el candidato más interesante para un modo ligero Linux,
+  con el coste de rehacer la UI (CEF Views no existe en WebKitGTK) y de mantener otro motor.
+- **Pendiente**: completar la matriz funcional de `RESULTADOS-LINUX.md`, probar en escritorio
+  real X11/Wayland con VA-API, medir YouTube 4K/reproducción, y decidir si merece un shell GTK
+  propio; no se mergea a `master`.
 
 ### `experiments/wry-tauri` (Windows + Linux, 1/3/5 pestañas y descarte 2026-12-23)
 - Rama `experiments/wry-tauri` (`121206f`), crate `experiments/wry-poc/` con `wry 0.58.2` +

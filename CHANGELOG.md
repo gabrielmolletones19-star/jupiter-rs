@@ -6,7 +6,17 @@ Todas las versiones relevantes de Jupiter Rust. Formato basado en
 
 ## [0.2.3] — 2026-12-24
 
-Quinta release pública (Windows + Linux), centrada en el rediseño visual y la accesibilidad:
+Quinta release pública (Windows + Linux), publicada con el workflow automático (run
+`51594338838`, Windows 12m53s + Linux 6m54s):
+https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.3
+
+- `JupiterRust-setup-0.2.3.exe`: 144 724 489 B — SHA-256 `2148fa5685b4109f941de14bbe72c73ff030931b6a9dbaa1bc25ca989533f3d1`
+- `JupiterRust-0.2.3-portable.zip`: 199 003 762 B — SHA-256 `3939e74f10d399e18addf69a012222981dada4f1396e61d3f47336341d870cbc`
+- `JupiterRust-0.2.3-linux-x64.tar.gz`: 388 044 263 B — SHA-256 `4db003998e11991f0f2763c1df0669fe73178943c342e9a29eb3e6090a2e0814`
+- `JupiterRust-0.2.3-linux-x64.deb`: 271 313 552 B — SHA-256 `18d5beea7d379f85057adffefc0907736e1fc442f01100eddd91649b89542cf1`
+- `SHA256SUMS.txt` y `SHA256SUMS-linux.txt`.
+
+Release centrada en el rediseño visual y la accesibilidad:
 
 - **Pase visual Zen rústico** (fases 1 y 2, PR #131/#132): tema Tierra y acento Óxido por
   defecto, páginas internas planas y cálidas, barra nativa y captions oscuros cálidos.
