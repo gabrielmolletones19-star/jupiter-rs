@@ -7,8 +7,11 @@ medición de **N pestañas**, memoria por procesos y **descarte de pestañas ocu
 - **Windows**: `wry` monta **WebView2** (Chromium/Edge del sistema) como webview hijo
   (`build_as_child`) dentro de una ventana nativa de `tao` (Win32).
 - **Linux**: `wry` monta **WebKitGTK** (`build_gtk`) sobre un `gtk::Fixed` dentro de la
-  ventana GTK de `tao` (X11 y Wayland). *El camino Linux está escrito contra la API
-  documentada pero no se compiló ni ejecutó en esta sesión (todo se validó en Windows).*
+  ventana GTK de `tao` (X11 y Wayland). **Compilado y medido en Linux Mint 22.2**
+  (2026-12-24, WebKitGTK 2.52.6 + GTK 3.24.41, Xvfb/llvmpipe): `hide` vs `discard` con
+  1/3/5 pestañas, `example.com`, `--cycle-tabs` y cierre limpio; ver
+  [`REPORT.md`](REPORT.md) §6. Sigue siendo un laboratorio (sin DRM/EME, sin adblock
+  propio, sin UI CEF Views).
 - **Tauri** va una capa por encima de `wry` (CLI, IPC tipado, plugins, bundler,
   empaquetado, menús/tray/diálogos); aquí se usa `wry` directo para medir la base.
 
@@ -53,7 +56,7 @@ medición de **N pestañas**, memoria por procesos y **descarte de pestañas ocu
   actualizados; si falta, bootstrapper de Microsoft (o Fixed Version Runtime, ~100+ MB).
 - No hace falta CEF, CMake ni Ninja.
 
-### Linux (camino preparado, pendiente de validar en una máquina Linux)
+### Linux (validado en Xvfb el 2026-12-24)
 
 - Rust estable, `pkg-config`, `build-essential`, `libgtk-3-dev` (gtk 0.19) y
   `libwebkit2gtk-4.1-dev` (webkit2gtk 3.x).
@@ -61,6 +64,9 @@ medición de **N pestañas**, memoria por procesos y **descarte de pestañas ocu
   `sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev`
 - En Linux la app depende del runtime del sistema (`libwebkit2gtk-4.1-0` + GTK 3);
   no es autocontenida como el runtime CEF.
+- En este entorno sin `sudo` se compiló con un sysroot local de headers `.deb`
+  (ver `REPORT.md` §6); en una máquina normal basta con los paquetes `-dev` de arriba.
+  Para ejecutar sin sandbox (contenedor/Xvfb): `WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1`.
 
 ## Compilar y ejecutar
 
@@ -90,13 +96,15 @@ experiments\wry-poc\target\release\jupiter-wry-poc.exe --tabs 5 --policy discard
 powershell -NoProfile -ExecutionPolicy Bypass -File experiments\wry-poc\scripts\medir-memoria.ps1 -Tabs 5 -Policy discard -SampleMs 4200 -CloseMs 5200
 ```
 
-En Linux (pendiente de validar):
+En Linux (validado en Xvfb; binario release 923 504 B):
 
 ```bash
 cd experiments/wry-poc
-cargo build --release
+cargo build --release --locked
 ./target/release/jupiter-wry-poc --tabs 3 --policy discard --close-after-ms 4000
-./target/release/jupiter-wry-poc https://example.com
+./target/release/jupiter-wry-poc https://example.com --close-after-ms 5000
+# Medición de RAM/CPU con 1/3/5 pestañas y hide/discard (necesita Xvfb + xdpyinfo):
+python3 scripts/medir-memoria-linux.py
 ```
 
 > La consola queda visible en release a propósito (no se puso `windows_subsystem = "windows"`)
@@ -112,7 +120,8 @@ experiments/wry-poc/
 ├── src/chrome.html     # barra HTML: estructura y estilos (sin JS inline)
 ├── src/chrome.js       # lógica de la barra, inyectada con with_initialization_script
 ├── src/start.html      # página de inicio interna
-├── scripts/medir-memoria.ps1  # medición de procesos/RAM por N pestañas y política
+├── scripts/medir-memoria.ps1  # medición de procesos/RAM por N pestañas y política (Windows)
+├── scripts/medir-memoria-linux.py  # lo mismo en Linux (Xvfb/WebKitGTK, smaps_rollup)
 ├── docs/captura-windows.png   # captura con 5 pestañas fixture
 ├── README.md
 └── REPORT.md           # resultados medidos, descarte/recreación, Tauri y recomendación

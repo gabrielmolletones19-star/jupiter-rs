@@ -191,3 +191,80 @@ con páginas reales y latencia de recreación; (3) probar `WebResourceRequested`
 `webview2-com` para un adblock mínimo; (4) si se piensa en producto, armar la app
 Tauri mínima para medir binario/empaquetado; (5) recién entonces decidir frente a CEF
 para una app concreta, no para el navegador entero.
+
+## 6. Validación real en Linux (2026-12-24, Xvfb/llvmpipe)
+
+Se compiló en **Linux Mint 22.2 x86_64** con Rust 1.100.1, `wry 0.58.2`, `tao 0.38.0`,
+`gtk 0.19.0` y `webkit2gtk 3.1.0` contra WebKitGTK 2.52.6 + GTK 3.24.41 del sistema.
+El entorno no tenía los headers `-dev` ni `sudo`; se usó un sysroot local extraído de
+paquetes `.deb` con `PKG_CONFIG_PATH` (en una máquina normal basta con
+`libgtk-3-dev` + `libwebkit2gtk-4.1-dev`). **Compila sin cambios en el código** y el
+binario release pesa **923 504 B** (sin runtime WebKitGTK, que es del sistema).
+
+Ejecución bajo Xvfb (`:99`, 1280×860, OpenGL llvmpipe, `HOME`/`XDG_RUNTIME_DIR`
+temporales, `WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1`, perfil `--profile` temporal):
+
+### Arranque y navegación
+
+| Prueba | Ventana | Ventana + barra + WebViews | Barra lista | 1ª carga | Cierre |
+|---|---:|---:|---:|---:|---|
+| `https://example.com` (2 pestañas, hide) | 179,1 ms | 291,8 ms | 749,7 ms | 938,4 ms | `rc=0`, limpio |
+| 3 pestañas fixture, `discard` + `--cycle-tabs` | 188,6 ms | 276,2 ms | 737,5 ms | 842,4 ms | `rc=0`, limpio |
+| Medición 1/3/5 (6 celdas) | 179–206 ms | 276–353 ms | 738–893 ms | 842–950 ms | `rc=0` en todas |
+
+- `example.com` carga y el ciclo `discard` recrea pestañas 2 y 3 al activarlas
+  (`pestaña N recreada`, `pestaña activa -> N`), igual que en Windows.
+- Los `WebKitWebProcess` pueden tardar ~1–3 s en salir tras un cierre inmediato
+  (`--close-after-ms`); a los 1 s de `app.wait()` el script contó **0 vivos** en todas
+  las celdas y en la prueba manual no quedó ninguno a los 3 s.
+
+### Memoria y CPU (`scripts/medir-memoria-linux.py`)
+
+Muestra a los ~4,2 s del lanzamiento, CPU en ventana de 2 s (desde ~2,2 s), autocierre
+a los 7 s; una corrida por celda (valores ±5–15 MiB entre corridas):
+
+| Pestañas | Política | Procs árbol | WebKit* | PSS (MiB) | RSS sumado (MiB) | Privada (MiB) | CPU (% 1 núcleo) | Vivos tras cerrar |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | hide | 4 | 3 | 243,7 | 569,4 | 150,9 | 25,8 % | 0 |
+| 1 | discard | 4 | 3 | 227,0 | 551,0 | 135,3 | 29,6 % | 0 |
+| 3 | hide | 6 | 5 | 292,5 | 852,2 | 192,5 | 19,4 % | 0 |
+| 3 | discard | 4 | 3 | 226,9 | 552,0 | 134,6 | 21,8 % | 0 |
+| 5 | hide | 8 | 7 | 356,5 | 1153,9 | 251,8 | 19,9 % | 0 |
+| 5 | discard | 4 | 3 | 227,0 | 552,3 | 134,6 | 23,8 % | 0 |
+
+- El árbol incluye `jupiter-wry-poc` + 1 `WebKitNetworkProcess` + N `WebKitWebProcess`
+  (uno de ellos es la barra HTML `chrome.html`; con 1 pestaña hay 2 WebKitWebProcess:
+  barra + pestaña activa).
+- **`hide`**: cada pestaña oculta añade ~1 `WebKitWebProcess` y ~+32–65 MiB PSS
+  (1→3: +48,8; 3→5: +64,0); con 5 pestañas llega a 8 procesos / 356,5 MiB PSS /
+  1153,9 MiB RSS.
+- **`discard`**: 1, 3 y 5 pestañas quedan planas en **4 procesos / ~227 MiB PSS /
+  ~552 MiB RSS**. Con 5 pestañas ahorra **129,5 MiB PSS (36 %)** y **601,6 MiB RSS**
+  frente a `hide`, con 4 procesos menos; con 3 pestañas ahorra 65,6 MiB PSS (22 %).
+- La celda de 1 pestaña `discard` (227,0) frente a `hide` (243,7) no implica descarte
+  (no hay ocultas): es variación de carga/GC entre corridas.
+- **CPU alto (~20–30 % de un núcleo) es de llvmpipe/Xvfb** (compositing software sin
+  GPU); no es comparable con el 0,7 % de CEF en escritorio real. Faltan GPU real,
+  VA-API y escritorio X11/Wayland.
+- Comparación con la PoC WebKitGTK directa (`experiments/webkitgtk-linux`, misma
+  máquina y Xvfb): fixture 3 procs / 186,4 MiB PSS; `wry` añade la barra HTML y su
+  WebKitWebProcess → 4 procs / ~227 MiB PSS de base.
+
+### Límites observados
+
+- **EME/DRM:** la PoC WebKitGTK de esta misma máquina no expone
+  `navigator.requestMediaKeySystemAccess` (ni Widevine ni ClearKey); `wry` usa el
+  mismo motor, así que DRM queda fuera. H.264/AAC/VP9/AV1/HEVC sí están soportados vía
+  plugins GStreamer del sistema (ver `experiments/webkitgtk-linux/RESULTADOS-LINUX.md`).
+- **Adblock/intercepción:** `wry` no ofrece el mismo control de red que WebView2 COM o
+  WebKitGTK directo; habría que bajar a la API del motor.
+- **UI:** la barra es HTML en otra WebView (coste de 1 proceso y ~40 MiB PSS extra);
+  para un navegador real habría que rehacer pestañas/atajos/permisos y el
+  empaquetado depende de GTK3/WebKitGTK del sistema.
+- **Sin captura Linux todavía** (solo logs; la captura existente es de Windows).
+
+**Conclusión:** `wry` + `tao` funciona también en Linux y el patrón `discard`
+(memoria plana con N pestañas) se reproduce igual que con WebView2 en Windows. La RAM
+base es mayor que la PoC WebKitGTK directa por la barra HTML, pero mucho menor que CEF
+en reposo. Sigue siendo laboratorio: sin DRM, sin adblock propio y sin paridad de
+navegador; no se mergea a `master`.
