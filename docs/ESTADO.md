@@ -5,6 +5,15 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-24 (PR #149 docs + rama `experiments/webkitgtk-linux`)**: **release v0.2.3
+  publicada** (run `51594338838`: Windows 12m53s + Linux 6m54s) con setup/portable Windows,
+  Linux tar.gz + `.deb` y checksums; notas humanas en GitHub y README/CHANGELOG con tamaños y
+  SHA-256 reales. **WebKitGTK Linux validado**: la PoC `experiments/webkitgtk-linux` (`94a2130`)
+  compila y corre en Linux Mint 22.2 (WebKitGTK 2.52.6/GTK 3.24.41, Xvfb/llvmpipe) tras
+  desambiguar `WebViewExt::settings`: fixture 3 procs/186,4 MiB PSS/3,6 % CPU/1063 ms;
+  `example.com` 3/188,2 MiB/0,0 %/1154 ms; YouTube solo carga de página 4/789,9 MiB/19,3 %
+  (playback sin verificar); 0 huérfanos; binario 678 784 B. `docs/EXPERIMENTOS.md` actualizado;
+  pendiente matriz de códecs/DRM/atajos/GPU real. **185 tests OK**, CI verde.
 - **2026-12-24 (PR #148)**: **release v0.2.3** con el rediseño Zen rústico y accesibilidad:
   tema Tierra/Óxido por defecto, barra nativa rework, popup nativo de Escudos + botones de
   estado configurables, pantalla completa HTML corregida, auditoría UIA y fixes de CI. Capturas

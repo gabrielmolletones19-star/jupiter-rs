@@ -30,10 +30,10 @@ Objetivo: buen rendimiento (RAM/CPU/GPU), adblock (incluido YouTube) e i18n es/e
 
 | Plataforma | Archivo | Tamaño | Notas |
 |---|---|---:|---|
-| **Windows 10/11 x64** | [`JupiterRust-setup-0.2.3.exe`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.3/JupiterRust-setup-0.2.3.exe) | ~145 MB | Instalador Inno Setup; **sin firma** (SmartScreen) |
-| **Windows portable** | [`JupiterRust-0.2.3-portable.zip`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.3/JupiterRust-0.2.3-portable.zip) | ~199 MB | Descomprimir y ejecutar; datos en `data\` |
-| **Linux x64 portable** | [`JupiterRust-0.2.3-linux-x64.tar.gz`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.3/JupiterRust-0.2.3-linux-x64.tar.gz) | ~388 MB | Portable con runtime CEF; `./jupiter-rs.sh` |
-| **Linux x64 .deb** | [`JupiterRust-0.2.3-linux-x64.deb`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.3/JupiterRust-0.2.3-linux-x64.deb) | ~271 MB | Instalador Debian/Ubuntu con `.desktop` e icono |
+| **Windows 10/11 x64** | [`JupiterRust-setup-0.2.3.exe`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.3/JupiterRust-setup-0.2.3.exe) | 144,7 MB | Instalador Inno Setup; **sin firma** (SmartScreen) |
+| **Windows portable** | [`JupiterRust-0.2.3-portable.zip`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.3/JupiterRust-0.2.3-portable.zip) | 199,0 MB | Descomprimir y ejecutar; datos en `data\` |
+| **Linux x64 portable** | [`JupiterRust-0.2.3-linux-x64.tar.gz`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.3/JupiterRust-0.2.3-linux-x64.tar.gz) | 388,0 MB | Portable con runtime CEF; `./jupiter-rs.sh` |
+| **Linux x64 .deb** | [`JupiterRust-0.2.3-linux-x64.deb`](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/download/v0.2.3/JupiterRust-0.2.3-linux-x64.deb) | 271,3 MB | Instalador Debian/Ubuntu con `.desktop` e icono |
 
 Todo está en la **[release v0.2.3](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.3)**.
 Verifica los archivos con
@@ -847,28 +847,40 @@ Validado en vivo el 2026-12-22:
   `SHA256SUMS-linux.txt`), compilado con `scripts/package-linux.sh` y probado desde el
   paquete extraído en Xvfb (`portable.txt` → datos en `./data`, segunda instancia, sin
   huérfanos).
-- Release real `v0.2.3` (run `51214987758`, tag con nuevo job Linux): **Windows 12m25s + Linux
+- Release real `v0.2.2` (run `51214987758`, tag con nuevo job Linux): **Windows 12m25s + Linux
   10m23s**, publicación creada:
-  [Jupiter Rust 0.2.3](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.3)
-  con `JupiterRust-setup-0.2.3.exe` (144 716 879 B, SHA-256
+  [Jupiter Rust 0.2.2](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.2)
+  con `JupiterRust-setup-0.2.2.exe` (144 716 879 B, SHA-256
   `466e0ce52acebbf9ee376561a83d9bf71d278ced14c825b61b58e1c76411e7c7`),
-  `JupiterRust-0.2.3-portable.zip` (198 980 378 B, SHA-256
+  `JupiterRust-0.2.2-portable.zip` (198 980 378 B, SHA-256
   `6b42ce67af8062d044c0145c4929af8e33a245c8ce3562150b4e2db7469fec0a`),
-  `JupiterRust-0.2.3-linux-x64.tar.gz` (388 026 520 B, SHA-256
+  `JupiterRust-0.2.2-linux-x64.tar.gz` (388 026 520 B, SHA-256
   `aeccb3866cd14c7be1968d6a6ca7564f8e7274f41b5a6a9c44567ec02bd13dc2`),
-  `JupiterRust-0.2.3-linux-x64.deb` (271 295 128 B, SHA-256
+  `JupiterRust-0.2.2-linux-x64.deb` (271 295 128 B, SHA-256
   `33462cbf14b75626aebc6bed3edffbfbaf29bf04d379631ada03f99da51eda60`) y checksums
   `SHA256SUMS.txt`/`SHA256SUMS-linux.txt` (digests verificados contra GitHub).
+- Release real `v0.2.3` (run `51594338838`): **Windows 12m53s + Linux 6m54s**, publicación
+  creada:
+  [Jupiter Rust 0.2.3](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.3)
+  con `JupiterRust-setup-0.2.3.exe` (144 724 489 B, SHA-256
+  `2148fa5685b4109f941de14bbe72c73ff030931b6a9dbaa1bc25ca989533f3d1`),
+  `JupiterRust-0.2.3-portable.zip` (199 003 762 B, SHA-256
+  `3939e74f10d399e18addf69a012222981dada4f1396e61d3f47336341d870cbc`),
+  `JupiterRust-0.2.3-linux-x64.tar.gz` (388 044 263 B, SHA-256
+  `4db003998e11991f0f2763c1df0669fe73178943c342e9a29eb3e6090a2e0814`),
+  `JupiterRust-0.2.3-linux-x64.deb` (271 313 552 B, SHA-256
+  `18d5beea7d379f85057adffefc0907736e1fc442f01100eddd91649b89542cf1`) y checksums
+  `SHA256SUMS.txt`/`SHA256SUMS-linux.txt`.
 
 ## Distribución Windows (portable e instalador)
 
 Última release publicada: **[v0.2.3](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.3)**
-(2026-12-22), generada por el workflow de release automática con jobs Windows y Linux:
-`JupiterRust-setup-0.2.3.exe` (144 716 879 B), `JupiterRust-0.2.3-portable.zip`
-(198 980 378 B) con `SHA256SUMS.txt`; `JupiterRust-0.2.3-linux-x64.tar.gz` (388 026 520 B),
-`JupiterRust-0.2.3-linux-x64.deb` (271 295 128 B) con `SHA256SUMS-linux.txt`. Incluye
-`LICENSE`, `THIRD-PARTY-NOTICES.md` y `CREDITS.html` en el paquete. La `v0.2.1`, `v0.2.0` y
-`v0.1.0` quedan como releases históricas; ver [`CHANGELOG.md`](CHANGELOG.md).
+(2026-12-24), generada por el workflow de release automática con jobs Windows y Linux:
+`JupiterRust-setup-0.2.3.exe` (144 724 489 B), `JupiterRust-0.2.3-portable.zip`
+(199 003 762 B) con `SHA256SUMS.txt`; `JupiterRust-0.2.3-linux-x64.tar.gz` (388 044 263 B),
+`JupiterRust-0.2.3-linux-x64.deb` (271 313 552 B) con `SHA256SUMS-linux.txt`. Incluye
+`LICENSE`, `THIRD-PARTY-NOTICES.md` y `CREDITS.html` en el paquete. La `v0.2.2`, `v0.2.1`,
+`v0.2.0` y `v0.1.0` quedan como releases históricas; ver [`CHANGELOG.md`](CHANGELOG.md).
 
 > **Aviso de Windows SmartScreen (v0.2.3)**: el instalador y el portable **aún no están
 > firmados** con certificado de código. Al ejecutarlos, Windows puede mostrar «Windows protegió
@@ -896,7 +908,7 @@ releases/latest`), muestra la versión instalada y, si hay una nueva, enlaza el 
 expone GitHub) para que lo descargue el gestor nativo de descargas o el **aplicador nativo**
 («Instalar automáticamente»: descarga con Rust, verifica SHA-256, lanza el instalador y reinicia).
 La última release publicada es
-**https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.3** (2026-12-22);
+**https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.3** (2026-12-24);
 la primera release fue
 **https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.1.0** (2026-12-22) con
 `JupiterRust-setup-0.1.0.exe` (143 879 582 B, digest
