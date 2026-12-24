@@ -1718,3 +1718,14 @@ SO/entornos distintos como si fueran el mismo benchmark.
   llvmpipe, WebKitGTK 2.52.6/GTK 3.24.41): fixture 3 procs/186,4 MiB PSS/3,6 % CPU/1063 ms;
   example.com 3/188,2 MiB/0,0 %/1154 ms; YouTube carga 4/789,9 MiB/19,3 % (playback sin
   verificar); 0 huérfanos; binario 678 784 B. Documentado en `docs/EXPERIMENTOS.md`.
+
+### 2026-12-24 — Sondas WebKitGTK y validación de wry en Linux (PR #150)
+
+- `experiments/webkitgtk-linux` (`1f2e31f`): sondas JS volcadas al log; H.264/AAC/VP9/AV1/HEVC
+  OK vía GStreamer, mediaCapabilities H.264/AV1 OK, WebGL2 llvmpipe OK, cosméticos OK, EME no
+  disponible (ni Widevine ni ClearKey). Reproducción YouTube real sigue pendiente.
+- `experiments/wry-tauri` (`4912ab9`): compila y corre en Linux Mint 22.2 (WebKitGTK 2.52.6,
+  Xvfb/llvmpipe), binario 923 504 B; `example.com` y `--cycle-tabs` rc=0. `hide` 1/3/5 =
+  4/6/8 procs · 243,7/292,5/356,5 MiB PSS; `discard` 1/3/5 = 4 procs · ~227 MiB PSS ·
+  ~552 MiB RSS (5 pestañas: −129,5 MiB PSS / 36 % y −4 procs); 0 vivos; nuevo
+  `scripts/medir-memoria-linux.py`. Sin merge a `master`.

@@ -5,6 +5,15 @@
 > **Mapa completo de avances/pendientes y recuperación de contexto: [`docs/PLAN-EJECUCION.md`](PLAN-EJECUCION.md)**.
 
 ## Último punto estable
+- **2026-12-24 (PR #150 docs + ramas `experiments/webkitgtk-linux` y `experiments/wry-tauri`)**:
+  **WebKitGTK Linux** (`1f2e31f`) con sondas JS de la fixture: H.264/AAC/VP9/AV1/HEVC por
+  GStreamer OK, `mediaCapabilities` H.264/AV1 OK, WebGL2 con llvmpipe OK, cosméticos OK y
+  **EME no disponible** (ni Widevine ni ClearKey; el build Ubuntu no expone
+  `requestMediaKeySystemAccess`). **wry/Tauri Linux** (`4912ab9`) compilado y medido en Xvfb:
+  binario 923 504 B, `example.com` y `--cycle-tabs` OK; `hide` 1/3/5 = 4/6/8 procs ·
+  243,7/292,5/356,5 MiB PSS; `discard` 1/3/5 = 4 procs · ~227 MiB PSS · ~552 MiB RSS
+  (ahorro 129,5 MiB PSS / 36 % con 5 pestañas); 0 vivos; CPU ~20–30 % de un núcleo por
+  llvmpipe. `docs/EXPERIMENTOS.md` actualizado; sin merge a `master`. **185 tests OK**.
 - **2026-12-24 (PR #149 docs + rama `experiments/webkitgtk-linux`)**: **release v0.2.3
   publicada** (run `51594338838`: Windows 12m53s + Linux 6m54s) con setup/portable Windows,
   Linux tar.gz + `.deb` y checksums; notas humanas en GitHub y README/CHANGELOG con tamaños y
