@@ -53,12 +53,17 @@
   reiniciar, sin procesos/renderers extra, tests puros del cálculo de posición si aplica y smoke
   UIA/captura.
 
-### 5. Fallback automático de vídeo no soportado
-- Detectar `<video>`/`<audio>` con error por códec no soportado (p. ej. H.264/AAC/DRM) y ofrecer
-  «Abrir en el navegador del sistema» (la acción ya existe en el menú ☰) mediante aviso en la
-  página o en la UI nativa; textos en es/en/ru.
-- **Criterio de aceptación**: prueba con fixture local que simule error de medio; sin procesos
-  extra ni peticiones de red propias; opción de cerrar el aviso; documentado en `CODECS.md`.
+### 5. Fallback automático de vídeo no soportado ✅ (2026-12-25)
+- `MEDIA_WATCH_SCRIPT` (`src/app.rs`) detecta errores de códec 3/4 en `<video>`/`<audio>` del
+  marco principal y avisa una vez por página por consola (`__JUPITER_MEDIA_UNSUPPORTED__`);
+  `ConsoleSignal::MediaUnsupported` → `EngineEvent::MediaUnsupported` →
+  `browser::show_media_unsupported_notice` inyecta un aviso discreto con textos es/en/ru
+  (`crates/jupiter-core/src/media_notice.rs`) y botones «Abrir en el navegador del sistema»
+  (`https://jupiter.invalid/open-system`, interceptado en `client.rs`) y «Cerrar aviso».
+- **Verificado**: 187 tests OK (17 bin + 170 core), clippy sin avisos; smoke real en Xvfb con
+  fixture HTTP: `<video>` con MP4 H.264 falso disparó error 4, apareció el aviso, el botón llamó
+  a `xdg-open` con la URL sin navegar, cerrar lo quita y un segundo error no lo duplica; 0
+  procesos extra. Limitación: sitios cuyo fallo de DRM no dispara error de medio no lo muestran.
 
 ### 6. Accesibilidad con lector de pantalla (#109)
 - Verificar flujos con NVDA/Narrator en Windows (o equivalente) y documentar límites de CEF

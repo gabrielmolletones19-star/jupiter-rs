@@ -109,6 +109,35 @@ document.addEventListener('loadeddata', report, true);
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', report);
 setInterval(report, 2000);
 report();
+
+// Aviso de medio que el motor no puede decodificar (H.264/AAC/DRM en CEF oficial): se avisa
+// una sola vez por página y solo en el marco principal; el binario inyecta el aviso en la UI.
+var unsupportedSent = false;
+function mediaElement(node){
+  if (!node) return null;
+  var tag = node.tagName;
+  if (tag === 'VIDEO' || tag === 'AUDIO') return node;
+  if (tag === 'SOURCE' && node.parentElement &&
+      (node.parentElement.tagName === 'VIDEO' || node.parentElement.tagName === 'AUDIO')) {
+    return node.parentElement;
+  }
+  return null;
+}
+function reportUnsupported(e){
+  if (unsupportedSent) return;
+  try { if (window.top !== window) return; } catch (err) { return; }
+  var media = mediaElement(e && e.target);
+  if (!media) return;
+  setTimeout(function(){
+    if (unsupportedSent) return;
+    var err = media.error;
+    if (err && (err.code === 3 || err.code === 4)) {
+      unsupportedSent = true;
+      try { console.log('__JUPITER_MEDIA_UNSUPPORTED__'); } catch (e2) {}
+    }
+  }, 0);
+}
+document.addEventListener('error', reportUnsupported, true);
 })();"#;
 
 wrap_browser_process_handler! {

@@ -76,6 +76,14 @@ navegador predeterminado de Windows (Edge/Chrome), que ya trae códecs y DRM. Es
 inmediato y no cambia el motor; sirve como parche de compatibilidad para webs concretas
 (Netflix, videollamadas H.264, etc.) mientras se decide una solución de fondo.
 
+**Aviso automático (2026-12-25)**: si un `<video>`/`<audio>` del marco principal falla con
+error de códec 3/4 (`MEDIA_ERR_DECODE`/`MEDIA_ERR_SRC_NOT_SUPPORTED`), el script inyectado
+avisa por consola y se muestra en la página un aviso discreto con «Abrir en el navegador del
+sistema» y «Cerrar aviso» (textos es/en/ru; `crates/jupiter-core/src/media_notice.rs`). El
+botón navega a `https://jupiter.invalid/open-system`, interceptado en `client.rs` (sin red, sin
+procesos extra). Limitación: si la web falla por DRM sin disparar error de medio (p. ej. un
+mensaje propio de la web), el aviso no aparece y sigue estando el fallback del menú ☰.
+
 ### 6. Servo / GStreamer (largo plazo)
 
 Servo es experimental y no tiene DRM; en Linux podría usar los códecs de GStreamer del sistema si

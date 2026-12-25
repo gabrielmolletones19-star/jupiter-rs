@@ -780,6 +780,18 @@ pub fn reopen_closed_tab() -> bool {
     true
 }
 
+/// Muestra en la página un aviso discreto cuando un `<video>`/`<audio>` falla porque el motor
+/// no decodifica su códec (H.264/AAC/DRM en CEF oficial), con botón para abrir la página en el
+/// navegador del sistema. La acción del botón (`jupiter.invalid/open-system`) se intercepta en
+/// `client.rs`; no sale a la red ni añade procesos.
+pub fn show_media_unsupported_notice(tab_id: u32, page_url: &str) {
+    if !(page_url.starts_with("http://") || page_url.starts_with("https://")) {
+        return;
+    }
+    let script = jupiter_core::media_notice::notice_script(jupiter_core::i18n::active());
+    crate::engine::backend().execute_script(tab_id, &script, "jupiter://media/unsupported.js");
+}
+
 /// Abre la URL de la pestaña activa en el navegador predeterminado del sistema (Edge/Chrome).
 /// Es el fallback de compatibilidad para webs que necesitan H.264/AAC o DRM que el CEF oficial
 /// no trae (ver `docs/CODECS.md`); no cambia de motor ni de perfil.
