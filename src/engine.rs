@@ -589,6 +589,9 @@ pub enum EngineEvent {
     SleepSnapshot { tab_id: u32, snapshot: String },
     /// La página empezó o dejó de reproducir audio/vídeo (evita dormirla).
     MediaPlayingChanged { tab_id: u32, playing: bool },
+    /// La página intentó reproducir un medio que el motor no decodifica (H.264/AAC/DRM):
+    /// el núcleo muestra el aviso con el fallback «Abrir en el navegador del sistema».
+    MediaUnsupported { tab_id: u32, page_url: String },
     /// Sondeo cosmético genérico de Escudos: clases/ids visibles y URL del frame principal.
     CosmeticProbe {
         tab_id: u32,
@@ -659,6 +662,9 @@ impl EngineEventSink for CoreEventSink {
             }
             EngineEvent::MediaPlayingChanged { tab_id, playing } => {
                 crate::browser::update_tab_media(tab_id, playing);
+            }
+            EngineEvent::MediaUnsupported { tab_id, page_url } => {
+                crate::browser::show_media_unsupported_notice(tab_id, &page_url);
             }
             EngineEvent::CosmeticProbe {
                 tab_id,
@@ -733,6 +739,8 @@ pub enum ConsoleSignal {
     SleepSnapshot(String),
     /// Estado de reproducción de audio/vídeo para Memory Saver.
     MediaPlaying(bool),
+    /// Un `<video>`/`<audio>` del marco principal falló con error de códec no soportado.
+    MediaUnsupported,
     /// Sondeo de clases/ids para cosméticos genéricos de Escudos.
     CosmeticProbe { classes: String, ids: String },
     /// Prefijo cosmético sin pares `clases|ids` válidos: se consume sin efecto.
@@ -750,6 +758,9 @@ pub fn classify_console_message(text: &str) -> ConsoleSignal {
     }
     if let Some(rest) = text.strip_prefix("__JUPITER_MEDIA__:") {
         return ConsoleSignal::MediaPlaying(rest.trim().starts_with('1'));
+    }
+    if text.starts_with("__JUPITER_MEDIA_UNSUPPORTED__") {
+        return ConsoleSignal::MediaUnsupported;
     }
     if let Some(rest) = text.strip_prefix("__JUPITER_COSMETIC__:") {
         return match rest.trim().split_once('|') {
@@ -1128,6 +1139,10 @@ mod tests {
                 tab_id: 3,
                 playing: true,
             },
+            EngineEvent::MediaUnsupported {
+                tab_id: 3,
+                page_url: "https://example.com/".into(),
+            },
             EngineEvent::CosmeticProbe {
                 tab_id: 3,
                 page_url: "https://example.com/".into(),
@@ -1163,6 +1178,10 @@ mod tests {
         assert_eq!(
             classify_console_message("__JUPITER_MEDIA__: 0"),
             ConsoleSignal::MediaPlaying(false)
+        );
+        assert_eq!(
+            classify_console_message("__JUPITER_MEDIA_UNSUPPORTED__"),
+            ConsoleSignal::MediaUnsupported
         );
         assert_eq!(
             classify_console_message("__JUPITER_COSMETIC__:ad-1,ad-2|banner,anuncio"),

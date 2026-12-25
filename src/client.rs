@@ -474,6 +474,17 @@ wrap_display_handler! {
                     });
                     1
                 }
+                ConsoleSignal::MediaUnsupported => {
+                    if let Some(browser) = browser
+                        && let Some(frame) = browser.main_frame() {
+                            let page_url = CefString::from(&frame.url()).to_string();
+                            engine::dispatch_event(EngineEvent::MediaUnsupported {
+                                tab_id: self.tab_id,
+                                page_url,
+                            });
+                        }
+                    1
+                }
                 ConsoleSignal::CosmeticProbe { classes, ids } => {
                     if let Some(browser) = browser
                         && let Some(frame) = browser.main_frame() {
@@ -672,6 +683,11 @@ wrap_request_handler! {
             let tab_id = browser
                 .as_ref()
                 .and_then(|b| crate::browser::tab_id_for_browser(b));
+            // Aviso de medio no soportado: abre la página actual en el navegador del sistema.
+            if jupiter_core::media_notice::is_open_system_url(&url) {
+                crate::browser::open_active_in_system();
+                return 1;
+            }
             // Solo HTTPS (opt-in): los enlaces http:// de hosts públicos se reescriben a https://.
             let https_only = crate::state::STATE
                 .get()

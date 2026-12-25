@@ -744,3 +744,7 @@ theme.azul-hielo.name=Ice Blue
 theme.azul-hielo.description=Calm blue on a light background
 theme.solarizado.name=Solarized
 theme.solarizado.description=Solar cream with toasted amber
+
+media_unsupported.notice=This video or audio can't be played here (H.264/AAC/DRM aren't included in the CEF engine). Try opening the page in your system browser.
+media_unsupported.open_system=Open in system browser
+media_unsupported.close=Dismiss notice

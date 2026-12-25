@@ -744,3 +744,7 @@ theme.azul-hielo.name=Ледяной синий
 theme.azul-hielo.description=Спокойный синий на светлом фоне
 theme.solarizado.name=Соляризованная
 theme.solarizado.description=Солнечный крем с поджаренным янтарём
+
+media_unsupported.notice=Это видео или аудио не воспроизводится здесь (H.264/AAC/DRM отсутствуют в движке CEF). Попробуйте открыть страницу в системном браузере.
+media_unsupported.open_system=Открыть в системном браузере
+media_unsupported.close=Закрыть уведомление

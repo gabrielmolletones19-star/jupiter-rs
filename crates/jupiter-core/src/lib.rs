@@ -13,6 +13,7 @@ pub mod history;
 pub mod history_import;
 pub mod html;
 pub mod i18n;
+pub mod media_notice;
 pub mod memory;
 pub mod newtab;
 pub mod page_state;

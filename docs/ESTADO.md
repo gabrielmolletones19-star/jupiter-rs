@@ -10,7 +10,7 @@
   [v0.2.3](https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/v0.2.3)
   (2026-12-24), Windows + Linux.
 - **Rama estable**: `master` (CEF/Chromium 158.1.1, `cef = 158.1.1`).
-- **Tests**: **185** OK (17 bin + 168 `jupiter-core`) — lo verifica `bash scripts/verify.sh`.
+- **Tests**: **187** OK (17 bin + 170 `jupiter-core`) — lo verifica `bash scripts/verify.sh`.
 - **CI**: GitHub Actions Windows MSVC + Linux x64 (tests `--release --locked`, clippy
   `-D warnings` en Linux, build release; Linux comprueba que `libcef.so` precede a `libc.so.6`
   en `DT_NEEDED`).
@@ -33,6 +33,9 @@
 - **Privacidad**: Escudos (`adblock-rust` + EasyList/EasyPrivacy/uBO, cosméticos, scriptlets,
   avisos de cookies, YouTube), allowlist por sitio, Solo HTTPS opt-in, modo incógnito real
   (`RequestContext` en memoria), página Privacidad para borrar historial/cookies/caché/lista.
+- **Compatibilidad**: fallback «Abrir en el navegador del sistema» en el menú ☰ y aviso
+  automático in-page cuando un `<video>`/`<audio>` falla por códec no soportado
+  (H.264/AAC/DRM), con botón para abrir la página en el navegador del sistema y cerrar el aviso.
 - **Datos**: bóveda local de contraseñas AES-256-GCM + autollenado/guardado, perfiles múltiples,
   perfil aislado/portable, instancia única (named pipe / socket Unix).
 - **Descargas**: nativas a `~/Downloads` con nombre saneado/único, pausar/reanudar/cancelar,

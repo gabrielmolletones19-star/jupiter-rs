@@ -746,3 +746,7 @@ theme.azul-hielo.name=Azul Hielo
 theme.azul-hielo.description=Azul sereno sobre fondo claro
 theme.solarizado.name=Solarizado
 theme.solarizado.description=Crema solar con ámbar tostado
+
+media_unsupported.notice=Este vídeo o audio no se puede reproducir aquí (H.264/AAC/DRM no están incluidos en el motor CEF). Prueba a abrir la página en tu navegador del sistema.
+media_unsupported.open_system=Abrir en el navegador del sistema
+media_unsupported.close=Cerrar aviso
