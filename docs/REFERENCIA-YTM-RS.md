@@ -153,7 +153,7 @@ Revisado el 2026-12-22 por recomendación de Gabriel. Datos públicos de GitHub:
 - **Relación con Jupiter**: es el mismo stack de nuestra PoC `experiments/webview2-windows`
   (`webview2-com` + `windows`), pero llevado a producto Windows-only; nuestra PoC ya midió más
   RAM/procesos y +75 % CPU en 4K que CEF, así que **no se cambia de motor** ni se prueba como
-  backend. La sesión Linux no lo tenía anotado; queda aquí y en `docs/PLAN-EJECUCION.md`
+  backend. La sesión Linux no lo tenía anotado; queda aquí y en `docs/historial/PLAN-EJECUCION-2026-12.md`
   (carril 6).
 - **Ideas aprovechables** (sin copiar su código, aunque sea MIT): extensiones CRX3 de Chrome Web
   Store sobre WebView2 (`src/crx.rs`, `src/ext.rs`), updater con SHA-256 (`src/update.rs`),

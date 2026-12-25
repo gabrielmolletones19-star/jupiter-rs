@@ -1,0 +1,101 @@
+# ROADMAP — backlog vivo de Jupiter Rust
+
+> **Único backlog de trabajo.** Actualizado: 2026-12-25. Reglas y puerta de motor:
+> [`AGENTS.md`](../AGENTS.md). Foto actual: [`ESTADO.md`](ESTADO.md).
+> Un item se mueve a ✅ solo con su criterio de aceptación cumplido y verificado en el PR.
+> Historial de bloques anteriores: [`docs/historial/`](historial/).
+
+## Ahora (este ciclo)
+
+### 1. Limpieza de proceso y documentación ✅ (PR de docs, 2026-12-25)
+- `AGENTS.md` + `CLAUDE.md` como contrato corto; `docs/ESTADO.md` como foto actual (sin
+  bitácora); este `ROADMAP.md` como único backlog; `README.md`, `MAPA.md` y `BENCHMARK.md`
+  resumidos; histórico completo movido a `docs/historial/`; fallos CEF extraídos a
+  `docs/CEF-FALLOS.md`.
+- `scripts/verify.sh` (tests + clippy + diff + enlaces + conteo de tests) y
+  `scripts/check_docs_links.py`; worktrees prunables eliminados y ramas locales mergeadas
+  borradas.
+- **Criterio de aceptación**: `bash scripts/verify.sh` verde; sin enlaces internos roto en docs
+  vivos; ningún doc vivo con bitácoras de PRs.
+
+### 2. Decisión de códecs/DRM (#106)
+- **Objetivo**: decidir con datos cómo cubrir H.264/AAC y DRM sin perder el foco en rendimiento.
+- **Matriz mínima** (anotar resultado y SO en `docs/CODECS.md`): YouTube 4K/1080p, X/Instagram/
+  TikTok (MP4 H.264/AAC), una videollamada, y un servicio con DRM (Netflix/Disney+/Spotify Web).
+  Probar en Windows/Victus (WebView2 con runtime compartido de Edge) y en Linux (CEF y WebKitGTK).
+- **Opciones a decidir** (una o varias): (a) mantener fallback manual y añadir aviso automático
+  al detectar vídeo no soportado; (b) canal Windows "full" con WebView2 (H.264/AAC/DRM, exe
+  409 KB, pero más RAM/CPU en reposo y solo Windows); (c) build de CEF con códecs solo si la
+  licencia/patentes y la procedencia son aceptables (no embeber builds de terceros sin auditar).
+- **Criterio de aceptación**: decisión escrita en `docs/CODECS.md` + item(s) concretos movidos a
+  Siguiente/Después; sin cambios en `master` antes de decidir.
+
+### 3. Continuar laboratorio de motores solo con hipótesis clara
+- **WebView2 (Windows)**: completar suspensión/descarte real de pestañas en
+  `experiments/webview2-windows-avances` y medir 1/3/5 pestañas vs CEF; DRM real con runtime
+  compartido. Solo seguir si el canal "full" (item 2) se elige.
+- **WebKitGTK (Linux)**: pendiente 4K60 real, sonido audible, atajos interactivos y medir en GPU
+  con VA-API VP9/AV1 (en Skylake HD 520 no hay perfiles VA-API VP9/AV1). Solo seguir si se
+  apuesta por un modo ligero Linux; recordar que hay que rehacer la UI (CEF Views no existe).
+- **Servo**: revisar releases mensuales; reabrir solo si aparecen MSE/`MediaSource`,
+  `mediaCapabilities`, APIs faltantes o VA-API. Política upstream «No AI»: usar como dependencia,
+  no enviar parches generados por IA.
+- **Criterio de aceptación**: cada avance se documenta en `docs/EXPERIMENTOS.md` con medición y
+  veredicto; sin merge a `master` sin pasar la puerta.
+
+## Siguiente (tras Ahora)
+
+### 4. Arrastrar y reordenar pestañas con el ratón (#108)
+- Arrastrar una pestaña en la barra nativa para reordenar (mover visual + soltar), guardar
+  `session.txt` al instante; no romper clic/cierre (fallo CEF #22) ni el reordenado por teclado
+  y paleta (PR #81).
+- **Criterio de aceptación**: reordenar con ratón real en Xvfb/Windows, orden persistido tras
+  reiniciar, sin procesos/renderers extra, tests puros del cálculo de posición si aplica y smoke
+  UIA/captura.
+
+### 5. Fallback automático de vídeo no soportado
+- Detectar `<video>`/`<audio>` con error por códec no soportado (p. ej. H.264/AAC/DRM) y ofrecer
+  «Abrir en el navegador del sistema» (la acción ya existe en el menú ☰) mediante aviso en la
+  página o en la UI nativa; textos en es/en/ru.
+- **Criterio de aceptación**: prueba con fixture local que simule error de medio; sin procesos
+  extra ni peticiones de red propias; opción de cerrar el aviso; documentado en `CODECS.md`.
+
+### 6. Accesibilidad con lector de pantalla (#109)
+- Verificar flujos con NVDA/Narrator en Windows (o equivalente) y documentar límites de CEF
+  `LabelButton` (rol/estado checked va en el nombre accesible). Añadir lo que falte en barra,
+  popup de Escudos, barra de búsqueda y sugerencias.
+- **Criterio de aceptación**: checklist firmada en el issue y `docs/ESTADO.md` actualizado.
+
+### 7. Validación de la GUI en Linux real (#107)
+- X11 y Wayland, HiDPI/escalado, VA-API con GPU compatible, instancia única (socket Unix),
+  diálogos nativos y `.deb` instalado. Anotar resultados y cifras en `docs/ESTADO.md` y
+  `docs/BENCHMARK.md` (SO/máquina/contexto).
+- **Criterio de aceptación**: informe en el issue y límites actualizados en `ESTADO.md`.
+
+### 8. Empaquetado Linux adicional (#126)
+- Evaluar AppImage y/o RPM (ya hay `.deb` + `.tar.gz` + `.desktop`). Si no aporta valor claro,
+  cerrar el issue con la decisión documentada.
+- **Criterio de aceptación**: paquete probado en entorno limpio o issue cerrado con motivo.
+
+## Después / aparcado
+
+- **Firma de código (#105)**: requiere certificado Authenticode; documentar proceso, firmar
+  instalador y exe y verificar que SmartScreen no avisa. Sin certificado no hay trabajo de código.
+- **Más idiomas**: añadir `locales/<código>.txt` + entrada en `LANGUAGES`; el test de paridad
+  exige las mismas claves/placeholders.
+- **Sincronización entre dispositivos** (opcional, fuera de alcance actual).
+- **Rendimiento CEF**: cualquier flag/feature nueva se mide contra la referencia de
+  `docs/BENCHMARK.md` antes de tocar `src/app.rs`; no promocionar flags con ganancias marginales
+  que reduzcan aislamiento.
+- **Canal Windows WebView2** o **modo ligero Linux WebKitGTK/wry**: solo si el item 2/3 los elige
+  y con la puerta de `AGENTS.md`.
+
+## Referencia histórica
+
+Los planes y bitácoras anteriores están congelados en `docs/historial/`:
+[PLAN-EJECUCION-2026-12](historial/PLAN-EJECUCION-2026-12.md),
+[PLAN-RAMAS-2026-12](historial/PLAN-RAMAS-2026-12.md),
+[ESTADO-2026-12](historial/ESTADO-2026-12.md),
+[MAPA-2026-12](historial/MAPA-2026-12.md),
+[BENCHMARK-2026-12](historial/BENCHMARK-2026-12.md),
+[README-2026-12](historial/README-2026-12.md).

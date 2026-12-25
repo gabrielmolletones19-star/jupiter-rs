@@ -65,32 +65,39 @@ Linux, documentación y releases.
    meter un renderer web fijo solo para pestañas/barra. Las páginas internas ricas (ajustes, inicio,
    historial, paleta…) se renderizan bajo demanda en una pestaña y se liberan al cerrarla.
 2. **Cada feature nueva se mide** (RAM, procesos y, si aplica, CPU/GPU) antes de entrar. Si empeora
-   de forma injustificada, no entra. Los números se anotan en `docs/MAPA.md`.
+   de forma injustificada, no entra. Los números se anotan en `docs/BENCHMARK.md` y en el PR.
 3. **Nada de binarios/secretos** en el repo (tokens, contraseñas, claves). CEF se descarga solo al
    compilar.
 4. **`master` siempre compila** en Windows y Linux (si no pudiste probar un SO, dilo en el PR).
-5. **Las cosas de CEF que duelen se documentan** en el README (sección de fallos de CEF/cef-rs) al
-   descubrirlas, para que no vuelvan a morder a otro.
+5. **Las cosas de CEF que duelen se documentan** en `docs/CEF-FALLOS.md` al descubrirlas, para que
+   no vuelvan a morder a otro.
 6. **Nada se borra sin avisar** si es de otra área; primero issue/aviso al dueño.
 
 ## 3. Cómo se trabaja (git, issues, PRs)
 
+> **Agentes de IA**: lee y sigue [`AGENTS.md`](AGENTS.md) (contrato corto, comandos y definición
+> de terminado); este archivo sigue siendo la referencia de convenciones técnicas y git.
+
 1. **Pull antes de tocar**: `git pull --rebase origin master`.
-2. **Una rama por tarea**: `feat/<tema>-<tu-nombre>` o `fix/<tema>-<tu-nombre>` (ej. `feat/atajos-comunidad`).
+2. **Una rama por tarea**: `feat/<tema>-<tu-nombre>`, `fix/<tema>-<tu-nombre>`,
+   `docs/<tema>-<tu-nombre>` o `experiments/<tema>-<tu-nombre>` (ej. `feat/atajos-comunidad`).
 3. **Commits chicos y seguidos**, en español e imperativo: `Añade atajos Ctrl+T/W/L en páginas`.
    No mezcles refactors grandes con features en el mismo PR.
 4. **Push a tu rama** y **Pull Request** a `master` (excepto cambios triviales de docs del propio
    dueño). El PR debe decir:
    - Qué hace y por qué; qué archivos toca (dueño del área).
    - Cómo se probó (pasos manuales y SO).
-   - Medición antes/después si toca rendimiento (comandos en el README).
-5. **Issues** para bugs, ideas y tareas pendientes: usa `docs/MAPA.md` para ver qué falta y abre un
-   issue con etiqueta del área (`core`, `ui`, `escudos`, `memory-saver`, `linux`, `docs`, `benchmark`).
-   Un bug debe traer: qué pasó, pasos para reproducir, SO, y si es de rendimiento los números.
-6. **Al terminar una tarea**, actualiza `docs/PLAN-EJECUCION.md` (avances, pendientes y bitácora),
-   `docs/MAPA.md` (estado ✅/🟡/⬜ y mediciones) y el README si cambia el comportamiento o la
-   config. **Definición de terminado**: compila, probado, documentado, medido (si aplica), sin
-   warnings nuevos sin justificar.
+   - Medición antes/después si toca rendimiento (comandos en `docs/BENCHMARK.md`).
+5. **Issues** para bugs, ideas y tareas pendientes: usa `docs/ROADMAP.md` para ver qué está
+   priorizado y abre un issue con etiqueta del área (`core`, `ui`, `escudos`, `memory-saver`,
+   `linux`, `docs`, `benchmark`). Un bug debe traer: qué pasó, pasos para reproducir, SO, y si es
+   de rendimiento los números.
+6. **Al terminar una tarea**, actualiza `docs/ESTADO.md` (si cambia la foto: versión, tests,
+   límites), `docs/ROADMAP.md` (estado del item) y `CHANGELOG.md` si es release; el README solo si
+   cambia el comportamiento o la configuración. No añadas bitácoras/historial a README/MAPA/
+   BENCHMARK: si hace falta archivar detalle, va a `docs/historial/`. **Definición de terminado**:
+   `bash scripts/verify.sh` verde (o equivalente Windows + clippy), compila, probado (smoke de UI
+   si aplica), documentado, medido (si aplica), sin warnings nuevos sin justificar.
 
 ## 4. Si algo falla, ¿a quién le pregunto?
 
@@ -107,8 +114,8 @@ Linux, documentación y releases.
   qué hacen.
 - Switches de rendimiento/GPU: `src/app.rs` (`on_before_command_line_processing`). Cualquier switch
   nuevo se justifica con medición.
-- Bloqueo por red: `src/shields.rs` (`adblock-rust`). Inyecciones JS a páginas: `src/youtube.rs`
-  (documentar si se añade otra).
+- Bloqueo por red: `crates/jupiter-core/src/shields.rs` (`adblock-rust`). Inyecciones JS a
+  páginas: `src/app.rs` / `crates/jupiter-core/src/youtube.rs` (documentar si se añade otra).
 - Estado y UI nativa: todo lo compartido vive en `src/state.rs` (`AppState`); la UI nunca se toca
   desde hilos que no sean el hilo UI de CEF (`post_task(ThreadId::UI, ...)` para el ticker).
 - El historial atrás/adelante es propio (Rust) para sobrevivir a dormir pestañas; no volver a
@@ -149,13 +156,15 @@ Linux, documentación y releases.
   nativo `↓ N` (tooltip/progreso). `TabDownloadHandler` (fallo CEF #18) y
   `TabPermissionHandler` para `MULTIPLE_DOWNLOADS` (fallo CEF #19) no deben quitarse.
 
-## 6. Cómo medir (resumen; detalle en README)
+## 6. Cómo medir (resumen; detalle y cifras en `docs/BENCHMARK.md`)
 
 - **RAM/procesos**: `Get-Process -Name jupiter-rs | Measure-Object WorkingSet64 -Sum` y
   `Get-CimInstance Win32_Process -Filter "Name='jupiter-rs.exe'"` (ver tipos: browser, gpu-process,
   renderer, utility).
 - **CPU**: delta de la propiedad `CPU` de todos los procesos `jupiter-rs` en 10 s con el mismo vídeo
   y calidad forzada (4K) vs Firefox/Chromium; ojo: el % del Administrador de tareas es sobre todos
-  los hilos (1 % de 12 hilos = 0,12 de un núcleo).
+  los hilos (1 % de 12 hilos = 0,12 de un núcleo). En Linux, PSS sumado de `smaps_rollup` y ticks
+  de `/proc/<pid>/stat` en % de un núcleo (`scripts/bench.sh`).
 - **Vídeo**: `video.getVideoPlaybackQuality()` (frames perdidos) y `movie_player.getStatsForNerds()`
-  (códec/resolución). Todo lo medido se anota en `docs/MAPA.md`.
+  (códec/resolución). Indica SO, máquina, build y contexto (display real/Xvfb); todo lo medido se
+  anota en `docs/BENCHMARK.md` y en el PR.
