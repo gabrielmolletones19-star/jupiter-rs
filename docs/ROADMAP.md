@@ -20,13 +20,21 @@
 
 ### 2. Decisión de códecs/DRM (#106)
 - **Objetivo**: decidir con datos cómo cubrir H.264/AAC y DRM sin perder el foco en rendimiento.
-- **Matriz mínima** (anotar resultado y SO en `docs/CODECS.md`): YouTube 4K/1080p, X/Instagram/
-  TikTok (MP4 H.264/AAC), una videollamada, y un servicio con DRM (Netflix/Disney+/Spotify Web).
-  Probar en Windows/Victus (WebView2 con runtime compartido de Edge) y en Linux (CEF y WebKitGTK).
-- **Opciones a decidir** (una o varias): (a) mantener fallback manual y añadir aviso automático
-  al detectar vídeo no soportado; (b) canal Windows "full" con WebView2 (H.264/AAC/DRM, exe
-  409 KB, pero más RAM/CPU en reposo y solo Windows); (c) build de CEF con códecs solo si la
-  licencia/patentes y la procedencia son aceptables (no embeber builds de terceros sin auditar).
+- **Progreso (2026-12-25)**: sonda interactiva en `docs/pruebas/codecs.html`, guía/matriz en
+  `docs/CODECS-DECISION.md` y baseline CEF 158 Linux medido
+  (`docs/pruebas/resultado-cef-158-linux-2026-12-25.json`: H.264/AAC/HEVC no; VP9/AV1/Opus/
+  Vorbis/MP3 sí; EME expone API pero Widevine/PlayReady/ClearKey dan `NotSupportedError`).
+  **Falta**: ejecutar la sonda y la matriz en Windows/Victus (CEF + WebView2 con Edge
+  compartido), WebKitGTK y servicios reales; decidir.
+- **Matriz mínima** (anotar resultado y SO en `docs/CODECS-DECISION.md`/issue #106): YouTube
+  4K/1080p, X/Instagram/TikTok (MP4 H.264/AAC), una videollamada, y un servicio con DRM
+  (Netflix/Disney+/Spotify Web). Probar en Windows/Victus (WebView2 con runtime compartido de
+  Edge) y en Linux (CEF y WebKitGTK).
+- **Opciones a decidir** (una o varias): (a) mantener fallback (ya hay aviso automático de
+  vídeo no soportado) y documentar la limitación; (b) canal Windows "full" con WebView2
+  (H.264/AAC/DRM, exe 409 KB, pero más RAM/CPU en reposo y solo Windows); (c) build de CEF con
+  códecs solo si la licencia/patentes y la procedencia son aceptables (no embeber builds de
+  terceros sin auditar); (d) reproductor nativo fallback fuera de `<video>`.
 - **Criterio de aceptación**: decisión escrita en `docs/CODECS.md` + item(s) concretos movidos a
   Siguiente/Después; sin cambios en `master` antes de decidir.
 
