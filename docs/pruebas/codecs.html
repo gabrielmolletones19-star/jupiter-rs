@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sonda de códecs y DRM — Jupiter Rust</title>
+<style>
+  :root { color-scheme: dark; --bg:#15120f; --surface:#1e1a16; --surface2:#26211c; --border:#3a2f26; --text:#faf4ea; --muted:#c9b8a6; --accent:#c0714b; --ok:#7fb069; --bad:#d16a5a; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px; background:var(--bg); color:var(--text); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  p.lead { color: var(--muted); margin: 0 0 20px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin: 0 0 16px; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  td.ok { color: var(--ok); }
+  td.bad { color: var(--bad); }
+  code { background: var(--surface2); padding: 1px 5px; border-radius: 5px; font-size: 12.5px; }
+  button { cursor: pointer; border: 0; border-radius: 8px; background: var(--accent); color: #17110d; font-weight: 600; padding: 8px 12px; }
+  pre { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow: auto; font-size: 12.5px; max-height: 420px; }
+  ul { margin: 6px 0 0; padding-left: 20px; }
+  li { margin: 3px 0; }
+  a { color: #e2a27f; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sonda de códecs y DRM — Jupiter Rust</h1>
+  <p class="lead">Comprueba qué formatos puede reproducir este navegador y si expone DRM (EME). No hace peticiones de red; el informe se puede copiar y pegar en el issue</p>
+  <section>
+    <h2>Navegador</h2>
+    <table id="ua-table"><tbody></tbody></table>
+  </section>
+  <section>
+    <h2>Códecs (canPlayType y MediaSource)</h2>
+    <table id="codec-table">
+      <thead><tr><th>Formato</th><th>Tipo MIME / códec</th><th>canPlayType</th><th>MediaSource</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+  <section>
+    <h2>mediaCapabilities (decodificación)</h2>
+    <table id="mc-table">
+      <thead><tr><th>Prueba</th><th>soportado</th><th>smooth</th><th>powerEfficient</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+  <section>
+    <h2>DRM / EME (requestMediaKeySystemAccess)</h2>
+    <table id="eme-table">
+      <thead><tr><th>Key system</th><th>Resultado</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+  <section>
+    <h2>Informe (copiar y pegar en el issue #106)</h2>
+    <button type="button" id="copy">Copiar informe</button>
+    <span id="copy-status" role="status" style="margin-left:8px;color:var(--muted)"></span>
+    <pre id="report">Calculando…</pre>
+  </section>
+  <section>
+    <h2>Pruebas reales recomendadas (manual, con cuenta de prueba)</h2>
+    <ul>
+      <li><strong>YouTube:</strong> 1080p60 y 4K60; anotar códec/resolución con clic derecho → «Estadísticas para nerds».</li>
+      <li><strong>X / Instagram / TikTok:</strong> un vídeo MP4 H.264/AAC.</li>
+      <li><strong>Videollamada</strong> (Jitsi Meet u otra) con cámara/micrófono.</li>
+      <li><strong>DRM:</strong> Netflix / Disney+ / Spotify Web (iniciar sesión con cuenta de prueba; no usar datos personales).</li>
+      <li>Anotar SO, máquina/GPU, navegador y motor (CEF / WebView2 / WebKitGTK), y si reprodujo o no.</li>
+    </ul>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+
+  const CODECS = [
+    { label: "H.264 Baseline 480p", type: 'video/mp4; codecs="avc1.42E01E"' },
+    { label: "H.264 High 1080p", type: 'video/mp4; codecs="avc1.640028"' },
+    { label: "AAC-LC", type: 'audio/mp4; codecs="mp4a.40.2"' },
+    { label: "HEVC (hvc1)", type: 'video/mp4; codecs="hvc1.1.6.L93.B0"' },
+    { label: "VP9 (WebM)", type: 'video/webm; codecs="vp09.00.51.08"' },
+    { label: "VP9 (MP4)", type: 'video/mp4; codecs="vp09.00.51.08"' },
+    { label: "AV1 1080p (MP4)", type: 'video/mp4; codecs="av01.0.09M.08"' },
+    { label: "AV1 4K (MP4)", type: 'video/mp4; codecs="av01.0.13M.08"' },
+    { label: "Opus (WebM)", type: 'audio/webm; codecs="opus"' },
+    { label: "Vorbis (WebM)", type: 'audio/webm; codecs="vorbis"' },
+    { label: "MP3", type: "audio/mpeg" }
+  ];
+
+  const MC_TESTS = [
+    { label: "H.264 1080p60", kind: "video", cfg: { contentType: 'video/mp4; codecs="avc1.640028"', width: 1920, height: 1080, bitrate: 8000000, framerate: 60 } },
+    { label: "AAC-LC 128kbps", kind: "audio", cfg: { contentType: 'audio/mp4; codecs="mp4a.40.2"', channels: "2", bitrate: 128000, samplerate: 48000 } },
+    { label: "VP9 4K60", kind: "video", cfg: { contentType: 'video/webm; codecs="vp09.00.51.08"', width: 3840, height: 2160, bitrate: 20000000, framerate: 60 } },
+    { label: "AV1 4K60", kind: "video", cfg: { contentType: 'video/mp4; codecs="av01.0.13M.08"', width: 3840, height: 2160, bitrate: 20000000, framerate: 60 } }
+  ];
+
+  const KEY_SYSTEMS = [
+    "com.widevine.alpha",
+    "com.microsoft.playready",
+    "com.microsoft.playready.recommendation",
+    "org.w3.clearkey"
+  ];
+
+  const EME_CONFIG = [{
+    initDataTypes: ["cenc"],
+    videoCapabilities: [
+      { contentType: 'video/mp4; codecs="avc1.42E01E"' },
+      { contentType: 'video/mp4; codecs="avc1.640028"' }
+    ],
+    audioCapabilities: [{ contentType: 'audio/mp4; codecs="mp4a.40.2"' }]
+  }];
+
+  function cell(tr, text, cls) {
+    const td = document.createElement("td");
+    td.textContent = text;
+    if (cls) td.className = cls;
+    tr.appendChild(td);
+  }
+
+  function uaRow(tbody, key, value) {
+    const tr = document.createElement("tr");
+    cell(tr, key);
+    cell(tr, value);
+    tbody.appendChild(tr);
+  }
+
+  function yesNo(v) {
+    if (v === undefined || v === null) return "n/d";
+    return v ? "sí" : "no";
+  }
+
+  function yesNoClass(v) {
+    return v ? "ok" : "bad";
+  }
+
+  const report = {
+    fecha: new Date().toISOString(),
+    navegador: {
+      userAgent: navigator.userAgent,
+      uaData: null,
+      plataforma: navigator.platform || "n/d"
+    },
+    api: {
+      MediaSource: typeof window.MediaSource !== "undefined",
+      ManagedMediaSource: typeof window.ManagedMediaSource !== "undefined",
+      mediaCapabilities: !!(navigator.mediaCapabilities && navigator.mediaCapabilities.decodingInfo),
+      requestMediaKeySystemAccess: typeof navigator.requestMediaKeySystemAccess === "function",
+      MediaKeys: typeof window.MediaKeys !== "undefined"
+    },
+    codecs: {},
+    mediaCapabilities: {},
+    eme: {}
+  };
+
+  try {
+    if (navigator.userAgentData) {
+      report.navegador.uaData = {
+        brands: navigator.userAgentData.brands,
+        platform: navigator.userAgentData.platform,
+        mobile: navigator.userAgentData.mobile
+      };
+    }
+  } catch (e) {}
+
+  function render() {
+    const uaTbody = document.querySelector("#ua-table tbody");
+    uaRow(uaTbody, "User-Agent", report.navegador.userAgent);
+    if (report.navegador.uaData) {
+      uaRow(uaTbody, "userAgentData.brands", report.navegador.uaData.brands.map(function (b) { return b.brand + " " + b.version; }).join(", "));
+      uaRow(uaTbody, "userAgentData.platform", report.navegador.uaData.platform);
+    } else {
+      uaRow(uaTbody, "userAgentData", "no disponible");
+    }
+
+    const codecTbody = document.querySelector("#codec-table tbody");
+    CODECS.forEach(function (c) {
+      const info = report.codecs[c.label];
+      const tr = document.createElement("tr");
+      cell(tr, c.label);
+      cell(tr, c.type);
+      cell(tr, info.canPlayType || "''", info.canPlayType ? "ok" : "bad");
+      const mseText = info.mediaSource === null ? "n/d" : yesNo(info.mediaSource);
+      cell(tr, mseText, info.mediaSource === null ? "" : yesNoClass(info.mediaSource));
+      codecTbody.appendChild(tr);
+    });
+
+    const mcTbody = document.querySelector("#mc-table tbody");
+    MC_TESTS.forEach(function (t) {
+      const info = report.mediaCapabilities[t.label];
+      const tr = document.createElement("tr");
+      cell(tr, t.label);
+      if (!info) {
+        cell(tr, "no disponible");
+        cell(tr, "n/d");
+        cell(tr, "n/d");
+      } else if (info.error) {
+        cell(tr, "error: " + info.error);
+        cell(tr, "n/d");
+        cell(tr, "n/d");
+      } else {
+        cell(tr, yesNo(info.supported), yesNoClass(info.supported));
+        cell(tr, yesNo(info.smooth));
+        cell(tr, yesNo(info.powerEfficient));
+      }
+      mcTbody.appendChild(tr);
+    });
+
+    const emeTbody = document.querySelector("#eme-table tbody");
+    KEY_SYSTEMS.forEach(function (ks) {
+      const info = report.eme[ks] || "no comprobado";
+      const tr = document.createElement("tr");
+      cell(tr, ks);
+      const ok = /^disponible/.test(info);
+      cell(tr, info, ok ? "ok" : "bad");
+      emeTbody.appendChild(tr);
+    });
+
+    document.getElementById("report").textContent = JSON.stringify(report, null, 2);
+  }
+
+  async function run() {
+    const probe = document.createElement("video");
+    CODECS.forEach(function (c) {
+      let canPlay = "";
+      try { canPlay = probe.canPlayType(c.type); } catch (e) {}
+      let mse = null;
+      try {
+        if (window.MediaSource && typeof MediaSource.isTypeSupported === "function") {
+          mse = MediaSource.isTypeSupported(c.type);
+        }
+      } catch (e) {}
+      report.codecs[c.label] = { type: c.type, canPlayType: canPlay, mediaSource: mse };
+    });
+
+    if (navigator.mediaCapabilities && navigator.mediaCapabilities.decodingInfo) {
+      for (const t of MC_TESTS) {
+        try {
+          const config = { type: "media-source" };
+          config[t.kind] = t.cfg;
+          const res = await navigator.mediaCapabilities.decodingInfo(config);
+          report.mediaCapabilities[t.label] = {
+            supported: res.supported,
+            smooth: res.smooth,
+            powerEfficient: res.powerEfficient
+          };
+        } catch (e) {
+          report.mediaCapabilities[t.label] = { error: (e && e.name) ? e.name + ": " + e.message : String(e) };
+        }
+      }
+    }
+
+    if (typeof navigator.requestMediaKeySystemAccess === "function") {
+      for (const ks of KEY_SYSTEMS) {
+        try {
+          const access = await navigator.requestMediaKeySystemAccess(ks, EME_CONFIG);
+          report.eme[ks] = "disponible (" + access.keySystem + ")";
+        } catch (e) {
+          report.eme[ks] = "no (" + ((e && e.name) ? e.name : "error") + ")";
+        }
+      }
+    } else {
+      KEY_SYSTEMS.forEach(function (ks) {
+        report.eme[ks] = "API requestMediaKeySystemAccess ausente";
+      });
+    }
+
+    render();
+    window.__CODEC_PROBE__ = report;
+  }
+
+  const copyBtn = document.getElementById("copy");
+  copyBtn.addEventListener("click", function () {
+    const text = document.getElementById("report").textContent;
+    const status = document.getElementById("copy-status");
+    function done(ok) { status.textContent = ok ? "Copiado al portapapeles" : "No se pudo copiar: selecciona el texto"; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    } else {
+      done(false);
+    }
+  });
+
+  run().catch(function (e) {
+    report.error = String(e && e.stack ? e.stack : e);
+    render();
+    window.__CODEC_PROBE__ = report;
+  });
+})();
+</script>
+</body>
+</html>

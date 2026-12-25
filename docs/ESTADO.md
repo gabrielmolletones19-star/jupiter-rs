@@ -52,7 +52,9 @@
 `master` sigue en **CEF**. Puerta para promover otro motor: ≥30 % menos RAM/PSS y procesos que
 CEF en la misma máquina, CPU/1080p no peor y paridad en la matriz de webs/formularios/login.
 Ningún candidato la ha pasado todavía con paridad (detalle y cifras en
-[`EXPERIMENTOS.md`](EXPERIMENTOS.md) y [`BENCHMARK.md`](BENCHMARK.md)):
+[`EXPERIMENTOS.md`](EXPERIMENTOS.md) y [`BENCHMARK.md`](BENCHMARK.md)). Para la decisión de
+códecs/DRM (#106) hay guía de prueba en [`CODECS-DECISION.md`](CODECS-DECISION.md) y sonda
+interactiva en [`pruebas/codecs.html`](pruebas/codecs.html):
 
 | Candidato | Resultado medido | Estado |
 |---|---|---|

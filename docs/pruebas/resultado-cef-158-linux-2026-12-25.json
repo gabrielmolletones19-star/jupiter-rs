@@ -1,0 +1,120 @@
+{
+  "nota": "Sonda docs/pruebas/codecs.html en Jupiter CEF 158.1.1 (master), Linux X270, Xvfb/llvmpipe, perfil temporal, 2026-12-25. powerEfficient=false refleja llvmpipe sin GPU real.",
+  "informe": {
+    "fecha": "2026-12-25T22:50:07.806Z",
+    "navegador": {
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "uaData": {
+        "brands": [
+          {
+            "brand": "Google Chrome",
+            "version": "158"
+          },
+          {
+            "brand": "Chromium",
+            "version": "158"
+          },
+          {
+            "brand": "Not_A Brand",
+            "version": "24"
+          }
+        ],
+        "platform": "Linux",
+        "mobile": false
+      },
+      "plataforma": "Linux x86_64"
+    },
+    "api": {
+      "MediaSource": true,
+      "ManagedMediaSource": false,
+      "mediaCapabilities": true,
+      "requestMediaKeySystemAccess": true,
+      "MediaKeys": true
+    },
+    "codecs": {
+      "H.264 Baseline 480p": {
+        "type": "video/mp4; codecs=\"avc1.42E01E\"",
+        "canPlayType": "",
+        "mediaSource": false
+      },
+      "H.264 High 1080p": {
+        "type": "video/mp4; codecs=\"avc1.640028\"",
+        "canPlayType": "",
+        "mediaSource": false
+      },
+      "AAC-LC": {
+        "type": "audio/mp4; codecs=\"mp4a.40.2\"",
+        "canPlayType": "",
+        "mediaSource": false
+      },
+      "HEVC (hvc1)": {
+        "type": "video/mp4; codecs=\"hvc1.1.6.L93.B0\"",
+        "canPlayType": "",
+        "mediaSource": false
+      },
+      "VP9 (WebM)": {
+        "type": "video/webm; codecs=\"vp09.00.51.08\"",
+        "canPlayType": "probably",
+        "mediaSource": true
+      },
+      "VP9 (MP4)": {
+        "type": "video/mp4; codecs=\"vp09.00.51.08\"",
+        "canPlayType": "probably",
+        "mediaSource": true
+      },
+      "AV1 1080p (MP4)": {
+        "type": "video/mp4; codecs=\"av01.0.09M.08\"",
+        "canPlayType": "probably",
+        "mediaSource": true
+      },
+      "AV1 4K (MP4)": {
+        "type": "video/mp4; codecs=\"av01.0.13M.08\"",
+        "canPlayType": "probably",
+        "mediaSource": true
+      },
+      "Opus (WebM)": {
+        "type": "audio/webm; codecs=\"opus\"",
+        "canPlayType": "probably",
+        "mediaSource": true
+      },
+      "Vorbis (WebM)": {
+        "type": "audio/webm; codecs=\"vorbis\"",
+        "canPlayType": "probably",
+        "mediaSource": true
+      },
+      "MP3": {
+        "type": "audio/mpeg",
+        "canPlayType": "probably",
+        "mediaSource": true
+      }
+    },
+    "mediaCapabilities": {
+      "H.264 1080p60": {
+        "supported": false,
+        "smooth": false,
+        "powerEfficient": false
+      },
+      "AAC-LC 128kbps": {
+        "supported": false,
+        "smooth": false,
+        "powerEfficient": false
+      },
+      "VP9 4K60": {
+        "supported": true,
+        "smooth": true,
+        "powerEfficient": false
+      },
+      "AV1 4K60": {
+        "supported": true,
+        "smooth": true,
+        "powerEfficient": false
+      }
+    },
+    "eme": {
+      "com.widevine.alpha": "no (NotSupportedError)",
+      "com.microsoft.playready": "no (NotSupportedError)",
+      "com.microsoft.playready.recommendation": "no (NotSupportedError)",
+      "org.w3.clearkey": "no (NotSupportedError)"
+    }
+  }
+}

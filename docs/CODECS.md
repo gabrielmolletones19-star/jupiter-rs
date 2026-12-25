@@ -5,6 +5,8 @@
 
 Este documento registra qué reproduce Jupiter Rust hoy, por qué faltan códecs y qué alternativas
 gratuitas hay para mejorar la compatibilidad sin romper la ligereza ni la portabilidad.
+**Plan de prueba y decisión (#106)**: [`CODECS-DECISION.md`](CODECS-DECISION.md) ·
+**sonda interactiva**: [`pruebas/codecs.html`](pruebas/codecs.html).
 
 ## Estado actual (CEF 158 oficial)
 
@@ -133,7 +135,8 @@ ya los licencia. Antes de publicar una build con códecs propios o de terceros, 
 
 ## Rutina de seguimiento
 
-Revisar cada ~2 meses o al subir el major de CEF / Edge:
+Revisar cada ~2 meses o al subir el major de CEF / Edge. Antes de decidir #106, ejecutar la
+[guía de prueba y decisión](CODECS-DECISION.md) y pegar la sonda en el issue:
 
 - [ ] Estado del issue CEF #3559 (códecs con decoders del sistema).
 - [ ] Builds de CEF con códecs de terceros (versiones, cambios, si son reproducibles).
