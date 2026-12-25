@@ -673,7 +673,7 @@ wrap_request_handler! {
         fn on_before_browse(
             &self,
             browser: Option<&mut Browser>,
-            _frame: Option<&mut Frame>,
+            frame: Option<&mut Frame>,
             request: Option<&mut Request>,
             _user_gesture: i32,
             _is_redirect: i32,
@@ -683,9 +683,12 @@ wrap_request_handler! {
             let tab_id = browser
                 .as_ref()
                 .and_then(|b| crate::browser::tab_id_for_browser(b));
-            // Aviso de medio no soportado: abre la página actual en el navegador del sistema.
+            // Aviso de medio no soportado: abre la página actual en el navegador del sistema
+            // (solo desde el marco principal; el aviso nunca se inyecta en iframes).
             if jupiter_core::media_notice::is_open_system_url(&url) {
-                crate::browser::open_active_in_system();
+                if frame.is_some_and(|f| f.is_main() != 0) {
+                    crate::browser::open_active_in_system();
+                }
                 return 1;
             }
             // Solo HTTPS (opt-in): los enlaces http:// de hosts públicos se reescriben a https://.
