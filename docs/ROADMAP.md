@@ -60,13 +60,13 @@
 
 ## Siguiente (tras Ahora)
 
-### 4. Arrastrar y reordenar pestañas con el ratón (#108)
-- Arrastrar una pestaña en la barra nativa para reordenar (mover visual + soltar), guardar
-  `session.txt` al instante; no romper clic/cierre (fallo CEF #22) ni el reordenado por teclado
-  y paleta (PR #81).
-- **Criterio de aceptación**: reordenar con ratón real en Xvfb/Windows, orden persistido tras
-  reiniciar, sin procesos/renderers extra, tests puros del cálculo de posición si aplica y smoke
-  UIA/captura.
+### 4. Arrastrar y reordenar pestañas con el ratón (#108) — limitado por CEF Views 158
+- **Hallazgo (2026-12-28)**: CEF Views 158 no expone eventos de ratón de arrastre sobre hijos
+  (`ViewDelegate`/`ButtonDelegate` no tienen mouse move/down; ver `docs/CEF-FALLOS.md` #24).
+  Hacerlo exigiría hooks nativos por SO (Win32 WndProc / X11/Wayland), fuera de la capa CEF
+  Views; no se implementa. Se mantiene el reordenado oficial por teclado
+  (`Ctrl+Mayús+Pág.Arriba/Abajo`) y paleta (`Ctrl+K → Mover pestaña…`), ya con persistencia en
+  `session.txt`. Pendiente decidir cierre del issue #108 con esta justificación.
 
 ### 5. Fallback automático de vídeo no soportado ✅ (2026-12-25)
 - `MEDIA_WATCH_SCRIPT` (`src/app.rs`) detecta errores de códec 3/4 en `<video>`/`<audio>` del
