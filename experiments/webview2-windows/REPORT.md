@@ -213,6 +213,77 @@ Límites actuales de la suspensión:
 - `MemoryUsageTargetLevel LOW` depende de `ICoreWebView2_19`; si el runtime no lo expone se
   registra `MEM_LEVEL_UNAVAILABLE` y se continúa con `TrySuspend`.
 
+## Avance 2026-12-28 — descarte completo de pestañas ocultas (`--tab-mode discard`)
+
+Se añade modo de ciclo de vida por flag `--tab-mode hide|discard` (por defecto `hide`, el
+comportamiento anterior de `SetIsVisible(false)` + `TrySuspend`/`MemoryUsageTargetLevel LOW`).
+En `discard`, al ocultar una pestaña que ya fue activa:
+
+- Se toma su `ICoreWebView2Controller`/`ICoreWebView2`, se llama a `controller.Close()` y se
+  sueltan las referencias (`DISCARD [tN] oculta`). El `Tab` queda como metadato con `id`,
+  `title`, `url` y `controller=None`; el proceso renderer asociado termina.
+- La URL se mantiene al día no solo en `NavigationStarting`, sino con `SourceChanged`
+  (`SOURCE [tN]`), y la URL inicial se guarda ya en `Tab.url` desde la creación.
+- Al volver a la pestaña, `apply_layout` detecta `controller=None` y recrea controller y
+  WebView2 con el mismo `id` (`TAB_RESTORE [tN] url=...`), reengancha todos los handlers
+  (script de inicio, bloqueador, título, `SourceChanged`, `NavigationCompleted`,
+  `NewWindowRequested`, atajos) y navega a la URL guardada (`TAB_RESTORED`, `NAV_DONE`).
+  El título guardado se conserva en la barra hasta que llega el nuevo `DocumentTitleChanged`.
+- Cerrar la pestaña activa con las demás descartadas reanuda la siguiente recreándola; cerrar
+  la última cierra la ventana. Las pestañas `--tab` iniciales (nunca activadas) siguen cargando
+  completas hasta el primer cambio de pestaña. En modo `discard`, `--no-suspend` no aplica.
+
+Prueba funcional (solo clics por `PostMessage` y CDP; sin controlar el foco de otras
+ventanas): arranque con `--url https://example.com/` (t1), dos clics en `+` (t2/t3), clic en
+t1 → `TAB_RESTORE [t1] url=https://example.com/`, `TITLE [t1] Example Domain`,
+`NAV_DONE [t1] success=true` y `DISCARD [t3]`; alternar t1↔t2 varias veces; `window.open`
+desde CDP creó `t4` con título `Popup` y descartó `t1`; cerrar t4→t3, t3→t2, t2→t1 y t1 cerró
+la ventana (`LAST_TAB_CLOSED`, `EXIT`) con **0** `msedgewebview2.exe` restantes del perfil.
+Durante todo el ciclo `/json/list` de CDP muestra solo la pestaña activa (1 target): los
+controllers ocultos ya no existen. Release actual: **474 624 B** (~463 KB).
+
+Medición en reposo (`bench.ps1`, release, perfil temporal nuevo, ventana real, 8 s tras 4 s de
+reposo, CDP apagado, pestañas = página interna abiertas con clic en `+`; 1 pestaña no tiene
+pestañas ocultas, así que `hide` y `discard` coinciden):
+
+| Escenario (reposo) | Procesos | WS | Privada | CPU (% total 12 hilos) | De un núcleo |
+|---|---:|---:|---:|---:|---:|
+| 1 pestaña | 7 | 335 MiB | 161 MiB | 0,05 % | 0,01 |
+| 3 pestañas · `hide` (2 ocultas suspendidas) | 9 | 401 MiB | 246 MiB | 0,39 % | 0,05 |
+| 3 pestañas · `discard` (2 ocultas descartadas) | **7** | **338 MiB** | **164 MiB** | 0,03 % | ~0,00 |
+| 5 pestañas · `hide` (4 ocultas suspendidas) | 11 | 428 MiB | 317 MiB | 0,05 % | 0,01 |
+| 5 pestañas · `discard` (4 ocultas descartadas) | **7** | **338 MiB** | **167 MiB** | 0 % | 0,00 |
+
+Resumen: con `discard` la memoria y procesos quedan planos (~1 pestaña: 7 procesos, ~338 MiB
+WS, ~165 MiB privada) aunque haya 3 o 5 pestañas; frente a `hide`, con 3 pestañas ahorra
+2 procesos / 63 MiB WS / 82 MiB privada y con 5 pestañas 4 procesos / 90 MiB WS / 150 MiB
+privada. En `hide` cada pestaña oculta suspendida añade ~1 renderer y ~+25–45 MiB WS y
+~+39–52 MiB privada (los renderers suspendidos retienen ~20 MiB privados cada uno). El coste
+de `discard`: al volver se recarga la página (~0,1–0,3 s en `example.com`/página interna en el
+log; se pierde scroll, estado JS, formularios e historial atrás/adelante, y no hay caché de
+pestaña hibernada).
+
+Comparación con CEF en esta máquina: no se midieron 3/5 pestañas contra el `.exe` de Jupiter
+CEF porque la app no tiene un modo CLI/harness para abrir N pestañas y habría que controlar
+la ventana real del escritorio (prohibido por `AGENTS.md`); queda como referencia externa:
+CEF Windows 1 pestaña nueva = **5 procesos / 307 MiB WS / 198 MiB privada** (misma máquina,
+medición 2026-12-21 de `REPORT.md`), y CEF Linux/Xvfb S1 3 pestañas vivas = 9 procesos /
+503,7 MiB PSS / 338,9 MiB privada (`docs/BENCHMARK.md`, otro SO/entorno). Aun con `discard`,
+WebView2 sigue en **7 procesos y ~338 MiB WS** con 1 pestaña activa frente a 5 / 307 MiB de
+CEF Windows: no cumple la puerta de ≥30 % menos RAM/procesos; el descarte sí hace que el
+coste marginal por pestaña sea casi nulo.
+
+Límites de `discard` y siguientes pasos:
+- Pierde estado vivo de la pestaña (scroll, DOM/JS, formularios sin enviar, historial
+  atrás/adelante y sesión de página); solo restaura la URL actual. Para producto haría falta
+  snapshot/scroll/form state o un modo híbrido (mantener N activas y descartar el resto).
+- El trabajo de recrear controller/navegar es síncrono para el cambio de pestaña (~100–300 ms
+  medidos en log local); se podría solapar con un splash/miniatura o hacer un pool.
+- No se descartan las pestañas `--tab` iniciales hasta el primer cambio; no hay umbral por
+  memoria/tiempo ni botón de "hibernar todas".
+- Siguiente: medir con webs reales (YouTube/GitHub) y CEF multi-pestaña vía harness aislado;
+  probar restauración de formulario/scroll si se quiere UX sin pérdida.
+
 ## Decisión y siguientes pasos
 
 **No se promociona a backend principal de Windows ni se mergea a `master`.** La puerta pedía
@@ -230,8 +301,9 @@ acepta el runtime de Edge y se valida una matriz más amplia). Si se continúa:
 2. Probar flags de rendimiento en `CoreWebView2EnvironmentOptions` (p. ej.
    `--disable-direct-composition`, límites de procesos/GPU) para ver si baja el 0,42 núcleo en
    4K sin romper hardware decode.
-3. Añadir chrome/tabs nativas (avance 2026-12-23: multipestaña básica con barra GDI y atajos
-   ya en la PoC) y medir arranque/memoria con varias pestañas, formularios/login reales,
-   DRM/Widevine y política de actualizaciones del runtime Edge.
+3. Añadir chrome/tabs nativas (avances 2026-12-23 y 2026-12-28: multipestaña con barra GDI,
+   atajos, suspensión y descarte completo `--tab-mode discard` ya en la PoC) y medir arranque/
+   memoria con varias pestañas, formularios/login reales, DRM/Widevine y política de
+   actualizaciones del runtime Edge.
 4. Repetir la matriz S3 (10 webs representativas) y decidir si merece un canal opcional; no
    sustituye a CEF en Linux ni es Rust puro (Blink/V8/Edge).

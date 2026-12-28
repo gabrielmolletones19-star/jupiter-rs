@@ -27,7 +27,8 @@ use webview2_com::{
     CreateCoreWebView2EnvironmentCompletedHandler, DocumentTitleChangedEventHandler,
     Microsoft::Web::WebView2::Win32::*, NavigationCompletedEventHandler,
     NavigationStartingEventHandler, NewWindowRequestedEventHandler,
-    TrySuspendCompletedHandler, WebResourceRequestedEventHandler, take_pwstr,
+    SourceChangedEventHandler, TrySuspendCompletedHandler, WebResourceRequestedEventHandler,
+    take_pwstr,
 };
 use windows::Win32::Foundation::{
     COLORREF, E_FAIL, E_POINTER, HINSTANCE, HWND, LPARAM, LRESULT, RECT, WPARAM,
@@ -55,14 +56,21 @@ use windows::core::{BOOL, Interface, PCWSTR, PWSTR, w};
 static START: OnceLock<Instant> = OnceLock::new();
 static LOG_FILE: OnceLock<Mutex<Option<fs::File>>> = OnceLock::new();
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum TabMode {
+    Hide,
+    Discard,
+}
+
 struct Tab {
     id: u32,
-    controller: ICoreWebView2Controller,
-    webview: ICoreWebView2,
+    controller: Option<ICoreWebView2Controller>,
+    webview: Option<ICoreWebView2>,
     title: String,
     url: String,
     activated: bool,
     suspended: bool,
+    discarded: bool,
 }
 
 thread_local! {
@@ -74,7 +82,9 @@ thread_local! {
     static MAIN_HWND: Cell<Option<HWND>> = const { Cell::new(None) };
     static NEXT_ID: Cell<u32> = const { Cell::new(1) };
     static CREATING: Cell<bool> = const { Cell::new(false) };
+    static RESTORING: Cell<bool> = const { Cell::new(false) };
     static SUSPEND_ENABLED: Cell<bool> = const { Cell::new(true) };
+    static TAB_MODE: Cell<TabMode> = const { Cell::new(TabMode::Hide) };
     static PENDING_POPUPS: RefCell<std::collections::VecDeque<String>> =
         RefCell::new(std::collections::VecDeque::new());
 }
@@ -288,10 +298,11 @@ fn active_tab_id() -> Option<u32> {
 
 struct TabSnap {
     id: u32,
-    controller: ICoreWebView2Controller,
-    webview: ICoreWebView2,
+    controller: Option<ICoreWebView2Controller>,
+    webview: Option<ICoreWebView2>,
     activated: bool,
     suspended: bool,
+    discarded: bool,
 }
 
 fn webview_is_suspended(webview: &ICoreWebView2) -> bool {
@@ -396,7 +407,101 @@ fn mark_tab_state(id: u32, activated: Option<bool>, suspended: Option<bool>) {
     });
 }
 
-fn apply_layout(hwnd: HWND, manage_suspend: bool) {
+fn discard_tab(id: u32, why: &str) -> bool {
+    let taken = TABS.with(|t| {
+        let mut tabs = t.borrow_mut();
+        if let Some(tab) = tabs.iter_mut().find(|tab| tab.id == id) {
+            if tab.controller.is_none() {
+                None
+            } else {
+                let ctrl = tab.controller.take();
+                let wv = tab.webview.take();
+                tab.suspended = false;
+                tab.discarded = true;
+                Some((ctrl, wv))
+            }
+        } else {
+            None
+        }
+    });
+    let Some((ctrl, _wv)) = taken else {
+        return false;
+    };
+    if let Some(ctrl) = ctrl {
+        unsafe {
+            let _ = ctrl.Close();
+        }
+    }
+    log(&format!("DISCARD [t{id}] {why}"));
+    true
+}
+
+fn build_tab_webview(
+    hwnd: HWND,
+    id: u32,
+    env: &ICoreWebView2Environment,
+) -> PocResult<(ICoreWebView2Controller, ICoreWebView2)> {
+    let controller = {
+        let (tx, rx) = mpsc::channel();
+        let env2 = env.clone();
+        CreateCoreWebView2ControllerCompletedHandler::wait_for_async_operation(
+            Box::new(move |handler| unsafe {
+                env2.CreateCoreWebView2Controller(hwnd, &handler)
+                    .map_err(webview2_com::Error::WindowsError)
+            }),
+            Box::new(move |error_code, controller| -> windows::core::Result<()> {
+                error_code?;
+                tx.send(controller.ok_or_else(|| windows::core::Error::from(E_POINTER)))
+                    .map_err(|_| windows::core::Error::from(E_FAIL))?;
+                Ok(())
+            }),
+        )?;
+        rx.recv()
+            .map_err(|_| webview2_com::Error::SendError)??
+    };
+    let webview = unsafe { controller.CoreWebView2()? };
+    setup_tab_handlers(hwnd, id, &controller, &webview, env)?;
+    Ok((controller, webview))
+}
+
+fn restore_tab(hwnd: HWND, id: u32) -> PocResult<()> {
+    let env = ENVIRONMENT
+        .with(|e| e.borrow().clone())
+        .ok_or("sin ICoreWebView2Environment")?;
+    let (saved_url, saved_title) = TABS.with(|t| {
+        t.borrow()
+            .iter()
+            .find(|tab| tab.id == id)
+            .map(|tab| (tab.url.clone(), tab.title.clone()))
+            .unwrap_or_default()
+    });
+    let target = if saved_url.is_empty() {
+        START_PAGE.with(|s| s.borrow().clone())
+    } else {
+        saved_url
+    };
+    log(&format!("TAB_RESTORE [t{id}] url={}", short_url(&target)));
+    let (controller, webview) = build_tab_webview(hwnd, id, &env)?;
+    TABS.with(|t| {
+        let mut tabs = t.borrow_mut();
+        if let Some(tab) = tabs.iter_mut().find(|tab| tab.id == id) {
+            tab.controller = Some(controller);
+            tab.webview = Some(webview.clone());
+            if !saved_title.is_empty() {
+                tab.title = saved_title.clone();
+            }
+            tab.discarded = false;
+            tab.suspended = false;
+        }
+    });
+    let target_wide = wide(&target);
+    log(&format!("NAVIGATE [t{id}] {}", short_url(&target)));
+    unsafe { webview.Navigate(PCWSTR(target_wide.as_ptr()))? };
+    log(&format!("TAB_RESTORED [t{id}] url={}", short_url(&target)));
+    Ok(())
+}
+
+fn apply_layout(hwnd: HWND, manage_lifecycle: bool) {
     let mut cr = RECT::default();
     unsafe {
         let _ = GetClientRect(hwnd, &mut cr);
@@ -411,6 +516,31 @@ fn apply_layout(hwnd: HWND, manage_suspend: bool) {
         bottom: h.max(bar),
     };
     let active = active_index();
+    let mode = TAB_MODE.with(|m| m.get());
+    let suspend_managed =
+        manage_lifecycle && mode == TabMode::Hide && SUSPEND_ENABLED.with(|s| s.get());
+    let discard_managed = manage_lifecycle && mode == TabMode::Discard;
+
+    if discard_managed {
+        let active_needs_restore = TABS.with(|t| {
+            t.borrow()
+                .get(active)
+                .map(|tab| tab.controller.is_none())
+                .unwrap_or(false)
+        });
+        if active_needs_restore && !RESTORING.with(|r| r.get()) {
+            RESTORING.with(|r| r.set(true));
+            let res = restore_tab(hwnd, {
+                let idx = active_index();
+                TABS.with(|t| t.borrow().get(idx).map(|tab| tab.id).unwrap_or(0))
+            });
+            RESTORING.with(|r| r.set(false));
+            if let Err(e) = res {
+                log(&format!("RESTORE_ERROR {e}"));
+            }
+        }
+    }
+
     let snapshot: Vec<TabSnap> = TABS.with(|t| {
         t.borrow()
             .iter()
@@ -420,36 +550,49 @@ fn apply_layout(hwnd: HWND, manage_suspend: bool) {
                 webview: tab.webview.clone(),
                 activated: tab.activated,
                 suspended: tab.suspended,
+                discarded: tab.discarded,
             })
             .collect()
     });
-    let suspend_managed = manage_suspend && SUSPEND_ENABLED.with(|s| s.get());
-    for (i, tab) in snapshot.iter().enumerate() {
-        let visible = i == active;
-        if visible {
+
+    // 1) Pestaña activa: reanudar/mostrar antes de tocar las ocultas.
+    if let Some(tab) = snapshot.get(active) {
+        if let (Some(controller), Some(webview)) = (&tab.controller, &tab.webview) {
             if suspend_managed {
-                let was = tab.suspended || webview_is_suspended(&tab.webview);
+                let was = tab.suspended || webview_is_suspended(webview);
                 if was {
-                    resume_tab(tab.id, &tab.webview);
+                    resume_tab(tab.id, webview);
                 }
                 if was || tab.activated {
-                    set_memory_level(tab.id, &tab.webview, false);
+                    set_memory_level(tab.id, webview, false);
                 }
+            }
+            if suspend_managed || discard_managed {
                 mark_tab_state(tab.id, Some(true), Some(false));
             }
             unsafe {
-                let _ = tab.controller.SetBounds(bounds);
-                let _ = tab.controller.SetIsVisible(true);
+                let _ = controller.SetBounds(bounds);
+                let _ = controller.SetIsVisible(true);
             }
-        } else {
+        }
+    }
+
+    // 2) Pestañas ocultas: ocultar y suspender o descartar según modo.
+    for (i, tab) in snapshot.iter().enumerate() {
+        if i == active {
+            continue;
+        }
+        if let (Some(controller), Some(webview)) = (&tab.controller, &tab.webview) {
             unsafe {
-                let _ = tab.controller.SetBounds(bounds);
-                let _ = tab.controller.SetIsVisible(false);
+                let _ = controller.SetBounds(bounds);
+                let _ = controller.SetIsVisible(false);
             }
             if suspend_managed && tab.activated && !tab.suspended {
-                if suspend_tab(tab.id, &tab.webview) {
+                if suspend_tab(tab.id, webview) {
                     mark_tab_state(tab.id, None, Some(true));
                 }
+            } else if discard_managed && tab.activated && !tab.discarded {
+                discard_tab(tab.id, "oculta");
             }
         }
     }
@@ -457,7 +600,11 @@ fn apply_layout(hwnd: HWND, manage_suspend: bool) {
 
 fn focus_controller() {
     let idx = active_index();
-    let ctrl = TABS.with(|t| t.borrow().get(idx).map(|tab| tab.controller.clone()));
+    let ctrl = TABS.with(|t| {
+        t.borrow()
+            .get(idx)
+            .and_then(|tab| tab.controller.clone())
+    });
     if let Some(c) = ctrl {
         unsafe {
             let _ = c.MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
@@ -773,8 +920,10 @@ fn handle_bar_click(hwnd: HWND, x: i32, y: i32) {
 fn close_all_tabs() {
     let tabs: Vec<Tab> = TABS.with(|t| t.borrow_mut().drain(..).collect());
     for tab in tabs {
-        unsafe {
-            let _ = tab.controller.Close();
+        if let Some(controller) = tab.controller {
+            unsafe {
+                let _ = controller.Close();
+            }
         }
     }
     ACTIVE.with(|a| a.set(0));
@@ -834,8 +983,10 @@ fn close_tab(hwnd: HWND, idx: usize) {
         active_before
     };
     ACTIVE.with(|a| a.set(new_active));
-    unsafe {
-        let _ = tab.controller.Close();
+    if let Some(controller) = tab.controller {
+        unsafe {
+            let _ = controller.Close();
+        }
     }
     log(&format!(
         "TAB_CLOSE [t{}] idx={idx} restan={len_after}",
@@ -896,26 +1047,6 @@ fn create_tab(hwnd: HWND, url: Option<String>, activate: bool) -> PocResult<()> 
         .with(|e| e.borrow().clone())
         .ok_or("sin ICoreWebView2Environment")?;
     let target = url.unwrap_or_else(|| START_PAGE.with(|s| s.borrow().clone()));
-
-    let controller = {
-        let (tx, rx) = mpsc::channel();
-        let env2 = env.clone();
-        CreateCoreWebView2ControllerCompletedHandler::wait_for_async_operation(
-            Box::new(move |handler| unsafe {
-                env2.CreateCoreWebView2Controller(hwnd, &handler)
-                    .map_err(webview2_com::Error::WindowsError)
-            }),
-            Box::new(move |error_code, controller| -> windows::core::Result<()> {
-                error_code?;
-                tx.send(controller.ok_or_else(|| windows::core::Error::from(E_POINTER)))
-                    .map_err(|_| windows::core::Error::from(E_FAIL))?;
-                Ok(())
-            }),
-        )?;
-        rx.recv()
-            .map_err(|_| webview2_com::Error::SendError)??
-    };
-    let webview = unsafe { controller.CoreWebView2()? };
     let id = NEXT_ID.with(|n| {
         let v = n.get();
         n.set(v.saturating_add(1));
@@ -923,16 +1054,17 @@ fn create_tab(hwnd: HWND, url: Option<String>, activate: bool) -> PocResult<()> 
     });
     log(&format!("TAB_CREATE [t{id}] url={}", short_url(&target)));
 
-    setup_tab_handlers(hwnd, id, &controller, &webview, &env)?;
+    let (controller, webview) = build_tab_webview(hwnd, id, &env)?;
 
     let tab = Tab {
         id,
-        controller: controller.clone(),
-        webview: webview.clone(),
+        controller: Some(controller),
+        webview: Some(webview.clone()),
         title: String::new(),
-        url: String::new(),
+        url: target.clone(),
         activated: false,
         suspended: false,
+        discarded: false,
     };
     let idx = TABS.with(|t| {
         let mut tabs = t.borrow_mut();
@@ -1031,6 +1163,22 @@ fn setup_tab_handlers(
         Ok(())
     }));
     unsafe { webview.add_NavigationStarting(&start_handler, &mut token)? };
+
+    let source_handler = SourceChangedEventHandler::create(Box::new(move |sender, _args| {
+        if let Some(wv) = sender {
+            let mut ptr = PWSTR::null();
+            if unsafe { wv.Source(&mut ptr) }.is_ok() {
+                let uri = take_pwstr(ptr);
+                if !uri.is_empty() {
+                    update_tab_url(id, &uri);
+                    log(&format!("SOURCE [t{id}] {}", short_url(&uri)));
+                    invalidate_bar(hwnd);
+                }
+            }
+        }
+        Ok(())
+    }));
+    unsafe { webview.add_SourceChanged(&source_handler, &mut token)? };
 
     let completed_handler = NavigationCompletedEventHandler::create(Box::new(move |_sender, args| {
         let mut ok = false;
@@ -1225,12 +1373,19 @@ fn main() -> PocResult<()> {
     let mut extra_tabs: Vec<String> = Vec::new();
     let mut user_data_arg: Option<String> = None;
     let mut log_arg: Option<String> = None;
+    let mut tab_mode_arg: Option<String> = None;
     let mut no_suspend = false;
     let mut i = 1;
     while i < args.len() {
         match args[i].as_str() {
             "--no-suspend" => {
                 no_suspend = true;
+            }
+            "--tab-mode" => {
+                i += 1;
+                if let Some(v) = args.get(i) {
+                    tab_mode_arg = Some(v.clone());
+                }
             }
             "--url" => {
                 i += 1;
@@ -1275,8 +1430,24 @@ fn main() -> PocResult<()> {
     if no_suspend {
         SUSPEND_ENABLED.with(|s| s.set(false));
     }
+    let mode = if tab_mode_arg.as_deref() == Some("discard") {
+        TabMode::Discard
+    } else {
+        TabMode::Hide
+    };
+    TAB_MODE.with(|m| m.set(mode));
+    if let Some(m) = tab_mode_arg.as_deref() {
+        if m != "hide" && m != "discard" {
+            log(&format!("TAB_MODE_INVALID {m} (se usa hide)"));
+        }
+    }
     log(&format!(
-        "SUSPEND_SETTING enabled={}",
+        "TAB_MODE mode={} SUSPEND_SETTING enabled={}",
+        if mode == TabMode::Discard {
+            "discard"
+        } else {
+            "hide"
+        },
         SUSPEND_ENABLED.with(|s| s.get())
     ));
 
