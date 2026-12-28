@@ -122,7 +122,7 @@ jobs:
           key: linux-release
           cache-targets: false
       - name: Install build tools
-        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build gcc g++ clang
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build gcc g++ clang rpm
       - name: Resolve tag, publish flag and version
         shell: bash
         run: |
@@ -150,7 +150,7 @@ jobs:
           } >> "$GITHUB_ENV"
       - name: Tests
         run: bash scripts/build.sh test --release --locked
-      - name: Package portable tar.gz
+      - name: Package portable tar.gz, .deb and .rpm
         run: bash scripts/package-linux.sh
       - name: Upload packaged artifact
         uses: actions/upload-artifact@v7
@@ -159,6 +159,7 @@ jobs:
           path: |
             dist/JupiterRust-*-linux-x64.tar.gz
             dist/JupiterRust-*-linux-x64.deb
+            dist/JupiterRust-*-linux-x64.rpm
             dist/SHA256SUMS-linux.txt
           retention-days: 14
       - name: Publish Linux asset on GitHub Release
@@ -171,5 +172,6 @@ jobs:
           gh release upload "$TAG" \
             "dist/JupiterRust-$VERSION-linux-x64.tar.gz" \
             "dist/JupiterRust-$VERSION-linux-x64.deb" \
+            "dist/JupiterRust-$VERSION-linux-x64.rpm" \
             "dist/SHA256SUMS-linux.txt" --clobber
           echo "Asset Linux subido a https://github.com/gabrielmolletones19-star/jupiter-rs/releases/tag/$TAG"

@@ -42,7 +42,7 @@
   abrir/abrir PDF/carpeta/vaciar lista.
 - **Extras**: páginas internas (Ajustes, Historial, Marcadores, Contraseñas, Perfiles,
   Actualizaciones, Juegos 2048/Serpiente/Doom, Nueva pestaña con widgets, Clima opt-in, Paleta),
-  actualizador nativo, release automática, `.deb` + `.desktop`, DevTools integrado y CDP opt-in
+  actualizador nativo, release automática, `.deb`/`.rpm` + `.desktop`, DevTools integrado y CDP opt-in
   (`JUPITER_CDP_PORT>0`).
 - **Arquitectura**: núcleo puro en `crates/jupiter-core` y capa neutral `EngineBackend`
   (`src/engine.rs`) con `CefBackend`; UI aún ligada a CEF Views.
@@ -79,7 +79,8 @@ Widevine/PlayReady/ClearKey (HEVC no); falta matriz de servicios reales con cuen
   pantalla real (#109); CEF `LabelButton` no expone rol/estado checked (va en el nombre).
 - **Windows**: instalador y portable sin firma de código (SmartScreen avisa; #105).
 - **Linux**: GUI validada en Xvfb; falta prueba en escritorio real X11/Wayland, HiDPI y VA-API
-  con GPU compatible (#107). Paquetes: `.deb` y `.tar.gz`; opcional rpm/AppImage (#126).
+  con GPU compatible (#107). Paquetes: `.deb`, `.tar.gz` y `.rpm` (generado con `rpmbuild`, aún
+  sin probar en Fedora/openSUSE limpios; #126). AppImage descartado por sandbox/FUSE de CEF (#126).
 - **Sin sincronización** entre dispositivos.
 - **Mica** en Windows: DWM acepta los atributos pero las vistas CEF Views son opacas; queda
   experimental y apagado (`mica=0`).

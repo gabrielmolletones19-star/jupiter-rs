@@ -91,7 +91,18 @@
 ### 8. Empaquetado Linux adicional (#126)
 - Evaluar AppImage y/o RPM (ya hay `.deb` + `.tar.gz` + `.desktop`). Si no aporta valor claro,
   cerrar el issue con la decisión documentada.
-- **Criterio de aceptación**: paquete probado en entorno limpio o issue cerrado con motivo.
+- **Hecho (rama)**: `.rpm` opcional en `scripts/package-linux.sh` con `rpmbuild` (spec generado,
+  mismo árbol que el `.deb`, `--no-rpm` para omitirlo, checksum en `SHA256SUMS-linux.txt`) y en
+  el workflow de release (instala `rpm` y publica el asset).
+- **Decisión AppImage: descartado**. Con CEF/Chromium el sandbox (`chrome-sandbox` con SUID o
+  user namespaces) choca con el montaje FUSE de solo lectura de AppImage (el helper pierde SUID;
+  exigiría `--no-sandbox`, rebajando seguridad), además de depender de FUSE/`libfuse2` (ausente
+  por defecto en Ubuntu 24.04+ y Fedora) y del tamaño (~388 MB comprimido). El `.tar.gz` portable
+  ya cubre ejecutar sin instalar y `.deb`/`.rpm` la integración de escritorio.
+- **Pendiente (no se puede probar desde Windows)**: instalar, lanzar desde menú y desinstalar el
+  `.rpm` en Fedora y openSUSE limpios. Si falla, corregir el spec o retirar el `.rpm` del release.
+- **Criterio de aceptación**: `.rpm` probado en entorno limpio (Fedora/openSUSE) o issue cerrado
+  con motivo documentado.
 
 ## Después / aparcado
 

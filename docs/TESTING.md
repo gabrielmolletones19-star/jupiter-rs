@@ -23,6 +23,11 @@ buscamos testers que lo usen un rato en situaciones reales y nos cuenten qué fu
   en `./data`, bórralo para usar `~/.local/share/JupiterRust`) o el paquete
   `JupiterRust-0.2.3-linux-x64.deb` (`sudo apt install ./JupiterRust-0.2.3-linux-x64.deb`;
   crea lanzador, `.desktop` e icono). Dependencias de sistema en el README.
+- **Fedora / openSUSE x64** (si la release incluye el `.rpm`, generado con `rpmbuild`):
+  `sudo dnf install ./JupiterRust-0.2.3-linux-x64.rpm` (Fedora) o
+  `sudo zypper install ./JupiterRust-0.2.3-linux-x64.rpm` (openSUSE); instala el mismo árbol que
+  el `.deb` en `/usr/lib/jupiter-rs` y crea el lanzador `.desktop`. Para probarlo desde fuentes:
+  `bash scripts/package-linux.sh --skip-build` con `rpm-build` instalado (`--no-rpm` lo omite).
 - Verifica los hashes con `SHA256SUMS.txt` / `SHA256SUMS-linux.txt` (Windows:
   `certutil -hashfile <archivo> SHA256`; Linux: `sha256sum`).
 
@@ -82,8 +87,8 @@ Marca lo que vayas probando y anota lo raro (no hace falta hacerlo todo):
 
 ## ¿Quieres aportar código o docs?
 
-Lee [`CONTRIBUTING.md`](../CONTRIBUTING.md). Buenas primeras tareas: empaquetado Linux
-(`.deb`/AppImage/`.desktop`), pruebas en Wayland/VA-API, accesibilidad
+Lee [`CONTRIBUTING.md`](../CONTRIBUTING.md). Buenas primeras tareas: probar el `.rpm` en
+Fedora/openSUSE y el empaquetado Linux (`.deb`/`.rpm`/`.desktop`), pruebas en Wayland/VA-API, accesibilidad
 ([#109](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/109)), arrastrar pestañas
 ([#108](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/108)), tests, i18n y
 documentación. Los experimentos de motor alternativo viven en ramas `experiments/*` y no bloquean

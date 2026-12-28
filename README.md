@@ -111,8 +111,8 @@ anteriores están en [`docs/capturas/`](docs/capturas) y en el
   sin servidor local.
 - **Idiomas**: español, inglés y ruso (`language=auto|es|en|ru`, auto-detección de variantes del
   locale del SO); guía en [`docs/I18N.md`](docs/I18N.md).
-- **Distribución**: instalador Inno Setup y portable Windows, `.tar.gz` + `.deb` + `.desktop`
-  Linux, releases automáticas por tag `v*` con checksums, página **Actualizaciones** y aplicador
+- **Distribución**: instalador Inno Setup y portable Windows, `.tar.gz` + `.deb` + `.rpm` +
+  `.desktop` Linux, releases automáticas por tag `v*` con checksums, página **Actualizaciones** y aplicador
   nativo (descarga, verifica SHA-256 y aplica) con `updates/apply.log`.
 - **DevTools y CDP**: DevTools integrado (`F12`, inspeccionar elemento) y CDP **opt-in** solo
   con `JUPITER_CDP_PORT>0` (apagado por defecto).
@@ -184,7 +184,7 @@ La primera compilación descarga CEF 158.1.1 (~1 GB descomprimido) y compila el 
 `target/release/` (`libcef.dll`, `chrome_elf.dll`, `*.pak`, `icudtl.dat`, `locales/`, etc.) o usar
 los scripts de empaquetado.
 
-**Release portable Linux** (`scripts/package-linux.sh` genera `.tar.gz` y `.deb`):
+**Release Linux** (`scripts/package-linux.sh` genera `.tar.gz`, `.deb` y `.rpm`):
 
 ```bash
 sha256sum -c SHA256SUMS-linux.txt
@@ -199,6 +199,19 @@ Debian/Ubuntu: `libgtk-3-0 libnss3 libasound2 libgbm1 libx11-6 libxcomposite1 li
 libxrandr2 libatk-bridge2.0-0 libcups2 libpango-1.0-0 libcairo2 libxkbcommon0 libatspi2.0-0`).
 El `.deb` instala en `/usr/lib/jupiter-rs`, crea `/usr/bin/jupiter-rs`, `.desktop`, icono y
 documentación: `sudo apt install ./JupiterRust-0.2.3-linux-x64.deb`.
+
+El `.rpm` se genera solo si `rpmbuild` está instalado (`sudo dnf install rpm-build` en Fedora,
+`sudo zypper install rpm-build` en openSUSE; `--no-rpm` lo omite) y contiene el mismo árbol que
+el `.deb`: `sudo dnf install ./JupiterRust-0.2.3-linux-x64.rpm` en Fedora o
+`sudo zypper install ./JupiterRust-0.2.3-linux-x64.rpm` en openSUSE. Las dependencias de sistema
+son las mismas librerías de GTK 3/Chromium que en Debian (`rpm` las resuelve por sonames: en
+Fedora `gtk3 nss alsa-lib mesa-libgbm libX11 libxcb libXcomposite libXdamage libXrandr libXfixes
+at-spi2-atk cups-libs pango cairo libxkbcommon dbus-libs expat fontconfig freetype libdrm libpng
+systemd-libs nspr`; en openSUSE sus equivalentes `libgtk-3-0`, `libnss3`, `libasound2`, etc.).
+No se publica AppImage: el sandbox de CEF/Chromium (`chrome-sandbox` con SUID o user namespaces)
+no encaja con el montaje FUSE de solo lectura de AppImage (habría que usar `--no-sandbox`),
+depende de FUSE/`libfuse2` (ausente por defecto en Ubuntu 24.04+ y Fedora) y el `.tar.gz`
+portable ya cubre ejecutar sin instalar.
 
 `build.rs` fuerza en Linux que `libcef.so` sea el primer `DT_NEEDED` (antes que `libc.so.6`); si
 no, CEF 158 aborta al arrancar con «close symbol missing» cuando una dependencia nativa como
@@ -234,7 +247,8 @@ Mapa de módulos y cobertura funcional detallados: [`docs/MAPA.md`](docs/MAPA.md
   `readelf` que `libcef.so` precede a `libc.so.6`.
 - **Release automática** (`.github/workflows/release.yml`): tags `v*` o `workflow_dispatch`
   (`publish=false` = dry-run). Valida el tag contra `Cargo.toml`, pasa tests y build, instala
-  Inno Setup 6, empaqueta portable + instalador + `.tar.gz` + `.deb`, genera checksums y publica
+  Inno Setup 6, empaqueta portable + instalador + `.tar.gz` + `.deb` + `.rpm` (instala el paquete
+  `rpm` para `rpmbuild`), genera checksums y publica
   la release. Los scripts manuales `scripts/package-windows.ps1`, `scripts/package-linux.sh` y
   `scripts/release-windows.ps1` siguen disponibles. Nota: el release workflow usa
   `cache-targets: false` porque la caché de `target` borraba `libcef.dll` al empaquetar.
@@ -249,8 +263,8 @@ Mapa de módulos y cobertura funcional detallados: [`docs/MAPA.md`](docs/MAPA.md
 - Extensiones de Chrome imposibles en CEF 158; PDF con visor externo del sistema.
 - Arrastrar pestañas con ratón pendiente (#108); accesibilidad con lector de pantalla real
   pendiente (#109); GUI Linux validada en Xvfb, falta escritorio real X11/Wayland/VA-API (#107).
-- Instalador y ejecutable Windows sin firma de código (#105); empaquetado Linux adicional
-  (rpm/AppImage) opcional (#126).
+- Instalador y ejecutable Windows sin firma de código (#105); `.rpm` Linux añadido pero pendiente
+  de probar en Fedora/openSUSE limpios; AppImage descartado por sandbox/FUSE de CEF (#126).
 - Sin sincronización entre dispositivos; modo incógnito no es una ventana separada.
 - Mica en Windows: DWM acepta los atributos pero las vistas CEF Views son opacas (`mica=0`).
 
