@@ -1,7 +1,8 @@
 # Decisión de códecs y DRM (#106) — guía de prueba
 
-> **Estado**: preparado el 2026-12-25 (sonda + guía + baseline CEF Linux). **Falta ejecutar la
-> matriz en Windows/Victus y en servicios reales** y decidir. Contexto técnico y alternativas:
+> **Estado**: preparado el 2026-12-25 (sonda + guía + baseline CEF Linux). **Sonda Windows
+> ejecutada el 2026-12-28** (CEF 158 y WebView2 159; JSON en `pruebas/`). **Falta la matriz
+> de webs con cuentas/servicios reales** y decidir. Contexto técnico y alternativas:
 > [`CODECS.md`](CODECS.md). Backlog: [`ROADMAP.md`](ROADMAP.md) (Ahora #2). Issue:
 > [#106](https://github.com/gabrielmolletones19-star/jupiter-rs/issues/106).
 
@@ -69,6 +70,29 @@ hardware; repetir la sonda en display real con GPU para ver ese dato. Referencia
 Windows/Victus (CEF 158): AV1 4K60 `powerEfficient=true`; ver [`EXPERIMENTOS.md`](EXPERIMENTOS.md)
 y [`BENCHMARK.md`](BENCHMARK.md).
 
+### Baseline medido: Windows 11 (Victus, AMD RX 6550M) — 2026-12-28
+
+Misma sonda [`pruebas/codecs.html`](pruebas/codecs.html) con perfil temporal:
+[CEF 158.1.1 (Jupiter master)](pruebas/resultado-cef-158-windows-2026-12-28.json) y
+[WebView2 159 (runtime Edge compartido 159.0.4402.78)](pruebas/resultado-webview2-windows-2026-12-28.json).
+
+| Capacidad | CEF 158.1.1 (Windows) | WebView2 159 (Windows) |
+|---|---|---|
+| H.264 (`avc1.42E01E` / `avc1.640028`) | ❌ `canPlayType=""`, `MediaSource=false`, `mediaCapabilities.supported=false` | ✅ `canPlayType="probably"`, `MediaSource=true`, `supported=true`, `smooth=true`, `powerEfficient=true` |
+| AAC-LC (`mp4a.40.2`) | ❌ `canPlayType=""`, `MediaSource=false`, `supported=false` | ✅ `canPlayType="probably"`, `MediaSource=true`, `supported=true`, `smooth=true`, `powerEfficient=true` |
+| HEVC (`hvc1.`) | ❌ `canPlayType=""`, `MediaSource=false` | ❌ `canPlayType=""`, `MediaSource=false` |
+| VP9 (WebM y MP4) | ✅ `canPlayType="probably"`, `MediaSource=true`, 4K60 `supported=true`, `powerEfficient=false` | ✅ `canPlayType="probably"`, `MediaSource=true`, 4K60 `supported=true`, `powerEfficient=true` |
+| AV1 1080p/4K | ✅ `canPlayType="probably"`, `MediaSource=true`, 4K60 `supported=true`, `powerEfficient=true` | ✅ `canPlayType="probably"`, `MediaSource=true`, 4K60 `supported=true`, `powerEfficient=true` |
+| Opus / Vorbis / MP3 | ✅ `probably`, `MediaSource=true` | ✅ `probably`, `MediaSource=true` |
+| EME `requestMediaKeySystemAccess` | `NotSupportedError` en Widevine, PlayReady, PlayReady recommendation y ClearKey | **Disponible** en los cuatro (`com.widevine.alpha`, `com.microsoft.playready`, `com.microsoft.playready.recommendation`, `org.w3.clearkey`) |
+| `userAgentData` | Google Chrome 158 | Google Chrome 159 + `Edg/159` (runtime Edge) |
+
+Lectura: CEF Windows repite el resultado de Linux (sin H.264/AAC/HEVC ni EME) y confirma que
+AV1 4K60 usa aceleración hardware; WebView2 con el runtime compartido de Edge **sí** trae
+H.264/AAC y EME con Widevine/PlayReady/ClearKey (HEVC no en esta máquina). Esto respalda la
+opción **B (canal Windows "full" con WebView2)** si DRM/streaming con cuentas es requisito; la
+decisión final sigue pendiente de la matriz de webs reales con cuentas de prueba.
+
 ## 3. Matriz de webs (manual, con cuentas de prueba)
 
 Anotar ✅/❌ + códec/error en cada celda (pegar en el issue #106). En YouTube, usar clic derecho
@@ -124,7 +148,9 @@ anotadas y sin degradar el canal CEF.
 
 ## 6. Checklist para cerrar #106
 
-- [ ] Sonda pegada en el issue: CEF Windows, CEF Linux, WebView2 Windows, WebKitGTK Linux.
+- [x] Sonda local en el issue: CEF Windows y WebView2 Windows (2026-12-28), CEF Linux
+      (2026-12-25); WebKitGTK Linux: EME ausente según `EXPERIMENTOS.md` (falta JSON completo de
+      la sonda si se quiere paridad de formato).
 - [ ] Matriz de webs completada (con cuentas de prueba).
 - [ ] Recursos y arranque medidos y anotados en `BENCHMARK.md`.
 - [ ] Decisión escrita en `CODECS.md` + `ESTADO.md` y `ROADMAP.md` actualizado (items de

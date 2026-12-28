@@ -24,8 +24,11 @@
   `docs/CODECS-DECISION.md` y baseline CEF 158 Linux medido
   (`docs/pruebas/resultado-cef-158-linux-2026-12-25.json`: H.264/AAC/HEVC no; VP9/AV1/Opus/
   Vorbis/MP3 sí; EME expone API pero Widevine/PlayReady/ClearKey dan `NotSupportedError`).
-  **Falta**: ejecutar la sonda y la matriz en Windows/Victus (CEF + WebView2 con Edge
-  compartido), WebKitGTK y servicios reales; decidir.
+  **Sonda Windows hecha (2026-12-28)**: CEF 158 sin H.264/AAC/HEVC ni EME; WebView2 159 con
+  H.264/AAC/VP9/AV1 hardware y EME Widevine/PlayReady/ClearKey disponible (HEVC no); JSON en
+  `docs/pruebas/resultado-*-windows-2026-12-28.json` y tabla en `CODECS-DECISION.md`.
+  **Falta**: matriz de webs/servicios reales con cuentas de prueba (YouTube, H.264 webs,
+  videollamada, Netflix/Disney+/Spotify Web) y decidir.
 - **Matriz mínima** (anotar resultado y SO en `docs/CODECS-DECISION.md`/issue #106): YouTube
   4K/1080p, X/Instagram/TikTok (MP4 H.264/AAC), una videollamada, y un servicio con DRM
   (Netflix/Disney+/Spotify Web). Probar en Windows/Victus (WebView2 con runtime compartido de
