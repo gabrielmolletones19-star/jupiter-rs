@@ -53,8 +53,10 @@
 CEF en la misma máquina, CPU/1080p no peor y paridad en la matriz de webs/formularios/login.
 Ningún candidato la ha pasado todavía con paridad (detalle y cifras en
 [`EXPERIMENTOS.md`](EXPERIMENTOS.md) y [`BENCHMARK.md`](BENCHMARK.md)). Para la decisión de
-códecs/DRM (#106) hay guía de prueba en [`CODECS-DECISION.md`](CODECS-DECISION.md) y sonda
-interactiva en [`pruebas/codecs.html`](pruebas/codecs.html):
+códecs/DRM (#106) hay guía de prueba en [`CODECS-DECISION.md`](CODECS-DECISION.md), sonda
+interactiva en [`pruebas/codecs.html`](pruebas/codecs.html) y **sonda Windows 2026-12-28**:
+CEF 158 sin H.264/AAC/HEVC/EME; WebView2 159 con H.264/AAC/VP9/AV1 HW y EME
+Widevine/PlayReady/ClearKey (HEVC no); falta matriz de servicios reales con cuentas:
 
 | Candidato | Resultado medido | Estado |
 |---|---|---|

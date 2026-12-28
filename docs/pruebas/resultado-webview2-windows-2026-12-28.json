@@ -1,0 +1,124 @@
+{
+  "nota": "Sonda docs/pruebas/codecs.html en PoC WebView2 (runtime Edge compartido 159.0.4402.78), Windows 11 26300, AMD Radeon RX 6550M, perfil temporal, 2026-12-28.",
+  "informe": {
+    "fecha": "2026-12-28T13:04:52.078Z",
+    "navegador": {
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+      "uaData": {
+        "brands": [
+          {
+            "brand": "Microsoft Edge WebView2",
+            "version": "159"
+          },
+          {
+            "brand": "Chromium",
+            "version": "159"
+          },
+          {
+            "brand": "Not/A)Brand",
+            "version": "8"
+          },
+          {
+            "brand": "Microsoft Edge",
+            "version": "159"
+          }
+        ],
+        "platform": "Windows",
+        "mobile": false
+      },
+      "plataforma": "Win32"
+    },
+    "api": {
+      "MediaSource": true,
+      "ManagedMediaSource": false,
+      "mediaCapabilities": true,
+      "requestMediaKeySystemAccess": true,
+      "MediaKeys": true
+    },
+    "codecs": {
+      "H.264 Baseline 480p": {
+        "type": "video/mp4; codecs=\"avc1.42E01E\"",
+        "canPlayType": "probably",
+        "mediaSource": true
+      },
+      "H.264 High 1080p": {
+        "type": "video/mp4; codecs=\"avc1.640028\"",
+        "canPlayType": "probably",
+        "mediaSource": true
+      },
+      "AAC-LC": {
+        "type": "audio/mp4; codecs=\"mp4a.40.2\"",
+        "canPlayType": "probably",
+        "mediaSource": true
+      },
+      "HEVC (hvc1)": {
+        "type": "video/mp4; codecs=\"hvc1.1.6.L93.B0\"",
+        "canPlayType": "",
+        "mediaSource": false
+      },
+      "VP9 (WebM)": {
+        "type": "video/webm; codecs=\"vp09.00.51.08\"",
+        "canPlayType": "probably",
+        "mediaSource": true
+      },
+      "VP9 (MP4)": {
+        "type": "video/mp4; codecs=\"vp09.00.51.08\"",
+        "canPlayType": "probably",
+        "mediaSource": true
+      },
+      "AV1 1080p (MP4)": {
+        "type": "video/mp4; codecs=\"av01.0.09M.08\"",
+        "canPlayType": "probably",
+        "mediaSource": true
+      },
+      "AV1 4K (MP4)": {
+        "type": "video/mp4; codecs=\"av01.0.13M.08\"",
+        "canPlayType": "probably",
+        "mediaSource": true
+      },
+      "Opus (WebM)": {
+        "type": "audio/webm; codecs=\"opus\"",
+        "canPlayType": "probably",
+        "mediaSource": true
+      },
+      "Vorbis (WebM)": {
+        "type": "audio/webm; codecs=\"vorbis\"",
+        "canPlayType": "probably",
+        "mediaSource": true
+      },
+      "MP3": {
+        "type": "audio/mpeg",
+        "canPlayType": "probably",
+        "mediaSource": true
+      }
+    },
+    "mediaCapabilities": {
+      "H.264 1080p60": {
+        "supported": true,
+        "smooth": true,
+        "powerEfficient": true
+      },
+      "AAC-LC 128kbps": {
+        "supported": true,
+        "smooth": true,
+        "powerEfficient": true
+      },
+      "VP9 4K60": {
+        "supported": true,
+        "smooth": true,
+        "powerEfficient": true
+      },
+      "AV1 4K60": {
+        "supported": true,
+        "smooth": true,
+        "powerEfficient": true
+      }
+    },
+    "eme": {
+      "com.widevine.alpha": "disponible (com.widevine.alpha)",
+      "com.microsoft.playready": "disponible (com.microsoft.playready)",
+      "com.microsoft.playready.recommendation": "disponible (com.microsoft.playready.recommendation)",
+      "org.w3.clearkey": "disponible (org.w3.clearkey)"
+    }
+  }
+}
