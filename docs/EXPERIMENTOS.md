@@ -13,7 +13,7 @@ fuera de CEF) y licencias/riesgo de terceros.
 
 ## Ramas activas (2026-12-23)
 
-### `experiments/webview2-windows-avances` (Windows, multipestaña + suspensión 2026-12-23)
+### `experiments/webview2-windows-avances` (Windows, multipestaña + suspensión + descarte 2026-12-28)
 - Rama `experiments/webview2-windows-avances` (`3559852`), base `experiments/webview2-windows`
   (`c8e0f45`), crate `experiments/webview2-windows/` con `webview2-com = "=0.39.1"` y
   `windows = "0.62.2"`.
@@ -34,15 +34,29 @@ fuera de CEF) y licencias/riesgo de terceros.
   Base: exe 409 KB vs ~435 MB CEF; arranque ~0,6 s vs ~1,7 s; códecs H.264/AAC/AV1/VP9
   hardware y DRM PlayReady/Widevine vía Edge; en reposo 7 proc / 327 MiB WS vs CEF 5 / 307 MiB;
   YouTube 4K60 AV1 1103 MiB WS y 0,42 núcleo vs 1289 MiB y 0,24 (menos memoria, +75 % CPU).
-- **Pendiente**: descarte completo (destruir/recrear controller) para bajar privada y
-  procesos; suspender también las pestañas `--tab` iniciales antes del primer cambio; sin
-  arrastrar/reordenar, overflow, favicons ni `WM_DPICHANGED`; falta comparar 1/3/5 pestañas
-  contra CEF y validar DRM/login reales. Probar:
-  `experiments\webview2-windows\target\release\jupiter-webview2-poc.exe --user-data "$env:TEMP\wv2-ud" --log "$env:TEMP\wv2.log"`
-  (mirar `MEM_LEVEL`, `SUSPEND`, `RESUME` en el log; comparar con `--no-suspend`).
-- **Lectura**: mejor candidato Windows-lite por distribución/arranque/códecs; la suspensión
-  recorta ~15 % WS con 3 pestañas, pero sigue sin bajar de CEF en RAM en reposo (7 vs 5 proc,
-  +20 MiB WS) y la privada no baja hasta que se implemente descarte real.
+- **Descarte real de pestañas ocultas** (`d954b46`, release **474 624 B / ~463 KB**):
+  `--tab-mode hide|discard` (por defecto `hide`/suspensión); en `discard` al ocultar se cierra
+  el `ICoreWebView2Controller`/WebView (`controller.Close()`), se guardan título y URL
+  (`NavigationStarting` + `SourceChanged`) y al volver se recrea con el mismo id, handlers y
+  URL (`TAB_RESTORE`/`TAB_RESTORED`). Validado con clics de `+`, cambio/restauración repetida,
+  `window.open`, cierre encadenado de activas y salida limpia (0 procesos restantes, 1 target
+  CDP a la vez).
+- **Medido en reposo (8 s, perfil temporal, página interna)**: 1 pestaña = 7 proc / 335 MiB WS
+  / 161 MiB privada; 3 `hide` = 9 / 401 / 246; 3 `discard` = **7 / 338 / 164**; 5 `hide` =
+  11 / 428 / 317; 5 `discard` = **7 / 338 / 167**. Con `discard` la memoria queda plana como 1
+  pestaña; frente a `hide` con 5 pestañas ahorra **4 procesos, ~90 MiB WS y ~150 MiB privada**
+  a cambio de recargar (~0,1–0,3 s) y perder estado JS/scroll/formularios/historial.
+- **Pendiente**: restaurar scroll/formulario/estado, descartar también las `--tab` iniciales,
+  umbral híbrido por memoria/tiempo, medir con webs reales y comparar 1/3/5 pestañas contra CEF
+  en harness aislado (CEF Windows 1 pestaña = 5 proc / 307 MiB WS / 198 MiB privada; CEF
+  Linux/Xvfb 3 pestañas = 9 proc / 503,7 PSS / 338,9 privada; referencia externa); revisar el
+  interceptor `WebResourceRequested` (vídeos locales quedaron `stalled` en la prueba 2026-12-28);
+  sin arrastrar/reordenar, overflow, favicons ni `WM_DPICHANGED`; validar DRM/login reales.
+  Probar: `experiments\webview2-windows\target\release\jupiter-webview2-poc.exe --tab-mode discard --user-data "$env:TEMP\wv2-ud" --log "$env:TEMP\wv2.log"`
+  (mirar `DISCARD`, `TAB_RESTORE`, `TAB_RESTORED`; comparar con `--tab-mode hide` o `--no-suspend`).
+- **Lectura**: mejor candidato Windows-lite por distribución/arranque/códecs; con `discard` la
+  RAM ya queda plana (~338 MiB WS con 1/3/5 pestañas, 7 procesos), a costa de recargar; sigue
+  sin bajar de CEF en 1 pestaña (7 vs 5 proc, +31 MiB WS) y falta probar webs reales/DRM.
 
 ### `experiments/webkitgtk-linux` (Linux, compilada, medida y YouTube 1080p60 con VA-API 2026-12-24)
 
