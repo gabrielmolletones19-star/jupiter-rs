@@ -1,0 +1,43 @@
+{
+  "nota": "Reproduccion local real en Jupiter CEF 158.1.1 (master), Windows 11 26300, AMD Radeon RX 6550M, perfil temporal, 2026-12-28. MP4 H.264/AAC (ffmpeg libx264+aac, 2 s): error 4 DEMUXER_ERROR_NO_SUPPORTED_STREAMS y aparece el aviso automatico de video no soportado; WebM VP9/Opus reproduce hasta ended.",
+  "mp4": {
+    "readyState": 0,
+    "networkState": 3,
+    "error": {
+      "code": 4,
+      "message": "PipelineStatus::DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+    },
+    "paused": true,
+    "ended": false,
+    "currentTime": 0,
+    "duration": null,
+    "videoWidth": 0,
+    "videoHeight": 0,
+    "events": [
+      "loadstart",
+      "suspend",
+      "error"
+    ]
+  },
+  "webm": {
+    "readyState": 4,
+    "networkState": 1,
+    "error": null,
+    "paused": true,
+    "ended": true,
+    "currentTime": 2.01,
+    "duration": 2.01,
+    "videoWidth": 320,
+    "videoHeight": 180,
+    "events": [
+      "loadstart",
+      "suspend",
+      "loadedmetadata",
+      "loadeddata",
+      "canplay",
+      "playing",
+      "canplaythrough"
+    ]
+  },
+  "bodyText": "Media playback probe H.264/AAC MP4 VP9/Opus WebM Este vídeo o audio no se puede reproducir aquí (H.264/AAC/DRM no están incluidos en el motor CEF). Prueba a abrir la página en tu navegador del sistema. Cerrar aviso Abrir en el navegador del sistema"
+}

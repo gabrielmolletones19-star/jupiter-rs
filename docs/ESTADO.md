@@ -56,7 +56,9 @@ Ningún candidato la ha pasado todavía con paridad (detalle y cifras en
 códecs/DRM (#106) hay guía de prueba en [`CODECS-DECISION.md`](CODECS-DECISION.md), sonda
 interactiva en [`pruebas/codecs.html`](pruebas/codecs.html) y **sonda Windows 2026-12-28**:
 CEF 158 sin H.264/AAC/HEVC/EME; WebView2 159 con H.264/AAC/VP9/AV1 HW y EME
-Widevine/PlayReady/ClearKey (HEVC no); falta matriz de servicios reales con cuentas:
+Widevine/PlayReady/ClearKey (HEVC no); en reproducción local real MP4 H.264/AAC, CEF da error 4
+y muestra el aviso automático, Edge 159 reproduce, y la PoC WebView2 quedó en `stalled` con su
+interceptor (revisar); falta matriz de servicios reales con cuentas:
 
 | Candidato | Resultado medido | Estado |
 |---|---|---|

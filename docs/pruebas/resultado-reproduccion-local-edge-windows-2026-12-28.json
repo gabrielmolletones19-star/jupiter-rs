@@ -1,0 +1,44 @@
+{
+  "nota": "Referencia Edge 159.0.4402.78 headless en la misma maquina y pagina, 2026-12-28: MP4 H.264/AAC y WebM VP9/Opus reproducen hasta ended.",
+  "mp4": {
+    "readyState": 4,
+    "networkState": 1,
+    "error": null,
+    "paused": true,
+    "ended": true,
+    "currentTime": 2,
+    "duration": 2,
+    "videoWidth": 320,
+    "videoHeight": 180,
+    "events": [
+      "loadstart",
+      "suspend",
+      "loadedmetadata",
+      "loadeddata",
+      "canplay",
+      "playing",
+      "canplaythrough"
+    ]
+  },
+  "webm": {
+    "readyState": 4,
+    "networkState": 1,
+    "error": null,
+    "paused": true,
+    "ended": true,
+    "currentTime": 2.01,
+    "duration": 2.01,
+    "videoWidth": 320,
+    "videoHeight": 180,
+    "events": [
+      "loadstart",
+      "suspend",
+      "loadedmetadata",
+      "loadeddata",
+      "canplay",
+      "playing",
+      "canplaythrough"
+    ]
+  },
+  "bodyText": "Media playback probe H.264/AAC MP4 VP9/Opus WebM"
+}

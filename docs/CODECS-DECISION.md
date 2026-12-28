@@ -93,6 +93,25 @@ H.264/AAC y EME con Widevine/PlayReady/ClearKey (HEVC no en esta máquina). Esto
 opción **B (canal Windows "full" con WebView2)** si DRM/streaming con cuentas es requisito; la
 decisión final sigue pendiente de la matriz de webs reales con cuentas de prueba.
 
+### Reproducción local real de `<video>` (2026-12-28)
+
+Fixture local (mismo Windows/Victus, página con dos `<video muted autoplay>`): un MP4 de 2 s
+H.264 + AAC generado con `ffmpeg` (`libx264`+`aac`) y un WebM VP9 + Opus. Resultados JSON:
+[CEF](pruebas/resultado-reproduccion-local-cef-windows-2026-12-28.json),
+[Edge 159](pruebas/resultado-reproduccion-local-edge-windows-2026-12-28.json),
+[PoC WebView2](pruebas/resultado-reproduccion-local-webview2-poc-windows-2026-12-28.json).
+
+| Motor | MP4 H.264/AAC | WebM VP9/Opus | Aviso de vídeo no soportado |
+|---|---|---|---|
+| CEF 158.1.1 (Jupiter master) | ❌ error 4 (`DEMUXER_ERROR_NO_SUPPORTED_STREAMS`) | ✅ reproduce hasta `ended` | ✅ aparece el aviso automático con «Abrir en el navegador del sistema» y «Cerrar aviso» |
+| Edge 159 (referencia headless) | ✅ reproduce hasta `ended` | ✅ reproduce hasta `ended` | n/d |
+| PoC WebView2 159 (`webview2-windows-avances`) | ❌ `readyState=0`, `stalled` | ❌ `readyState=0`, `stalled` | n/d |
+
+En la PoC WebView2 ambos vídeos quedaron atascados con el interceptor `WebResourceRequested`
+de la PoC (la página sí cargó y la sonda de APIs de arriba confirma soporte de H.264/AAC); hay
+que revisar/ajustar ese interceptor antes de usar la PoC como canal. Edge 159 reproduce ambos,
+así que el runtime compartido de Edge sí decodifica H.264/AAC en esta máquina.
+
 ## 3. Matriz de webs (manual, con cuentas de prueba)
 
 Anotar ✅/❌ + códec/error en cada celda (pegar en el issue #106). En YouTube, usar clic derecho
