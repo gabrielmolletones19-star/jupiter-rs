@@ -103,3 +103,12 @@
     `navigator.userAgentData` (brands, platform, mobile, `getHighEntropyValues`/`toJSON`) usando
     la versión del `User-Agent`. La constante `CHROME_MAJOR` de `client.rs` se actualiza junto
     con el major de `cef` en `Cargo.toml`.
+
+24. **CEF Views 158 no expone arrastre de ratón sobre hijos (issue #108)**: `ViewDelegate` solo
+    trae layout/foco/tema y `ButtonDelegate` solo `on_button_pressed`/`on_button_state_changed`;
+    `WindowDelegate` no recibe eventos de ratón. No hay API portable para detectar pulsación +
+    movimiento + soltar sobre los botones de pestaña de la barra nativa ( `set_draggable_regions`
+    es solo para arrastrar la ventana). Implementar arrastre de pestañas exigiría hooks nativos
+    por SO (subclass de WndProc en Win32 y eventos X11/Wayland en Linux), fuera de la capa CEF
+    Views. Se deja el reordenado por teclado (`Ctrl+Mayús+Pág.Arriba/Abajo`) y paleta como
+    solución oficial; documentado en #108.
