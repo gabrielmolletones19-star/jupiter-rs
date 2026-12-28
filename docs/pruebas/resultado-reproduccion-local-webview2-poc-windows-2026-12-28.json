@@ -1,0 +1,34 @@
+{
+  "nota": "PoC WebView2 159 (experiments/webview2-windows-avances) en la misma pagina, 2026-12-28: ambos videos quedaron en readyState=0/networkState=2/stalled con el interceptor WebResourceRequested de la PoC; la sonda de APIs confirma H.264/AAC/VP9/AV1; revisar el interceptor antes de usar la PoC como canal.",
+  "mp4": {
+    "readyState": 0,
+    "networkState": 2,
+    "error": null,
+    "paused": false,
+    "ended": false,
+    "currentTime": 0,
+    "duration": null,
+    "videoWidth": 0,
+    "videoHeight": 0,
+    "events": [
+      "loadstart",
+      "stalled"
+    ]
+  },
+  "webm": {
+    "readyState": 0,
+    "networkState": 2,
+    "error": null,
+    "paused": false,
+    "ended": false,
+    "currentTime": 0,
+    "duration": null,
+    "videoWidth": 0,
+    "videoHeight": 0,
+    "events": [
+      "loadstart",
+      "stalled"
+    ]
+  },
+  "bodyText": "Media playback probe H.264/AAC MP4 VP9/Opus WebM"
+}

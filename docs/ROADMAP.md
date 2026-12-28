@@ -27,6 +27,10 @@
   **Sonda Windows hecha (2026-12-28)**: CEF 158 sin H.264/AAC/HEVC ni EME; WebView2 159 con
   H.264/AAC/VP9/AV1 hardware y EME Widevine/PlayReady/ClearKey disponible (HEVC no); JSON en
   `docs/pruebas/resultado-*-windows-2026-12-28.json` y tabla en `CODECS-DECISION.md`.
+  **Reproducción local real (2026-12-28)**: MP4 H.264/AAC con ffmpeg: CEF da error 4 y muestra
+  el aviso automático; Edge 159 lo reproduce; la PoC WebView2 159 quedó en `stalled` con su
+  interceptor `WebResourceRequested` (la sonda de APIs sí confirma soporte). WebM VP9/Opus
+  reproduce en CEF y Edge. JSON en `docs/pruebas/resultado-reproduccion-local-*-windows-2026-12-28.json`.
   **Falta**: matriz de webs/servicios reales con cuentas de prueba (YouTube, H.264 webs,
   videollamada, Netflix/Disney+/Spotify Web) y decidir.
 - **Matriz mínima** (anotar resultado y SO en `docs/CODECS-DECISION.md`/issue #106): YouTube
